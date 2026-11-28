@@ -677,6 +677,10 @@ export async function recheckPaymentMethod(providerKey: string, actorId: string 
 //   - Gar nicht ueber diesen Lauf: pausierte und gesperrte Anbieter (Filter
 //     unten). `account_paused` kommt allein ueber den Anstoss beim
 //     Lifecycle-Wechsel in die Spalten oder wenn der Anbieter selbst prueft.
+//     Scheitert dieser Anstoss, holt ihn deshalb niemand nach: Er schreibt
+//     den Fehler ins Protokoll (`billing_readiness_sync_failed`, Fehlercode
+//     ERR_BILLING_SYNC_AFTER_LIFECYCLE). Entscheidung 28.11.2026:
+//     protokollieren, diesen Lauf nicht auf pausierte Konten erweitern.
 //
 // Die Buchung selbst fragt die Karte live bei Stripe ab; ein veraltetes
 // „bereit" fuehrt nie zu einer Buchung ohne Zahlungsmittel.

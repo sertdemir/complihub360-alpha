@@ -382,7 +382,22 @@ async function lifecycle(req: IncomingMessage, res: ServerResponse, correlationI
     // laesst, und fiele nach der Reaktivierung erst mit dem naechsten Lauf weg.
     // Der Wechsel steht an dieser Stelle schon; der Abgleich darf ihn nicht
     // scheitern lassen.
-    if (PAUSES_BILLING.has(from) || PAUSES_BILLING.has(to)) await syncBillingReadiness(providerKey).catch(() => null);
+    if (PAUSES_BILLING.has(from) || PAUSES_BILLING.has(to)) {
+        await syncBillingReadiness(providerKey).catch(async (err) => {
+            // Anders als an den anderen Stellen holt hier niemand den Abgleich
+            // nach, solange das Konto pausiert oder gesperrt ist. Deshalb wird
+            // der Fehler protokolliert statt verschluckt (Entscheidung
+            // 28.11.2026: protokollieren, den Watcher nicht erweitern). Die
+            // Spalten stimmen wieder, sobald jemand den Abgleich ausloest:
+            // POST /provider/:key/billing/sync oder „Jetzt pruefen".
+            const detail = err instanceof Error ? err.message : String(err);
+            structuredLog('error', 'Billing readiness not synced after lifecycle change — columns keep the previous state', {
+                correlationId, errorCode: 'ERR_BILLING_SYNC_AFTER_LIFECYCLE', severity: 'error', route: req.url, providerKey, from, to, detail,
+            });
+            await supabaseApi.insert('event_log', { type: 'billing_readiness_sync_failed', payload: { providerKey, cause: 'lifecycle', from, to, detail } }).catch(() => { /* das Log oben steht */ });
+            return null;
+        });
+    }
     if (to === 'active' || to === 'limited') {
         await tellProvider(providerKey, d.provider.name, d.provider.contact_email ?? null, d.provider.languages?.[0], 'activated', caller.userId, correlationId);
     } else if (to === 'more_info_required') {

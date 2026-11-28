@@ -7048,6 +7048,36 @@ describe('Zahlungsbereitschaft: Anstoss bei Zustimmung, Lifecycle-Wechsel und Re
             expect(geprueft()).toEqual(['cus_neue']);
             // Alter Stand bleibt stehen; die Buchung ist ueber den Lifecycle ohnehin gesperrt.
             expect(anbieter('neue-kanzlei')).toMatchObject({ billing_ready: true, billing_block_reasons: [] });
+            // Pausierte Konten nimmt der Watcher nicht auf — niemand holt den
+            // Abgleich nach. Deshalb steht der Fehler im Protokoll, mit Anbieter
+            // und Wechsel, damit ihn jemand findet und den Abgleich ausloest.
+            const fehler = db.event_log.filter((e: any) => e.type === 'billing_readiness_sync_failed');
+            expect(fehler).toHaveLength(1);
+            expect(fehler[0].payload).toMatchObject({ providerKey: 'neue-kanzlei', cause: 'lifecycle', from: 'active', to: 'paused' });
+            expect(fehler[0].payload.detail).toBeTruthy();
+        });
+
+        it('laeuft der Abgleich durch, steht kein Fehler im Protokoll', async () => {
+            aktivUndBereit();
+            expect((await wechsel('paused', 'Auf Wunsch des Anbieters')).status).toBe(200);
+            expect(db.event_log.some((e: any) => e.type === 'billing_readiness_sync_failed')).toBe(false);
+        });
+
+        it('scheitert auch der Protokolleintrag, steht der Wechsel trotzdem', async () => {
+            aktivUndBereit();
+            await stripeFaelltAus();
+            const { supabaseApi } = await import('../supabase.js');
+            const realInsert = supabaseApi.insert;
+            const spy = vi.spyOn(supabaseApi, 'insert').mockImplementation(async (table: string, data: any) => {
+                if (table === 'event_log' && data?.type === 'billing_readiness_sync_failed') throw new Error('injected failure on event_log');
+                return realInsert(table, data);
+            });
+            try {
+                const r = await wechsel('suspended', 'Vorfall in Klaerung');
+                expect(r.status).toBe(200);
+                expect(anbieter('neue-kanzlei').lifecycle_status).toBe('suspended');
+                expect(spy.mock.calls.some(([t, d]: any[]) => t === 'event_log' && d?.type === 'billing_readiness_sync_failed')).toBe(true);
+            } finally { spy.mockRestore(); }
         });
     });
 
