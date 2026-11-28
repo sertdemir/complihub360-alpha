@@ -21,6 +21,7 @@ import { handleAuthAdopt } from "./adoption.js";
 import { handleDashboard, focusDomainsFor } from "./dashboard.js";
 import { checkMarketRequest, mergeMarketRequest } from "./marketRequests.js";
 import { handleContact, resendSender, contactRateLimited } from "./contact.js";
+import { handleServiceCatalog } from "./serviceCatalog.js";
 import { handleProviderInvites, applicationRowOf, supabaseUserCreator, INVITE_PUBLIC_ROUTES } from "./providerInvites.js";
 import { hostedAuthConfigured, signState, verifyState, authUrl, exchangeCode, revokeGrant, settingsUrl } from "./nylasAuth.js";
 import { notify, notifyProviderMembers, handleNotificationsList, handleNotificationsRead } from "./notifications.js";
@@ -510,6 +511,8 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
     const forwardedIp = typeof req.headers['x-forwarded-for'] === 'string'
         ? (req.headers['x-forwarded-for'] as string).split(',')[0].trim() : (req.socket.remoteAddress || 'unknown');
     if (await handleProviderApplication(req, res, correlationId, caller, forwardedIp)) return;
+    // Leistungskatalog fuer die Auswahl im Dossier (serviceCatalog.ts).
+    if (await handleServiceCatalog(req, res, correlationId, supabaseApi)) return;
     // Bewerbung sichten, einladen, einloesen (providerInvites.ts).
     if (/^\/api\/v1\/(?:admin\/provider-applications|provider-invite)(?:[/?]|$)/.test(req.url || '')) {
         if (await handleProviderInvites(req, res, correlationId, caller, {

@@ -709,8 +709,8 @@
       "add": "Add service",
       "addCountry": "Add country",
       "countryPlaceholder": "ISO-2, e.g. AT",
-      "codePlaceholder": "Service code, e.g. tax-vat.returns",
-      "namePlaceholder": "Service name",
+      "codePlaceholder": "Service",
+      "namePlaceholder": "Your own name for it (optional)",
       "licenceHint": "For tax and legal advice the review requires a license per country.",
       "allowanceHint": "Allowance: your plan is not chosen yet. The number of main categories is checked against the plan when activating, not now.",
       "allowanceError": "Your plan covers fewer main categories than this would need.",
@@ -736,7 +736,13 @@
         "paused": "Paused",
         "retired": "Retired"
       },
-      "addFailed": "We couldn’t add the service"
+      "addFailed": "We couldn’t add the service",
+      "searchPlaceholder": "Search by name, e.g. VAT returns, EPR, GDPR",
+      "searchHint": "Type a few letters and pick a service from the list. Countries are added per service afterwards.",
+      "searchEmpty": "No service matches. Try another word, or contact us if yours is missing.",
+      "alreadyListed": "already listed",
+      "catalogLoading": "Loading the service list…",
+      "catalogFailed": "The service list could not be loaded, so nothing can be added right now."
     },
     "coverageStatus": {
       "pending": "Requested",
@@ -1001,8 +1007,8 @@
       "numberInvalid": "Please enter a number of 0 or more, or leave the field empty."
     },
     "errors": {
-      "serviceCode": "Please enter a service code, for example tax-vat.returns.",
-      "serviceCodeUnknown": "This service code is not in our list. Please check the spelling, for example tax-vat.returns.",
+      "serviceCode": "Please pick a service from the list.",
+      "serviceCodeUnknown": "This service is not in our list any more. Please pick another one.",
       "countryCode": "Please enter a two-letter country code, for example AT.",
       "countryListed": "{{country}} is already listed for this service. Please enter a different country.",
       "agreementName": "Please enter your name to accept.",

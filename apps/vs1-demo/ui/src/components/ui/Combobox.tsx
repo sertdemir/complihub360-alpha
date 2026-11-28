@@ -13,6 +13,9 @@ export interface ComboboxOption {
   label: string;
   description?: string;
   disabled?: boolean;
+  /** Weitere Suchbegriffe: die Option wird auch darueber gefunden, sie werden
+   *  nicht angezeigt (z. B. Abkuerzungen, gelaeufige Woerter, der Code). */
+  keywords?: string[];
 }
 
 export type ComboboxSize = 'sm' | 'md' | 'lg';
@@ -35,6 +38,10 @@ export interface ComboboxProps {
   defaultOpen?: boolean;
   id?: string;
   className?: string;
+  /** Fehlerzustand: roter Rand und aria-invalid am Eingabefeld. */
+  error?: boolean;
+  'aria-describedby'?: string;
+  'aria-label'?: string;
 }
 
 export function Combobox({
@@ -49,6 +56,9 @@ export function Combobox({
   defaultOpen,
   id,
   className,
+  error,
+  'aria-describedby': describedBy,
+  'aria-label': ariaLabel,
 }: ComboboxProps) {
   const [uncontrolled, setUncontrolled] = React.useState<string | undefined>(defaultValue);
   const value = controlledValue !== undefined ? controlledValue : uncontrolled;
@@ -65,7 +75,8 @@ export function Combobox({
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return options;
-    return options.filter((o) => o.label.toLowerCase().includes(q));
+    // Gefunden wird ueber Name, Beschreibung und die unsichtbaren Suchbegriffe.
+    return options.filter((o) => [o.label, o.description ?? '', ...(o.keywords ?? [])].some((t) => t.toLowerCase().includes(q)));
   }, [options, query]);
 
   const commit = (v: string) => {
@@ -142,7 +153,7 @@ export function Combobox({
         className={cn(
           'flex w-full items-center gap-2 border bg-surface transition-colors',
           TRIGGER_SIZE[inputSize],
-          'border-stroke',
+          error ? 'border-error-500' : 'border-stroke',
           open && 'border-stroke-focus ring-2 ring-inset ring-stroke-focus/35',
           disabled && 'cursor-not-allowed bg-neutral-100 opacity-60 dark:bg-white/[0.04]',
         )}
@@ -156,6 +167,9 @@ export function Combobox({
           aria-expanded={open}
           aria-controls={listId}
           aria-autocomplete="list"
+          aria-invalid={error || undefined}
+          aria-describedby={describedBy}
+          aria-label={ariaLabel}
           aria-activedescendant={open && filtered[active] ? `${listId}-opt-${active}` : undefined}
           autoComplete="off"
           disabled={disabled}
