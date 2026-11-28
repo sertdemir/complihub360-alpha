@@ -532,7 +532,6 @@
       "unstated": "doğrulama belirtilmedi"
     },
     "notAMarket": "satış pazarlarınızdan biri değil",
-    "noRule": "{{country}} için henüz bir depolama kontrolümüz yok; bu nedenle bu Risk Map orada mal depolama hakkında bir beyanda bulunmaz. Bu, orada hiçbir şeyin geçerli olmadığı anlamına gelmez.",
     "assessed": "Buradaki depolama aşağıda değerlendirilir: {{checks}}.",
     "open": {
       "current": "Hâlâ açık: orada gerçekten mal depolanıp depolanmadığı.",
@@ -545,7 +544,6 @@
       "plannedUndecided": "Planlanan: henüz kararlaştırılmadı, bilinen bir yer yok. Hiçbir ülke için varsayım yapılmaz.",
       "plannedUnknown": "Planlanan: henüz bilinmiyor. Hiçbir ülke için varsayım yapılmaz."
     },
-    "assessedNone": "{{country}} için depolama kontrolümüz yanıtlarınıza göre bir şey eklemiyor. Bu, orada hiçbir şeyin geçerli olmadığı anlamına gelmez.",
     "guidance": "Kaynak resmî bir açıklamadır, kanun metni değildir.",
     "openItem": {
       "location": {
@@ -562,7 +560,8 @@
         "sells_in_jurisdiction": "bu ülkede satış yapıp yapmadığınız",
         "established_in_eu": "işletmenizin AB’de kurulu olup olmadığı"
       }
-    }
+    },
+    "notAssessed": "{{country}} için bu depolama durumunu henüz değerlendirmedik. Bu, yükümlülük olmadığı anlamına gelmez."
   },
   "matchStates": {
     "factExpertise": "Uzmanlık",

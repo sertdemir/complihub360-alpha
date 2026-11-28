@@ -115,9 +115,9 @@ describe('evidence · current and planned markets (Core Wizard Handover v1.1)', 
     const r = assessmentOf(a);
     expect(r.assessed).toEqual({ current: ['US'], planned: ['DE', 'FR'] });
     expect(r.storage.locations).toEqual([
-      { country: 'US', phase: 'current', confirmation: 'confirmed', also_market: true, assessed: false, reason: 'no_rule', checks: [] },
-      { country: 'NL', phase: 'current', confirmation: 'confirmed', also_market: false, assessed: false, reason: 'no_rule', checks: [] },
-      { country: 'DE', phase: 'planned', confirmation: 'unconfirmed', also_market: true, assessed: false, reason: 'no_rule', checks: [] },
+      { country: 'US', phase: 'current', confirmation: 'confirmed', also_market: true, assessed: false, reason: 'no_rule', covered: false, checks: [] },
+      { country: 'NL', phase: 'current', confirmation: 'confirmed', also_market: false, assessed: false, reason: 'no_rule', covered: false, checks: [] },
+      { country: 'DE', phase: 'planned', confirmation: 'unconfirmed', also_market: true, assessed: false, reason: 'no_rule', covered: false, checks: [] },
     ]);
     // Auch ohne erhobene Verkaufsexpansion: das Lagerland bleibt, kein Markt entsteht.
     const noExpansion = assessmentOf({ markets: ['US'], details: { stock: ['US'], plannedStock: ['NL'], plannedStockStatus: { NL: 'confirmed' } } });

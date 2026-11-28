@@ -554,7 +554,8 @@
       "settled": "settled",
       "toConfirm": "still to confirm",
       "toggle": "Location is settled",
-      "toggleFor": "Location in {{country}} is settled"
+      "toggleFor": "Location in {{country}} is settled",
+      "questionsNote": "These answers only help us word the storage check. If you leave one open, the check stays open and says what is missing."
     }
   },
   "marketsDrawer": {

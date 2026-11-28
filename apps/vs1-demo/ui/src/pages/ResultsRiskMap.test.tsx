@@ -879,7 +879,7 @@ describe('ResultsRiskMap header subtitle', () => {
     expect(rows[0]).not.toHaveTextContent('storage.notAMarket');
     // Lagerland ohne Absatzmarkt: als solches benannt, nicht als Markt gefuehrt.
     expect(rows[1]).toHaveTextContent('storage.notAMarket');
-    expect(rows[1]).toHaveTextContent('storage.noRule');
+    expect(rows[1]).toHaveTextContent('storage.notAssessed');
     // Benannt, aber unbestaetigt: der offene Punkt steht an genau dieser Zeile.
     expect(rows[2]).toHaveTextContent('storage.phase.planned · storage.confirmation.unconfirmed');
     expect(rows[2]).toHaveTextContent('storage.open.planned');
@@ -932,7 +932,7 @@ describe('ResultsRiskMap header subtitle', () => {
     expect(why).toHaveTextContent('storage.guidance');
     // Der Block verweist auf den Check, statt "keine Pruefung hinterlegt" zu sagen.
     expect(screen.getAllByTestId('storage-location')[0]).toHaveTextContent('storage.assessed');
-    expect(screen.getAllByTestId('storage-location')[0]).not.toHaveTextContent('storage.noRule');
+    expect(screen.getAllByTestId('storage-location')[0]).not.toHaveTextContent('storage.notAssessed');
   });
 
   it('shows no storage block when storage was not asked', async () => {

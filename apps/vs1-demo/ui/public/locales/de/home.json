@@ -554,7 +554,8 @@
       "settled": "steht fest",
       "toConfirm": "noch zu bestätigen",
       "toggle": "Standort steht fest",
-      "toggleFor": "Standort in {{country}} steht fest"
+      "toggleFor": "Standort in {{country}} steht fest",
+      "questionsNote": "Diese Antworten helfen uns nur, die Lagerprüfung zu formulieren. Lassen Sie eine offen, bleibt die Prüfung offen und nennt, was fehlt."
     }
   },
   "marketsDrawer": {

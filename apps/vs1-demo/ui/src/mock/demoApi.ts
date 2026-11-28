@@ -1,4 +1,15 @@
-import { isKnownCountry, countryPhases, assessmentOf } from '@complihub/compliance-engine';
+import { isKnownCountry, countryPhases, assessmentOf, STORAGE_RULES, type StorageRule } from '@complihub/compliance-engine';
+
+// VORSCHAU eines Regelentwurfs, nur im lokalen Mock und nur mit gesetztem
+// Schalter VITE_STORAGE_DRAFT_PREVIEW=1: Entwuerfe werden wie freigegeben
+// ausgewertet, damit die pruefende Person sieht, was die Regel nach einer
+// Freigabe taete. Im Betrieb gibt es diesen Zweig nicht — der Mock wird dort
+// nicht ausgeliefert, und die echte API kennt den Schalter nicht.
+const STORAGE_PREVIEW = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_STORAGE_DRAFT_PREVIEW === '1'
+  || (typeof process !== 'undefined' && process.env?.VITE_STORAGE_DRAFT_PREVIEW === '1');
+const mockStorageRules = (): StorageRule[] => (STORAGE_PREVIEW
+  ? STORAGE_RULES.map((r) => ({ ...r, review: { status: 'released' as const, reviewer: 'PREVIEW', reviewed_on: '2026-11-29' } }))
+  : STORAGE_RULES);
 
 // ─── Demo-Datensatz der Mock-API ─────────────────────────────────────────────
 // Zwei Abnehmer, ein Datensatz:
@@ -552,7 +563,7 @@ function search(body: unknown) {
   const outside = matching.length ? [] : providers
     .filter((p) => p.match_basis.country_covered)
     .map(({ match: _m, match_tier: _t, price_range: _pr, timeline_days: _td, ...rest }, j) => ({ ...rest, title: `Verified Provider ${LETTER(j)}`, letter: LETTER(j) }));
-  return { ok: true, providers: matching, providers_outside: outside, laws: anyKnown ? LAWS : [], coverage: { markets: knownMarkets, areas: requested, covered }, market_phase, assessment: assessmentOf({ markets: req.structured_answers?.markets, country: req.country, details: req.structured_answers?.details }) };
+  return { ok: true, providers: matching, providers_outside: outside, laws: anyKnown ? LAWS : [], coverage: { markets: knownMarkets, areas: requested, covered }, market_phase, assessment: assessmentOf({ markets: req.structured_answers?.markets, country: req.country, details: req.structured_answers?.details }, mockStorageRules()) };
 }
 
 type MockDetail = {

@@ -67,6 +67,9 @@ export interface WizardDetails {
      *  nicht angegeben — nie rueckwirkend "bestaetigt". */
     stockStatus?: Record<string, 'confirmed' | 'unconfirmed'>;
     plannedStockStatus?: Record<string, 'confirmed' | 'unconfirmed'>;
+    /** Antworten auf Zusatzfragen einer Lagerregel: `<regel-id>.<key>` → Wert.
+     *  Der Wizard stellt sie im Lagerschritt, nur fuer freigegebene Regeln. */
+    ruleInputs?: Record<string, string>;
     /** CW08; fehlt, wenn nicht gefragt. "all-current" verweist auf `markets`. */
     checkScope?: { mode: "all-current" | "countries" | "unknown" | ""; countries: string[] };
     /** "I am not sure what I need" — unabhaengig von den gewaehlten Bereichen. */

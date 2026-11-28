@@ -554,7 +554,8 @@
       "settled": "decidida",
       "toConfirm": "pendiente de confirmar",
       "toggle": "La ubicación está decidida",
-      "toggleFor": "La ubicación en {{country}} está decidida"
+      "toggleFor": "La ubicación en {{country}} está decidida",
+      "questionsNote": "Estas respuestas solo nos ayudan a redactar la comprobación de almacenamiento. Si deja una sin responder, la comprobación queda abierta e indica qué falta."
     }
   },
   "marketsDrawer": {

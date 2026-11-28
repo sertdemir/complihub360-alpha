@@ -32,7 +32,7 @@ import { Badge } from '../ui/Badge';
 import { Toggle } from '../ui/Toggle';
 import { Button } from '../ui/Button';
 import { isCountryCode, countryName } from '../../lib/countries';
-import { isKnownCountry } from '@complihub/compliance-engine';
+import { isKnownCountry, storageQuestionsFor, STORAGE_RULES } from '@complihub/compliance-engine';
 import { track } from '../../lib/analytics';
 
 // ─── AnimatedWizard — auto-playing hero key-visual ───────────────────────────
@@ -301,6 +301,25 @@ const COUNTRY_TAIL: Record<CountryStep, Card[]> = {
  *  Land benannt, aber noch zu bestaetigen. */
 export type StorageStep = 'stock' | 'plannedStock';
 export const STORAGE_OK: Record<StorageStep, string> = { stock: 'stockok:', plannedStock: 'pstockok:' };
+
+/** Antworten auf Zusatzfragen einer Lagerregel in `selected`:
+ *  `rin:<regel-id>.<key>=<wert>`, je Frage hoechstens eine. Die Fragen kommen
+ *  aus der Engine (`storageQuestionsFor`) und stehen im bestehenden
+ *  Lagerschritt, ohne eigenen Bildschirm (Vorgabe der Mitgruenderin, 29.11.2026). */
+export const RULE_INPUT = 'rin:';
+export function ruleInputsOf(selected: Set<string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const id of selected) {
+    if (!id.startsWith(RULE_INPUT)) continue;
+    const eq = id.indexOf('=');
+    if (eq > RULE_INPUT.length) out[id.slice(RULE_INPUT.length, eq)] = id.slice(eq + 1);
+  }
+  return out;
+}
+/** Nur in der lokalen Entwicklung und nur mit gesetztem Schalter stellt der
+ *  Wizard auch die Fragen eines ENTWURFS — fuer die Vorschau vor der Freigabe.
+ *  In einem ausgelieferten Build ist `import.meta.env.DEV` false. */
+export const STORAGE_DRAFT_PREVIEW = import.meta.env.DEV && import.meta.env.VITE_STORAGE_DRAFT_PREVIEW === '1';
 /** Die gewaehlten Lagerlaender einer Frage, als Karten- bzw. Drawer-Namen. */
 export function storageNamesOf(key: StorageStep, selected: Set<string>, extras: string[]): string[] {
   const pre = COUNTRY_PREFIX[key];
@@ -534,6 +553,7 @@ export function selectionFromProfile(p: SearchProfile): {
     for (const [key, status] of [['stock', d.stockStatus], ['plannedStock', d.plannedStockStatus]] as const) {
       for (const [code, v] of Object.entries(status ?? {})) if (v === 'confirmed') sel.add(STORAGE_OK[key] + (NAME_OF[code] ?? code));
     }
+    for (const [k, v] of Object.entries(d.ruleInputs ?? {})) if (typeof v === 'string' && v) sel.add(`${RULE_INPUT}${k}=${v}`);
     if (d.checkScope?.mode === 'all-current') sel.add('chk:all-current');
     else if (d.checkScope?.mode === 'unknown') sel.add('chk:not-sure');
     else restore('check', d.checkScope?.countries ?? [], planned);
@@ -578,6 +598,8 @@ function detailsOf(selected: Set<string>, extraMarkets: string[], extras: Countr
     stock: countries('stock'),
     plannedStock: countries('plannedStock'),
     ...(flow.includes('stock') ? { stockStatus: storageStatus('stock'), plannedStockStatus: storageStatus('plannedStock') } : {}),
+    // Zusatzangaben der Lagerregeln; ohne Antwort bleibt das Feld weg.
+    ...(Object.keys(ruleInputsOf(selected)).length ? { ruleInputs: ruleInputsOf(selected) } : {}),
     // "All current" bleibt eine Verweisung: wer die heutigen Maerkte aendert,
     // aendert den Pruefumfang mit.
     ...(flow.includes('check')
@@ -1342,6 +1364,43 @@ export function AnimatedWizard({
                     </ul>
                   </div>
                 )}
+
+                {/* Zusatzfragen einer Lagerregel, im selben Schritt: nur fuer ein
+                    hier genanntes Lagerland und nur, wo die Antwort etwas
+                    entscheidet. Keine Antwort ist erlaubt — der Check bleibt
+                    dann offen und sagt, was fehlt. */}
+                {interactive && (def.key === 'stock' || def.key === 'plannedStock') && (() => {
+                  const here = new Set(storageNamesOf(def.key, selected, countryExtras[def.key]).map(codeOf));
+                  const profile = buildProfile(selected, extraMarkets, countryExtras);
+                  const questions = storageQuestionsFor(profile, STORAGE_RULES, { includeDrafts: STORAGE_DRAFT_PREVIEW }).filter((q) => here.has(q.country));
+                  if (!questions.length) return null;
+                  return (
+                    <div className="mt-5 flex flex-col gap-5 rounded-md bg-surface-secondary px-5 py-4" data-testid={`storage-questions-${def.key}`}>
+                      {questions.map((q) => {
+                        const pre = `${RULE_INPUT}${q.id}=`;
+                        return (
+                          <fieldset key={q.id} data-question={q.id}>
+                            <legend className="text-body-md font-semibold text-fg">{q.question}</legend>
+                            <div className="mt-2.5 flex flex-wrap gap-2" role="radiogroup" aria-label={q.question}>
+                              {q.options.map((o) => {
+                                const id = pre + o.value;
+                                const on = selected.has(id);
+                                return (
+                                  <button key={o.value} type="button" role="radio" aria-checked={on}
+                                    onClick={() => setSelected((prev) => { const n = new Set([...prev].filter((x) => !x.startsWith(pre))); if (!on) n.add(id); return n; })}
+                                    className={'rounded-full border px-4 py-2 text-body-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus ' + (on ? 'border-stroke-brand bg-brand-light text-fg' : 'border-stroke bg-surface text-fg-secondary hover:border-stroke-strong')}>
+                                    {o.label_en}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </fieldset>
+                        );
+                      })}
+                      <p className="text-body-sm text-fg-secondary">{t('wizard.storage.questionsNote')}</p>
+                    </div>
+                  );
+                })()}
 
                 {/* "I am not sure what I need": Vorschlaege mit Grund, nichts ist
                     vorausgewaehlt. Uebernehmen fuegt sie den gewaehlten Bereichen

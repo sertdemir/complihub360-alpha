@@ -45,11 +45,13 @@ export function StorageLocations({ storage }: { storage: Storage | undefined }) 
                 </span>
               </p>
               <p className="mt-0.5 text-body-sm text-fg-secondary">
-                {!l.assessed
-                  ? t('storage.noRule', { country: countryName(l.country, lang) })
-                  : l.checks.length
-                    ? t('storage.assessed', { checks: l.checks.map((c) => c.title).join(', ') })
-                    : t('storage.assessedNone', { country: countryName(l.country, lang) })}
+                {/* Bewertet ist der FALL, nicht das Land: auch mit einer Regel fuer
+                    das Land kann dieser Fall ungedeckt sein (z. B. deutsches Lager,
+                    Verkaeufe nur nach Frankreich). Dann steht derselbe Satz da wie
+                    ohne Regel — nie eine Entwarnung. */}
+                {l.checks.length
+                  ? t('storage.assessed', { checks: l.checks.map((c) => c.title).join(', ') })
+                  : t('storage.notAssessed', { country: countryName(l.country, lang) })}
                 {l.confirmation !== 'confirmed' && <> {t(`storage.open.${l.phase}`)}</>}
               </p>
             </li>

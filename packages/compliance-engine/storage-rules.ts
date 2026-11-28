@@ -28,9 +28,22 @@
 // `review.reviewer` traegt eine eindeutige Pruefer-ID, keinen Namen; der Name
 // wird intern festgehalten (Festlegung der Mitgruenderin, 23.11.2026).
 //
-// DAS REGISTER IST LEER. Es gibt keine fachlich gepruefte Lagerregel; wer eine
-// eintraegt, braucht die Freigabe einer benannten pruefenden Person
-// (`review`), und `validateStorageRule` haelt das fest.
+// ERWEITERUNG 29.11.2026 (Vorschlag der Mitgruenderin zur ersten deutschen Regel):
+//  - Wortlaut je Ergebnis (`result.texts_en`): geplant, nicht bestaetigt,
+//    applies. Ein offenes Ergebnis traegt den Satz seiner Ursache: den der
+//    Ausnahme oder den der fehlenden Angabe (`open_text_en`).
+//  - Eine Ausnahme kann eine EIGENE Quelle tragen (`source`), nicht nur eine
+//    abweichende Fundstelle. Bestimmt sie das Ergebnis, steht ihre Quelle da.
+//  - Eine Zusatzfrage kann an Bedingungen haengen (`ask_when`), damit sie nur
+//    gestellt wird, wo sie etwas entscheidet.
+//  - `storageQuestions` sagt dem Wizard, welche Zusatzfragen fuer die
+//    genannten Lagerlaender zu stellen sind.
+//
+// DAS REGISTER FUEHRT KEINE FREIGEGEBENE REGEL. Die erste deutsche Regel
+// steht als ENTWURF darin: Sie wirkt nicht auf die Risk Map und stellt keine
+// Frage im Wizard. Freigeben kann sie nur die benannte pruefende Person
+// (`review`); `validateStorageRule` verlangt dann Quelle, Link, Fundstelle,
+// Stand, Pruefer-ID und Datum.
 
 import { EU27 } from './eu.js';
 
@@ -65,6 +78,28 @@ export interface RequiredInput {
   key: string;
   question_en: string;
   options: Array<{ value: string; label_en: string }>;
+  /** Nur fragen, wenn ALLE zutreffen (z. B. nur bei Marktplatzverkaeufen).
+   *  Fehlt das Feld, gilt die Frage fuer jeden Lagerort der Regel. */
+  ask_when?: Condition[];
+  /** Der Satz des offenen Checks, wenn genau diese Angabe fehlt. Ohne ihn
+   *  steht der allgemeine Erklaerungstext da. */
+  open_text_en?: string;
+}
+
+/** Eine amtliche Quelle: Behoerde, Titel, direkter Link, Fundstelle, Stand. */
+export interface RuleSource {
+  authority: string;
+  title: string;
+  url: string;
+  provision: string;
+  /** Gesetzestext oder amtliche Erlaeuterung — letztere wird so gekennzeichnet. */
+  kind: 'statute' | 'official_guidance';
+  /** Veroeffentlichungs- oder Versionsstand der Quelle. */
+  legal_status_as_of: string;
+  /** Wann die Fundstelle zuletzt an der Quelle selbst nachgelesen wurde. */
+  last_checked: string;
+  /** Wofuer die Quelle steht und was an ihr noch offen ist. Intern, nie in der Risk Map. */
+  note?: string;
 }
 
 /** Eine Ausnahme, die das ERGEBNIS aendert — nicht nur ein Satz im
@@ -78,6 +113,9 @@ export interface RuleException {
   text_en: string;
   /** Die Fundstelle der Ausnahme, wenn sie von der der Regel abweicht. */
   provision?: string;
+  /** Eine eigene Quelle der Ausnahme. Bestimmt die Ausnahme das Ergebnis,
+   *  steht diese Quelle am Check, nicht die der Regel. */
+  source?: RuleSource;
 }
 
 export interface StorageRule {
@@ -99,19 +137,14 @@ export interface StorageRule {
     /** Servicebereich (Wizard-Slug), unter dem der Check erscheint. */
     area: string;
     title_en: string;
+    /** Der allgemeine Satz; er steht, wo `texts_en` keinen eigenen fuehrt. */
     explanation_en: string;
+    /** Wortlaut je Ergebnis. `unconfirmed`: Standort genannt, nicht bestaetigt.
+     *  `planned`: bestaetigter Plan. `applies`: aktiv, bestaetigt, alles erfuellt. */
+    texts_en?: { planned?: string; unconfirmed?: string; applies?: string };
     priority: 'critical' | 'high' | 'medium' | 'low';
   };
-  source: {
-    authority: string;
-    title: string;
-    url: string;
-    provision: string;
-    /** Gesetzestext oder amtliche Erlaeuterung — letztere wird so gekennzeichnet. */
-    kind: 'statute' | 'official_guidance';
-    legal_status_as_of: string;
-    last_checked: string;
-  };
+  source: RuleSource;
   review: {
     status: 'draft' | 'reviewed' | 'released';
     reviewer?: string;
@@ -119,8 +152,101 @@ export interface StorageRule {
   };
 }
 
-/** Das Register. Leer, bis eine Regel fachlich geprueft und freigegeben ist. */
-export const STORAGE_RULES: StorageRule[] = [];
+/** Erste deutsche Regel — ENTWURF, nicht freigegeben, wirkt nicht.
+ *
+ *  Inhalt und englischer Wortlaut: Vorschlag der Mitgruenderin vom 29.11.2026.
+ *  Fachlich freigeben kann ihn nur sie, mit Pruefer-ID und Datum. Bis dahin
+ *  bleibt `review.status` 'draft'.
+ *
+ *  OFFEN AN DEN QUELLEN: Beide Seiten waren aus der Entwicklungsumgebung nicht
+ *  abrufbar. Titel, direkter Link und `last_checked` sind deshalb leer und
+ *  nicht aus dem Gedaechtnis ergaenzt; Behoerde, Fundstelle und Stand stehen
+ *  so da, wie die Mitgruenderin sie genannt hat. Vor der Freigabe muss jemand
+ *  beide Fundstellen an der Quelle nachlesen und die Felder fuellen.
+ *
+ *  Nicht von der Mitgruenderin: `title_en`, `priority` und die Bezeichnungen
+ *  der Antwortoptionen stammen aus der Umsetzung und stehen mit zur Freigabe. */
+export const DE_VAT_LOCAL_STOCK: StorageRule = {
+  id: 'de-vat-local-stock-consumers',
+  version: 1,
+  jurisdiction: 'DE',
+  applies_to: {
+    phases: ['current', 'planned'],
+    conditions: [
+      { fact: 'established_in_eu', is: 'no' },
+      { fact: 'offering', includes: 'physical' },
+      { fact: 'customers', in: ['consumers', 'both'] },
+      { fact: 'sells_in_jurisdiction', in: ['current', 'planned'] },
+    ],
+  },
+  required_inputs: [
+    {
+      key: 'ships_from_local_stock',
+      question_en: 'Do you ship, or plan to ship, orders for customers in Germany from stock held in Germany?',
+      options: [{ value: 'yes', label_en: 'Yes' }, { value: 'no', label_en: 'No' }, { value: 'not_sure', label_en: 'Not sure' }],
+      open_text_en: 'Confirm whether orders for customers in Germany will ship from stock in Germany.',
+    },
+    {
+      key: 'marketplace_supplier',
+      question_en: 'For these orders, who is treated as the supplier for VAT?',
+      options: [{ value: 'marketplace', label_en: 'The marketplace' }, { value: 'own_business', label_en: 'My business' }, { value: 'not_sure', label_en: 'Not sure or it varies' }],
+      ask_when: [{ fact: 'channels', includes: 'marketplaces' }],
+    },
+  ],
+  exceptions: [
+    // Ein eindeutiges Nein zum Versand aus deutschem Bestand: diese Regel greift nicht.
+    { id: 'no-local-shipping', when: [{ fact: 'input:ships_from_local_stock', is: 'no' }], effect: 'no_check', text_en: 'Orders for customers in Germany do not ship from stock in Germany.' },
+    // "Nicht sicher" ist keine Antwort: der Check bleibt offen.
+    { id: 'shipping-route-unknown', when: [{ fact: 'input:ships_from_local_stock', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether orders for customers in Germany will ship from stock in Germany.' },
+    // Marktplatz, v1: bleibt in jeder Antwort offen. Aus dem Vertriebsweg allein
+    // folgt nicht, wer umsatzsteuerlich als Lieferer gilt — und keine Entwarnung.
+    {
+      id: 'marketplace',
+      when: [{ fact: 'channels', includes: 'marketplaces' }],
+      effect: 'open',
+      text_en: 'Check who is treated as the supplier for VAT on these orders before deciding what German VAT registration you may need.',
+      source: {
+        authority: 'Bundesministerium der Finanzen',
+        title: '',
+        url: '',
+        provision: 'Umsatzsteuer-Anwendungserlass (UStAE), Abschnitt 3.18 Abs. 2, Beispiel 2',
+        kind: 'official_guidance',
+        legal_status_as_of: '2026-11-13',
+        last_checked: '',
+        note: 'Fuer die gesonderte Rolle des Marktplatzes. Titel, Link und Abruf offen: nicht an der Quelle nachgelesen.',
+      },
+    },
+  ],
+  applies_when: [
+    { fact: 'sells_in_jurisdiction', is: 'current' },
+    { fact: 'input:ships_from_local_stock', is: 'yes' },
+  ],
+  result: {
+    area: 'tax-vat',
+    title_en: 'German VAT registration when shipping from stock in Germany',
+    explanation_en: 'If you store goods in Germany and ship them from that stock to customers in Germany, check whether you need to register for German VAT.',
+    texts_en: {
+      planned: 'Before you ship goods from stock in Germany to customers in Germany, check whether you need to register for German VAT.',
+      unconfirmed: 'If you store goods in Germany and ship them from that stock to customers in Germany, check whether you need to register for German VAT.',
+      applies: 'You sell goods directly to customers in Germany and ship those orders from stock in Germany. Check your German VAT registration status.',
+    },
+    priority: 'medium',
+  },
+  source: {
+    authority: 'Finanzamt Berlin International (ServicePortal Berlin)',
+    title: '',
+    url: '',
+    provision: 'Abschnitt „Voraussetzungen“, Punkt zum Warenverkauf aus einem deutschen Lager an Käufer in Deutschland',
+    kind: 'official_guidance',
+    legal_status_as_of: '2026-11-28',
+    last_checked: '',
+    note: 'Quelle fuer den Sachverhalt, keine Zuweisung der Zustaendigkeit an Berlin fuer US-Haendler. Der Stand ist das Abrufdatum der Mitgruenderin. Titel, Link und eigener Abruf offen.',
+  },
+  review: { status: 'draft' },
+};
+
+/** Das Register. Es fuehrt KEINE freigegebene Regel; ein Entwurf wirkt nicht. */
+export const STORAGE_RULES: StorageRule[] = [DE_VAT_LOCAL_STOCK];
 
 /** Formale Pruefung einer Regel. Fachlich prueft sie niemand hier — aber eine
  *  freigegebene Regel ohne Quelle, Fundstelle oder benannte pruefende Person
@@ -133,12 +259,26 @@ export function validateStorageRule(r: StorageRule): string[] {
   if (!/^[A-Z]{2}$/.test(r.jurisdiction)) errors.push('jurisdiction: one two-letter country code');
   if (!r.applies_to.phases.length) errors.push('applies_to.phases: at least one phase');
   if (!r.result.title_en.trim() || !r.result.explanation_en.trim()) errors.push('result: title and explanation are required');
-  if (!/^https:\/\//.test(r.source.url)) errors.push('source.url: an https link to the official source');
-  for (const k of ['authority', 'title', 'provision'] as const) if (!r.source[k].trim()) errors.push(`source.${k}: required`);
-  if (!date(r.source.legal_status_as_of)) errors.push('source.legal_status_as_of: YYYY-MM-DD');
-  if (!date(r.source.last_checked)) errors.push('source.last_checked: YYYY-MM-DD');
+  // Ein ENTWURF darf an der Quelle offen sein: Link, Titel oder Stand, die noch
+  // niemand an der Quelle selbst nachgelesen hat, werden nicht erfunden, um die
+  // Pruefung zu bestehen. Wer prueft oder freigibt, braucht alles.
+  const draft = r.review.status === 'draft';
+  const sourceErrors = (src: RuleSource, at: string) => {
+    for (const k of ['authority', 'provision'] as const) if (!src[k].trim()) errors.push(`${at}.${k}: required`);
+    if (draft) return;
+    if (!/^https:\/\//.test(src.url)) errors.push(`${at}.url: an https link to the official source`);
+    if (!src.title.trim()) errors.push(`${at}.title: required`);
+    if (!date(src.legal_status_as_of)) errors.push(`${at}.legal_status_as_of: YYYY-MM-DD`);
+    if (!date(src.last_checked)) errors.push(`${at}.last_checked: YYYY-MM-DD`);
+  };
+  sourceErrors(r.source, 'source');
+  for (const e of r.exceptions ?? []) if (e.source) sourceErrors(e.source, `exception ${e.id}.source`);
   const one = (c: Condition) => [c.is, c.includes, c.in].filter((x) => x !== undefined).length === 1;
-  const conditions = [...r.applies_to.conditions, ...(r.applies_when ?? []), ...(r.exceptions ?? []).flatMap((e) => e.when)];
+  const conditions = [...r.applies_to.conditions, ...(r.applies_when ?? []), ...(r.exceptions ?? []).flatMap((e) => e.when), ...(r.required_inputs ?? []).flatMap((i) => i.ask_when ?? [])];
+  for (const i of r.required_inputs ?? []) {
+    if (!i.question_en.trim() || i.options.length < 2) errors.push(`required_input ${i.key}: needs a question and at least two options`);
+    if ((i.ask_when ?? []).some((c) => c.fact.startsWith('input:'))) errors.push(`required_input ${i.key}: ask_when may not depend on another input`);
+  }
   if (!conditions.every(one)) errors.push('conditions: exactly one of is / includes / in');
   const inputs = new Set((r.required_inputs ?? []).map((i) => i.key));
   for (const c of conditions) {
@@ -184,7 +324,17 @@ export interface StorageCheck {
   open: Array<{ kind: 'location' | 'input' | 'answer'; key: string; text?: string; options?: RequiredInput['options'] }>;
   /** Die Ausnahme, die das Ergebnis bestimmt hat. */
   exception?: { id: string; text: string; provision?: string };
-  source: Pick<StorageRule['source'], 'authority' | 'title' | 'url' | 'provision' | 'kind'>;
+  source: Pick<RuleSource, 'authority' | 'title' | 'url' | 'provision' | 'kind'>;
+}
+
+/** Eine Zusatzfrage fuer den Wizard. `id` ist der Schluessel in
+ *  `details.ruleInputs` (`<regel-id>.<key>`). */
+export interface StorageQuestion {
+  id: string;
+  rule_id: string;
+  country: string;
+  question: string;
+  options: RequiredInput['options'];
 }
 
 type Tri = true | false | null;
@@ -228,11 +378,14 @@ export function evaluateStorageRule(
   if (rule.jurisdiction !== location.country || !rule.applies_to.phases.includes(location.phase)) return null;
 
   const open: StorageCheck['open'] = [];
+  // Der Satz der ersten fehlenden Zusatzangabe: er wird der Satz des offenen Checks.
+  let openText: string | undefined;
   const missing = (c: Condition) => {
     if (open.some((o) => o.key === c.fact)) return;
     if (c.fact.startsWith('input:')) {
       const input = rule.required_inputs?.find((i) => i.key === c.fact.slice(6));
       open.push({ kind: 'input', key: c.fact, text: input?.question_en, options: input?.options });
+      openText ??= input?.open_text_en;
     } else open.push({ kind: 'answer', key: c.fact });
   };
   const all = (cs: Condition[]): Tri => {
@@ -250,14 +403,17 @@ export function evaluateStorageRule(
     country: location.country, phase: location.phase, confirmation: location.confirmation,
     area: rule.result.area, priority: rule.result.priority,
     title: rule.result.title_en, explanation: rule.result.explanation_en,
-    source: { authority: rule.source.authority, title: rule.source.title, url: rule.source.url, provision: rule.source.provision, kind: rule.source.kind },
+    source: sourceView(rule.source),
   };
+  const texts = rule.result.texts_en ?? {};
+  // Offen wegen einer fehlenden Angabe: ihr Satz, sonst der allgemeine.
+  const openResult = (): StorageCheck => ({ ...base, explanation: openText ?? base.explanation, state: 'open', open });
 
   // 1) Der Ausloeser. Trifft er nicht zu, gibt es keinen Check; ist er
   //    unbekannt, verhindert eine fehlende Angabe die Bewertung → open.
   const trigger = all(rule.applies_to.conditions);
   if (trigger === false) return null;
-  if (trigger === null) return { ...base, state: 'open', open };
+  if (trigger === null) return openResult();
 
   // 2) Ausnahmen aendern das Ergebnis. Eine Ausnahme, deren Voraussetzung
   //    unbekannt ist, laesst die Bewertung offen und nennt die Angabe.
@@ -265,11 +421,13 @@ export function evaluateStorageRule(
   let applied: StorageCheck['exception'];
   for (const e of rule.exceptions ?? []) {
     const hit = all(e.when);
-    if (hit === null) return { ...base, state: 'open', open };
+    if (hit === null) return openResult();
     if (hit === false) continue;
     const exception = { id: e.id, text: e.text_en, provision: e.provision };
     if (e.effect === 'no_check') return null;
-    if (e.effect === 'open') return { ...base, state: 'open', open, exception };
+    // Die Ausnahme bestimmt das Ergebnis: ihr Satz ist der Satz des Checks,
+    // und hat sie eine eigene Quelle, steht diese da.
+    if (e.effect === 'open') return { ...base, explanation: e.text_en, source: e.source ? sourceView(e.source) : base.source, state: 'open', open, exception };
     ceiling = 'likely';
     applied = exception;
   }
@@ -277,15 +435,48 @@ export function evaluateStorageRule(
   // 3) Ein benannter, nicht bestaetigter Standort: likely, mit der offenen
   //    Bestaetigung als erstem Punkt.
   if (location.confirmation !== 'confirmed') {
-    return { ...base, state: 'likely', open: [{ kind: 'location', key: 'location' }, ...open], exception: applied };
+    return { ...base, explanation: texts.unconfirmed ?? base.explanation, state: 'likely', open: [{ kind: 'location', key: 'location' }, ...open], exception: applied };
   }
   // 4) Ein Plan ist keine laufende Pflicht — auch ein bestaetigter nicht.
   if (location.phase === 'planned' || ceiling === 'likely' || !rule.applies_when) {
-    return { ...base, state: 'likely', open, exception: applied };
+    return { ...base, explanation: location.phase === 'planned' ? texts.planned ?? base.explanation : base.explanation, state: 'likely', open, exception: applied };
   }
   // 5) Aktiv und bestaetigt: "applies" nur, wenn die Regel und saemtliche
   //    Angaben es tragen.
   const carries = all(rule.applies_when);
-  if (carries === null) return { ...base, state: 'open', open };
-  return { ...base, state: carries ? 'confirmed' : 'likely', open, exception: applied };
+  if (carries === null) return openResult();
+  return { ...base, explanation: carries ? texts.applies ?? base.explanation : base.explanation, state: carries ? 'confirmed' : 'likely', open, exception: applied };
+}
+
+function sourceView(s: RuleSource): StorageCheck['source'] {
+  return { authority: s.authority, title: s.title, url: s.url, provision: s.provision, kind: s.kind };
+}
+
+/** Welche Zusatzfragen der Wizard fuer die genannten Lagerorte stellt.
+ *
+ *  Gefragt wird nur, wo die Antwort etwas entscheiden kann: fuer eine Regel des
+ *  Lagerlandes, deren Ausloeser nach den bisherigen Antworten nicht schon
+ *  ausgeschlossen ist, und nur, wenn `ask_when` der Frage zutrifft. Entwuerfe
+ *  stellen keine Frage — ausser `includeDrafts`, das es nur fuer die Vorschau
+ *  eines Entwurfs gibt und im Betrieb nie gesetzt ist. */
+export function storageQuestions(
+  rules: StorageRule[],
+  locations: Array<{ country: string; phase: 'current' | 'planned' }>,
+  answers: StorageRuleAnswers,
+  opts: { includeDrafts?: boolean } = {},
+): StorageQuestion[] {
+  const out: StorageQuestion[] = [];
+  for (const rule of rules) {
+    if (rule.review.status !== 'released' && !opts.includeDrafts) continue;
+    if (!rule.required_inputs?.length) continue;
+    if (!locations.some((l) => l.country === rule.jurisdiction && rule.applies_to.phases.includes(l.phase))) continue;
+    // Der Ausloeser ohne die Zusatzangaben selbst: ist er schon "nein", fragt niemand.
+    const excluded = rule.applies_to.conditions.some((c) => !c.fact.startsWith('input:') && test(c, rule, answers) === false);
+    if (excluded) continue;
+    for (const input of rule.required_inputs) {
+      if ((input.ask_when ?? []).some((c) => test(c, rule, answers) !== true)) continue;
+      out.push({ id: `${rule.id}.${input.key}`, rule_id: rule.id, country: rule.jurisdiction, question: input.question_en, options: input.options });
+    }
+  }
+  return out;
 }
