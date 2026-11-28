@@ -3,6 +3,7 @@ import { structuredLog } from '@complihub360/types';
 import { supabaseApi } from './supabase.js';
 import type { Caller } from './providerAuth.js';
 import { notify } from './notifications.js';
+import { syncBillingReadiness } from './leadCharge.js';
 import { sendChangeDecisionMail, sendVerificationMail, type ChangeDecisionMailKind } from './mailer.js';
 import { EVIDENCE_BUCKET, signedDownloadUrl } from './storage.js';
 import { scanFields } from './anonymity.js';
@@ -333,6 +334,9 @@ async function decideCoverage(req: IncomingMessage, res: ServerResponse, correla
 
 // ─── Lifecycle mit Gate ──────────────────────────────────────────────────────
 
+/** In diesen Status meldet die Zahlungsbereitschaft `account_paused` (leadCharge.syncBillingReadiness). */
+const PAUSES_BILLING = new Set(['paused', 'suspended']);
+
 async function lifecycle(req: IncomingMessage, res: ServerResponse, correlationId: string, caller: Caller, providerKey: string) {
     const d0 = await readJson(req);
     const to = str(d0.to, 40);
@@ -371,6 +375,29 @@ async function lifecycle(req: IncomingMessage, res: ServerResponse, correlationI
     await supabaseApi.update('providers', { provider_key: providerKey }, patch);
     await reviewLog({ providerKey, subject: 'lifecycle', action: 'transition', from, to, reason, actorId: caller.userId, actorKind: 'reviewer' });
     await supabaseApi.insert('event_log', { type: 'provider_lifecycle_changed', payload: { providerKey, from, to, by: caller.userId ?? 'api_key' } });
+    // `paused` und `suspended` sind ein Eingang der Zahlungsbereitschaft (Grund
+    // `account_paused`). Der Auffang-Lauf des Watchers nimmt pausierte und
+    // gesperrte Anbieter gar nicht auf: Ohne diesen Anstoss kaeme der Grund
+    // nach einer Pause erst in die Spalten, wenn der Anbieter selbst pruefen
+    // laesst, und fiele nach der Reaktivierung erst mit dem naechsten Lauf weg.
+    // Der Wechsel steht an dieser Stelle schon; der Abgleich darf ihn nicht
+    // scheitern lassen.
+    if (PAUSES_BILLING.has(from) || PAUSES_BILLING.has(to)) {
+        await syncBillingReadiness(providerKey).catch(async (err) => {
+            // Anders als an den anderen Stellen holt hier niemand den Abgleich
+            // nach, solange das Konto pausiert oder gesperrt ist. Deshalb wird
+            // der Fehler protokolliert statt verschluckt (Entscheidung
+            // 28.11.2026: protokollieren, den Watcher nicht erweitern). Die
+            // Spalten stimmen wieder, sobald jemand den Abgleich ausloest:
+            // POST /provider/:key/billing/sync oder „Jetzt pruefen".
+            const detail = err instanceof Error ? err.message : String(err);
+            structuredLog('error', 'Billing readiness not synced after lifecycle change — columns keep the previous state', {
+                correlationId, errorCode: 'ERR_BILLING_SYNC_AFTER_LIFECYCLE', severity: 'error', route: req.url, providerKey, from, to, detail,
+            });
+            await supabaseApi.insert('event_log', { type: 'billing_readiness_sync_failed', payload: { providerKey, cause: 'lifecycle', from, to, detail } }).catch(() => { /* das Log oben steht */ });
+            return null;
+        });
+    }
     if (to === 'active' || to === 'limited') {
         await tellProvider(providerKey, d.provider.name, d.provider.contact_email ?? null, d.provider.languages?.[0], 'activated', caller.userId, correlationId);
     } else if (to === 'more_info_required') {

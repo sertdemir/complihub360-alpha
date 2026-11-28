@@ -662,13 +662,25 @@ export async function recheckPaymentMethod(providerKey: string, actorId: string 
 //
 //   - Eigener Anstoss, sofort: Portal-Rueckweg und „Jetzt pruefen", Abo-Start,
 //     -Wechsel und -Kuendigung, Rechnungseinzug, Abgleich einer offenen
-//     Belastung, gescheiterte Belastung.
-//   - Nur ueber diesen Lauf, also bis zu 15 Minuten spaeter: Zustimmung zur
-//     Abrechnung, Reaktivierung nach einer Pause, eine Rechnung, deren Zahlung
-//     erst die Rechnungsliste bei Stripe abholt, der Ablauf der Kulanzfrist,
-//     eine ausserhalb des Portals entfernte Karte. Wer hier schneller sein
+//     Belastung, gescheiterte Belastung. Dazu seit 28.11.2026: Zustimmung zur
+//     Abrechnung (providerApplication.acceptAgreement), jeder Lifecycle-Wechsel
+//     von oder nach `paused`/`suspended` (providerReview.lifecycle) und eine
+//     Rechnung, deren Zahlung die Rechnungsliste bei Stripe abholt (Route
+//     GET /provider/:key/invoices, nur wenn sich eine Zeile geaendert hat).
+//   - Nur ueber diesen Lauf, also bis zu 15 Minuten spaeter: der Ablauf der
+//     Kulanzfrist und eine ausserhalb des Portals entfernte Karte — beides
+//     aendert sich, ohne dass eine Stelle im Code davon erfaehrt. Dazu jeder
+//     eigene Anstoss, dessen Abgleich gescheitert ist: Die Stellen fangen den
+//     Fehler ab, damit ihre eigentliche Aktion steht. Wer hier schneller sein
 //     muss, gibt der Stelle ihren eigenen Anstoss — nicht diesem Lauf einen
 //     kuerzeren Takt.
+//   - Gar nicht ueber diesen Lauf: pausierte und gesperrte Anbieter (Filter
+//     unten). `account_paused` kommt allein ueber den Anstoss beim
+//     Lifecycle-Wechsel in die Spalten oder wenn der Anbieter selbst prueft.
+//     Scheitert dieser Anstoss, holt ihn deshalb niemand nach: Er schreibt
+//     den Fehler ins Protokoll (`billing_readiness_sync_failed`, Fehlercode
+//     ERR_BILLING_SYNC_AFTER_LIFECYCLE). Entscheidung 28.11.2026:
+//     protokollieren, diesen Lauf nicht auf pausierte Konten erweitern.
 //
 // Die Buchung selbst fragt die Karte live bei Stripe ab; ein veraltetes
 // „bereit" fuehrt nie zu einer Buchung ohne Zahlungsmittel.
