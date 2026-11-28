@@ -672,7 +672,8 @@
       "complete": "Vollständig",
       "open": "Offen",
       "ready": "Bereit",
-      "notReady": "Noch nicht möglich"
+      "notReady": "Noch nicht möglich",
+      "inReview": "Eingereicht · in Prüfung"
     },
     "account": {
       "name": "Firmenname",
@@ -698,7 +699,10 @@
       "representative": "Vertretungsberechtigte Person",
       "representativeTitle": "Funktion",
       "insuranceProvider": "Versicherer",
-      "insuranceValidUntil": "Versicherung gültig bis"
+      "insuranceValidUntil": "Versicherung gültig bis",
+      "taxIdHint": "Wird unter „Nachweise“ eingegeben und geprüft. Sie geben sie nicht doppelt ein.",
+      "taxIdGo": "Zu den Nachweisen",
+      "taxIdEmpty": "Noch nicht eingegeben"
     },
     "services": {
       "intro": "Jede Leistung ist ein Stamm; die Länder darunter sind die Märkte, für die Sie eine Freigabe beantragen. Neue Länder starten als „beantragt“ und werden je Land geprüft.",
@@ -885,7 +889,15 @@
         "evidence": "Registerauszug, Versicherung, USt-IdNr.",
         "agreements": "{{done}} von {{total}} Annahmen"
       },
-      "lockedHint": "Einreichen ist möglich, sobald alles unter „Das fehlt noch“ erledigt ist. Wählen Sie einen Punkt, um dorthin zu springen."
+      "lockedHint": "Einreichen ist möglich, sobald alles unter „Das fehlt noch“ erledigt ist. Wählen Sie einen Punkt, um dorthin zu springen.",
+      "inReviewTitle": "Ihr Dossier ist eingereicht",
+      "inReviewBody": "Eingereicht am {{date}}. Ein Mensch bei CompliHub360 prüft es. Im Moment müssen Sie nichts weiter tun. Den Stand sehen Sie im Verification Center; brauchen wir noch etwas, schreiben wir Ihnen per E-Mail.",
+      "inReviewBodyNoDate": "Ein Mensch bei CompliHub360 prüft es. Im Moment müssen Sie nichts weiter tun. Den Stand sehen Sie im Verification Center; brauchen wir noch etwas, schreiben wir Ihnen per E-Mail.",
+      "receiptSent": "Eine Bestätigung ist unterwegs an {{email}}.",
+      "receiptNotSent": "Die Bestätigungsmail konnte nicht verschickt werden. Ihr Dossier ist trotzdem eingereicht; bitte warten Sie nicht auf die E-Mail.",
+      "failedTitle": "Ihr Dossier wurde nicht eingereicht",
+      "failedBody": "Beim Prüfteam ist nichts angekommen. Ihre Eingaben sind gespeichert. Bitte versuchen Sie es erneut; bleibt es dabei, nehmen Sie Kontakt mit uns auf.",
+      "retry": "Erneut versuchen"
     },
     "missing": {
       "account": {

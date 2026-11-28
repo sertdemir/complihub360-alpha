@@ -5,6 +5,8 @@ import { supabaseApi } from './supabase.js';
 import type { Caller } from './providerAuth.js';
 import { categoryAllowanceCheck, getActiveSubscription, loadPricingConfig } from './billing.js';
 import { checkVatId } from './vies.js';
+import { resendSender } from './contact.js';
+import { sendSubmissionReceipt, type ReceiptInput } from './submissionReceipt.js';
 import { sendServicePausedMail } from './mailer.js';
 import { bookingAffected, localeFromCountry, pausedAreasByProvider, requestOf } from './changeImpact.js';
 import { scanFields, type IdentityContext } from './anonymity.js';
@@ -798,20 +800,26 @@ async function evidenceRegistry(req: IncomingMessage, res: ServerResponse, corre
     // unsupported → received, der Reviewer entscheidet am Dokument. Nie wird
     // ein Ausfall von VIES als Ablehnung gespeichert.
     const result = vat.status === 'valid' ? 'independently_verified' : vat.status === 'invalid' ? 'rejected' : 'received';
+    const checkNote = vat.checkedBy === 'format' ? 'Format check: not the pattern of a VAT ID; VIES was not queried'
+        : vat.checkedBy === 'vies' ? `VIES ${vat.status}`
+        : vat.status === 'unsupported' ? 'No registry check: country is outside VIES' : 'No registry check: VIES did not answer';
     const now = new Date().toISOString();
     const inserted = (await supabaseApi.insert('provider_evidence', {
         provider_key: providerKey, evidence_type: 'vat_id', source: 'registry_check', result,
-        identifier: vat.vatId, issuing_authority: 'VIES', covered_entity: vat.name ?? null,
-        registry_reference: `vies:${vat.countryCode}:${vat.checkedAt}`,
-        reviewed_at: result === 'received' ? null : now, reviewer_notes: `VIES ${vat.status}`,
+        // Befund P01 (28.11.2026): eine Nummer mit falschem Aufbau wird abgelehnt,
+        // bevor VIES gefragt wird. Die Aufzeichnung nannte trotzdem VIES als
+        // Quelle. Sie nennt jetzt, wer wirklich geantwortet hat.
+        identifier: vat.vatId, issuing_authority: vat.checkedBy === 'vies' ? 'VIES' : null, covered_entity: vat.name ?? null,
+        registry_reference: vat.checkedBy === 'vies' ? `vies:${vat.countryCode}:${vat.checkedAt}` : null,
+        reviewed_at: result === 'received' ? null : now, reviewer_notes: checkNote,
         upload_confirmed: true,
     })) as any[];
     await supabaseApi.update('providers', { provider_key: providerKey }, {
         vat_id: vat.vatId, vat_id_status: vat.status, vat_id_checked_at: vat.checkedAt, updated_at: now,
         ...(vat.status === 'valid' || vat.status === 'unsupported' ? { billing_country: vat.countryCode } : {}),
     });
-    await reviewLog({ providerKey, subject: 'evidence', subjectId: inserted[0]?.id, action: 'registry_check', to: result, reason: `VIES ${vat.status}`, actorId: caller.userId, actorKind: 'provider' });
-    json(res, 201, { ok: true, evidence: evidenceView(inserted[0]), vat: { status: vat.status, vat_id: vat.vatId, country_code: vat.countryCode, name: vat.name ?? null, checked_at: vat.checkedAt }, correlationId });
+    await reviewLog({ providerKey, subject: 'evidence', subjectId: inserted[0]?.id, action: 'registry_check', to: result, reason: checkNote, actorId: caller.userId, actorKind: 'provider' });
+    json(res, 201, { ok: true, evidence: evidenceView(inserted[0]), vat: { status: vat.status, checked_by: vat.checkedBy, vat_id: vat.vatId, country_code: vat.countryCode, name: vat.name ?? null, checked_at: vat.checkedAt }, correlationId });
 }
 
 // ─── Annahmen (4A) ───────────────────────────────────────────────────────────
@@ -872,7 +880,26 @@ async function submit(res: ServerResponse, correlationId: string, caller: Caller
     });
     await reviewLog({ providerKey, subject: 'lifecycle', action: 'submitted', from: status, to: 'submitted', actorId: caller.userId, actorKind: 'provider' });
     await supabaseApi.insert('event_log', { type: 'provider_application_submitted', payload: { providerKey, services: d.services.length, countries: d.coverage.length, by: caller.userId } });
-    json(res, 200, { ok: true, lifecycle_status: 'submitted', submitted_at: now, correlationId });
+    // Empfangsbestaetigung (Befund P01). Die Einreichung steht schon; scheitert
+    // die Mail, sagt die Antwort das, statt eine Bestaetigung zu behaupten.
+    const receipt = await receiptFor(providerKey, d.provider).catch(() => null);
+    const confirmationSent = await sendSubmissionReceipt({
+        send: resendSender(process.env.RESEND_API_KEY),
+        mailFrom: process.env.MAIL_FROM || 'CompliHub360 <onboarding@resend.dev>',
+        inbox: process.env.CONTACT_INBOX?.trim() || null,
+    }, receipt);
+    await supabaseApi.insert('event_log', { type: confirmationSent ? 'provider_submission_receipt_sent' : 'provider_submission_receipt_failed', payload: { providerKey, hadAddress: !!receipt } }).catch(() => {});
+    json(res, 200, { ok: true, lifecycle_status: 'submitted', submitted_at: now, confirmation_sent: confirmationSent, confirmation_to: confirmationSent ? receipt?.to ?? null : null, correlationId });
+}
+
+/** An wen die Bestaetigung geht: die Kontaktadresse des Anbieters, sonst die
+ *  Adresse der Bewerbung. Vorname und Sprache kommen aus der Bewerbung. */
+async function receiptFor(providerKey: string, provider: any): Promise<ReceiptInput | null> {
+    const apps = (await supabaseApi.select('provider_applications', { provider_key: providerKey }, { limit: 1 }).catch(() => [])) as any[];
+    const app = apps[0] ?? null;
+    const to = (typeof provider.contact_email === 'string' && provider.contact_email.trim()) || (typeof app?.email === 'string' ? app.email : '');
+    if (!to) return null;
+    return { to, firm: provider.name ?? app?.firm ?? '', firstName: app?.first_name ?? null, locale: app?.locale ?? null };
 }
 
 // ─── Verification Center (5B) ────────────────────────────────────────────────

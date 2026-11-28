@@ -59,4 +59,17 @@ describe('checkVatId', () => {
         (globalThis.fetch as never as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('timeout'));
         expect((await checkVatId('DE811193231')).status).toBe('unavailable');
     });
+
+    // Befund P01 (28.11.2026): die Aufzeichnung muss sagen koennen, wer
+    // geantwortet hat — VIES, die Formatpruefung davor, oder niemand.
+    it('says who answered: the format gate, VIES, or nobody', async () => {
+        const f = globalThis.fetch as never as ReturnType<typeof vi.fn>;
+        expect((await checkVatId('XX1')).checkedBy).toBe('format');
+        expect(f).not.toHaveBeenCalled();
+        expect((await checkVatId('US123456789')).checkedBy).toBe('none');
+        f.mockResolvedValueOnce({ ok: true, json: async () => ({ isValid: false }) });
+        expect(await checkVatId('IT00000000000')).toMatchObject({ status: 'invalid', checkedBy: 'vies' });
+        f.mockRejectedValueOnce(new Error('down'));
+        expect(await checkVatId('IT00000000000')).toMatchObject({ status: 'unavailable', checkedBy: 'none' });
+    });
 });
