@@ -105,6 +105,7 @@ then set `WATCHERS_SHADOW=false` to go live.
 | `WATCHERS_TICK_MS` | `300000` | Tick interval (ms) |
 | `SLA_REMINDER_LEAD_HOURS` | `4` | Reminder fires this long before the confirm deadline |
 | `SLA_BREACH_DOWNGRADE_THRESHOLD` | `3` | `breach_count` at which a provider is downgraded |
+| `BILLING_SYNC_MIN_AGE_MIN` | `15` | Billing readiness pass: a provider is re-checked against Stripe and the database no sooner than this many minutes after the last check. `0` re-checks every provider on every tick (the behaviour before 2026-11-28). Direct triggers (portal return, "check now", subscription changes) are not affected. |
 
 ## Events emitted (cockpit "SLA & Trust" lens reads these)
 
