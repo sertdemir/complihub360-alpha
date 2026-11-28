@@ -493,16 +493,18 @@
     }
   },
   "hint": {
-    "title": "Tek bir yanıt Risk Map'inizi netleştirir",
     "message_one": "Geçerliliği henüz açık olan {{count}} yükümlülüğü netleştirir. Birkaç saniye sürer.",
     "message_other": "Geçerliliği henüz açık olan {{count}} yükümlülüğü netleştirir. Birkaç saniye sürer.",
-    "cta": "Yanıt ekle",
     "question": {
       "customers": "Soru: kime ve nasıl satış yaptığınız.",
       "offering": "Soru: ne sattığınız veya sunduğunuz.",
       "establishment": "Soru: işletmenizin nerede kurulu olduğu.",
       "eprProducts": "Soru: hangi ürünleri sattığınız."
     }
+  },
+  "areaHint": {
+    "later_one": "{{area}}: {{count}} yükümlülüğün geçerli olup olmadığı henüz belli değil.",
+    "later_other": "{{area}}: {{count}} yükümlülüğün geçerli olup olmadığı henüz belli değil."
   },
   "outside": {
     "title": "{{market}} pazarında diğer alanlar için Verified Provider’lar",

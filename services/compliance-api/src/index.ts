@@ -727,10 +727,18 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 'engagement_requests',
                 authViaApiKey ? {} : { user_id: authUserId as string },
                 { order: 'created_at.desc', limit: 50 },
-            );
+            ) as Array<Record<string, unknown> & { provider_key?: string }>;
+            // 11A "Alternative available" (Canvas-Wahl 28.11.2026): die Oberflaeche
+            // sucht nach einer verpassten Antwortfrist eine Alternative im selben
+            // Bereich und muss den angefragten Anbieter dabei ausschliessen. Die
+            // Suche kennt nur den anonymen public_ref — deshalb steht er hier an
+            // jeder Anfrage. Ein Lookup je Anbieter, nicht je Zeile.
+            const keys = [...new Set(rows.map((r) => r.provider_key).filter((k): k is string => !!k))];
+            const refs = new Map(await Promise.all(keys.map(async (k) => [k, await refOf(k)] as const)));
+            const withRefs = rows.map((r) => ({ ...r, provider_ref: r.provider_key ? refs.get(r.provider_key) ?? null : null }));
             res.setHeader('x-correlation-id', correlationId);
             res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ ok: true, requests: rows }));
+            res.end(JSON.stringify({ ok: true, requests: withRefs }));
         } catch {
             structuredLog('error', 'Requests list failed', { correlationId, errorCode: 'ERR_REQUESTS_LIST', severity: 'error', route: req.url });
             res.setHeader('x-correlation-id', correlationId);

@@ -20,9 +20,10 @@ import type { SearchProfile } from '../components/wizard/WizardContext';
 import { Button } from '../components/ui/Button';
 import { Banner } from '../components/ui/Banner';
 import { SessionSnapshot, type SnapshotRow } from '../components/user/SessionSnapshot';
-import { ObligationClusters, bestWizardQuestion, type ClusterRow } from '../components/results/ObligationClusters';
+import { ObligationClusters, bestWizardQuestion, areaHints, type ClusterRow } from '../components/results/ObligationClusters';
 import { OutsideFitProviders, type OutsideProvider } from '../components/results/OutsideFitProviders';
 import { AnswersDrawer } from '../components/user/AnswersDrawer';
+import { AreaInfoNeeded } from '../components/results/AreaInfoNeeded';
 import { MatchBasis } from '../components/user/PartnerCard';
 import { PartnerDrawer } from '../components/user/PartnerDrawer';
 import { loadBookingsByKey, type BookingByKey } from '../components/user/DomainProviders';
@@ -81,6 +82,8 @@ type Obligation = {
   outside?: boolean;
   /** Engine-Bereich (TAX, DATA, …) — zaehlt die zusaetzlich geprueften Bereiche. */
   domain?: string;
+  /** Bereich als Wizard-Slug — 5A nennt ihn im Hinweis je Bereich. */
+  area?: string;
   /** Engine-Template-ID ('tax-vat-registration', …). Nur auf Live-Zeilen —
    *  die Design-Fixture hat keine, ist also nicht abhakbar. */
   id?: string;
@@ -201,6 +204,7 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
     // Nur ein ausdrueckliches false: aeltere API-Staende kennen `focus` nicht.
     outside: l.focus === false || undefined,
     domain: l.domain,
+    area: areaSlugOfLaw(l) ?? undefined,
     noSource: l.source_scope === 'placeholder' || undefined,
     severity: l.severity as Severity,
     // Der Engine-Titel ist englisch; die Sprachdateien fuehren ihn fuer alle
@@ -621,7 +625,7 @@ export function ResultsRiskMap() {
     sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, penalty: o.penalty,
     radar: o.radar, evidence: evidenceOf(o), supports: o.supports ?? [], decides: o.decides ?? [],
     rowKey: o.rowKey, phase: o.phase,
-    outside: o.outside,
+    outside: o.outside, area: o.area,
   }));
   // Variante 1 (25.10.2026): Die Engine fuellt auf mindestens vier Bereiche
   // auf. Die Unterzeile nennt diese Bereiche, statt nur die gewaehlten zu
@@ -711,7 +715,8 @@ export function ResultsRiskMap() {
   // Welche eine Frage am meisten klaert — der Hinweis nennt sie, und der Knopf
   // oeffnet genau sie statt der Uebersicht (Feedback CW-F06).
   const bestQuestion = bestWizardQuestion(clusterRows, { fullWizard: true, profile: searchData.query });
-  const settles = bestQuestion.count;
+  // 5A: derselbe Massstab je Bereich.
+  const areaInfo = areaHints(clusterRows, { fullWizard: true, profile: searchData.query });
 
   // Zurueck zur Marktwahl: mit gespeicherter Sitzung die Antworten-Schublade,
   // sonst der Wizard (wie "Edit answers" im Snapshot).
@@ -1127,34 +1132,26 @@ export function ResultsRiskMap() {
           </div>
         )}
 
-        {/* 5B (Canvas 23.10.2026): ein ruhiger Hinweis, nur wenn eine Antwort
-            im heutigen Wizard wirklich etwas klaert. Fragen, die der Wizard
-            noch nicht stellt, verspricht er nicht. */}
-        {settles > 0 && (
-          <div className="mt-10 flex flex-col gap-4 rounded-md bg-brand-light px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-body-md font-semibold text-fg">{t('hint.title')}</p>
-              <p className="mt-0.5 text-body-sm text-fg-secondary">
-                {t('hint.message', { count: settles })}
-                {bestQuestion.step && <> {t(`hint.question.${bestQuestion.step}`)}</>}
-              </p>
-            </div>
-            <Button
-              size="md"
-              className="shrink-0"
-              onClick={() => (canReviewAnswers
+        {/* 5A (Canvas-Wahl 28.11.2026, Figma 4416:7109) ersetzt 5B: der
+            abgenommene Zustand "More information needed" je Bereich, nur wo
+            eine Frage des heutigen Wizards dort etwas klaert. Der Knopf
+            oeffnet genau diese Frage. */}
+        {areaInfo.length > 0 && (
+          <div className="mt-10">
+            <AreaInfoNeeded
+              hints={areaInfo}
+              mapKey={sessionId ?? 'guest'}
+              onAnswer={(step) => (canReviewAnswers
                 ? setAnswersOpen(true)
-                : navigate(`/${locale}/wizard?refine=1${bestQuestion.step ? `&step=${bestQuestion.step}` : ''}`))}
-            >
-              {t('hint.cta')}
-            </Button>
+                : navigate(`/${locale}/wizard?refine=1&step=${step}`))}
+            />
           </div>
         )}
 
         {/* 4A · 1C · 2B (Canvas 23.10.2026, Figma 3881:6782): die Pflichten
             nach Beleg in drei auf- und zuklappbaren Cards. Die Stufe steht im
             Kartenkopf, nicht mehr als Spalte. */}
-        <div className={`${partial.length > 0 || settles > 0 ? 'mt-5' : 'mt-12'}`}>
+        <div className={`${partial.length > 0 || areaInfo.length > 0 ? 'mt-5' : 'mt-12'}`}>
           {/* Lagerorte stehen am Ergebnis, nicht nur im Kopf (Folgeauftrag Lagerung). */}
           <StorageLocations storage={searchData.assessment?.storage} />
           <ObligationClusters rows={clusterRows} />

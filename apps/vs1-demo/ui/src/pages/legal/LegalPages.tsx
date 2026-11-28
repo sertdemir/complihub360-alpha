@@ -521,6 +521,10 @@ const STORAGE_KEYS: { name: string; scope: 'local' | 'session'; en: string; de: 
   { name: 'ch360_keep_waiting', scope: 'local',
     en: 'Requests for which you chose “Keep Waiting”, so that reminder stays hidden. Only in this browser.',
     de: 'Anfragen, bei denen Sie „Weiter warten“ gewählt haben, damit dieser Hinweis ausgeblendet bleibt. Nur in diesem Browser.' },
+  // components/results/AreaInfoNeeded.tsx (Canvas-Wahl 5A, 28.11.2026).
+  { name: 'ch360_info_later', scope: 'local',
+    en: 'Areas of a Risk Map for which you chose “Do This Later”, so that note stays folded into one line. Only in this browser.',
+    de: 'Bereiche einer Risk Map, bei denen Sie „Später erledigen“ gewählt haben, damit dieser Hinweis auf eine Zeile eingeklappt bleibt. Nur in diesem Browser.' },
   { name: 'ch360_booking_confirmed_<id>', scope: 'session',
     en: 'The confirmation of a booking you have just made, including your message, so the page survives a reload. Cleared when you close the tab.',
     de: 'Die Bestätigung einer gerade getätigten Buchung samt Ihrer Nachricht, damit die Seite ein Neuladen übersteht. Wird beim Schließen des Tabs verworfen.' },

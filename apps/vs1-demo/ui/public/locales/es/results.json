@@ -493,16 +493,18 @@
     }
   },
   "hint": {
-    "title": "Una respuesta hace su Risk Map más precisa",
     "message_one": "Aclara {{count}} obligación cuya relevancia aún está abierta. Solo unos segundos.",
     "message_other": "Aclara {{count}} obligaciones cuya relevancia aún está abierta. Solo unos segundos.",
-    "cta": "Añadir respuesta",
     "question": {
       "customers": "La pregunta: a quién vende y cómo.",
       "offering": "La pregunta: qué vende u ofrece.",
       "establishment": "La pregunta: dónde está establecida su empresa.",
       "eprProducts": "La pregunta: qué productos vende."
     }
+  },
+  "areaHint": {
+    "later_one": "{{area}}: aún no está claro si se aplica {{count}} obligación.",
+    "later_other": "{{area}}: aún no está claro si se aplican {{count}} obligaciones."
   },
   "outside": {
     "title": "Verified Providers en {{market}} para otras áreas",

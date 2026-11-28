@@ -493,16 +493,18 @@
     }
   },
   "hint": {
-    "title": "Eine Angabe macht Ihre Risk Map genauer",
     "message_one": "Damit klärt sich {{count}} Pflicht, deren Relevanz noch offen ist. Dauert wenige Sekunden.",
     "message_other": "Damit klären sich {{count}} Pflichten, deren Relevanz noch offen ist. Dauert wenige Sekunden.",
-    "cta": "Angabe ergänzen",
     "question": {
       "customers": "Die Frage: an wen und wie Sie verkaufen.",
       "offering": "Die Frage: was Sie verkaufen oder anbieten.",
       "establishment": "Die Frage: wo Ihr Unternehmen ansässig ist.",
       "eprProducts": "Die Frage: welche Produkte Sie verkaufen."
     }
+  },
+  "areaHint": {
+    "later_one": "{{area}}: Ob {{count}} Pflicht gilt, ist noch offen.",
+    "later_other": "{{area}}: Ob {{count}} Pflichten gelten, ist noch offen."
   },
   "outside": {
     "title": "Verified Provider in {{market}} für andere Bereiche",

@@ -10,6 +10,10 @@ import { ThreadDrawer } from '../../components/shared/ThreadDrawer';
 import { RequestActionsDrawer, type RequestActionsTarget } from '../../components/user/RequestActionsDrawer';
 import { useRequestContext } from '../../lib/requestContext';
 import { anonProviderLabel, type UserRequestRow } from '../../api/requests';
+import { runSearch, type AnonProvider } from '../../api/search';
+import type { SearchProfile } from '../../components/wizard/WizardContext';
+import { AlternativeMatchPanel, pickAlternative } from '../../components/user/AlternativeMatchPanel';
+import { PartnerDrawer } from '../../components/user/PartnerDrawer';
 
 // ─── Anfragen — der Reiter in der Termine-Seite ──────────────────────────────
 // Canvas "Anfragen · Varianten" (Nutzer-Wahl 2026-09-01): 1C — Anfragen ist
@@ -57,6 +61,30 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
     try { localStorage.setItem(KEEP_WAITING_KEY, JSON.stringify([...next])); } catch { /* kein Speicher */ }
     return next;
   });
+
+  // 11A (Canvas-Wahl 28.11.2026): "See Another Match" sucht im Bereich und
+  // Markt der Anfrage einen anderen Anbieter und zeigt ihn hier, anonym.
+  // Findet die Suche keinen (oder kennt die Anfrage den Ref nicht), bleibt es
+  // beim bisherigen Weg zur Bereichsseite — die Copy "Another provider may be
+  // available" erscheint nur, wenn es wirklich einen gibt.
+  const [alternatives, setAlternatives] = useState<Record<string, AnonProvider | 'loading'>>({});
+  const [review, setReview] = useState<{ provider: AnonProvider; area: string; country: string } | null>(null);
+  const seeAnotherMatch = async (r: UserRequestRow) => {
+    const toArea = () => navigate(`/${locale}/dashboard/workbench/${r.category ?? ''}`);
+    if (!r.category || !r.country || !r.providerRef) { toArea(); return; }
+    setAlternatives((prev) => ({ ...prev, [r.uuid]: 'loading' }));
+    let alt: AnonProvider | null = null;
+    try {
+      const res = await runSearch({ country: r.country, categories: [r.category] as SearchProfile['categories'] });
+      alt = pickAlternative(res.providers ?? [], r.providerRef);
+    } catch { alt = null; }
+    setAlternatives((prev) => { const next = { ...prev }; if (alt) next[r.uuid] = alt; else delete next[r.uuid]; return next; });
+    if (!alt) toArea();
+  };
+  const keepCurrent = (uuid: string) => {
+    setAlternatives((prev) => { const next = { ...prev }; delete next[uuid]; return next; });
+    keepWaiting(uuid);
+  };
 
   const effective = (rows ?? []).map((r) => {
     if (withdrawnIds.has(r.uuid)) {
@@ -113,6 +141,7 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
   const karte = (r: UserRequestRow & { replyOverdue?: boolean }) => {
     const f = frist(r);
     const overduePanel = r.replyOverdue && !waiting.has(r.uuid);
+    const alt = alternatives[r.uuid];
     return (
       <div key={r.uuid}>
       <RequestCard
@@ -146,10 +175,19 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
         }
       />
       {/* D1 (Figma 3634:3053): der abgenommene Zustand unter der Anfrage.
-          "See Another Match" zeigt die Anbieter des Bereichs — geteilt wird
-          dabei nichts; das passiert erst bei einer neuen Buchung mit der
-          Pruefung davor (I2). */}
-      {overduePanel && (
+          "See Another Match" zeigt eine Alternative an Ort und Stelle (11A,
+          Figma 4416:6844) — geteilt wird dabei nichts; das passiert erst bei
+          einer neuen Buchung mit der Pruefung davor (I2). */}
+      {overduePanel && alt && alt !== 'loading' && (
+        <div className="px-5 pb-4">
+          <AlternativeMatchPanel
+            provider={alt}
+            onReview={() => setReview({ provider: alt, area: r.category ?? '', country: r.country ?? '' })}
+            onKeep={() => keepCurrent(r.uuid)}
+          />
+        </div>
+      )}
+      {overduePanel && (!alt || alt === 'loading') && (
         <div className="px-5 pb-4">
           <div role="status" className="flex items-start gap-3.5 rounded-xl border border-stroke-subtle bg-surface-secondary px-[18px] py-4">
             <Clock size={18} className="mt-0.5 shrink-0 text-warning-text dark:text-warning-300" aria-hidden />
@@ -158,7 +196,7 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
               <p className="mt-1 text-body-xs leading-relaxed text-fg-secondary">{t('common:states.providerResponseOverdue.message')}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" className={outlineBrandClass} onClick={() => keepWaiting(r.uuid)}>{t('common:states.actions.keepWaiting')}</Button>
-                <Button size="sm" variant="ghost" className="text-fg-brand" onClick={() => navigate(`/${locale}/dashboard/workbench/${r.category ?? ''}`)}>
+                <Button size="sm" variant="ghost" className="text-fg-brand" disabled={alt === 'loading'} onClick={() => { void seeAnotherMatch(r); }}>
                   {t('common:states.actions.seeAnotherMatch')}
                 </Button>
               </div>
@@ -226,6 +264,12 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
       </div>
       )}
 
+      <PartnerDrawer
+        open={review !== null}
+        onClose={() => setReview(null)}
+        provider={review?.provider ?? null}
+        opportunity={review ? { areaCode: review.area, countries: [review.country] } : null}
+      />
       <ThreadDrawer open={!!threadFor} engagementId={threadFor} viewer="user" onClose={() => { setThreadFor(null); if (deepThread) { searchParams.delete('thread'); setSearchParams(searchParams, { replace: true }); } }} />
       <RequestActionsDrawer
         target={actionsFor}

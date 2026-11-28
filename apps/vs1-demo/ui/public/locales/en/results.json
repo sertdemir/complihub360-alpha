@@ -529,16 +529,18 @@
     }
   },
   "hint": {
-    "title": "One answer makes your Risk Map more precise",
     "message_one": "It settles {{count}} obligation whose relevance is still open. Takes a few seconds.",
     "message_other": "It settles {{count}} obligations whose relevance is still open. Takes a few seconds.",
-    "cta": "Add answer",
     "question": {
       "customers": "The question: who you sell to and how.",
       "offering": "The question: what you sell or provide.",
       "establishment": "The question: where your business is established.",
       "eprProducts": "The question: which products you sell."
     }
+  },
+  "areaHint": {
+    "later_one": "{{area}}: whether {{count}} obligation applies is still open.",
+    "later_other": "{{area}}: whether {{count}} obligations apply is still open."
   },
   "outside": {
     "title": "Verified Providers in {{market}} for other areas",

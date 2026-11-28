@@ -1229,23 +1229,39 @@ describe('ResultsRiskMap · reopening a saved session', () => {
   });
 });
 
-// ─── 5B nach D1 (24.10.2026): der Hinweis zaehlt nur, was der Knopf erreicht ──
-describe('ResultsRiskMap · hint "one answer makes your map more precise"', () => {
-  const physical = law({ id: 'prod-safety', title: 'Product safety', state: 'likely', evidence: { supports: ['consumer_sales'], decides: ['physical_goods'] } });
+// ─── 5A (Canvas-Wahl 28.11.2026): "More information needed" je Bereich ─────
+// Ersetzt den Seitenhinweis 5B. Ein Bereich erscheint nur, wenn eine Frage des
+// heutigen Wizards dort etwas klaert; der Knopf oeffnet genau diese Frage.
+describe('ResultsRiskMap · More information needed per area (5A)', () => {
+  const physical = law({ id: 'prod-safety', title: 'Product safety', domain: 'product-compliance', state: 'likely', evidence: { supports: ['consumer_sales'], decides: ['physical_goods'] } });
+  const vat = law({ id: 'vat-oss', title: 'OSS return', domain: 'tax-vat', state: 'likely', evidence: { supports: [], decides: ['consumer_sales'] } });
+  const settled = law({ id: 'gdpr', title: 'GDPR record', domain: 'data-privacy', state: 'confirmed', evidence: { supports: ['consumer_sales'], decides: [] } });
+  beforeEach(() => localStorage.clear());
 
-  it('a guest is sent to the full wizard, so the offering question counts', async () => {
+  it('a guest sees one state per area that a wizard question settles — not for settled areas', async () => {
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['product-compliance', 'tax-vat', 'data-privacy'] }));
+    runSearch.mockResolvedValue({ providers: [], laws: [physical, vat, settled] });
+    renderPage();
+    expect(await screen.findByText('Product safety')).toBeInTheDocument();
+    expect(screen.getAllByText('common:states.moreInfoNeeded.heading')).toHaveLength(2);
+    expect(screen.getByText('userws:domain.productCompliance')).toBeInTheDocument();
+    expect(screen.getByText('userws:domain.taxVat')).toBeInTheDocument();
+    expect(screen.queryByText('userws:domain.dataPrivacy')).not.toBeInTheDocument();
+  });
+
+  it('"Do This Later" folds the area to one line that keeps the way to the question', async () => {
     localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['product-compliance'] }));
     runSearch.mockResolvedValue({ providers: [], laws: [physical] });
     renderPage();
-    expect(await screen.findByText('Product safety')).toBeInTheDocument();
-    expect(screen.getByText('hint.title')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'common:states.actions.doThisLater' }));
+    expect(screen.queryByText('common:states.moreInfoNeeded.heading')).not.toBeInTheDocument();
+    expect(screen.getByText('areaHint.later#1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'common:states.actions.answerQuestions' })).toBeInTheDocument();
   });
 
-  // Angemeldete sehen die Sitzungsansicht (SessionSnapshot): dort gibt es den
-  // Hinweis nicht, die Antworten erreicht man ueber "Edit answers". Bis
-  // 24.10.2026 stand hier "die Schublade kann es nicht" — der Test bestand,
-  // weil der Hinweis in dieser Ansicht gar nicht vorkommt.
-  it('the signed-in snapshot shows no 5B hint — answers are edited via "Edit answers"', async () => {
+  // Angemeldete sehen die Sitzungsansicht (SessionSnapshot); dort fuehrt
+  // "Edit answers" zu den Antworten, ein Hinweis steht dort nicht.
+  it('the signed-in snapshot shows no area state', async () => {
     auth.isLoggedIn = true;
     fetchSessions.mockResolvedValue([{
       id: 's1', country: 'DE', markets: ['DE'], categories: ['product-compliance'], label: 'Germany',
@@ -1255,7 +1271,7 @@ describe('ResultsRiskMap · hint "one answer makes your map more precise"', () =
     runSearch.mockResolvedValue({ providers: [], laws: [physical] });
     renderPage('/en/results?session=s1');
     expect(await screen.findByText('Product safety')).toBeInTheDocument();
-    expect(screen.queryByText('hint.title')).not.toBeInTheDocument();
+    expect(screen.queryByText('common:states.moreInfoNeeded.heading')).not.toBeInTheDocument();
   });
 });
 
