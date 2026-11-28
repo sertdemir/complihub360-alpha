@@ -33,6 +33,10 @@ export interface VatCheckResult {
     /** Company name as returned by the member state, when disclosed. */
     name?: string | null;
     checkedAt: string;
+    /** Wer geantwortet hat. 'format': die Nummer hat nicht den Aufbau einer
+     *  USt-IdNr., VIES wurde NICHT gefragt. 'vies': VIES hat geantwortet.
+     *  'none': keine Auskunft (Land ausserhalb von VIES oder Ausfall). */
+    checkedBy: 'format' | 'vies' | 'none';
 }
 
 /** 'de 811193231' / 'DE-811193231' → 'DE811193231'. Greece files under EL. */
@@ -48,27 +52,27 @@ export async function checkVatId(raw: string): Promise<VatCheckResult> {
     const number = vatId.slice(2);
 
     if (!/^[A-Z]{2}[A-Z0-9]{2,}$/.test(vatId)) {
-        return { status: 'invalid', vatId, countryCode, checkedAt };
+        return { status: 'invalid', vatId, countryCode, checkedAt, checkedBy: 'format' };
     }
     // Non-EU providers (UK, TR, US …) are legitimate — VIES simply cannot
     // speak for them, so we record 'unsupported' instead of a false negative.
     if (!VIES_COUNTRIES.has(countryCode)) {
-        return { status: 'unsupported', vatId, countryCode, checkedAt };
+        return { status: 'unsupported', vatId, countryCode, checkedAt, checkedBy: 'none' };
     }
 
     try {
         const res = await fetch(`${VIES_BASE}/ms/${countryCode}/vat/${number}`, {
             signal: AbortSignal.timeout(12_000),
         });
-        if (!res.ok) return { status: 'unavailable', vatId, countryCode, checkedAt };
+        if (!res.ok) return { status: 'unavailable', vatId, countryCode, checkedAt, checkedBy: 'none' };
         const body = await res.json() as { isValid?: boolean; name?: string };
         // VIES returns '---' when the member state withholds the name.
         const name = body.name && body.name !== '---' ? body.name : null;
-        return { status: body.isValid ? 'valid' : 'invalid', vatId, countryCode, name, checkedAt };
+        return { status: body.isValid ? 'valid' : 'invalid', vatId, countryCode, name, checkedAt, checkedBy: 'vies' };
     } catch {
         structuredLog('warn', 'VIES check unavailable', {
             correlationId: 'vies', route: 'vies/check', severity: 'warning', errorCode: 'ERR_VIES',
         });
-        return { status: 'unavailable', vatId, countryCode, checkedAt };
+        return { status: 'unavailable', vatId, countryCode, checkedAt, checkedBy: 'none' };
     }
 }
