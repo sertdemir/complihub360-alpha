@@ -171,7 +171,7 @@ color.feedback.success.background
 color.feedback.success.foreground
 color.feedback.warning.foreground
 color.feedback.error.foreground
-color.brand.partnerBadge.background                   (→ Gold-500, Verified-Partner only)
+color.brand.partnerBadge.background                   (→ Gold-500; badge token, always with label)
 color.brand.partnerBadge.foreground
 color.brand.partnerBadge.hover
 color.focus.ring                                      (→ Ink, dark Parchment + 0.2 alpha halo)

@@ -63,7 +63,7 @@ Examples:
 - `color.action.primary.foreground.default` → `neutral.50` (white-ish)
 - `color.action.danger.background.default` → `error.500` — destructive actions
 - `color.feedback.success.background`, `.foreground`, `.border` — for status messages
-- `color.brand.partnerBadge` → Gold-500 (Verified-Partner exclusive — see doctrine)
+- `color.brand.partnerBadge` → Gold-500 (token used only by the Verified-Partner badge, always together with its text label — see doctrine)
 - `color.brand.partnerBadge.hover` → Gold-600
 - `color.focus.ring` → Ink (dark Parchment) — since 2026-11-28, was Petrol-500
 
