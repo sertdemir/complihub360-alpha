@@ -11,6 +11,7 @@ import { sendServicePausedMail } from './mailer.js';
 import { bookingAffected, localeFromCountry, pausedAreasByProvider, requestOf } from './changeImpact.js';
 import { scanFields, type IdentityContext } from './anonymity.js';
 import { readActiveSince } from './activeSince.js';
+import { syncBillingReadiness } from './leadCharge.js';
 import {
     EVIDENCE_ALLOWED_MIME, EVIDENCE_BUCKET, EVIDENCE_MAX_BYTES, evidenceObjectPath, objectInfo, signedUploadUrl,
 } from './storage.js';
@@ -848,6 +849,12 @@ async function acceptAgreement(req: IncomingMessage, res: ServerResponse, correl
         accepted_by_user_id: caller.userId, audit_ref: auditRef,
     })) as any[];
     await supabaseApi.insert('event_log', { type: 'provider_agreement_accepted', payload: { providerKey, agreementType: type, version, by: caller.userId } });
+    // Die Zustimmung zur Abrechnung ist eine der Bedingungen der
+    // Zahlungsbereitschaft. Ohne diesen Anstoss bliebe `billing_ready` stehen,
+    // bis der Auffang-Lauf des Watchers den Anbieter wieder aufnimmt. Die
+    // Annahme steht an dieser Stelle schon; scheitert der Abgleich, holt ihn
+    // der Auffang-Lauf nach.
+    if (type === 'billing_authorization') await syncBillingReadiness(providerKey).catch(() => null);
     json(res, 201, { ok: true, agreement: { agreement_type: type, version, language, accepted_at: now, accepted_by_name: name, id: inserted[0]?.id }, correlationId });
 }
 

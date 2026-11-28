@@ -2588,7 +2588,13 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
         // polling stays until one is; the wall was never the reason.
         const providerKey = (req.url || '').split('/')[4];
         try {
-            await syncOpenInvoices(providerKey).catch(() => { /* list still renders */ });
+            const settled = await syncOpenInvoices(providerKey).catch(() => 0 /* list still renders */);
+            // Eine Rechnung, die eben auf paid/void/failed gewechselt ist, zaehlt
+            // nicht mehr als ueberfaellig. Ohne diesen Anstoss bliebe
+            // `overdue_invoice` stehen, bis der Auffang-Lauf des Watchers den
+            // Anbieter wieder aufnimmt. Nur bei einer echten Aenderung — die
+            // Liste oeffnet der Anbieter oft, der Abgleich fragt Stripe.
+            if (settled > 0) await syncBillingReadiness(providerKey).catch(() => null);
             const all = (await supabaseApi.select('invoices', { provider_key: providerKey }, { order: 'period.desc', limit: 24 })) as any[];
             // B7: ein `draft` ist bei Stripe angelegt, aber noch keine Rechnung an
             // den Anbieter — der naechste Monatslauf nimmt ihn auf. Nicht zeigen.

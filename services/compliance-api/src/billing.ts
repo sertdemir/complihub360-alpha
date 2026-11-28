@@ -869,8 +869,12 @@ export async function handleBillingPreview(res: ServerResponse, correlationId: s
 
 // Webhook-Ersatz: Zahlungsstatus offener Stripe-Rechnungen nachziehen, wenn
 // der Anbieter seine Rechnungsliste oeffnet (nur offene Zeilen, max. 5).
-export async function syncOpenInvoices(providerKey: string): Promise<void> {
-    if (!isStripeConfigured()) return;
+// Gibt zurueck, wie viele Zeilen den Status gewechselt haben: Eine offene
+// Rechnung weniger aendert die Zahlungsbereitschaft, und der Aufrufer stoesst
+// deren Abgleich nur dann an.
+export async function syncOpenInvoices(providerKey: string): Promise<number> {
+    if (!isStripeConfigured()) return 0;
+    let changed = 0;
     const rows = (await supabaseApi.select('invoices', { provider_key: providerKey, status: 'open' }, { limit: 5 })) as
         Array<{ id: string; stripe_invoice_id?: string | null }>;
     for (const row of rows) {
@@ -888,7 +892,9 @@ export async function syncOpenInvoices(providerKey: string): Promise<void> {
                     status: mapped,
                     ...(mapped === 'paid' ? { paid_at: inv.status_transitions?.paid_at ? new Date(inv.status_transitions.paid_at * 1000).toISOString() : new Date().toISOString() } : {}),
                 });
+                changed++;
             }
         } catch { /* keep row as-is; next visit retries */ }
     }
+    return changed;
 }

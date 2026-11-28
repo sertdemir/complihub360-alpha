@@ -4034,13 +4034,17 @@ describe('Review-Arbeitsplatz (6A/7A/8A): nur Admin, Zell-Aktionen, Gate', () =>
         const cell = db.provider_service_coverage.find((c: any) => c.service_id === serviceId);
         await adminApi(`/api/v1/admin/review/neue-kanzlei/coverage/${cell.id}`, { method: 'POST', body: JSON.stringify({ action: 'approve' }) });
 
-        // Der Anbieter steht auf billing_ready=false mit Grund 'no_payment_method'.
-        // Vorher stand genau das in `missing`, und weil niemand das Flag setzte,
-        // ging das Gate fuer keinen Anbieter je auf. Jetzt wird es GEMELDET.
+        // Der Anbieter steht auf billing_ready=false. Vorher stand genau das in
+        // `missing`, und weil niemand das Flag setzte, ging das Gate fuer keinen
+        // Anbieter je auf. Jetzt wird es GEMELDET.
+        // Die Gruende sind seit 28.11.2026 die gerechneten, nicht mehr der
+        // Platzhalter aus dem Fixture: Die Zustimmung zur Abrechnung in
+        // fillDossier stoesst den Abgleich an, und dem Bewerber fehlen Karte,
+        // Rechnungsangaben und Tarif.
         const offen = await adminApi('/api/v1/admin/review/neue-kanzlei/gate');
         expect(offen.body.gate.missing).toEqual([]);
         expect(offen.body.gate.ok).toBe(true);
-        expect(offen.body.gate.billing).toEqual({ ready: false, blocks_chargeable_booking: ['not_ready', 'no_payment_method'] });
+        expect(offen.body.gate.billing).toEqual({ ready: false, blocks_chargeable_booking: ['not_ready', 'no_payment_method', 'incomplete_billing_info', 'inactive_subscription'] });
 
         // Aktivieren OHNE billing_ready anzufassen.
         const auf = await adminApi('/api/v1/admin/review/neue-kanzlei/lifecycle', { method: 'POST', body: JSON.stringify({ to: 'active' }) });
@@ -6967,5 +6971,248 @@ describe('Saved providers — merken, Liste, vergessen', () => {
         (db.sessions ??= []).push({ id: fremd, user_id: randomUUID() });
         await api(`/api/v1/me/saved-providers/${refOf('test-kanzlei')}`, { method: 'PUT', auth: 'jwt', body: JSON.stringify({ session_id: fremd }) });
         expect(db.saved_providers[0].session_id ?? null).toBeNull();
+    });
+});
+
+// ─── Zahlungsbereitschaft: eigener Anstoss statt Auffang-Lauf (28.11.2026) ───
+//
+// Drei Stellen aendern einen Eingang der Zahlungsbereitschaft und stiessen den
+// Abgleich nicht an: die Zustimmung zur Abrechnung, der Lifecycle-Wechsel von
+// und nach paused/suspended, die Rechnungsliste. `billing_ready` stimmte dort
+// erst, wenn der Watcher den Anbieter wieder aufnahm — bei pausierten Konten
+// gar nicht, die laesst der Watcher aus.
+//
+// Je Stelle steht hier fest: (1) der Abgleich laeuft sofort, fuer genau diesen
+// Anbieter — der zweite Anbieter im Test bleibt unberuehrt; (2) scheitert der
+// Abgleich, steht die eigentliche Aktion trotzdem.
+describe('Zahlungsbereitschaft: Anstoss bei Zustimmung, Lifecycle-Wechsel und Rechnungsliste', () => {
+    const tag = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    const anbieter = (key: string) => db.providers.find((p: any) => p.provider_key === key);
+    const zustimmung = (key: string) => (db.provider_agreement_acceptance ??= []).push({ id: randomUUID(), provider_key: key, agreement_type: 'billing_authorization', version: '2026-09', superseded_at: null });
+    /** Ein zweiter Anbieter, dem alles fehlt. Wuerde er mitgeprueft, staende danach ein Zeitstempel in seiner Zeile. */
+    const unbeteiligt = () => seedProvider({ provider_key: 'andere-kanzlei', stripe_customer_id: 'cus_andere', lifecycle_status: 'active', billing_ready: true, billing_block_reasons: [], billing_synced_at: null });
+    const stripeFaelltAus = async () => {
+        const { StripeError } = await import('../stripe.js');
+        stripeMock.getCustomerBilling.mockRejectedValue(new StripeError('customers/cus_x', 500, { error: { message: 'boom', type: 'api_error' } }));
+    };
+    const geprueft = () => stripeMock.getCustomerBilling.mock.calls.map((c: any[]) => c[0]);
+
+    // ── 1. Zustimmung zur Abrechnung ─────────────────────────────────────────
+    describe('Zustimmung zur Abrechnung', () => {
+        const annehmen = (agreement_type: string, version = '2026-09') =>
+            own('/agreements', { method: 'POST', body: JSON.stringify({ agreement_type, version, language: 'de', accepted_by_name: 'Anna Beispiel' }) });
+        function ohneZustimmung() {
+            seedApplicant({ stripe_customer_id: 'cus_neue', lifecycle_status: 'active', billing_ready: false, billing_block_reasons: ['withdrawn_authorization'], billing_synced_at: null });
+            seedPricing(); seedSubscription('neue-kanzlei', 'growth');
+            unbeteiligt();
+        }
+
+        it('die Annahme macht sofort zahlungsbereit — fuer diesen Anbieter, keinen anderen', async () => {
+            ohneZustimmung();
+            const r = await annehmen('billing_authorization');
+            expect(r.status).toBe(201);
+            expect(anbieter('neue-kanzlei')).toMatchObject({ billing_ready: true, billing_block_reasons: [] });
+            expect(anbieter('neue-kanzlei').billing_synced_at).toBeTruthy();
+            expect(db.event_log.filter((e: any) => e.type === 'billing_readiness_changed').map((e: any) => e.payload.providerKey)).toEqual(['neue-kanzlei']);
+            expect(geprueft()).toEqual(['cus_neue']);
+            expect(anbieter('andere-kanzlei').billing_synced_at).toBeNull();
+        });
+
+        it('eine neue Fassung loest die alte ab und stoesst wieder an', async () => {
+            ohneZustimmung();
+            await annehmen('billing_authorization', '2026-09');
+            const zuerst = anbieter('neue-kanzlei').billing_synced_at;
+            await new Promise((r) => setTimeout(r, 5));
+            expect((await annehmen('billing_authorization', '2026-12')).status).toBe(201);
+            expect(geprueft()).toEqual(['cus_neue', 'cus_neue']);
+            expect(anbieter('neue-kanzlei').billing_synced_at > zuerst).toBe(true);
+            expect(anbieter('neue-kanzlei')).toMatchObject({ billing_ready: true, billing_block_reasons: [] });
+        });
+
+        it('eine andere Annahme ist kein Eingang der Zahlungsbereitschaft — kein Abgleich', async () => {
+            ohneZustimmung();
+            expect((await annehmen('privacy_notice')).status).toBe(201);
+            expect(geprueft()).toEqual([]);
+            expect(anbieter('neue-kanzlei').billing_synced_at).toBeNull();
+        });
+
+        it('scheitert der Abgleich, steht die Annahme trotzdem', async () => {
+            ohneZustimmung();
+            await stripeFaelltAus();
+            const r = await annehmen('billing_authorization');
+            expect(r.status).toBe(201);
+            expect(r.body.agreement).toMatchObject({ agreement_type: 'billing_authorization', version: '2026-09' });
+            expect(db.provider_agreement_acceptance.filter((a: any) => a.provider_key === 'neue-kanzlei' && !a.superseded_at)).toHaveLength(1);
+            expect(db.event_log.map((e: any) => e.type)).toContain('provider_agreement_accepted');
+            // Der Abgleich wurde versucht; die Spalten behalten den alten Stand,
+            // bis der Auffang-Lauf ihn nachholt.
+            expect(geprueft()).toEqual(['cus_neue']);
+            expect(anbieter('neue-kanzlei')).toMatchObject({ billing_ready: false, billing_block_reasons: ['withdrawn_authorization'] });
+        });
+    });
+
+    // ── 2. Lifecycle-Wechsel von und nach paused / suspended ─────────────────
+    describe('Lifecycle-Wechsel von und nach paused und suspended', () => {
+        const wechsel = (to: string, reason?: string) =>
+            adminApi('/api/v1/admin/review/neue-kanzlei/lifecycle', { method: 'POST', body: JSON.stringify({ to, ...(reason ? { reason } : {}) }) });
+        function aktivUndBereit() {
+            seedApplicant({ stripe_customer_id: 'cus_neue', lifecycle_status: 'active', partner_status: 'active', billing_ready: true, billing_block_reasons: [], billing_synced_at: null });
+            seedPricing(); seedSubscription('neue-kanzlei', 'growth'); zustimmung('neue-kanzlei');
+            unbeteiligt();
+        }
+
+        it.each([['paused'], ['suspended']])('nach %s: `account_paused` steht sofort in den Spalten', async (to) => {
+            aktivUndBereit();
+            const r = await wechsel(to, 'Auf Wunsch des Anbieters');
+            expect(r.status).toBe(200);
+            expect(anbieter('neue-kanzlei')).toMatchObject({ lifecycle_status: to, billing_ready: false, billing_block_reasons: ['account_paused'] });
+            expect(geprueft()).toEqual(['cus_neue']);
+            expect(anbieter('andere-kanzlei').billing_synced_at).toBeNull();
+        });
+
+        it('zurueck aus der Pause: der Grund faellt mit der Reaktivierung weg, nicht erst mit dem Watcher', async () => {
+            // Die Reaktivierung laeuft durch das Gate — also ein vollstaendiges Dossier.
+            seedApplicant({ stripe_customer_id: 'cus_neue' });
+            seedPricing(); seedSubscription('neue-kanzlei', 'growth');
+            const serviceId = await fillDossier();
+            await own('/submit', { method: 'POST', body: '{}' });
+            await wechsel('under_verification');
+            for (const e of db.provider_evidence.filter((x: any) => x.source === 'document')) {
+                await adminApi(`/api/v1/admin/review/neue-kanzlei/evidence/${e.id}`, { method: 'POST', body: JSON.stringify({ result: 'reviewed' }) });
+            }
+            db.provider_evidence.push({ id: randomUUID(), provider_key: 'neue-kanzlei', evidence_type: 'representative_identity', source: 'registry_check', result: 'independently_verified', upload_confirmed: true });
+            const de = db.provider_service_coverage.find((c: any) => c.service_id === serviceId && c.country_code === 'DE');
+            await adminApi(`/api/v1/admin/review/neue-kanzlei/coverage/${de.id}`, { method: 'POST', body: JSON.stringify({ action: 'approve' }) });
+            expect((await wechsel('active')).status).toBe(200);
+            expect((await wechsel('paused', 'Auf Wunsch des Anbieters')).status).toBe(200);
+            expect(anbieter('neue-kanzlei')).toMatchObject({ billing_ready: false, billing_block_reasons: ['account_paused'] });
+
+            stripeMock.getCustomerBilling.mockClear();
+            const zurueck = await wechsel('active');
+            expect(zurueck.status).toBe(200);
+            expect(anbieter('neue-kanzlei')).toMatchObject({ lifecycle_status: 'active', billing_ready: true, billing_block_reasons: [] });
+            expect(geprueft()).toEqual(['cus_neue']);
+        });
+
+        it('ein Wechsel ohne Pause oder Sperre ist kein Eingang — kein Abgleich', async () => {
+            seedApplicant({ stripe_customer_id: 'cus_neue', lifecycle_status: 'submitted', billing_synced_at: null });
+            expect((await wechsel('under_verification')).status).toBe(200);
+            expect(geprueft()).toEqual([]);
+            expect(anbieter('neue-kanzlei').billing_synced_at).toBeNull();
+        });
+
+        it('scheitert der Abgleich, steht der Wechsel trotzdem — mit Protokoll', async () => {
+            aktivUndBereit();
+            await stripeFaelltAus();
+            const r = await wechsel('paused', 'Auf Wunsch des Anbieters');
+            expect(r.status).toBe(200);
+            expect(r.body).toMatchObject({ ok: true, from: 'active', to: 'paused' });
+            expect(anbieter('neue-kanzlei')).toMatchObject({ lifecycle_status: 'paused', partner_status: 'inactive' });
+            expect(db.event_log.map((e: any) => e.type)).toContain('provider_lifecycle_changed');
+            expect(db.provider_review_log.some((l: any) => l.action === 'transition' && l.to_value === 'paused')).toBe(true);
+            expect(geprueft()).toEqual(['cus_neue']);
+            // Alter Stand bleibt stehen; die Buchung ist ueber den Lifecycle ohnehin gesperrt.
+            expect(anbieter('neue-kanzlei')).toMatchObject({ billing_ready: true, billing_block_reasons: [] });
+            // Pausierte Konten nimmt der Watcher nicht auf — niemand holt den
+            // Abgleich nach. Deshalb steht der Fehler im Protokoll, mit Anbieter
+            // und Wechsel, damit ihn jemand findet und den Abgleich ausloest.
+            const fehler = db.event_log.filter((e: any) => e.type === 'billing_readiness_sync_failed');
+            expect(fehler).toHaveLength(1);
+            expect(fehler[0].payload).toMatchObject({ providerKey: 'neue-kanzlei', cause: 'lifecycle', from: 'active', to: 'paused' });
+            expect(fehler[0].payload.detail).toBeTruthy();
+        });
+
+        it('laeuft der Abgleich durch, steht kein Fehler im Protokoll', async () => {
+            aktivUndBereit();
+            expect((await wechsel('paused', 'Auf Wunsch des Anbieters')).status).toBe(200);
+            expect(db.event_log.some((e: any) => e.type === 'billing_readiness_sync_failed')).toBe(false);
+        });
+
+        it('scheitert auch der Protokolleintrag, steht der Wechsel trotzdem', async () => {
+            aktivUndBereit();
+            await stripeFaelltAus();
+            const { supabaseApi } = await import('../supabase.js');
+            const realInsert = supabaseApi.insert;
+            const spy = vi.spyOn(supabaseApi, 'insert').mockImplementation(async (table: string, data: any) => {
+                if (table === 'event_log' && data?.type === 'billing_readiness_sync_failed') throw new Error('injected failure on event_log');
+                return realInsert(table, data);
+            });
+            try {
+                const r = await wechsel('suspended', 'Vorfall in Klaerung');
+                expect(r.status).toBe(200);
+                expect(anbieter('neue-kanzlei').lifecycle_status).toBe('suspended');
+                expect(spy.mock.calls.some(([t, d]: any[]) => t === 'event_log' && d?.type === 'billing_readiness_sync_failed')).toBe(true);
+            } finally { spy.mockRestore(); }
+        });
+    });
+
+    // ── 3. Rechnungsliste ────────────────────────────────────────────────────
+    describe('Rechnungsliste holt die Zahlung bei Stripe ab', () => {
+        const liste = () => api('/api/v1/provider/test-kanzlei/invoices');
+        /** Stripe kennt `in_test_1` in diesem Status; jede andere Rechnung waere ein unerwarteter Aufruf. */
+        const stripeMeldet = (status: string) => stripeMock.stripeRequest.mockImplementation(async (method: string, path: string) => {
+            if (method === 'GET' && path === 'invoices/in_test_1') return { status, status_transitions: { paid_at: status === 'paid' ? 1795824000 : null } };
+            throw new Error(`unmocked stripe call: ${path}`);
+        });
+        /** Eine Rechnung, 30 Tage faellig — die Kulanzfrist (7 Tage) ist lange vorbei, sie sperrt. */
+        function ueberfaellig() {
+            seedProvider({ stripe_customer_id: 'cus_test', lifecycle_status: 'active', billing_ready: false, billing_block_reasons: ['overdue_invoice'], billing_synced_at: null });
+            seedPricing(); seedSubscription('test-kanzlei', 'growth'); zustimmung('test-kanzlei');
+            (db.invoices ??= []).push({ id: 'inv-1', provider_key: 'test-kanzlei', invoice_number: 'INV-0012', period: '2026-10', amount_cents: 9900, currency: 'USD', status: 'open', due_at: tag(-30), stripe_invoice_id: 'in_test_1' });
+            unbeteiligt();
+        }
+
+        it.each([['paid'], ['void'], ['uncollectible']])('Stripe meldet %s: die Sperre faellt mit dem Oeffnen der Liste weg', async (status) => {
+            ueberfaellig();
+            stripeMeldet(status);
+            const r = await liste();
+            expect(r.status).toBe(200);
+            expect(r.body.invoices[0].status).toBe(status === 'uncollectible' ? 'failed' : status);
+            expect(anbieter('test-kanzlei')).toMatchObject({ billing_ready: true, billing_block_reasons: [] });
+            expect(db.event_log.filter((e: any) => e.type === 'billing_readiness_changed').map((e: any) => e.payload.providerKey)).toEqual(['test-kanzlei']);
+            expect(geprueft()).toEqual(['cus_test']);
+            expect(anbieter('andere-kanzlei').billing_synced_at).toBeNull();
+        });
+
+        it('aendert sich keine Zeile, laeuft auch kein Abgleich — die Liste wird oft geoeffnet', async () => {
+            ueberfaellig();
+            stripeMeldet('open');
+            const r = await liste();
+            expect(r.status).toBe(200);
+            expect(r.body.invoices[0].status).toBe('open');
+            expect(geprueft()).toEqual([]);
+            expect(anbieter('test-kanzlei')).toMatchObject({ billing_ready: false, billing_block_reasons: ['overdue_invoice'], billing_synced_at: null });
+        });
+
+        it('ohne offene Rechnung fragt die Liste weder Stripe noch den Abgleich', async () => {
+            seedProvider({ stripe_customer_id: 'cus_test', lifecycle_status: 'active', billing_synced_at: null });
+            (db.invoices ??= []).push({ id: 'inv-0', provider_key: 'test-kanzlei', invoice_number: 'INV-0011', period: '2026-09', status: 'paid', stripe_invoice_id: 'in_test_0' });
+            const r = await liste();
+            expect(r.status).toBe(200);
+            expect(stripeMock.stripeRequest).not.toHaveBeenCalled();
+            expect(geprueft()).toEqual([]);
+            expect(anbieter('test-kanzlei').billing_synced_at).toBeNull();
+        });
+
+        it('antwortet Stripe fuer die Rechnung nicht, bleibt sie offen und es laeuft kein Abgleich', async () => {
+            ueberfaellig();          // stripeRequest wirft im Standard: „unmocked stripe call"
+            const r = await liste();
+            expect(r.status).toBe(200);
+            expect(r.body.invoices[0].status).toBe('open');
+            expect(geprueft()).toEqual([]);
+        });
+
+        it('scheitert der Abgleich, kommt die Liste trotzdem — mit der bezahlten Rechnung', async () => {
+            ueberfaellig();
+            stripeMeldet('paid');
+            await stripeFaelltAus();
+            const r = await liste();
+            expect(r.status).toBe(200);
+            expect(r.body.invoices).toHaveLength(1);
+            expect(r.body.invoices[0]).toMatchObject({ id: 'inv-1', status: 'paid' });
+            expect(geprueft()).toEqual(['cus_test']);
+            // Alter Stand bleibt, bis der Auffang-Lauf ihn nachholt.
+            expect(anbieter('test-kanzlei')).toMatchObject({ billing_ready: false, billing_block_reasons: ['overdue_invoice'] });
+        });
     });
 });
