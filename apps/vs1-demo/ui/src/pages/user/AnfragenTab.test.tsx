@@ -15,7 +15,7 @@ vi.mock('react-i18next', () => ({
 vi.mock('../../components/user/WizardDrawer', () => ({ useWizardDrawer: () => ({ openWizard: vi.fn() }) }));
 vi.mock('../../components/shared/ThreadDrawer', () => ({ ThreadDrawer: () => null }));
 vi.mock('../../components/user/RequestActionsDrawer', () => ({ RequestActionsDrawer: () => null }));
-vi.mock('../../lib/requestContext', () => ({ useRequestContext: () => ({ kontext: () => 'ctx', beschreibung: () => 'Tax & VAT · Berlin' }) }));
+vi.mock('../../lib/requestContext', () => ({ useRequestContext: () => ({ kontext: () => 'ctx', beschreibung: () => 'Tax & VAT · Berlin', anbieter: () => 'Verified Provider · Tax & VAT · Northern Germany' }) }));
 const runSearch = vi.fn();
 vi.mock('../../api/search', () => ({ runSearch: (...a: unknown[]) => runSearch(...a) }));
 vi.mock('../../components/user/PartnerDrawer', () => ({

@@ -3651,6 +3651,36 @@ describe('Anfragen gehoeren ihrem Ersteller', () => {
         const refs = r.body.requests.map((x: any) => x.provider_ref).sort();
         expect(refs).toEqual([refOf('test-kanzlei'), null].sort());
     });
+
+    // Privacy-Befund 28.11.2026 (Checklist "Browser payload"): der
+    // provider_key traegt den Namen des Anbieters. Vor der Buchung sieht das
+    // Unternehmen nur Ref, Bereiche und maskierte Region — wie bei /bookings.
+    it('gibt dem Unternehmen keinen provider_key und keinen Anbieternamen, nur die anonyme Sicht', async () => {
+        seedProvider();
+        (db.engagement_requests ??= []).push(
+            { id: randomUUID(), user_id: USER_ID, provider_key: 'test-kanzlei', country: 'DE', category: 'tax-vat', structured_answers: {}, status: 'created', created_at: new Date().toISOString() },
+        );
+        const r = await api('/api/v1/requests', { auth: 'jwt' });
+        const row = r.body.requests[0];
+        expect(row).not.toHaveProperty('provider_key');
+        expect(JSON.stringify(r.body)).not.toMatch(/test-kanzlei|Testkanzlei|testkanzlei-schmidt|geheim@/);
+        expect(row).toMatchObject({ provider_ref: refOf('test-kanzlei'), provider_area_codes: ['tax-vat'] });
+        expect(typeof row.provider_descriptor).toBe('string');
+        // Die Betriebssicht bleibt vollstaendig.
+        const ops = await api('/api/v1/requests', { auth: 'key' });
+        expect(ops.body.requests[0].provider_key).toBe('test-kanzlei');
+    });
+
+    it('der Verlauf einer eigenen Anfrage traegt ebenfalls keinen provider_key', async () => {
+        seedProvider();
+        const id = randomUUID();
+        (db.engagement_requests ??= []).push({ id, user_id: USER_ID, provider_key: 'test-kanzlei', country: 'DE', category: 'tax-vat', structured_answers: {}, status: 'created', created_at: new Date().toISOString() });
+        const r = await api(`/api/v1/engagement/${id}`, { auth: 'jwt' });
+        expect(r.status).toBe(200);
+        expect(r.body.engagement).not.toHaveProperty('provider_key');
+        expect(r.body.engagement.provider_ref).toBe(refOf('test-kanzlei'));
+        expect(JSON.stringify(r.body)).not.toMatch(/test-kanzlei|Testkanzlei/);
+    });
 });
 
 // ─── Phase 2: Onboarding und Verifikation ────────────────────────────────────
