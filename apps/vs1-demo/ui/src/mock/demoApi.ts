@@ -386,14 +386,16 @@ const SESSIONS: Array<Record<string, any>> = [
 // Pflichten der Sitzung "EU-Expansion Shop" — Titel auf Deutsch, weil das
 // hier Pruefdaten sind (die echte Engine liefert englische Titel). Die IDs
 // tax-vat-registration / prod-epr / data-privacy passen zu obligations().
+// `evidence` wie von der Engine (F1): was eine Pflicht stuetzt und welche
+// Angabe sie noch entscheidet — davon leben die Hinweise 5A je Bereich.
 const LAWS = [
   { id: 'tax-vat-registration', title: 'OSS-Quartalsmeldung', description: '', domain: 'tax-vat', severity: 'critical', markets: ['DE', 'NL'], source: 'UStG §18i (OSS)', penalty: '5.000 € + 1 %/Monat', due: '30. Apr', due_days: 6, state: 'confirmed' },
   { id: 'tax-vat-uk', title: 'USt-Registrierung — UK', description: '', domain: 'tax-vat', severity: 'critical', markets: ['UK'], source: 'UK VATA 1994 §3', penalty: 'bis 20.000 £', due: '15. Mai', due_days: 21, state: 'likely' },
-  { id: 'prod-epr', title: 'EPR-Verpackungsregistrierung (LUCID)', description: '', domain: 'product-packaging', severity: 'critical', markets: ['DE'], source: 'VerpackG Art. 9 Abs. 1', penalty: 'bis 50.000 €', due: '02. Mai', due_days: 8, state: 'likely' },
+  { id: 'prod-epr', title: 'EPR-Verpackungsregistrierung (LUCID)', description: '', domain: 'product-packaging', severity: 'critical', markets: ['DE'], source: 'VerpackG Art. 9 Abs. 1', penalty: 'bis 50.000 €', due: '02. Mai', due_days: 8, state: 'likely', evidence: { supports: ['eu_market'], decides: ['physical_goods'] } },
   { id: 'prod-epr-uk', title: 'EPR-Registrierungserneuerung (PackUK)', description: '', domain: 'product-packaging', severity: 'high', markets: ['UK'], source: 'UK Packaging Regs. 2023 §7', penalty: '4 % des UK-Umsatzes', due: '15. Mai', due_days: 21, state: 'likely' },
   { id: 'mktg-consent', title: 'Cookie-Banner + Einwilligungsnachweise', description: '', domain: 'data-privacy', severity: 'high', markets: [], source: 'DSGVO Art. 6/7 · TTDSG §25', celex: '32016R0679', source_url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj', penalty: null, due: 'Ongoing', due_days: null, state: 'confirmed' },
   { id: 'data-privacy', title: 'DSFA für Tracking-Pixel', description: '', domain: 'data-privacy', severity: 'medium', markets: [], source: 'DSGVO Art. 35', celex: '32016R0679', source_url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj', penalty: null, due: null, due_days: null, state: 'likely' },
-  { id: 'tax-reverse-charge', title: 'Reverse-Charge-Verfahren', description: '', domain: 'tax-vat', severity: 'medium', markets: ['DE', 'NL'], source: 'UStG §13b', penalty: null, due: null, due_days: null, state: 'likely' },
+  { id: 'tax-reverse-charge', title: 'Reverse-Charge-Verfahren', description: '', domain: 'tax-vat', severity: 'medium', markets: ['DE', 'NL'], source: 'UStG §13b', penalty: null, due: null, due_days: null, state: 'likely', evidence: { supports: [], decides: ['business_sales'] } },
   { id: 'corp-registration', title: 'Transparenzregister aktualisieren', description: '', domain: 'legal-advisory', severity: 'medium', markets: ['DE'], source: 'GwG §20 Abs. 1', penalty: '1.000–5.000 €', due: '30. Jun', due_days: 67, state: 'confirmed' },
   { id: 'mktg-claims', title: 'Werbeaussagen und Preisangaben prüfen', description: '', domain: 'marketing-seo', severity: 'medium', markets: ['ES'], source: 'Ley 3/1991 (LCD) · PAngV', penalty: 'bis 30.000 €', due: 'laufend', due_days: null, state: 'likely' },
   { id: 'tax-ioss', title: 'IOSS für Importe unter 150 €', description: '', domain: 'tax-vat', severity: 'medium', markets: [], source: 'MwStSystRL Art. 369l', penalty: 'Einfuhr-USt + Säumnis', due: 'laufend', due_days: null, state: 'likely' },
@@ -1544,7 +1546,9 @@ export function route(method: string, path: string, body: Record<string, unknown
     if (p[0] === 'bookings') return { ok: true, bookings: bookings() };
     // Dieselbe Route wie beim echten Server; dort trennt der Login die Sicht,
     // hier die Demo-Rolle aus dem Header x-demo-role.
-    if (p[0] === 'requests') return { ok: true, requests: role === 'partner' ? partnerRequests() : requests() };
+    // Wie der Server: an jeder Anfrage der anonyme Ref des angefragten
+    // Anbieters (11A schliesst ihn aus der Alternative aus).
+    if (p[0] === 'requests') return { ok: true, requests: (role === 'partner' ? partnerRequests() : requests()).map((r) => ({ ...r, provider_ref: REF[r.provider_key as string] ?? null })) };
     if (p[0] === 'provider' && p[2] === 'bookings') return { ok: true, bookings: partnerBookings() };
     // Phase 6: Performance aus Fakten (CSV hier als JSON-Feld — der Mock antwortet immer JSON) und Übersicht.
     if (p[0] === 'provider' && p[2] === 'performance') return query.get('format') === 'csv'

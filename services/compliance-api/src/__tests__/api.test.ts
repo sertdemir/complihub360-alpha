@@ -3636,6 +3636,21 @@ describe('Anfragen gehoeren ihrem Ersteller', () => {
         const r = await api('/api/v1/requests', { auth: 'key' });
         expect(r.body.requests).toHaveLength(2);
     });
+
+    // 11A (Canvas-Wahl 28.11.2026): die Alternative nach einer verpassten
+    // Frist schliesst den angefragten Anbieter aus — ueber den anonymen Ref,
+    // den auch die Suche traegt.
+    it('traegt an jeder Anfrage den anonymen public_ref des angefragten Anbieters', async () => {
+        seedProvider();
+        (db.engagement_requests ??= []).push(
+            { id: randomUUID(), user_id: USER_ID, provider_key: 'test-kanzlei', country: 'DE', category: 'tax-vat', structured_answers: {}, status: 'confirmed', created_at: new Date().toISOString() },
+            { id: randomUUID(), user_id: USER_ID, provider_key: 'unbekannt', country: 'DE', category: 'tax-vat', structured_answers: {}, status: 'created', created_at: new Date().toISOString() },
+        );
+        const r = await api('/api/v1/requests', { auth: 'jwt' });
+        expect(r.status).toBe(200);
+        const refs = r.body.requests.map((x: any) => x.provider_ref).sort();
+        expect(refs).toEqual([refOf('test-kanzlei'), null].sort());
+    });
 });
 
 // ─── Phase 2: Onboarding und Verifikation ────────────────────────────────────
@@ -6248,6 +6263,26 @@ describe('Privacy Critical Tests (Checklist v1.0)', () => {
     const PROFILE_JWT = signJwt({ sub: USER_ID, email: 'test@complihub.test', user_metadata: { company_name: 'Profilfirma GmbH' } });
     const settle = () => new Promise((r) => setTimeout(r, 20));
     const denied = () => (db.event_log ?? []).filter((e) => e.type === 'access_denied');
+
+    it('#5 Alternative: nach verpasster Frist bleibt die Alternative anonym, und nichts geht an sie', async () => {
+        seedProvider();
+        seedProvider({ provider_key: 'zweite-kanzlei', public_ref: refOf('zweite-kanzlei'), name: 'Zweite Kanzlei Berlin GmbH', contact_email: 'zweite@kanzlei.example', website_url: 'https://zweite-kanzlei.example', pseudonym_label: 'Verifizierte Steuerberatung · Berlin' });
+        const past = new Date(Date.now() - 3_600_000).toISOString();
+        (db.engagement_requests ??= []).push({ id: randomUUID(), user_id: USER_ID, provider_key: 'test-kanzlei', country: 'DE', category: 'tax-vat', structured_answers: { company: 'Profilfirma GmbH' }, status: 'confirmed', sla_reply_deadline: past, created_at: past });
+        const requestsBefore = db.engagement_requests.length;
+
+        const mine = await api('/api/v1/requests', { auth: 'jwt' });
+        const current = mine.body.requests[0].provider_ref;
+        const search = await api('/api/v1/search', { method: 'POST', auth: 'jwt', body: JSON.stringify({ country: 'DE', domains: ['tax-vat'], structured_answers: { domains: ['tax-vat'] } }) });
+        expect(search.status).toBe(200);
+        const alternative = search.body.providers.find((p: any) => p.public_ref !== current);
+        expect(alternative?.public_ref).toBe(refOf('zweite-kanzlei'));
+        // Anonym auf dem Draht, nicht nur im UI versteckt.
+        expect(JSON.stringify(search.body)).not.toMatch(/Zweite Kanzlei|zweite@kanzlei|zweite-kanzlei\.example/);
+        // Vorschlagen teilt nichts: keine neue Anfrage, keine Buchung.
+        expect(db.engagement_requests).toHaveLength(requestsBefore);
+        expect(db.scheduling ?? []).toHaveLength(0);
+    });
 
     it('#2 vor der Buchung: Website-Link 403, das Detail anonym — und der Versuch steht im Log', async () => {
         seedProvider();

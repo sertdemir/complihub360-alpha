@@ -34,6 +34,8 @@ export type ClusterRow = {
   decides: string[];
   /** Bereich nicht gewaehlt — die Engine hat ihn fuer die Maerkte aufgefuellt. */
   outside?: boolean;
+  /** Bereich als Wizard-Slug ('tax-vat' …) — 5A gruppiert den Hinweis danach. */
+  area?: string;
   /** Eindeutig je Zeile; derselbe Titel kann je Land einmal vorkommen. */
   rowKey?: string;
   /** Geplante Taetigkeit — die Begruendung sagt dann "Sie planen". */
@@ -247,4 +249,19 @@ export function bestWizardQuestion(rows: ClusterRow[], ctx: AnswerContext = {}):
     if (count > best.count) best = { count, step: q.step };
   }
   return best;
+}
+
+/** 5A (Canvas-Wahl 28.11.2026): je Bereich die eine Frage, die dort am meisten
+ *  klaert. Ein Bereich erscheint nur, wenn eine Frage des heutigen Wizards
+ *  dort wirklich etwas klaert — sonst waere "Answer the remaining questions"
+ *  ein leeres Versprechen. Reihenfolge: was am meisten klaert, zuerst. */
+export function areaHints(rows: ClusterRow[], ctx: AnswerContext = {}): Array<{ area: string; count: number; step: AnswerStep }> {
+  const byArea = new Map<string, ClusterRow[]>();
+  for (const r of rows) if (r.area) byArea.set(r.area, [...(byArea.get(r.area) ?? []), r]);
+  const out: Array<{ area: string; count: number; step: AnswerStep }> = [];
+  for (const [area, list] of byArea) {
+    const best = bestWizardQuestion(list, ctx);
+    if (best.count > 0 && best.step) out.push({ area, count: best.count, step: best.step });
+  }
+  return out.sort((a, b) => b.count - a.count);
 }

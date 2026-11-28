@@ -16,6 +16,9 @@ export interface EngagementRow {
   sla_confirm_deadline?: string;
   sla_reply_deadline?: string;
   created_at: string;
+  /** Anonymer public_ref des angefragten Anbieters (11A) — null, wenn der
+   *  Anbieter nicht mehr gefuehrt wird. */
+  provider_ref?: string | null;
 }
 
 export interface ProviderRequest {
@@ -101,6 +104,9 @@ export interface UserRequestRow {
   /** Der angefragte Anbieter — daran haengt das Dashboard einem Termin sein
    *  Thema an (Buchungen tragen weder Bereich noch Markt). */
   providerKey?: string;
+  /** Anonymer Ref des angefragten Anbieters: 11A schliesst ihn aus der
+   *  Alternative aus. */
+  providerRef?: string | null;
   /** Die gerade laufende Frist (confirm 24h / reply 48h) — null, wenn keine läuft. */
   slaDeadline?: string | null;
   slaWindowMs?: number;
@@ -173,6 +179,7 @@ export async function fetchUserRequests(): Promise<UserRequestRow[]> {
       category: r.category,
       country: r.country,
       providerKey: r.provider_key,
+      providerRef: r.provider_ref ?? null,
       slaDeadline,
       slaWindowMs: v.bucket === 'confirmed' ? 48 * 3_600_000 : 24 * 3_600_000,
     };

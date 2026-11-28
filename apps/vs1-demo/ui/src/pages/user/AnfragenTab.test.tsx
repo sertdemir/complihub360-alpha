@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnfragenTab } from './AnfragenTab';
@@ -15,7 +15,13 @@ vi.mock('react-i18next', () => ({
 vi.mock('../../components/user/WizardDrawer', () => ({ useWizardDrawer: () => ({ openWizard: vi.fn() }) }));
 vi.mock('../../components/shared/ThreadDrawer', () => ({ ThreadDrawer: () => null }));
 vi.mock('../../components/user/RequestActionsDrawer', () => ({ RequestActionsDrawer: () => null }));
-vi.mock('../../lib/requestContext', () => ({ useRequestContext: () => ({ kontext: () => 'ctx' }) }));
+vi.mock('../../lib/requestContext', () => ({ useRequestContext: () => ({ kontext: () => 'ctx', beschreibung: () => 'Tax & VAT · Berlin' }) }));
+const runSearch = vi.fn();
+vi.mock('../../api/search', () => ({ runSearch: (...a: unknown[]) => runSearch(...a) }));
+vi.mock('../../components/user/PartnerDrawer', () => ({
+  PartnerDrawer: ({ open, provider }: { open: boolean; provider: { title: string } | null }) => (open && provider ? <p>drawer:{provider.title}</p> : null),
+}));
+const anon = (ref: string, title: string, match: number) => ({ public_ref: ref, title, letter: 'B', descriptor: 'x', match, match_tier: 'high' });
 
 const row = (over: Partial<UserRequestRow>): UserRequestRow => ({
   uuid: 'u1', id: 'RQ-U1', status: 'active', statusLabel: 'Provider confirmed', company: 'Verified tax advisory · Northern Germany',
@@ -67,5 +73,42 @@ describe('AnfragenTab · Antwort ueberfaellig (D1)', () => {
     renderTab([row({ slaDeadline: new Date(Date.now() - 3_600_000).toISOString() })]);
     fireEvent.click(screen.getByRole('button', { name: 'common:states.actions.seeAnotherMatch' }));
     expect(screen.getByText('workbench')).toBeInTheDocument();
+  });
+});
+
+// ─── 11A · Alternative available (Canvas-Wahl 28.11.2026) ────────────────────
+// "See Another Match" zeigt eine Alternative an Ort und Stelle — nur, wenn die
+// Suche einen ANDEREN Anbieter liefert. Sonst bleibt der Weg zur Bereichsseite.
+describe('AnfragenTab · Alternative available (11A)', () => {
+  beforeEach(() => { localStorage.clear(); runSearch.mockReset(); });
+  const overdue = row({ slaDeadline: new Date(Date.now() - 3_600_000).toISOString(), providerRef: 'ref-current' });
+  const ALT = 'common:states.alternativeAvailable.heading';
+
+  it('zeigt den besten anderen Anbieter, nie den angefragten', async () => {
+    runSearch.mockResolvedValue({ providers: [anon('ref-current', 'Verified Provider A', 95), anon('ref-other', 'Verified Provider B', 87)] });
+    renderTab([overdue]);
+    fireEvent.click(screen.getByRole('button', { name: 'common:states.actions.seeAnotherMatch' }));
+    expect(await screen.findByText(ALT)).toBeInTheDocument();
+    expect(screen.getByText('Verified Provider B')).toBeInTheDocument();
+    expect(screen.queryByText('Verified Provider A')).not.toBeInTheDocument();
+    expect(runSearch).toHaveBeenCalledWith({ country: 'DE', categories: ['tax-vat'] });
+  });
+
+  it('ohne anderen Anbieter: kein Versprechen, sondern die Bereichsseite', async () => {
+    runSearch.mockResolvedValue({ providers: [anon('ref-current', 'Verified Provider A', 95)] });
+    renderTab([overdue]);
+    fireEvent.click(screen.getByRole('button', { name: 'common:states.actions.seeAnotherMatch' }));
+    expect(await screen.findByText('workbench')).toBeInTheDocument();
+  });
+
+  it('Review Alternative oeffnet die Anbieter-Schublade, Keep Current Request schliesst den Hinweis', async () => {
+    runSearch.mockResolvedValue({ providers: [anon('ref-other', 'Verified Provider B', 87)] });
+    renderTab([overdue]);
+    fireEvent.click(screen.getByRole('button', { name: 'common:states.actions.seeAnotherMatch' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'common:states.actions.reviewAlternative' }));
+    expect(screen.getByText('drawer:Verified Provider B')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'common:states.actions.keepCurrentRequest' }));
+    await waitFor(() => expect(screen.queryByText(ALT)).not.toBeInTheDocument());
+    expect(screen.queryByText(HEADING)).not.toBeInTheDocument();
   });
 });
