@@ -230,7 +230,7 @@ Before considering a component "done":
 - `radius.pill` (999px per Border Spec — badges are pills)
 - Text style: `Caption` (12px Plex Sans, letter-spacing 0.04em)
 
-**Doctrine note:** This component is the **only** place outside `partner.*` component tokens where Gold appears. Any other Gold usage is flagged.
+**Doctrine note:** Gold here must come with the explicit "Verified Partner" label — never a gold-only signal, since Gold is also a general brand accent. Gold as a fill on buttons or as a status colour is flagged.
 
 ### ProviderCard (composition example)
 

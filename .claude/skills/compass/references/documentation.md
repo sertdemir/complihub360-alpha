@@ -94,7 +94,7 @@ Last updated: 2026-05-02
 ```
 VerifiedPartnerBadge
 
-Mark a provider as a Verified Partner — visually anchors CompliHub's monetization and accountability promise. The Accent-Gold token (color.brand.partnerBadge) is reserved for this and related Featured-Partner contexts only; never use it for status semantics.
+Mark a provider as a Verified Partner — visually anchors CompliHub's monetization and accountability promise. The badge uses Gold (color.brand.partnerBadge) together with the explicit "Verified Partner" label — Gold alone never signals partner status, because it is also a general brand accent. Never use it for status semantics.
 
 When to use
 - On ProviderCard, in the header slot, when the provider has active accountability commitments
@@ -136,7 +136,7 @@ Each variable collection should have a documentation page in Figma explaining:
 Place at the top of the collection's page in the C360 Design System file.
 
 For Compass specifically, surface the doctrine constraints in the documentation:
-- The Accent-Gold collection must explicitly state "Reserved for Verified-Partner / Featured-Partner contexts. Not a status color."
+- The Accent-Gold collection must explicitly state "Scarce brand accent: edges, eyebrows, one headline word, brass edge, Verified-Partner (always labelled). Not a status color, never a button fill."
 - The Petrol collection must state "Primary brand identity color. Used for brand authority moments — not for buttons, focus or selection (Ink since 2026-11-28). Don't dilute by using as decorative accent."
 
 ## Documentation pages — when to add them
@@ -189,4 +189,4 @@ Before considering a component "documented":
 - [ ] Storybook mapping noted with `apps/vs1-demo/ui/...` path (or marked "TBD" if not yet implemented)
 - [ ] Code Connect path noted
 - [ ] `Last updated` date set
-- [ ] If the component touches Petrol or Accent-Gold tokens: doctrine note ("Petrol / Verified-Partner Gold reserved for…") is included
+- [ ] If the component touches Petrol or Accent-Gold tokens: doctrine note (Petrol = brand, Ink = action/focus/selection, Gold = scarce accent, Verified-Partner always labelled) is included

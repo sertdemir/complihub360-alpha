@@ -271,7 +271,7 @@ Compass uses **lucide-react** as the icon library (declared in `apps/vs1-demo/ui
 - Layer names like `Frame 12`, `Rectangle 4`, `Group 7`
 - Variants named after appearance (`petrol`, `gold`, `tall`)
 - Text styles named after their typeface settings (`Plex Bold 16`)
-- Gold under `color.feedback.*` or `color.action.*` namespaces (Gold belongs only in `color.brand.partnerBadge.*` and `partner.*` component tokens)
+- Gold under `color.feedback.*`, or as a fill in `color.action.*` (only `color.action.edge*` may carry Gold — the brass edge). Gold otherwise lives in `color.brand.*`, `color.text.accent*`, `color.border.accent` and `partner.*` tokens
 - Effect styles using raw shadow values instead of `Elevation/0X` semantic styles
 
 When you see these in the C360 Design System file, suggest a rename — but only act after user confirms (renames can break instances of legacy work).

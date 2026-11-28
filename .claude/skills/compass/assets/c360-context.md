@@ -31,7 +31,7 @@ This file is the foundational context for the Compass design system. Read it fir
 
 **Identity colors (from the v1 Color Specification):**
 - **Petrol — Trust & Authority**: `#004D40` (`primary-500`). The signature brand color. Brand identity and structural authority (logo, surfaces, headlines, data viz). **Not** the primary CTA, focus or selection color since 2026-11-28 — those are Ink (see above). **Do not dilute** by using it for decoration.
-- **Accent Gold — Premium / Verified Partner**: `#D4AF37` (`accent-500`; brand gold `#C5913B` for the logo "360", gold text and the brass edge). Reserved **exclusively** for Verified-Partner badges and monetization-signal elements (Featured Partner cards may use the gold as border-color). **Never use as a UI status color.**
+- **Gold — brand accent**: `#D4AF37` (`accent-500`; brand gold `#C5913B` for the logo "360", gold text and the brass edge). Gold is the **brand accent, used with scarcity** (Festlegung 2026-11-28, reflecting shipped use): logo "360", eyebrows, exactly one highlighted word per serif headline, hairline edges/borders, progress, avatars, and the 3px brass edge of the primary button (`color.action.edge`). **Never a button fill** (2026-09-20), **never a status color** — risk/warning yellow is its own scale and never shares a headline with gold. **Verified-Partner badges** keep Gold but always carry an explicit text label and badge form: because Gold is no longer exclusive, paid or verified status is never signalled by colour alone (honest monetization).
 - **Neutrals** (as shipped, cool slate/gray): white / `#FAFAFA` (surfaces), `#F4F4F5` (`neutral-100`, subtle fills), `#E5E7EB` (borders), `#0F172A` (primary text), `#5F5B5B` (secondary text). Dark mode is slate `#1F2937`. The warm v1 neutrals (`#EFE8E8`, `#2B2B2B` …) were never shipped.
 - **Tinted surfaces**: the "Gradient" `linear-gradient(165deg, #EAF3F1 0%, #DDECE8 55%, #E9E4D3 100%)` (CLAUDE.md) — the v1 Surface Muted `#BFD6D5` was never shipped.
 - **Status semantics (separate from brand)**: success `#3C8C7A`, warning `#C59E38`, error `#B55353`. These have their own scales — they are **not** the accent gold.
@@ -51,7 +51,7 @@ This file is the foundational context for the Compass design system. Read it fir
 
 **What Compass must preserve:**
 - Petrol as the **Trust-Anchor** — concentrated on brand moments; actions, focus and selection speak **Ink + Brass edge**
-- Accent-Gold strictly as **Premium / Verified-Partner marker** — distinct from semantic UI tokens
+- Gold as a **scarce brand accent** — distinct from semantic UI tokens; Verified-Partner status always labelled, never colour-only
 - Calm, restrained visual language with controlled accent usage — Compass is not a flashy consumer system
 - Excellent multi-language support (German is verbose; layouts must breathe)
 - Honesty in monetization signaling — paid placements should be clearly visible, not disguised
@@ -113,7 +113,7 @@ When relevant, the `figma-code-connect` skill maps Figma components to existing 
 ## What to remember at all times
 
 1. CompliHub360 is **enterprise B2B marketplace + workflow**, not consumer.
-2. **Petrol = Trust-Anchor (brand)**, **Ink = action, focus, selection**, **Accent-Gold = Verified-Partner only + brass edge on primary buttons, never a button fill**.
+2. **Petrol = Trust-Anchor (brand)**, **Ink = action, focus, selection**, **Gold = scarce brand accent (edges, eyebrows, one headline word, brass edge) — never a button fill, never status; Verified-Partner always with label, not colour alone**.
 3. **German text is long** — layouts must breathe.
 4. **Trust through restraint** — the brand whispers, doesn't shout. Never alarmist, never legal-advice tone.
 5. Compass ships to Figma **and** to `apps/vs1-demo/ui/` Storybook (React + shadcn) — design with both in mind.

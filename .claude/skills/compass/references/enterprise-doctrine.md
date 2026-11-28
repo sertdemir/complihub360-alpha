@@ -57,7 +57,7 @@ Apply this to Compass in Figma:
 
 Doctrine is a default, not a prison. Break it when:
 
-- **The CompliHub brand demands it.** The Accent-Gold is a brand identity / monetization color, not a semantic role. Treat it differently than the doctrine might suggest.
+- **The CompliHub brand demands it.** Gold is a scarce brand accent (and the Verified-Partner colour), not a semantic role. Treat it differently than the doctrine might suggest.
 - **The user explicitly overrides.** Senior designers know their context.
 - **The pattern is genuinely novel and the doctrine doesn't cover it.** Then propose, reason, decide together.
 
@@ -72,7 +72,7 @@ These are flagged on sight (gentle warning, then defer to user):
 5. **Naming components after appearance** (`PetrolButton`) instead of role (`PrimaryButton`).
 6. **One-off spacing values.** Always from the 8px-base scale (with 4px micro-unit).
 7. **Fonts not bound to text styles.** Always typography variables/styles.
-8. **The Accent-Gold used as a status color.** It is a Verified-Partner / monetization signal, period.
+8. **Gold used as a status color or a button fill.** It is a scarce brand accent; Verified-Partner status is always labelled, never colour-only.
 9. **Fear-based or legal-advice copy in default content.** "WARNING: VAT non-compliance!" → use calm, structured language.
 
 ## Density decisions
@@ -99,7 +99,7 @@ Rule of thumb: **if a Figma property would be confusing as a React prop, redesig
 
 CompliHub is paid by providers via Verified-Partner placements and Engagement Request fees. Compass enforces honest signaling:
 
-- **Verified-Partner badges** are visually distinct (Accent-Gold, never confused with status semantics)
+- **Verified-Partner badges** are visually distinct (Gold **plus** an explicit label and badge form — never colour-only, never confused with status semantics)
 - **Featured Partner** cards may use Gold border-color (`accent-500`) per the Border Spec, but must remain identifiable as paid placements
 - **Engagement Requests** (the primary monetized action) use the Ink primary CTA with brass edge (since 2026-11-28, was Petrol) — clearly the most prominent action on a Provider profile, no ambiguity
 - **Information vs commercial** layers must remain visually distinguishable — the user should never confuse a regulatory excerpt with a paid recommendation

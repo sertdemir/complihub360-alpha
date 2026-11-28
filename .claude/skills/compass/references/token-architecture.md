@@ -71,7 +71,7 @@ Examples:
 - Always describe what the token is **for**, never what it **looks like**
 - Avoid `light` / `dark` in the token name — that's what theming handles via Figma variable modes
 - Mirror token sets across light and dark themes; same name, different primitive reference
-- **Accent-Gold semantic tokens** are scoped under `color.brand.*` (specifically `color.brand.partnerBadge`) — never under `color.feedback.*` or `color.action.*`. This separation is enforced doctrine.
+- **Gold semantic tokens** live under `color.brand.*` (e.g. `color.brand.partnerBadge`), `color.text.accent*`, `color.border.accent`, `color.icon.accent` and `color.action.edge*` (brass edge only) — never under `color.feedback.*`, never as an action fill. Enforced in code by `lib/designSystem.guard.test.ts` (no gold on button surfaces).
 
 ### Layer 3 — Component tokens (the specific layer)
 
@@ -239,4 +239,4 @@ Periodically (or when asked) verify:
 - Every semantic token is used somewhere (unused tokens get pruned)
 - Every theme mode covers every semantic token (no missing dark-mode mappings)
 - No hex codes anywhere in components (audit catches drift)
-- The Accent-Gold appears only in `color.brand.partnerBadge*` and component-level `partner.*` tokens — never in `color.feedback.*` or `color.action.*`
+- Gold never appears in `color.feedback.*` or as a fill in `color.action.*`; the only action token with Gold is `color.action.edge*`
