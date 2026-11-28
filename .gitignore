@@ -6,6 +6,10 @@
 # dependencies
 node_modules/
 **/node_modules/
+# Umbenannte Abhängigkeitsbäume (node_modules.broken, node_modules.bak, …).
+# `node_modules/` allein fängt sie nicht: Ein solcher Ordner lag von März bis
+# November 2026 mit 14.209 Dateien im Repo.
+node_modules.*/
 
 # build outputs
 **/dist/
