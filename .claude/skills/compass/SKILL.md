@@ -129,8 +129,9 @@ Flag once with reasoning, then defer to the user. The default mode is "Inspirati
 - Don't import patterns wholesale from other systems (Material, Atlassian, Carbon, shadcn) — adapt to the CompliHub brand
 - Don't create components without checking what exists already
 - Don't skip the `figma-use` skill before `use_figma` calls
-- **Don't use the Accent-Gold `#D3B454` as a UI status color** (success/warning/error) — it is reserved exclusively for **Verified-Partner** elements (Brand-Identity / monetization signal). Status semantics use the dedicated success/warning/error scales.
-- **Don't use Petrol `#097070` as a "decorative" color** — it carries Trust & Authority, used for primary CTAs (Engagement Request) and brand-identity moments. Don't dilute it.
+- **Don't use Gold as a UI status color or as a button fill.** Gold is the **brand accent, used with scarcity** (Festlegung 2026-11-28, reflecting shipped use): logo "360", eyebrows, exactly one highlighted word per serif headline, hairline edges/borders, progress, avatars, and the 3px brass edge of the primary button (`color.action.edge`). **Never a button fill** (2026-09-20), **never a status color** — risk/warning yellow is its own scale and never shares a headline with gold. **Verified-Partner badges** keep Gold but always carry an explicit text label and badge form: because Gold is no longer exclusive, paid or verified status is never signalled by colour alone (honest monetization). Status semantics use the dedicated success/warning/error scales.
+- **Don't use Petrol `#004D40` as a "decorative" color** — it carries Trust & Authority for brand-identity moments. Don't dilute it.
+- **Don't propose Petrol/Teal for primary buttons, focus rings or selected states** (Festlegung 2026-11-28): these are Ink `#1B2A41` / Parchment `#E9E4D3` (dark), primary buttons with a 3px brass edge + glint. Details in `assets/c360-context.md` → Brand.
 - **Don't generate placeholder content** in production components ("Lorem ipsum", "Button text") — use realistic CompliHub-context content (e.g. "Engagement Request senden", "Verified Partner", "VAT-Schwelle prüfen", "Provider kontaktieren")
 - Don't strike a fear-based or legal-advice tone in any UI string — the brand is "Calm, Structured, Precise, Authoritative but not alarmist"
 
