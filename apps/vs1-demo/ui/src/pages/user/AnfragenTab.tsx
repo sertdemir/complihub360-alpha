@@ -150,7 +150,6 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
         status={r.status}
         statusLabel={r.statusLabel ? t(`status.${STATUS_KEY[r.statusLabel] ?? ''}`, r.statusLabel) : r.statusLabel}
         company={anbieter(r)}
-        tag={r.partner ? 'PARTNER' : undefined}
         slaLabel={t('requests.slaLabelProvider')}
         slaValue={f ? (
           <span className="block">
