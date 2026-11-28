@@ -474,6 +474,9 @@ export async function acceptInvite(deps: InviteDeps, input: Record<string, unkno
             provider_key: providerKey,
             name: row.firm,
             website_url: row.website,
+            // Die Adresse der Bewerbung ist der erste Kontakt; der Anbieter kann sie
+            // im Dossier aendern. Ohne sie ginge die Empfangsbestaetigung ins Leere.
+            contact_email: row.email,
             partner_status: 'inactive', // sichtbar erst nach der Pruefung
             countries_supported: [],
             languages: [],

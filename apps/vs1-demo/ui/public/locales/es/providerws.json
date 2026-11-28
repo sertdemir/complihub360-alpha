@@ -672,7 +672,8 @@
       "complete": "Completo",
       "open": "Abierto",
       "ready": "Listo",
-      "notReady": "Aún no es posible"
+      "notReady": "Aún no es posible",
+      "inReview": "Enviado · en revisión"
     },
     "account": {
       "name": "Nombre de la empresa",
@@ -698,7 +699,10 @@
       "representative": "Persona con poder de representación",
       "representativeTitle": "Cargo",
       "insuranceProvider": "Aseguradora",
-      "insuranceValidUntil": "Seguro válido hasta"
+      "insuranceValidUntil": "Seguro válido hasta",
+      "taxIdHint": "Se introduce y se comprueba en «Justificantes». No la introduce dos veces.",
+      "taxIdGo": "Ir a Justificantes",
+      "taxIdEmpty": "Aún no introducida"
     },
     "services": {
       "intro": "Cada servicio es un tronco; los países debajo son los mercados para los que solicita aprobación. Los países nuevos empiezan como «solicitados» y se revisan por país.",
@@ -885,7 +889,15 @@
         "evidence": "Extracto del registro, seguro, NIF-IVA",
         "agreements": "{{done}} de {{total}} aceptaciones"
       },
-      "lockedHint": "Podrá enviar en cuanto esté completo todo lo que figura en «Aún falta». Seleccione un punto para ir a él."
+      "lockedHint": "Podrá enviar en cuanto esté completo todo lo que figura en «Aún falta». Seleccione un punto para ir a él.",
+      "inReviewTitle": "Su expediente está enviado",
+      "inReviewBody": "Enviado el {{date}}. Una persona de CompliHub360 lo está revisando. Por ahora no tiene que hacer nada. Puede seguir el estado en el Verification Center; si necesitamos algo más, le escribiremos por correo.",
+      "inReviewBodyNoDate": "Una persona de CompliHub360 lo está revisando. Por ahora no tiene que hacer nada. Puede seguir el estado en el Verification Center; si necesitamos algo más, le escribiremos por correo.",
+      "receiptSent": "Hay una confirmación en camino a {{email}}.",
+      "receiptNotSent": "No se pudo enviar el correo de confirmación. Su expediente está enviado igualmente; no espere el correo.",
+      "failedTitle": "Su expediente no se ha enviado",
+      "failedBody": "No ha llegado nada al equipo de revisión. Sus datos están guardados. Inténtelo de nuevo; si sigue fallando, contáctenos.",
+      "retry": "Reintentar"
     },
     "missing": {
       "account": {

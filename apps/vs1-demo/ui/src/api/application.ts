@@ -207,7 +207,7 @@ export async function acceptAgreement(input: { agreement_type: AgreementType; ve
   await apiFetch(`/api/v1/provider/${await key(providerKey)}/agreements`, { method: 'POST', body: JSON.stringify(input) });
 }
 
-export interface SubmitResult { ok: boolean; lifecycle_status?: LifecycleStatus; missing?: string[] }
+export interface SubmitResult { ok: boolean; lifecycle_status?: LifecycleStatus; missing?: string[]; /** Ging die Empfangsbestaetigung per Mail hinaus? */ confirmation_sent?: boolean; confirmation_to?: string | null }
 
 export async function submitApplication(providerKey?: string): Promise<SubmitResult> {
   return apiFetch<SubmitResult>(`/api/v1/provider/${await key(providerKey)}/submit`, { method: 'POST', body: '{}' });
