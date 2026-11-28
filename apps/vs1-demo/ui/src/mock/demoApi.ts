@@ -880,9 +880,12 @@ function obligations(sessionId: string) {
   ] };
 }
 
-function engagement(id: string) {
+function engagement(id: string, role?: string) {
   const e = [...requests(), ...partnerRequests()].find((r) => r.id === id) ?? requests()[0];
-  return { ok: true, engagement: e, messages: [
+  // Wie der Server: das Unternehmen liest seine Anfrage ohne provider_key.
+  const { provider_key: key, ...ohne } = e;
+  const sicht = role === 'partner' ? e : { ...ohne, provider_ref: REF[key as string] ?? null };
+  return { ok: true, engagement: sicht, messages: [
     { id: 'm1', author: 'user', body: e.message, created_at: e.created_at },
     { id: 'm2', author: 'system', body: 'Anfrage zugestellt — der Anbieter hat 24 Stunden zur Bestätigung.', created_at: e.created_at },
     ...(['confirmed', 'replied'].includes(e.status) ? [{ id: 'm3', author: 'system', body: 'Der Anbieter hat bestätigt. Identität und Kontakt sind jetzt freigeschaltet.', created_at: plus(-20 * H) }] : []),
@@ -1568,9 +1571,15 @@ export function route(method: string, path: string, body: Record<string, unknown
     if (p[0] === 'bookings') return { ok: true, bookings: bookings() };
     // Dieselbe Route wie beim echten Server; dort trennt der Login die Sicht,
     // hier die Demo-Rolle aus dem Header x-demo-role.
-    // Wie der Server: an jeder Anfrage der anonyme Ref des angefragten
-    // Anbieters (11A schliesst ihn aus der Alternative aus).
-    if (p[0] === 'requests') return { ok: true, requests: (role === 'partner' ? partnerRequests() : requests()).map((r) => ({ ...r, provider_ref: REF[r.provider_key as string] ?? null })) };
+    // Wie der Server: das Unternehmen bekommt den provider_key nie (er traegt
+    // den Namen), sondern Ref, Bereiche und Region — wie bei /bookings.
+    if (p[0] === 'requests') {
+      if (role === 'partner') return { ok: true, requests: partnerRequests() };
+      return { ok: true, requests: requests().map(({ provider_key: key, ...r }) => ({
+        ...r, provider_ref: REF[key as string] ?? null, provider_descriptor: DESCRIPTOR[key as string] ?? '',
+        provider_area_codes: AREAS[key as string] ?? [], provider_region: REGION[key as string] ?? null,
+      })) };
+    }
     if (p[0] === 'provider' && p[2] === 'bookings') return { ok: true, bookings: partnerBookings() };
     // Phase 6: Performance aus Fakten (CSV hier als JSON-Feld — der Mock antwortet immer JSON) und Übersicht.
     if (p[0] === 'provider' && p[2] === 'performance') return query.get('format') === 'csv'
@@ -1597,7 +1606,7 @@ export function route(method: string, path: string, body: Record<string, unknown
     if (p[0] === 'notifications') { const rows = role === 'partner' ? partnerNotifications() : notifications(); return { ok: true, notifications: rows, unread: rows.filter((r) => !r.read_at).length }; }
     if (p[0] === 'sessions') return { ok: true, sessions: SESSIONS.map(({ open: _open, total: _total, severity: _severity, by_severity: _bySeverity, ...s }) => s) };
     if (p[0] === 'session' && p[2] === 'obligations') return obligations(p[1]);
-    if (p[0] === 'engagement' && p.length === 2) return engagement(p[1]);
+    if (p[0] === 'engagement' && p.length === 2) return engagement(p[1], role);
     // Phase 2 · Onboarding: der Demo-Anbieter steckt in der Pruefung (Rueckfrage offen).
     if (p[0] === 'provider' && p[2] === 'application') return p2Application(p[1]);
     if (p[0] === 'provider' && p[2] === 'verification') return p2Verification(p[1]);

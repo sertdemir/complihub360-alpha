@@ -69,5 +69,14 @@ export function useRequestContext() {
     return [teil, (p.region ?? '').trim()].filter(Boolean).join(' · ');
   };
 
-  return { locale, bereich, markt, kontext, beschreibung };
+  /** Der angefragte Anbieter vor der Buchung (Privacy-Befund 28.11.2026):
+   *  "Verified Provider" mit Bereichen und Region, wie die Trefferkarten —
+   *  nie ein Name oder Schluessel. "Verified Provider" ist Eigenname und
+   *  bleibt in jeder Sprache stehen. */
+  const anbieter = (r: { providerAreaCodes?: string[] | null; providerRegion?: string | null; providerDescriptor?: string | null }) => {
+    const d = beschreibung({ areaCodes: r.providerAreaCodes, region: r.providerRegion, fallback: r.providerDescriptor });
+    return d ? `Verified Provider · ${d}` : 'Verified Provider';
+  };
+
+  return { locale, bereich, markt, kontext, beschreibung, anbieter };
 }

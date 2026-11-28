@@ -7,7 +7,13 @@ import type { RequestStatus } from '../components/ui/RequestCard';
 
 export interface EngagementRow {
   id: string;
-  provider_key: string;
+  /** Nur in der Betriebssicht (Server-Schluessel). Das Unternehmen bekommt ihn
+   *  nie — er traegt den Namen des Anbieters (Privacy-Befund 28.11.2026). */
+  provider_key?: string;
+  /** Anonyme Anbieter-Sicht vor der Buchung, wie bei GET /bookings. */
+  provider_descriptor?: string;
+  provider_area_codes?: string[];
+  provider_region?: string | null;
   country?: string;
   category?: string;
   message?: string;
@@ -101,9 +107,11 @@ export interface UserRequestRow {
   createdAt?: string;
   category?: string;
   country?: string;
-  /** Der angefragte Anbieter — daran haengt das Dashboard einem Termin sein
-   *  Thema an (Buchungen tragen weder Bereich noch Markt). */
-  providerKey?: string;
+  /** Anonyme Anbieter-Sicht (Bereiche, Region, Server-Zeile) — das Label
+   *  baut useRequestContext().anbieter. */
+  providerAreaCodes?: string[];
+  providerRegion?: string | null;
+  providerDescriptor?: string;
   /** Anonymer Ref des angefragten Anbieters: 11A schliesst ihn aus der
    *  Alternative aus. */
   providerRef?: string | null;
@@ -125,36 +133,6 @@ const USER_VIEW: Record<string, Pick<UserRequestRow, 'status' | 'statusLabel' | 
   withdrawn: { status: 'closed', statusLabel: 'Withdrawn', action: { label: 'View thread', variant: 'secondary' }, bucket: 'closed' },
 };
 
-// v2 §5 anonymity: pre-booking the user only ever sees an anonymous
-// "Verified <type> · <region>" label — the provider identity reveals only
-// after a booking (post-booking views may show clear names).
-//
-// The English label is the canonical value (search, fallback); the screen
-// shows userws:requests.anonProvider.<key> via anonProviderLabel(). Until
-// 2026-10-07 these were German literals and read German in every language.
-export const PROVIDER_NAMES: Record<string, string> = {
-  'studio-bianchi': 'Verified tax firm · Northern Italy',
-  'schmidt-partner': 'Verified tax advisory · Northern Germany',
-  'madrid-tax': 'Verified tax specialist · Spain',
-  'dahlmann-cpa': 'Verified tax expert · USA',
-  'thames-vat': 'Verified VAT specialist · United Kingdom',
-  'costa-legal': 'Verified law firm · Spain',
-  'datenschutz-nord': 'Verified data protection firm · Northern Germany',
-  'oss-experts': 'Verified tax advisory · Berlin',
-  'lucid-reg': 'Verified EPR service provider · Hamburg',
-};
-
-/** The anonymous provider label in the reader's language. `t` must be bound
- *  to the userws namespace. Unknown keys fall back to the canonical label. */
-export function anonProviderLabel(
-  t: (key: string, opts: { defaultValue: string }) => string,
-  r: { providerKey?: string; company: string },
-): string {
-  return r.providerKey && PROVIDER_NAMES[r.providerKey]
-    ? t(`requests.anonProvider.${r.providerKey}`, { defaultValue: r.company })
-    : r.company;
-}
-
 export async function fetchUserRequests(): Promise<UserRequestRow[]> {
   const { requests } = await apiFetch<{ ok: boolean; requests: EngagementRow[] }>('/api/v1/requests');
   return requests.map((r) => {
@@ -169,7 +147,8 @@ export async function fetchUserRequests(): Promise<UserRequestRow[]> {
       id: `RQ-${r.id.slice(0, 4).toUpperCase()}`,
       status: v.status,
       statusLabel: v.statusLabel,
-      company: PROVIDER_NAMES[r.provider_key] ?? r.provider_key,
+      // Vor der Buchung nie ein Name; das Label baut useRequestContext().anbieter.
+      company: 'Verified Provider',
       partner: true,
       meta: `${r.category} · ${r.country}`,
       action: v.action,
@@ -178,7 +157,9 @@ export async function fetchUserRequests(): Promise<UserRequestRow[]> {
       createdAt: r.created_at,
       category: r.category,
       country: r.country,
-      providerKey: r.provider_key,
+      providerAreaCodes: r.provider_area_codes ?? [],
+      providerRegion: r.provider_region ?? null,
+      providerDescriptor: r.provider_descriptor ?? '',
       providerRef: r.provider_ref ?? null,
       slaDeadline,
       slaWindowMs: v.bucket === 'confirmed' ? 48 * 3_600_000 : 24 * 3_600_000,

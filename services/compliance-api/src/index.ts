@@ -131,6 +131,41 @@ async function matchableRows(providerKey: string): Promise<any[]> {
 
 const identityCtx = (p: any): IdentityContext => ({ providerName: p?.name ?? null, website: p?.website_url ?? null });
 
+/** Der angefragte Anbieter, wie ihn das UNTERNEHMEN vor der Buchung sehen
+ *  darf (Checklist v1.0 "Browser payload", ADR-0004): opaker public_ref,
+ *  freigegebene Bereiche, Region maskiert — nie der provider_key, der den
+ *  Namen traegt (`schmidt-partner`). Dasselbe Muster wie GET /bookings. */
+type AnonProviderView = { provider_ref: string | null; provider_descriptor: string; provider_area_codes: string[]; provider_region: string | null };
+async function anonProviderViews(keys: string[]): Promise<Map<string, AnonProviderView>> {
+    const out = new Map<string, AnonProviderView>();
+    const unique = [...new Set(keys.filter(Boolean))];
+    if (!unique.length) return out;
+    const perKey = await Promise.all(unique.map(async (k) => {
+        const p = ((await supabaseApi.select('providers', { provider_key: k }, { limit: 1 })) as any[])[0];
+        const areas = [...new Set((await matchableRows(k)).map((r: any) => r.area_code as string).filter(Boolean))].sort();
+        return { k, p, areas };
+    }));
+    const labels = await areaLabels([...new Set(perKey.flatMap((x) => x.areas))]);
+    for (const { k, p, areas } of perKey) {
+        const region = p && typeof p.region === 'string' ? maskIdentity(p.region, identityCtx(p)) : null;
+        out.set(k, {
+            provider_ref: p?.public_ref ?? null,
+            provider_descriptor: publicTitle(0, areas.map((a) => labels.get(a) ?? a), region).descriptor,
+            provider_area_codes: areas,
+            provider_region: region,
+        });
+    }
+    return out;
+}
+
+/** Eine Anfrage in der Sicht des Unternehmens: ohne provider_key, mit der
+ *  anonymen Anbieter-Sicht. Unbekannter Anbieter: alles leer, nie der Schluessel. */
+function engagementForUser(row: Record<string, unknown>, views: Map<string, AnonProviderView>): Record<string, unknown> {
+    const { provider_key: key, ...rest } = row;
+    const view = typeof key === 'string' ? views.get(key) : undefined;
+    return { ...rest, ...(view ?? { provider_ref: null, provider_descriptor: '', provider_area_codes: [], provider_region: null }) };
+}
+
 /** Freitexte eines Dossiers maskiert — das Netz beim Lesen; Schreiben wird
  *  blockiert. Laeuft durch verschachtelte Strukturen (services als
  *  [{title, includes[]}], credentials als [{label, note}], pricing_table),
@@ -736,9 +771,13 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
             // Bereich und muss den angefragten Anbieter dabei ausschliessen. Die
             // Suche kennt nur den anonymen public_ref — deshalb steht er hier an
             // jeder Anfrage. Ein Lookup je Anbieter, nicht je Zeile.
-            const keys = [...new Set(rows.map((r) => r.provider_key).filter((k): k is string => !!k))];
-            const refs = new Map(await Promise.all(keys.map(async (k) => [k, await refOf(k)] as const)));
-            const withRefs = rows.map((r) => ({ ...r, provider_ref: r.provider_key ? refs.get(r.provider_key) ?? null : null }));
+            // Der Server-Schluessel (Betriebssicht) sieht die Zeile wie bisher,
+            // plus Ref. Das Unternehmen bekommt den provider_key NIE: er traegt
+            // den Namen des Anbieters (Privacy-Befund 28.11.2026).
+            const views = await anonProviderViews(rows.map((r) => r.provider_key ?? ''));
+            const withRefs = authViaApiKey
+                ? rows.map((r) => ({ ...r, provider_ref: r.provider_key ? views.get(r.provider_key)?.provider_ref ?? null : null }))
+                : rows.map((r) => engagementForUser(r, views));
             res.setHeader('x-correlation-id', correlationId);
             res.writeHead(200, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ ok: true, requests: withRefs }));
@@ -3042,7 +3081,10 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
             // Offenlegung gehoert zur Buchung (Spec B Schritt 5), nicht zur
             // Anfrage. Der Anbieter liest die Anfrage ohne Identitaet des Nutzers;
             // Ersteller und Server-Key sehen weiter alles.
-            const engagement = seite === 'provider' ? engagementForProvider(eng[0]) : eng[0];
+            // Das Unternehmen liest seine Anfrage ohne provider_key (wie /requests).
+            const engagement = seite === 'provider' ? engagementForProvider(eng[0])
+                : seite === 'user' ? engagementForUser(eng[0], await anonProviderViews([String(eng[0].provider_key ?? '')]))
+                : eng[0];
             res.setHeader('x-correlation-id', correlationId);
             res.writeHead(200, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ ok: true, engagement, messages }));

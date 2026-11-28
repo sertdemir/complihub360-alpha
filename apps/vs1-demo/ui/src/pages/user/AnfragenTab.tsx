@@ -9,7 +9,7 @@ import { RequestCard, type RequestStatus } from '../../components/ui/RequestCard
 import { ThreadDrawer } from '../../components/shared/ThreadDrawer';
 import { RequestActionsDrawer, type RequestActionsTarget } from '../../components/user/RequestActionsDrawer';
 import { useRequestContext } from '../../lib/requestContext';
-import { anonProviderLabel, type UserRequestRow } from '../../api/requests';
+import type { UserRequestRow } from '../../api/requests';
 import { runSearch, type AnonProvider } from '../../api/search';
 import type { SearchProfile } from '../../components/wizard/WizardContext';
 import { AlternativeMatchPanel, pickAlternative } from '../../components/user/AlternativeMatchPanel';
@@ -104,7 +104,7 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
   const aufAnbieter = effective.filter((r) => r.bucket === 'confirm' || r.bucket === 'confirmed');
   const abgeschlossen = effective.filter((r) => r.bucket === 'closed' || r.bucket === 'active');
 
-  const { kontext } = useRequestContext();
+  const { kontext, anbieter } = useRequestContext();
 
   // 4B: die gerade laufende Frist als Restzeit + Balkenanteil.
   const frist = (r: UserRequestRow) => {
@@ -149,7 +149,7 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
         context={kontext({ category: r.category, country: r.country, createdAt: r.createdAt, ref: r.id }) || r.meta}
         status={r.status}
         statusLabel={r.statusLabel ? t(`status.${STATUS_KEY[r.statusLabel] ?? ''}`, r.statusLabel) : r.statusLabel}
-        company={anonProviderLabel(t, r)}
+        company={anbieter(r)}
         tag={r.partner ? 'PARTNER' : undefined}
         slaLabel={t('requests.slaLabelProvider')}
         slaValue={f ? (
@@ -166,7 +166,7 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
             <button
               type="button"
               aria-label={t('requests.requestActionsAria')}
-              onClick={() => setActionsFor({ uuid: r.uuid, idLine: r.id, company: anonProviderLabel(t, r), statusLabel: String(r.statusLabel), rawStatus: r.rawStatus })}
+              onClick={() => setActionsFor({ uuid: r.uuid, idLine: r.id, company: anbieter(r), statusLabel: String(r.statusLabel), rawStatus: r.rawStatus })}
               className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-elevate/10 text-fg-tertiary transition-colors hover:border-elevate/25 hover:text-fg"
             >
               <MoreHorizontal size={15} />
