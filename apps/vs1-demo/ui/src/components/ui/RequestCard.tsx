@@ -43,7 +43,9 @@ export interface RequestCardProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Override the pill label (defaults per status). */
   statusLabel?: React.ReactNode;
   company: React.ReactNode;
-  /** Kleine Marke hinter der Pille (Nutzerseite: "PARTNER"). Nicht in Figma. */
+  /** Kleine Marke hinter der Pille. Nicht in Figma. Die Nutzerseite setzt sie
+   *  seit 28.11.2026 nicht mehr: "PARTNER" war der falsche Begriff, und das
+   *  Label der Zeile sagt schon "Verified Provider". */
   tag?: React.ReactNode;
   /** Anliegen unter der Kontextzeile. */
   meta?: React.ReactNode;

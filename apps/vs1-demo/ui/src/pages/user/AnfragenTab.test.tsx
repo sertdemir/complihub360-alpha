@@ -51,6 +51,13 @@ describe('AnfragenTab · Antwort ueberfaellig (D1)', () => {
     expect(screen.getByText('common:states.providerResponseOverdue.message')).toBeInTheDocument();
   });
 
+  // Begriffsregel 28.11.2026: ein Anbieter ist nie "Partner"; das Label der
+  // Zeile sagt schon "Verified Provider".
+  it('traegt kein PARTNER-Schild', () => {
+    renderTab([row({})]);
+    expect(screen.queryByText('PARTNER')).not.toBeInTheDocument();
+  });
+
   it('nicht bei laufender Frist und nicht bei "Expired"', () => {
     renderTab([
       row({ uuid: 'a', slaDeadline: new Date(Date.now() + 3_600_000).toISOString() }),

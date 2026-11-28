@@ -96,7 +96,6 @@ export interface UserRequestRow {
   status: RequestStatus;
   statusLabel: string;
   company: string;
-  partner?: boolean;
   meta: string;
   action: { label: string; variant: 'primary' | 'secondary' };
   bucket: 'confirm' | 'confirmed' | 'replied' | 'overdue' | 'active' | 'closed';
@@ -149,7 +148,6 @@ export async function fetchUserRequests(): Promise<UserRequestRow[]> {
       statusLabel: v.statusLabel,
       // Vor der Buchung nie ein Name; das Label baut useRequestContext().anbieter.
       company: 'Verified Provider',
-      partner: true,
       meta: `${r.category} · ${r.country}`,
       action: v.action,
       bucket: v.bucket,
