@@ -709,8 +709,8 @@
       "add": "Leistung hinzufügen",
       "addCountry": "Land hinzufügen",
       "countryPlaceholder": "ISO-2, z. B. AT",
-      "codePlaceholder": "Leistungscode, z. B. tax-vat.returns",
-      "namePlaceholder": "Name der Leistung",
+      "codePlaceholder": "Leistung",
+      "namePlaceholder": "Ihr eigener Name dafür (optional)",
       "licenceHint": "Für Steuer- und Rechtsberatung verlangt die Prüfung eine Zulassung je Land.",
       "allowanceHint": "Kontingent: Ihr Plan ist noch nicht gewählt. Die Zahl der Hauptkategorien wird beim Aktivieren gegen den Plan geprüft, nicht jetzt.",
       "allowanceError": "Ihr Plan deckt weniger Hauptkategorien ab, als dafür nötig wären.",
@@ -736,7 +736,13 @@
         "paused": "Pausiert",
         "retired": "Stillgelegt"
       },
-      "addFailed": "Wir konnten die Leistung nicht hinzufügen"
+      "addFailed": "Wir konnten die Leistung nicht hinzufügen",
+      "searchPlaceholder": "Nach Namen suchen, z. B. Umsatzsteuer, EPR, DSGVO",
+      "searchHint": "Tippen Sie ein paar Buchstaben und wählen Sie eine Leistung aus der Liste. Die Länder kommen danach je Leistung dazu.",
+      "searchEmpty": "Keine Leistung passt. Versuchen Sie ein anderes Wort, oder schreiben Sie uns, wenn Ihre fehlt.",
+      "alreadyListed": "bereits eingetragen",
+      "catalogLoading": "Die Leistungsliste wird geladen…",
+      "catalogFailed": "Die Leistungsliste konnte nicht geladen werden, deshalb lässt sich gerade nichts hinzufügen."
     },
     "coverageStatus": {
       "pending": "Beantragt",
@@ -1004,8 +1010,8 @@
       "serviceExists": "Diese Leistung steht bereits in Ihrer Liste.",
       "serviceCodeFixed": "Die Kategorie einer Leistung lässt sich nicht ändern. Beenden Sie diese Leistung und legen Sie stattdessen eine neue an.",
       "serviceRetired": "Diese Leistung ist beendet und kann nicht mehr bearbeitet werden.",
-      "serviceCode": "Bitte geben Sie einen Leistungscode ein, zum Beispiel tax-vat.returns.",
-      "serviceCodeUnknown": "Dieser Leistungscode steht nicht in unserer Liste. Bitte prüfen Sie die Schreibweise, zum Beispiel tax-vat.returns.",
+      "serviceCode": "Bitte wählen Sie eine Leistung aus der Liste.",
+      "serviceCodeUnknown": "Diese Leistung steht nicht mehr in unserer Liste. Bitte wählen Sie eine andere.",
       "countryCode": "Bitte geben Sie einen zweistelligen Ländercode ein, zum Beispiel AT.",
       "countryListed": "{{country}} steht für diese Leistung schon in der Liste. Bitte geben Sie ein anderes Land ein.",
       "agreementName": "Bitte geben Sie zur Annahme Ihren Namen ein."

@@ -207,6 +207,16 @@ export async function acceptAgreement(input: { agreement_type: AgreementType; ve
   await apiFetch(`/api/v1/provider/${await key(providerKey)}/agreements`, { method: 'POST', body: JSON.stringify(input) });
 }
 
+// ─── Leistungskatalog (services/compliance-api/src/serviceCatalog.ts) ────────
+// Die Auswahl im Dossier zeigt Namen; gespeichert wird `code`, derselbe Code,
+// den Wizard und Matching benutzen.
+export interface CatalogService { code: string; area_code: string; area_label: string; label: string; keywords: string[] }
+export interface ServiceCatalog { areas: Array<{ code: string; label: string }>; services: CatalogService[] }
+
+export async function fetchServiceCatalog(): Promise<ServiceCatalog> {
+  return apiFetch<ServiceCatalog>('/api/v1/service-catalog');
+}
+
 export interface SubmitResult { ok: boolean; lifecycle_status?: LifecycleStatus; missing?: string[]; /** Ging die Empfangsbestaetigung per Mail hinaus? */ confirmation_sent?: boolean; confirmation_to?: string | null }
 
 export async function submitApplication(providerKey?: string): Promise<SubmitResult> {

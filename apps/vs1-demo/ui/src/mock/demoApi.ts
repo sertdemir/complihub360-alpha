@@ -1506,6 +1506,27 @@ function applicationDecline(id: string, body: Record<string, unknown>) {
   Object.assign(row, { status: 'declined', declined_at: plus(0), decline_reason: reason });
   return { ok: true, application: row };
 }
+// Leistungskatalog (serviceCatalog.ts): ein Ausschnitt, genug fuer die Auswahl.
+function mockServiceCatalog() {
+  const area: Record<string, string> = { 'tax-vat': 'Tax and VAT', 'product-packaging': 'EPR and Packaging', 'data-privacy': 'Data and Privacy', 'logistics-customs': 'Logistics and Customs', 'environment': 'Environment and Substances' };
+  const rows: Array<[string, string, string[]]> = [
+    ['tax-vat.registrations', 'VAT registrations', ['vat registration', 'vat number', 'umsatzsteuer', 'ust-idnr']],
+    ['tax-vat.returns', 'VAT returns', ['vat return', 'vat filing', 'tax return', 'voranmeldung']],
+    ['tax-vat.oss-ioss', 'OSS and IOSS', ['oss', 'ioss', 'one stop shop']],
+    ['tax-vat.fiscal-representation', 'Fiscal representation', ['fiscal representative', 'tax representative', 'fiskalvertreter']],
+    ['tax-vat.threshold-monitoring', 'Threshold monitoring', ['threshold', 'nexus', 'sales tax nexus']],
+    ['product-packaging.packaging', 'Packaging registration', ['packaging', 'lucid', 'verpackg']],
+    ['product-packaging.reporting', 'EPR reporting', ['epr', 'extended producer responsibility']],
+    ['data-privacy.assessments', 'Privacy assessments', ['gdpr', 'dsgvo', 'privacy audit']],
+    ['logistics-customs.customs-registration', 'Customs registration', ['eori', 'customs registration']],
+    ['environment.weee', 'WEEE', ['weee', 'elektrog', 'electronic waste']],
+  ];
+  return {
+    ok: true,
+    areas: Object.entries(area).map(([code, label]) => ({ code, label })),
+    services: rows.map(([code, label, keywords]) => { const a = code.split('.')[0]; return { code, area_code: a, area_label: area[a], label, keywords }; }),
+  };
+}
 function inviteRead(token: string | null) {
   if (token === 'mock-expired') return { __status: 410, errorCode: 'INVITE_EXPIRED', message: 'This invitation has expired' };
   if (token === 'mock-used') return { __status: 409, errorCode: 'INVITE_USED', message: 'This invitation was already used' };
@@ -1533,6 +1554,7 @@ export function route(method: string, path: string, body: Record<string, unknown
   if (p[0] === 'admin' && p[1] === 'provider-applications' && !p[2] && method === 'GET') return role === 'admin' ? applicationList() : { __status: 403, errorCode: 'FORBIDDEN', message: 'Admin only' };
   if (p[0] === 'admin' && p[1] === 'provider-applications' && p[2] && p[3] === 'invite' && method === 'POST') return role === 'admin' ? applicationInvite(p[2]) : { __status: 403, errorCode: 'FORBIDDEN', message: 'Admin only' };
   if (p[0] === 'admin' && p[1] === 'provider-applications' && p[2] && p[3] === 'decline' && method === 'POST') return role === 'admin' ? applicationDecline(p[2], body) : { __status: 403, errorCode: 'FORBIDDEN', message: 'Admin only' };
+  if (p[0] === 'service-catalog' && !p[1] && method === 'GET') return mockServiceCatalog();
   if (p[0] === 'provider-invite' && !p[1] && method === 'GET') return inviteRead(query.get('token'));
   if (p[0] === 'provider-invite' && p[1] === 'accept' && method === 'POST') return inviteAccept(body);
   if (method === 'GET') {
