@@ -672,7 +672,8 @@
       "complete": "Tamam",
       "open": "Açık",
       "ready": "Hazır",
-      "notReady": "Henüz mümkün değil"
+      "notReady": "Henüz mümkün değil",
+      "inReview": "Gönderildi · incelemede"
     },
     "account": {
       "name": "Şirket adı",
@@ -698,7 +699,10 @@
       "representative": "Temsile yetkili kişi",
       "representativeTitle": "Görev",
       "insuranceProvider": "Sigorta şirketi",
-      "insuranceValidUntil": "Sigorta geçerlilik tarihi"
+      "insuranceValidUntil": "Sigorta geçerlilik tarihi",
+      "taxIdHint": "“Belgeler” bölümünde girilir ve kontrol edilir. İki kez girmezsiniz.",
+      "taxIdGo": "Belgelere git",
+      "taxIdEmpty": "Henüz girilmedi"
     },
     "services": {
       "intro": "Her hizmet bir gövdedir; altındaki ülkeler onay istediğiniz pazarlardır. Yeni ülkeler «talep edildi» olarak başlar ve ülke bazında incelenir.",
@@ -885,7 +889,15 @@
         "evidence": "Sicil kaydı, sigorta, KDV numarası",
         "agreements": "{{total}} onaydan {{done}} tanesi"
       },
-      "lockedHint": "“Hâlâ eksik” altındaki her şey tamamlandığında gönderebilirsiniz. Oraya gitmek için bir maddeyi seçin."
+      "lockedHint": "“Hâlâ eksik” altındaki her şey tamamlandığında gönderebilirsiniz. Oraya gitmek için bir maddeyi seçin.",
+      "inReviewTitle": "Dosyanız gönderildi",
+      "inReviewBody": "{{date}} tarihinde gönderildi. CompliHub360’tan bir kişi dosyanızı inceliyor. Şimdilik bir şey yapmanız gerekmiyor. Durumu Verification Center’da izleyebilirsiniz; başka bir şeye ihtiyaç duyarsak size e-posta göndeririz.",
+      "inReviewBodyNoDate": "CompliHub360’tan bir kişi dosyanızı inceliyor. Şimdilik bir şey yapmanız gerekmiyor. Durumu Verification Center’da izleyebilirsiniz; başka bir şeye ihtiyaç duyarsak size e-posta göndeririz.",
+      "receiptSent": "{{email}} adresine bir onay gönderiliyor.",
+      "receiptNotSent": "Onay e-postası gönderilemedi. Dosyanız yine de gönderildi; lütfen e-postayı beklemeyin.",
+      "failedTitle": "Dosyanız gönderilmedi",
+      "failedBody": "İnceleme ekibine hiçbir şey ulaşmadı. Girdileriniz kaydedildi. Lütfen tekrar deneyin; sorun sürerse bize ulaşın.",
+      "retry": "Tekrar dene"
     },
     "missing": {
       "account": {

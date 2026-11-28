@@ -226,7 +226,7 @@ export function ApplicationPage() {
                     const isActive = active === k;
                     return (
                       <li key={k}>
-                        <button type="button" onClick={() => jump(k)} className={cn('flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] transition-colors', isActive ? 'bg-brand/10 font-medium text-fg' : 'text-fg-secondary hover:bg-surface-secondary')}>
+                        <button type="button" onClick={() => jump(k)} className={cn('flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] transition-colors', isActive ? 'bg-selected/10 font-medium text-fg' : 'text-fg-secondary hover:bg-surface-secondary')}>
                           <span className={cn('grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold', done ? 'bg-success-500 text-white' : isActive ? 'bg-brand text-fg-on-brand' : 'border border-stroke text-fg-tertiary')}>
                             {done ? <CheckCircle2 size={14} /> : i + 1}
                           </span>
@@ -242,7 +242,7 @@ export function ApplicationPage() {
 
             <div className="min-w-0 space-y-4">
               <section ref={(el) => { refs.current.account = el; }}><AccountPanel app={app} settled={settled} onSaved={reload} /></section>
-              <section ref={(el) => { refs.current.legal = el; }}><LegalPanel app={app} settled={settled} onSaved={reload} /></section>
+              <section ref={(el) => { refs.current.legal = el; }}><LegalPanel app={app} settled={settled} onSaved={reload} onGoToEvidence={() => jump('evidence')} /></section>
               <section ref={(el) => { refs.current.services = el; }}><ServicesPanel app={app} changes={changes} onChanged={reload} /></section>
               <section ref={(el) => { refs.current.evidence = el; }}><EvidencePanel app={app} locale={locale} onChanged={reload} /></section>
               <section ref={(el) => { refs.current.agreements = el; }}><AgreementsPanel app={app} locale={locale} onChanged={reload} /></section>
@@ -374,7 +374,7 @@ function AccountPanel({ app, settled, onSaved }: { app: Application; settled: bo
 
 // ─── 2 · Rechtsform ──────────────────────────────────────────────────────────
 
-function LegalPanel({ app, settled, onSaved }: { app: Application; settled: boolean; onSaved: () => Promise<void> | void }) {
+function LegalPanel({ app, settled, onSaved, onGoToEvidence }: { app: Application; settled: boolean; onSaved: () => Promise<void> | void; onGoToEvidence: () => void }) {
   const { t, i18n } = useTranslation('providerws');
   const c = app.confidential;
   const [editing, setEditing] = useState(!settled);
@@ -407,7 +407,17 @@ function LegalPanel({ app, settled, onSaved }: { app: Application; settled: bool
       <div className="grid gap-4 md:grid-cols-[200px_1fr_240px]">
         <FormField label={t('application.legal.entityType')} htmlFor="app-legal-entity_type" required>{req('entity_type')}</FormField>
         <FormField label={t('application.legal.registrationNumber')} htmlFor="app-legal-registration_number" required>{req('registration_number')}</FormField>
-        <FormField label={t('application.evidence.type.vat_id')}><Input value={app.provider.vat_id ?? ''} readOnly /></FormField>
+        {/* Befund P01 (28.11.2026): hier stand ein Eingabefeld, das nichts annahm.
+            Die Kennung wird unter "Evidence" eingegeben und geprueft; dieses Feld
+            zeigt sie nur und fuehrt dorthin — keine doppelte Eingabe. */}
+        <div data-tax-id-readout>
+          <p className="text-[13px] font-medium text-fg">{t('application.evidence.type.vat_id')}</p>
+          <p className="mt-2 text-[14px] text-fg">{app.provider.vat_id || <span className="text-fg-tertiary">{t('application.legal.taxIdEmpty')}</span>}</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-fg-tertiary">
+            {t('application.legal.taxIdHint')}{' '}
+            <button type="button" onClick={onGoToEvidence} className="font-medium text-brand underline underline-offset-2 hover:no-underline">{t('application.legal.taxIdGo')}</button>
+          </p>
+        </div>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <FormField label={t('application.legal.registeredAddress')} htmlFor="app-legal-registered_address" required>{req('registered_address')}</FormField>
@@ -1020,7 +1030,7 @@ function AgreementsPanel({ app, locale, onChanged }: { app: Application; locale:
 // ─── 6 · Einreichen (4A) ─────────────────────────────────────────────────────
 
 function SubmitPanel({ app, onChanged, onGoTo }: { app: Application; onChanged: () => Promise<void> | void; onGoTo: (missing: string) => void }) {
-  const { t } = useTranslation('providerws');
+  const { t, i18n } = useTranslation('providerws');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [noteIsError, setNoteIsError] = useState(false);
@@ -1034,15 +1044,43 @@ function SubmitPanel({ app, onChanged, onGoTo }: { app: Application; onChanged: 
   const inReview = app.provider.lifecycle_status === 'submitted' || app.provider.lifecycle_status === 'under_verification';
   const lockReason = !submittable ? t(inReview ? 'shell.applicationBanner.submitted' : 'application.submit.notSubmittable')
     : !app.chapters.submit.ready ? t('application.submit.lockedHint') : null;
+  // Befund P01 (28.11.2026): nach dem Einreichen wurde nur der Knopf blass, das
+  // Schild blieb "Ready". Jetzt steht der Stand als Banner da (auch nach dem
+  // Neuladen, er kommt aus lifecycle_status), das Schild sagt "Submitted ·
+  // under review", und ein Fehler ist ein Banner mit "Try again".
+  const [receipt, setReceipt] = useState<{ sent: boolean; to: string | null } | null>(null);
+  const [failed, setFailed] = useState(false);
   const submit = async () => {
-    setBusy(true); setNote(null); setNoteIsError(false);
-    try { const r = await submitApplication(); setNote(r.ok ? t('application.submit.done') : null); await onChanged(); }
-    catch (e) { setNoteIsError(true); setNote(e instanceof ApiError && e.status === 409 ? t('application.submit.notSubmittable') : t('application.saveError')); }
+    setBusy(true); setNote(null); setNoteIsError(false); setFailed(false);
+    try {
+      const r = await submitApplication();
+      if (r.ok) setReceipt({ sent: r.confirmation_sent === true, to: r.confirmation_to ?? null });
+      await onChanged();
+    }
+    catch (e) {
+      if (e instanceof ApiError && e.status === 409) { setNoteIsError(true); setNote(t('application.submit.notSubmittable')); }
+      else setFailed(true);
+    }
     finally { setBusy(false); }
   };
+  const since = fmtDate(app.provider.lifecycle_status_since, i18n.resolvedLanguage || 'en');
   return (
     <Card styleVariant="outlined" className="space-y-4 p-5">
-      <PanelHeader n={6} title={t('application.chapter.submit')} badge={<Badge tone={app.chapters.submit.ready ? 'success' : 'neutral'} size="sm">{app.chapters.submit.ready ? t('application.state.ready') : t('application.state.notReady')}</Badge>} />
+      <PanelHeader n={6} title={t('application.chapter.submit')} badge={inReview
+        ? <Badge tone="info" size="sm">{t('application.state.inReview')}</Badge>
+        : <Badge tone={app.chapters.submit.ready ? 'success' : 'neutral'} size="sm">{app.chapters.submit.ready ? t('application.state.ready') : t('application.state.notReady')}</Badge>} />
+      {inReview && (
+        <Banner status="success" title={t('application.submit.inReviewTitle')} role="status" data-submitted>
+          {since ? t('application.submit.inReviewBody', { date: since }) : t('application.submit.inReviewBodyNoDate')}
+          {receipt && <span className="mt-1 block">{receipt.sent && receipt.to ? t('application.submit.receiptSent', { email: receipt.to }) : t('application.submit.receiptNotSent')}</span>}
+        </Banner>
+      )}
+      {failed && (
+        <Banner status="error" title={t('application.submit.failedTitle')} role="alert" data-submit-failed
+          actions={<Button size="sm" variant="secondary" loading={busy} onClick={submit}>{t('application.submit.retry')}</Button>}>
+          {t('application.submit.failedBody')}
+        </Banner>
+      )}
       <div className="grid gap-6 md:grid-cols-2">
         <div className="space-y-2">
           <p className="text-[13px] font-medium text-fg">{t('application.submit.missingTitle')}</p>
@@ -1067,13 +1105,17 @@ function SubmitPanel({ app, onChanged, onGoTo }: { app: Application; onChanged: 
           <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className={agreementsDone === SUBMIT_AGREEMENTS.length ? 'text-success-600' : 'text-fg-tertiary'} />{t('application.submit.ready.agreements', { done: agreementsDone, total: SUBMIT_AGREEMENTS.length })}</p>
         </div>
       </div>
+      {/* Liegt das Dossier beim Pruefteam, gibt es keinen blassen Knopf mehr:
+          der Banner oben ist der Stand. */}
+      {!inReview && (
       <div className="flex flex-wrap items-center gap-4">
-        <Button size="lg" disabled={busy || !app.chapters.submit.ready || !submittable} aria-describedby={lockReason ? 'app-submit-lock' : undefined} onClick={submit}>{t('application.submit.cta')}</Button>
+        <Button size="lg" loading={busy} disabled={busy || !app.chapters.submit.ready || !submittable} aria-describedby={lockReason ? 'app-submit-lock' : undefined} onClick={submit}>{t('application.submit.cta')}</Button>
         <span className="max-w-xl space-y-1 text-[12px] leading-relaxed text-fg-tertiary">
           {lockReason && !note && <span id="app-submit-lock" className="block font-medium text-fg-secondary">{lockReason}</span>}
           <span className="block" role={note && noteIsError ? 'alert' : undefined}>{note ?? t('application.submit.note')}</span>
         </span>
       </div>
+      )}
     </Card>
   );
 }

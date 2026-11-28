@@ -672,7 +672,8 @@
       "complete": "Complete",
       "open": "Open",
       "ready": "Ready",
-      "notReady": "Not yet possible"
+      "notReady": "Not yet possible",
+      "inReview": "Submitted · under review"
     },
     "account": {
       "name": "Company name",
@@ -698,7 +699,10 @@
       "representative": "Authorized representative",
       "representativeTitle": "Role",
       "insuranceProvider": "Insurance provider",
-      "insuranceValidUntil": "Insurance valid until"
+      "insuranceValidUntil": "Insurance valid until",
+      "taxIdHint": "Entered and checked under Evidence. You do not enter it twice.",
+      "taxIdGo": "Go to Evidence",
+      "taxIdEmpty": "Not entered yet"
     },
     "services": {
       "intro": "Each service is a stem; the countries below it are the markets you request approval for. New countries start as “requested” and are reviewed per country.",
@@ -885,7 +889,15 @@
         "evidence": "Register extract, insurance, VAT ID",
         "agreements": "{{done}} of {{total}} agreements"
       },
-      "lockedHint": "Submitting becomes possible once everything under “Still missing” is complete. Select an item to go there."
+      "lockedHint": "Submitting becomes possible once everything under “Still missing” is complete. Select an item to go there.",
+      "inReviewTitle": "Your dossier is submitted",
+      "inReviewBody": "Submitted on {{date}}. A person at CompliHub360 is reviewing it. You do not need to do anything for now. You can follow the status in the Verification Center; if we need anything else, we email you.",
+      "inReviewBodyNoDate": "A person at CompliHub360 is reviewing it. You do not need to do anything for now. You can follow the status in the Verification Center; if we need anything else, we email you.",
+      "receiptSent": "A confirmation is on its way to {{email}}.",
+      "receiptNotSent": "The confirmation email could not be sent. Your dossier is submitted all the same; please do not wait for the email.",
+      "failedTitle": "Your dossier was not submitted",
+      "failedBody": "Nothing reached the review team. Your entries are saved. Please try again; if it keeps failing, contact us.",
+      "retry": "Try again"
     },
     "missing": {
       "account": {

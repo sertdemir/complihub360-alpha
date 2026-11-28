@@ -232,7 +232,9 @@ vi.mock('../vies.js', () => ({
     async checkVatId(raw: string) {
         const vatId = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
         const valid = /^DE\d{9}$/.test(vatId);
-        return { status: valid ? 'valid' : 'invalid', vatId, countryCode: vatId.slice(0, 2), name: valid ? 'Testkanzlei' : null, checkedAt: new Date().toISOString() };
+        // Wie das echte Modul: falscher Aufbau wird abgelehnt, ohne VIES zu fragen.
+        const checkedBy = /^[A-Z]{2}[A-Z0-9]{2,}$/.test(vatId) ? 'vies' : 'format';
+        return { status: valid ? 'valid' : 'invalid', vatId, countryCode: vatId.slice(0, 2), name: valid ? 'Testkanzlei' : null, checkedAt: new Date().toISOString(), checkedBy };
     },
 }));
 
@@ -3787,6 +3789,14 @@ describe('Bewerbungsstrecke: Dossier, Leistungen, Nachweise (Phase 2)', () => {
         expect(db.providers[0]).toMatchObject({ vat_id: 'DE123456789', vat_id_status: 'valid' });
         const schlecht = await own('/evidence/registry', { method: 'POST', body: JSON.stringify({ vat_id: 'XX1' }) });
         expect(schlecht.body.evidence.result).toBe('rejected');
+        // Befund P01: 'XX1' hat nicht den Aufbau einer USt-IdNr. VIES wurde nie
+        // gefragt, also nennt die Aufzeichnung VIES auch nicht als Quelle.
+        expect(schlecht.body.vat.checked_by).toBe('format');
+        const zeile = db.provider_evidence.find((e: any) => e.identifier === 'XX1');
+        expect(zeile).toMatchObject({ issuing_authority: null, registry_reference: null });
+        expect(zeile.reviewer_notes).toContain('VIES was not queried');
+        expect(r.body.vat.checked_by).toBe('vies');
+        expect(db.provider_evidence.find((e: any) => e.identifier === 'DE123456789')).toMatchObject({ issuing_authority: 'VIES', reviewer_notes: 'VIES valid' });
     });
 
     it('haelt Annahmen versioniert und loest die alte Fassung ab, ohne sie zu loeschen', async () => {
