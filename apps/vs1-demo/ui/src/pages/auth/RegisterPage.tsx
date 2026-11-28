@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trans, useTranslation } from "react-i18next";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Info } from "lucide-react";
 import { Logo } from "../../components/ui/Logo";
 import { Segment } from "../../components/compliance-areas";
 import { SystemFooter } from "../../components/auth/SystemFooter";
@@ -285,6 +285,12 @@ export function RegisterPage() {
     // Schritt 1 traegt das breite Narrativ mit den drei Zusagen; die Schritte
     // 2 und 3 ruecken die Spalte schmaler, weil ihre Formulare mehr Platz
     // brauchen — beides wie im Canvas gewaehlt.
+    //
+    // Copy der Spalte seit 28.11.2026 (Wahl 1C · 2B · 3B): Sie sagt, dass dies
+    // eine Beta auf Einladung ist, und verspricht nur, was die Beta-Vereinbarung
+    // haelt — nichts wird berechnet (Punkt 2), Anbieter sind Testkonten (Punkt 5),
+    // „wir speichern" statt „bleibt gespeichert" (Punkt 3 nennt Datenverlust).
+    // Zum Regelbetrieb muss die Spalte neu gefasst werden.
     const promises = [0, 1, 2] as const;
 
     return (
@@ -310,14 +316,37 @@ export function RegisterPage() {
                         />
                     </h1>
                     {step === 0 && (
-                        <div className="mt-7 divide-y divide-[rgba(2,22,17,0.08)] border-y border-[rgba(2,22,17,0.08)]">
-                            {promises.map((i) => (
-                                <p key={i} className="flex items-start gap-3 py-3 text-body-sm leading-relaxed text-fg-secondary">
-                                    <Check size={16} strokeWidth={2.4} className="mt-0.5 shrink-0 text-brand" aria-hidden />
-                                    {t(`register.left.promises.${i}`)}
-                                </p>
-                            ))}
-                        </div>
+                        <>
+                            <div className="mt-7 divide-y divide-[rgba(2,22,17,0.08)] border-y border-[rgba(2,22,17,0.08)]">
+                                {promises.map((i) => (
+                                    <p key={i} className="flex items-start gap-3 py-3 text-body-sm leading-relaxed text-fg-secondary">
+                                        <Check size={16} strokeWidth={2.4} className="mt-0.5 shrink-0 text-brand" aria-hidden />
+                                        {t(`register.left.promises.${i}`)}
+                                    </p>
+                                ))}
+                            </div>
+                            {/* Wahl 2B (28.11.2026): Die Zusagen tragen einen Haken, weil sie
+                                ohne Einschraenkung gelten. Was in der Beta noch nicht echt ist,
+                                steht darunter als Hinweis — ohne Haken, aber dort, wo man sich
+                                anmeldet, nicht erst in der Vereinbarung danach. */}
+                            <p className="mt-4 flex items-start gap-3 text-body-xs leading-relaxed text-fg-secondary">
+                                <Info size={16} className="mt-0.5 shrink-0 text-fg-tertiary" aria-hidden />
+                                <span>
+                                    <Trans
+                                        t={t}
+                                        i18nKey="register.left.goodToKnow"
+                                        components={{ strong: <strong className="font-semibold text-fg" /> }}
+                                    />
+                                </span>
+                            </p>
+                        </>
+                    )}
+                    {/* Wahl 3B: Schritt 2 und 3 haben keine Pflichtfelder — das sagt jetzt
+                        die Spalte. Der Knopfname kommt aus derselben Quelle wie der Knopf. */}
+                    {step > 0 && (
+                        <p className="mt-4 max-w-[400px] text-body-sm leading-relaxed text-fg-secondary">
+                            {t(`register.left.optional${step + 1}`, { button: t("register.createAccount") })}
+                        </p>
                     )}
                 </div>
 
