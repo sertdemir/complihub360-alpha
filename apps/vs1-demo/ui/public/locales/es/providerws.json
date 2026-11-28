@@ -709,8 +709,8 @@
       "add": "Añadir servicio",
       "addCountry": "Añadir país",
       "countryPlaceholder": "ISO-2, p. ej. AT",
-      "codePlaceholder": "Código de servicio, p. ej. tax-vat.returns",
-      "namePlaceholder": "Nombre del servicio",
+      "codePlaceholder": "Servicio",
+      "namePlaceholder": "Su propio nombre para él (opcional)",
       "licenceHint": "Para asesoría fiscal y legal la revisión exige una licencia por país.",
       "allowanceHint": "Cupo: aún no ha elegido plan. El número de categorías principales se comprueba contra el plan al activar, no ahora.",
       "allowanceError": "Su plan cubre menos categorías principales de las necesarias.",
@@ -736,7 +736,13 @@
         "paused": "En pausa",
         "retired": "Retirado"
       },
-      "addFailed": "No pudimos añadir el servicio"
+      "addFailed": "No pudimos añadir el servicio",
+      "searchPlaceholder": "Busque por nombre, p. ej. IVA, EPR, RGPD",
+      "searchHint": "Escriba unas letras y elija un servicio de la lista. Los países se añaden después por servicio.",
+      "searchEmpty": "Ningún servicio coincide. Pruebe otra palabra o escríbanos si falta el suyo.",
+      "alreadyListed": "ya añadido",
+      "catalogLoading": "Cargando la lista de servicios…",
+      "catalogFailed": "No se pudo cargar la lista de servicios, por lo que ahora no se puede añadir nada."
     },
     "coverageStatus": {
       "pending": "Solicitado",
@@ -1004,8 +1010,8 @@
       "serviceExists": "Este servicio ya está en su lista.",
       "serviceCodeFixed": "La categoría de un servicio no se puede cambiar. Retire este servicio y añada uno nuevo.",
       "serviceRetired": "Este servicio se ha retirado y ya no se puede editar.",
-      "serviceCode": "Introduzca un código de servicio, por ejemplo tax-vat.returns.",
-      "serviceCodeUnknown": "Este código de servicio no está en nuestra lista. Revise la escritura, por ejemplo tax-vat.returns.",
+      "serviceCode": "Elija un servicio de la lista, por favor.",
+      "serviceCodeUnknown": "Este servicio ya no está en nuestra lista. Elija otro, por favor.",
       "countryCode": "Introduzca un código de país de dos letras, por ejemplo AT.",
       "countryListed": "{{country}} ya figura para este servicio. Introduzca otro país.",
       "agreementName": "Introduzca su nombre para aceptar."

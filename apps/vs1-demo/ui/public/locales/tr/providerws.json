@@ -709,8 +709,8 @@
       "add": "Hizmet ekle",
       "addCountry": "Ülke ekle",
       "countryPlaceholder": "ISO-2, örn. AT",
-      "codePlaceholder": "Hizmet kodu, örn. tax-vat.returns",
-      "namePlaceholder": "Hizmet adı",
+      "codePlaceholder": "Hizmet",
+      "namePlaceholder": "Sizin verdiğiniz ad (isteğe bağlı)",
       "licenceHint": "Vergi ve hukuk danışmanlığı için inceleme, ülke bazında bir ruhsat ister.",
       "allowanceHint": "Kota: planınız henüz seçilmedi. Ana kategori sayısı şimdi değil, aktivasyon sırasında plana göre kontrol edilir.",
       "allowanceError": "Planınız bunun için gerekenden daha az ana kategori kapsıyor.",
@@ -736,7 +736,13 @@
         "paused": "Duraklatıldı",
         "retired": "Devre dışı"
       },
-      "addFailed": "Hizmeti ekleyemedik"
+      "addFailed": "Hizmeti ekleyemedik",
+      "searchPlaceholder": "Ada göre arayın, örn. KDV, EPR, KVKK",
+      "searchHint": "Birkaç harf yazın ve listeden bir hizmet seçin. Ülkeler daha sonra hizmet başına eklenir.",
+      "searchEmpty": "Eşleşen hizmet yok. Başka bir kelime deneyin veya sizinki eksikse bize yazın.",
+      "alreadyListed": "zaten eklendi",
+      "catalogLoading": "Hizmet listesi yükleniyor…",
+      "catalogFailed": "Hizmet listesi yüklenemedi, bu yüzden şu anda hiçbir şey eklenemiyor."
     },
     "coverageStatus": {
       "pending": "Talep edildi",
@@ -1004,8 +1010,8 @@
       "serviceExists": "Bu hizmet zaten listenizde.",
       "serviceCodeFixed": "Bir hizmetin kategorisi değiştirilemez. Bu hizmeti sonlandırın ve yerine yeni bir hizmet ekleyin.",
       "serviceRetired": "Bu hizmet sonlandırıldı ve artık düzenlenemez.",
-      "serviceCode": "Lütfen bir hizmet kodu girin, örneğin tax-vat.returns.",
-      "serviceCodeUnknown": "Bu hizmet kodu listemizde yok. Lütfen yazımı kontrol edin, örneğin tax-vat.returns.",
+      "serviceCode": "Lütfen listeden bir hizmet seçin.",
+      "serviceCodeUnknown": "Bu hizmet artık listemizde yok. Lütfen başka bir hizmet seçin.",
       "countryCode": "Lütfen iki harfli bir ülke kodu girin, örneğin AT.",
       "countryListed": "{{country}} bu hizmet için zaten listede. Lütfen başka bir ülke girin.",
       "agreementName": "Kabul etmek için lütfen adınızı girin."

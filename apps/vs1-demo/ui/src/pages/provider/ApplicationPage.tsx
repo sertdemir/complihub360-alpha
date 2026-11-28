@@ -10,6 +10,7 @@ import { Input } from '../../components/ui/Input';
 import { Checkbox } from '../../components/ui/Checkbox';
 import { Radio } from '../../components/ui/Radio';
 import { Banner } from '../../components/ui/Banner';
+import { Combobox, type ComboboxOption } from '../../components/ui/Combobox';
 import { Modal } from '../../components/ui/Modal';
 import { Tag } from '../../components/ui/Tag';
 import { FormField } from '../../components/ui/FormField';
@@ -22,8 +23,8 @@ import { EMAIL_RE } from '../../api/contact';
 import { FormErrorSummary, focusField, type FormError } from '../../components/ui/FormErrorSummary';
 import { FieldError, errorAria } from '../../components/ui/FieldError';
 import {
-  acceptAgreement, checkVatRegistry, createService, fetchApplication, fetchChanges, isPendingChange, patchApplication, previewService, putCoverage, removeService, saveService, submitApplication, uploadEvidence, withdrawChange,
-  type AgreementType, type Application, type ApplicationPatch, type ChangePreview, type ChecklistItem, type Evidence, type EvidenceType, type ProviderChange, type Service, type ServiceInput,
+  acceptAgreement, checkVatRegistry, createService, fetchApplication, fetchServiceCatalog, fetchChanges, isPendingChange, patchApplication, previewService, putCoverage, removeService, saveService, submitApplication, uploadEvidence, withdrawChange,
+  type AgreementType, type Application, type ApplicationPatch, type ChangePreview, type ChecklistItem, type Evidence, type EvidenceType, type ProviderChange, type Service, type ServiceCatalog, type ServiceInput,
 } from '../../api/application';
 import { cn } from '../../lib/utils';
 import { activeSinceMax, parseActiveSince } from '../../lib/activeSince';
@@ -454,6 +455,20 @@ function ServicesPanel({ app, changes, onChanged }: { app: Application; changes:
   const [busy, setBusy] = useState(false);
   const labels = { complete: t('application.state.complete'), open: t('application.state.open') };
 
+  // Befund P01 (28.11.2026): das Feld verlangte den internen Code als Freitext.
+  // Jetzt sucht man im Katalog nach dem Namen der Leistung (auch ueber
+  // gelaeufige Begriffe); `code` bleibt der Katalogcode, der gespeichert wird.
+  const [catalog, setCatalog] = useState<ServiceCatalog | null>(null);
+  const [catalogFailed, setCatalogFailed] = useState(false);
+  const loadCatalog = () => { setCatalogFailed(false); fetchServiceCatalog().then(setCatalog).catch(() => setCatalogFailed(true)); };
+  useEffect(() => { if (adding && !catalog && !catalogFailed) loadCatalog(); }, [adding]); // eslint-disable-line react-hooks/exhaustive-deps
+  const listed = new Set(app.services.filter((s) => s.status !== 'retired').map((s) => s.service_code));
+  const options: ComboboxOption[] = (catalog?.services ?? []).map((s) => ({
+    value: s.code, label: s.label,
+    description: listed.has(s.code) ? `${s.area_label} · ${t('application.services.alreadyListed')}` : s.area_label,
+    keywords: [...s.keywords, s.code, s.area_label], disabled: listed.has(s.code),
+  }));
+
   const add = async () => {
     if (busy) return;
     if (!code.trim()) { setCodeError(t('application.errors.serviceCode')); focusField('app-service-code'); return; }
@@ -468,7 +483,8 @@ function ServicesPanel({ app, changes, onChanged }: { app: Application; changes:
   };
 
   return (
-    <Card styleVariant="outlined" className="space-y-4 p-5">
+    // overflow-visible: die Liste der Auswahl darf ueber den Kartenrand hinaus.
+    <Card styleVariant="outlined" className="space-y-4 overflow-visible p-5">
       <PanelHeader n={3} title={t('application.chapter.services')} badge={<StateBadge complete={app.chapters.services.complete} labels={labels} />} />
       <p className="max-w-3xl text-[12px] leading-relaxed text-fg-tertiary">{t('application.services.intro')}</p>
       {app.services.length === 0 && !adding && <EmptyState size="compact" title={t('application.services.empty')} action={<Button size="sm" onClick={() => setAdding(true)}>{t('application.services.add')}</Button>} />}
@@ -477,13 +493,22 @@ function ServicesPanel({ app, changes, onChanged }: { app: Application; changes:
       ))}
       {adding ? (
         <div className="flex flex-wrap items-end gap-3 rounded-lg border border-stroke p-3">
-          <FormField label={t('application.services.codePlaceholder')} htmlFor="app-service-code" className="min-w-[240px] flex-1">
-            <Input id="app-service-code" value={code} onChange={(e) => { setCode(e.target.value); setCodeError(null); }} placeholder="tax-vat.returns" error={!!codeError} {...errorAria('app-service-code', !!codeError)} />
+          <FormField label={t('application.services.codePlaceholder')} htmlFor="app-service-code" className="min-w-[280px] flex-1">
+            <Combobox id="app-service-code" options={options} value={code || undefined} onChange={(v) => { setCode(v); setCodeError(null); }}
+              placeholder={catalog ? t('application.services.searchPlaceholder') : t('application.services.catalogLoading')} emptyMessage={t('application.services.searchEmpty')}
+              disabled={!catalog} error={!!codeError} aria-describedby={codeError ? 'app-service-code-error' : 'app-service-code-hint'} />
           </FormField>
           <FormField label={t('application.services.namePlaceholder')} className="min-w-[240px] flex-1"><Input value={name} onChange={(e) => setName(e.target.value)} /></FormField>
           <Button size="sm" disabled={busy} onClick={add}>{t('application.services.add')}</Button>
           <Button size="sm" variant="ghost" onClick={() => { setAdding(false); setCodeError(null); }}>{t('application.agreements.cancel')}</Button>
           <FieldError id="app-service-code" alert message={codeError} className="basis-full" />
+          {!codeError && <p id="app-service-code-hint" className="basis-full text-[12px] text-fg-tertiary">{t('application.services.searchHint')}</p>}
+          {catalogFailed && (
+            <p role="alert" className="basis-full text-[12px] text-error-700 dark:text-red-300" data-catalog-failed>
+              {t('application.services.catalogFailed')}{' '}
+              <button type="button" onClick={loadCatalog} className="font-medium underline underline-offset-2 hover:no-underline">{t('application.submit.retry')}</button>
+            </p>
+          )}
           {err && <SaveFailureView failure={err} heading={t('application.services.addFailed')} className="basis-full" />}
         </div>
       ) : (
