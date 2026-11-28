@@ -1,6 +1,6 @@
 import { isKnownCountry } from './country-profile.js';
 import { EU27 } from './eu.js';
-import { STORAGE_RULES, evaluateStorageRule, type StorageCheck, type StorageRule, type StorageRuleAnswers } from './storage-rules.js';
+import { STORAGE_RULES, evaluateStorageRule, storageQuestions, type StorageCheck, type StorageQuestion, type StorageRule, type StorageRuleAnswers } from './storage-rules.js';
 
 // ─── Evidence: worauf eine Pflicht in der Risk Map beruht (Wizard-Audit F1) ───
 // Bis 23.10.2026 hiess "confirmed": der Nutzer hat den Bereich angeklickt.
@@ -286,8 +286,16 @@ export interface StorageLocation {
   /** Das Land ist auch heutiger oder geplanter Verkaufsmarkt. Nur Auskunft:
    *  ein Lagerland wird nie zum Markt und ein Markt nie zum Lagerland. */
   also_market: boolean;
+  /** Es gibt fuer Land und Phase eine freigegebene Regel. Das heisst NICHT,
+   *  dass dieser Fall bewertet ist — dafuer steht `covered`. */
   assessed: boolean;
-  reason: 'no_rule' | 'rule';
+  /** `no_rule`: keine freigegebene Regel fuer Land und Phase. `not_covered`:
+   *  es gibt eine, sie erzeugt fuer DIESEN Fall aber keinen Check (z. B.
+   *  deutsches Lager, Verkaeufe nur in ein anderes Land). `rule`: bewertet. */
+  reason: 'no_rule' | 'not_covered' | 'rule';
+  /** Dieser Lagerfall ist bewertet: mindestens ein Check. Sonst sagt die Risk
+   *  Map, dass er noch nicht bewertet ist — nie, dass nichts gilt. */
+  covered: boolean;
   /** Die lagerbezogenen Checks aus den freigegebenen Regeln fuer diesen Ort. */
   checks: StorageCheck[];
 }
@@ -376,20 +384,7 @@ export function assessmentOf(
     storage: (() => {
       const released = rules.filter((r) => r.review.status === 'released');
       const covered = (country: string, phase: 'current' | 'planned') => released.some((r) => r.jurisdiction === country && r.applies_to.phases.includes(phase));
-      const dd = (d && typeof d === 'object' && !Array.isArray(d) ? d : {}) as Record<string, unknown>;
-      const est = list(dd.establishment);
-      const ruleAnswers: StorageRuleAnswers = {
-        offering: list(dd.offering),
-        customers: typeof dd.customers === 'string' ? dd.customers : '',
-        channels: list(dd.channels),
-        products: list(dd.eprProducts),
-        packaging: list(dd.packaging),
-        // "Nicht sicher" und "nicht gefragt" sind unbekannt; "noch keiner" ist eine Antwort.
-        establishment: est.length && !est.includes('not-sure') ? est.filter((x) => /^[A-Za-z]{2}$/.test(x)).map((x) => x.toUpperCase()) : null,
-        currentMarkets: unfiltered.current,
-        plannedMarkets: unfiltered.planned,
-        inputs: (dd.ruleInputs && typeof dd.ruleInputs === 'object' && !Array.isArray(dd.ruleInputs) ? dd.ruleInputs : {}) as Record<string, string>,
-      };
+      const ruleAnswers = storageRuleAnswers(answers);
       return {
         ...storage,
         open_countries: {
@@ -399,12 +394,14 @@ export function assessmentOf(
         locations: (['current', 'planned'] as const).flatMap((phase) => storage[phase].countries.map((country): StorageLocation => {
           const location = { country, phase, confirmation: storage[phase].confirmation[country] ?? 'unstated' as const };
           const assessed = covered(country, phase);
+          const checks = released.flatMap((r) => evaluateStorageRule(r, location, ruleAnswers) ?? []);
           return {
             ...location,
             also_market: all.includes(country),
             assessed,
-            reason: assessed ? 'rule' : 'no_rule',
-            checks: released.flatMap((r) => evaluateStorageRule(r, location, ruleAnswers) ?? []),
+            reason: !assessed ? 'no_rule' : checks.length ? 'rule' : 'not_covered',
+            covered: checks.length > 0,
+            checks,
           };
         })),
       };
@@ -413,6 +410,38 @@ export function assessmentOf(
 }
 
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+
+/** Die Wizard-Antworten in der Form, die eine Lagerregel lesen darf. */
+export function storageRuleAnswers(answers: { markets?: unknown; country?: unknown; details?: unknown } | null | undefined): StorageRuleAnswers {
+  const d = answers?.details;
+  const dd = (d && typeof d === 'object' && !Array.isArray(d) ? d : {}) as Record<string, unknown>;
+  const unfiltered = marketPhases({ ...answers, details: { ...dd, checkScope: undefined } });
+  const est = list(dd.establishment);
+  return {
+    offering: list(dd.offering),
+    customers: typeof dd.customers === 'string' ? dd.customers : '',
+    channels: list(dd.channels),
+    products: list(dd.eprProducts),
+    packaging: list(dd.packaging),
+    // "Nicht sicher" und "nicht gefragt" sind unbekannt; "noch keiner" ist eine Antwort.
+    establishment: est.length && !est.includes('not-sure') ? est.filter((x) => /^[A-Za-z]{2}$/.test(x)).map((x) => x.toUpperCase()) : null,
+    currentMarkets: unfiltered.current,
+    plannedMarkets: unfiltered.planned,
+    inputs: (dd.ruleInputs && typeof dd.ruleInputs === 'object' && !Array.isArray(dd.ruleInputs) ? dd.ruleInputs : {}) as Record<string, string>,
+  };
+}
+
+/** Die Zusatzfragen der Lagerregeln fuer die genannten Lagerlaender. Der
+ *  Wizard stellt sie im Lagerschritt; im Betrieb nur fuer freigegebene Regeln. */
+export function storageQuestionsFor(
+  answers: { markets?: unknown; country?: unknown; details?: unknown } | null | undefined,
+  rules: StorageRule[] = STORAGE_RULES,
+  opts: { includeDrafts?: boolean } = {},
+): StorageQuestion[] {
+  const storage = storageOf(answers?.details);
+  const locations = (['current', 'planned'] as const).flatMap((phase) => storage[phase].countries.map((country) => ({ country, phase })));
+  return storageQuestions(rules, locations, storageRuleAnswers(answers), opts);
+}
 
 /** Wizard v1a (D1, Nutzer-Entscheid 24.10.2026): die neuen Antworten als
  *  Fakten. "Nein" nur, wo eine Antwort es ausdruecklich sagt — eine nicht

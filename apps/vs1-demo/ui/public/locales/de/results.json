@@ -532,7 +532,6 @@
       "unstated": "Bestätigung nicht angegeben"
     },
     "notAMarket": "keiner Ihrer Verkaufsmärkte",
-    "noRule": "Für {{country}} ist noch keine Lagerprüfung hinterlegt. Diese Risk Map trifft deshalb keine Aussage zur Lagerung dort. Das ist keine Feststellung, dass dort nichts gilt.",
     "assessed": "Die Lagerung hier wird unten bewertet: {{checks}}.",
     "open": {
       "current": "Noch offen: ob dort tatsächlich Waren lagern.",
@@ -545,7 +544,6 @@
       "plannedUndecided": "Geplant: noch nicht entschieden, kein Standort bekannt. Für kein Land wird etwas angenommen.",
       "plannedUnknown": "Geplant: noch nicht bekannt. Für kein Land wird etwas angenommen."
     },
-    "assessedNone": "Unsere Lagerprüfung für {{country}} ergibt für Ihre Angaben keinen Check. Das ist keine Feststellung, dass dort nichts gilt.",
     "guidance": "Die Quelle ist eine amtliche Erläuterung, nicht der Gesetzestext.",
     "openItem": {
       "location": {
@@ -562,7 +560,8 @@
         "sells_in_jurisdiction": "ob Sie in diesem Land verkaufen",
         "established_in_eu": "ob Ihr Unternehmen seinen Sitz in der EU hat"
       }
-    }
+    },
+    "notAssessed": "Diesen Lagerfall in {{country}} haben wir noch nicht bewertet. Das heißt nicht, dass dort keine Pflichten bestehen."
   },
   "matchStates": {
     "factExpertise": "Expertise",

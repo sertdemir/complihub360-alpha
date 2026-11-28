@@ -532,7 +532,6 @@
       "unstated": "confirmación no indicada"
     },
     "notAMarket": "no es uno de sus mercados de venta",
-    "noRule": "Aún no tenemos una revisión de almacenamiento para {{country}}, por lo que este Risk Map no afirma nada sobre almacenar mercancía allí. No es una conclusión de que allí no se aplique nada.",
     "assessed": "El almacenamiento aquí se evalúa más abajo: {{checks}}.",
     "open": {
       "current": "Queda abierto: si realmente se almacena mercancía allí.",
@@ -545,7 +544,6 @@
       "plannedUndecided": "Previsto: aún sin decidir, sin ubicación conocida. No se supone nada para ningún país.",
       "plannedUnknown": "Previsto: aún no se sabe. No se supone nada para ningún país."
     },
-    "assessedNone": "Nuestra revisión de almacenamiento para {{country}} no añade nada con sus respuestas. No es una conclusión de que allí no se aplique nada.",
     "guidance": "La fuente es una explicación oficial, no el texto de la ley.",
     "openItem": {
       "location": {
@@ -562,7 +560,8 @@
         "sells_in_jurisdiction": "si vende en este país",
         "established_in_eu": "si su empresa está establecida en la UE"
       }
-    }
+    },
+    "notAssessed": "Todavía no hemos evaluado este caso de almacenamiento en {{country}}. Eso no significa que no haya obligaciones."
   },
   "matchStates": {
     "factExpertise": "Experiencia",

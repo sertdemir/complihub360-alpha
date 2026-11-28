@@ -582,7 +582,6 @@
       "unstated": "confirmation not stated"
     },
     "notAMarket": "not one of your sales markets",
-    "noRule": "We hold no storage check for {{country}} yet, so this Risk Map makes no statement about storing goods there. That is not a finding that nothing applies.",
     "assessed": "Storage here is assessed below: {{checks}}.",
     "open": {
       "current": "Still open: whether goods are actually stored there.",
@@ -595,7 +594,6 @@
       "plannedUndecided": "Planned: not decided yet, no location known. Nothing is assumed for a country.",
       "plannedUnknown": "Planned: not known yet. Nothing is assumed for a country."
     },
-    "assessedNone": "Our storage check for {{country}} adds nothing for your answers. That is not a finding that nothing applies.",
     "guidance": "The source is official guidance, not the text of the law.",
     "openItem": {
       "location": {
@@ -612,6 +610,7 @@
         "sells_in_jurisdiction": "whether you sell in this country",
         "established_in_eu": "whether your business is established in the EU"
       }
-    }
+    },
+    "notAssessed": "We haven’t assessed this storage scenario in {{country}} yet. This doesn’t mean there are no obligations."
   }
 }

@@ -554,7 +554,8 @@
       "settled": "kesinleşti",
       "toConfirm": "henüz doğrulanacak",
       "toggle": "Yer kesinleşti",
-      "toggleFor": "{{country}} içindeki yer kesinleşti"
+      "toggleFor": "{{country}} içindeki yer kesinleşti",
+      "questionsNote": "Bu yanıtlar yalnızca depolama kontrolünü ifade etmemize yardımcı olur. Birini boş bırakırsanız kontrol açık kalır ve neyin eksik olduğunu belirtir."
     }
   },
   "marketsDrawer": {
