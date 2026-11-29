@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { OptionCard } from './OptionCard';
 import { useState } from 'react';
 
@@ -58,7 +58,7 @@ export const Disabled: Story = {
   };
 
 export const InteractiveGroup = {
-  render: () => {
+  render: function Render() {
     const [selected, setSelected] = useState('gmbh');
     return (
       <div className="flex flex-col gap-4 max-w-md w-full">

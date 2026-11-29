@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Badge, FilterChip, type BadgeTone, type BadgeAppearance } from './Badge';
 
 const DESCRIPTION = `
@@ -94,7 +94,7 @@ export const AllVariants: Story = {
 
 export const RemovableChips: Story = {
   parameters: { layout: 'centered', controls: { disable: true } },
-  render: () => {
+  render: function Render() {
     const [chips, setChips] = useState(['Germany', 'VAT', 'High risk', 'EPR']);
     return (
       <div className="flex flex-wrap items-center gap-2">
@@ -111,7 +111,7 @@ export const RemovableChips: Story = {
 
 export const FilterChips: Story = {
   parameters: { layout: 'centered', controls: { disable: true } },
-  render: () => {
+  render: function Render() {
     const options = ['All', 'Tax & VAT', 'Data Privacy', 'EPR', 'Marketing', 'Corporate'];
     const [active, setActive] = useState('All');
     return (

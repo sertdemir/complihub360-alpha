@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { ListFilter, FileCheck2, ShieldCheck, Recycle, PackageCheck, ScanFace, Leaf, Building2 } from 'lucide-react';
 import { SlidableTabbar, type SlidableTab } from './SlidableTabbar';

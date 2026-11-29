@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { DomainCard } from './DomainCard';
 
 // Compass "Domain Card" (1267:530) — eyebrow domain tag + title + status meta on a

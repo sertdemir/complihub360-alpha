@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { DomainBarChart, Sparkline, TrendAreaChart } from './Charts';
 import type { ChartConfig } from './chart';
