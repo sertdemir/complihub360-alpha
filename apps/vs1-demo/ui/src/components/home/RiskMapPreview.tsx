@@ -67,7 +67,7 @@ export function RiskMapPreview() {
       {/* Header + stats */}
       <div className="px-7 pt-5">
         <p className="text-body-4xs font-semibold uppercase tracking-[0.12em] text-fg-brand">{t('riskMapPreview.eyebrow')}</p>
-        <h3 className="mt-1 font-serif text-[22px] font-bold leading-tight text-fg">{t('riskMapPreview.title')}</h3>
+        <h3 className="mt-1 font-copy text-[22px] font-bold leading-tight text-fg">{t('riskMapPreview.title')}</h3>
         <div className="mt-3 flex flex-wrap items-center gap-x-8 gap-y-1 rounded-xl bg-surface-secondary px-5 py-2.5">
           {STAT_INDICES.map((i) => (
             <span key={i} className="text-body-xs">

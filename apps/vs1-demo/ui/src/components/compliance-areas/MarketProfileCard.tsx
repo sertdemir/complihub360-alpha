@@ -78,7 +78,7 @@ export function MarketProfileCard({ profile }: Props) {
         <div className="flex items-end gap-3.5">
           {/* The number is dark serif, not the severity colour — the chip
               beside it carries the warning (canvas T1 · Variante C). */}
-          <span className="font-serif text-[3.5rem] font-semibold leading-[0.9] tracking-tight tabular-nums text-fg">
+          <span className="font-ui text-[3.5rem] font-semibold leading-[0.9] tracking-tight tabular-nums text-fg">
             {score.format(profile.enforcementIntensity)}
           </span>
           <span className="pb-2">

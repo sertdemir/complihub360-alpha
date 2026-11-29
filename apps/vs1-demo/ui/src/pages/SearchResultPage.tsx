@@ -74,7 +74,7 @@ export function SearchResultPage() {
 
         {/* A1 · die Frage als Ueberschrift (ohne Frage: der Hinweis traegt sie) */}
         {initialQuery && (
-          <h1 className="mt-10 font-serif text-[1.9rem] font-bold leading-tight text-fg">
+          <h1 className="mt-10 font-copy text-[1.9rem] font-bold leading-tight text-fg">
             {t('search.answerTitleFor', { query: initialQuery })}
           </h1>
         )}
@@ -94,7 +94,7 @@ export function SearchResultPage() {
 
         {/* D2 · die Bruecke ins Assessment direkt unter dem Hinweis */}
         <section className="mt-6 rounded-xl border border-brand/40 bg-brand-light/40 px-7 py-8 text-center">
-          <h2 className="font-serif text-[1.5rem] font-bold text-fg">{t('search.bridgeTitle')}</h2>
+          <h2 className="font-copy text-[1.5rem] font-bold text-fg">{t('search.bridgeTitle')}</h2>
           <p className="mx-auto mt-2 max-w-xl text-body text-fg-secondary">{t('search.bridgeBody')}</p>
           <Button size="lg" className="mt-6" onClick={startGuided}>
             {t('search.bridgeCta')} <ArrowRight size={16} />

@@ -24,7 +24,7 @@ export function AdminComingSoonPage() {
     <AdminShell>
       <div className="mx-auto flex max-w-[1160px] flex-col gap-6">
         <div>
-          <h1 className="font-serif text-[32px] font-semibold text-fg">
+          <h1 className="font-title text-[32px] text-fg">
             {pre}
             <span className="text-fg-accent-emphasis">{c.gold}</span>
             {post}

@@ -89,7 +89,7 @@ function WizardPreview({ className = '' }: { className?: string }) {
       {/* Body */}
       <div className="px-5 pb-5">
         <p className="text-body-4xs font-semibold uppercase tracking-wide text-fg-tertiary">{t('hero.preview.stepLabel')}</p>
-        <p className="mt-1 font-serif text-[19px] font-bold leading-snug text-fg">{t('hero.preview.title')}</p>
+        <p className="mt-1 font-copy text-[19px] font-bold leading-snug text-fg">{t('hero.preview.title')}</p>
         <p className="mt-1.5 text-body-sm text-fg-secondary">{t('hero.preview.subtitle')}</p>
         <div className="mt-4 grid grid-cols-2 gap-2.5">
           {DOMAINS.map((dm) => (
@@ -256,7 +256,7 @@ export function HomeHero({ wizard = 'desktop', entry = 'wizard' }: { wizard?: Wi
             className="flex flex-col"
           >
             <SectionEyebrow tone="brand">{t('hero.eyebrow')}</SectionEyebrow>
-            <h1 className="mt-5 font-serif text-[3.25rem] font-semibold leading-[1.1] tracking-tight text-fg">
+            <h1 className="mt-5 font-title text-[3.25rem] leading-[1.1] tracking-tight text-fg">
               {t('hero.title.pre')}<GoldWord>{t('hero.title.gold')}</GoldWord>{t('hero.title.post')}
             </h1>
             <p className="mt-5 max-w-[560px] text-body-lg leading-relaxed text-fg-secondary">
@@ -315,7 +315,7 @@ export function HomeHero({ wizard = 'desktop', entry = 'wizard' }: { wizard?: Wi
             <HeroWizardMobile className="mx-auto mb-9" />
           )}
           <SectionEyebrow tone="brand">{t('hero.eyebrow')}</SectionEyebrow>
-          <h1 className="mt-4 font-serif text-[2.1rem] font-semibold leading-[1.12] tracking-tight text-fg">
+          <h1 className="mt-4 font-title text-[2.1rem] leading-[1.12] tracking-tight text-fg">
             {t('hero.title.pre')}<GoldWord>{t('hero.title.gold')}</GoldWord>{t('hero.title.post')}
           </h1>
           <p className="mt-4 text-body leading-relaxed text-fg-secondary">

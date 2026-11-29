@@ -131,7 +131,7 @@ export function MatchShowcase() {
       <Container size="xl">
         <Reveal className="mx-auto flex max-w-[1000px] flex-col items-center gap-4 text-center">
           <SectionEyebrow tone="brand">{t('matchmaking.eyebrow')}</SectionEyebrow>
-          <h2 className="font-serif text-[2rem] font-semibold leading-[1.22] tracking-tight text-fg lg:text-[2.5rem]">
+          <h2 className="font-title text-[2rem] leading-[1.22] tracking-tight text-fg lg:text-[2.5rem]">
             <span className="lg:whitespace-nowrap">{t('matchmaking.title.line1')}</span>
             <br />
             <span className="lg:whitespace-nowrap">

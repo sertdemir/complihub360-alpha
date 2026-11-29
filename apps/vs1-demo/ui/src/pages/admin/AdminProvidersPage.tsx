@@ -70,7 +70,7 @@ export function AdminProvidersPage() {
     <AdminShell>
       <div className="mx-auto flex max-w-[1160px] flex-col gap-6">
         <div>
-          <h1 className="font-serif text-[32px] font-semibold text-fg">Review <span className="text-fg-accent-emphasis">Queue</span></h1>
+          <h1 className="font-title text-[32px] text-fg">Review <span className="text-fg-accent-emphasis">Queue</span></h1>
           <p className="mt-1 text-[13px] text-fg-secondary">Applications, re-verifications, change requests and expiring evidence — sorted by risk, then deadline.</p>
         </div>
         {error && <Banner status="warning" title={error} />}

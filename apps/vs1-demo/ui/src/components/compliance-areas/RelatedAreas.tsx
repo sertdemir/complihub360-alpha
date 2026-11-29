@@ -110,7 +110,7 @@ export function RelatedAccordion({
                 the detail below it, so nothing pops. */}
             <div className="flex items-center gap-4">
               <Icon size={26} strokeWidth={1.5} className="shrink-0 text-fg-brand" aria-hidden />
-              <span className="min-w-0 flex-1 font-serif text-[1.125rem] font-bold leading-snug text-fg">
+              <span className="min-w-0 flex-1 font-copy text-[1.125rem] font-bold leading-snug text-fg">
                 {e.title}
               </span>
               <RiskBadge level={e.severity} size="sm" className="shrink-0">

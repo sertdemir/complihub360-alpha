@@ -107,7 +107,7 @@ export function MatchmakingDifference() {
         {/* Heading */}
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
           <SectionEyebrow tone="brand">{t('matchmaking.eyebrow')}</SectionEyebrow>
-          <h2 className="font-serif text-[2rem] font-semibold leading-tight tracking-tight text-fg sm:text-[2.5rem]">
+          <h2 className="font-title text-[2rem] leading-tight tracking-tight text-fg sm:text-[2.5rem]">
             {t('matchmaking.title.line1')}
             <br className="hidden sm:block" /> {t('matchmaking.title.pre')}<GoldWord>{t('matchmaking.title.gold')}</GoldWord>{t('matchmaking.title.post')}
           </h2>

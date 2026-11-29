@@ -105,13 +105,13 @@ export function ProviderInvitePage() {
                 <Logo lockup="horizontal" href="/" className="h-[36px]" />
                 <div className="max-w-[460px] py-6 lg:py-0">
                     <p className="text-body-3xs font-bold uppercase tracking-[0.14em] text-brand">{t('invite.eyebrow')}</p>
-                    <h1 className="mt-4 font-serif text-[1.75rem] font-bold leading-[1.16] tracking-tight text-fg lg:text-[2.125rem]">
+                    <h1 className="mt-4 font-title text-[1.75rem] leading-[1.16] tracking-tight text-fg lg:text-[2.125rem]">
                         {t('invite.titlePre')}<span className="text-fg-accent-emphasis">{t('invite.titleGold')}</span>{t('invite.titlePost')}
                     </h1>
                     <div className="mt-7 divide-y divide-[rgba(2,22,17,0.08)] border-y border-[rgba(2,22,17,0.08)]">
                         {STEPS.map((k, i) => (
                             <div key={k} className="flex gap-3.5 py-3.5" data-step={k}>
-                                <span className="w-5 font-serif text-body-md font-bold text-fg-accent-strong">{`0${i + 1}`}</span>
+                                <span className="w-5 font-copy text-body-md font-bold text-fg-accent-strong">{`0${i + 1}`}</span>
                                 <span className="min-w-0">
                                     <span className="block text-body-sm font-bold text-fg">{t(`invite.steps.${k}.title`)}</span>
                                     <span className="mt-0.5 block text-body-xs leading-relaxed text-fg-secondary">{t(`invite.steps.${k}.desc`)}</span>
@@ -130,7 +130,7 @@ export function ProviderInvitePage() {
                     {problem ? (
                         <div className="flex flex-col gap-4" role="status" data-problem={problem}>
                             <div className="flex flex-col gap-2 rounded-xl border border-stroke bg-surface-secondary p-[22px]">
-                                <h2 className="font-serif text-[1.25rem] font-bold leading-snug text-fg">{t(`invite.problem.${problem}.title`)}</h2>
+                                <h2 className="font-copy text-[1.25rem] font-bold leading-snug text-fg">{t(`invite.problem.${problem}.title`)}</h2>
                                 <p className="text-body-sm leading-relaxed text-fg-secondary">{t(`invite.problem.${problem}.body`)}</p>
                             </div>
                             <div className="flex flex-wrap gap-2">
@@ -142,7 +142,7 @@ export function ProviderInvitePage() {
                         <p className="text-body-sm text-fg-secondary" role="status">{t('invite.loading')}</p>
                     ) : (
                         <form onSubmit={submit} noValidate>
-                            <h2 className="font-serif text-[1.5rem] font-bold leading-tight text-fg">
+                            <h2 className="font-copy text-[1.5rem] font-bold leading-tight text-fg">
                                 {invite.first_name ? t('invite.helloName', { name: invite.first_name }) : t('invite.hello')}
                             </h2>
                             <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">{t('invite.lead', { firm: invite.firm })}</p>

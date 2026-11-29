@@ -54,7 +54,7 @@ function Stat({ label, value, hint, badge }: { label: string; value: React.React
   return (
     <Card styleVariant="outlined" className="p-4">
       <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-fg-tertiary">{label}</span>{badge}</div>
-      <p className="mt-1 font-serif text-[22px] font-semibold leading-tight text-fg">{value}</p>
+      <p className="mt-1 font-copy text-[22px] font-semibold leading-tight text-fg">{value}</p>
       {hint && <p className="mt-1 text-[12px] leading-relaxed text-fg-tertiary">{hint}</p>}
     </Card>
   );
@@ -82,7 +82,7 @@ export function VerificationPage() {
     <ProviderShell>
       <div className="mx-auto max-w-[1140px] space-y-5">
         <div>
-          <h1 className="font-serif text-[30px] font-bold leading-tight text-fg">{t('verification.title')}</h1>
+          <h1 className="font-copy text-[30px] font-bold leading-tight text-fg">{t('verification.title')}</h1>
           <p className="mt-1 max-w-4xl text-body-sm leading-relaxed text-fg-secondary">{t('verification.subtitle')}</p>
         </div>
         {error && <Banner status="warning" title={error} />}

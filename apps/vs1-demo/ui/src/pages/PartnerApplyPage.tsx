@@ -128,7 +128,7 @@ export function PartnerApplyPage() {
                     <p className="text-body-3xs font-bold uppercase tracking-[0.14em] text-brand">
                         {t('partnerApply.eyebrow')}
                     </p>
-                    <h1 className="mt-4 font-serif text-[1.75rem] font-bold leading-[1.16] tracking-tight text-fg lg:text-[2.125rem]">
+                    <h1 className="mt-4 font-title text-[1.75rem] leading-[1.16] tracking-tight text-fg lg:text-[2.125rem]">
                         {t('partnerApply.titlePre')}
                         <span className="text-fg-accent-emphasis">{t('partnerApply.titleGold')}</span>
                         {t('partnerApply.titlePost')}
@@ -141,7 +141,7 @@ export function PartnerApplyPage() {
                             const done = sent && i === 0;
                             return (
                                 <div key={k} className="flex gap-3.5 py-3.5" data-step={k} data-done={done}>
-                                    <span className={'w-5 font-serif text-body-md font-bold ' + (done ? 'text-brand' : 'text-fg-accent-strong')}>
+                                    <span className={'w-5 font-copy text-body-md font-bold ' + (done ? 'text-brand' : 'text-fg-accent-strong')}>
                                         {done ? '✓' : `0${i + 1}`}
                                     </span>
                                     <span className="min-w-0">
@@ -158,7 +158,7 @@ export function PartnerApplyPage() {
                     <div className="mt-6 grid grid-cols-3 border-y border-stroke-subtle py-4">
                         {(['confirm', 'answer', 'fee'] as const).map((k, i) => (
                             <div key={k} className={'px-4 text-center ' + (i > 0 ? 'border-l border-stroke-subtle' : '')}>
-                                <span className="font-serif text-body-md font-bold tabular-nums text-fg">
+                                <span className="font-ui text-body-md font-bold tabular-nums text-fg">
                                     {t(`partnerApply.facts.${k}.value`)}
                                 </span>
                                 <span className="mt-0.5 block text-body-3xs text-fg-tertiary">{t(`partnerApply.facts.${k}.label`)}</span>
@@ -177,12 +177,12 @@ export function PartnerApplyPage() {
                         <div className="flex flex-col gap-4" role="status">
                             {acknowledged ? (
                                 <div className="flex flex-col gap-2 rounded-xl border border-success-500/30 bg-success-bg p-[22px] dark:bg-emerald-500/10">
-                                    <h2 className="font-serif text-[1.25rem] font-bold leading-snug text-fg">{t('partnerApply.sent.title')}</h2>
+                                    <h2 className="font-copy text-[1.25rem] font-bold leading-snug text-fg">{t('partnerApply.sent.title')}</h2>
                                     <p className="text-body-sm leading-relaxed text-fg-secondary">{t('partnerApply.sent.body', { email: email.trim() })}</p>
                                 </div>
                             ) : (
                                 <div className="flex flex-col gap-2 rounded-xl border border-warning-500/30 bg-warning-bg p-[22px] dark:bg-amber-500/10">
-                                    <h2 className="font-serif text-[1.25rem] font-bold leading-snug text-fg">{t('partnerApply.sent.title')}</h2>
+                                    <h2 className="font-copy text-[1.25rem] font-bold leading-snug text-fg">{t('partnerApply.sent.title')}</h2>
                                     <p className="text-body-sm leading-relaxed text-warning-800 dark:text-amber-200">{t('contactSend.ackFailed', { email: email.trim() })}</p>
                                 </div>
                             )}
@@ -195,7 +195,7 @@ export function PartnerApplyPage() {
                         </div>
                     ) : (
                         <form onSubmit={onSubmit} noValidate>
-                            <h2 className="font-serif text-[1.5rem] font-bold leading-tight text-fg">{t('partnerApply.formTitle')}</h2>
+                            <h2 className="font-copy text-[1.5rem] font-bold leading-tight text-fg">{t('partnerApply.formTitle')}</h2>
                             <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">{t('partnerApply.formLead')}</p>
 
 

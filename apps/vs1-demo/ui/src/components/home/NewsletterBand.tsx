@@ -42,7 +42,7 @@ export function NewsletterBand() {
           {/* Left — copy directly on the Gradient */}
           <Reveal className="min-w-0 flex-1">
             <SectionEyebrow tone="brand">{t('newsletter.eyebrow')}</SectionEyebrow>
-            <h2 className="mt-3.5 font-serif text-[1.75rem] font-semibold leading-[1.22] tracking-tight text-fg lg:text-[2.25rem]">
+            <h2 className="mt-3.5 font-title text-[1.75rem] leading-[1.22] tracking-tight text-fg lg:text-[2.25rem]">
               {t('newsletter.title')}
             </h2>
             <p className="mt-4 max-w-[52ch] text-body-md leading-relaxed text-fg-secondary">
@@ -66,7 +66,7 @@ export function NewsletterBand() {
             className="w-full shrink-0 rounded-xl bg-surface p-7 shadow-[0_34px_80px_-30px_rgba(2,22,17,0.35)] dark:bg-surface-secondary lg:w-[440px]"
           >
             <motion.div variants={cardItem} className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-serif text-[1.125rem] font-bold text-fg">{t('newsletter.cardTitle')}</p>
+              <p className="font-copy text-[1.125rem] font-bold text-fg">{t('newsletter.cardTitle')}</p>
               <Badge shape="pill" tone="accent" appearance="soft" size="sm" className="uppercase tracking-[0.08em] ring-1 ring-inset ring-accent-200 dark:ring-accent-500/45">
                 {t('beyond.pills.beta')}
               </Badge>

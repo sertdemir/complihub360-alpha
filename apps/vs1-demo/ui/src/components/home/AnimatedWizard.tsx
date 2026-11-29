@@ -987,7 +987,7 @@ export function AnimatedWizard({
   // Seite stehen bis zu zwei Fragen untereinander.
   const heading = (title: string, subtitle: string) => (
     <div className={sp ? 'text-left' : 'mt-5 text-left'}>
-      <h3 className="font-serif text-[24px] font-bold leading-tight text-fg">{title}</h3>
+      <h3 className="font-copy text-[24px] font-bold leading-tight text-fg">{title}</h3>
       <p className={'leading-relaxed text-fg-secondary ' + (sp ? 'mt-1.5 text-body-sm' : 'mt-2 max-w-md text-body-2xs')}>
         {subtitle}
       </p>

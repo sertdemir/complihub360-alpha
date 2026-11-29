@@ -278,7 +278,7 @@ export function ObligationsExplorer({ slug, selectedCountry }: Props) {
                                 : t('compliance.area.appliesTodayShort', 'applies today'),
                             })}
                           </RiskBadge>
-                          <h3 className="mt-3.5 font-serif text-[1.5rem] font-semibold leading-tight text-fg">
+                          <h3 className="mt-3.5 font-copy text-[1.5rem] font-semibold leading-tight text-fg">
                             {obligationLabel(t, o.id, o.label)}
                           </h3>
                           <p className="mt-3 max-w-xl text-body-sm leading-relaxed text-fg-secondary">

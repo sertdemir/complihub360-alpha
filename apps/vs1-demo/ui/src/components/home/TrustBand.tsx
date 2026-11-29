@@ -33,7 +33,7 @@ export function TrustBand() {
       <Container size="xl">
         <Reveal className="mx-auto flex max-w-[780px] flex-col items-center gap-3.5 text-center">
           <SectionEyebrow tone="brand">{t('trustBand.eyebrow')}</SectionEyebrow>
-          <h2 className="font-serif text-[1.75rem] font-semibold leading-[1.3] tracking-tight text-fg lg:text-[1.875rem]">
+          <h2 className="font-copy text-[1.75rem] font-semibold leading-[1.3] tracking-tight text-fg lg:text-[1.875rem]">
             {t('trustBand.title.line1')}
             <br className="hidden sm:block" />{' '}
             {t('trustBand.title.pre')}

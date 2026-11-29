@@ -144,7 +144,7 @@ export function Drawer({ open, onClose, side = 'right', size = 'md', title, eyeb
                     </button>
                   )}
                   {title && (
-                    <h2 id={titleId} className={cn('min-w-0 flex-1 font-serif text-[20px] font-bold leading-tight text-fg', !onBack && 'pl-2')}>
+                    <h2 id={titleId} className={cn('min-w-0 flex-1 font-copy text-[20px] font-bold leading-tight text-fg', !onBack && 'pl-2')}>
                       {title}
                     </h2>
                   )}
@@ -161,7 +161,7 @@ export function Drawer({ open, onClose, side = 'right', size = 'md', title, eyeb
                 <div className="flex shrink-0 items-start justify-between gap-4 border-b border-stroke px-6 py-5">
                   <div className="min-w-0">
                     {eyebrow && <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-fg-tertiary">{eyebrow}</p>}
-                    {title && <h2 id={titleId} className="mt-1.5 font-serif text-[26px] font-bold leading-tight text-fg">{title}</h2>}
+                    {title && <h2 id={titleId} className="mt-1.5 font-copy text-[26px] font-bold leading-tight text-fg">{title}</h2>}
                     {headerExtra && <div className="mt-2 text-body-sm text-fg-secondary">{headerExtra}</div>}
                   </div>
                   <button

@@ -98,7 +98,7 @@ export function AreaRiskCard({ profile, selectedCountry }: Props) {
 
       <div className="px-5 pb-5 pt-6">
         <div className="flex items-end gap-3.5">
-          <span className="font-serif text-[3.5rem] font-semibold leading-[0.9] tracking-tight tabular-nums text-fg">
+          <span className="font-ui text-[3.5rem] font-semibold leading-[0.9] tracking-tight tabular-nums text-fg">
             {score.format(weight)}
           </span>
           <span className="pb-2">

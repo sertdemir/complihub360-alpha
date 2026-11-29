@@ -112,7 +112,7 @@ export function SolutionsPage() {
         <Container size="xl">
           <Reveal className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <SectionEyebrow tone="brand">{t('solutions.hero.eyebrow')}</SectionEyebrow>
-            <h1 className="font-serif text-[2.25rem] font-semibold leading-tight tracking-tight text-fg lg:text-[3rem]">
+            <h1 className="font-title text-[2.25rem] leading-tight tracking-tight text-fg lg:text-[3rem]">
               {t('solutions.hero.titlePre')}
               <GoldWord>{t('solutions.hero.titleGold')}</GoldWord>
               {t('solutions.hero.titlePost')}
@@ -133,7 +133,7 @@ export function SolutionsPage() {
                   <p className="text-body-3xs font-extrabold uppercase tracking-[0.12em] tabular-nums text-fg-accent-strong">
                     {t('solutions.hero.roleKicker', { num: `0${i + 1}`, defaultValue: 'Role {{num}}' })}
                   </p>
-                  <p className="mt-2.5 font-serif text-[1.25rem] font-bold leading-snug text-fg">
+                  <p className="mt-2.5 font-copy text-[1.25rem] font-bold leading-snug text-fg">
                     {t(ANCHOR_KEY[id])}
                   </p>
                   <p className="mt-1.5 text-body-xs leading-snug text-fg-tertiary">
@@ -150,7 +150,7 @@ export function SolutionsPage() {
       <Section className="pb-16 pt-14 desktop-s:pb-20 desktop-s:pt-16" spacing="none">
         <Reveal className="max-w-[620px]">
           <SectionEyebrow tone="brand">{t('solutions.roles.eyebrow')}</SectionEyebrow>
-          <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+          <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
             {t('solutions.roles.title')}
           </h2>
         </Reveal>
@@ -168,7 +168,7 @@ export function SolutionsPage() {
                 <p className="text-body-3xs font-bold uppercase tracking-[0.12em] text-fg-accent-strong">
                   {t(`solutions.${id}.overline`)}
                 </p>
-                <h3 className="mt-3 font-serif text-[1.5rem] font-semibold leading-tight text-fg">
+                <h3 className="mt-3 font-copy text-[1.5rem] font-semibold leading-tight text-fg">
                   {t(`solutions.${id}.title`)}
                 </h3>
                 <p className="mt-3 max-w-xl text-body-sm leading-relaxed text-fg-secondary">
@@ -195,7 +195,7 @@ export function SolutionsPage() {
                   <div className="flex flex-wrap items-baseline gap-x-7 gap-y-3">
                     {ROLE_STATS[id].map((s) => (
                       <span key={s.labelKey} className="inline-flex items-baseline gap-2">
-                        <span className="font-serif text-[1.375rem] font-bold tabular-nums text-fg">
+                        <span className="font-ui text-[1.375rem] font-bold tabular-nums text-fg">
                           {s.value}
                         </span>
                         <span className="text-body-2xs text-fg-tertiary">{t(s.labelKey)}</span>
@@ -223,7 +223,7 @@ export function SolutionsPage() {
         <Container size="xl">
           <Reveal className="max-w-[660px]">
             <SectionEyebrow tone="brand">{t('solutions.path.eyebrow')}</SectionEyebrow>
-            <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+            <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
               {t('solutions.path.title')}
             </h2>
             <p className="mt-3 text-body leading-relaxed text-fg-secondary">{t('solutions.path.lead')}</p>
@@ -243,7 +243,7 @@ export function SolutionsPage() {
                       {t('compliance.howItWorks.stepLabel', 'Step {{num}}', { num: i + 1 })}
                     </span>
                   </div>
-                  <span className="font-serif text-[1.1875rem] font-bold leading-snug text-fg">
+                  <span className="font-copy text-[1.1875rem] font-bold leading-snug text-fg">
                     {t(`solutions.founders.${step.key}Label`)}
                   </span>
                   <p className="mt-2 text-body-xs leading-relaxed text-fg-secondary">
@@ -260,13 +260,13 @@ export function SolutionsPage() {
       <Section className="py-16 desktop-s:py-20" spacing="none">
         <Reveal className="mx-auto max-w-[900px] text-center">
           <SectionEyebrow tone="brand">{t('solutions.stats.eyebrow')}</SectionEyebrow>
-          <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+          <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
             {t('solutions.stats.title')}
           </h2>
           <div className="mt-9 grid grid-cols-2 gap-y-8 border-y border-stroke-subtle py-9 tablet:grid-cols-4 tablet:divide-x tablet:divide-stroke-subtle">
             {PAGE_STATS.map((s) => (
               <div key={s.labelKey} className="min-w-0 px-5 text-left">
-                <p className="font-serif text-[2.25rem] font-bold leading-none tabular-nums text-fg">
+                <p className="font-ui text-[2.25rem] font-bold leading-none tabular-nums text-fg">
                   {s.value}
                 </p>
                 <p className="mt-2.5 text-body-xs leading-snug text-fg-tertiary">{t(s.labelKey)}</p>
@@ -283,7 +283,7 @@ export function SolutionsPage() {
           cta={
             <div className="flex flex-col gap-6 desktop-s:flex-row desktop-s:items-center desktop-s:justify-between desktop-s:gap-10">
               <div className="max-w-[560px]">
-                <h3 className="font-serif text-[1.375rem] font-bold leading-snug text-fg">
+                <h3 className="font-copy text-[1.375rem] font-bold leading-snug text-fg">
                   {t('solutions.cta.title')}
                 </h3>
                 <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">

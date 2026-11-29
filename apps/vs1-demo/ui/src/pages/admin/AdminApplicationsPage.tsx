@@ -117,7 +117,7 @@ export function AdminApplicationsPage() {
     <AdminShell>
       <div className="mx-auto flex max-w-[1160px] flex-col gap-6">
         <div>
-          <h1 className="font-serif text-[32px] font-semibold text-fg">Provider <span className="text-fg-accent-emphasis">Applications</span></h1>
+          <h1 className="font-title text-[32px] text-fg">Provider <span className="text-fg-accent-emphasis">Applications</span></h1>
           <p className="mt-1 max-w-[720px] text-[13px] text-fg-secondary">Every application from the provider form, with everything the applicant entered. Inviting sends a link that belongs to this application. Invited does not mean verified: verification starts once the provider submits details and documents.</p>
         </div>
         {error && <Banner status="warning" title={error} />}

@@ -49,7 +49,7 @@ export function EmailVerificationPage() {
                     className="w-full max-w-[470px] rounded-xl bg-surface p-9 text-center shadow-[0_34px_80px_-30px_rgba(2,22,17,0.35)] dark:bg-surface-secondary"
                 >
                     <Mail size={30} strokeWidth={1.6} className="mx-auto text-brand" aria-hidden />
-                    <h1 className="mt-4 font-serif text-[1.5rem] font-bold leading-tight text-fg">
+                    <h1 className="mt-4 font-copy text-[1.5rem] font-bold leading-tight text-fg">
                         {t("verify.title")}
                     </h1>
                     <p className="mt-3 text-body-sm leading-relaxed text-fg-secondary">

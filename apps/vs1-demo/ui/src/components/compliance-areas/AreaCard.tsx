@@ -66,7 +66,7 @@ export function AreaCard({ area, index, selectedCountry }: Props) {
         <Icon size={40} strokeWidth={1.5} className="mt-0.5 shrink-0 text-fg-brand" aria-hidden />
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-start justify-between gap-3">
-            <span className="min-w-0 font-serif text-[1.25rem] font-bold leading-snug text-fg">{title}</span>
+            <span className="min-w-0 font-copy text-[1.25rem] font-bold leading-snug text-fg">{title}</span>
             <RiskBadge level={severity} size="sm" className="mt-0.5 shrink-0">
               {t('compliance.riskBadge', {
                 defaultValue: '{{level}} Risk',

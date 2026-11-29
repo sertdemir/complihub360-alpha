@@ -7,7 +7,7 @@ import { Button } from './Button';
 const DESCRIPTION = `
 The Compass **Wizard Surface** (744:2 / 751:903) — the brand-defining **three-layer
 petrol** doctrine: a dark petrol outer shell (topbar + stepper rail) wrapping a light
-inner card with a **Plex-Serif** headline. \`stepperOrientation\` switches the rail
+inner card with a **Young-Serif** headline. \`stepperOrientation\` switches the rail
 vertical (left)/horizontal (top). Responsive: <lg collapses to the mobile wizard
 (gold progress bar + stacked full-width buttons). Light + dark.
 `;

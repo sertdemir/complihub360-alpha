@@ -226,7 +226,7 @@ export function RiskShowcase({ selectedCountry }: Props) {
     <div ref={ref} className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-14">
       <Reveal className="shrink-0 lg:w-[400px]">
         <SectionEyebrow tone="brand">{t('compliance.riskPanel.eyebrow', 'Weighted by the engine')}</SectionEyebrow>
-        <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+        <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
           {t('compliance.riskPanel.title', 'What needs attention first — weighted for your market.')}
         </h2>
         <p className="mt-3.5 text-body leading-relaxed text-fg-secondary">
@@ -286,7 +286,7 @@ export function RiskShowcase({ selectedCountry }: Props) {
                 <div className="rounded-xl bg-surface p-5 shadow-[0_34px_80px_-30px_rgba(2,22,17,0.4)] dark:bg-surface-secondary sm:p-7">
                   {/* Title always one line, the engine note directly beneath it. */}
                   <div className="mb-4 border-b border-stroke-subtle pb-3">
-                    <span className="block font-serif text-[1.125rem] font-bold leading-snug text-fg">
+                    <span className="block font-copy text-[1.125rem] font-bold leading-snug text-fg">
                       {view === 'ranking'
                         ? t('compliance.riskAtGlance', 'Risk at a Glance')
                         : t('compliance.matrix.title', 'Every area at a glance')}

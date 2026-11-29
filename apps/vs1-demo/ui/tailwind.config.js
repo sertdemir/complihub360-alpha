@@ -227,8 +227,13 @@ export default {
                 'container-3xl': '1760px',
             },
             fontFamily: {
+                /* Drei Rollen, Entscheidung 29.11.2026 (Konzept 7, Variante B).
+                   font-serif gibt es nicht mehr: Titel ab 32 px nehmen
+                   font-title, alles darunter font-copy. */
+                title: ['"Young Serif"', 'Georgia', 'serif'],
+                copy: ['"Inclusive Sans Variable"', '"Inclusive Sans"', 'system-ui', 'sans-serif'],
+                ui: ['"Inter Variable"', '"Inter"', 'system-ui', 'sans-serif'],
                 sans: ['"Inter Variable"', '"Inter"', 'system-ui', 'sans-serif'],
-                serif: ['"IBM Plex Serif"', 'Georgia', 'serif'],
             },
             fontSize: {
                 /* Compass type scale (px → rem) */
