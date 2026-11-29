@@ -220,9 +220,13 @@ test.describe('Layout · Telefonbreite', () => {
 // ─── Wizard-Kopf ─────────────────────────────────────────────────────────────
 // Logo, Schrittleiste und „Fortschritt speichern" teilen sich den Kopf des
 // Vollbild-Wizards. Bis zum 29.11.2026 stand die Leiste in jeder Breite absolut
-// mittig darin: auf dem Telefon lagen alle drei uebereinander, bei 1024 px lag
+// mittig darin: auf dem Telefon lagen alle drei uebereinander, bei 768 px lag
 // sie auf dem Logo. Nichts davon laeuft ueber — es ueberdeckt sich nur —, also
 // prueft dieser Test die Rechtecke gegeneinander statt die Seitenbreite.
+//
+// Nachgemessen am alten Stand: 360 und 768 rot, 1024 und 1280 gruen. Ab lg
+// steht die Leiste wieder im Kopf, mit 9 px Luft zum Logo bei 1024 — die
+// beiden breiten Faelle halten diese Grenze, falls ein Schritt dazukommt.
 test.describe('Wizard-Kopf', () => {
   for (const width of [360, 768, 1024, 1280]) {
     test(`bei ${width} px ueberdecken sich Logo, Schrittleiste und Speichern-Link nicht`, async ({ page }) => {
@@ -233,7 +237,7 @@ test.describe('Wizard-Kopf', () => {
       const boxes = await Promise.all([
         page.getByRole('link', { name: 'CompliHub360 — Home' }).boundingBox(),
         page.getByRole('button', { name: /Fortschritt speichern/i }).boundingBox(),
-        // Die Leiste selbst ist unter 1152 px so breit wie ihre Zeile; gemessen
+        // Die Leiste selbst ist unter lg so breit wie ihre Zeile; gemessen
         // wird, was man sieht: der erste und der letzte Punkt samt Beschriftung.
         rail.evaluate((el) => {
           const kids = [...el.querySelectorAll('span')].map((k) => k.getBoundingClientRect()).filter((r) => r.width > 1 && r.height > 1);

@@ -679,9 +679,9 @@ function StepRail({ current, spacious = false }: { current: number; spacious?: b
   // (and the "Step X of 4" label below) centers truly under the window.
   //
   // Unter md traegt die grosse Leiste (spacious) nur die Punkte und nennt den
-  // aktuellen Schritt einmal mittig darunter. Fuenf beschriftete Knoten sind
-  // 5 x 100 px plus Verbinder — 596 px Mindestbreite, auf einem Telefon lagen
-  // sie ueber Logo und "Save progress" und liefen links aus dem Bild
+  // aktuellen Schritt einmal mittig darunter. Vier beschriftete Knoten sind
+  // 4 x 100 px plus drei Verbinder — 472 px Mindestbreite, auf einem Telefon
+  // lagen sie ueber Logo und "Save progress" und liefen links aus dem Bild
   // (UI-Check 2026-11-29). Die uebrigen Namen bleiben fuer Screenreader da.
   // Die kleine Leiste (Hero-Demo) ist davon unberuehrt: sie skaliert mit.
   return (
@@ -1146,16 +1146,18 @@ export function AnimatedWizard({
             href={sp ? `/${i18n.resolvedLanguage || 'en'}` : null}
             className={sp ? 'h-6 sm:h-[36px]' : 'h-7'}
           />
-          {/* Ab 1152 px steht die Leiste mittig IM Kopf, zwischen Logo und
-              Speichern-Link. Darunter reicht der Platz dafuer nicht: 596 px
-              Leiste plus je 257 px fuer Rand, Logo und Abstand sind 1110 px —
-              bei 1024 lag sie auf dem Logo, auf dem Telefon auf allem. Dann
-              bekommt sie eine eigene Zeile unter den beiden. Eigener Wert statt
-              xl, weil xl hier 1440 ist und die Leiste auf einem 1280er-Laptop
-              ohne Not aus dem Kopf fiele. Ein Element, per order umgehaengt,
-              damit die Schrittnamen nur einmal im DOM stehen. */}
+          {/* Ab lg steht die Leiste mittig IM Kopf, zwischen Logo und
+              Speichern-Link — wie bisher, dort aendert sich nichts. Darunter
+              reicht der Platz nicht: 472 px Leiste, links davon 64 px Rand und
+              203 px Logo, das geht erst ab rund 1006 px auf. Bei 768 lag sie
+              auf dem Logo, auf dem Telefon auf allem. Unter lg bekommt sie
+              deshalb eine eigene Zeile. Bei 1024 bleiben 9 px Luft zum Logo:
+              ein fuenfter Schritt braucht einen hoeheren Wert, und der Smoke
+              (navigation.smoke.spec.ts, „Wizard-Kopf") wird dann rot. Ein
+              Element, per order umgehaengt, damit die Schrittnamen nur einmal
+              im DOM stehen. */}
           {sp && (
-            <div data-testid="wizard-rail" className="pointer-events-none order-last w-full min-[1152px]:absolute min-[1152px]:left-1/2 min-[1152px]:order-none min-[1152px]:w-auto min-[1152px]:-translate-x-1/2">
+            <div data-testid="wizard-rail" className="pointer-events-none order-last w-full lg:absolute lg:left-1/2 lg:order-none lg:w-auto lg:-translate-x-1/2">
               <StepRail current={isReview ? RAIL.length - 1 : step.rail} spacious />
             </div>
           )}
