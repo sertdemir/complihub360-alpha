@@ -58,7 +58,7 @@ export function KPIStrip() {
             <StaggerItem key={item.key} className="flex items-start gap-4 desktop-s:px-6 desktop-s:first:pl-0 desktop-s:last:pr-0">
               <Icon size={34} strokeWidth={1.7} className="mt-0.5 shrink-0 text-fg-accent-emphasis" aria-hidden />
               <span className="min-w-0">
-                <span className="block font-serif text-[1.625rem] font-bold leading-none tabular-nums text-fg">
+                <span className="block font-ui text-[1.625rem] font-bold leading-none tabular-nums text-fg">
                   {item.count !== undefined ? <CountUp to={item.count} run={inView} /> : item.value}
                 </span>
                 <span className="mt-1.5 block text-body-xs leading-snug text-fg-secondary">

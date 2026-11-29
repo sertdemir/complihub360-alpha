@@ -106,7 +106,7 @@ export function ProviderIntakePage() {
   if (!token) {
     return shell(
       <div className="rounded-xl border border-stroke bg-surface-secondary/40 p-8">
-        <h1 className="font-serif text-[26px] font-bold text-fg">{t('intake.inviteOnlyTitle')}</h1>
+        <h1 className="font-copy text-[26px] font-bold text-fg">{t('intake.inviteOnlyTitle')}</h1>
         <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">{t('intake.inviteOnlyBody')}</p>
         <p className="mt-4 text-[12px] text-fg-tertiary">{t('intake.inviteOnlyContact')}</p>
       </div>,
@@ -116,7 +116,7 @@ export function ProviderIntakePage() {
   if (state === 'done') {
     return shell(
       <div className="rounded-xl border border-[#097070] bg-surface-secondary/40 p-8">
-        <h1 className="font-serif text-[26px] font-bold text-fg">{t('intake.doneTitle')}</h1>
+        <h1 className="font-copy text-[26px] font-bold text-fg">{t('intake.doneTitle')}</h1>
         <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">{t('intake.doneBody')}</p>
         <p className="mt-4 text-[12px] text-fg-tertiary">{t('intake.doneNote')}</p>
       </div>,
@@ -135,7 +135,7 @@ export function ProviderIntakePage() {
   return shell(
     <form onSubmit={submit} noValidate className="space-y-6">
       <div>
-        <h1 className="font-serif text-[28px] font-bold leading-tight text-fg">{t('intake.title')}</h1>
+        <h1 className="font-copy text-[28px] font-bold leading-tight text-fg">{t('intake.title')}</h1>
         <p className="mt-1 text-body-sm leading-relaxed text-fg-secondary">{t('intake.sub')}</p>
       </div>
       {state === 'error' && <Banner status="error" role="alert" title={t('intake.errorTitle')}>{t('intake.errorBody')}</Banner>}

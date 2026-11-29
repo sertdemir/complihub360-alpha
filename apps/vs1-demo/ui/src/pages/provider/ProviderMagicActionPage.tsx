@@ -98,7 +98,7 @@ export function ProviderMagicActionPage() {
 
         {phase === 'invalid' && (
           <>
-            <h1 className="font-serif text-[24px] font-semibold text-fg">{t('magicAction.invalidTitle')}</h1>
+            <h1 className="font-copy text-[24px] font-semibold text-fg">{t('magicAction.invalidTitle')}</h1>
             <p className="mt-2 text-[13px] leading-relaxed text-fg-secondary">
               {t('magicAction.invalidBody')}
             </p>
@@ -107,7 +107,7 @@ export function ProviderMagicActionPage() {
 
         {(phase === 'ready' || phase === 'working') && (
           <>
-            <h1 className="font-serif text-[24px] font-semibold text-fg">
+            <h1 className="font-copy text-[24px] font-semibold text-fg">
               {pre}<span className="text-fg-accent">{copy.gold}</span>{post}
             </h1>
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -168,7 +168,7 @@ export function ProviderMagicActionPage() {
 
         {phase === 'done' && (
           <>
-            <h1 className="font-serif text-[24px] font-semibold text-fg">{t('magicAction.doneTitle')}</h1>
+            <h1 className="font-copy text-[24px] font-semibold text-fg">{t('magicAction.doneTitle')}</h1>
             <p className="mt-2 text-[13px] leading-relaxed text-fg-secondary">{copy.done}</p>
             {unlocked && (
               <div className="mt-4 rounded-lg border border-fg-accent/30 bg-fg-accent/5 p-4">

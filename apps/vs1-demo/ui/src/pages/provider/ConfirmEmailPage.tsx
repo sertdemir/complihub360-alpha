@@ -44,7 +44,7 @@ export function ConfirmEmailPage() {
         {state === 'done' && (
           <>
             <CheckCircle2 size={36} className="mx-auto text-fg-brand" />
-            <h1 className="mt-4 font-serif text-[24px] font-bold text-fg">
+            <h1 className="mt-4 font-copy text-[24px] font-bold text-fg">
               {t('confirmEmail.doneTitlePre')}<span className="text-fg-accent">{t('confirmEmail.doneTitleGold')}</span>{t('confirmEmail.doneTitlePost')}
             </h1>
             <p className="mt-2 text-[13px] leading-relaxed text-fg-secondary">
@@ -58,7 +58,7 @@ export function ConfirmEmailPage() {
         {state === 'failed' && (
           <>
             <XCircle size={36} className="mx-auto text-error-500" />
-            <h1 className="mt-4 font-serif text-[24px] font-bold text-fg">{t('confirmEmail.failedTitle')}</h1>
+            <h1 className="mt-4 font-copy text-[24px] font-bold text-fg">{t('confirmEmail.failedTitle')}</h1>
             <p className="mt-2 text-[13px] leading-relaxed text-fg-secondary">
               {t('confirmEmail.failedBody')}
             </p>

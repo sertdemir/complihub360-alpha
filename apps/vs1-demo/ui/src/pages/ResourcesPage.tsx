@@ -57,7 +57,7 @@ export function ResourcesPage() {
         <Container size="xl">
           <Reveal className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <SectionEyebrow tone="brand">{t('resources.eyebrow')}</SectionEyebrow>
-            <h1 className="font-serif text-[2.25rem] font-semibold leading-tight tracking-tight text-fg lg:text-[3rem]">
+            <h1 className="font-title text-[2.25rem] leading-tight tracking-tight text-fg lg:text-[3rem]">
               {t('resources.title.pre')}
               <GoldWord>{t('resources.title.gold')}</GoldWord>
               {t('resources.title.post')}
@@ -76,7 +76,7 @@ export function ResourcesPage() {
                   to={`/${lng}/${ENTRY_PATHS[key]}`}
                   className="group flex h-full flex-col rounded-xl border border-stroke-subtle bg-surface p-6 transition-colors hover:border-stroke-brand"
                 >
-                  <p className="font-serif text-[1.25rem] font-bold leading-snug text-fg">
+                  <p className="font-copy text-[1.25rem] font-bold leading-snug text-fg">
                     {t(`resources.entries.${key}.title`)}
                   </p>
                   <p className="mt-2 text-body-2xs font-semibold uppercase tracking-[0.12em] text-fg-tertiary">
@@ -104,7 +104,7 @@ export function ResourcesPage() {
             <span className="text-body-2xs font-semibold uppercase tracking-[0.14em] text-fg-tertiary">
               {t('resources.gap.kicker')}
             </span>
-            <p className="mt-2 font-serif text-[1.75rem] font-bold leading-snug text-fg">
+            <p className="mt-2 font-copy text-[1.75rem] font-bold leading-snug text-fg">
               {t('resources.gap.title')}
             </p>
             <p className="mt-3 text-body leading-relaxed text-fg-secondary">{t('resources.gap.body')}</p>
@@ -115,7 +115,7 @@ export function ResourcesPage() {
       <section className="py-20 lg:py-24">
         <Container size="xl">
           <Reveal className="mx-auto flex max-w-[640px] flex-col items-center gap-4 text-center">
-            <h2 className="font-serif text-[1.875rem] font-semibold leading-tight text-fg">
+            <h2 className="font-copy text-[1.875rem] font-semibold leading-tight text-fg">
               {t('resources.cta.title')}
             </h2>
             <p className="text-body leading-relaxed text-fg-secondary">{t('resources.cta.lead')}</p>

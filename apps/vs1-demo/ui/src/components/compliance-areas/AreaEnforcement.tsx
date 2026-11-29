@@ -160,7 +160,7 @@ export function AreaEnforcement({ slug, selectedCountry }: Props) {
             is red (colour doctrine 2026-08-27) — the card is the scale's. */}
         {heaviest && (
           <div className="mt-8 border-t border-stroke-subtle pt-6">
-            <p className="font-serif text-[2.5rem] font-bold leading-none tracking-tight text-risk-on-critical tabular-nums">
+            <p className="font-ui text-[2.5rem] font-bold leading-none tracking-tight text-risk-on-critical tabular-nums">
               {money.format(Math.round(countedPenalty))}
             </p>
             <p className="mt-2.5 text-body-sm font-semibold text-fg">
@@ -178,7 +178,7 @@ export function AreaEnforcement({ slug, selectedCountry }: Props) {
 
       <div className="min-w-0 flex-1 rounded-xl bg-gradient-stage p-5 sm:p-7 desktop-s:p-8">
         <div className="rounded-xl bg-surface p-6 shadow-[0_34px_80px_-30px_rgba(2,22,17,0.4)] dark:bg-surface-secondary sm:p-7">
-          <span className="block font-serif text-[1.125rem] font-bold leading-snug text-fg">
+          <span className="block font-copy text-[1.125rem] font-bold leading-snug text-fg">
             {t('compliance.area.risk.enforcement', 'Enforcement intensity')}
           </span>
           <span className="mt-1 block text-body-2xs leading-relaxed text-fg-secondary">
@@ -196,7 +196,7 @@ export function AreaEnforcement({ slug, selectedCountry }: Props) {
               the pill stacks grow into. */}
           <div className="mt-28 flex items-center gap-6">
             <div className="w-[7.5rem] shrink-0">
-              <p className="font-serif text-[1.75rem] font-bold leading-none tabular-nums text-fg-accent-strong">
+              <p className="font-ui text-[1.75rem] font-bold leading-none tabular-nums text-fg-accent-strong">
                 {oneDecimal.format(countedIntensity)}
                 <span className="text-body-sm font-semibold text-fg-tertiary"> / 10</span>
               </p>

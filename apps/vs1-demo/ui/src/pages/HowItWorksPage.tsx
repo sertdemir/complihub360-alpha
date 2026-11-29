@@ -48,7 +48,7 @@ function InfoCard({ base, icon }: { base: 'cost' | 'privacy'; icon: React.ReactN
           {t(`howItWorks.${base}.kicker`)}
         </span>
       </span>
-      <p className="mt-3.5 font-serif text-[1.375rem] font-bold leading-snug text-fg">
+      <p className="mt-3.5 font-copy text-[1.375rem] font-bold leading-snug text-fg">
         {t(`howItWorks.${base}.title`)}
       </p>
       <p className="mt-2.5 text-body-xs leading-relaxed text-fg-secondary">
@@ -88,7 +88,7 @@ export function HowItWorksPage() {
         <div className="mx-auto flex max-w-container-xl flex-col gap-12 lg:flex-row lg:items-center lg:gap-[76px]">
           <Reveal className="min-w-0 flex-1">
             <SectionEyebrow tone="brand">{t('howItWorks.eyebrow')}</SectionEyebrow>
-            <h1 className="mt-3.5 font-serif text-[2.25rem] font-semibold leading-[1.14] tracking-tight text-fg lg:text-[3rem]">
+            <h1 className="mt-3.5 font-title text-[2.25rem] leading-[1.14] tracking-tight text-fg lg:text-[3rem]">
               {t('howItWorks.title.pre')}
               <GoldWord>{t('howItWorks.title.gold')}</GoldWord>
               {t('howItWorks.title.post')}
@@ -134,7 +134,7 @@ export function HowItWorksPage() {
                   <span className="block text-body-4xs font-semibold uppercase tracking-[0.13em] text-fg-tertiary">
                     {t(`howItWorks.stages.${i}.kicker`)}
                   </span>
-                  <span className="mt-0.5 block font-serif text-[1.03rem] font-bold leading-snug text-fg">
+                  <span className="mt-0.5 block font-copy text-[1.03rem] font-bold leading-snug text-fg">
                     {t(`howItWorks.stages.${i}.title`)}
                   </span>
                 </span>
@@ -161,7 +161,7 @@ export function HowItWorksPage() {
         <div className="mx-auto max-w-container-xl">
           <Reveal className="max-w-[720px]">
             <SectionEyebrow tone="brand">{t('howItWorks.closing.eyebrow')}</SectionEyebrow>
-            <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+            <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
               {t('howItWorks.closing.title')}
             </h2>
           </Reveal>
@@ -174,7 +174,7 @@ export function HowItWorksPage() {
             className="mt-10 flex flex-col gap-6 border-t border-stroke-subtle pt-8 md:flex-row md:items-center md:justify-between md:gap-10"
           >
             <div>
-              <h3 className="font-serif text-[1.375rem] font-bold leading-snug text-fg">
+              <h3 className="font-copy text-[1.375rem] font-bold leading-snug text-fg">
                 {t('howItWorks.cta.title')}
               </h3>
               <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">{t('howItWorks.cta.lead')}</p>

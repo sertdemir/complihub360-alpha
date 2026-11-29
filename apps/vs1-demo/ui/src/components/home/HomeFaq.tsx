@@ -100,7 +100,7 @@ export function HomeFaq() {
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
         >
-          <h2 className="font-serif text-[2rem] font-bold leading-tight tracking-tight text-fg sm:text-[2.75rem]">
+          <h2 className="font-title text-[2rem] leading-tight tracking-tight text-fg sm:text-[2.75rem]">
             {t('faq.title.pre')}<GoldWord>{t('faq.title.gold')}</GoldWord>{t('faq.title.post')}
           </h2>
           {/* Handover 1.0 §11: Ueberschrift und Unterzeile statt Eyebrow. */}

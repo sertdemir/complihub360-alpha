@@ -26,7 +26,7 @@ export function LegalShell({ title, updated, children }: { title: string; update
               („Datenschutzerklärun", UI-Check 2026-11-29). break-words ist der
               Rueckfall fuer Browser ohne Trennwoerterbuch — lieber hart
               umbrochen als abgeschnitten. */}
-          <h1 className="hyphens-auto break-words font-serif text-[28px] font-semibold leading-tight text-fg sm:text-4xl">{title}</h1>
+          <h1 className="hyphens-auto break-words font-title text-[28px] leading-tight text-fg sm:text-4xl">{title}</h1>
           <p className="mt-3 text-[13px] text-fg-tertiary">{updated}</p>
           <div className="mt-10 space-y-10">{children}</div>
         </div>

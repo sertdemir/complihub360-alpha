@@ -168,7 +168,7 @@ export function ProviderDetailPage() {
 
           {(state.kind === 'missing' || state.kind === 'error') && (
             <section className={`${CARD} p-8`}>
-              <h1 className="font-serif text-[22px] font-bold leading-tight text-fg">
+              <h1 className="font-copy text-[22px] font-bold leading-tight text-fg">
                 {state.kind === 'missing' ? t('detail.notFoundTitle') : t('detail.errorTitle')}
               </h1>
               <p className="mt-2 max-w-[560px] text-body-sm text-fg-secondary">
@@ -318,7 +318,7 @@ function Detail({ p, ctx, areaLabel, reviews, slots, booking, entered, locale, o
           )}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="font-serif text-[23px] font-bold leading-tight text-fg">
+              <h1 className="font-copy text-[23px] font-bold leading-tight text-fg">
                 {title}{descriptorFallback && <> · <span className="text-fg-accent-emphasis">{descriptorFallback}</span></>}
               </h1>
               {p.is_verified && (
@@ -652,7 +652,7 @@ function Packages({ p }: { p: ProviderDetail }) {
           {rows.map((r) => (
             <div key={r.service} className={`${CARD} flex flex-col p-5`}>
               <p className="text-body-xs font-extrabold text-fg">{r.service}</p>
-              <p className="mt-1.5 font-serif text-[20px] font-bold leading-tight text-fg-brand">{r.price}</p>
+              <p className="mt-1.5 font-copy text-[20px] font-bold leading-tight text-fg-brand">{r.price}</p>
             </div>
           ))}
         </div>
@@ -699,7 +699,7 @@ function Reviews({ data, p, confirm, locale }: {
           <div className="-mx-[18px] mb-2 flex flex-wrap">
             {figures.map((f) => (
               <div key={f.label} className="flex-1 border-l border-stroke-subtle px-[18px] py-1">
-                <p className="font-serif text-[20px] font-bold leading-tight text-fg">{f.value}</p>
+                <p className="font-copy text-[20px] font-bold leading-tight text-fg">{f.value}</p>
                 <p className="mt-0.5 text-body-3xs text-fg-tertiary">{f.label}</p>
               </div>
             ))}

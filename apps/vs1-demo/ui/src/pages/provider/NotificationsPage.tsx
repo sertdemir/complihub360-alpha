@@ -70,7 +70,7 @@ export function NotificationsPage() {
     <ProviderShell>
       <div className="mx-auto max-w-[1140px] space-y-5">
         <div className="flex items-start justify-between gap-4">
-          <h1 className="font-serif text-[30px] font-bold leading-tight text-fg">{t('notifications.title')}</h1>
+          <h1 className="font-copy text-[30px] font-bold leading-tight text-fg">{t('notifications.title')}</h1>
           <Button size="sm" variant="secondary" className="mt-1 shrink-0" onClick={markAllRead} disabled={marking || unreadCount === 0}>
             {marking ? '…' : t('notifications.markAllRead')}
           </Button>

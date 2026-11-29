@@ -39,7 +39,7 @@ export function Monogram({ letter, size = 40, className = '' }: { letter: string
   return (
     <span
       aria-hidden
-      className={`grid shrink-0 place-items-center rounded-[10px] border-[1.5px] border-brand/60 bg-surface font-serif font-medium text-fg-brand ${font} ${className}`}
+      className={`grid shrink-0 place-items-center rounded-[10px] border-[1.5px] border-brand/60 bg-surface font-copy font-semibold text-fg-brand ${font} ${className}`}
       style={{ width: size, height: size, borderRadius: size <= 24 ? 6 : 10 }}
     >
       {letter}

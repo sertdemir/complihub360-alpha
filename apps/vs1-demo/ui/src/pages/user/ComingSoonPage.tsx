@@ -39,7 +39,7 @@ export function ComingSoonPage({ page }: { page: 'alerts' | 'calendar' | 'librar
     <UserShell>
       <div className="mx-auto max-w-[1140px] space-y-6">
         <div>
-          <h1 className="font-serif text-[32px] font-bold leading-tight text-fg">
+          <h1 className="font-title text-[32px] leading-tight text-fg">
             <span className="text-fg-accent">{t(`${k}.title`)}</span>
           </h1>
           <p className="mt-1 text-body-sm text-fg-secondary">{t(`${k}.sub`)}</p>

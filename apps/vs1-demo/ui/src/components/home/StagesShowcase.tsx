@@ -157,7 +157,7 @@ function MapDemo({ inView }: { inView: boolean }) {
         <motion.div variants={item} className="flex gap-6 border-b border-stroke-subtle pb-2.5">
           {[0, 1].map((i) => (
             <span key={i} className="flex items-baseline gap-1.5">
-              <span className="font-serif text-[19px] font-bold text-fg-accent-emphasis">
+              <span className="font-copy text-[19px] font-bold text-fg-accent-emphasis">
                 <CountUp to={Number(t(`howItWorks.demos.map.stats.${i}.value`))} run={inView} />
               </span>
               <span className="text-body-4xs font-semibold uppercase tracking-[0.06em] text-fg-tertiary">
@@ -344,7 +344,7 @@ function StageRow({ index }: { index: number }) {
             {t(`howItWorks.stages.${index}.kicker`)}
           </span>
         </span>
-        <h3 className="mt-2 font-serif text-[1.625rem] font-bold leading-snug text-fg">
+        <h3 className="mt-2 font-copy text-[1.625rem] font-bold leading-snug text-fg">
           {t(`howItWorks.stages.${index}.title`)}
         </h3>
         <p className={`mt-3 max-w-[46ch] text-body-sm leading-relaxed text-fg-secondary ${copyLeft ? 'lg:ml-auto' : ''}`}>

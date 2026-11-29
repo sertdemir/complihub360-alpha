@@ -54,7 +54,7 @@ export function RiskMapShowcase() {
             className="w-full min-w-0 lg:max-w-[440px] lg:flex-1"
           >
             <SectionEyebrow tone="brand">{t('riskMap.eyebrow')}</SectionEyebrow>
-            <h2 className="mt-4 font-serif text-[2rem] font-semibold leading-[1.15] tracking-tight text-fg lg:text-[2.5rem]">
+            <h2 className="mt-4 font-title text-[2rem] leading-[1.15] tracking-tight text-fg lg:text-[2.5rem]">
               {t('riskMap.title.pre')}<GoldWord>{t('riskMap.title.gold')}</GoldWord>{t('riskMap.title.post')}
             </h2>
             <p className="mt-5 max-w-[44ch] text-body-lg leading-relaxed text-fg-secondary">{t('riskMap.subtitle')}</p>
@@ -75,7 +75,7 @@ export function RiskMapShowcase() {
               <div className="grid grid-cols-1 gap-x-6 gap-y-3 border-b border-stroke-subtle px-5 py-4 sm:grid-cols-2">
                 {STAT_INDICES.map((i) => (
                   <div key={i} className="flex min-w-0 items-center gap-2.5">
-                    <span className="min-w-6 shrink-0 text-center font-serif text-[19px] font-bold text-fg-accent-emphasis">
+                    <span className="min-w-6 shrink-0 text-center font-copy text-[19px] font-bold text-fg-accent-emphasis">
                       {t(`riskMap.statsCompact.${i}.value`)}
                     </span>
                     <span className="truncate text-body-4xs font-semibold uppercase tracking-[0.06em] text-fg-secondary">

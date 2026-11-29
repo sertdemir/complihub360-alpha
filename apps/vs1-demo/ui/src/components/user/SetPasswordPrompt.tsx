@@ -122,7 +122,7 @@ export function SetPasswordPrompt() {
             size="sm"
             hideClose
             title={
-                <span className="font-serif text-[1.5rem] font-bold leading-tight text-fg">
+                <span className="font-copy text-[1.5rem] font-bold leading-tight text-fg">
                     <Trans t={t} i18nKey={saved ? "setPassword.savedTitle" : "setPassword.title"} components={gold} />
                 </span>
             }
