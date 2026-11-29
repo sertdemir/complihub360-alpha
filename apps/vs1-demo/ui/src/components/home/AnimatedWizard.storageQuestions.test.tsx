@@ -5,13 +5,21 @@ import type { SearchProfile } from '../wizard/WizardContext';
 // ─── Zusatzfragen einer Lagerregel im Lagerschritt (29.11.2026) ───────────────
 // Die erste deutsche Regel steht als ENTWURF im Register und stellt im Wizard
 // keine Frage. Dieser Test schaltet eine KOPIE frei, um zu pruefen, was der
-// Wizard nach einer Freigabe taete: Die zwei Fragen stehen im bestehenden
+// Wizard nach einer Freigabe taete: Die Fragen stehen im bestehenden
 // Lagerschritt, nur wo sie etwas entscheiden, und die Antwort landet in
 // `details.ruleInputs`. Reviewer und Datum sind Platzhalter, keine Freigabe.
 
 vi.mock('@complihub/compliance-engine', async (orig) => {
   const m = await orig<typeof import('@complihub/compliance-engine')>();
-  return { ...m, STORAGE_RULES: [{ ...m.DE_VAT_LOCAL_STOCK, review: { status: 'released', reviewer: 'TEST', reviewed_on: '2026-11-29' } }] };
+  // Die Regel selbst stellt seit Fassung 2 nur noch die Frage zum Versandweg.
+  // Die zweite Frage hier ist eine TEST-Angabe: sie prueft, dass der Wizard
+  // eine bedingte Frage (`ask_when`) nur stellt, wo sie zutrifft.
+  const extra = {
+    key: 'marketplace_supplier', question_en: 'For these orders, who is treated as the supplier for VAT?',
+    options: [{ value: 'marketplace', label_en: 'The marketplace' }, { value: 'own_business', label_en: 'My business' }, { value: 'not_sure', label_en: 'Not sure or it varies' }],
+    ask_when: [{ fact: 'channels', includes: 'marketplaces' }],
+  };
+  return { ...m, STORAGE_RULES: [{ ...m.DE_VAT_LOCAL_STOCK, required_inputs: [...(m.DE_VAT_LOCAL_STOCK.required_inputs ?? []), extra], review: { status: 'released', reviewer: 'TEST', reviewed_on: '2026-11-29' } }] };
 });
 vi.mock('./MarketsDrawer', () => ({ WizardDrawerLayer: () => null, COUNTRY_INFO: {} }));
 vi.mock('react-i18next', () => ({
@@ -46,8 +54,8 @@ describe('Wizard · Zusatzfragen der Lagerregel', () => {
   it('stellt die Frage zum Versandweg im geplanten Lager, wo Deutschland genannt ist — nicht beim heutigen Lager in den USA', () => {
     open(profile());
     const box = screen.getByTestId('storage-questions-plannedStock');
-    expect(within(box).getByText('Do you ship, or plan to ship, orders for customers in Germany from stock held in Germany?')).toBeInTheDocument();
-    expect(within(box).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Yes', 'No', 'Not sure']);
+    expect(within(box).getByText('Do you ship orders to consumers in Germany from stock held in Germany?')).toBeInTheDocument();
+    expect(within(box).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Yes, we already do', 'Not yet, but we plan to', 'No, and we don’t plan to', 'Not sure']);
     expect(screen.queryByTestId('storage-questions-stock')).toBeNull();
     // Kein Marktplatz: die zweite Frage wird nicht gestellt.
     expect(screen.queryByText('For these orders, who is treated as the supplier for VAT?')).toBeNull();
@@ -57,7 +65,7 @@ describe('Wizard · Zusatzfragen der Lagerregel', () => {
     open(profile({ channels: ['own-site', 'marketplaces'] }));
     const box = screen.getByTestId('storage-questions-plannedStock');
     expect(within(box).getByText('For these orders, who is treated as the supplier for VAT?')).toBeInTheDocument();
-    expect(within(box).getAllByRole('radio').slice(3).map((r) => r.textContent)).toEqual(['The marketplace', 'My business', 'Not sure or it varies']);
+    expect(within(box).getAllByRole('radio').slice(4).map((r) => r.textContent)).toEqual(['The marketplace', 'My business', 'Not sure or it varies']);
   });
 
   it('stellt keine Frage, wenn die Regel nicht in Betracht kommt: Sitz in der EU oder keine Kunden in Deutschland', () => {
@@ -69,11 +77,11 @@ describe('Wizard · Zusatzfragen der Lagerregel', () => {
     open(profile());
     const radios = () => within(screen.getByTestId('storage-questions-plannedStock')).getAllByRole('radio');
     fireEvent.click(radios()[0]);
-    expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false']);
+    expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false', 'false']);
     fireEvent.click(radios()[2]);
-    expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true']);
+    expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true', 'false']);
     fireEvent.click(radios()[2]);
-    expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'false', 'false']);
+    expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'false', 'false', 'false']);
   });
 });
 
