@@ -5,13 +5,21 @@ import type { SearchProfile } from '../wizard/WizardContext';
 // ─── Zusatzfragen einer Lagerregel im Lagerschritt (29.11.2026) ───────────────
 // Die erste deutsche Regel steht als ENTWURF im Register und stellt im Wizard
 // keine Frage. Dieser Test schaltet eine KOPIE frei, um zu pruefen, was der
-// Wizard nach einer Freigabe taete: Die zwei Fragen stehen im bestehenden
+// Wizard nach einer Freigabe taete: Die Fragen stehen im bestehenden
 // Lagerschritt, nur wo sie etwas entscheiden, und die Antwort landet in
 // `details.ruleInputs`. Reviewer und Datum sind Platzhalter, keine Freigabe.
 
 vi.mock('@complihub/compliance-engine', async (orig) => {
   const m = await orig<typeof import('@complihub/compliance-engine')>();
-  return { ...m, STORAGE_RULES: [{ ...m.DE_VAT_LOCAL_STOCK, review: { status: 'released', reviewer: 'TEST', reviewed_on: '2026-11-29' } }] };
+  // Die Regel selbst stellt seit Fassung 2 nur noch die Frage zum Versandweg.
+  // Die zweite Frage hier ist eine TEST-Angabe: sie prueft, dass der Wizard
+  // eine bedingte Frage (`ask_when`) nur stellt, wo sie zutrifft.
+  const extra = {
+    key: 'marketplace_supplier', question_en: 'For these orders, who is treated as the supplier for VAT?',
+    options: [{ value: 'marketplace', label_en: 'The marketplace' }, { value: 'own_business', label_en: 'My business' }, { value: 'not_sure', label_en: 'Not sure or it varies' }],
+    ask_when: [{ fact: 'channels', includes: 'marketplaces' }],
+  };
+  return { ...m, STORAGE_RULES: [{ ...m.DE_VAT_LOCAL_STOCK, required_inputs: [...(m.DE_VAT_LOCAL_STOCK.required_inputs ?? []), extra], review: { status: 'released', reviewer: 'TEST', reviewed_on: '2026-11-29' } }] };
 });
 vi.mock('./MarketsDrawer', () => ({ WizardDrawerLayer: () => null, COUNTRY_INFO: {} }));
 vi.mock('react-i18next', () => ({

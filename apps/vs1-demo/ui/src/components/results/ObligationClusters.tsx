@@ -43,7 +43,7 @@ export type ClusterRow = {
   /** Ein lagerbezogener Check aus einer freigegebenen Lagerregel. Seine
    *  Begruendung kommt fertig aus der Regel: Erklaerung, was noch offen ist,
    *  und die Ausnahme, die das Ergebnis bestimmt hat. */
-  storage?: { explanation: string; open: string[]; exception?: string; guidance?: boolean };
+  storage?: { explanation: string; open: string[]; exception?: string; note?: string; guidance?: boolean };
 };
 
 const ORDER: EvidenceState[] = ['confirmed', 'likely', 'open'];
@@ -67,6 +67,8 @@ function WhyPanel({ row, id }: { row: ClusterRow; id: string }) {
             <span className="font-semibold">{t('why.decides')}</span> {row.storage.open.join('; ')}.
           </p>
         )}
+        {/* Ein Hinweis neben dem Ergebnis (z. B. Marktplatz): aendert den Status nicht. */}
+        {row.storage.note && <p className="mt-1" data-testid="storage-note">{row.storage.note}</p>}
         {row.storage.guidance && <p className="mt-1 text-fg-secondary">{t('storage.guidance')}</p>}
       </div>
     );

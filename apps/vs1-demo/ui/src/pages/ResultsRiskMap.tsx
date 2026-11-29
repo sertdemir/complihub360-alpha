@@ -653,6 +653,7 @@ export function ResultsRiskMap() {
       explanation: c.explanation,
       // Bestimmt die Ausnahme das Ergebnis, ist ihr Satz schon die Erklaerung.
       exception: c.exception?.text && c.exception.text !== c.explanation ? c.exception.text : undefined,
+      note: c.note?.text,
       guidance: c.source.kind === 'official_guidance',
       open: c.open.map((o) => (o.kind === 'location' ? t(`storage.openItem.location.${c.phase}`)
         : o.kind === 'input' ? (o.text ?? o.key)
