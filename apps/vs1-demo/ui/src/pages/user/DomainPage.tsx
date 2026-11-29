@@ -140,7 +140,7 @@ function DomainView({ slug }: { slug: DomainSlug }) {
                 <Icon size={40} strokeWidth={1.5} aria-hidden />
               </span>
               <div className="min-w-0">
-                <h1 className="font-serif text-[23px] font-bold leading-tight text-fg">{title}</h1>
+                <h1 className="font-copy text-[23px] font-bold leading-tight text-fg">{title}</h1>
                 {data === null ? (
                   <p className="mt-1.5 text-body-sm text-fg-tertiary">{t('shared.loading')}</p>
                 ) : empty ? (
@@ -201,7 +201,7 @@ function DomainView({ slug }: { slug: DomainSlug }) {
                     <Icon size={56} strokeWidth={1.25} aria-hidden />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-serif text-[18px] font-bold leading-tight text-fg">{t('domainPage.emptyTitle', { area: areaLabel })}</p>
+                    <p className="font-copy text-[18px] font-bold leading-tight text-fg">{t('domainPage.emptyTitle', { area: areaLabel })}</p>
                     <p className="mt-1.5 max-w-[640px] text-body-xs leading-relaxed text-fg-secondary">{t('domainPage.emptyBody')}</p>
                     <p className="mt-2 text-body-3xs text-fg-tertiary">
                       {t('domainPage.emptyHint')}

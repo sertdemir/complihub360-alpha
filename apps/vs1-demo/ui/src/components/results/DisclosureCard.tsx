@@ -28,7 +28,7 @@ export function DisclosureCard({ title, count, sub, defaultOpen, testId, childre
         >
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-2.5">
-              <span className="font-serif text-[1.25rem] font-bold leading-tight text-fg">{title}</span>
+              <span className="font-copy text-[1.25rem] font-bold leading-tight text-fg">{title}</span>
               <span className="rounded-full bg-brand-light px-2 py-0.5 text-body-3xs font-semibold text-fg-brand">{count}</span>
             </span>
             <span className="mt-0.5 block text-body-2xs text-fg-secondary">{sub}</span>

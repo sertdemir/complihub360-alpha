@@ -41,7 +41,7 @@ export function AboutPage() {
         <Container size="xl">
           <Reveal className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <SectionEyebrow tone="brand">{t('about.eyebrow')}</SectionEyebrow>
-            <h1 className="font-serif text-[2.25rem] font-semibold leading-tight tracking-tight text-fg lg:text-[3rem]">
+            <h1 className="font-title text-[2.25rem] leading-tight tracking-tight text-fg lg:text-[3rem]">
               {t('about.title.pre')}
               <GoldWord>{t('about.title.gold')}</GoldWord>
               {t('about.title.post')}
@@ -59,7 +59,7 @@ export function AboutPage() {
             <span className="text-body-2xs font-semibold uppercase tracking-[0.14em] text-fg-tertiary">
               {t('about.why.kicker')}
             </span>
-            <p className="mt-3 font-serif text-[1.75rem] font-bold leading-snug text-fg lg:text-[2rem]">
+            <p className="mt-3 font-title text-[1.75rem] leading-snug text-fg lg:text-[2rem]">
               {t('about.why.statement')}
             </p>
             <p className="mt-5 text-body leading-relaxed text-fg-secondary">{t('about.why.body')}</p>
@@ -100,7 +100,7 @@ export function AboutPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-10 border-t border-stroke-subtle pt-6 font-serif text-[1.25rem] leading-snug text-fg-secondary">
+            <p className="mt-10 border-t border-stroke-subtle pt-6 font-copy text-[1.25rem] leading-snug text-fg-secondary">
               {t('about.close')}
             </p>
           </Reveal>
@@ -110,7 +110,7 @@ export function AboutPage() {
       <section className="bg-surface-secondary py-20 lg:py-24">
         <Container size="xl">
           <Reveal className="mx-auto flex max-w-[640px] flex-col items-center gap-4 text-center">
-            <h2 className="font-serif text-[1.875rem] font-semibold leading-tight text-fg">
+            <h2 className="font-copy text-[1.875rem] font-semibold leading-tight text-fg">
               {t('about.cta.title')}
             </h2>
             <p className="text-body leading-relaxed text-fg-secondary">{t('about.cta.lead')}</p>

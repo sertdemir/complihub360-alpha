@@ -44,7 +44,7 @@ type T = (k: string, o?: Record<string, unknown>) => string;
 type TrendKey = 'area' | 'country' | 'month';
 
 const EYEBROW = 'text-[10px] font-extrabold uppercase tracking-[0.09em] text-fg-brand';
-const NUMBER = 'font-serif text-[30px] font-bold leading-none tabular-nums text-fg';
+const NUMBER = 'font-ui text-[30px] font-bold leading-none tabular-nums text-fg';
 const DONE_CLS = 'bg-unit-done ring-1 ring-inset ring-unit-done-line';
 
 export function PerformancePage() {
@@ -58,7 +58,7 @@ export function PerformancePage() {
     <ProviderShell>
       <div className="mx-auto max-w-[1140px]">
         <div>
-          <h1 className="font-serif text-[32px] font-bold leading-tight text-fg">
+          <h1 className="font-title text-[32px] leading-tight text-fg">
             <Trans t={tRaw} i18nKey="performance.title" components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
           </h1>
           <p className="mt-1.5 max-w-3xl text-body-sm leading-relaxed text-fg-secondary">{t('performance.subtitle')}</p>

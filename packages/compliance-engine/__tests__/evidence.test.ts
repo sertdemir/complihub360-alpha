@@ -112,7 +112,8 @@ describe('evidence · current and planned markets (Core Wizard Handover v1.1)', 
   it('each storage location reaches the result with country, phase and confirmation — and is never a market', () => {
     // Kontrolle 3: NL nur als Lagerland; Verkaeufe US, geplant DE/FR.
     const a = { markets: ['US'], details: { plannedMarkets: ['DE', 'FR'], stock: ['US', 'NL'], stockStatus: { US: 'confirmed', NL: 'confirmed' }, plannedStock: ['DE'], plannedStockStatus: { DE: 'unconfirmed' } } };
-    const r = assessmentOf(a);
+    // Ohne Lagerregeln: hier geht es um die Lagerorte selbst, nicht um eine Regel.
+    const r = assessmentOf(a, []);
     expect(r.assessed).toEqual({ current: ['US'], planned: ['DE', 'FR'] });
     expect(r.storage.locations).toEqual([
       { country: 'US', phase: 'current', confirmation: 'confirmed', also_market: true, assessed: false, reason: 'no_rule', covered: false, checks: [] },

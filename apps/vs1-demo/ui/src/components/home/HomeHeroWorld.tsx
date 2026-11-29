@@ -88,14 +88,19 @@ export function HomeHeroWorld() {
     <section className="bg-surface">
       {/* ── 1 · Hero ── */}
       <Container size="2xl" bleed className="px-4 md:px-6 lg:pl-[88px] lg:pr-10">
-        <div className="flex flex-col items-center gap-10 pb-14 pt-14 lg:flex-row lg:gap-6 lg:pb-16 lg:pt-20">
+        <div className="flex flex-col items-center gap-10 pb-14 pt-28 lg:flex-row lg:gap-6 lg:pb-16 lg:pt-36">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="w-full min-w-0 lg:max-w-[560px] lg:flex-1"
+            className="relative z-10 w-full min-w-0 lg:flex-1"
           >
-            <h1 className="font-serif text-display-md font-semibold tracking-[-0.015em] text-fg lg:text-display-xl lg:leading-[1.08]">
+            {/* Breite Textspalte (29.11.2026, Nutzerwunsch): Young Serif lief in
+                560 px ueber fuenf Zeilen. Die Spalte nimmt jetzt den freien Platz,
+                die Karte rueckt per negativem Rand darunter (z-10 vs. z-0) und sitzt
+                unten in der Zeile (self-end), damit keine Titelzeile ein Karten-Icon
+                trifft. Ab xl drei Zeilen in DE und TR, vier in ES. */}
+            <h1 className="font-title text-balance text-display-md tracking-[-0.02em] text-fg lg:text-display-lg lg:leading-[1.08] xl:text-display-xl xl:tracking-[-0.02em]">
               {/* Kein nowrap mehr: seit dem DNA-Durchgang (PR #353) ist Zeile 1 ein Satz,
                   der auf dem Handy abgeschnitten wurde und auf dem Desktop ueber die Karte lief. */}
               <span>{t('heroWorld.title.line1')}</span>
@@ -119,7 +124,7 @@ export function HomeHeroWorld() {
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
-            className="w-full lg:w-[600px] lg:shrink-0 xl:w-[720px]"
+            className="relative z-0 w-full lg:-ml-32 lg:w-[600px] lg:shrink-0 lg:self-end xl:-ml-60 xl:w-[720px]"
           >
             <HeroWorldMap />
           </motion.div>
@@ -139,7 +144,7 @@ export function HomeHeroWorld() {
           {PROMISE_ICONS.map((Icon, i) => (
             <StaggerItem key={i} className="border-primary-500/15 px-6 py-4 dark:border-white/15 sm:py-2 lg:border-r lg:px-7 lg:last:border-r-0">
               <Icon size={40} strokeWidth={1.7} className="text-fg-accent-emphasis" aria-hidden />
-              <p className="mt-4 font-serif text-h3 font-bold leading-snug text-fg">{t(`heroWorld.promises.${i}.title`)}</p>
+              <p className="mt-4 font-copy text-h3 font-bold leading-snug text-fg">{t(`heroWorld.promises.${i}.title`)}</p>
               <p className="mt-2 text-body-sm text-fg-secondary">{t(`heroWorld.promises.${i}.desc`)}</p>
             </StaggerItem>
           ))}

@@ -145,7 +145,7 @@ export function BillingPage() {
     <ProviderShell>
       <div className="mx-auto max-w-[1140px] space-y-6">
         <div>
-          <h1 className="font-serif text-[30px] font-bold leading-tight text-fg">{t('billing.title')}</h1>
+          <h1 className="font-copy text-[30px] font-bold leading-tight text-fg">{t('billing.title')}</h1>
           <p className="mt-1 max-w-3xl text-body-sm leading-relaxed text-fg-secondary">
             {t('billing.subtitle')}
           </p>

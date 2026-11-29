@@ -59,7 +59,7 @@ export function HowOrchestrationWorks({ cta }: Props = {}) {
         <SectionEyebrow tone="brand">
           {t('compliance.howItWorks.overline', 'Orchestration, not directory')}
         </SectionEyebrow>
-        <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+        <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
           {t('compliance.howItWorks.title', 'From uncertainty to structured action — in four steps')}
         </h2>
         <p className="mt-3 text-body leading-relaxed text-fg-secondary">
@@ -88,7 +88,7 @@ export function HowOrchestrationWorks({ cta }: Props = {}) {
                   {t('compliance.howItWorks.stepLabel', 'Step {{num}}', { num: i + 1 })}
                 </span>
               </div>
-              <span className="font-serif text-[1.1875rem] font-bold leading-snug text-fg">
+              <span className="font-copy text-[1.1875rem] font-bold leading-snug text-fg">
                 {t(`compliance.howItWorks.${step.id}.title`, step.titleDefault)}
               </span>
               <p className="mt-2 flex-1 text-body-xs leading-relaxed text-fg-secondary">

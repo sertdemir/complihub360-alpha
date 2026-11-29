@@ -653,6 +653,7 @@ export function ResultsRiskMap() {
       explanation: c.explanation,
       // Bestimmt die Ausnahme das Ergebnis, ist ihr Satz schon die Erklaerung.
       exception: c.exception?.text && c.exception.text !== c.explanation ? c.exception.text : undefined,
+      note: c.note?.text,
       guidance: c.source.kind === 'official_guidance',
       open: c.open.map((o) => (o.kind === 'location' ? t(`storage.openItem.location.${c.phase}`)
         : o.kind === 'input' ? (o.text ?? o.key)
@@ -1066,7 +1067,7 @@ export function ResultsRiskMap() {
         <div className="mx-auto mt-14 max-w-3xl text-center">
           <span className="text-body-2xs font-semibold uppercase tracking-[0.16em] text-fg-brand">{t('header.eyebrow')}</span>
           {/* 3C: die Ueberschrift sagt nur, was die Antworten tragen. */}
-          <h1 className="mt-3 font-serif text-[2.75rem] font-bold leading-[1.05] tracking-tight text-fg sm:text-[3.25rem]">
+          <h1 className="mt-3 font-title text-[2.75rem] leading-[1.05] tracking-tight text-fg sm:text-[3.25rem]">
             {evidenceCounts.confirmed > 0
               ? [t('header.titleConfirmed', { count: evidenceCounts.confirmed }),
                  evidenceCounts.likely + evidenceCounts.open > 0 ? t('header.titleMore', { count: evidenceCounts.likely + evidenceCounts.open }) : null]
@@ -1208,7 +1209,7 @@ export function ResultsRiskMap() {
                     {/* A1 fuer Gaeste: der abgenommene Kopf ueber den gesperrten
                         Karten. Der Knopf rechts bleibt "… with a free account" —
                         er sagt ehrlich, dass ein Konto noetig ist. */}
-                    <h2 className="mt-2 font-serif text-[1.75rem] font-bold leading-tight text-fg">
+                    <h2 className="mt-2 font-copy text-[1.75rem] font-bold leading-tight text-fg">
                       {t('common:states.multipleProviderMatches.heading')}
                     </h2>
                     <p className="mt-1.5 text-body-sm leading-relaxed text-fg-secondary">
@@ -1259,7 +1260,7 @@ export function ResultsRiskMap() {
         <section className="border-t border-stroke-subtle bg-surface-secondary py-16">
           <div className="mx-auto max-w-2xl px-4 text-center">
             <ShieldCheck size={26} className="mx-auto text-fg-brand" />
-            <h2 className="mt-4 font-serif text-[2rem] font-bold leading-tight tracking-tight text-fg">
+            <h2 className="mt-4 font-title text-[2rem] leading-tight tracking-tight text-fg">
               {t('cta.title')}
             </h2>
             <p className="mx-auto mt-3 max-w-md text-body-md leading-relaxed text-fg-secondary">

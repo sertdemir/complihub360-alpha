@@ -68,7 +68,7 @@ export function EntryDoorDemo() {
             className="max-w-[480px]"
           >
             <SectionEyebrow>{t('entryDoor.eyebrow')}</SectionEyebrow>
-            <h2 className="mt-4 font-serif text-[2rem] font-bold leading-[1.15] tracking-tight text-fg lg:text-display-md">
+            <h2 className="mt-4 font-title text-[2rem] leading-[1.15] tracking-tight text-fg lg:text-display-md">
               {t('entryDoor.title.pre')}
               <GoldWord>{t('entryDoor.title.highlight')}</GoldWord>
               {t('entryDoor.title.post')}

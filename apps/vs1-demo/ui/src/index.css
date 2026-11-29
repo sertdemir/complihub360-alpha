@@ -1,16 +1,18 @@
-/* Inter = UI/body/headings · IBM Plex Serif = Display (>=32pt) — per Compass Typography */
-/* Self-hosted seit 23.10.2026 (Fontsource): Kein Seitenaufruf geht mehr an
+/* Drei Rollen (Compass Typografie, Entscheidung 29.11.2026, Konzept 7 Variante B):
+   Titel ab 32 px = Young Serif (font-title) · Zwischentitel und Lesetext =
+   Inclusive Sans (font-copy) · UI = Inter (font-ui, Grundschrift von body).
+   Self-hosted ueber Fontsource seit 23.10.2026: Kein Seitenaufruf geht an
    fonts.googleapis.com oder fonts.gstatic.com, keine IP-Adresse an Google.
-   Inter als Variable Font mit opsz- und wght-Achse (100..900), Familienname
-   'Inter Variable'; IBM Plex Serif statisch in 400/500/600/700. Vite nimmt
-   die woff2-Dateien mit in den Build, der Browser laedt je unicode-range nur
-   das Subset, das er braucht. */
+   Inter und Inclusive Sans als Variable Fonts ('Inter Variable', opsz+wght;
+   'Inclusive Sans Variable', wght 300..700), Young Serif statisch in 400 --
+   die Schrift hat nur diesen einen Schnitt. Alle drei decken Tuerkisch und
+   Spanisch ab (latin-ext); der Browser laedt je unicode-range nur das Subset,
+   das er braucht. */
 @import '@fontsource-variable/inter/opsz.css';
 @import '@fontsource-variable/inter/opsz-italic.css';
-@import '@fontsource/ibm-plex-serif/400.css';
-@import '@fontsource/ibm-plex-serif/500.css';
-@import '@fontsource/ibm-plex-serif/600.css';
-@import '@fontsource/ibm-plex-serif/700.css';
+@import '@fontsource-variable/inclusive-sans/wght.css';
+@import '@fontsource-variable/inclusive-sans/wght-italic.css';
+@import '@fontsource/young-serif/400.css';
 
 @tailwind base;
 @tailwind components;
@@ -502,9 +504,10 @@
     overflow-x: hidden;
   }
 
-  /* Headings: Inter for h1–h6 by default; Display sizes (>=32pt) opt into serif via .font-serif */
+  /* Ueberschriften sind standardmaessig Zwischentitel in Inclusive Sans
+     (font-copy). Titel ab 32 px setzen font-title (Young Serif) selbst. */
   h1, h2, h3, h4, h5, h6 {
-    @apply font-sans;
+    @apply font-copy;
     color: var(--color-text-primary);
     line-height: 1.2;
   }
@@ -513,9 +516,21 @@
     font-size: var(--fluid-h1);
   }
 
-  /* Optimized line length for readability */
+  /* Optimized line length for readability. Absaetze und Zitate sind Lesetext
+     und stehen in Inclusive Sans; Buttons, Labels, Navigation (auch li),
+     Formularfelder und Tabellen erben Inter von body. */
+  p, dd, blockquote, figcaption {
+    @apply font-copy;
+  }
   p {
     max-width: 75ch;
+  }
+
+  /* Young Serif hat nur Regular. Kein Kunst-Fett und keine Kunst-Kursive,
+     auch wenn eine Stelle noch font-bold oder italic mitbringt. */
+  .font-title {
+    font-weight: 400;
+    font-synthesis: none;
   }
 }
 

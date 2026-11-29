@@ -75,7 +75,7 @@ export function AiGovernancePage() {
         <Container size="xl">
           <Reveal className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <SectionEyebrow tone="brand">{t('aiGov.trustCenter')}</SectionEyebrow>
-            <h1 className="font-serif text-[2.25rem] font-semibold leading-tight tracking-tight text-fg lg:text-[3rem]">
+            <h1 className="font-title text-[2.25rem] leading-tight tracking-tight text-fg lg:text-[3rem]">
               {t('aiGov.hero.titlePre')}
               <GoldWord>{t('aiGov.hero.titleGold')}</GoldWord>
               {t('aiGov.hero.titlePost')}
@@ -91,7 +91,7 @@ export function AiGovernancePage() {
             <div className="grid grid-cols-1 gap-y-7 sm:grid-cols-3 sm:divide-x sm:divide-stroke-subtle">
               {HERO_FACTS.map((f) => (
                 <div key={f.key} className="min-w-0 sm:px-8 sm:first:pl-0 sm:last:pr-0">
-                  <p className="font-serif text-[1.625rem] font-bold leading-none tabular-nums text-fg">
+                  <p className="font-ui text-[1.625rem] font-bold leading-none tabular-nums text-fg">
                     {f.value}
                   </p>
                   <p className="mt-2 text-body-sm font-bold text-fg">{t(`aiGov.hero.facts.${f.key}.label`)}</p>
@@ -111,7 +111,7 @@ export function AiGovernancePage() {
       <Section className="pb-16 pt-14 desktop-s:pb-20 desktop-s:pt-16" spacing="none">
         <Reveal className="max-w-[660px]">
           <SectionEyebrow tone="brand">{t('aiGov.behaviour.kicker')}</SectionEyebrow>
-          <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+          <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
             {t('aiGov.behaviour.title')}
           </h2>
           <p className="mt-3 text-body leading-relaxed text-fg-secondary">{t('aiGov.behaviour.lead')}</p>
@@ -131,7 +131,7 @@ export function AiGovernancePage() {
         {/* The principle closes the section between gold hairlines — the one
             sentence the six promises are derived from. */}
         <Reveal delay={0.3} className="mt-9 border-y border-stroke-subtle py-7 text-center">
-          <p className="mx-auto max-w-[760px] font-serif text-[1.25rem] font-bold leading-snug text-fg">
+          <p className="mx-auto max-w-[760px] font-copy text-[1.25rem] font-bold leading-snug text-fg">
             {t('aiGov.behaviour.principle')}
           </p>
         </Reveal>
@@ -143,7 +143,7 @@ export function AiGovernancePage() {
       <Section className="pb-16 pt-4 desktop-s:pb-20 desktop-s:pt-6" spacing="none">
         <Reveal className="max-w-[660px]">
           <SectionEyebrow tone="brand">{t('aiGov.dimEyebrow')}</SectionEyebrow>
-          <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+          <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
             {t('aiGov.dimTitle')}
           </h2>
         </Reveal>
@@ -167,7 +167,7 @@ export function AiGovernancePage() {
                         defaultValue: 'Dimension {{num}} of {{total}}',
                       })}
                     </p>
-                    <h3 className="mt-3 font-serif text-[1.5rem] font-semibold leading-tight text-fg">
+                    <h3 className="mt-3 font-copy text-[1.5rem] font-semibold leading-tight text-fg">
                       {t(`aiGov.dim${cap}Title`)}
                     </h3>
                     <p className="mt-3 max-w-xl text-body-sm leading-relaxed text-fg-secondary">
@@ -195,7 +195,7 @@ export function AiGovernancePage() {
         <Container size="xl">
           <Reveal className="max-w-[660px]">
             <SectionEyebrow tone="brand">{t('aiGov.featEyebrow')}</SectionEyebrow>
-            <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+            <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
               {t('aiGov.featTitle')}
             </h2>
             <p className="mt-3 text-body leading-relaxed text-fg-secondary">{t('aiGov.featDesc')}</p>
@@ -210,7 +210,7 @@ export function AiGovernancePage() {
                   className="flex flex-col rounded-xl bg-surface p-6 shadow-[0_34px_80px_-30px_rgba(2,22,17,0.35)] dark:bg-surface-secondary"
                 >
                   <Icon size={38} strokeWidth={1.6} className="shrink-0 text-fg-brand" aria-hidden />
-                  <span className="mt-3.5 font-serif text-[1.1875rem] font-bold leading-snug text-fg">
+                  <span className="mt-3.5 font-copy text-[1.1875rem] font-bold leading-snug text-fg">
                     {t(`aiGov.feat${f.id}Title`)}
                   </span>
                   <p className="mt-2 text-body-xs leading-relaxed text-fg-secondary">
@@ -229,7 +229,7 @@ export function AiGovernancePage() {
           cta={
             <div className="flex flex-col gap-6 desktop-s:flex-row desktop-s:items-center desktop-s:justify-between desktop-s:gap-10">
               <div className="max-w-[560px]">
-                <h3 className="font-serif text-[1.375rem] font-bold leading-snug text-fg">
+                <h3 className="font-copy text-[1.375rem] font-bold leading-snug text-fg">
                   {t('compliance.area.ctaTitle', 'Ready to see what applies to you?')}
                 </h3>
                 <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">{t('aiGov.ctaBody')}</p>

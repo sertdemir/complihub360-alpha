@@ -513,7 +513,7 @@ export function TerminePage() {
             Karten-Grid. Darunter der Anfragen-Posteingang. Nichts ist mehr
             hinter einem Reiter versteckt. */}
         <div>
-          <h1 className="font-serif text-[36px] font-bold leading-tight text-fg">
+          <h1 className="font-title text-[36px] leading-tight text-fg">
             <Trans t={t} i18nKey="termine.title" components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
           </h1>
           <p className="mt-1 text-body-sm text-fg-secondary">{t('termine.sub')}</p>
@@ -530,7 +530,7 @@ export function TerminePage() {
               <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-fg-brand">
                 {t('termine.nextLabel')} · {nextRelativ}
               </p>
-              <p className="truncate font-serif text-[26px] font-bold leading-tight text-fg-brand">{next.provider}</p>
+              <p className="truncate font-copy text-[26px] font-bold leading-tight text-fg-brand">{next.provider}</p>
               <p className="truncate text-[13px] text-fg-brand">
                 {next.dateLine} · {next.timeLine}{next.meta !== '—' ? ` · ${next.meta}` : ''}
               </p>

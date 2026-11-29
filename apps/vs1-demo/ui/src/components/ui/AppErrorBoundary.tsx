@@ -49,7 +49,7 @@ export class AppErrorBoundary extends React.Component<{ children: React.ReactNod
     return (
       <div role="alert" className="grid min-h-screen place-items-center bg-gradient-stage px-6 py-10 text-fg">
         <div className="w-full max-w-[520px]">
-          <h1 className="font-serif text-[26px] font-bold leading-tight">{t('title')}</h1>
+          <h1 className="font-copy text-[26px] font-bold leading-tight">{t('title')}</h1>
           <p className="mt-3 text-body-sm text-fg-secondary">{t('body')}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <button

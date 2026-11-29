@@ -98,7 +98,7 @@ export function WizardScreen({
           {eyebrow && (
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-brand">{eyebrow}</p>
           )}
-          <h1 className="mt-2 font-serif text-[2rem] font-bold leading-tight tracking-tight text-fg">{title}</h1>
+          <h1 className="mt-2 font-title text-[2rem] leading-tight tracking-tight text-fg">{title}</h1>
           {subtitle && <p className="mx-auto mt-2 max-w-xl text-body leading-relaxed text-fg-secondary">{subtitle}</p>}
         </div>
         <div className="mx-auto mt-8 max-w-[960px]">{children}</div>

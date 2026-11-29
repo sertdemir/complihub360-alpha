@@ -43,7 +43,7 @@ export function OutsideFitProviders({ providers, requested, market, onViewProfil
         {providers.map((p) => (
           <li key={p.public_ref} className="flex flex-col gap-3 rounded-xl border border-stroke-subtle bg-surface px-6 py-5">
             <div className="flex items-center gap-3.5">
-              <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-light font-serif text-[1.25rem] font-bold text-fg-brand">{p.letter}</span>
+              <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-light font-copy text-[1.25rem] font-bold text-fg-brand">{p.letter}</span>
               <span className="min-w-0">
                 <span className="block text-body-md font-semibold text-fg">{p.title}</span>
                 <span className="block text-body-2xs text-fg-secondary">{p.descriptor}</span>

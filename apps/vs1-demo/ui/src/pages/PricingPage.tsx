@@ -191,7 +191,7 @@ function RankingRow({
         lead ? 'border-primary-200' : 'border-stroke-subtle'
       }`}
     >
-      <span className={`font-serif text-body font-bold ${lead ? 'text-fg-brand' : 'text-fg-tertiary'}`}>
+      <span className={`font-copy text-body font-bold ${lead ? 'text-fg-brand' : 'text-fg-tertiary'}`}>
         {rank}
       </span>
       {/* The name stays a bar on purpose — anonymity before contact is the
@@ -270,7 +270,7 @@ function FeeVignette() {
           {t('pricing.vignette.rangeLabel')}
         </span>
         <VignetteRow inView={inView} delay={0.3}>
-          <span className="mt-1.5 block font-serif text-[1.875rem] font-bold leading-tight tabular-nums text-fg">
+          <span className="mt-1.5 block font-ui text-[1.875rem] font-bold leading-tight tabular-nums text-fg">
             {t('pricing.vignette.range')}{' '}
             <span className="font-sans text-body-xs font-medium text-fg-tertiary">
               {t('pricing.vignette.perHour')}
@@ -306,7 +306,7 @@ function Teaser({
   const text = (
     <SlideIn from={imageLeft ? 'right' : 'left'} className="min-w-0 shrink-0 desktop-s:w-[400px]">
       <SectionEyebrow tone="brand">{t(`pricing.${base}.kicker`)}</SectionEyebrow>
-      <h2 className="mt-3 font-serif text-[1.625rem] font-bold leading-snug text-fg">
+      <h2 className="mt-3 font-copy text-[1.625rem] font-bold leading-snug text-fg">
         {t(`pricing.${base}.title`)}
       </h2>
       <p className="mt-3.5 text-body leading-relaxed text-fg-secondary">
@@ -363,7 +363,7 @@ export function PricingPage() {
           <div className="flex flex-col gap-14 desktop-s:flex-row desktop-s:items-center desktop-s:gap-[4.75rem]">
             <Reveal className="min-w-0 flex-1">
               <SectionEyebrow tone="brand">{t('pricing.eyebrow')}</SectionEyebrow>
-              <h1 className="mt-3.5 font-serif text-[2.25rem] font-semibold leading-[1.1] tracking-tight text-fg lg:text-[3.25rem]">
+              <h1 className="mt-3.5 font-title text-[2.25rem] leading-[1.1] tracking-tight text-fg lg:text-[3.25rem]">
                 {t('pricing.title.pre')}
                 <GoldWord>{t('pricing.title.gold')}</GoldWord>
                 {t('pricing.title.post')}
@@ -411,7 +411,7 @@ export function PricingPage() {
                     <span className="text-body-sm font-bold text-fg">
                       {t('pricing.vignette.yourCost')}
                     </span>
-                    <span className="font-serif text-[2.5rem] font-semibold leading-none tabular-nums text-fg">
+                    <span className="font-ui text-[2.5rem] font-semibold leading-none tabular-nums text-fg">
                       0 €
                     </span>
                   </div>
@@ -453,7 +453,7 @@ export function PricingPage() {
         <Container size="xl">
           <Reveal className="max-w-[760px]">
             <SectionEyebrow tone="brand">{t('pricing.free.kicker')}</SectionEyebrow>
-            <h2 className="mt-3 font-serif text-h1 font-semibold text-fg">{t('pricing.free.title')}</h2>
+            <h2 className="mt-3 font-title text-h1 text-fg">{t('pricing.free.title')}</h2>
           </Reveal>
           <Reveal delay={0.1} className="mt-9 rounded-xl bg-gradient-stage p-5 sm:p-7">
             <Stagger className="grid grid-cols-1 gap-5 tablet:grid-cols-3" stagger={0.15}>
@@ -463,7 +463,7 @@ export function PricingPage() {
                     <span className="text-body-3xs font-extrabold uppercase tracking-[0.12em] tabular-nums text-fg-accent-strong">
                       {String(i + 1).padStart(2, '0')}
                     </span>
-                    <p className="mt-2.5 font-serif text-[1.25rem] font-bold leading-snug text-fg">
+                    <p className="mt-2.5 font-copy text-[1.25rem] font-bold leading-snug text-fg">
                       {t(`pricing.free.items.${i}.title`)}
                     </p>
                     <p className="mt-2.5 flex-1 text-body-sm leading-relaxed text-fg-secondary">
@@ -497,7 +497,7 @@ export function PricingPage() {
             <span className="inline-flex items-center gap-2 text-body-2xs font-semibold uppercase tracking-[0.14em] text-fg-brand">
               {t('pricing.faq.eyebrow')}
             </span>
-            <h2 className="font-serif text-[2rem] font-bold leading-tight tracking-tight text-fg sm:text-[2.75rem]">
+            <h2 className="font-title text-[2rem] leading-tight tracking-tight text-fg sm:text-[2.75rem]">
               {t('pricing.faq.title')}
             </h2>
           </Reveal>
@@ -523,7 +523,7 @@ export function PricingPage() {
             cta={
               <div className="flex flex-col gap-6 desktop-s:flex-row desktop-s:items-center desktop-s:justify-between desktop-s:gap-10">
                 <div className="max-w-[560px]">
-                  <h2 className="font-serif text-[1.375rem] font-bold leading-snug text-fg">
+                  <h2 className="font-copy text-[1.375rem] font-bold leading-snug text-fg">
                     {t('pricing.cta.title')}
                   </h2>
                   <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">

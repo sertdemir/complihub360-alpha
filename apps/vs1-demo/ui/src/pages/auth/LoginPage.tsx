@@ -413,7 +413,7 @@ export function LoginPage() {
                 >
                     {view === "forgot" ? (
                         <form noValidate onSubmit={(e) => { e.preventDefault(); handleForgot(); }}>
-                            <h2 className="font-serif text-[1.75rem] font-bold leading-tight text-fg">{t("login.forgot.title")}</h2>
+                            <h2 className="font-copy text-[1.75rem] font-bold leading-tight text-fg">{t("login.forgot.title")}</h2>
                             <p className="mt-2 text-body-md leading-relaxed text-fg-secondary">{t("login.forgot.subtitle")}</p>
                             <label htmlFor="login-email" className={"mt-7 " + LABEL}>{t("login.forgot.emailLabel")}</label>
                             <input
@@ -439,7 +439,7 @@ export function LoginPage() {
                         // sich mit Passwort registriert hatte, bekam trotzdem bei
                         // jeder Anmeldung eine Mail.
                         <form noValidate onSubmit={(e) => { e.preventDefault(); handlePasswordSignIn(); }}>
-                            <h2 className="font-serif text-[1.75rem] font-bold leading-tight text-fg">{t("login.user.title")}</h2>
+                            <h2 className="font-copy text-[1.75rem] font-bold leading-tight text-fg">{t("login.user.title")}</h2>
                             <p className="mt-2 text-body-md leading-relaxed text-fg-secondary">{t("login.user.subtitle")}</p>
                             <label htmlFor="login-email" className={"mt-7 block " + LABEL}>{t("login.emailLabel")}</label>
                             <input
@@ -526,7 +526,7 @@ export function LoginPage() {
                         </form>
                     ) : (
                         <form noValidate onSubmit={(e) => { e.preventDefault(); handlePasswordSignIn(); }}>
-                            <h2 className="font-serif text-[1.75rem] font-bold leading-tight text-fg">{t("login.partner.title")}</h2>
+                            <h2 className="font-copy text-[1.75rem] font-bold leading-tight text-fg">{t("login.partner.title")}</h2>
                             <label htmlFor="login-email" className={"mt-7 block " + LABEL}>{t("login.emailLabel")}</label>
                             <input
                                 id="login-email"
@@ -607,7 +607,7 @@ export function LoginPage() {
                                     <p className="mt-5 text-body-3xs font-bold uppercase tracking-[0.14em] text-brand">
                                         {t(view === "magic-sent" ? "login.left.magicSent.eyebrow" : "login.left.resetSent.eyebrow")}
                                     </p>
-                                    <h1 className="mt-3 font-serif text-[2.25rem] font-bold leading-tight tracking-tight text-fg">
+                                    <h1 className="mt-3 font-title text-[2.25rem] leading-tight tracking-tight text-fg">
                                         <Trans
                                             t={t}
                                             i18nKey={view === "magic-sent" ? "login.left.magicSent.title" : "login.left.resetSent.title"}
@@ -624,13 +624,13 @@ export function LoginPage() {
                                     </p>
                                     <div className="mx-auto mt-7 grid max-w-[420px] grid-cols-2 border-y border-stroke-subtle py-5">
                                         <div>
-                                            <p className="font-serif text-[1.0625rem] font-bold text-fg">
+                                            <p className="font-copy text-[1.0625rem] font-bold text-fg">
                                                 {t(view === "magic-sent" ? "login.facts.validMagic" : "login.facts.validReset")}
                                             </p>
                                             <p className="mt-1 text-body-2xs text-fg-tertiary">{t("login.facts.validLabel")}</p>
                                         </div>
                                         <div className="border-l border-stroke-subtle">
-                                            <p className="font-serif text-[1.0625rem] font-bold text-fg">{t("login.facts.onceValue")}</p>
+                                            <p className="font-copy text-[1.0625rem] font-bold text-fg">{t("login.facts.onceValue")}</p>
                                             <p className="mt-1 text-body-2xs text-fg-tertiary">{t("login.facts.onceLabel")}</p>
                                         </div>
                                     </div>
@@ -648,7 +648,7 @@ export function LoginPage() {
                                     <p className="mt-5 text-body-3xs font-bold uppercase tracking-[0.14em] text-warning-800">
                                         {t(`login.errors.kindLabels.${errKey(errKind)}`)}
                                     </p>
-                                    <h1 className="mt-3 font-serif text-[2.25rem] font-bold leading-tight tracking-tight text-fg">
+                                    <h1 className="mt-3 font-title text-[2.25rem] leading-tight tracking-tight text-fg">
                                         {t(`login.errors.${errKey(errKind)}.title`)}
                                     </h1>
                                     <p className="mx-auto mt-4 max-w-[480px] text-body-lg leading-relaxed text-fg-secondary">
@@ -711,7 +711,7 @@ export function LoginPage() {
 
                 <div className="max-w-[520px] py-6 lg:py-0">
                     <p className="text-body-3xs font-bold uppercase tracking-[0.14em] text-brand">{narrative.eyebrow}</p>
-                    <h1 className="mt-4 font-serif text-[2rem] font-bold leading-[1.14] tracking-tight text-fg lg:text-[2.625rem]">
+                    <h1 className="mt-4 font-title text-[2rem] leading-[1.14] tracking-tight text-fg lg:text-[2.625rem]">
                         {narrative.title}
                     </h1>
                     {narrative.body && (

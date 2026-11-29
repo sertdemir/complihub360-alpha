@@ -86,7 +86,7 @@ function Dashboard({ dark }: { dark?: boolean }) {
         <div className="mx-auto max-w-5xl">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h1 className="font-serif text-[34px] font-bold leading-tight text-fg">
+              <h1 className="font-title text-[34px] leading-tight text-fg">
                 Welcome back, <span className="text-fg-accent">Alex</span>.
               </h1>
               <p className="mt-1 text-body-sm text-fg-secondary">3 active requests · 2 sessions need a refresh · last activity 2h ago</p>

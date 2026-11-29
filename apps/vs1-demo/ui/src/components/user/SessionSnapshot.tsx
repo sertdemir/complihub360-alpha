@@ -430,7 +430,7 @@ export function SessionSnapshot({
                   </Link>
                   {' › '}{title}
                 </p>
-                <h1 className="mt-1.5 font-serif text-[26px] font-bold leading-tight text-fg">{title}</h1>
+                <h1 className="mt-1.5 font-copy text-[26px] font-bold leading-tight text-fg">{title}</h1>
                 <p className="mt-1 text-body-2xs text-fg-tertiary">{meta}</p>
               </div>
               {/* Beide als Textlinks — auf dieser Seite gibt es keinen einzelnen
@@ -510,7 +510,7 @@ export function SessionSnapshot({
                     einen neuen Ort. */}
                 {taskable && (
                   <div className={CARD + ' px-5 py-4'}>
-                    <p className="font-serif text-[20px] font-bold leading-none text-fg">
+                    <p className="font-copy text-[20px] font-bold leading-none text-fg">
                       {t('snapshot.progress', { done: nDone, total: nRel })}
                     </p>
                     <div className="mt-2.5 flex h-2 overflow-hidden rounded-full bg-stroke-subtle">

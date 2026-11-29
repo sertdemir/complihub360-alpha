@@ -246,7 +246,7 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
       <div className="overflow-hidden rounded-xl border border-stroke bg-surface">
         <div className="flex items-start justify-between gap-4 border-b border-stroke-subtle bg-surface-secondary px-5 py-4">
           <div className="min-w-0">
-            <h2 className="font-serif text-[20px] font-bold leading-tight text-fg">{t('requests.inboxTitle')}</h2>
+            <h2 className="font-copy text-[20px] font-bold leading-tight text-fg">{t('requests.inboxTitle')}</h2>
             <p className={`mt-0.5 text-[12px] ${aufSie.length > 0 ? 'font-semibold text-fg' : 'text-fg-secondary'}`}>
               {rows === null ? '…' : t('requests.inboxCounts', counts)}
             </p>

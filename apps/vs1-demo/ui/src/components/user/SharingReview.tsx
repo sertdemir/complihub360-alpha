@@ -131,7 +131,7 @@ export function SharingReviewDialog({ open, onGoBack, onConfirm, sending, ack, r
       onClose={sending ? () => {} : onGoBack}
       size="md"
       hideClose
-      title={<span className="font-serif text-[24px] font-bold">{t('common:states.sharingReview.heading')}</span>}
+      title={<span className="font-copy text-[24px] font-bold">{t('common:states.sharingReview.heading')}</span>}
       footer={
         <>
           <Button variant="ghost" onClick={onGoBack} disabled={sending}>{t('common:states.sharingReview.goBack')}</Button>
@@ -192,7 +192,7 @@ export function BookingConfirmedView({ confirmation, provider, sessionLabel, row
     <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_400px]">
       <section aria-labelledby="booked-heading" className="flex flex-col gap-4">
         <span className="text-body-2xs font-semibold uppercase tracking-[0.16em] text-fg-brand">{t('results:schedule.doneEyebrow')}</span>
-        <h1 id="booked-heading" className="font-serif text-[2.375rem] font-bold leading-[1.12] text-fg">{t('common:states.bookingConfirmed.heading')}</h1>
+        <h1 id="booked-heading" className="font-title text-[2.375rem] leading-[1.12] text-fg">{t('common:states.bookingConfirmed.heading')}</h1>
         <p className="max-w-[600px] text-body-md leading-relaxed text-fg-secondary">{t('common:states.bookingConfirmed.message')}</p>
         <p className="inline-flex w-fit items-center gap-2.5 rounded-lg bg-brand-light px-3.5 py-3 text-body-xs font-semibold text-fg-brand">
           <CalendarDays size={15} aria-hidden /> {when}
@@ -200,7 +200,7 @@ export function BookingConfirmedView({ confirmation, provider, sessionLabel, row
         <div className="rounded-xl border border-stroke-subtle bg-surface px-[18px] py-4">
           <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-fg-tertiary">{t('results:schedule.revealLabel')}</p>
           <div className="mt-2 flex items-center gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-stroke-brand font-serif text-body font-bold text-fg-brand">{initials}</span>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-stroke-brand font-copy text-body font-bold text-fg-brand">{initials}</span>
             <div className="min-w-0">
               <p className="text-body font-bold text-fg">{id.name}</p>
               <p className="flex items-center gap-1.5 text-body-3xs text-fg-tertiary">

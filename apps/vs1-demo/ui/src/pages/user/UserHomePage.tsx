@@ -231,7 +231,7 @@ export function UserHomePage() {
   // die Kennzahlen und Karten darunter ohnehin zeigen. Die Hauptaktion sitzt
   // links in der Topbar.
   const kopf = (
-    <h1 className="font-serif text-[22px] font-bold leading-tight text-fg">
+    <h1 className="font-copy text-[22px] font-bold leading-tight text-fg">
       {firstName
         ? <Trans t={t} i18nKey="home.title" values={{ name: firstName }} components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
         : t('home.titleNoName')}
@@ -351,7 +351,7 @@ export function UserHomePage() {
             <div>
               <div className="flex items-baseline gap-3">
                 <p className="text-[10px] font-extrabold uppercase tracking-[0.09em] text-fg-brand">{t('home.kpiDuties')}</p>
-                <CountUp value={offen} on={entered} className="font-serif text-[30px] font-bold leading-none text-fg" />
+                <CountUp value={offen} on={entered} className="font-copy text-[30px] font-bold leading-none text-fg" />
               </div>
               {offen > 0 ? (
                 <>
@@ -380,7 +380,7 @@ export function UserHomePage() {
             <div>
                 <div className="flex items-baseline gap-3">
                   <p className="text-[10px] font-extrabold uppercase tracking-[0.09em] text-fg-brand">{t('home.kpiRequests')}</p>
-                  <CountUp value={offeneAnfragen.length} on={entered} className="font-serif text-[30px] font-bold leading-none text-fg" />
+                  <CountUp value={offeneAnfragen.length} on={entered} className="font-copy text-[30px] font-bold leading-none text-fg" />
                 </div>
                 {offeneAnfragen.length > 0 && (
                   <>
@@ -401,7 +401,7 @@ export function UserHomePage() {
             <div>
                 <div className="flex items-baseline gap-3">
                   <p className="text-[10px] font-extrabold uppercase tracking-[0.09em] text-fg-brand">{t('home.kpiRiskMaps')}</p>
-                  <CountUp value={dash.sessions.total} on={entered} className="font-serif text-[30px] font-bold leading-none text-fg" />
+                  <CountUp value={dash.sessions.total} on={entered} className="font-copy text-[30px] font-bold leading-none text-fg" />
                 </div>
                 {maerkte.length > 0 && (
                   <p className="mt-2 flex flex-wrap items-center gap-1.5 text-body-2xs text-fg-secondary">

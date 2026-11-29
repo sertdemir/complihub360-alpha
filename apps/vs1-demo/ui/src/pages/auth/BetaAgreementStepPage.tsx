@@ -118,7 +118,7 @@ export function BetaAgreementStepPage() {
                 <Logo lockup="horizontal" href="/" className="h-[36px]" />
                 <div className="max-w-[520px] py-6 lg:py-0">
                     <p className="text-body-3xs font-bold uppercase tracking-[0.14em] text-brand">{t("betaStep.eyebrow")}</p>
-                    <h1 className="mt-4 font-serif text-[2rem] font-bold leading-[1.14] tracking-tight text-fg lg:text-[2.625rem]">{t("betaStep.title")}</h1>
+                    <h1 className="mt-4 font-title text-[2rem] leading-[1.14] tracking-tight text-fg lg:text-[2.625rem]">{t("betaStep.title")}</h1>
                     <p className="mt-5 max-w-[420px] text-body-lg leading-relaxed text-fg-secondary">{t("betaStep.lead")}</p>
                     {version && (
                         <p className="mt-7 flex items-start gap-2.5 text-body-sm leading-relaxed text-fg-tertiary">
@@ -146,7 +146,7 @@ export function BetaAgreementStepPage() {
                         ]}
                     />
 
-                    <h2 id="beta-step-title" className="font-serif text-[1.75rem] font-bold leading-tight text-fg">{t("betaStep.cardTitle")}</h2>
+                    <h2 id="beta-step-title" className="font-copy text-[1.75rem] font-bold leading-tight text-fg">{t("betaStep.cardTitle")}</h2>
                     <p className="mt-2 text-body-md leading-relaxed text-fg-secondary">{t("betaStep.cardLead")}</p>
 
                     {notice === "outdated" && <Banner status="info" title={t("betaStep.outdated")} className="mt-5" />}

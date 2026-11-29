@@ -96,6 +96,9 @@ export interface RuleSource {
   kind: 'statute' | 'official_guidance';
   /** Veroeffentlichungs- oder Versionsstand der Quelle. */
   legal_status_as_of: string;
+  /** Die Ausgabe, wenn die Quelle nach Ausgaben statt nach Tagesstand zitiert
+   *  wird (z. B. "2024" beim Umsatzsteuer-Handbuch). Ersetzt dann den Tagesstand. */
+  edition?: string;
   /** Wann die Fundstelle zuletzt an der Quelle selbst nachgelesen wurde. */
   last_checked: string;
   /** Wofuer die Quelle steht und was an ihr noch offen ist. Intern, nie in der Risk Map. */
@@ -108,8 +111,10 @@ export interface RuleException {
   id: string;
   when: Condition[];
   /** `no_check`: die Regel erzeugt keinen Check · `open`: der Check bleibt
-   *  offen · `likely`: hoechstens "likely", nie "applies". */
-  effect: 'no_check' | 'open' | 'likely';
+   *  offen · `likely`: hoechstens "likely", nie "applies" · `note`: aendert
+   *  das Ergebnis NICHT, haengt nur einen Hinweis mit eigener Quelle an
+   *  jedes Ergebnis der Regel. */
+  effect: 'no_check' | 'open' | 'likely' | 'note';
   text_en: string;
   /** Die Fundstelle der Ausnahme, wenn sie von der der Regel abweicht. */
   provision?: string;
@@ -182,15 +187,16 @@ export const DE_VAT_LOCAL_STOCK: StorageRule = {
   required_inputs: [
     {
       key: 'ships_from_local_stock',
-      question_en: 'Do you ship, or plan to ship, orders for customers in Germany from stock held in Germany?',
-      options: [{ value: 'yes', label_en: 'Yes' }, { value: 'no', label_en: 'No' }, { value: 'not_sure', label_en: 'Not sure' }],
+      // Fassung 3 (Mitgruenderin 29.11.2026): eindeutige Antworten statt "Yes",
+      // damit "applies" nur bei bereits laufendem Versand entsteht.
+      question_en: 'Do you ship orders to consumers in Germany from stock held in Germany?',
+      options: [
+        { value: 'already', label_en: 'Yes, we already do' },
+        { value: 'planned', label_en: 'Not yet, but we plan to' },
+        { value: 'no', label_en: 'No, and we don’t plan to' },
+        { value: 'not_sure', label_en: 'Not sure' },
+      ],
       open_text_en: 'Confirm whether orders for customers in Germany will ship from stock in Germany.',
-    },
-    {
-      key: 'marketplace_supplier',
-      question_en: 'For these orders, who is treated as the supplier for VAT?',
-      options: [{ value: 'marketplace', label_en: 'The marketplace' }, { value: 'own_business', label_en: 'My business' }, { value: 'not_sure', label_en: 'Not sure or it varies' }],
-      ask_when: [{ fact: 'channels', includes: 'marketplaces' }],
     },
   ],
   exceptions: [
@@ -198,51 +204,56 @@ export const DE_VAT_LOCAL_STOCK: StorageRule = {
     { id: 'no-local-shipping', when: [{ fact: 'input:ships_from_local_stock', is: 'no' }], effect: 'no_check', text_en: 'Orders for customers in Germany do not ship from stock in Germany.' },
     // "Nicht sicher" ist keine Antwort: der Check bleibt offen.
     { id: 'shipping-route-unknown', when: [{ fact: 'input:ships_from_local_stock', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether orders for customers in Germany will ship from stock in Germany.' },
-    // Marktplatz, v1: bleibt in jeder Antwort offen. Aus dem Vertriebsweg allein
-    // folgt nicht, wer umsatzsteuerlich als Lieferer gilt — und keine Entwarnung.
+    // Marktplatz (Fassung 2, Mitgruenderin 29.11.2026): Er unterdrueckt den
+    // Lagerhinweis nicht und setzt ihn nicht pauschal auf offen. Offen bleiben
+    // kann daneben, wer die Umsatzsteuer auf den Verkauf abfuehrt — das ist
+    // ein Hinweis mit eigener Quelle, kein anderes Ergebnis.
     {
       id: 'marketplace',
       when: [{ fact: 'channels', includes: 'marketplaces' }],
-      effect: 'open',
-      text_en: 'Check who is treated as the supplier for VAT on these orders before deciding what German VAT registration you may need.',
+      effect: 'note',
+      text_en: 'For marketplace orders, check separately who is responsible for VAT on the sale.',
       source: {
         authority: 'Bundesministerium der Finanzen',
-        title: '',
-        url: '',
-        provision: 'Umsatzsteuer-Anwendungserlass (UStAE), Abschnitt 3.18 Abs. 2, Beispiel 2',
+        title: 'Umsatzsteuer-Handbuch 2024',
+        url: 'https://amtliche-handbuecher.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/I-Steuergegenstand-und-Geltungsbereich/Paragraf-3/inhalt.html',
+        provision: 'Abschnitt 3.18 Abs. 2, Beispiel 2',
         kind: 'official_guidance',
-        legal_status_as_of: '2026-11-13',
-        last_checked: '',
-        note: 'Fuer die gesonderte Rolle des Marktplatzes. Titel, Link und Abruf offen: nicht an der Quelle nachgelesen.',
+        // Zitiert wird die Ausgabe 2024, kein Tagesstand (Mitgruenderin 29.11.2026).
+        legal_status_as_of: '',
+        edition: '2024',
+        last_checked: '2026-11-28',
+        note: 'Fuer den Marktplatz-Hinweis. Link und Pruefdatum von der Mitgruenderin (an der Quelle gelesen am 28.11.2026); aus der Session selbst nicht abrufbar.',
       },
     },
   ],
   applies_when: [
     { fact: 'sells_in_jurisdiction', is: 'current' },
-    { fact: 'input:ships_from_local_stock', is: 'yes' },
+    { fact: 'input:ships_from_local_stock', is: 'already' },
   ],
   result: {
     area: 'tax-vat',
     title_en: 'German VAT registration when shipping from stock in Germany',
-    explanation_en: 'If you store goods in Germany and ship them from that stock to customers in Germany, check whether you need to register for German VAT.',
-    texts_en: {
-      planned: 'Before you ship goods from stock in Germany to customers in Germany, check whether you need to register for German VAT.',
-      unconfirmed: 'If you store goods in Germany and ship them from that stock to customers in Germany, check whether you need to register for German VAT.',
-      applies: 'You sell goods directly to customers in Germany and ship those orders from stock in Germany. Check your German VAT registration status.',
-    },
+    // Ein gemeinsamer Satz fuer eigenes Lager, FBA und andere Fulfillment-
+    // Lager (Mitgruenderin 29.11.2026). "Applies" meint den Pruefbedarf,
+    // keine festgestellte Steuer- oder Registrierungspflicht.
+    explanation_en: 'Check your German VAT registration requirements when shipping from stock in Germany to customers in Germany.',
     priority: 'medium',
   },
   source: {
-    authority: 'Finanzamt Berlin International (ServicePortal Berlin)',
-    title: '',
-    url: '',
-    provision: 'Abschnitt „Voraussetzungen“, Punkt zum Warenverkauf aus einem deutschen Lager an Käufer in Deutschland',
+    authority: 'ServicePortal Berlin',
+    title: 'Umsatzsteuer – Registrierung von Unternehmern (z. B. Online-Händler) mit Sitz im Drittland',
+    url: 'https://service.berlin.de/dienstleistung/328260/',
+    provision: 'Abschnitt „Voraussetzungen“, Verkauf aus einem deutschen Warenlager an Käufer in Deutschland',
     kind: 'official_guidance',
     legal_status_as_of: '2026-11-28',
-    last_checked: '',
-    note: 'Quelle fuer den Sachverhalt, keine Zuweisung der Zustaendigkeit an Berlin fuer US-Haendler. Der Stand ist das Abrufdatum der Mitgruenderin. Titel, Link und eigener Abruf offen.',
+    last_checked: '2026-11-28',
+    note: 'Die Seite belegt den Fall, nicht die Zustaendigkeit Berlins fuer US-Unternehmen. Titel, Link und Pruefdatum von der Mitgruenderin (an der Quelle gelesen am 28.11.2026); aus der Session selbst nicht abrufbar.',
   },
-  review: { status: 'draft' },
+  // Freigabe von Fassung 3 fuer Beta durch die Mitgruenderin, ausdruecklich
+  // erteilt am 28.11.2026 (Pacific Time). REV-001 ist ihre Prueferkennung;
+  // der Name wird intern festgehalten.
+  review: { status: 'released', reviewer: 'REV-001', reviewed_on: '2026-11-28' },
 };
 
 /** Das Register. Es fuehrt KEINE freigegebene Regel; ein Entwurf wirkt nicht. */
@@ -268,7 +279,7 @@ export function validateStorageRule(r: StorageRule): string[] {
     if (draft) return;
     if (!/^https:\/\//.test(src.url)) errors.push(`${at}.url: an https link to the official source`);
     if (!src.title.trim()) errors.push(`${at}.title: required`);
-    if (!date(src.legal_status_as_of)) errors.push(`${at}.legal_status_as_of: YYYY-MM-DD`);
+    if (!date(src.legal_status_as_of) && !src.edition?.trim()) errors.push(`${at}.legal_status_as_of: YYYY-MM-DD, or an edition`);
     if (!date(src.last_checked)) errors.push(`${at}.last_checked: YYYY-MM-DD`);
   };
   sourceErrors(r.source, 'source');
@@ -324,6 +335,9 @@ export interface StorageCheck {
   open: Array<{ kind: 'location' | 'input' | 'answer'; key: string; text?: string; options?: RequiredInput['options'] }>;
   /** Die Ausnahme, die das Ergebnis bestimmt hat. */
   exception?: { id: string; text: string; provision?: string };
+  /** Ein Hinweis neben dem Ergebnis (Ausnahme mit `note`). Er aendert den
+   *  Status nicht. */
+  note?: { id: string; text: string; source?: Pick<RuleSource, 'authority' | 'title' | 'url' | 'provision' | 'kind'> };
   source: Pick<RuleSource, 'authority' | 'title' | 'url' | 'provision' | 'kind'>;
 }
 
@@ -406,8 +420,14 @@ export function evaluateStorageRule(
     source: sourceView(rule.source),
   };
   const texts = rule.result.texts_en ?? {};
+  // Hinweise zuerst: sie haengen an JEDEM Ergebnis, auch am offenen. Ein
+  // Hinweis, dessen Voraussetzung unbekannt ist, entfaellt still — er darf
+  // die Bewertung nicht offen halten.
+  const noteRule = (rule.exceptions ?? []).find((e) => e.effect === 'note' && e.when.every((c) => test(c, rule, answers) === true));
+  const note: StorageCheck['note'] = noteRule && { id: noteRule.id, text: noteRule.text_en, source: noteRule.source && sourceView(noteRule.source) };
+  const withNote = (c: StorageCheck): StorageCheck => (note ? { ...c, note } : c);
   // Offen wegen einer fehlenden Angabe: ihr Satz, sonst der allgemeine.
-  const openResult = (): StorageCheck => ({ ...base, explanation: openText ?? base.explanation, state: 'open', open });
+  const openResult = (): StorageCheck => withNote({ ...base, explanation: openText ?? base.explanation, state: 'open', open });
 
   // 1) Der Ausloeser. Trifft er nicht zu, gibt es keinen Check; ist er
   //    unbekannt, verhindert eine fehlende Angabe die Bewertung → open.
@@ -420,6 +440,7 @@ export function evaluateStorageRule(
   let ceiling: 'likely' | null = null;
   let applied: StorageCheck['exception'];
   for (const e of rule.exceptions ?? []) {
+    if (e.effect === 'note') continue;
     const hit = all(e.when);
     if (hit === null) return openResult();
     if (hit === false) continue;
@@ -427,7 +448,7 @@ export function evaluateStorageRule(
     if (e.effect === 'no_check') return null;
     // Die Ausnahme bestimmt das Ergebnis: ihr Satz ist der Satz des Checks,
     // und hat sie eine eigene Quelle, steht diese da.
-    if (e.effect === 'open') return { ...base, explanation: e.text_en, source: e.source ? sourceView(e.source) : base.source, state: 'open', open, exception };
+    if (e.effect === 'open') return withNote({ ...base, explanation: e.text_en, source: e.source ? sourceView(e.source) : base.source, state: 'open', open, exception });
     ceiling = 'likely';
     applied = exception;
   }
@@ -435,17 +456,26 @@ export function evaluateStorageRule(
   // 3) Ein benannter, nicht bestaetigter Standort: likely, mit der offenen
   //    Bestaetigung als erstem Punkt.
   if (location.confirmation !== 'confirmed') {
-    return { ...base, explanation: texts.unconfirmed ?? base.explanation, state: 'likely', open: [{ kind: 'location', key: 'location' }, ...open], exception: applied };
+    return withNote({ ...base, explanation: texts.unconfirmed ?? base.explanation, state: 'likely', open: [{ kind: 'location', key: 'location' }, ...open], exception: applied });
   }
   // 4) Ein Plan ist keine laufende Pflicht — auch ein bestaetigter nicht.
   if (location.phase === 'planned' || ceiling === 'likely' || !rule.applies_when) {
-    return { ...base, explanation: location.phase === 'planned' ? texts.planned ?? base.explanation : base.explanation, state: 'likely', open, exception: applied };
+    return withNote({ ...base, explanation: location.phase === 'planned' ? texts.planned ?? base.explanation : base.explanation, state: 'likely', open, exception: applied });
   }
   // 5) Aktiv und bestaetigt: "applies" nur, wenn die Regel und saemtliche
   //    Angaben es tragen.
   const carries = all(rule.applies_when);
   if (carries === null) return openResult();
-  return { ...base, explanation: carries ? texts.applies ?? base.explanation : base.explanation, state: carries ? 'confirmed' : 'likely', open, exception: applied };
+  // Widerspruch: Die Zusatzangaben tragen "applies", eine andere Angabe nicht
+  // (z. B. "wir verschicken schon", aber der Verkauf dort ist erst geplant).
+  // Daraus wird kein "applies" — und die Angabe, die dagegen steht, wird genannt.
+  if (carries === false) {
+    const inputs = rule.applies_when.filter((c) => c.fact.startsWith('input:'));
+    if (inputs.length && inputs.every((c) => test(c, rule, answers) === true)) {
+      for (const c of rule.applies_when) if (!c.fact.startsWith('input:') && test(c, rule, answers) === false && !open.some((o) => o.key === c.fact)) open.push({ kind: 'answer', key: c.fact });
+    }
+  }
+  return withNote({ ...base, explanation: carries ? texts.applies ?? base.explanation : base.explanation, state: carries ? 'confirmed' : 'likely', open, exception: applied });
 }
 
 function sourceView(s: RuleSource): StorageCheck['source'] {

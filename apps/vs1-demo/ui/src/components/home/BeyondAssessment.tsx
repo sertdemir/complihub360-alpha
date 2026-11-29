@@ -84,7 +84,7 @@ function DashboardWindow() {
   return (
     <motion.div aria-hidden variants={winShell} className="w-full max-w-[620px] overflow-hidden rounded-xl bg-[#0f172a] text-left shadow-[0_40px_90px_-30px_rgba(2,22,17,0.45)]">
       <motion.div variants={winItem} className="flex items-center justify-between gap-3 px-5 pb-3 pt-4">
-        <p className="font-serif text-[17px] font-bold text-[#f5f6f8]">
+        <p className="font-copy text-[17px] font-bold text-[#f5f6f8]">
           <Trans t={t} i18nKey="home.title" values={{ name: 'Alex' }} components={{ accent: <span /> }} />
         </p>
         {/* Immer-dunkles Mock-Panel: "dark" am Knopf selbst, damit die Aktions-Tokens auf Pergament kippen. */}
@@ -153,7 +153,7 @@ function NewsWindow() {
   const { t: th } = useTranslation('home');
   return (
     <motion.div aria-hidden variants={winShell} className="w-full overflow-hidden rounded-xl bg-[#0f172a] text-left shadow-[0_30px_70px_-30px_rgba(2,22,17,0.4)]">
-      <motion.p variants={winItem} className="px-3.5 pb-2 pt-3 font-serif text-body-md font-bold text-[#f5f6f8]">{t('notifications.title')}</motion.p>
+      <motion.p variants={winItem} className="px-3.5 pb-2 pt-3 font-copy text-body-md font-bold text-[#f5f6f8]">{t('notifications.title')}</motion.p>
       {FEED.map((f) => (
         <motion.div key={f.title} variants={winItem} className="flex items-center gap-2.5 border-t border-white/[0.08] px-3.5 py-2.5">
           <DarkChip>{th(`beyond.mock.${f.chip}`)}</DarkChip>
@@ -178,7 +178,7 @@ function LearnWindow() {
     <motion.div aria-hidden variants={winShell} className="w-full rounded-xl bg-[#0f172a] px-3.5 py-3 text-left shadow-[0_30px_70px_-30px_rgba(2,22,17,0.4)]">
       {/* library.title carries <accent> markup — rendered plain: window
           headlines are single-colour by user decision. */}
-      <motion.p variants={winItem} className="mb-2 font-serif text-body-md font-bold text-[#f5f6f8]">
+      <motion.p variants={winItem} className="mb-2 font-copy text-body-md font-bold text-[#f5f6f8]">
         <Trans t={t} i18nKey="library.title" components={{ accent: <span /> }} />
       </motion.p>
       <div className="flex flex-col gap-1.5">
@@ -224,7 +224,7 @@ function Tile({
           ("Bugün kullanılabilir", "Startet mit der Beta") lief das Badge sonst
           ueber den Rand. */}
       <div className={`flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 ${big ? 'mb-5' : 'mb-4'}`}>
-        <p className={`font-serif font-bold text-fg ${big ? 'text-[1.375rem]' : 'text-[1.125rem]'}`}>{title}</p>
+        <p className={`font-copy font-bold text-fg ${big ? 'text-[1.375rem]' : 'text-[1.125rem]'}`}>{title}</p>
         {pill}
       </div>
       {win}
@@ -242,7 +242,7 @@ export function BeyondAssessment() {
           <span className="inline-flex items-center gap-2 text-body-2xs font-semibold uppercase tracking-[0.14em] text-fg-brand">
             {t('beyond.eyebrow')}
           </span>
-          <h2 className="mt-4 font-serif text-[2rem] font-semibold leading-tight tracking-tight text-fg sm:text-[2.5rem]">
+          <h2 className="mt-4 font-title text-[2rem] leading-tight tracking-tight text-fg sm:text-[2.5rem]">
             {t('beyond.title.pre')}<GoldWord>{t('beyond.title.gold')}</GoldWord>{t('beyond.title.post')}
           </h2>
           <p className="mt-5 text-body leading-relaxed text-fg-secondary">{t('beyond.subtitle')}</p>

@@ -126,7 +126,7 @@ export function KpiRing({ title, sub, chip, value, segs, on, format, basis, tren
 }) {
   const n = useCountUp(value, on);
   const ring = (
-    <div className={'shrink-0 font-serif' + (pending ? ' opacity-70' : '')}>
+    <div className={'shrink-0 font-ui' + (pending ? ' opacity-70' : '')}>
       <Donut on={on} size={KPI_RING_SIZE} stroke={KPI_RING_STROKE} segs={pending ? [] : segs} center={format ? format(n) : String(n)} centerSize={30} centerClass={pending ? 'text-fg-tertiary' : 'text-fg'} />
     </div>
   );

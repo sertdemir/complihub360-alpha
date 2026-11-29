@@ -99,7 +99,7 @@ export function AreaAskBand({ slug, title }: Props) {
         <span className="text-body-3xs font-bold uppercase tracking-[0.14em] text-fg-accent-strong">
           {t('compliance.area.askEyebrow', 'Your question')}
         </span>
-        <h2 className="mt-3 font-serif text-[1.625rem] font-bold leading-tight text-fg">
+        <h2 className="mt-3 font-copy text-[1.625rem] font-bold leading-tight text-fg">
           {t('compliance.area.askTitle', {
             defaultValue: 'A specific question about {{area}}?',
             area: title,

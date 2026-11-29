@@ -65,7 +65,7 @@ export function AdminApiAccessPage() {
     <AdminShell>
       <div className="mx-auto flex max-w-[1160px] flex-col gap-6">
         <div>
-          <h1 className="font-serif text-[32px] font-semibold text-fg">API <span className="text-fg-accent-emphasis">access</span></h1>
+          <h1 className="font-title text-[32px] text-fg">API <span className="text-fg-accent-emphasis">access</span></h1>
           <p className="mt-1 max-w-3xl text-[13px] text-fg-secondary">Enterprise-API requests from Global providers: purpose, scopes, rate limit, fee note. Every decision is an event; a suspension or rejection always carries a reason the provider reads.</p>
         </div>
         {error && <Banner status="warning" title={error} />}

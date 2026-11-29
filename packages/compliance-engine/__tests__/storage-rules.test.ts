@@ -34,8 +34,8 @@ describe('storage rules · register', () => {
   it('every rule on file is formally valid — and a released one names its reviewer', () => {
     expect(STORAGE_RULES.flatMap((r) => validateStorageRule(r).map((e) => `${r.id}: ${e}`))).toEqual([]);
   });
-  it('holds no released rule: the German rule is a draft and every rule in the register is formally valid', () => {
-    expect(STORAGE_RULES.filter((r) => r.review.status !== 'draft')).toEqual([]);
+  it('holds one released rule — the German one, with reviewer ID and date — and every rule is formally valid', () => {
+    expect(STORAGE_RULES.filter((r) => r.review.status === 'released').map((r) => [r.id, r.review.reviewer, r.review.reviewed_on])).toEqual([['de-vat-local-stock-consumers', 'REV-001', '2026-11-28']]);
     expect(STORAGE_RULES.map((r) => r.id)).toEqual(['de-vat-local-stock-consumers']);
     for (const r of STORAGE_RULES) expect(validateStorageRule(r), r.id).toEqual([]);
   });
@@ -174,19 +174,18 @@ describe('storage rules · STO-A04 mechanics (with the invented test rule)', () 
     expect(a.storage.open_countries).toEqual({ current: ['US'], planned: [] });
   });
 
-  it('with the real register nothing is assessed: the gap is stated, no check is invented', () => {
+  it('with the real register STO-A04 stays uncovered: German stock, sales only to France — the gap is stated, no check is invented', () => {
     const real = assessmentOf({ country: 'US', markets: ['US'], details: { ...base, stock: ['US', 'DE'], stockStatus: { DE: 'confirmed' } } });
-    expect(real.storage.locations.map((l) => [l.country, l.assessed, l.reason, l.checks])).toEqual([['US', false, 'no_rule', []], ['DE', false, 'no_rule', []]]);
+    // Fuer Deutschland gibt es eine Regel, aber sie deckt diesen Fall nicht.
+    expect(real.storage.locations.map((l) => [l.country, l.assessed, l.covered, l.reason, l.checks])).toEqual([['US', false, false, 'no_rule', []], ['DE', true, false, 'not_covered', []]]);
   });
 });
 
-// ─── Erste deutsche Regel (Entwurf der Mitgruenderin, 29.11.2026) ─────────────
-// Die Regel steht als ENTWURF im Register und wirkt dort nicht. Diese Tests
-// schalten eine KOPIE frei, um zu pruefen, was sie nach einer Freigabe taete:
-// den Wortlaut je Fall, die beiden Fragen und die zwei Abnahmefaelle A und B.
-// Reviewer und Datum der Kopie sind Platzhalter des Tests, keine Freigabe.
-describe('first German rule · draft', () => {
-  const RULE: StorageRule = { ...DE_VAT_LOCAL_STOCK, review: { status: 'released', reviewer: 'TEST', reviewed_on: '2026-11-29' } };
+// ─── Erste deutsche Regel (Fassung 3, freigegeben am 28.11.2026) ──────────────
+// Die Regel ist fuer Beta freigegeben (Prueferkennung REV-001). Die Tests
+// pruefen den Wortlaut je Fall, die eine Frage und die fuenf Beta-Faelle.
+describe('first German rule · released', () => {
+  const RULE: StorageRule = DE_VAT_LOCAL_STOCK;
   const KEY = (k: string) => `${RULE.id}.${k}`;
   // Derselbe US-Haendler in allen Faellen: physische Waren, Privatkunden,
   // eigener Shop, verkauft heute in den USA, plant Deutschland.
@@ -196,19 +195,20 @@ describe('first German rule · draft', () => {
   });
   const germany = (a: ReturnType<typeof seller>) => assessmentOf(a, [RULE]).storage.locations.filter((l) => l.country === 'DE');
 
-  it('in the register it is a draft with open sources, and it changes nothing', () => {
-    expect(DE_VAT_LOCAL_STOCK.review).toEqual({ status: 'draft' });
-    // Nichts an der Quelle ist erfunden: Link, Titel und eigener Abruf sind leer.
-    expect(DE_VAT_LOCAL_STOCK.source).toMatchObject({ url: '', title: '', last_checked: '' });
-    expect(DE_VAT_LOCAL_STOCK.exceptions!.find((e) => e.id === 'marketplace')!.source).toMatchObject({ url: '', last_checked: '' });
-    const a = seller({ plannedStock: ['DE'], plannedStockStatus: { DE: 'confirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'yes' } });
-    expect(assessmentOf(a).storage.locations.find((l) => l.country === 'DE')).toMatchObject({ assessed: false, covered: false, reason: 'no_rule', checks: [] });
-    expect(storageQuestionsFor(a)).toEqual([]);
+  it('is released in the register with reviewer ID and date, and acts there', () => {
+    expect(DE_VAT_LOCAL_STOCK.review).toEqual({ status: 'released', reviewer: 'REV-001', reviewed_on: '2026-11-28' });
+    expect(DE_VAT_LOCAL_STOCK.required_inputs!.map((i) => i.key)).toEqual(['ships_from_local_stock']);
+    const a = seller({ plannedStock: ['DE'], plannedStockStatus: { DE: 'confirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'planned' } });
+    expect(assessmentOf(a).storage.locations.find((l) => l.country === 'DE')).toMatchObject({ assessed: true, covered: true, reason: 'rule' });
+    expect(storageQuestionsFor(a).map((q) => q.id)).toEqual([KEY('ships_from_local_stock')]);
   });
 
-  it('cannot be released as it stands: the open source fields are named', () => {
-    const errors = validateStorageRule(RULE).join(' | ');
-    for (const part of ['source.url', 'source.title', 'source.last_checked', 'exception marketplace.source.url']) expect(errors).toContain(part);
+  it('the sources are complete, and without reviewer ID and date the rule could not be released', () => {
+    expect(validateStorageRule(DE_VAT_LOCAL_STOCK)).toEqual([]);
+    expect(DE_VAT_LOCAL_STOCK.source).toMatchObject({ url: 'https://service.berlin.de/dienstleistung/328260/', last_checked: '2026-11-28' });
+    // Das Handbuch wird nach Ausgabe zitiert: die Ausgabe ersetzt den Tagesstand.
+    expect(DE_VAT_LOCAL_STOCK.exceptions!.find((e) => e.id === 'marketplace')!.source).toMatchObject({ edition: '2024', legal_status_as_of: '', last_checked: '2026-11-28' });
+    expect(validateStorageRule({ ...DE_VAT_LOCAL_STOCK, review: { status: 'released' } })).toEqual(['review: a reviewed or released rule names its reviewer and the review date']);
   });
 
   it('case A — ships straight from the US, no German stock: no storage note from this rule', () => {
@@ -218,23 +218,22 @@ describe('first German rule · draft', () => {
   });
 
   it('case B — ships from planned German stock: likely, marked planned, without a deadline', () => {
-    const a = seller({ plannedStock: ['DE'], plannedStockStatus: { DE: 'confirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'yes' } });
+    const a = seller({ plannedStock: ['DE'], plannedStockStatus: { DE: 'confirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'already' } });
     const [loc] = germany(a);
     expect(loc).toMatchObject({ phase: 'planned', covered: true, reason: 'rule' });
     expect(loc.checks).toHaveLength(1);
     expect(loc.checks[0]).toMatchObject({
-      state: 'likely', phase: 'planned',
-      explanation: 'Before you ship goods from stock in Germany to customers in Germany, check whether you need to register for German VAT.',
+      state: 'likely', phase: 'planned', explanation: 'Check your German VAT registration requirements when shipping from stock in Germany to customers in Germany.',
     });
     // Ein Check kennt gar keine Frist: ein Plan kann keine laufende tragen.
     expect(Object.keys(loc.checks[0]).filter((k) => /due|deadline/i.test(k))).toEqual([]);
   });
 
-  it('a named location that is not confirmed: likely with the conditional sentence, confirmation first', () => {
-    const a = seller({ plannedStock: ['DE'], plannedStockStatus: { DE: 'unconfirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'yes' } });
+  it('a named location that is not confirmed: likely, confirmation first', () => {
+    const a = seller({ plannedStock: ['DE'], plannedStockStatus: { DE: 'unconfirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'already' } });
     const [c] = germany(a)[0].checks;
     expect(c.state).toBe('likely');
-    expect(c.explanation).toBe('If you store goods in Germany and ship them from that stock to customers in Germany, check whether you need to register for German VAT.');
+    expect(c.explanation).toBe('Check your German VAT registration requirements when shipping from stock in Germany to customers in Germany.');
     expect(c.open[0]).toEqual({ kind: 'location', key: 'location' });
   });
 
@@ -252,31 +251,81 @@ describe('first German rule · draft', () => {
     expect(loc).toMatchObject({ checks: [], assessed: true, covered: false, reason: 'not_covered' });
   });
 
-  it('marketplace sales stay open in v1 whatever the answer, with the ministry source — never an all-clear', () => {
-    for (const who of ['marketplace', 'own_business', 'not_sure', undefined]) {
-      const inputs: Record<string, string> = { [KEY('ships_from_local_stock')]: 'yes' };
-      if (who) inputs[KEY('marketplace_supplier')] = who;
-      const [c] = germany(seller({ channels: ['marketplaces'], stock: ['US', 'DE'], stockStatus: { US: 'confirmed', DE: 'confirmed' }, ruleInputs: inputs }, ['US', 'DE']))[0].checks;
-      expect(c, String(who)).toMatchObject({
-        state: 'open',
-        explanation: 'Check who is treated as the supplier for VAT on these orders before deciding what German VAT registration you may need.',
-        source: { authority: 'Bundesministerium der Finanzen', provision: 'Umsatzsteuer-Anwendungserlass (UStAE), Abschnitt 3.18 Abs. 2, Beispiel 2' },
-      });
+  it('a marketplace neither suppresses the storage check nor sets it to open: same state, plus a note with the ministry source', () => {
+    const NOTE = 'For marketplace orders, check separately who is responsible for VAT on the sale.';
+    const cases: Array<[Record<string, unknown>, string[], string]> = [
+      [{ stock: ['US', 'DE'], stockStatus: { US: 'confirmed', DE: 'confirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'already' } }, ['US', 'DE'], 'confirmed'],
+      [{ plannedStock: ['DE'], plannedStockStatus: { DE: 'confirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'already' } }, ['US'], 'likely'],
+      [{ plannedStock: ['DE'], plannedStockStatus: { DE: 'confirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'not_sure' } }, ['US'], 'open'],
+      [{ plannedStock: ['DE'], plannedStockStatus: { DE: 'confirmed' } }, ['US'], 'open'],
+    ];
+    for (const [details, markets, state] of cases) {
+      const own = germany(seller(details, markets))[0].checks[0];
+      const viaMarketplace = germany(seller({ ...details, channels: ['marketplaces'] }, markets))[0].checks[0];
+      // Gleiche Angaben, gleiches Lagerergebnis — FBA wie jedes andere deutsche Lager.
+      expect(own.state, state).toBe(state);
+      expect(own.note).toBeUndefined();
+      expect(viaMarketplace).toMatchObject({ state, explanation: own.explanation, source: own.source });
+      expect(viaMarketplace.note).toMatchObject({ id: 'marketplace', text: NOTE, source: { authority: 'Bundesministerium der Finanzen', provision: 'Abschnitt 3.18 Abs. 2, Beispiel 2' } });
     }
+    // Ein klares Nein bleibt auch mit Marktplatz ohne Check.
+    expect(germany(seller({ channels: ['marketplaces'], plannedStock: ['DE'], plannedStockStatus: { DE: 'confirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'no' } }))[0].checks).toEqual([]);
   });
 
   it('applies only with active, confirmed stock and running direct sales to consumers in Germany', () => {
-    const active = { stock: ['US', 'DE'], stockStatus: { US: 'confirmed', DE: 'confirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'yes' } };
+    const active = { stock: ['US', 'DE'], stockStatus: { US: 'confirmed', DE: 'confirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'already' } };
     const [c] = germany(seller(active, ['US', 'DE']))[0].checks;
-    expect(c).toMatchObject({ state: 'confirmed', explanation: 'You sell goods directly to customers in Germany and ship those orders from stock in Germany. Check your German VAT registration status.' });
+    expect(c).toMatchObject({ state: 'confirmed', explanation: 'Check your German VAT registration requirements when shipping from stock in Germany to customers in Germany.' });
     // Verkaeufe nach Deutschland erst geplant: aktives Lager allein traegt kein "applies".
     expect(germany(seller(active))[0].checks[0].state).toBe('likely');
     // Standort nicht bestaetigt: hoechstens likely.
     expect(germany(seller({ ...active, stockStatus: { US: 'confirmed', DE: 'unconfirmed' } }, ['US', 'DE']))[0].checks[0].state).toBe('likely');
   });
 
+  // Die fuenf Beta-Faelle der Mitgruenderin (29.11.2026), bis zur ersten Risk Map.
+  describe('the five beta cases', () => {
+    const active = { stock: ['US', 'DE'], stockStatus: { US: 'confirmed', DE: 'confirmed' } };
+    const planned = { plannedStock: ['DE'], plannedStockStatus: { DE: 'confirmed' } };
+    const answer = (v: string) => ({ ruleInputs: { [KEY('ships_from_local_stock')]: v } });
+    const fba = { channels: ['marketplaces'] };
+
+    it('1 — ships straight from the US, no German stock: no German storage check', () => {
+      expect(germany(seller({ ...answer('no') }, ['US', 'DE']))).toEqual([]);
+    });
+    it('2 — planned shipping from an own or other German warehouse: likely, no deadline, no marketplace note', () => {
+      const [c] = germany(seller({ ...planned, ...answer('planned') }))[0].checks;
+      expect(c).toMatchObject({ state: 'likely' });
+      expect(c.note).toBeUndefined();
+      expect(Object.keys(c).filter((k) => /due|deadline/i.test(k))).toEqual([]);
+    });
+    it('3 — the same plan via FBA with German stock: likely, plus the marketplace note', () => {
+      const [c] = germany(seller({ ...planned, ...fba, ...answer('planned') }))[0].checks;
+      expect(c).toMatchObject({ state: 'likely', note: { id: 'marketplace' } });
+    });
+    it('4 — running FBA shipping from active, confirmed German stock: applies, plus the marketplace note', () => {
+      const [c] = germany(seller({ ...active, ...fba, ...answer('already') }, ['US', 'DE']))[0].checks;
+      expect(c).toMatchObject({ state: 'confirmed', note: { id: 'marketplace' } });
+    });
+    it('5 — stock active and confirmed, German consumers already served, but still from the US: likely', () => {
+      const [c] = germany(seller({ ...active, ...answer('planned') }, ['US', 'DE']))[0].checks;
+      expect(c).toMatchObject({ state: 'likely', open: [] });
+    });
+    it('"no, and we don’t plan to": nothing from this rule — "not sure" or no answer: open', () => {
+      expect(germany(seller({ ...active, ...answer('no') }, ['US', 'DE']))[0].checks).toEqual([]);
+      expect(germany(seller({ ...active, ...answer('not_sure') }, ['US', 'DE']))[0].checks[0].state).toBe('open');
+      expect(germany(seller({ ...active }, ['US', 'DE']))[0].checks[0].state).toBe('open');
+    });
+    it('contradicting answers never yield "applies": "already" with sales to Germany only planned is likely and names the answer', () => {
+      const [c] = germany(seller({ ...active, ...answer('already') }))[0].checks;
+      expect(c.state).toBe('likely');
+      expect(c.open).toContainEqual({ kind: 'answer', key: 'sells_in_jurisdiction' });
+      // "already" mit einem erst geplanten Lager: likely, als Plan markiert.
+      expect(germany(seller({ ...planned, ...answer('already') }, ['US', 'DE']))[0].checks[0]).toMatchObject({ state: 'likely', phase: 'planned' });
+    });
+  });
+
   it('no check from this rule: a seat inside the EU, business customers only, or no delivery to customers in Germany', () => {
-    const base = { plannedStock: ['DE'], plannedStockStatus: { DE: 'confirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'yes' } };
+    const base = { plannedStock: ['DE'], plannedStockStatus: { DE: 'confirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'already' } };
     for (const over of [{ establishment: ['FR'] }, { customers: 'businesses' }, { offering: ['digital'] }]) {
       expect(germany(seller({ ...base, ...over }))[0], JSON.stringify(over)).toMatchObject({ checks: [], covered: false, reason: 'not_covered' });
     }
@@ -284,20 +333,22 @@ describe('first German rule · draft', () => {
     expect(germany(seller({ ...base, plannedMarkets: ['FR'] }))[0]).toMatchObject({ checks: [], covered: false, reason: 'not_covered' });
   });
 
-  it('the two questions are asked in the storage step only where they can decide something', () => {
+  it('the one question is asked in the storage step only where it can decide something', () => {
     const withStock = { plannedStock: ['DE'], plannedStockStatus: { DE: 'unconfirmed' } };
     const ask = (details: Record<string, unknown>) => storageQuestionsFor(seller(details), [RULE]).map((q) => q.id);
     expect(ask(withStock)).toEqual([KEY('ships_from_local_stock')]);
-    expect(ask({ ...withStock, channels: ['own-site', 'marketplaces'] })).toEqual([KEY('ships_from_local_stock'), KEY('marketplace_supplier')]);
+    expect(ask({ ...withStock, channels: ['own-site', 'marketplaces'] })).toEqual([KEY('ships_from_local_stock')]);
     // Kein deutsches Lager, Sitz in der EU, keine Kunden in Deutschland: keine Frage.
     expect(ask({})).toEqual([]);
     expect(ask({ ...withStock, establishment: ['FR'] })).toEqual([]);
     expect(ask({ ...withStock, plannedMarkets: ['FR'] })).toEqual([]);
     const [q] = storageQuestionsFor(seller(withStock), [RULE]);
-    expect(q).toMatchObject({ country: 'DE', question: 'Do you ship, or plan to ship, orders for customers in Germany from stock held in Germany?' });
-    expect(q.options.map((o) => o.label_en)).toEqual(['Yes', 'No', 'Not sure']);
-    // Der Entwurf stellt keine Frage; nur die Vorschau darf ihn einschliessen.
-    expect(storageQuestionsFor(seller(withStock))).toEqual([]);
-    expect(storageQuestionsFor(seller(withStock), STORAGE_RULES, { includeDrafts: true })).toHaveLength(1);
+    expect(q).toMatchObject({ country: 'DE', question: 'Do you ship orders to consumers in Germany from stock held in Germany?' });
+    expect(q.options.map((o) => o.label_en)).toEqual(['Yes, we already do', 'Not yet, but we plan to', 'No, and we don’t plan to', 'Not sure']);
+    // Ein Entwurf stellt keine Frage; nur die Vorschau darf ihn einschliessen.
+    const draft: StorageRule = { ...RULE, review: { status: 'draft' } };
+    expect(storageQuestionsFor(seller(withStock), [draft])).toEqual([]);
+    expect(storageQuestionsFor(seller(withStock), [draft], { includeDrafts: true })).toHaveLength(1);
+    expect(storageQuestionsFor(seller(withStock))).toHaveLength(1);
   });
 });

@@ -125,7 +125,7 @@ export function ProviderSchedulePage() {
       </header>
       <main className="mx-auto max-w-[1080px] space-y-6 px-6 py-10">
         <div>
-          <h1 className="font-serif text-[28px] font-bold text-fg">{t('schedule.title')}</h1>
+          <h1 className="font-copy text-[28px] font-bold text-fg">{t('schedule.title')}</h1>
           <p className="mt-1 text-body-sm text-fg-secondary">{t('schedule.sub')}</p>
         </div>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr,380px]">

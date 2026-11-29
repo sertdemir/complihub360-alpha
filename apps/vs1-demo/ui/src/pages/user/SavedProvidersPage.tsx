@@ -83,7 +83,7 @@ export function SavedProvidersPage() {
     <UserShell>
       <div className="mx-auto max-w-[1140px] space-y-6">
         <div>
-          <h1 className="font-serif text-[32px] font-bold leading-tight text-fg">
+          <h1 className="font-title text-[32px] leading-tight text-fg">
             <span className="text-fg-accent">{t('savedProviders.title')}</span>
           </h1>
           <p className="mt-1 max-w-[70ch] text-body-sm text-fg-secondary">{t('savedProviders.sub')}</p>
@@ -103,7 +103,7 @@ export function SavedProvidersPage() {
 
         {load.kind === 'ready' && load.list.length === 0 && (
           <div className="rounded-xl border border-stroke-subtle bg-surface-secondary px-6 py-10 text-center">
-            <h2 className="font-serif text-[20px] font-bold text-fg">{t('savedProviders.emptyTitle')}</h2>
+            <h2 className="font-copy text-[20px] font-bold text-fg">{t('savedProviders.emptyTitle')}</h2>
             <p className="mx-auto mt-2 max-w-[52ch] text-body-sm leading-relaxed text-fg-secondary">{t('savedProviders.emptyBody')}</p>
             <div className="mt-5 flex justify-center">
               <Button onClick={() => navigate(`/${locale}/dashboard/sessions`)}>{t('savedProviders.emptyCta')}</Button>

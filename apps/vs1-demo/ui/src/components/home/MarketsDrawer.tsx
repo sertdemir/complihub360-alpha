@@ -152,7 +152,7 @@ function MarketsContent({ value, onChange, onClose, primary = [], exclude = [], 
       </div>
 
       <div className="flex-1 overflow-y-auto px-8 pt-6">
-        <h3 className="font-serif text-[32px] font-bold leading-none text-fg">{t(`${copy}.title`)}</h3>
+        <h3 className="font-title text-[32px] leading-none text-fg">{t(`${copy}.title`)}</h3>
         <p className="mt-3 text-body-sm font-semibold text-fg-brand">
           {t(`${copy}.count`, { selected: local.length, total })}
         </p>
@@ -278,7 +278,7 @@ function CountryInfoContent({ id, onSelect, onClose }: {
       </div>
 
       <div className="flex-1 overflow-y-auto px-8 pt-2">
-        <h3 className="font-serif text-[2.25rem] font-bold leading-none text-fg">{t(`${base}.name`)}</h3>
+        <h3 className="font-title text-[2.25rem] leading-none text-fg">{t(`${base}.name`)}</h3>
         <p className="mt-3 text-body-sm font-semibold text-fg-brand">
           {t('countryInfo.activeRegime', { regime: t(`${base}.regime`) })}
         </p>
@@ -349,7 +349,7 @@ export function SaveProgressContent({ onClose, copyKey = 'saveProgress', draft }
       </div>
 
       <div className="flex-1 overflow-y-auto px-8 pt-6">
-        <h3 className="font-serif text-[32px] font-bold leading-tight text-fg">{t(`${base}.title`)}</h3>
+        <h3 className="font-title text-[32px] leading-tight text-fg">{t(`${base}.title`)}</h3>
         <p className="mt-4 text-body-md leading-relaxed text-fg-secondary">{t(`${base}.desc`)}</p>
 
         <ul className="mt-6 space-y-3">

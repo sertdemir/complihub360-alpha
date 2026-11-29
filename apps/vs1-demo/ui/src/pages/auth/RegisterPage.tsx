@@ -308,7 +308,7 @@ export function RegisterPage() {
                     <p className="text-body-3xs font-bold uppercase tracking-[0.14em] text-brand">
                         {t("register.left.eyebrow")}
                     </p>
-                    <h1 className="mt-4 font-serif text-[1.75rem] font-bold leading-[1.16] tracking-tight text-fg lg:text-[2.25rem]">
+                    <h1 className="mt-4 font-title text-[1.75rem] leading-[1.16] tracking-tight text-fg lg:text-[2.25rem]">
                         <Trans
                             t={t}
                             i18nKey={`register.left.title${step === 0 ? "" : step + 1}`}
@@ -375,7 +375,7 @@ export function RegisterPage() {
                             <p className="text-body-3xs font-bold uppercase tracking-[0.14em] text-brand">
                                 {t("register.partnerGate.kicker")}
                             </p>
-                            <h2 className="mt-2.5 font-serif text-[1.5rem] font-bold leading-tight text-fg">
+                            <h2 className="mt-2.5 font-copy text-[1.5rem] font-bold leading-tight text-fg">
                                 {t("register.partnerGate.title")}
                             </h2>
                             <p className="mt-3 text-body-sm leading-relaxed text-fg-secondary">
@@ -418,7 +418,7 @@ export function RegisterPage() {
                         >
                             {step === 0 && (
                                 <>
-                                    <h2 className="font-serif text-[1.5rem] font-bold leading-tight text-fg">
+                                    <h2 className="font-copy text-[1.5rem] font-bold leading-tight text-fg">
                                         {t("register.stepTitles.account")}
                                     </h2>
                                     {/* Google nur mit VITE_AUTH_GOOGLE=1 (lib/supabase). Der Knopf hat
@@ -458,7 +458,7 @@ export function RegisterPage() {
 
                             {step === 1 && (
                                 <>
-                                    <h2 className="font-serif text-[1.5rem] font-bold leading-tight text-fg">
+                                    <h2 className="font-copy text-[1.5rem] font-bold leading-tight text-fg">
                                         {t("register.stepTitles.company")}
                                     </h2>
                                     <Field id="reg-company" label={t("register.companyLabel")} value={data.companyName} onChange={(v) => patch({ companyName: v })} placeholder={t("register.companyPlaceholder")} />
@@ -474,7 +474,7 @@ export function RegisterPage() {
 
                             {step === 2 && (
                                 <>
-                                    <h2 className="font-serif text-[1.5rem] font-bold leading-tight text-fg">
+                                    <h2 className="font-copy text-[1.5rem] font-bold leading-tight text-fg">
                                         {t("register.stepTitles.needs")}
                                     </h2>
                                     <SegmentGroup

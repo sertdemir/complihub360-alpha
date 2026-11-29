@@ -592,9 +592,14 @@ describe('POST /api/v1/search', () => {
         expect(r.body.assessment.storage.locations.map((l: any) => [l.country, l.phase, l.confirmation, l.also_market, l.assessed, l.reason])).toEqual([
             ['US', 'current', 'confirmed', true, false, 'no_rule'],
             ['NL', 'current', 'confirmed', false, false, 'no_rule'],
-            ['DE', 'planned', 'unconfirmed', true, false, 'no_rule'],
+            // Seit der Freigabe der deutschen Lagerregel (28.11.2026): Der Sitz ist
+            // hier nicht angegeben, der Check bleibt deshalb offen und nennt ihn.
+            ['DE', 'planned', 'unconfirmed', true, true, 'rule'],
         ]);
-        // Kein Lagerland erzeugt eine Pflichtzeile, solange keine Regel hinterlegt ist.
+        const de = r.body.assessment.storage.locations.find((l: any) => l.country === 'DE');
+        expect(de.checks.map((c: any) => [c.rule_id, c.state])).toEqual([['de-vat-local-stock-consumers', 'open']]);
+        expect(de.checks[0].open.map((o: any) => o.key)).toContain('established_in_eu');
+        // Ein Lagerland ohne Regel erzeugt keine Pflichtzeile.
         expect((r.body.laws as any[]).some((l) => l.markets.includes('NL'))).toBe(false);
     });
 

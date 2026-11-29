@@ -132,7 +132,7 @@ export function AdminProviderReviewPage() {
         {d && (
           <>
             <div>
-              <h1 className="font-serif text-[32px] font-semibold text-fg">{d.provider.name}</h1>
+              <h1 className="font-title text-[32px] text-fg">{d.provider.name}</h1>
               <p className="mt-1 text-[13px] text-fg-secondary">{d.provider.provider_key} · {d.services.map((s) => s.service_code.split('.')[0]).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'no services'} · {countries.join(', ') || 'no countries'} · since {fmt(d.provider.lifecycle_status_since, locale)}{d.has_dashboard_user ? '' : ' · no dashboard login linked'}</p>
             </div>
             {note && <Banner status="info" title={note} onClose={() => setNote(null)} />}

@@ -257,7 +257,7 @@ export function SessionsPage() {
       <UserShell>
         <div className="-mx-4 -my-5 min-h-[calc(100%+2.5rem)] bg-gradient-stage lg:-mx-8 lg:-my-6 lg:min-h-[calc(100%+3rem)] px-8 py-7">
           <div className="mx-auto max-w-[1240px]">
-            <h1 className="font-serif text-[23px] font-bold leading-tight text-fg">
+            <h1 className="font-copy text-[23px] font-bold leading-tight text-fg">
               <Trans t={t} i18nKey="riskMaps.title" components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
             </h1>
             <EmptyState
@@ -291,7 +291,7 @@ export function SessionsPage() {
           {/* 1B · Kopf mit Lage-Satz */}
           <div className="flex items-start justify-between gap-6">
             <div className="min-w-0">
-              <h1 className="font-serif text-[23px] font-bold leading-tight text-fg">
+              <h1 className="font-copy text-[23px] font-bold leading-tight text-fg">
                 <Trans t={t} i18nKey="riskMaps.title" components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
               </h1>
               <p className="mt-1.5 text-body-sm text-fg">

@@ -198,7 +198,7 @@ export function ApplicationPage() {
     <ProviderShell>
       <div className="mx-auto max-w-[1140px] space-y-5">
         <div>
-          <h1 className="font-serif text-[30px] font-bold leading-tight text-fg">{t('application.title')}</h1>
+          <h1 className="font-copy text-[30px] font-bold leading-tight text-fg">{t('application.title')}</h1>
           <p className="mt-1 max-w-4xl text-body-sm leading-relaxed text-fg-secondary">{t('application.subtitle')}</p>
         </div>
 
