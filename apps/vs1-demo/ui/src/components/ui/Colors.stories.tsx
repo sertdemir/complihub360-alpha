@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 // Foundations/Colors — Compass color system (Color foundation page · 74 tokens · 6 namespaces).
 // Petrol = brand anchor. Gold = scarcity accent. Risk has its own traffic light.

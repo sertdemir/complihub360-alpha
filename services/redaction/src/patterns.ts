@@ -8,13 +8,13 @@ export const PATTERNS: RedactionRule[] = [
     {
         id: 'rule_api_key_1',
         category: 'API_KEY',
-        pattern: /(sk-[a-zA-Z0-9]{32,}|Bearer\s+[a-zA-Z0-9\-\._~\+\/]+=*)/g,
+        pattern: /(sk-[a-zA-Z0-9]{32,}|Bearer\s+[a-zA-Z0-9\-._~+/]+=*)/g,
         placeholder: '[REDACTED:API_KEY]'
     },
     {
         id: 'rule_url_token_1',
         category: 'URL_WITH_TOKEN',
-        pattern: /https?:\/\/[^\s]+[\?&](token|auth|key|sig)=[a-zA-Z0-9\-\._]+/g,
+        pattern: /https?:\/\/[^\s]+[?&](token|auth|key|sig)=[a-zA-Z0-9\-._]+/g,
         placeholder: '[REDACTED:URL_WITH_TOKEN]'
     },
     {

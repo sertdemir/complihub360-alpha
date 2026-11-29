@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ChevronRight } from 'lucide-react';
 import { KPICard, AuditCard, EntityCard } from './Cards';
 import { Avatar } from './Avatar';

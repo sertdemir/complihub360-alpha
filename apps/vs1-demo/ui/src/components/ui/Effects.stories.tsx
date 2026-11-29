@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 // Foundations/Effects — blur & transparency. Two blur families: backdrop-blur
 // (glassmorphism — sticky nav, modal/drawer scrims, hero glass card) and ambient

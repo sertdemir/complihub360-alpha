@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import { Receipt, Recycle, ShieldCheck, Megaphone, Building2, Globe } from 'lucide-react';
 import { NavMenu } from './NavMenu';

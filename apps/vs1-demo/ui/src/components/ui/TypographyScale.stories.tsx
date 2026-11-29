@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 // Foundations/Typography — Compass type system (37 tokens · 24 styles).
 // IBM Plex Serif = Display (≥32pt only). Inter = everything else.

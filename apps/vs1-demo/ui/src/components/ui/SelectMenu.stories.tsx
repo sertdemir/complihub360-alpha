@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Globe, FileText, ShieldCheck, Truck } from 'lucide-react';
 import { SelectMenu } from './SelectMenu';
 import { FormField } from './FormField';

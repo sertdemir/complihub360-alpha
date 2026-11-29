@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 // Foundations/Gradients — the gradient patterns used across CompliHub360 surfaces:
 // the petrol brand wash (marketing dark bands), the surface-to-surface fade

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { WizardSurface } from './WizardSurface';
 import { Logo } from './Logo';
 import { Tag } from './Tag';

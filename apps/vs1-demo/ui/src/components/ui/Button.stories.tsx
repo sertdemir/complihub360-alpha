@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Plus, ArrowRight, Settings } from 'lucide-react';
 import { Button } from './Button';
 
