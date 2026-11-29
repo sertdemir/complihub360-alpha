@@ -1155,7 +1155,7 @@ export function AnimatedWizard({
               ohne Not aus dem Kopf fiele. Ein Element, per order umgehaengt,
               damit die Schrittnamen nur einmal im DOM stehen. */}
           {sp && (
-            <div className="pointer-events-none order-last w-full min-[1152px]:absolute min-[1152px]:left-1/2 min-[1152px]:order-none min-[1152px]:w-auto min-[1152px]:-translate-x-1/2">
+            <div data-testid="wizard-rail" className="pointer-events-none order-last w-full min-[1152px]:absolute min-[1152px]:left-1/2 min-[1152px]:order-none min-[1152px]:w-auto min-[1152px]:-translate-x-1/2">
               <StepRail current={isReview ? RAIL.length - 1 : step.rail} spacious />
             </div>
           )}
