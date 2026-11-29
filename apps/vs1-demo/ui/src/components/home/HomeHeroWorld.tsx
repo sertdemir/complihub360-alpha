@@ -88,7 +88,7 @@ export function HomeHeroWorld() {
     <section className="bg-surface">
       {/* ── 1 · Hero ── */}
       <Container size="2xl" bleed className="px-4 md:px-6 lg:pl-[88px] lg:pr-10">
-        <div className="flex flex-col items-center gap-10 pb-14 pt-14 lg:flex-row lg:gap-6 lg:pb-16 lg:pt-20">
+        <div className="flex flex-col items-center gap-10 pb-14 pt-28 lg:flex-row lg:gap-6 lg:pb-16 lg:pt-36">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
