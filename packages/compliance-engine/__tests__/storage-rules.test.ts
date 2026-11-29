@@ -196,25 +196,20 @@ describe('first German rule · draft', () => {
   });
   const germany = (a: ReturnType<typeof seller>) => assessmentOf(a, [RULE]).storage.locations.filter((l) => l.country === 'DE');
 
-  it('in the register it is a draft with open sources, and it changes nothing', () => {
+  it('in the register it is still a draft, and it changes nothing', () => {
     expect(DE_VAT_LOCAL_STOCK.review).toEqual({ status: 'draft' });
-    // Kein eigener Abruf ist behauptet: `last_checked` bleibt leer, bis die
-    // Seiten an der Quelle gelesen sind; der Link des Handbuchs fehlt noch.
-    expect(DE_VAT_LOCAL_STOCK.source).toMatchObject({ url: 'https://service.berlin.de/dienstleistung/328260/', last_checked: '' });
-    expect(DE_VAT_LOCAL_STOCK.exceptions!.find((e) => e.id === 'marketplace')!.source).toMatchObject({ url: '', last_checked: '' });
-    // Fassung 2: nur noch die Frage zum Versandweg.
     expect(DE_VAT_LOCAL_STOCK.required_inputs!.map((i) => i.key)).toEqual(['ships_from_local_stock']);
     const a = seller({ plannedStock: ['DE'], plannedStockStatus: { DE: 'confirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'already' } });
     expect(assessmentOf(a).storage.locations.find((l) => l.country === 'DE')).toMatchObject({ assessed: false, covered: false, reason: 'no_rule', checks: [] });
     expect(storageQuestionsFor(a)).toEqual([]);
   });
 
-  it('cannot be released as it stands: the open source fields are named', () => {
-    const errors = validateStorageRule(RULE).join(' | ');
-    for (const part of ['source.last_checked', 'exception marketplace.source.url', 'exception marketplace.source.last_checked']) expect(errors).toContain(part);
+  it('the sources are complete: only reviewer ID and review date stand between the draft and a release', () => {
+    expect(DE_VAT_LOCAL_STOCK.source).toMatchObject({ url: 'https://service.berlin.de/dienstleistung/328260/', last_checked: '2026-11-28' });
     // Das Handbuch wird nach Ausgabe zitiert: die Ausgabe ersetzt den Tagesstand.
-    expect(DE_VAT_LOCAL_STOCK.exceptions!.find((e) => e.id === 'marketplace')!.source).toMatchObject({ edition: '2024', legal_status_as_of: '' });
-    expect(errors).not.toContain('exception marketplace.source.legal_status_as_of');
+    expect(DE_VAT_LOCAL_STOCK.exceptions!.find((e) => e.id === 'marketplace')!.source).toMatchObject({ edition: '2024', legal_status_as_of: '', last_checked: '2026-11-28' });
+    expect(validateStorageRule({ ...DE_VAT_LOCAL_STOCK, review: { status: 'released' } })).toEqual(['review: a reviewed or released rule names its reviewer and the review date']);
+    expect(validateStorageRule(RULE)).toEqual([]);
   });
 
   it('case A — ships straight from the US, no German stock: no storage note from this rule', () => {

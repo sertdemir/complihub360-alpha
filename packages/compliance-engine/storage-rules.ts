@@ -216,14 +216,14 @@ export const DE_VAT_LOCAL_STOCK: StorageRule = {
       source: {
         authority: 'Bundesministerium der Finanzen',
         title: 'Umsatzsteuer-Handbuch 2024',
-        url: '',
+        url: 'https://amtliche-handbuecher.bundesfinanzministerium.de/usth/2024/A-Umsatzsteuergesetz/I-Steuergegenstand-und-Geltungsbereich/Paragraf-3/inhalt.html',
         provision: 'Abschnitt 3.18 Abs. 2, Beispiel 2',
         kind: 'official_guidance',
         // Zitiert wird die Ausgabe 2024, kein Tagesstand (Mitgruenderin 29.11.2026).
         legal_status_as_of: '',
         edition: '2024',
-        last_checked: '',
-        note: 'Fuer den Marktplatz-Hinweis. Link und eigener Abruf offen: nicht an der Quelle nachgelesen.',
+        last_checked: '2026-11-28',
+        note: 'Fuer den Marktplatz-Hinweis. Link und Pruefdatum von der Mitgruenderin (an der Quelle gelesen am 28.11.2026); aus der Session selbst nicht abrufbar.',
       },
     },
   ],
@@ -247,8 +247,8 @@ export const DE_VAT_LOCAL_STOCK: StorageRule = {
     provision: 'Abschnitt „Voraussetzungen“, Verkauf aus einem deutschen Warenlager an Käufer in Deutschland',
     kind: 'official_guidance',
     legal_status_as_of: '2026-11-28',
-    last_checked: '',
-    note: 'Die Seite belegt den Fall, nicht die Zustaendigkeit Berlins fuer US-Unternehmen. Der Stand ist das Abrufdatum der Mitgruenderin. Titel und Link von ihr bestaetigt (29.11.2026); eigener Abruf offen (Seite aus der Session nicht lesbar).',
+    last_checked: '2026-11-28',
+    note: 'Die Seite belegt den Fall, nicht die Zustaendigkeit Berlins fuer US-Unternehmen. Titel, Link und Pruefdatum von der Mitgruenderin (an der Quelle gelesen am 28.11.2026); aus der Session selbst nicht abrufbar.',
   },
   review: { status: 'draft' },
 };
