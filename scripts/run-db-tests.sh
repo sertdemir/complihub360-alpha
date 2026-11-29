@@ -44,11 +44,18 @@ echo "── Wegwerf-Datenbank $DB"
 psql -q -d postgres -c "DROP DATABASE IF EXISTS $DB;" -c "CREATE DATABASE $DB;"
 
 echo "── Erweiterungen und Supabase-Stub"
+# Wie bei Supabase: uuid-ossp und pgcrypto liegen im Schema `extensions`, und
+# der Suchpfad der Datenbank nennt es hinter `public`. `vector` entsteht hier
+# in `public`, so wie es auf Staging und Beta lag; die Migration
+# 20261130000000 zieht es um, und der Lauf prueft damit den Umzug selbst.
+# pgTAP bleibt in `public`: Es gehoert nur zu dieser Wegwerf-Datenbank.
 psql -q -v ON_ERROR_STOP=1 -d "$DB" \
-  -c 'CREATE EXTENSION IF NOT EXISTS "uuid-ossp";' \
-  -c 'CREATE EXTENSION IF NOT EXISTS pgcrypto;' \
-  -c 'CREATE EXTENSION IF NOT EXISTS vector;' \
-  -c 'CREATE EXTENSION IF NOT EXISTS pgtap;'
+  -c 'CREATE SCHEMA IF NOT EXISTS extensions;' \
+  -c 'CREATE EXTENSION IF NOT EXISTS "uuid-ossp" SCHEMA extensions;' \
+  -c 'CREATE EXTENSION IF NOT EXISTS pgcrypto SCHEMA extensions;' \
+  -c 'CREATE EXTENSION IF NOT EXISTS vector SCHEMA public;' \
+  -c 'CREATE EXTENSION IF NOT EXISTS pgtap SCHEMA public;' \
+  -c "ALTER DATABASE $DB SET search_path = \"\$user\", public, extensions;"
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$STUB"
 
 echo "── Migrationen"
