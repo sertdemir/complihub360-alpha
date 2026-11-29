@@ -174,7 +174,14 @@ export function SiteFooter() {
           <nav className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
             {COLUMNS.map((col) => (
               <div key={col.key}>
-                <h3 className="text-body-3xs font-semibold uppercase tracking-[0.1em] text-fg-tertiary">
+                {/* Umbrechen duerfen: die Spalten sind unter sm je eine halbe
+                    Bildschirmbreite, und „UNTERSTÜTZUNGSBEREICHE" ist ein Wort
+                    von 188 px — auf dem Telefon ragte es aus der Spalte und
+                    schob jede deutsche Seite seitlich aus dem Bild. Die
+                    Trennstelle steht als weiches Trennzeichen im deutschen Text
+                    (hyphens: auto trennte „…BE-REICHE"); break-words ist der
+                    Rueckfall fuer ein langes Wort ohne Trennstelle. */}
+                <h3 className="break-words text-body-3xs font-semibold uppercase tracking-[0.1em] text-fg-tertiary">
                   {t(`footer.columns.${col.key}.title`)}
                 </h3>
                 <ul className="mt-4 space-y-3">

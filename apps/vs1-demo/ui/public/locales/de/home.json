@@ -1835,7 +1835,7 @@
         }
       },
       "areas": {
-        "title": "Unterstützungsbereiche",
+        "title": "Unterstützungs\u00adbereiche",
         "links": {
           "areasOverview": "Alle Bereiche",
           "taxVat": "Steuern & USt",
@@ -1845,7 +1845,8 @@
           "corporateStructure": "Gründung & Meldungen",
           "productCompliance": "Produkt-Compliance",
           "logisticsCustoms": "Logistik & Zoll",
-          "legalAdvisory": "Rechtliche Unterstützung"
+          "legalAdvisory": "Rechtliche Unterstützung",
+          "environment": "Umwelt- & Chemikalien-Compliance"
         }
       },
       "company": {

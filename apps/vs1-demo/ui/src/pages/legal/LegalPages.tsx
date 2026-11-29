@@ -21,7 +21,12 @@ export function LegalShell({ title, updated, children }: { title: string; update
     <>
       <main className="bg-surface">
         <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-28 md:px-6">
-          <h1 className="font-serif text-4xl font-semibold text-fg">{title}</h1>
+          {/* 28 px unter sm und Silbentrennung: „Datenschutzerklärung" ist in
+              36 px rund 400 px breit und stand auf dem Telefon abgeschnitten da
+              („Datenschutzerklärun", UI-Check 2026-11-29). break-words ist der
+              Rueckfall fuer Browser ohne Trennwoerterbuch — lieber hart
+              umbrochen als abgeschnitten. */}
+          <h1 className="hyphens-auto break-words font-serif text-[28px] font-semibold leading-tight text-fg sm:text-4xl">{title}</h1>
           <p className="mt-3 text-[13px] text-fg-tertiary">{updated}</p>
           <div className="mt-10 space-y-10">{children}</div>
         </div>
