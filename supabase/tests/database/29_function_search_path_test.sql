@@ -63,7 +63,7 @@ set local search_path = fremd, pg_temp;
 create temp table unter_fremdem_pfad as
   select public.gen_public_ref() as ref,
          (select count(*)::int
-            from public.match_knowledge_chunks(array_fill(0.1::real, array[768])::public.vector, 0.0, 10)) as treffer;
+            from public.match_knowledge_chunks(array_fill(0.1::real, array[768])::extensions.vector, 0.0, 10)) as treffer;
 update public.providers set name = 'Pfad-Test 2' where provider_key = 'pfad-test';
 update public.providers set lifecycle_status = 'submitted' where provider_key = 'pfad-test';
 reset search_path;
