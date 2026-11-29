@@ -179,3 +179,83 @@ test.describe('Layout', () => {
     });
   }
 });
+
+// ─── Telefonbreite ───────────────────────────────────────────────────────────
+// Der Block darueber misst in Desktop-Breite. Am 29.11.2026 lief trotzdem jede
+// deutsche Seite auf dem Telefon seitlich ueber: die Footer-Ueberschrift
+// „UNTERSTÜTZUNGSBEREICHE" ist ein Wort von 188 px in einer Spalte von 148.
+//
+// Bewusst OHNE `isMobile`. Mit Geraete-Emulation weitet Chromium den Layout-
+// Viewport auf die Inhaltsbreite, und derselbe Ueberlauf misst sich zu 0 — so
+// ist er dem ersten UI-Check entgangen. Ein schmales Fenster luegt nicht.
+test.describe('Layout · Telefonbreite', () => {
+  test.use({ viewport: { width: 360, height: 800 } });
+
+  for (const path of ['/de', '/de/privacy', '/de/wizard']) {
+    test(`${path} laeuft bei 360 px nicht horizontal ueber`, async ({ page }) => {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      await expect(page.getByRole('heading').first()).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+
+  // Die Rechtsseiten-H1 lief nicht ueber, sie war abgeschnitten — das sieht
+  // scrollWidth nicht. Also am Text selbst messen.
+  test('/de/privacy zeigt die ganze Ueberschrift', async ({ page }) => {
+    await page.goto('/de/privacy', { waitUntil: 'domcontentloaded' });
+    const h1 = page.getByRole('heading', { level: 1 });
+    await expect(h1).toBeVisible();
+    const right = await h1.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().right;
+    });
+    expect(right).toBeLessThanOrEqual(360);
+  });
+});
+
+// ─── Wizard-Kopf ─────────────────────────────────────────────────────────────
+// Logo, Schrittleiste und „Fortschritt speichern" teilen sich den Kopf des
+// Vollbild-Wizards. Bis zum 29.11.2026 stand die Leiste in jeder Breite absolut
+// mittig darin: auf dem Telefon lagen alle drei uebereinander, bei 768 px lag
+// sie auf dem Logo. Nichts davon laeuft ueber — es ueberdeckt sich nur —, also
+// prueft dieser Test die Rechtecke gegeneinander statt die Seitenbreite.
+//
+// Nachgemessen am alten Stand: 360 und 768 rot, 1024 und 1280 gruen. Ab lg
+// steht die Leiste wieder im Kopf, mit 9 px Luft zum Logo bei 1024 — die
+// beiden breiten Faelle halten diese Grenze, falls ein Schritt dazukommt.
+test.describe('Wizard-Kopf', () => {
+  for (const width of [360, 768, 1024, 1280]) {
+    test(`bei ${width} px ueberdecken sich Logo, Schrittleiste und Speichern-Link nicht`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/de/wizard', { waitUntil: 'domcontentloaded' });
+      const rail = page.getByTestId('wizard-rail');
+      await expect(rail).toBeVisible();
+      const boxes = await Promise.all([
+        page.getByRole('link', { name: 'CompliHub360 — Home' }).boundingBox(),
+        page.getByRole('button', { name: /Fortschritt speichern/i }).boundingBox(),
+        // Die Leiste selbst ist unter lg so breit wie ihre Zeile; gemessen
+        // wird, was man sieht: der erste und der letzte Punkt samt Beschriftung.
+        rail.evaluate((el) => {
+          const kids = [...el.querySelectorAll('span')].map((k) => k.getBoundingClientRect()).filter((r) => r.width > 1 && r.height > 1);
+          const x0 = Math.min(...kids.map((r) => r.left)), x1 = Math.max(...kids.map((r) => r.right));
+          const y0 = Math.min(...kids.map((r) => r.top)), y1 = Math.max(...kids.map((r) => r.bottom));
+          return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+        }),
+      ]);
+      const [logo, save, leiste] = boxes;
+      expect(logo && save && leiste, 'alle drei muessen im Bild sein').toBeTruthy();
+      const overlap = (a: NonNullable<typeof logo>, b: NonNullable<typeof logo>) =>
+        a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+      expect(overlap(logo!, save!), 'Logo und Speichern-Link').toBe(false);
+      expect(overlap(logo!, leiste), 'Logo und Schrittleiste').toBe(false);
+      expect(overlap(save!, leiste), 'Speichern-Link und Schrittleiste').toBe(false);
+      // Und sie steht ganz im Bild — vorher lief sie links hinaus.
+      expect(leiste.x).toBeGreaterThanOrEqual(0);
+      expect(leiste.x + leiste.width).toBeLessThanOrEqual(width);
+    });
+  }
+});

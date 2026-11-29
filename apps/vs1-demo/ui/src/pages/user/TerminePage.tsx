@@ -386,10 +386,13 @@ export function TerminePage() {
   ) : null;
 
   // ── Terminzeile (3B) ────────────────────────────────────────────────────────
+  // Unter sm bekommt die rechte Gruppe (Status, Aktionen) eine eigene Zeile.
+  // In einer Reihe blieben dem Anbieternamen auf dem Telefon rund 90 px —
+  // „Studi…" (UI-Check 2026-11-29).
   const card = (r: Row, opts: { flatTop?: boolean } = {}) => (
     <div
       key={r.id}
-      className={`flex items-center gap-4 border border-stroke bg-surface-secondary/40 px-5 py-4 ${
+      className={`flex flex-wrap items-center gap-x-4 gap-y-3 border border-stroke bg-surface-secondary/40 px-5 py-4 ${
         opts.flatTop ? 'rounded-b-xl border-t-0' : 'rounded-xl'
       }`}
     >
@@ -403,7 +406,7 @@ export function TerminePage() {
           <WebsiteLink r={r} label={t('termine.website')} />
         )}
       </div>
-      <div className="flex shrink-0 items-center gap-2.5">
+      <div className="flex basis-full flex-wrap items-center gap-2.5 sm:shrink-0 sm:basis-auto">
         <Tag tone={r.needsOutcome ? 'warning' : STATUS_TONE[r.status]}>
           {r.needsOutcome ? t('termine.status.outcome_open') : t(`termine.status.${r.status}`)}
         </Tag>
@@ -440,7 +443,7 @@ export function TerminePage() {
     <div key={r.id}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-t-xl bg-warning-bg px-5 py-2.5 dark:bg-amber-500/15">
         <span className="text-[13px] font-semibold text-warning-800 dark:text-amber-300">{t('termine.outcomeQuestion')}</span>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="secondary" onClick={() => onOutcome(r.id, 'completed')}>{t('termine.outcomeYes')}</Button>
           <Button size="sm" variant="ghost" onClick={() => onOutcome(r.id, 'no_show')}>{t('termine.outcomeNo')}</Button>
         </div>
@@ -533,7 +536,7 @@ export function TerminePage() {
               </p>
               {next.paused && <p className="mt-1 text-[12.5px] font-medium text-fg-brand">{t('termine.paused.short')}</p>}
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
               <Button size="sm" iconLeft={<CalendarPlus size={14} />} onClick={() => ladeIcs(next, t('termine.icsSummary', { provider: next.provider }))}>
                 {t('termine.addToCalendar')}
               </Button>
@@ -570,7 +573,12 @@ export function TerminePage() {
             </TabList>
           </Tabs>
           {(sicht === 'upcoming' ? upcoming : past).length ? (
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            // grid-cols-1 ausdruecklich: ohne Spaltenangabe ist die eine Spalte
+            // `auto` und waechst auf die breiteste Karte — eine nicht umbrechende
+            // Zeile (Anbietername, Herkunft) schob alle Karten auf 563 px und
+            // die Seite auf dem Telefon 213 px ueber den Rand. minmax(0,1fr)
+            // laesst `truncate` wieder greifen.
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {(sicht === 'upcoming' ? upcoming : past).map(karte)}
             </div>
           ) : (

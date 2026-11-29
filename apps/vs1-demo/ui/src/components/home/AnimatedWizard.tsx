@@ -699,13 +699,20 @@ function StepRail({ current, spacious = false }: { current: number; spacious?: b
   const { t } = useTranslation('home');
   // Fixed-width nodes + equal flex connectors → the rail is symmetric, so it
   // (and the "Step X of 4" label below) centers truly under the window.
+  //
+  // Unter md traegt die grosse Leiste (spacious) nur die Punkte und nennt den
+  // aktuellen Schritt einmal mittig darunter. Vier beschriftete Knoten sind
+  // 4 x 100 px plus drei Verbinder — 472 px Mindestbreite, auf einem Telefon
+  // lagen sie ueber Logo und "Save progress" und liefen links aus dem Bild
+  // (UI-Check 2026-11-29). Die uebrigen Namen bleiben fuer Screenreader da.
+  // Die kleine Leiste (Hero-Demo) ist davon unberuehrt: sie skaliert mit.
   return (
-    <div className={'mx-auto flex w-full items-center ' + (spacious ? 'max-w-[680px]' : 'max-w-[560px]')}>
+    <div className={'mx-auto flex w-full items-center ' + (spacious ? 'relative max-w-[680px] pb-7 md:pb-0' : 'max-w-[560px]')}>
       {RAIL.map((label, i) => {
         const state = i < current ? 'done' : i === current ? 'active' : 'upcoming';
         return (
           <Fragment key={label}>
-            <div className={'flex shrink-0 flex-col items-center gap-1.5 ' + (spacious ? 'w-[100px]' : 'w-[84px]')}>
+            <div className={'flex shrink-0 flex-col items-center gap-1.5 ' + (spacious ? 'md:w-[100px]' : 'w-[84px]')}>
               <span
                 className={
                   (spacious ? 'h-3 w-3 ' : 'h-3.5 w-3.5 ') +
@@ -719,7 +726,12 @@ function StepRail({ current, spacious = false }: { current: number; spacious?: b
               />
               <span
                 className={
-                  (spacious ? 'text-body-xs ' : 'text-body-4xs ') +
+                  (spacious
+                    ? 'text-body-xs ' +
+                      (state === 'active'
+                        ? 'absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap md:static md:translate-x-0 md:whitespace-normal '
+                        : 'sr-only md:not-sr-only ')
+                    : 'text-body-4xs ') +
                   'font-semibold ' +
                   (state === 'upcoming' ? 'text-fg-tertiary' : 'text-fg')
                 }
@@ -727,7 +739,7 @@ function StepRail({ current, spacious = false }: { current: number; spacious?: b
                 {t(`wizard.rail.${label}`)}
               </span>
             </div>
-            {i < RAIL.length - 1 && <span className="mx-3 mb-4 h-px flex-1 bg-stroke" />}
+            {i < RAIL.length - 1 && <span className={'h-px flex-1 bg-stroke ' + (spacious ? 'mx-2 md:mx-3 md:mb-4' : 'mx-3 mb-4')} />}
           </Fragment>
         );
       })}
@@ -1141,7 +1153,7 @@ export function AnimatedWizard({
         <div
           className={
             'flex items-center justify-between border-b border-stroke-subtle ' +
-            (sp ? 'relative px-16 py-5' : 'px-7 py-3')
+            (sp ? 'relative flex-wrap gap-y-4 px-5 py-4 sm:px-10 lg:px-16 lg:py-5' : 'px-7 py-3')
           }
         >
           {/* Im VOLLBILD-Wizard fuehrt das Logo zurueck auf die Startseite. Der
@@ -1154,10 +1166,20 @@ export function AnimatedWizard({
           <Logo
             lockup="horizontal"
             href={sp ? `/${i18n.resolvedLanguage || 'en'}` : null}
-            className={sp ? 'h-[36px]' : 'h-7'}
+            className={sp ? 'h-6 sm:h-[36px]' : 'h-7'}
           />
+          {/* Ab lg steht die Leiste mittig IM Kopf, zwischen Logo und
+              Speichern-Link — wie bisher, dort aendert sich nichts. Darunter
+              reicht der Platz nicht: 472 px Leiste, links davon 64 px Rand und
+              203 px Logo, das geht erst ab rund 1006 px auf. Bei 768 lag sie
+              auf dem Logo, auf dem Telefon auf allem. Unter lg bekommt sie
+              deshalb eine eigene Zeile. Bei 1024 bleiben 9 px Luft zum Logo:
+              ein fuenfter Schritt braucht einen hoeheren Wert, und der Smoke
+              (navigation.smoke.spec.ts, „Wizard-Kopf") wird dann rot. Ein
+              Element, per order umgehaengt, damit die Schrittnamen nur einmal
+              im DOM stehen. */}
           {sp && (
-            <div className="pointer-events-none absolute left-1/2 -translate-x-1/2">
+            <div data-testid="wizard-rail" className="pointer-events-none order-last w-full lg:absolute lg:left-1/2 lg:order-none lg:w-auto lg:-translate-x-1/2">
               <StepRail current={isReview ? RAIL.length - 1 : step.rail} spacious />
             </div>
           )}
@@ -1166,7 +1188,7 @@ export function AnimatedWizard({
             onClick={interactive ? () => setSaveOpen(true) : undefined}
             className={
               'flex items-center gap-0.5 font-semibold uppercase tracking-wide text-fg-brand ' +
-              (sp ? 'text-body-2xs' : 'text-body-4xs') +
+              (sp ? 'shrink-0 whitespace-nowrap text-body-2xs' : 'text-body-4xs') +
               (interactive ? ' transition-colors hover:text-brand' : '')
             }
           >
@@ -1176,7 +1198,7 @@ export function AnimatedWizard({
       )}
 
       {/* Body — flex column so step changes never resize the window. */}
-      <div className={'flex flex-1 flex-col overflow-hidden ' + (sp ? 'px-16 pb-8 pt-12' : 'px-7 pb-5 pt-5')}>
+      <div className={'flex flex-1 flex-col overflow-hidden ' + (sp ? 'px-5 pb-8 pt-8 sm:px-10 sm:pt-12 lg:px-16' : 'px-7 pb-5 pt-5')}>
         {/* Compact (hero) keeps the rail in the body; spacious puts it in the header.
             Ohne Header (Workspace-Drawer) faellt der Header-Platz weg — dann steht
             die Leiste im Body, sonst gaebe es keine Fortschrittsanzeige (B15). */}
@@ -1459,7 +1481,7 @@ export function AnimatedWizard({
       <div
         className={
           'flex items-center justify-between border-t border-stroke-subtle ' +
-          (sp ? 'relative px-16 py-5' : 'px-7 py-3.5')
+          (sp ? 'relative px-5 py-4 sm:px-10 lg:px-16 lg:py-5' : 'px-7 py-3.5')
         }
       >
         {sp && !isReview && !blocked && (
@@ -1474,7 +1496,11 @@ export function AnimatedWizard({
             id="wizard-needs-market"
             className={
               'text-center text-fg-secondary ' +
-              (sp ? 'pointer-events-none absolute left-1/2 -translate-x-1/2 px-4 text-body-xs' : 'order-1 mx-3 flex-1 text-body-3xs')
+              // Unter lg steht der Hinweis ZWISCHEN Zurueck und Weiter statt
+              // mittig darueber — absolut gesetzt lag er auf beiden Knoepfen.
+              (sp
+                ? 'order-1 mx-3 flex-1 text-body-xs lg:pointer-events-none lg:absolute lg:left-1/2 lg:order-none lg:mx-0 lg:-translate-x-1/2 lg:px-4'
+                : 'order-1 mx-3 flex-1 text-body-3xs')
             }
           >
             {needsCountry ? t('wizard.needsCountry') : t('wizard.needsMarket')}
