@@ -358,7 +358,7 @@ export function countryPhases(answers: { markets?: unknown; country?: unknown; d
  *                    wenn "alle heutigen" auf eine unbekannte Menge zeigt
  *  `storage`         Lager heute und geplant mit eigenem Status;
  *                    `open_countries` = Lagerlaender, die offen bleiben, weil
- *                    keine Regel ein Lagerland deckt */
+ *                    keine freigegebene Regel den konkreten Fall deckt */
 export interface AssessmentRecord {
   assessed: { current: string[]; planned: string[] };
   not_assessed: string[];
@@ -385,26 +385,23 @@ export function assessmentOf(
       const released = rules.filter((r) => r.review.status === 'released');
       const covered = (country: string, phase: 'current' | 'planned') => released.some((r) => r.jurisdiction === country && r.applies_to.phases.includes(phase));
       const ruleAnswers = storageRuleAnswers(answers);
-      return {
-        ...storage,
-        open_countries: {
-          current: storage.current.countries.filter((c) => !covered(c, 'current')),
-          planned: storage.planned.countries.filter((c) => !covered(c, 'planned')),
-        },
-        locations: (['current', 'planned'] as const).flatMap((phase) => storage[phase].countries.map((country): StorageLocation => {
-          const location = { country, phase, confirmation: storage[phase].confirmation[country] ?? 'unstated' as const };
-          const assessed = covered(country, phase);
-          const checks = released.flatMap((r) => evaluateStorageRule(r, location, ruleAnswers) ?? []);
-          return {
-            ...location,
-            also_market: all.includes(country),
-            assessed,
-            reason: !assessed ? 'no_rule' : checks.length ? 'rule' : 'not_covered',
-            covered: checks.length > 0,
-            checks,
-          };
-        })),
-      };
+      const locations = (['current', 'planned'] as const).flatMap((phase) => storage[phase].countries.map((country): StorageLocation => {
+        const location = { country, phase, confirmation: storage[phase].confirmation[country] ?? 'unstated' as const };
+        const assessed = covered(country, phase);
+        const checks = released.flatMap((r) => evaluateStorageRule(r, location, ruleAnswers) ?? []);
+        return {
+          ...location,
+          also_market: all.includes(country),
+          assessed,
+          reason: !assessed ? 'no_rule' : checks.length ? 'rule' : 'not_covered',
+          covered: checks.length > 0,
+          checks,
+        };
+      }));
+      // Offen bleibt ein Lagerland je konkretem Fall: auch dort, wo es fuer das
+      // Land eine Regel gibt, sie diesen Fall aber nicht deckt (STO-A04).
+      const openIn = (phase: 'current' | 'planned') => locations.filter((l) => l.phase === phase && !l.covered).map((l) => l.country);
+      return { ...storage, open_countries: { current: openIn('current'), planned: openIn('planned') }, locations };
     })(),
   };
 }

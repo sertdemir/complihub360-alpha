@@ -250,7 +250,10 @@ export const DE_VAT_LOCAL_STOCK: StorageRule = {
     last_checked: '2026-11-28',
     note: 'Die Seite belegt den Fall, nicht die Zustaendigkeit Berlins fuer US-Unternehmen. Titel, Link und Pruefdatum von der Mitgruenderin (an der Quelle gelesen am 28.11.2026); aus der Session selbst nicht abrufbar.',
   },
-  review: { status: 'draft' },
+  // Freigabe von Fassung 3 fuer Beta durch die Mitgruenderin, ausdruecklich
+  // erteilt am 28.11.2026 (Pacific Time). REV-001 ist ihre Prueferkennung;
+  // der Name wird intern festgehalten.
+  review: { status: 'released', reviewer: 'REV-001', reviewed_on: '2026-11-28' },
 };
 
 /** Das Register. Es fuehrt KEINE freigegebene Regel; ein Entwurf wirkt nicht. */

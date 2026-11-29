@@ -34,8 +34,8 @@ describe('storage rules · register', () => {
   it('every rule on file is formally valid — and a released one names its reviewer', () => {
     expect(STORAGE_RULES.flatMap((r) => validateStorageRule(r).map((e) => `${r.id}: ${e}`))).toEqual([]);
   });
-  it('holds no released rule: the German rule is a draft and every rule in the register is formally valid', () => {
-    expect(STORAGE_RULES.filter((r) => r.review.status !== 'draft')).toEqual([]);
+  it('holds one released rule — the German one, with reviewer ID and date — and every rule is formally valid', () => {
+    expect(STORAGE_RULES.filter((r) => r.review.status === 'released').map((r) => [r.id, r.review.reviewer, r.review.reviewed_on])).toEqual([['de-vat-local-stock-consumers', 'REV-001', '2026-11-28']]);
     expect(STORAGE_RULES.map((r) => r.id)).toEqual(['de-vat-local-stock-consumers']);
     for (const r of STORAGE_RULES) expect(validateStorageRule(r), r.id).toEqual([]);
   });
@@ -174,19 +174,18 @@ describe('storage rules · STO-A04 mechanics (with the invented test rule)', () 
     expect(a.storage.open_countries).toEqual({ current: ['US'], planned: [] });
   });
 
-  it('with the real register nothing is assessed: the gap is stated, no check is invented', () => {
+  it('with the real register STO-A04 stays uncovered: German stock, sales only to France — the gap is stated, no check is invented', () => {
     const real = assessmentOf({ country: 'US', markets: ['US'], details: { ...base, stock: ['US', 'DE'], stockStatus: { DE: 'confirmed' } } });
-    expect(real.storage.locations.map((l) => [l.country, l.assessed, l.reason, l.checks])).toEqual([['US', false, 'no_rule', []], ['DE', false, 'no_rule', []]]);
+    // Fuer Deutschland gibt es eine Regel, aber sie deckt diesen Fall nicht.
+    expect(real.storage.locations.map((l) => [l.country, l.assessed, l.covered, l.reason, l.checks])).toEqual([['US', false, false, 'no_rule', []], ['DE', true, false, 'not_covered', []]]);
   });
 });
 
-// ─── Erste deutsche Regel (Entwurf der Mitgruenderin, 29.11.2026) ─────────────
-// Die Regel steht als ENTWURF im Register und wirkt dort nicht. Diese Tests
-// schalten eine KOPIE frei, um zu pruefen, was sie nach einer Freigabe taete:
-// den Wortlaut je Fall, die beiden Fragen und die zwei Abnahmefaelle A und B.
-// Reviewer und Datum der Kopie sind Platzhalter des Tests, keine Freigabe.
-describe('first German rule · draft', () => {
-  const RULE: StorageRule = { ...DE_VAT_LOCAL_STOCK, review: { status: 'released', reviewer: 'TEST', reviewed_on: '2026-11-29' } };
+// ─── Erste deutsche Regel (Fassung 3, freigegeben am 28.11.2026) ──────────────
+// Die Regel ist fuer Beta freigegeben (Prueferkennung REV-001). Die Tests
+// pruefen den Wortlaut je Fall, die eine Frage und die fuenf Beta-Faelle.
+describe('first German rule · released', () => {
+  const RULE: StorageRule = DE_VAT_LOCAL_STOCK;
   const KEY = (k: string) => `${RULE.id}.${k}`;
   // Derselbe US-Haendler in allen Faellen: physische Waren, Privatkunden,
   // eigener Shop, verkauft heute in den USA, plant Deutschland.
@@ -196,20 +195,20 @@ describe('first German rule · draft', () => {
   });
   const germany = (a: ReturnType<typeof seller>) => assessmentOf(a, [RULE]).storage.locations.filter((l) => l.country === 'DE');
 
-  it('in the register it is still a draft, and it changes nothing', () => {
-    expect(DE_VAT_LOCAL_STOCK.review).toEqual({ status: 'draft' });
+  it('is released in the register with reviewer ID and date, and acts there', () => {
+    expect(DE_VAT_LOCAL_STOCK.review).toEqual({ status: 'released', reviewer: 'REV-001', reviewed_on: '2026-11-28' });
     expect(DE_VAT_LOCAL_STOCK.required_inputs!.map((i) => i.key)).toEqual(['ships_from_local_stock']);
-    const a = seller({ plannedStock: ['DE'], plannedStockStatus: { DE: 'confirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'already' } });
-    expect(assessmentOf(a).storage.locations.find((l) => l.country === 'DE')).toMatchObject({ assessed: false, covered: false, reason: 'no_rule', checks: [] });
-    expect(storageQuestionsFor(a)).toEqual([]);
+    const a = seller({ plannedStock: ['DE'], plannedStockStatus: { DE: 'confirmed' }, ruleInputs: { [KEY('ships_from_local_stock')]: 'planned' } });
+    expect(assessmentOf(a).storage.locations.find((l) => l.country === 'DE')).toMatchObject({ assessed: true, covered: true, reason: 'rule' });
+    expect(storageQuestionsFor(a).map((q) => q.id)).toEqual([KEY('ships_from_local_stock')]);
   });
 
-  it('the sources are complete: only reviewer ID and review date stand between the draft and a release', () => {
+  it('the sources are complete, and without reviewer ID and date the rule could not be released', () => {
+    expect(validateStorageRule(DE_VAT_LOCAL_STOCK)).toEqual([]);
     expect(DE_VAT_LOCAL_STOCK.source).toMatchObject({ url: 'https://service.berlin.de/dienstleistung/328260/', last_checked: '2026-11-28' });
     // Das Handbuch wird nach Ausgabe zitiert: die Ausgabe ersetzt den Tagesstand.
     expect(DE_VAT_LOCAL_STOCK.exceptions!.find((e) => e.id === 'marketplace')!.source).toMatchObject({ edition: '2024', legal_status_as_of: '', last_checked: '2026-11-28' });
     expect(validateStorageRule({ ...DE_VAT_LOCAL_STOCK, review: { status: 'released' } })).toEqual(['review: a reviewed or released rule names its reviewer and the review date']);
-    expect(validateStorageRule(RULE)).toEqual([]);
   });
 
   it('case A — ships straight from the US, no German stock: no storage note from this rule', () => {
@@ -346,8 +345,10 @@ describe('first German rule · draft', () => {
     const [q] = storageQuestionsFor(seller(withStock), [RULE]);
     expect(q).toMatchObject({ country: 'DE', question: 'Do you ship orders to consumers in Germany from stock held in Germany?' });
     expect(q.options.map((o) => o.label_en)).toEqual(['Yes, we already do', 'Not yet, but we plan to', 'No, and we don’t plan to', 'Not sure']);
-    // Der Entwurf stellt keine Frage; nur die Vorschau darf ihn einschliessen.
-    expect(storageQuestionsFor(seller(withStock))).toEqual([]);
-    expect(storageQuestionsFor(seller(withStock), STORAGE_RULES, { includeDrafts: true })).toHaveLength(1);
+    // Ein Entwurf stellt keine Frage; nur die Vorschau darf ihn einschliessen.
+    const draft: StorageRule = { ...RULE, review: { status: 'draft' } };
+    expect(storageQuestionsFor(seller(withStock), [draft])).toEqual([]);
+    expect(storageQuestionsFor(seller(withStock), [draft], { includeDrafts: true })).toHaveLength(1);
+    expect(storageQuestionsFor(seller(withStock))).toHaveLength(1);
   });
 });
