@@ -54,8 +54,8 @@ describe('Wizard · Zusatzfragen der Lagerregel', () => {
   it('stellt die Frage zum Versandweg im geplanten Lager, wo Deutschland genannt ist — nicht beim heutigen Lager in den USA', () => {
     open(profile());
     const box = screen.getByTestId('storage-questions-plannedStock');
-    expect(within(box).getByText('Do you ship, or plan to ship, orders for customers in Germany from stock held in Germany?')).toBeInTheDocument();
-    expect(within(box).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Yes', 'No', 'Not sure']);
+    expect(within(box).getByText('Do you ship orders to consumers in Germany from stock held in Germany?')).toBeInTheDocument();
+    expect(within(box).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Yes, we already do', 'Not yet, but we plan to', 'No, and we don’t plan to', 'Not sure']);
     expect(screen.queryByTestId('storage-questions-stock')).toBeNull();
     // Kein Marktplatz: die zweite Frage wird nicht gestellt.
     expect(screen.queryByText('For these orders, who is treated as the supplier for VAT?')).toBeNull();
@@ -65,7 +65,7 @@ describe('Wizard · Zusatzfragen der Lagerregel', () => {
     open(profile({ channels: ['own-site', 'marketplaces'] }));
     const box = screen.getByTestId('storage-questions-plannedStock');
     expect(within(box).getByText('For these orders, who is treated as the supplier for VAT?')).toBeInTheDocument();
-    expect(within(box).getAllByRole('radio').slice(3).map((r) => r.textContent)).toEqual(['The marketplace', 'My business', 'Not sure or it varies']);
+    expect(within(box).getAllByRole('radio').slice(4).map((r) => r.textContent)).toEqual(['The marketplace', 'My business', 'Not sure or it varies']);
   });
 
   it('stellt keine Frage, wenn die Regel nicht in Betracht kommt: Sitz in der EU oder keine Kunden in Deutschland', () => {
@@ -77,11 +77,11 @@ describe('Wizard · Zusatzfragen der Lagerregel', () => {
     open(profile());
     const radios = () => within(screen.getByTestId('storage-questions-plannedStock')).getAllByRole('radio');
     fireEvent.click(radios()[0]);
-    expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false']);
+    expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false', 'false']);
     fireEvent.click(radios()[2]);
-    expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true']);
+    expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true', 'false']);
     fireEvent.click(radios()[2]);
-    expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'false', 'false']);
+    expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'false', 'false', 'false']);
   });
 });
 

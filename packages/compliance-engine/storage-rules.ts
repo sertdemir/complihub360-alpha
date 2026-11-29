@@ -96,6 +96,9 @@ export interface RuleSource {
   kind: 'statute' | 'official_guidance';
   /** Veroeffentlichungs- oder Versionsstand der Quelle. */
   legal_status_as_of: string;
+  /** Die Ausgabe, wenn die Quelle nach Ausgaben statt nach Tagesstand zitiert
+   *  wird (z. B. "2024" beim Umsatzsteuer-Handbuch). Ersetzt dann den Tagesstand. */
+  edition?: string;
   /** Wann die Fundstelle zuletzt an der Quelle selbst nachgelesen wurde. */
   last_checked: string;
   /** Wofuer die Quelle steht und was an ihr noch offen ist. Intern, nie in der Risk Map. */
@@ -184,8 +187,15 @@ export const DE_VAT_LOCAL_STOCK: StorageRule = {
   required_inputs: [
     {
       key: 'ships_from_local_stock',
-      question_en: 'Do you ship, or plan to ship, orders for customers in Germany from stock held in Germany?',
-      options: [{ value: 'yes', label_en: 'Yes' }, { value: 'no', label_en: 'No' }, { value: 'not_sure', label_en: 'Not sure' }],
+      // Fassung 3 (Mitgruenderin 29.11.2026): eindeutige Antworten statt "Yes",
+      // damit "applies" nur bei bereits laufendem Versand entsteht.
+      question_en: 'Do you ship orders to consumers in Germany from stock held in Germany?',
+      options: [
+        { value: 'already', label_en: 'Yes, we already do' },
+        { value: 'planned', label_en: 'Not yet, but we plan to' },
+        { value: 'no', label_en: 'No, and we don’t plan to' },
+        { value: 'not_sure', label_en: 'Not sure' },
+      ],
       open_text_en: 'Confirm whether orders for customers in Germany will ship from stock in Germany.',
     },
   ],
@@ -202,22 +212,24 @@ export const DE_VAT_LOCAL_STOCK: StorageRule = {
       id: 'marketplace',
       when: [{ fact: 'channels', includes: 'marketplaces' }],
       effect: 'note',
-      text_en: 'For marketplace orders, who accounts for the VAT on the sale is a separate question. It does not change this storage check.',
+      text_en: 'For marketplace orders, check separately who is responsible for VAT on the sale.',
       source: {
         authority: 'Bundesministerium der Finanzen',
-        title: 'Umsatzsteuer-Handbuch',
+        title: 'Umsatzsteuer-Handbuch 2024',
         url: '',
         provision: 'Abschnitt 3.18 Abs. 2, Beispiel 2',
         kind: 'official_guidance',
-        legal_status_as_of: '2026-11-13',
+        // Zitiert wird die Ausgabe 2024, kein Tagesstand (Mitgruenderin 29.11.2026).
+        legal_status_as_of: '',
+        edition: '2024',
         last_checked: '',
-        note: 'Fuer die getrennte Pruefung des Marktplatzfalls. Stand wie im ersten Entwurf, von der Mitgruenderin zu bestaetigen; Ausgabe des Handbuchs, Link und eigener Abruf offen: nicht an der Quelle nachgelesen.',
+        note: 'Fuer den Marktplatz-Hinweis. Link und eigener Abruf offen: nicht an der Quelle nachgelesen.',
       },
     },
   ],
   applies_when: [
     { fact: 'sells_in_jurisdiction', is: 'current' },
-    { fact: 'input:ships_from_local_stock', is: 'yes' },
+    { fact: 'input:ships_from_local_stock', is: 'already' },
   ],
   result: {
     area: 'tax-vat',
@@ -236,7 +248,7 @@ export const DE_VAT_LOCAL_STOCK: StorageRule = {
     kind: 'official_guidance',
     legal_status_as_of: '2026-11-28',
     last_checked: '',
-    note: 'Die Seite belegt den Fall, nicht die Zustaendigkeit Berlins fuer US-Unternehmen. Der Stand ist das Abrufdatum der Mitgruenderin. Titel von ihr, Link aus der Websuche; eigener Abruf offen (Seite aus der Session nicht lesbar).',
+    note: 'Die Seite belegt den Fall, nicht die Zustaendigkeit Berlins fuer US-Unternehmen. Der Stand ist das Abrufdatum der Mitgruenderin. Titel und Link von ihr bestaetigt (29.11.2026); eigener Abruf offen (Seite aus der Session nicht lesbar).',
   },
   review: { status: 'draft' },
 };
@@ -264,7 +276,7 @@ export function validateStorageRule(r: StorageRule): string[] {
     if (draft) return;
     if (!/^https:\/\//.test(src.url)) errors.push(`${at}.url: an https link to the official source`);
     if (!src.title.trim()) errors.push(`${at}.title: required`);
-    if (!date(src.legal_status_as_of)) errors.push(`${at}.legal_status_as_of: YYYY-MM-DD`);
+    if (!date(src.legal_status_as_of) && !src.edition?.trim()) errors.push(`${at}.legal_status_as_of: YYYY-MM-DD, or an edition`);
     if (!date(src.last_checked)) errors.push(`${at}.last_checked: YYYY-MM-DD`);
   };
   sourceErrors(r.source, 'source');
@@ -451,6 +463,15 @@ export function evaluateStorageRule(
   //    Angaben es tragen.
   const carries = all(rule.applies_when);
   if (carries === null) return openResult();
+  // Widerspruch: Die Zusatzangaben tragen "applies", eine andere Angabe nicht
+  // (z. B. "wir verschicken schon", aber der Verkauf dort ist erst geplant).
+  // Daraus wird kein "applies" — und die Angabe, die dagegen steht, wird genannt.
+  if (carries === false) {
+    const inputs = rule.applies_when.filter((c) => c.fact.startsWith('input:'));
+    if (inputs.length && inputs.every((c) => test(c, rule, answers) === true)) {
+      for (const c of rule.applies_when) if (!c.fact.startsWith('input:') && test(c, rule, answers) === false && !open.some((o) => o.key === c.fact)) open.push({ kind: 'answer', key: c.fact });
+    }
+  }
   return withNote({ ...base, explanation: carries ? texts.applies ?? base.explanation : base.explanation, state: carries ? 'confirmed' : 'likely', open, exception: applied });
 }
 
