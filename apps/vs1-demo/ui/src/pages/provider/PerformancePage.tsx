@@ -103,7 +103,7 @@ function Cockpit({ data, t, locale, entered, onChanged }: { data: ProviderPerfor
       </p>
 
       {/* Reihe A · Quoten als Ringe */}
-      <div className="mt-4 grid gap-x-10 gap-y-6 md:grid-cols-2 xl:grid-cols-3" data-facts>
+      <div className="mt-4 grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-2 xl:grid-cols-3" data-facts>
         <KpiRing
           on={entered} ringSide="left"
           title={t('performance.fact.attended')}
@@ -138,7 +138,7 @@ function Cockpit({ data, t, locale, entered, onChanged }: { data: ProviderPerfor
       </div>
 
       {/* Reihe B · Zaehler mit kleiner Anzeige */}
-      <div className="mt-7 grid gap-x-10 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-7 grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
         <Counter
           title={t('performance.fact.userNoShow')} value={f.user_no_show.count} on={entered}
           sub={f.disputes_open ? t('performance.userNoShowDisputes', { count: f.disputes_open }) : t('performance.userNoShowSub')}

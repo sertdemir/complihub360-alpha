@@ -511,7 +511,7 @@ export function SubscriptionPage() {
         </div>
 
         {/* C1 — drei Karten, gleiches Gewicht, kein Siegel. */}
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {plans.map((p) => (
             <section key={p.code} className="flex flex-col rounded-xl border border-stroke bg-surface px-5 py-5">
               <div className="flex-1 space-y-3">

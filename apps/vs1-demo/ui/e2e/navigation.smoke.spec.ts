@@ -259,3 +259,33 @@ test.describe('Wizard-Kopf', () => {
     });
   }
 });
+
+// ─── Seitentitel ─────────────────────────────────────────────────────────────
+// Der Titel haengt an der Route (hooks/useSeo.ts). Bis zum 29.11.2026 kannte
+// der Hook nur die oeffentlichen Seiten und tat fuer alle anderen nichts: wer
+// auf /pricing „Log in" klickte, sass auf der Anmeldeseite unter dem Titel
+// „Pricing · CompliHub360", mit /pricing als canonical. Nur beim Wechsel
+// INNERHALB der App zu sehen — ein frischer Aufruf zeigte „CompliHub360" —,
+// deshalb klickt dieser Test, statt die Seite direkt zu laden.
+test.describe('Seitentitel', () => {
+  test('wechselt mit der Route und nimmt den Kopf der oeffentlichen Seite nicht mit', async ({ page }) => {
+    await page.goto('/en/pricing', { waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveTitle('Pricing · CompliHub360');
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+
+    await page.locator('header').getByText('Log in', { exact: true }).first().click();
+    await expect(page).toHaveURL(/\/en\/login/);
+    await expect(page).toHaveTitle('Sign in · CompliHub360');
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
+    await expect(page.locator('meta[name="description"]')).toHaveCount(0);
+  });
+
+  test('ist uebersetzt', async ({ page }) => {
+    await page.goto('/de/login', { waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveTitle('Anmelden · CompliHub360');
+    await page.goto('/tr/wizard', { waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveTitle('Değerlendirme · CompliHub360');
+  });
+});
+

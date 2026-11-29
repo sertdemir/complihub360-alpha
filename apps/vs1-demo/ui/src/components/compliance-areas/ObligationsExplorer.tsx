@@ -326,7 +326,7 @@ export function ObligationsExplorer({ slug, selectedCountry }: Props) {
                         )}
                       </div>
 
-                      <dl className="mt-7 grid gap-px overflow-hidden rounded-xl border border-stroke-subtle bg-stroke-subtle tablet:grid-cols-2">
+                      <dl className="mt-7 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-stroke-subtle bg-stroke-subtle tablet:grid-cols-2">
                         {/* Three states, not two. A placeholder is a string
                             SHAPED like a citation — "National corporate income
                             tax act" — standing where a source belongs. Printed

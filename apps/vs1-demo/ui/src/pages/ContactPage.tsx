@@ -179,7 +179,7 @@ export function ContactPage() {
               </p>
             </Reveal>
 
-            <div className="mt-8 grid gap-5 md:grid-cols-2">
+            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
               {LANE_IDS.map((id, i) => {
                 const Icon = LANE_ICON[id];
                 return (
@@ -283,7 +283,7 @@ export function ContactPage() {
                       </div>
                     </fieldset>
 
-                    <div className="mt-7 grid gap-5 sm:grid-cols-2">
+                    <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2">
                       <FormField label={t('contact.form.name')} htmlFor="contact-name" error={fieldErrors.name}>
                         <Input id="contact-name" name="name" autoComplete="name" placeholder={t('contact.form.namePlaceholder')}
                           value={name} onChange={(e) => setName(e.target.value)} error={!!fieldErrors.name} />

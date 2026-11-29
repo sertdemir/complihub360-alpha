@@ -96,7 +96,7 @@ export function VerificationPage() {
               </Banner>
             )}
 
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
               <Stat label={t('verification.stat.status')} value={t(`verification.lifecycle.${v.lifecycle.status}`)}
                 badge={<Badge tone={LIFECYCLE_TONE[v.lifecycle.status]} size="sm" dot>{' '}</Badge>}
                 hint={<>{v.lifecycle.since ? t('verification.stat.since', { date: fmtDate(v.lifecycle.since, locale) }) : ''}{i18n.exists(`providerws:verification.lifecycleHint.${v.lifecycle.status}`) ? ` · ${t(`verification.lifecycleHint.${v.lifecycle.status}`, { date: fmtDate(v.lifecycle.grace_until, locale) })}` : ''}</>} />
@@ -145,7 +145,7 @@ export function VerificationPage() {
               </div>
             </Card>
 
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <Card styleVariant="outlined" className="space-y-3 p-5">
                 <div className="flex items-center justify-between"><h2 className="text-[15px] font-semibold text-fg">{t('verification.checklist.title')}</h2><Badge tone={reviewed === v.checklist.length ? 'success' : 'warning'} size="sm">{reviewed} / {v.checklist.length}</Badge></div>
                 {v.checklist.map((item) => (

@@ -88,7 +88,7 @@ function Row({ card, body, cardSide }: { card: ReactNode; body: ReactNode; cardS
       initial={{ opacity: 0, y: 28 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.6, ease: 'easeOut' }}
-      className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16"
+      className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16"
     >
       <div className={cardSide === 'right' ? 'lg:order-2' : ''}>{card}</div>
       <div className={cardSide === 'right' ? 'lg:order-1' : ''}>{body}</div>

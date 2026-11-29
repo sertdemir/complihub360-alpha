@@ -11,8 +11,15 @@ import { Avatar } from '../ui/Avatar';
 
 // ─── AdminShell ───────────────────────────────────────────────────────────────
 // The internal Control-Center frame (Figma page "Admin", 2966:4): always-dark
-// AppShell with MONITOR / PLATFORM / COMPLIANCE nav and an "All systems up"
-// pill instead of the provider badges. Admin-only surface — never public nav.
+// AppShell with MONITOR / PLATFORM / COMPLIANCE nav. Admin-only surface — never
+// public nav.
+//
+// Until 2026-11-29 the header carried a green "All systems up" pill. It was a
+// fixed string: nothing measured it, and the status page it stood for is not
+// wired yet (Uptime Kuma, /admin/status "wiring scheduled"). An all-clear that
+// nobody checked is exactly the false reassurance the DNA rules out — it would
+// have said "up" through an outage. Removed on the owner's decision; it comes
+// back when a real signal feeds it, and then with a red and an unknown state.
 
 const NAV: { group: string; items: { to: string; label: string; icon: typeof LayoutGrid; count?: string }[] }[] = [
   {
@@ -164,14 +171,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </button>
           {langSwitch}
           <ThemeToggle size={34} />
-          {/* emerald-400 is a fill stop, not a text stop: on its own 10% tint it
-              reads 1.80 in light. The DS success ramp carries the readable one
-              (5.84), and the dot takes success-500 for the 3:1 a graphic owes
-              (3.76). Dark keeps emerald-400 throughout - it measures 6.26 there. */}
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-3 py-1 text-[12px] font-medium text-success-700 ring-1 ring-inset ring-emerald-400/30 dark:text-emerald-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-success-500 dark:bg-emerald-400" />
-            All systems up
-          </span>
         </header>
         <main className={cn('flex-1 overflow-y-auto px-4 py-5 lg:px-8 lg:py-6')}>{children}</main>
       </div>

@@ -145,7 +145,7 @@ export function RiskMapSection() {
               <Lock size={13} /> {t('riskMap.unlock')}
             </a>
           </div>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {MATCH_PCTS.map((pct) => (
               <div
                 key={pct}

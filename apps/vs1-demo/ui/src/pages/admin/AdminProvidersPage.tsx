@@ -74,10 +74,10 @@ export function AdminProvidersPage() {
           <p className="mt-1 text-[13px] text-fg-secondary">Applications, re-verifications, change requests and expiring evidence — sorted by risk, then deadline.</p>
         </div>
         {error && <Banner status="warning" title={error} />}
-        {!queue && !error && <div className="grid gap-4 md:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} variant="rect" height={100} />)}</div>}
+        {!queue && !error && <div className="grid grid-cols-1 gap-4 md:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} variant="rect" height={100} />)}</div>}
         {queue && (
           <>
-            <div className="grid gap-4 md:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
               <KPICard label="Open items" value={queue.counts.total} />
               <KPICard label="High risk" value={queue.counts.high} />
               <KPICard label="New applications" value={queue.counts.applications} />
@@ -87,7 +87,10 @@ export function AdminProvidersPage() {
               {FILTERS.map((f) => <FilterChip key={f.key} selected={filter === f.key} onClick={() => setFilter(f.key)}>{f.label} · {count(f.key)}</FilterChip>)}
               <Input inputSize="sm" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search provider" className="ml-auto w-[260px]" />
             </div>
-            <Card styleVariant="outlined" className="overflow-hidden p-0">
+            {/* overflow-x-auto statt overflow-hidden: die Tabelle ist breiter als ein
+                Telefon, und abgeschnitten waren die hinteren Spalten samt der
+                Aktionen nicht erreichbar. */}
+            <Card styleVariant="outlined" className="overflow-x-auto p-0">
               {rows.length === 0 ? <EmptyState size="compact" title="Nothing in this view" description="No open items match the filter." /> : (
                 <table className="w-full text-[13px]">
                   <thead className="bg-surface-secondary text-[11px] font-semibold uppercase tracking-[0.08em] text-fg-tertiary">

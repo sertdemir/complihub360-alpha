@@ -160,7 +160,7 @@ function DomainView({ slug }: { slug: DomainSlug }) {
 
           {/* Kennzahl-Ringe wie Dashboard und Sitzungen: ohne Karte, Zahl nur im Kreis. */}
           {data && !empty && (
-            <div className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-3">
               <KpiRing
                 on={entered}
                 title={t('domainPage.kpiOpen')}
@@ -191,7 +191,7 @@ function DomainView({ slug }: { slug: DomainSlug }) {
 
           {/* Zweispaltig (3C): links Leerkarte/Matrix, Wissen, Anbieter — rechts
               der Assistent, der beim Scrollen stehen bleibt. */}
-          <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
             <div className="min-w-0">
               {/* 6B · Leerzustand: eine Karte, der Rest der Seite bleibt. */}
               {empty && (

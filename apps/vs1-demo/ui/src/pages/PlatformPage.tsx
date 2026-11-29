@@ -125,7 +125,7 @@ export function PlatformPage() {
               </p>
             </Reveal>
 
-            <Stagger className="mt-8 grid gap-5 md:grid-cols-3">
+            <Stagger className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
               {BENEFITS.map(({ id, icon: Icon }) => (
                 <StaggerItem key={id}>
                   <div className="h-full rounded-xl border border-stroke-subtle bg-surface p-6 shadow-[0_18px_44px_-30px_rgba(2,22,17,0.25)]">
@@ -168,7 +168,7 @@ export function PlatformPage() {
                 aria-hidden
                 className="absolute left-[1.6875rem] right-[calc(25%-1.6875rem)] top-[1.6875rem] hidden h-px bg-stroke-subtle md:block"
               />
-              <Stagger className="relative grid gap-9 md:grid-cols-4 md:gap-0">
+              <Stagger className="relative grid grid-cols-1 gap-9 md:grid-cols-4 md:gap-0">
                 {FLOW.map(({ id, icon: Icon }, i) => (
                   <StaggerItem key={id} className="md:pr-7">
                     <div className="flex h-[3.375rem] w-[3.375rem] items-center justify-center rounded-full border border-stroke-subtle bg-surface">
@@ -206,7 +206,7 @@ export function PlatformPage() {
               <p className="mt-4 text-body-md leading-relaxed text-fg-secondary">{t('platform.rules.lead')}</p>
             </Reveal>
 
-            <Stagger className="mt-9 grid gap-5 sm:grid-cols-2 desktop-s:grid-cols-4">
+            <Stagger className="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 desktop-s:grid-cols-4">
               {RULES.map(({ id, icon: Icon }) => (
                 <StaggerItem key={id}>
                   <div className="h-full rounded-xl border border-stroke-subtle bg-surface p-6 shadow-[0_18px_44px_-30px_rgba(2,22,17,0.25)]">

@@ -135,7 +135,7 @@ const ohneHinweis = (label: string) => label.replace(/\s*\([^)]*\)\s*$/, '');
 
 function ReadFields({ fields }: { fields: Array<{ label: string; value: string | null | undefined }> }) {
   return (
-    <dl className="grid gap-x-6 gap-y-3 md:grid-cols-2">
+    <dl className="grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2">
       {fields.map((f) => (
         <div key={f.label} className="min-w-0">
           <dt className="text-[12px] text-fg-tertiary">{ohneHinweis(f.label)}</dt>
@@ -209,7 +209,7 @@ export function ApplicationPage() {
           </Banner>
         )}
         {!app && !error && (
-          <div className="grid gap-4 lg:grid-cols-[264px_1fr]"><Skeleton variant="rect" height={280} /><Skeleton variant="rect" height={480} /></div>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[264px_1fr]"><Skeleton variant="rect" height={280} /><Skeleton variant="rect" height={480} /></div>
         )}
 
         {app && (
@@ -328,7 +328,7 @@ function AccountPanel({ app, settled, onSaved }: { app: Application; settled: bo
           { label: t('application.account.activeSince'), value: p.active_since != null ? String(p.active_since) : null },
         ]} />
       ) : (<>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <FormField label={t('application.account.name')} htmlFor="app-account-name" required>
           <Input id="app-account-name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
         </FormField>
@@ -337,7 +337,7 @@ function AccountPanel({ app, settled, onSaved }: { app: Application; settled: bo
           <FieldError id="app-account-contact_email" alert message={errFor('app-account-contact_email')} />
         </FormField>
       </div>
-      <div className="grid gap-4 md:grid-cols-[1fr_200px_200px]">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_200px_200px]">
         <FormField label={t('application.account.website')}><Input value={f.website_url} onChange={(e) => setF({ ...f, website_url: e.target.value })} placeholder="https://" /></FormField>
         <FormField label={t('application.account.languages')}><Input value={f.languages} onChange={(e) => setF({ ...f, languages: e.target.value })} /></FormField>
         <FormField label={t('application.account.region')} htmlFor="app-account-region">
@@ -405,7 +405,7 @@ function LegalPanel({ app, settled, onSaved, onGoToEvidence }: { app: Applicatio
           { label: t('application.legal.insuranceValidUntil'), value: fmtDate(c?.insurance_valid_until, i18n.resolvedLanguage || 'en') },
         ]} />
       ) : (<>
-      <div className="grid gap-4 md:grid-cols-[200px_1fr_240px]">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[200px_1fr_240px]">
         <FormField label={t('application.legal.entityType')} htmlFor="app-legal-entity_type" required>{req('entity_type')}</FormField>
         <FormField label={t('application.legal.registrationNumber')} htmlFor="app-legal-registration_number" required>{req('registration_number')}</FormField>
         {/* Befund P01 (28.11.2026): hier stand ein Eingabefeld, das nichts annahm.
@@ -420,14 +420,14 @@ function LegalPanel({ app, settled, onSaved, onGoToEvidence }: { app: Applicatio
           </p>
         </div>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <FormField label={t('application.legal.registeredAddress')} htmlFor="app-legal-registered_address" required>{req('registered_address')}</FormField>
-        <div className="grid gap-4 md:grid-cols-[1fr_160px]">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_160px]">
           <FormField label={t('application.legal.representative')} htmlFor="app-legal-representative_name" required>{req('representative_name')}</FormField>
           <FormField label={t('application.legal.representativeTitle')}><Input value={f.representative_title} onChange={set('representative_title')} /></FormField>
         </div>
       </div>
-      <div className="grid gap-4 md:grid-cols-[1fr_200px]">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_200px]">
         <FormField label={t('application.legal.insuranceProvider')}><Input value={f.insurance_provider} onChange={set('insurance_provider')} /></FormField>
         <FormField label={t('application.legal.insuranceValidUntil')}><Input type="date" value={f.insurance_valid_until} onChange={set('insurance_valid_until')} /></FormField>
       </div>
@@ -657,7 +657,7 @@ function ServiceCard({ service: s, changes, expanded, onToggle, onChanged }: { s
           ) : (
             <>
               <div className="flex items-start gap-3">
-                <div className="grid flex-1 gap-3 text-[12px] text-fg-secondary md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+                <div className="grid grid-cols-1 flex-1 gap-3 text-[12px] text-fg-secondary md:grid-cols-[1.6fr_1fr_1fr_1fr]">
                   <div>
                     <span className="block text-fg-tertiary">{t('application.services.priceRange')}</span>
                     <span>{priceLive}{priceRows.length > 0 && <span className="text-fg-tertiary"> · {t('application.change.live')}</span>}</span>
@@ -858,7 +858,7 @@ function TermsEditor({ service: s, pendingRows, onDone, onCancel }: { service: S
           </div>
         )}
       </fieldset>
-      <div className="grid gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
         {TERMS.map((k) => (
           <FormField key={k} label={label(k)} htmlFor={fid(k)}>
             <Input id={fid(k)} inputSize="sm" type="number" min={0} inputMode="numeric" value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })}
@@ -1038,7 +1038,7 @@ function AgreementsPanel({ app, locale, onChanged }: { app: Application; locale:
           {modal === 'billing_authorization'
             ? <MandateText t={t} />
             : <p className="text-[13px] leading-relaxed text-fg-secondary">{t('application.agreements.intro')}</p>}
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <FormField label={t('application.agreements.nameLabel')} htmlFor="app-agreement-name" required>
               <Input id="app-agreement-name" value={name} onChange={(e) => { setName(e.target.value); setNameMissing(false); }} error={nameMissing} {...errorAria('app-agreement-name', nameMissing)} />
               <FieldError id="app-agreement-name" alert message={nameMissing ? t('application.errors.agreementName') : null} />
@@ -1106,7 +1106,7 @@ function SubmitPanel({ app, onChanged, onGoTo }: { app: Application; onChanged: 
           {t('application.submit.failedBody')}
         </Banner>
       )}
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-2">
           <p className="text-[13px] font-medium text-fg">{t('application.submit.missingTitle')}</p>
           {missing.length === 0 && <p className="text-[12px] text-fg-tertiary">—</p>}

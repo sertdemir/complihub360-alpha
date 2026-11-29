@@ -190,7 +190,7 @@ export function DomainsAtlas() {
                 </div>
                 <hr className="my-6 border-stroke-subtle" />
                 <p className="text-body-4xs font-semibold uppercase tracking-[0.12em] text-fg-tertiary">{t('drawer.whatWeCover')}</p>
-                <ul className="mt-3.5 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                <ul className="mt-3.5 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
                   {/* Laenge aus der Sprachdatei: das Handover fuehrt je Bereich sechs bis
                       elf Leistungen, die anderen Sprachen bis zur Lokalisierung sechs. */}
                   {listOf(t(`${base}.cover`, { returnObjects: true })).map((c, i) => (

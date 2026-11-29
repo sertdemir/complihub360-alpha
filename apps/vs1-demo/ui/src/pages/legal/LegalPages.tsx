@@ -556,25 +556,31 @@ const STORAGE_KEYS: { name: string; scope: 'local' | 'session'; en: string; de: 
     de: 'Zustand des Demo-Logins. Wird nur im Demo-Modus geschrieben, nie im Produktivstand. Dort wird die Rolle bei Anfragen mitgeschickt.' },
 ];
 
+// Unter sm steht jeder Eintrag als Block: Schluessel, Ablage, Zweck untereinander.
+// Als dreispaltige Tabelle blieb der Zweck-Spalte auf dem Telefon die Breite
+// eines Buchstabens — der Text, um den es auf dieser Seite geht, lief als
+// senkrechte Zeichenkette aus dem Bild (UI-Check 2026-11-29). Es bleibt EINE
+// Tabelle: die Zellen werden per CSS umgestellt, die Kopfzeile ist unter sm
+// nur fuer Screenreader da, und ab sm sieht alles aus wie vorher.
 function StorageTable({ de }: { de: boolean }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-left text-[13px]">
-        <thead>
+    <div className="sm:overflow-x-auto">
+      <table className="block w-full border-collapse text-left text-[13px] sm:table">
+        <thead className="max-sm:sr-only">
           <tr className="border-b border-stroke-subtle text-fg-tertiary">
             <th className="py-2 pr-4 font-medium">{de ? 'Schlüssel' : 'Key'}</th>
             <th className="py-2 pr-4 font-medium">{de ? 'Ablage' : 'Storage'}</th>
             <th className="py-2 font-medium">{de ? 'Zweck' : 'Purpose'}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="block sm:table-row-group">
           {STORAGE_KEYS.map((k) => (
-            <tr key={k.name} className="border-b border-stroke-subtle/60 align-top">
-              <td className="py-2.5 pr-4 font-mono text-[12px] text-fg">{k.name}</td>
-              <td className="py-2.5 pr-4 whitespace-nowrap text-fg-tertiary">
+            <tr key={k.name} className="block border-b border-stroke-subtle/60 py-3 align-top sm:table-row sm:py-0">
+              <td className="block break-words font-mono text-[12px] text-fg sm:table-cell sm:py-2.5 sm:pr-4">{k.name}</td>
+              <td className="block whitespace-nowrap text-[12px] text-fg-tertiary sm:table-cell sm:py-2.5 sm:pr-4 sm:text-[13px]">
                 {k.scope === 'local' ? 'localStorage' : 'sessionStorage'}
               </td>
-              <td className="py-2.5 text-fg-secondary">{de ? k.de : k.en}</td>
+              <td className="mt-1.5 block text-fg-secondary sm:mt-0 sm:table-cell sm:py-2.5">{de ? k.de : k.en}</td>
             </tr>
           ))}
         </tbody>

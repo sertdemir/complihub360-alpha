@@ -1226,8 +1226,8 @@ export function ResultsRiskMap() {
 
                 {/* S1 (Figma 3693:4204): begrenzte Abdeckung auch fuer Gaeste —
                     dieselbe Matrix-Karte wie mit Konto (C2), neben den Teasern. */}
-                <div className={guestLimited ? 'mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]' : 'mt-6'}>
-                <div className="grid gap-5 sm:grid-cols-3">
+                <div className={guestLimited ? 'mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]' : 'mt-6'}>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
                   {anonProviders.slice(0, 3).map((p) => (
                     <div
                       key={p.public_ref}

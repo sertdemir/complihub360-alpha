@@ -204,7 +204,7 @@ export function OneMatchGuest({ provider: p, requestedMarkets, onReview }: {
       </div>
       <div
         data-testid="one-match-card"
-        className="grid gap-6 rounded-xl border border-stroke-subtle bg-surface-secondary px-6 py-5 lg:grid-cols-[230px_minmax(0,1fr)_220px] lg:items-center"
+        className="grid grid-cols-1 gap-6 rounded-xl border border-stroke-subtle bg-surface-secondary px-6 py-5 lg:grid-cols-[230px_minmax(0,1fr)_220px] lg:items-center"
       >
         <div className="flex items-center gap-3">
           <Lock size={18} className="shrink-0 text-fg-tertiary" aria-hidden />
@@ -214,7 +214,7 @@ export function OneMatchGuest({ provider: p, requestedMarkets, onReview }: {
             <p className="mt-1.5 text-body-md font-bold text-fg-brand">{t('results:partners.match', { pct: `${p.match}%` })}</p>
           </div>
         </div>
-        <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
           <Fact
             label={t('results:matchStates.factExpertise')}
             value={(matched.length ? matched : (p.area_codes ?? [])).map(names.area).join(' · ') || '—'}

@@ -189,7 +189,7 @@ export function BookingConfirmedView({ confirmation, provider, sessionLabel, row
   const id = confirmation.provider_identity;
   const initials = id.name.split(/\s+/).filter((w) => /^[A-Za-zÀ-ž]/.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || provider.letter;
   return (
-    <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_400px]">
+    <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_400px]">
       <section aria-labelledby="booked-heading" className="flex flex-col gap-4">
         <span className="text-body-2xs font-semibold uppercase tracking-[0.16em] text-fg-brand">{t('results:schedule.doneEyebrow')}</span>
         <h1 id="booked-heading" className="font-serif text-[2.375rem] font-bold leading-[1.12] text-fg">{t('common:states.bookingConfirmed.heading')}</h1>

@@ -141,7 +141,7 @@ export function ProviderIntakePage() {
       {state === 'error' && <Banner status="error" role="alert" title={t('intake.errorTitle')}>{t('intake.errorBody')}</Banner>}
       <div className="space-y-4 rounded-xl border border-stroke bg-surface-secondary/40 p-6">
         <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-fg-tertiary">{t('intake.secFirm')}</p>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {field(t('intake.name'), <>
             <Input id="intake-name" value={name} onChange={(e) => { setName(e.target.value); setServerName(false); }} placeholder="Studio Bianchi SRL"
               error={!!errFor('intake-name')} {...errorAria('intake-name', !!errFor('intake-name'))} />
@@ -149,7 +149,7 @@ export function ProviderIntakePage() {
           </>, 'intake-name')}
           {field(t('intake.website'), <Input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://…" />)}
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {field(t('intake.countries'), <Input value={countries} onChange={(e) => setCountries(e.target.value)} placeholder="IT, DE, AT" />)}
           {field(t('intake.languages'), <Input value={languages} onChange={(e) => setLanguages(e.target.value)} placeholder="IT, DE, EN" />)}
         </div>
@@ -175,7 +175,7 @@ export function ProviderIntakePage() {
         )}
         {/* Phase 3: kein Pseudonym — der Titel vor der Buchung entsteht im System. */}
         <p className="text-[12px] leading-relaxed text-fg-tertiary">{t('intake.titleNote')}</p>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {field(t('settings.regionLabel'), <Input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="Norditalien" />)}
           {field(t('settings.activeSinceLabel'), <>
             <Input id="intake-active-since" inputMode="numeric" maxLength={4} autoComplete="off" value={activeSince}

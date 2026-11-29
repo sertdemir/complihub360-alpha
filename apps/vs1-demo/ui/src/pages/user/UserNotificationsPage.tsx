@@ -147,7 +147,9 @@ export function UserNotificationsPage() {
             in eine eigene Zeile, sobald der Platz fehlt. */}
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <h1 className="font-serif text-[32px] font-bold leading-tight text-fg">
+            {/* 28 px unter sm: „Benachrichtigungen" ist in 32 px 323 px breit,
+                bei 360 px Bildschirm bleiben 320 — drei Pixel Ueberlauf. */}
+            <h1 className="font-serif text-[28px] font-bold leading-tight text-fg sm:text-[32px]">
               <span className="text-fg-accent-emphasis">{t('notifications.title')}</span>
             </h1>
             {/* Nur wenn es etwas zu zaehlen gibt. "0 ungelesen" ist keine
