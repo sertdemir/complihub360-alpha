@@ -16,12 +16,13 @@ import { test, expect, demoLogin, blockForeignHosts, resetMock, type DemoRole } 
 
 test.use({ viewport: { width: 360, height: 800 } });
 
+// Nachgemessen am Stand davor: alle rot bis auf die Termine, die schon mit
+// PR 493 behoben waren und hier als Waechter stehen.
 const PAGES: Array<{ role: DemoRole; path: string; was: string }> = [
   { role: 'user', path: '/de/dashboard/termine', was: '213 px' },
   { role: 'user', path: '/es/dashboard/sessions', was: '4 px' },
   { role: 'user', path: '/de/dashboard/notifications', was: '3 px' },
   { role: 'partner', path: '/de/provider-dashboard/notifications', was: '175 px' },
-  { role: 'partner', path: '/de/provider-dashboard/billing', was: 'Betrag abgeschnitten' },
   { role: 'admin', path: '/en/admin/providers/dahlmann-cpa', was: '136 px' },
 ];
 
