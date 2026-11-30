@@ -230,6 +230,20 @@ export function generateRelevantSubdomains(context: GeneratorContext): EnrichedS
 
 type Template = (typeof DomainTemplateLibrary)[ComplianceDomain][number];
 
+/** Vorlagen, deren Name ein EU-Regime ist. Fuer ein Nicht-EU-Land ohne
+ *  eigenen Eintrag entsteht daraus keine Zeile. */
+const EU_REGIME_TEMPLATES = new Set(['env-weee-registration', 'env-reach-substances', 'log-eori']);
+
+/** Eine Zeile ohne hinterlegte Rechtsquelle fuer ihr Land behauptet nichts:
+ *  Sie ist hoechstens "open" und nennt als offenen Punkt, ob und welche Regel
+ *  des Landes oder Bundesstaats gilt — auch wenn die Antworten des Nutzers die
+ *  EU-Vorlage tragen wuerden (Beta-QA 29.11.2026: "US batteries" unter
+ *  "Applies" ohne Quelle). */
+function withoutSource(evidence: Evidence, noSource: boolean): Evidence {
+    if (!noSource) return evidence;
+    return { ...evidence, state: 'open', decides: evidence.decides.includes('national_rule') ? evidence.decides : [...evidence.decides, 'national_rule'] };
+}
+
 /** Eine Zeile je Rechtsgrundlage und Phase (CW-F04).
  *
  *  Bis 19.11.2026 gab es je Vorlage EINE Zeile fuer alle Laender, und sie
@@ -264,6 +278,10 @@ function rowsPerSource(
         // die EU-Pflicht (PPWR, Intrastat). Fuer ein Nicht-EU-Land ohne eigenen
         // Eintrag gibt es dazu nichts zu sagen — keine Zeile, statt "PPWR · US".
         if (!own && !inEu && EVIDENCE_RULES[template.id]?.requires.includes('eu_market')) continue;
+        // Dasselbe gilt fuer Vorlagen, die ein EU-Regime beim Namen nennen
+        // (Beta-QA 29.11.2026: "US WEEE", "US REACH", "US EORI"). Ohne eigenen
+        // Landeseintrag waere die Zeile eine Spiegelregel, die es so nicht gibt.
+        if (!own && !inEu && EU_REGIME_TEMPLATES.has(template.id)) continue;
         const key: Group['key'] = own ? c : fallback && (fallbackScope === 'placeholder' || inEu) ? 'default' : null;
         const entry = own ?? (key === 'default' ? fallback ?? null : null);
         const phase = per.phase[c] === 'planned' ? 'planned' : 'current';
@@ -297,7 +315,7 @@ function rowsPerSource(
             markets: g.countries,
             phase: g.phase,
             focus: isFocus,
-            evidence: evaluateEvidence(template.id, per.factsFor(g.countries), { ...per.row, euRow: inEu }),
+            evidence: withoutSource(evaluateEvidence(template.id, per.factsFor(g.countries), { ...per.row, euRow: inEu }), scope === 'placeholder'),
             source: scope === 'placeholder' ? undefined : g.entry?.source,
             scope,
             penalty: g.entry?.penalty,

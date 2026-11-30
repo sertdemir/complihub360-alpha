@@ -486,7 +486,8 @@
       "cross_border_shipping": "ob Sie über Grenzen versenden",
       "packaging_none": "was bei Ihren Waren als Verpackung gilt – Sie haben angegeben, keine zu verwenden",
       "establishment_assessment": "wie das Recht dieses Marktes Ihren Sitz einordnet",
-      "packaging_assessment": "welche Verpackungsrolle Ihnen das Recht dieses Marktes zuweist"
+      "packaging_assessment": "welche Verpackungsrolle Ihnen das Recht dieses Marktes zuweist",
+      "national_rule": "welche Regel dieses Landes oder Bundesstaats das abdeckt – dafür haben wir noch keine Quelle"
     },
     "factPlanned": {
       "eu_market": "Sie planen, in die EU zu verkaufen"

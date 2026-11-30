@@ -522,7 +522,8 @@
       "cross_border_shipping": "whether you ship across borders",
       "packaging_none": "what counts as packaging for your goods — you told us you use none",
       "establishment_assessment": "how the law of this market treats your place of establishment",
-      "packaging_assessment": "which packaging role the law of this market assigns to you"
+      "packaging_assessment": "which packaging role the law of this market assigns to you",
+      "national_rule": "which rule of this country or state covers this — we have no source for it yet"
     },
     "factPlanned": {
       "eu_market": "you plan to sell into the EU"

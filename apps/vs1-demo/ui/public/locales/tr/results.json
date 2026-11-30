@@ -486,7 +486,8 @@
       "cross_border_shipping": "sınır ötesine gönderim yapıp yapmadığınız",
       "packaging_none": "mallarınızda neyin ambalaj sayıldığı; hiç ambalaj kullanmadığınızı belirttiniz",
       "establishment_assessment": "bu pazarın hukukunun işletme yerinizi nasıl değerlendirdiği",
-      "packaging_assessment": "bu pazarın hukukunun size hangi ambalaj rolünü verdiği"
+      "packaging_assessment": "bu pazarın hukukunun size hangi ambalaj rolünü verdiği",
+      "national_rule": "bu ülkenin veya eyaletin hangi kuralının bunu kapsadığı; bunun için henüz bir kaynağımız yok"
     },
     "factPlanned": {
       "eu_market": "AB’ye satış yapmayı planlıyorsunuz"

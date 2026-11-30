@@ -307,6 +307,36 @@ describe('rows per legal source and phase (CW-F04)', () => {
     expect(answeredQuestions({ packaging: ['not-sure'], establishment: ['not-sure'] }).answered.size).toBe(0);
   });
 
+  // Beta-QA 29.11.2026 (S4, T04, T13): "US batteries" und "US WEEE" standen ohne
+  // Quelle unter "Applies", dazu "US EORI" und "US REACH".
+  describe('rows without a legal source for their country', () => {
+    const us = { country: 'US', markets: ['US'], details: { ...base, establishment: ['US'], eprProducts: ['electronics', 'batteries-inside'], packaging: ['packaged'] } };
+    const all = [ComplianceDomain.ENVIRONMENT, ComplianceDomain.LOGISTICS, ComplianceDomain.PRODUCT];
+
+    it('EU regimes are not mirrored onto a non-EU market: no US WEEE, US REACH or US EORI row', () => {
+      const ids = rows(us, all).map((r) => r.id);
+      for (const id of ['env-weee-registration', 'env-reach-substances', 'log-eori']) expect(ids, id).not.toContain(id);
+      // Die EU-Zeilen selbst bleiben.
+      const de = rows({ ...us, markets: ['US', 'DE'] }, all);
+      for (const id of ['env-weee-registration', 'env-reach-substances', 'log-eori']) expect(of(de, id).flatMap((r) => r.markets), id).toEqual(['DE']);
+      // Ein Nicht-EU-Land mit eigenem Eintrag behaelt seine Zeile.
+      expect(of(rows({ country: 'UK', markets: ['UK'], details: { ...base, establishment: ['UK'] } }, all), 'log-eori').map((r) => r.markets)).toEqual([['UK']]);
+    });
+
+    it('a row without a source is never "applies" or "likely": it stays open and names the missing rule', () => {
+      const sourceless = rows(us, all).filter((r) => r.scope === 'placeholder');
+      expect(sourceless.map((r) => r.id)).toContain('env-batteries-epr');
+      for (const r of sourceless) {
+        expect(r.source, r.id).toBeUndefined();
+        expect(r.evidence.state, r.id).toBe('open');
+        expect(r.evidence.decides, r.id).toContain('national_rule');
+      }
+      // Dieselben Antworten tragen die EU-Zeile mit Quelle weiterhin.
+      const eu = of(rows({ ...us, markets: ['US', 'DE'] }, all), 'env-batteries-epr').find((r) => r.markets.includes('DE'))!;
+      expect([eu.evidence.state, eu.evidence.decides, !!eu.source]).toEqual(['confirmed', [], true]);
+    });
+  });
+
   it('without perCountry the collected row stays as it was (dashboard)', () => {
     const old = generateRelevantSubdomains({ countries: ['DE', 'US'] as never, focusDomains: [ComplianceDomain.TAX] }).filter((r) => r.id === 'tax-vat-registration');
     expect(old).toHaveLength(1);
