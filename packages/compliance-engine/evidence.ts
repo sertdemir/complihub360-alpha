@@ -53,7 +53,10 @@ export type DecidingQuestion =
   /** Sitz bzw. Verpackungs-Taetigkeit sind beantwortet; offen ist, was das
    *  Recht des Marktes daraus macht. Keine Wizard-Frage. */
   | 'establishment_assessment'
-  | 'packaging_assessment';
+  | 'packaging_assessment'
+  /** Fuer dieses Land ist keine Rechtsquelle hinterlegt: offen ist, ob und
+   *  welche Regel des Landes oder Bundesstaats gilt. Keine Wizard-Frage. */
+  | 'national_rule';
 
 /** Bekannt wahr (true), bekannt falsch (false), unbekannt (fehlt). */
 export type Facts = Partial<Record<Fact, boolean>>;
