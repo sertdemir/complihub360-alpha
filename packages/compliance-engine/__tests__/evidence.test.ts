@@ -81,9 +81,9 @@ describe('evidence · current and planned markets (Core Wizard Handover v1.1)', 
   });
   it('CW-F02: the seat is not silently added to a narrowed check', () => {
     expect(countryPhases({ markets: ['US', 'DE'], details: { establishment: ['DE'], checkScope: { mode: 'countries', countries: ['US'] } } }))
-      .toEqual({ current: ['US'], planned: [], outsideScope: ['DE'] });
+      .toEqual({ current: ['US'], planned: [], outsideScope: ['DE'], seat: [] });
     expect(countryPhases({ markets: ['US'], details: { establishment: ['FR'], checkScope: { mode: 'countries', countries: ['US'] } } }))
-      .toEqual({ current: ['US'], planned: [], outsideScope: ['FR'] });
+      .toEqual({ current: ['US'], planned: [], outsideScope: ['FR'], seat: [] });
   });
   it('CW-F02: the scope as asked — "all current" with unknown markets is not an empty, complete check', () => {
     expect(checkScopeOf({ checkScope: { mode: 'countries', countries: ['us', 'US', 'x'] } })).toEqual({ mode: 'countries', countries: ['US'] });
@@ -114,7 +114,7 @@ describe('evidence · current and planned markets (Core Wizard Handover v1.1)', 
     const a = { markets: ['US'], details: { plannedMarkets: ['DE', 'FR'], stock: ['US', 'NL'], stockStatus: { US: 'confirmed', NL: 'confirmed' }, plannedStock: ['DE'], plannedStockStatus: { DE: 'unconfirmed' } } };
     // Ohne Lagerregeln: hier geht es um die Lagerorte selbst, nicht um eine Regel.
     const r = assessmentOf(a, []);
-    expect(r.assessed).toEqual({ current: ['US'], planned: ['DE', 'FR'] });
+    expect(r.assessed).toEqual({ current: ['US'], planned: ['DE', 'FR'], seat: [] });
     expect(r.storage.locations).toEqual([
       { country: 'US', phase: 'current', confirmation: 'confirmed', also_market: true, assessed: false, reason: 'no_rule', covered: false, checks: [] },
       { country: 'NL', phase: 'current', confirmation: 'confirmed', also_market: false, assessed: false, reason: 'no_rule', covered: false, checks: [] },
@@ -122,12 +122,12 @@ describe('evidence · current and planned markets (Core Wizard Handover v1.1)', 
     ]);
     // Auch ohne erhobene Verkaufsexpansion: das Lagerland bleibt, kein Markt entsteht.
     const noExpansion = assessmentOf({ markets: ['US'], details: { stock: ['US'], plannedStock: ['NL'], plannedStockStatus: { NL: 'confirmed' } } });
-    expect(noExpansion.assessed).toEqual({ current: ['US'], planned: [] });
+    expect(noExpansion.assessed).toEqual({ current: ['US'], planned: [], seat: [] });
     expect(noExpansion.storage.locations.map((l) => [l.country, l.phase, l.also_market])).toEqual([['US', 'current', true], ['NL', 'planned', false]]);
   });
   it('CW-F01: a storage country is neither a market nor a fact', () => {
     const a = { markets: ['US'], details: { stock: ['US'], plannedStock: ['DE', 'FR'] } };
-    expect(countryPhases(a)).toEqual({ current: ['US'], planned: [], outsideScope: [] });
+    expect(countryPhases(a)).toEqual({ current: ['US'], planned: [], outsideScope: [], seat: [] });
     expect(factsFromAnswers(a)).toEqual(factsFromAnswers({ markets: ['US'], details: { stock: ['US'], plannedStock: ['no-other'] } }));
   });
   it('planned EU markets reach the facts even when today is US-only', () => {
@@ -137,13 +137,42 @@ describe('evidence · current and planned markets (Core Wizard Handover v1.1)', 
   it('CW-F05: a planned establishment country is assessed as planned — without inventing an expansion', () => {
     const founder = { country: 'DE', markets: [], details: { marketsStatus: 'not-yet', establishment: ['not-yet'], plannedEstablishment: ['DE'] } };
     expect(marketPhases(founder)).toEqual({ current: [], planned: [], outsideScope: [] });
-    expect(countryPhases(founder)).toEqual({ current: [], planned: ['DE'], outsideScope: [] });
+    expect(countryPhases(founder)).toEqual({ current: [], planned: ['DE'], outsideScope: [], seat: [] });
     // Der Sitz ist kein Verkaufsmarkt: kein eu_market-Fakt aus dem Gruendungsland.
     expect(factsFromAnswers(founder).eu_market).toBeUndefined();
   });
-  it('CW-F05: an existing establishment without sales is assessed as current', () => {
-    expect(countryPhases({ country: 'FR', markets: [], details: { establishment: ['FR'] } })).toEqual({ current: ['FR'], planned: [], outsideScope: [] });
-    expect(countryPhases({ markets: ['US'], details: { establishment: ['US'], plannedMarkets: ['DE'] } })).toEqual({ current: ['US'], planned: ['DE'], outsideScope: [] });
+  it('CW-F05: an existing establishment without sales is still assessed', () => {
+    expect(countryPhases({ country: 'FR', markets: [], details: { establishment: ['FR'] } })).toEqual({ current: ['FR'], planned: [], outsideScope: [], seat: [] });
+    expect(countryPhases({ markets: ['US'], details: { establishment: ['US'], plannedMarkets: ['DE'] } })).toEqual({ current: ['US'], planned: ['DE'], outsideScope: [], seat: [] });
+    // Kein Land ausser dem Sitz: er bleibt die volle Auswertung, bei jedem Ziel.
+    expect(countryPhases({ markets: [], details: { establishment: ['FR'], goals: ['starting'] } })).toEqual({ current: ['FR'], planned: [], outsideScope: [], seat: [] });
+  });
+
+  // Beta-QA 29.11.2026 (T02, T03, T06, T14): Der Sitz wurde zum Absatzmarkt.
+  describe('the seat is assessed separately and never becomes a sales market', () => {
+    const t02 = (goals: string[] | undefined) => ({ markets: ['DE'], details: { establishment: ['UK'], offering: ['physical'], customers: 'consumers', channels: ['own-site'], ...(goals ? { goals } : {}) } });
+
+    it('T02 — sales in Germany, seat in the UK: Germany stays the only sales market', () => {
+      for (const goal of ['check', 'ongoing', 'provider', 'other']) {
+        expect(countryPhases(t02([goal])), goal).toEqual({ current: ['DE'], planned: [], outsideScope: [], seat: ['UK'] });
+      }
+      expect(assessmentOf(t02(['check'])).assessed).toEqual({ current: ['DE'], planned: [], seat: ['UK'] });
+      // Der Sitz setzt keinen Marktfakt.
+      expect(factsFromAnswers(t02(['check'])).eu_market).toBe(true);
+    });
+
+    it('with the goals "starting" or "expanding" alone the seat is not assessed', () => {
+      for (const goals of [['starting'], ['expansion'], ['starting', 'expansion']]) {
+        expect(countryPhases(t02(goals)).seat, goals.join('+')).toEqual([]);
+      }
+      // Ein passendes Ziel daneben genuegt; ohne Zielangabe wird der Sitz geprueft.
+      expect(countryPhases(t02(['expansion', 'check'])).seat).toEqual(['UK']);
+      expect(countryPhases(t02(undefined)).seat).toEqual(['UK']);
+    });
+
+    it('a seat that is also a sales market is just a market', () => {
+      expect(countryPhases({ markets: ['DE', 'UK'], details: { establishment: ['UK'], goals: ['check'] } })).toEqual({ current: ['DE', 'UK'], planned: [], outsideScope: [], seat: [] });
+    });
   });
 
   it('nothing stated means nothing assessed — no default country', () => {
@@ -233,9 +262,10 @@ describe('rows per legal source and phase (CW-F04)', () => {
     const ph = countryPhases(a);
     const phase: Record<string, 'current' | 'planned'> = {};
     for (const c of [...ph.current, ...ph.planned]) phase[c] = ph.current.includes(c) ? 'current' : 'planned';
+    for (const c of ph.seat) phase[c] ??= 'current';
     return generateRelevantSubdomains({
       countries: Object.keys(phase) as never, focusDomains: domains, facts: factsFromAnswers(a),
-      perCountry: { phase, factsFor: (cs) => factsFromAnswers(a, cs), row: answeredQuestions(a.details) },
+      perCountry: { phase, factsFor: (cs) => factsFromAnswers(a, cs), row: answeredQuestions(a.details), seat: ph.seat },
     }).filter((r) => r.focus);
   };
   const of = (rs: ReturnType<typeof rows>, id: string) => rs.filter((r) => r.id === id);
@@ -263,11 +293,11 @@ describe('rows per legal source and phase (CW-F04)', () => {
     expect(new Set(vat.map((r) => r.key)).size).toBe(2);
   });
 
-  it('Türkiye → Germany, US, Italy: four rows, none cites another country, planned rows carry no deadline', () => {
+  it('Türkiye → Germany, US, Italy: four rows, none cites another country, no row carries a deadline', () => {
     const vat = of(rows({ country: 'TR', markets: ['TR'], details: { ...base, establishment: ['TR'], plannedMarkets: ['DE', 'US', 'IT'] } }, [ComplianceDomain.TAX]), 'tax-vat-registration');
     expect(vat.map((r) => [r.markets.join('+'), r.phase, r.source, r.dueDays ?? null])).toEqual([
-      ['TR', 'current', 'KDV Kanunu No. 3065', 26],
-      ['DE', 'planned', 'UStG §18 / §18i (OSS)', null],
+      ['TR', 'current', 'KDV Kanunu No. 3065', null],
+      ['DE', 'planned', 'UStG §18', null],
       ['US', 'planned', 'State economic-nexus rules (post-Wayfair)', null],
       ['IT', 'planned', 'Testo unico IVA (D.Lgs. 10/2026), vorher DPR 633/1972 Art. 35', null],
     ]);
@@ -307,6 +337,32 @@ describe('rows per legal source and phase (CW-F04)', () => {
     expect(answeredQuestions({ packaging: ['not-sure'], establishment: ['not-sure'] }).answered.size).toBe(0);
   });
 
+  it('T02 — a seat-only country gets only the checks that hang on the seat, marked as such; no UK VAT row', () => {
+    const all = rows({ markets: ['DE'], details: { ...base, establishment: ['UK'], goals: ['check'] } }, [ComplianceDomain.TAX, ComplianceDomain.CORPORATE, ComplianceDomain.PRODUCT]);
+    const uk = all.filter((r) => r.markets.includes('UK'));
+    expect(uk.length).toBeGreaterThan(0);
+    for (const r of uk) {
+      expect(r.basis, r.id).toBe('establishment');
+      expect(r.markets, r.id).toEqual(['UK']);
+      expect(EVIDENCE_RULES[r.id].requires, r.id).toContain('established_in_market');
+    }
+    expect(uk.map((r) => r.id)).not.toContain('tax-vat-registration');
+    // Die deutschen Zeilen sind Absatzmarkt-Zeilen ohne Kennzeichen.
+    const de = of(all, 'tax-vat-registration');
+    expect(de.map((r) => [r.markets.join('+'), r.basis])).toEqual([['DE', undefined]]);
+  });
+
+  it('no row carries a filing rhythm or "typical days", and a penalty only with its cited basis', () => {
+    const all = rows({ country: 'DE', markets: ['DE', 'FR', 'UK', 'US', 'TR'], details: { ...base, establishment: ['DE'] } }, Object.values(ComplianceDomain));
+    expect(all.length).toBeGreaterThan(20);
+    for (const r of all) {
+      expect([r.due, r.dueDays], r.key).toEqual([undefined, undefined]);
+      if (r.penalty || r.penaltyMaxEur != null) expect(r.penaltyCeiling?.basis, r.key).toBeTruthy();
+    }
+    // Die belegte Obergrenze bleibt.
+    expect(of(all, 'tax-vat-registration').find((r) => r.markets.includes('DE'))!.penaltyCeiling?.basis).toBe('AO § 152 Abs. 10');
+  });
+
   // Beta-QA 29.11.2026 (S4, T04, T13): "US batteries" und "US WEEE" standen ohne
   // Quelle unter "Applies", dazu "US EORI" und "US REACH".
   describe('rows without a legal source for their country', () => {
@@ -323,13 +379,13 @@ describe('rows per legal source and phase (CW-F04)', () => {
       expect(of(rows({ country: 'UK', markets: ['UK'], details: { ...base, establishment: ['UK'] } }, all), 'log-eori').map((r) => r.markets)).toEqual([['UK']]);
     });
 
-    it('a row without a source is never "applies" or "likely": it stays open and names the missing rule', () => {
+    it('a row without a source is never "applies" or "likely": it stays open — missing coverage, not a question to the user', () => {
       const sourceless = rows(us, all).filter((r) => r.scope === 'placeholder');
       expect(sourceless.map((r) => r.id)).toContain('env-batteries-epr');
       for (const r of sourceless) {
         expect(r.source, r.id).toBeUndefined();
         expect(r.evidence.state, r.id).toBe('open');
-        expect(r.evidence.decides, r.id).toContain('national_rule');
+        expect(r.evidence.decides, r.id).not.toContain('national_rule');
       }
       // Dieselben Antworten tragen die EU-Zeile mit Quelle weiterhin.
       const eu = of(rows({ ...us, markets: ['US', 'DE'] }, all), 'env-batteries-epr').find((r) => r.markets.includes('DE'))!;

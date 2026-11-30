@@ -122,3 +122,26 @@ describe('ObligationClusters · outside the chosen areas', () => {
     expect(within(vat).getByText('why.onlyArea')).toBeInTheDocument();
   });
 });
+
+// ─── Beta-QA 29.11.2026: Sitzland und fehlende Abdeckung ─────────────────────
+describe('ObligationClusters · seat and missing coverage', () => {
+  it('a seat row is tagged without opening it, and says why in its explanation', () => {
+    render(<ObligationClusters rows={[
+      row({ title: 'Corporate tax', market: 'UK', evidence: 'confirmed', supports: ['established_in_market'], seat: true }),
+      row({ title: 'VAT', market: 'DE', evidence: 'confirmed', supports: ['online_sales'] }),
+    ]} />);
+    const [corp, vat] = screen.getAllByTestId('obligation-row');
+    expect(within(corp).getByTestId('row-seat')).toHaveTextContent('seatTag');
+    expect(within(vat).queryByTestId('row-seat')).toBeNull();
+    fireEvent.click(within(corp).getByRole('button', { name: /why\.toggle/ }));
+    expect(within(corp).getByTestId('why-seat')).toHaveTextContent('why.seat');
+  });
+
+  it('a row without a source states the missing coverage — not as a question to the user', () => {
+    render(<ObligationClusters rows={[row({ title: 'Batteries', market: 'US', evidence: 'open', noSource: true, law: 'No named source yet' })]} />);
+    const [r] = screen.getAllByTestId('obligation-row');
+    fireEvent.click(within(r).getByRole('button', { name: /why\.toggle/ }));
+    expect(within(r).getByTestId('why-no-coverage')).toHaveTextContent('why.noCoverage');
+    expect(within(r).queryByText(/why\.decides/)).toBeNull();
+  });
+});

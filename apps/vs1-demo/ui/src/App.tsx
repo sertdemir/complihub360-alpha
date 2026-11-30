@@ -7,6 +7,7 @@ import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate, usePa
 import { useTranslation } from "react-i18next";
 import { supportedLngs } from "./i18n/config";
 import { SiteHeader } from "./components/layout/SiteHeader";
+import { BuildTag } from './components/layout/BuildTag';
 import { AccountSwitcher } from "./components/shared/AccountSwitcher";
 import { HomePage } from "./pages/HomePage";
 import { PlatformPage } from "./pages/PlatformPage";
@@ -210,6 +211,7 @@ function AppContent() {
                 fokussierbar, ohne ihn in die Tab-Reihenfolge zu haengen. */}
             <SkipToContent />
             <SiteHeader />
+            <BuildTag />
             <SessionExpiryWatcher />
             <div id="main-content" tabIndex={-1} className="outline-none">
             <Routes location={location}>

@@ -27,6 +27,8 @@ export type ClusterRow = {
   sourceUrl?: string;
   law?: string;
   noSource?: boolean;
+  /** Geprueft, weil das Unternehmen dort seinen Sitz hat — kein Absatzmarkt. */
+  seat?: boolean;
   penalty?: string;
   radar?: boolean;
   evidence: EvidenceState;
@@ -75,6 +77,8 @@ function WhyPanel({ row, id }: { row: ClusterRow; id: string }) {
   }
   return (
     <div id={id} className="mt-2 rounded-md bg-surface-secondary px-3.5 py-3 text-body-2xs leading-relaxed text-fg">
+      {/* Sitzland: getrennt geprueft, kein Absatzmarkt (Beta-QA 29.11.2026, T02). */}
+      {row.seat && <p className="mb-1 font-semibold" data-testid="why-seat">{t('why.seat')}</p>}
       {/* "You chose this area" stimmt nur fuer gewaehlte Bereiche. */}
       {row.outside && <p className="mb-1">{t('why.outside')}</p>}
       {row.supports.filter((k) => k !== 'eu_market').length === 0 ? (
@@ -89,6 +93,8 @@ function WhyPanel({ row, id }: { row: ClusterRow; id: string }) {
           <span className="font-semibold">{t('why.decides')}</span> {join(row.decides, 'why.ask')}.
         </p>
       )}
+      {/* Uns fehlt die Quelle: fehlende Abdeckung, keine Frage an den Nutzer. */}
+      {row.noSource && <p className="mt-1 text-fg-secondary" data-testid="why-no-coverage">{t('why.noCoverage')}</p>}
     </div>
   );
 }
@@ -110,6 +116,12 @@ function Row({ row }: { row: ClusterRow }) {
       <span className="col-span-2 row-start-2 min-w-0 lg:col-span-1 lg:row-start-auto">
         <span className="block text-body-md font-bold text-fg">
           {row.title}
+          {/* Sichtbar ohne Aufklappen: die Zeile haengt am Sitz, nicht an einem Absatzmarkt. */}
+          {row.seat && (
+            <span data-testid="row-seat" className="ml-2 inline-flex translate-y-[-1px] items-center rounded-full bg-surface-tertiary px-2 py-0.5 align-middle text-body-3xs font-semibold text-fg-secondary">
+              {t('seatTag')}
+            </span>
+          )}
           {row.outside && (
             <span className="ml-2 inline-flex translate-y-[-1px] items-center whitespace-nowrap rounded-full bg-surface-tertiary px-2 py-0.5 align-middle text-body-3xs font-semibold text-fg-secondary">
               {t('outsideTag')}

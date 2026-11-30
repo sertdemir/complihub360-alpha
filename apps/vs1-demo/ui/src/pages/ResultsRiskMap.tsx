@@ -117,6 +117,8 @@ type Obligation = {
    *  `law` traegt dann "Noch keine benannte Quelle", gedaempft und kursiv
    *  wie auf den Bereichsseiten — nie den zitatfoermigen Platzhalter. */
   noSource?: boolean;
+  /** Geprueft, weil das Unternehmen dort seinen Sitz hat — kein Absatzmarkt. */
+  seat?: boolean;
   /** Die Bussgeld-Zeile allein. Mobil steht sie unter der Quelle (Canvas
    *  N1); `detail` bleibt fuer das PDF die zusammengesetzte Zeile. */
   penalty?: string;
@@ -206,6 +208,7 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
     domain: l.domain,
     area: areaSlugOfLaw(l) ?? undefined,
     noSource: l.source_scope === 'placeholder' || undefined,
+    seat: l.basis === 'establishment' || undefined,
     severity: l.severity as Severity,
     // Der Engine-Titel ist englisch; die Sprachdateien fuehren ihn fuer alle
     // Pflichten (markets.obligations.<id>, Waechter: obligationText.test.ts).
@@ -622,7 +625,7 @@ export function ResultsRiskMap() {
     o.state.kind === 'confirmed' ? 'confirmed' : o.state.kind === 'likely' ? 'likely' : 'open';
   const clusterRows: ClusterRow[] = rows.map((o) => ({
     title: o.title, severity: o.severity, market: o.market, due: o.due, dueSub: o.dueSub,
-    sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, penalty: o.penalty,
+    sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, seat: o.seat, penalty: o.penalty,
     radar: o.radar, evidence: evidenceOf(o), supports: o.supports ?? [], decides: o.decides ?? [],
     rowKey: o.rowKey, phase: o.phase,
     outside: o.outside, area: o.area,

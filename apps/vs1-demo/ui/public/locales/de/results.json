@@ -453,6 +453,8 @@
     "onlyArea": "Sie haben diesen Bereich gewählt. Noch zeigt nichts in Ihren Angaben, dass diese Pflicht greift.",
     "outside": "Diesen Bereich haben Sie nicht gewählt — wir haben ihn für Ihre Märkte geprüft.",
     "nothingYet": "Noch zeigt nichts in Ihren Angaben, dass diese Pflicht greift.",
+    "seat": "Weil Ihr Unternehmen dort seinen Sitz hat.",
+    "noCoverage": "Für dieses Land oder diesen Bundesstaat haben wir noch keine amtliche Quelle. Das bedeutet nicht, dass es keine Pflichten gibt.",
     "fact": {
       "consumer_sales": "Sie verkaufen an Verbraucher",
       "business_sales": "Sie verkaufen an Unternehmen",
@@ -486,8 +488,7 @@
       "cross_border_shipping": "ob Sie über Grenzen versenden",
       "packaging_none": "was bei Ihren Waren als Verpackung gilt – Sie haben angegeben, keine zu verwenden",
       "establishment_assessment": "wie das Recht dieses Marktes Ihren Sitz einordnet",
-      "packaging_assessment": "welche Verpackungsrolle Ihnen das Recht dieses Marktes zuweist",
-      "national_rule": "welche Regel dieses Landes oder Bundesstaats das abdeckt – dafür haben wir noch keine Quelle"
+      "packaging_assessment": "welche Verpackungsrolle Ihnen das Recht dieses Marktes zuweist"
     },
     "factPlanned": {
       "eu_market": "Sie planen, in die EU zu verkaufen"
@@ -517,6 +518,7 @@
     "profileBodyGeneric": "Sie kommen von Anbietern, die im selben Markt arbeiten, aber nicht in dem angefragten Bereich. Eine Buchung bieten wir von hier aus nicht an."
   },
   "outsideTag": "Außerhalb Ihrer gewählten Bereiche",
+  "seatTag": "Weil Ihr Unternehmen dort seinen Sitz hat",
   "plannedTag": "geplant",
   "duePlanned": "sobald Sie dort starten",
   "euBasis": "EU-Grundlage: {{act}}",

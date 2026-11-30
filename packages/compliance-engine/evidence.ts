@@ -53,10 +53,7 @@ export type DecidingQuestion =
   /** Sitz bzw. Verpackungs-Taetigkeit sind beantwortet; offen ist, was das
    *  Recht des Marktes daraus macht. Keine Wizard-Frage. */
   | 'establishment_assessment'
-  | 'packaging_assessment'
-  /** Fuer dieses Land ist keine Rechtsquelle hinterlegt: offen ist, ob und
-   *  welche Regel des Landes oder Bundesstaats gilt. Keine Wizard-Frage. */
-  | 'national_rule';
+  | 'packaging_assessment';
 
 /** Bekannt wahr (true), bekannt falsch (false), unbekannt (fehlt). */
 export type Facts = Partial<Record<Fact, boolean>>;
@@ -330,24 +327,40 @@ export function storageOf(details: unknown): { current: StorageAnswer; planned: 
   };
 }
 
-/** Alle Laender, die ausgewertet werden: die Maerkte aus `marketPhases`, dazu
- *  der Sitz (heute) und das geplante Gruendungsland (geplant). Ein Gruender
- *  ohne Verkaeufe bekommt so eine Auswertung fuer sein Gruendungsland, ohne
- *  eine Expansion erfinden zu muessen (Feedback CW-F05, 19.11.2026). Der Sitz
- *  ist dabei kein Verkaufsmarkt: die Fakten (eu_market, established_in_market)
- *  rechnen weiter nur mit `marketPhases`. */
-export function countryPhases(answers: { markets?: unknown; country?: unknown; details?: unknown } | null | undefined): { current: string[]; planned: string[]; outsideScope: string[] } {
+/** Ziele, bei denen das Sitzland zusaetzlich geprueft wird: bestehende
+ *  Compliance pruefen, laufende Pflichten, Anbieterwechsel, "etwas anderes".
+ *  Bei "neu gruenden" und "expandieren" allein nicht (Festlegung der
+ *  Mitgruenderin, 30.11.2026). */
+const SEAT_GOALS = new Set(['check', 'ongoing', 'provider', 'other', 'not-sure', 'problem']);
+
+/** Alle Laender, die ausgewertet werden, nach ihrer Rolle:
+ *
+ *  `current` / `planned`  Absatzmaerkte aus `marketPhases`; `planned` dazu das
+ *                         geplante Gruendungsland (CW-F05).
+ *  `seat`                 Laender, in denen das Unternehmen seinen Sitz hat und
+ *                         NICHT verkauft. Sie werden getrennt geprueft und sind
+ *                         kein Absatzmarkt (Beta-QA 29.11.2026, T02: Verkauf in
+ *                         DE, Sitz in UK — DE bleibt der Absatzpruefbereich).
+ *
+ *  Das Sitzland wird getrennt geprueft, wenn das Ziel danach fragt
+ *  (SEAT_GOALS) oder kein Ziel angegeben ist. Gibt es sonst gar kein Land,
+ *  bleibt der Sitz wie bisher die volle Auswertung (CW-F05, 19.11.2026). Ein
+ *  eingegrenzter Pruefumfang nennt den Sitz weiter als "ausserhalb". */
+export function countryPhases(answers: { markets?: unknown; country?: unknown; details?: unknown } | null | undefined): { current: string[]; planned: string[]; outsideScope: string[]; seat: string[] } {
   const { current, planned, outsideScope } = marketPhases(answers);
   const d = (answers?.details && typeof answers.details === 'object' && !Array.isArray(answers.details) ? answers.details : {}) as Record<string, unknown>;
   const codes = (v: unknown) => list(v).filter((x) => /^[A-Za-z]{2}$/.test(x)).map((x) => x.toUpperCase());
   const plannedAll = [...new Set([...planned, ...codes(d.plannedEstablishment)])];
+  const est = codes(d.establishment).filter((c) => !current.includes(c));
   // Ein eingegrenzter Pruefumfang gilt auch fuer den Sitz: er wird nicht
   // still dazugenommen, sondern als "ausserhalb des Umfangs" genannt.
-  const narrowed = checkScopeOf(d).countries.length > 0;
-  const est = codes(d.establishment);
-  const currentAll = narrowed ? current : [...new Set([...current, ...est])];
-  const outsideAll = narrowed ? [...new Set([...outsideScope, ...est.filter((c) => !current.includes(c))])] : [];
-  return { current: currentAll, planned: plannedAll, outsideScope: outsideAll };
+  if (checkScopeOf(d).countries.length > 0) return { current, planned: plannedAll, outsideScope: [...new Set([...outsideScope, ...est])], seat: [] };
+  const goals = list(d.goals ?? d.reason);
+  // Gibt es sonst gar kein Land, IST der Sitz die Auswertung (CW-F05): der
+  // Unternehmer ohne Verkaeufe behaelt die volle Pruefung seines Sitzlandes.
+  if (current.length === 0 && plannedAll.length === 0) return { current: [...new Set(est)], planned: [], outsideScope: [], seat: [] };
+  const asked = goals.length === 0 || goals.some((g) => SEAT_GOALS.has(g));
+  return { current, planned: plannedAll, outsideScope: [], seat: asked ? [...new Set(est)] : [] };
 }
 
 /** Was aus den Antworten geprueft wird und was offen bleibt — ein Datensatz
@@ -363,7 +376,8 @@ export function countryPhases(answers: { markets?: unknown; country?: unknown; d
  *                    `open_countries` = Lagerlaender, die offen bleiben, weil
  *                    keine freigegebene Regel den konkreten Fall deckt */
 export interface AssessmentRecord {
-  assessed: { current: string[]; planned: string[] };
+  /** `seat` = Laender, die nur wegen des Sitzes geprueft werden. */
+  assessed: { current: string[]; planned: string[]; seat: string[] };
   not_assessed: string[];
   check: { mode: 'all-current' | 'countries' | 'unknown' | 'none'; countries: string[]; outside: string[]; current_markets_known: boolean };
   storage: { current: StorageAnswer; planned: StorageAnswer; open_countries: { current: string[]; planned: string[] }; locations: StorageLocation[] };
@@ -378,10 +392,10 @@ export function assessmentOf(
   const d = answers?.details;
   const check = checkScopeOf(d);
   const storage = storageOf(d);
-  const all = [...new Set([...phases.current, ...phases.planned])];
+  const all = [...new Set([...phases.current, ...phases.planned, ...phases.seat])];
   const unfiltered = marketPhases({ ...answers, details: { ...(d && typeof d === 'object' ? d : {}), checkScope: undefined } });
   return {
-    assessed: { current: phases.current.filter(isKnownCountry), planned: phases.planned.filter(isKnownCountry) },
+    assessed: { current: phases.current.filter(isKnownCountry), planned: phases.planned.filter(isKnownCountry), seat: phases.seat.filter(isKnownCountry) },
     not_assessed: all.filter((c) => !isKnownCountry(c)),
     check: { ...check, outside: phases.outsideScope, current_markets_known: unfiltered.current.length > 0 },
     storage: (() => {

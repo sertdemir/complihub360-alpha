@@ -453,6 +453,8 @@
     "onlyArea": "Bu alanı siz seçtiniz. Yanıtlarınızda bu yükümlülüğün geçerli olduğunu gösteren bir şey henüz yok.",
     "outside": "Bu alanı siz seçmediniz — pazarlarınız için inceledik.",
     "nothingYet": "Yanıtlarınızda bu yükümlülüğün geçerli olduğunu gösteren bir şey henüz yok.",
+    "seat": "İşletmenizin merkezi orada olduğu için.",
+    "noCoverage": "Bu ülke veya eyalet için henüz resmî bir kaynağımız yok. Bu, yükümlülük olmadığı anlamına gelmez.",
     "fact": {
       "consumer_sales": "tüketicilere satış yapıyorsunuz",
       "business_sales": "işletmelere satış yapıyorsunuz",
@@ -486,8 +488,7 @@
       "cross_border_shipping": "sınır ötesine gönderim yapıp yapmadığınız",
       "packaging_none": "mallarınızda neyin ambalaj sayıldığı; hiç ambalaj kullanmadığınızı belirttiniz",
       "establishment_assessment": "bu pazarın hukukunun işletme yerinizi nasıl değerlendirdiği",
-      "packaging_assessment": "bu pazarın hukukunun size hangi ambalaj rolünü verdiği",
-      "national_rule": "bu ülkenin veya eyaletin hangi kuralının bunu kapsadığı; bunun için henüz bir kaynağımız yok"
+      "packaging_assessment": "bu pazarın hukukunun size hangi ambalaj rolünü verdiği"
     },
     "factPlanned": {
       "eu_market": "AB’ye satış yapmayı planlıyorsunuz"
@@ -517,6 +518,7 @@
     "profileBodyGeneric": "Bu profile aynı pazarda çalışan ancak talep ettiğiniz alanda çalışmayan sağlayıcılardan ulaştınız. Buradan rezervasyon sunulmuyor."
   },
   "outsideTag": "Seçtiğiniz alanların dışında",
+  "seatTag": "İşletmenizin merkezi orada olduğu için",
   "plannedTag": "planlanan",
   "duePlanned": "orada başladığınızda",
   "euBasis": "AB dayanağı: {{act}}",
