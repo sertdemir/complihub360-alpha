@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import { ObligationClusters, settledByWizard, type ClusterRow } from './ObligationClusters';
+import { ObligationClusters, settledByWizard, splitRows, type ClusterRow } from './ObligationClusters';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -110,6 +110,9 @@ describe('ObligationClusters · outside the chosen areas', () => {
       row({ title: 'Privacy', evidence: 'likely', outside: true }),
       row({ title: 'VAT', evidence: 'likely' }),
     ]} />);
+    // Die Zeile aus dem nicht gewaehlten Bereich steht hinter "See more checks".
+    expect(screen.queryByText('Privacy')).toBeNull();
+    fireEvent.click(screen.getByTestId('more-checks'));
     const privacy = screen.getByText('Privacy').closest('[data-testid="obligation-row"]') as HTMLElement;
     const vat = screen.getByText('VAT').closest('[data-testid="obligation-row"]') as HTMLElement;
     expect(within(privacy).getByText('outsideTag')).toBeInTheDocument();
@@ -143,5 +146,30 @@ describe('ObligationClusters · seat and missing coverage', () => {
     fireEvent.click(within(r).getByRole('button', { name: /why\.toggle/ }));
     expect(within(r).getByTestId('why-no-coverage')).toHaveTextContent('why.noCoverage');
     expect(within(r).queryByText(/why\.decides/)).toBeNull();
+  });
+});
+
+// ─── Entscheidung 30.11.2026: Wichtiges zuerst, der Rest hinter "See more checks" ─
+describe('ObligationClusters · See more checks', () => {
+  const many = (n: number, over: Partial<ClusterRow> = {}) => Array.from({ length: n }, (_, i) => row({ title: `Row ${i}`, rowKey: `k${i}-${over.outside ? 'o' : 'c'}`, evidence: 'likely', ...over }));
+
+  it('rows from chosen areas come first; the others wait behind the button', () => {
+    expect(splitRows([...many(2), ...many(7, { outside: true })])).toMatchObject({ first: { length: 2 }, more: { length: 7 } });
+    // Kein gewaehlter Bereich in dieser Gruppe: die ersten Zeilen stehen da.
+    expect(splitRows(many(8, { outside: true }))).toMatchObject({ first: { length: 5 }, more: { length: 3 } });
+    // Gar kein Bereich gewaehlt und eine lange Liste: ebenfalls die ersten.
+    expect(splitRows(many(12))).toMatchObject({ first: { length: 5 }, more: { length: 7 } });
+    // Eine kurze Liste bleibt ganz.
+    expect(splitRows(many(6))).toMatchObject({ first: { length: 6 }, more: { length: 0 } });
+  });
+
+  it('the button names how many more there are and shows them on click', () => {
+    render(<ObligationClusters rows={[...many(2), ...many(4, { outside: true })]} />);
+    expect(screen.getAllByTestId('obligation-row')).toHaveLength(2);
+    const more = screen.getByTestId('more-checks');
+    expect(more).toHaveTextContent('moreChecks.show#4');
+    fireEvent.click(more);
+    expect(screen.getAllByTestId('obligation-row')).toHaveLength(6);
+    expect(more).toHaveTextContent('moreChecks.hide');
   });
 });

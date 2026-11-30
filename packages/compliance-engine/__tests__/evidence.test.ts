@@ -81,9 +81,9 @@ describe('evidence · current and planned markets (Core Wizard Handover v1.1)', 
   });
   it('CW-F02: the seat is not silently added to a narrowed check', () => {
     expect(countryPhases({ markets: ['US', 'DE'], details: { establishment: ['DE'], checkScope: { mode: 'countries', countries: ['US'] } } }))
-      .toEqual({ current: ['US'], planned: [], outsideScope: ['DE'], seat: [] });
+      .toEqual({ current: ['US'], planned: [], outsideScope: ['DE'], seat: [], existing: [] });
     expect(countryPhases({ markets: ['US'], details: { establishment: ['FR'], checkScope: { mode: 'countries', countries: ['US'] } } }))
-      .toEqual({ current: ['US'], planned: [], outsideScope: ['FR'], seat: [] });
+      .toEqual({ current: ['US'], planned: [], outsideScope: ['FR'], seat: [], existing: [] });
   });
   it('CW-F02: the scope as asked — "all current" with unknown markets is not an empty, complete check', () => {
     expect(checkScopeOf({ checkScope: { mode: 'countries', countries: ['us', 'US', 'x'] } })).toEqual({ mode: 'countries', countries: ['US'] });
@@ -127,7 +127,7 @@ describe('evidence · current and planned markets (Core Wizard Handover v1.1)', 
   });
   it('CW-F01: a storage country is neither a market nor a fact', () => {
     const a = { markets: ['US'], details: { stock: ['US'], plannedStock: ['DE', 'FR'] } };
-    expect(countryPhases(a)).toEqual({ current: ['US'], planned: [], outsideScope: [], seat: [] });
+    expect(countryPhases(a)).toEqual({ current: ['US'], planned: [], outsideScope: [], seat: [], existing: [] });
     expect(factsFromAnswers(a)).toEqual(factsFromAnswers({ markets: ['US'], details: { stock: ['US'], plannedStock: ['no-other'] } }));
   });
   it('planned EU markets reach the facts even when today is US-only', () => {
@@ -137,15 +137,15 @@ describe('evidence · current and planned markets (Core Wizard Handover v1.1)', 
   it('CW-F05: a planned establishment country is assessed as planned — without inventing an expansion', () => {
     const founder = { country: 'DE', markets: [], details: { marketsStatus: 'not-yet', establishment: ['not-yet'], plannedEstablishment: ['DE'] } };
     expect(marketPhases(founder)).toEqual({ current: [], planned: [], outsideScope: [] });
-    expect(countryPhases(founder)).toEqual({ current: [], planned: ['DE'], outsideScope: [], seat: [] });
+    expect(countryPhases(founder)).toEqual({ current: [], planned: ['DE'], outsideScope: [], seat: [], existing: [] });
     // Der Sitz ist kein Verkaufsmarkt: kein eu_market-Fakt aus dem Gruendungsland.
     expect(factsFromAnswers(founder).eu_market).toBeUndefined();
   });
   it('CW-F05: an existing establishment without sales is still assessed', () => {
-    expect(countryPhases({ country: 'FR', markets: [], details: { establishment: ['FR'] } })).toEqual({ current: ['FR'], planned: [], outsideScope: [], seat: [] });
-    expect(countryPhases({ markets: ['US'], details: { establishment: ['US'], plannedMarkets: ['DE'] } })).toEqual({ current: ['US'], planned: ['DE'], outsideScope: [], seat: [] });
+    expect(countryPhases({ country: 'FR', markets: [], details: { establishment: ['FR'] } })).toEqual({ current: ['FR'], planned: [], outsideScope: [], seat: [], existing: [] });
+    expect(countryPhases({ markets: ['US'], details: { establishment: ['US'], plannedMarkets: ['DE'] } })).toEqual({ current: ['US'], planned: ['DE'], outsideScope: [], seat: [], existing: [] });
     // Kein Land ausser dem Sitz: er bleibt die volle Auswertung, bei jedem Ziel.
-    expect(countryPhases({ markets: [], details: { establishment: ['FR'], goals: ['starting'] } })).toEqual({ current: ['FR'], planned: [], outsideScope: [], seat: [] });
+    expect(countryPhases({ markets: [], details: { establishment: ['FR'], goals: ['starting'] } })).toEqual({ current: ['FR'], planned: [], outsideScope: [], seat: [], existing: [] });
   });
 
   // Beta-QA 29.11.2026 (T02, T03, T06, T14): Der Sitz wurde zum Absatzmarkt.
@@ -153,25 +153,42 @@ describe('evidence · current and planned markets (Core Wizard Handover v1.1)', 
     const t02 = (goals: string[] | undefined) => ({ markets: ['DE'], details: { establishment: ['UK'], offering: ['physical'], customers: 'consumers', channels: ['own-site'], ...(goals ? { goals } : {}) } });
 
     it('T02 — sales in Germany, seat in the UK: Germany stays the only sales market', () => {
-      for (const goal of ['check', 'ongoing', 'provider', 'other']) {
-        expect(countryPhases(t02([goal])), goal).toEqual({ current: ['DE'], planned: [], outsideScope: [], seat: ['UK'] });
+      for (const goal of ['check', 'ongoing', 'provider']) {
+        expect(countryPhases(t02([goal])), goal).toEqual({ current: ['DE'], planned: [], outsideScope: [], seat: ['UK'], existing: [] });
       }
       expect(assessmentOf(t02(['check'])).assessed).toEqual({ current: ['DE'], planned: [], seat: ['UK'] });
       // Der Sitz setzt keinen Marktfakt.
       expect(factsFromAnswers(t02(['check'])).eu_market).toBe(true);
     });
 
-    it('with the goals "starting" or "expanding" alone the seat is not assessed', () => {
-      for (const goals of [['starting'], ['expansion'], ['starting', 'expansion']]) {
-        expect(countryPhases(t02(goals)).seat, goals.join('+')).toEqual([]);
+    it('without a goal that asks for the existing business the seat is not assessed — it is offered instead', () => {
+      for (const goals of [['starting'], ['expansion'], ['starting', 'expansion'], ['other']]) {
+        expect(countryPhases(t02(goals)), goals.join('+')).toEqual({ current: ['DE'], planned: [], outsideScope: [], seat: [], existing: ['UK'] });
       }
+      // Der Nutzer waehlt "Also review my existing business" in der Risk Map.
+      expect(countryPhases({ ...t02(['other']), details: { ...t02(['other']).details, reviewExisting: true } })).toEqual({ current: ['DE'], planned: [], outsideScope: [], seat: ['UK'], existing: [] });
       // Ein passendes Ziel daneben genuegt; ohne Zielangabe wird der Sitz geprueft.
       expect(countryPhases(t02(['expansion', 'check'])).seat).toEqual(['UK']);
       expect(countryPhases(t02(undefined)).seat).toEqual(['UK']);
     });
 
+    // Abnahmefall der Mitgruenderin (30.11.2026): US-Firmensitz + reine DE-Expansion.
+    it('a US business that only asks about expanding to Germany gets Germany — no US check', () => {
+      const us = (goals: string[], extra: Record<string, unknown> = {}) => ({ country: 'US', markets: ['US'], details: { establishment: ['US'], plannedMarkets: ['DE'], offering: ['physical'], customers: 'consumers', channels: ['own-site'], goals, ...extra } });
+      expect(countryPhases(us(['expansion']))).toEqual({ current: [], planned: ['DE'], outsideScope: [], seat: [], existing: ['US'] });
+      expect(assessmentOf(us(['expansion']))).toMatchObject({ assessed: { current: [], planned: ['DE'], seat: [] }, existing_not_assessed: ['US'] });
+      // Der Sitz fliesst weiter in die Fakten ein: Deutschland ist EU-Markt, der Sitz liegt nicht dort.
+      expect(factsFromAnswers(us(['expansion']), ['DE'])).toMatchObject({ eu_market: true, established_in_market: false });
+      // Mit einem Ziel zum bestehenden Geschaeft — oder auf Wunsch — kommt es getrennt dazu.
+      for (const a of [us(['expansion', 'check']), us(['expansion', 'ongoing']), us(['expansion', 'provider']), us(['expansion'], { reviewExisting: true })]) {
+        expect(countryPhases(a)).toEqual({ current: ['US'], planned: ['DE'], outsideScope: [], seat: [], existing: [] });
+      }
+      // Ohne Zielmaerkte sind die heutigen Maerkte die Pruefung.
+      expect(countryPhases({ markets: ['US'], details: { establishment: ['US'], goals: ['other'] } })).toEqual({ current: ['US'], planned: [], outsideScope: [], seat: [], existing: [] });
+    });
+
     it('a seat that is also a sales market is just a market', () => {
-      expect(countryPhases({ markets: ['DE', 'UK'], details: { establishment: ['UK'], goals: ['check'] } })).toEqual({ current: ['DE', 'UK'], planned: [], outsideScope: [], seat: [] });
+      expect(countryPhases({ markets: ['DE', 'UK'], details: { establishment: ['UK'], goals: ['check'] } })).toEqual({ current: ['DE', 'UK'], planned: [], outsideScope: [], seat: [], existing: [] });
     });
   });
 

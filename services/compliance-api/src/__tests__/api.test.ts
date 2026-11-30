@@ -624,6 +624,37 @@ describe('POST /api/v1/search', () => {
         expect(new Set(keys).size).toBe(keys.length);
     });
 
+    // Die zwei Abnahmefaelle der Mitgruenderin (30.11.2026).
+    it('a US business that only asks about expanding to Germany gets no US check — until it asks for it', async () => {
+        const body = (extra: Record<string, unknown> = {}) => JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: ['tax-vat'],
+            details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'], ...extra } } });
+        const r = await api('/api/v1/search', { method: 'POST', body: body() });
+        expect(r.body.market_phase).toEqual({ DE: 'planned' });
+        expect(r.body.assessment.assessed).toEqual({ current: [], planned: ['DE'], seat: [] });
+        expect(r.body.assessment.existing_not_assessed).toEqual(['US']);
+        expect((r.body.laws as any[]).filter((l) => l.markets.includes('US'))).toEqual([]);
+        expect((r.body.laws as any[]).some((l) => l.markets.includes('DE'))).toBe(true);
+        // "Also review my existing business": die US-Pruefung kommt dazu.
+        const again = await api('/api/v1/search', { method: 'POST', body: body({ reviewExisting: true }) });
+        expect(again.body.market_phase).toEqual({ US: 'current', DE: 'planned' });
+        expect(again.body.assessment.existing_not_assessed).toEqual([]);
+        expect((again.body.laws as any[]).some((l) => l.markets.includes('US'))).toBe(true);
+    });
+
+    it('"I am not sure what I need" without any service chosen still shows the relevant checks for the scope', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: [],
+                details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'], helpIdentify: true } } }),
+        });
+        const laws = r.body.laws as any[];
+        // Mehr als vier Bereiche, alle fuer Deutschland, keiner als "nicht gewaehlt" markiert.
+        expect(new Set(laws.map((l) => l.domain)).size).toBeGreaterThan(4);
+        for (const id of ['tax-vat-registration', 'prod-epr', 'prod-safety', 'data-privacy']) expect(laws.map((l) => l.id), id).toContain(id);
+        expect(laws.every((l) => l.focus === true)).toBe(true);
+        expect(laws.filter((l) => l.markets.includes('US'))).toEqual([]);
+    });
+
     // Beta-QA 29.11.2026, T02: Verkauf in Deutschland, Sitz im UK.
     it('the seat is assessed separately: not a sales market, no UK VAT row, rows marked by their basis', async () => {
         const r = await api('/api/v1/search', {

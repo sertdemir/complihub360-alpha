@@ -166,6 +166,48 @@ function Row({ row }: { row: ClusterRow }) {
   );
 }
 
+/** Wie viele Zeilen eine Gruppe zeigt, wenn der Nutzer keinen Bereich gewaehlt hat. */
+const FIRST_ROWS = 5;
+
+/** Wichtiges zuerst, der Rest hinter "See more checks" (Entscheidung der
+ *  Mitgruenderin, 30.11.2026): Seit alle Bereiche in die Karte kommen, stehen
+ *  die Zeilen aus gewaehlten Bereichen sofort da; die uebrigen bleiben
+ *  sichtbar angekuendigt und einen Klick entfernt. Ohne gewaehlten Bereich
+ *  zeigt die Gruppe ihre ersten Zeilen — die Engine sortiert nach Gewicht. */
+export function splitRows(items: ClusterRow[]): { first: ClusterRow[]; more: ClusterRow[] } {
+  const chosen = items.filter((r) => !r.outside);
+  const rest = items.filter((r) => r.outside);
+  if (chosen.length === 0) return { first: items.slice(0, FIRST_ROWS), more: items.slice(FIRST_ROWS) };
+  // Gar kein Bereich gewaehlt: keine Zeile traegt `outside`, die Liste kann lang sein.
+  if (rest.length === 0 && chosen.length > FIRST_ROWS * 2) return { first: chosen.slice(0, FIRST_ROWS), more: chosen.slice(FIRST_ROWS) };
+  return { first: chosen, more: rest };
+}
+
+function SectionRows({ items }: { items: ClusterRow[] }) {
+  const { t } = useTranslation('results');
+  const [all, setAll] = useState(false);
+  const { first, more } = splitRows(items);
+  const shown = all ? [...first, ...more] : first;
+  return (
+    <>
+      {shown.map((r, i) => <Row key={r.rowKey ?? `${r.title}-${i}`} row={r} />)}
+      {more.length > 0 && (
+        <div className="border-t border-stroke-subtle px-4 py-3 lg:px-6">
+          <button
+            type="button"
+            data-testid="more-checks"
+            aria-expanded={all}
+            onClick={() => setAll((v) => !v)}
+            className="text-body-sm font-semibold text-fg-brand underline-offset-2 hover:underline"
+          >
+            {all ? t('moreChecks.hide') : t('moreChecks.show', { count: more.length })}
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
 function ClusterCard({ state, rows, defaultOpen }: { state: EvidenceState; rows: ClusterRow[]; defaultOpen: boolean }) {
   const { t } = useTranslation('results');
   const now = rows.filter((r) => !r.radar);
@@ -195,7 +237,7 @@ function ClusterCard({ state, rows, defaultOpen }: { state: EvidenceState; rows:
               <span className="text-body-3xs text-fg-tertiary">{s.items.length}</span>
             </div>
           )}
-          {s.items.map((r, i) => <Row key={r.rowKey ?? `${r.title}-${i}`} row={r} />)}
+          <SectionRows items={s.items} />
         </div>
       ))}
     </DisclosureCard>

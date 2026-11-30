@@ -3903,7 +3903,10 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         // aus dem Auffuellen der Engine (mind. vier Bereiche).
                         // Die Risk Map sagt das dazu (Variante 1, 25.10.2026),
                         // statt fremde Bereiche still unter "deine" zu mischen.
-                        focus: r.focus,
+                        // Hat der Nutzer gar keinen Bereich gewaehlt ("I'm not
+                        // sure what I need"), gibt es kein "nicht gewaehlt":
+                        // keine Zeile traegt dann den Hinweis darauf.
+                        focus: focusDomains.length ? r.focus : true,
                     })),
                 }));
             } catch (err) {

@@ -327,40 +327,55 @@ export function storageOf(details: unknown): { current: StorageAnswer; planned: 
   };
 }
 
-/** Ziele, bei denen das Sitzland zusaetzlich geprueft wird: bestehende
- *  Compliance pruefen, laufende Pflichten, Anbieterwechsel, "etwas anderes".
- *  Bei "neu gruenden" und "expandieren" allein nicht (Festlegung der
- *  Mitgruenderin, 30.11.2026). */
-const SEAT_GOALS = new Set(['check', 'ongoing', 'provider', 'other', 'not-sure', 'problem']);
+/** Ziele, die ausdruecklich nach dem BESTEHENDEN Geschaeft fragen: bestehende
+ *  Compliance pruefen, laufende Pflichten, Anbieterwechsel. Nur sie nehmen
+ *  die heutigen Maerkte neben Zielmaerkten und das Sitzland in die Pruefung
+ *  (Entscheidung der Mitgruenderin, 30.11.2026). */
+const EXISTING_GOALS = new Set(['check', 'ongoing', 'provider']);
 
 /** Alle Laender, die ausgewertet werden, nach ihrer Rolle:
  *
  *  `current` / `planned`  Absatzmaerkte aus `marketPhases`; `planned` dazu das
  *                         geplante Gruendungsland (CW-F05).
  *  `seat`                 Laender, in denen das Unternehmen seinen Sitz hat und
- *                         NICHT verkauft. Sie werden getrennt geprueft und sind
- *                         kein Absatzmarkt (Beta-QA 29.11.2026, T02: Verkauf in
- *                         DE, Sitz in UK — DE bleibt der Absatzpruefbereich).
+ *                         NICHT verkauft. Getrennt geprueft, nie Absatzmarkt
+ *                         (Beta-QA 29.11.2026, T02).
+ *  `existing`             das bestehende Geschaeft, das NICHT geprueft wird:
+ *                         heutige Maerkte und Sitz. Die Risk Map bietet dafuer
+ *                         "Also review my existing business" an.
  *
- *  Das Sitzland wird getrennt geprueft, wenn das Ziel danach fragt
- *  (SEAT_GOALS) oder kein Ziel angegeben ist. Gibt es sonst gar kein Land,
- *  bleibt der Sitz wie bisher die volle Auswertung (CW-F05, 19.11.2026). Ein
- *  eingegrenzter Pruefumfang nennt den Sitz weiter als "ausserhalb". */
-export function countryPhases(answers: { markets?: unknown; country?: unknown; details?: unknown } | null | undefined): { current: string[]; planned: string[]; outsideScope: string[]; seat: string[] } {
+ *  Wer nur nach einer Expansion fragt, bekommt nur seine Zielmaerkte: ein
+ *  US-Unternehmen mit Ziel Deutschland sieht keine US-Pruefung. Der Sitz und
+ *  die heutigen Maerkte fliessen weiter in die Fakten ein (`marketPhases`,
+ *  `storageRuleAnswers`), sind aber kein Pruefbereich. Das bestehende
+ *  Geschaeft kommt dazu, wenn ein Ziel danach fragt (EXISTING_GOALS), der
+ *  Nutzer es in der Risk Map waehlt (`details.reviewExisting`) oder kein Ziel
+ *  angegeben ist. Ohne Zielmaerkte SIND die heutigen Maerkte die Pruefung —
+ *  und ohne jedes Land der Sitz (CW-F05, 19.11.2026). Ein eingegrenzter
+ *  Pruefumfang nennt den Sitz weiter als "ausserhalb". */
+export function countryPhases(answers: { markets?: unknown; country?: unknown; details?: unknown } | null | undefined): { current: string[]; planned: string[]; outsideScope: string[]; seat: string[]; existing: string[] } {
   const { current, planned, outsideScope } = marketPhases(answers);
   const d = (answers?.details && typeof answers.details === 'object' && !Array.isArray(answers.details) ? answers.details : {}) as Record<string, unknown>;
   const codes = (v: unknown) => list(v).filter((x) => /^[A-Za-z]{2}$/.test(x)).map((x) => x.toUpperCase());
   const plannedAll = [...new Set([...planned, ...codes(d.plannedEstablishment)])];
-  const est = codes(d.establishment).filter((c) => !current.includes(c));
+  const est = [...new Set(codes(d.establishment).filter((c) => !current.includes(c)))];
   // Ein eingegrenzter Pruefumfang gilt auch fuer den Sitz: er wird nicht
   // still dazugenommen, sondern als "ausserhalb des Umfangs" genannt.
-  if (checkScopeOf(d).countries.length > 0) return { current, planned: plannedAll, outsideScope: [...new Set([...outsideScope, ...est])], seat: [] };
+  if (checkScopeOf(d).countries.length > 0) return { current, planned: plannedAll, outsideScope: [...new Set([...outsideScope, ...est])], seat: [], existing: [] };
   const goals = list(d.goals ?? d.reason);
-  // Gibt es sonst gar kein Land, IST der Sitz die Auswertung (CW-F05): der
-  // Unternehmer ohne Verkaeufe behaelt die volle Pruefung seines Sitzlandes.
-  if (current.length === 0 && plannedAll.length === 0) return { current: [...new Set(est)], planned: [], outsideScope: [], seat: [] };
-  const asked = goals.length === 0 || goals.some((g) => SEAT_GOALS.has(g));
-  return { current, planned: plannedAll, outsideScope: [], seat: asked ? [...new Set(est)] : [] };
+  const asked = goals.length === 0 || goals.some((g) => EXISTING_GOALS.has(g)) || d.reviewExisting === true;
+  if (asked) {
+    // Gibt es sonst gar kein Land, IST der Sitz die Auswertung (CW-F05).
+    if (current.length === 0 && plannedAll.length === 0) return { current: est, planned: [], outsideScope: [], seat: [], existing: [] };
+    return { current, planned: plannedAll, outsideScope: [], seat: est, existing: [] };
+  }
+  // Nicht nach dem bestehenden Geschaeft gefragt. Mit Zielmaerkten sind nur sie
+  // die Pruefung; heutige Maerkte und Sitz stehen als Angebot daneben.
+  if (plannedAll.length > 0) return { current: [], planned: plannedAll, outsideScope: [], seat: [], existing: [...new Set([...current, ...est])] };
+  // Ohne Zielmaerkte sind die genannten heutigen Maerkte die Pruefung; der
+  // Sitz kommt nicht automatisch dazu ("I'm not sure").
+  if (current.length > 0) return { current, planned: [], outsideScope: [], seat: [], existing: est };
+  return { current: est, planned: [], outsideScope: [], seat: [], existing: [] };
 }
 
 /** Was aus den Antworten geprueft wird und was offen bleibt — ein Datensatz
@@ -378,6 +393,9 @@ export function countryPhases(answers: { markets?: unknown; country?: unknown; d
 export interface AssessmentRecord {
   /** `seat` = Laender, die nur wegen des Sitzes geprueft werden. */
   assessed: { current: string[]; planned: string[]; seat: string[] };
+  /** Das bestehende Geschaeft (heutige Maerkte, Sitz), das NICHT geprueft
+   *  wurde, weil nicht danach gefragt war. Die Risk Map bietet es an. */
+  existing_not_assessed: string[];
   not_assessed: string[];
   check: { mode: 'all-current' | 'countries' | 'unknown' | 'none'; countries: string[]; outside: string[]; current_markets_known: boolean };
   storage: { current: StorageAnswer; planned: StorageAnswer; open_countries: { current: string[]; planned: string[] }; locations: StorageLocation[] };
@@ -396,6 +414,7 @@ export function assessmentOf(
   const unfiltered = marketPhases({ ...answers, details: { ...(d && typeof d === 'object' ? d : {}), checkScope: undefined } });
   return {
     assessed: { current: phases.current.filter(isKnownCountry), planned: phases.planned.filter(isKnownCountry), seat: phases.seat.filter(isKnownCountry) },
+    existing_not_assessed: phases.existing.filter(isKnownCountry),
     not_assessed: all.filter((c) => !isKnownCountry(c)),
     check: { ...check, outside: phases.outsideScope, current_markets_known: unfiltered.current.length > 0 },
     storage: (() => {
