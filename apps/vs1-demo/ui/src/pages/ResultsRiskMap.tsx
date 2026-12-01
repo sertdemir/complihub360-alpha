@@ -117,6 +117,8 @@ type Obligation = {
    *  `law` traegt dann "Noch keine benannte Quelle", gedaempft und kursiv
    *  wie auf den Bereichsseiten — nie den zitatfoermigen Platzhalter. */
   noSource?: boolean;
+  /** Geprueft, weil das Unternehmen dort seinen Sitz hat — kein Absatzmarkt. */
+  seat?: boolean;
   /** Die Bussgeld-Zeile allein. Mobil steht sie unter der Quelle (Canvas
    *  N1); `detail` bleibt fuer das PDF die zusammengesetzte Zeile. */
   penalty?: string;
@@ -206,6 +208,7 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
     domain: l.domain,
     area: areaSlugOfLaw(l) ?? undefined,
     noSource: l.source_scope === 'placeholder' || undefined,
+    seat: l.basis === 'establishment' || undefined,
     severity: l.severity as Severity,
     // Der Engine-Titel ist englisch; die Sprachdateien fuehren ihn fuer alle
     // Pflichten (markets.obligations.<id>, Waechter: obligationText.test.ts).
@@ -357,6 +360,9 @@ export function ResultsRiskMap() {
   // Klarnamen statt des Pseudonyms (Stufe 3).
   const [booked, setBooked] = useState<BookingByKey>({});
   const [reloadKey, setReloadKey] = useState(0);
+  // "Also review my existing business" (Entscheidung 30.11.2026): Das
+  // bestehende Geschaeft kommt erst nach diesem Klick in die Pruefung.
+  const [reviewExisting, setReviewExisting] = useState(false);
   const { isLoggedIn, user } = useAuthStore();
 
   // Nur angemeldet: ein Gast hat keine Termine, und die Anfrage endete fuer
@@ -442,12 +448,13 @@ export function ResultsRiskMap() {
       // (Wizard-Audit F4).
       if (!session) throw new Error('session unavailable');
     }
+    if (reviewExisting) query = { ...query, details: { ...(query.details ?? {}), reviewExisting: true } as SearchProfile['details'] };
     const res = await runSearch(query);
     // Engine nicht gerechnet → riskMapFailed mit Referenz, nicht "keine
     // Pflichten" und auch keine Anbieter ohne die Pflichten dazu.
     const laws = lawsOf(res);
     return { providers: res.providers, providersOutside: res.providers_outside ?? [], laws, coverage: res.coverage, phases: res.market_phase, assessment: res.assessment, session, query };
-  }, { providers: [], providersOutside: [], laws: [], session: null, query: null }, [sessionId, reloadKey]);
+  }, { providers: [], providersOutside: [], laws: [], session: null, query: null }, [sessionId, reloadKey, reviewExisting]);
   // Anbieter zaehlen nur, wenn die Engine sie geliefert hat. Bis 2026-09-22
   // stand hier beim Laden und bei einem API-Fehler eine Design-Fixture mit drei
   // erfundenen Anbietern (100/87/73 %); sie haette einem Nutzer ohne einen
@@ -622,7 +629,7 @@ export function ResultsRiskMap() {
     o.state.kind === 'confirmed' ? 'confirmed' : o.state.kind === 'likely' ? 'likely' : 'open';
   const clusterRows: ClusterRow[] = rows.map((o) => ({
     title: o.title, severity: o.severity, market: o.market, due: o.due, dueSub: o.dueSub,
-    sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, penalty: o.penalty,
+    sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, seat: o.seat, penalty: o.penalty,
     radar: o.radar, evidence: evidenceOf(o), supports: o.supports ?? [], decides: o.decides ?? [],
     rowKey: o.rowKey, phase: o.phase,
     outside: o.outside, area: o.area,
@@ -1157,6 +1164,19 @@ export function ResultsRiskMap() {
           {/* Lagerorte stehen am Ergebnis, nicht nur im Kopf (Folgeauftrag Lagerung). */}
           <StorageLocations storage={searchData.assessment?.storage} />
           <ObligationClusters rows={clusterRows} />
+          {/* Am Ende der Risk Map: das bestehende Geschaeft ist ein Angebot, keine
+              stille Zugabe. Erst nach dem Klick kommt seine Pruefung dazu. */}
+          {!reviewExisting && (searchData.assessment?.existing_not_assessed?.length ?? 0) > 0 && (
+            <div data-testid="existing-business-offer" className="mt-4 flex flex-col gap-3 rounded-lg border border-stroke-subtle bg-surface-primary px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-body-md font-semibold text-fg">{t('existingBusiness.title')}</p>
+                <p className="mt-0.5 text-body-sm text-fg-secondary">
+                  {t('existingBusiness.text', { countries: (searchData.assessment?.existing_not_assessed ?? []).join(', ') })}
+                </p>
+              </div>
+              <Button variant="secondary" size="sm" onClick={() => setReviewExisting(true)}>{t('existingBusiness.action')}</Button>
+            </div>
+          )}
         </div>
 
         {/* Partners matched — echte Treffer der Engine, sonst nichts.

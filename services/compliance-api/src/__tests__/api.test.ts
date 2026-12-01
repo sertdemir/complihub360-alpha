@@ -612,8 +612,9 @@ describe('POST /api/v1/search', () => {
         });
         const vat = (r.body.laws as any[]).filter((l) => l.id === 'tax-vat-registration');
         expect(vat.map((l) => [l.markets.join('+'), l.phase, l.source, l.source_url ? l.source_url_label : null, l.due_days])).toEqual([
-            ['TR', 'current', 'KDV Kanunu No. 3065', null, 26],
-            ['DE', 'planned', 'UStG §18 / §18i (OSS)', 'EU VAT Directive 2006/112/EC', null],
+            // Seit 30.11.2026 traegt keine Zeile mehr "typische Tage".
+            ['TR', 'current', 'KDV Kanunu No. 3065', null, null],
+            ['DE', 'planned', 'UStG §18', 'EU VAT Directive 2006/112/EC', null],
             ['US', 'planned', 'State economic-nexus rules (post-Wayfair)', null, null],
             ['IT', 'planned', 'Testo unico IVA (D.Lgs. 10/2026), vorher DPR 633/1972 Art. 35', 'EU VAT Directive 2006/112/EC', null],
         ]);
@@ -621,6 +622,55 @@ describe('POST /api/v1/search', () => {
         // Jede Zeile ist eindeutig, auch wenn die Vorlage sich wiederholt.
         const keys = (r.body.laws as any[]).map((l) => l.key);
         expect(new Set(keys).size).toBe(keys.length);
+    });
+
+    // Die zwei Abnahmefaelle der Mitgruenderin (30.11.2026).
+    it('a US business that only asks about expanding to Germany gets no US check — until it asks for it', async () => {
+        const body = (extra: Record<string, unknown> = {}) => JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: ['tax-vat'],
+            details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'], ...extra } } });
+        const r = await api('/api/v1/search', { method: 'POST', body: body() });
+        expect(r.body.market_phase).toEqual({ DE: 'planned' });
+        expect(r.body.assessment.assessed).toEqual({ current: [], planned: ['DE'], seat: [] });
+        expect(r.body.assessment.existing_not_assessed).toEqual(['US']);
+        expect((r.body.laws as any[]).filter((l) => l.markets.includes('US'))).toEqual([]);
+        expect((r.body.laws as any[]).some((l) => l.markets.includes('DE'))).toBe(true);
+        // "Also review my existing business": die US-Pruefung kommt dazu.
+        const again = await api('/api/v1/search', { method: 'POST', body: body({ reviewExisting: true }) });
+        expect(again.body.market_phase).toEqual({ US: 'current', DE: 'planned' });
+        expect(again.body.assessment.existing_not_assessed).toEqual([]);
+        expect((again.body.laws as any[]).some((l) => l.markets.includes('US'))).toBe(true);
+    });
+
+    it('"I am not sure what I need" without any service chosen still shows the relevant checks for the scope', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: [],
+                details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'], helpIdentify: true } } }),
+        });
+        const laws = r.body.laws as any[];
+        // Mehr als vier Bereiche, alle fuer Deutschland, keiner als "nicht gewaehlt" markiert.
+        expect(new Set(laws.map((l) => l.domain)).size).toBeGreaterThan(4);
+        for (const id of ['tax-vat-registration', 'prod-epr', 'prod-safety', 'data-privacy']) expect(laws.map((l) => l.id), id).toContain(id);
+        expect(laws.every((l) => l.focus === true)).toBe(true);
+        expect(laws.filter((l) => l.markets.includes('US'))).toEqual([]);
+    });
+
+    // Beta-QA 29.11.2026, T02: Verkauf in Deutschland, Sitz im UK.
+    it('the seat is assessed separately: not a sales market, no UK VAT row, rows marked by their basis', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'DE', structured_answers: { markets: ['DE'], domains: ['tax-vat', 'corporate-structure'],
+                details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['UK'], goals: ['check'] } } }),
+        });
+        expect(r.body.market_phase).toEqual({ DE: 'current' });
+        expect(r.body.assessment.assessed).toEqual({ current: ['DE'], planned: [], seat: ['UK'] });
+        const uk = (r.body.laws as any[]).filter((l) => l.markets.includes('UK'));
+        expect(uk.length).toBeGreaterThan(0);
+        for (const l of uk) expect([l.id, l.basis]).toEqual([l.id, 'establishment']);
+        expect(uk.map((l) => l.id)).not.toContain('tax-vat-registration');
+        expect((r.body.laws as any[]).filter((l) => l.markets.includes('DE')).every((l) => l.basis === null)).toBe(true);
+        // Keine Zeile traegt Melderhythmus oder Tage.
+        expect((r.body.laws as any[]).filter((l) => l.due != null || l.due_days != null)).toEqual([]);
     });
 
     // Feedback CW-F01: S06 geplantes Lager DE/FR · S07 kein anderes Land · S08 unentschieden.

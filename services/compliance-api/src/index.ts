@@ -3507,8 +3507,12 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // US als heute und DE/FR als geplant — nicht nur US. Kein
                 // stilles 'DE' mehr, wenn gar kein Land genannt ist: dann gibt
                 // es keine Gesetze statt deutscher.
-                // Dazu Sitz und geplantes Gruendungsland (CW-F05): ein Gruender
-                // ohne Verkaeufe bekommt eine Auswertung fuer sein Gruendungsland.
+                // Dazu das geplante Gruendungsland (CW-F05): ein Gruender ohne
+                // Verkaeufe bekommt eine Auswertung fuer sein Gruendungsland.
+                // Der Sitz wird getrennt geprueft und ist nie Absatzmarkt
+                // (Beta-QA 29.11.2026, T02): `seatCountries` bekommt nur die
+                // Pruefungen, die am Sitz haengen, und steht weder in
+                // `market_phase` noch in der Anbieter-Abdeckung.
                 //
                 // Der Pruefumfang grenzt die heutigen Laender ein (CW-F02):
                 // "nur US" wertet DE nicht still mit aus. Lagerlaender sind
@@ -3523,6 +3527,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 const assessment = assessmentOf(scopeInput);
                 const engineCountries = [...new Set([...phases.current, ...phases.planned])]
                     .filter((c): c is CountryCode => isKnownCountry(String(c)));
+                const seatCountries = phases.seat.filter((c): c is CountryCode => isKnownCountry(String(c)));
                 // Je ausgewertetem Land: heute, geplant oder beides. Die Risk Map
                 // zeigt damit, ob eine Pflicht eine heutige oder eine geplante
                 // Taetigkeit betrifft.
@@ -3540,9 +3545,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 try {
                     // No known market at all → no laws rather than a silent DE
                     // fallback (foreign users must not see German statutes).
-                    if (engineCountries.length) {
+                    if (engineCountries.length || seatCountries.length) {
                         engineResults = generateRelevantSubdomains({
-                            countries: engineCountries,
+                            countries: [...engineCountries, ...seatCountries],
                             industry: requestData.structured_answers?.industry as IndustryType,
                             businessModel: businessModelFromAnswers(requestData.structured_answers),
                             focusDomains,
@@ -3553,7 +3558,8 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             // jede Zeile traegt die Quelle, die Frist und die
                             // Fakten IHRER Laender, nicht die des ersten Landes.
                             perCountry: {
-                                phase: marketPhase,
+                                phase: { ...marketPhase, ...Object.fromEntries(seatCountries.map((c) => [c, 'current' as const])) },
+                                seat: seatCountries,
                                 factsFor: (cs) => factsFromAnswers(requestData.structured_answers, cs),
                                 row: answeredQuestions(requestData.structured_answers?.details),
                             },
@@ -3844,6 +3850,10 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         // seit CW-F04 je Rechtsgrundlage und Phase einmal vor.
                         key: r.key ?? r.id,
                         phase: r.phase ?? null,
+                        // 'establishment' = die Zeile steht da, weil das
+                        // Unternehmen dort seinen Sitz hat, nicht weil es dort
+                        // verkauft. Die Risk Map sagt das dazu.
+                        basis: r.basis ?? null,
                         // `<id>.<Land>`, wo die Pflicht in dem Land anders heisst.
                         title_key: r.labelKey ?? null,
                         title: r.label,
@@ -3893,7 +3903,10 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         // aus dem Auffuellen der Engine (mind. vier Bereiche).
                         // Die Risk Map sagt das dazu (Variante 1, 25.10.2026),
                         // statt fremde Bereiche still unter "deine" zu mischen.
-                        focus: r.focus,
+                        // Hat der Nutzer gar keinen Bereich gewaehlt ("I'm not
+                        // sure what I need"), gibt es kein "nicht gewaehlt":
+                        // keine Zeile traegt dann den Hinweis darauf.
+                        focus: focusDomains.length ? r.focus : true,
                     })),
                 }));
             } catch (err) {

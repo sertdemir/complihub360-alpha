@@ -27,6 +27,8 @@ export type ClusterRow = {
   sourceUrl?: string;
   law?: string;
   noSource?: boolean;
+  /** Geprueft, weil das Unternehmen dort seinen Sitz hat — kein Absatzmarkt. */
+  seat?: boolean;
   penalty?: string;
   radar?: boolean;
   evidence: EvidenceState;
@@ -75,6 +77,8 @@ function WhyPanel({ row, id }: { row: ClusterRow; id: string }) {
   }
   return (
     <div id={id} className="mt-2 rounded-md bg-surface-secondary px-3.5 py-3 text-body-2xs leading-relaxed text-fg">
+      {/* Sitzland: getrennt geprueft, kein Absatzmarkt (Beta-QA 29.11.2026, T02). */}
+      {row.seat && <p className="mb-1 font-semibold" data-testid="why-seat">{t('why.seat')}</p>}
       {/* "You chose this area" stimmt nur fuer gewaehlte Bereiche. */}
       {row.outside && <p className="mb-1">{t('why.outside')}</p>}
       {row.supports.filter((k) => k !== 'eu_market').length === 0 ? (
@@ -89,6 +93,8 @@ function WhyPanel({ row, id }: { row: ClusterRow; id: string }) {
           <span className="font-semibold">{t('why.decides')}</span> {join(row.decides, 'why.ask')}.
         </p>
       )}
+      {/* Uns fehlt die Quelle: fehlende Abdeckung, keine Frage an den Nutzer. */}
+      {row.noSource && <p className="mt-1 text-fg-secondary" data-testid="why-no-coverage">{t('why.noCoverage')}</p>}
     </div>
   );
 }
@@ -110,6 +116,12 @@ function Row({ row }: { row: ClusterRow }) {
       <span className="col-span-2 row-start-2 min-w-0 lg:col-span-1 lg:row-start-auto">
         <span className="block text-body-md font-bold text-fg">
           {row.title}
+          {/* Sichtbar ohne Aufklappen: die Zeile haengt am Sitz, nicht an einem Absatzmarkt. */}
+          {row.seat && (
+            <span data-testid="row-seat" className="ml-2 inline-flex translate-y-[-1px] items-center rounded-full bg-surface-tertiary px-2 py-0.5 align-middle text-body-3xs font-semibold text-fg-secondary">
+              {t('seatTag')}
+            </span>
+          )}
           {row.outside && (
             <span className="ml-2 inline-flex translate-y-[-1px] items-center whitespace-nowrap rounded-full bg-surface-tertiary px-2 py-0.5 align-middle text-body-3xs font-semibold text-fg-secondary">
               {t('outsideTag')}
@@ -154,6 +166,48 @@ function Row({ row }: { row: ClusterRow }) {
   );
 }
 
+/** Wie viele Zeilen eine Gruppe zeigt, wenn der Nutzer keinen Bereich gewaehlt hat. */
+const FIRST_ROWS = 5;
+
+/** Wichtiges zuerst, der Rest hinter "See more checks" (Entscheidung der
+ *  Mitgruenderin, 30.11.2026): Seit alle Bereiche in die Karte kommen, stehen
+ *  die Zeilen aus gewaehlten Bereichen sofort da; die uebrigen bleiben
+ *  sichtbar angekuendigt und einen Klick entfernt. Ohne gewaehlten Bereich
+ *  zeigt die Gruppe ihre ersten Zeilen — die Engine sortiert nach Gewicht. */
+export function splitRows(items: ClusterRow[]): { first: ClusterRow[]; more: ClusterRow[] } {
+  const chosen = items.filter((r) => !r.outside);
+  const rest = items.filter((r) => r.outside);
+  if (chosen.length === 0) return { first: items.slice(0, FIRST_ROWS), more: items.slice(FIRST_ROWS) };
+  // Gar kein Bereich gewaehlt: keine Zeile traegt `outside`, die Liste kann lang sein.
+  if (rest.length === 0 && chosen.length > FIRST_ROWS * 2) return { first: chosen.slice(0, FIRST_ROWS), more: chosen.slice(FIRST_ROWS) };
+  return { first: chosen, more: rest };
+}
+
+function SectionRows({ items }: { items: ClusterRow[] }) {
+  const { t } = useTranslation('results');
+  const [all, setAll] = useState(false);
+  const { first, more } = splitRows(items);
+  const shown = all ? [...first, ...more] : first;
+  return (
+    <>
+      {shown.map((r, i) => <Row key={r.rowKey ?? `${r.title}-${i}`} row={r} />)}
+      {more.length > 0 && (
+        <div className="border-t border-stroke-subtle px-4 py-3 lg:px-6">
+          <button
+            type="button"
+            data-testid="more-checks"
+            aria-expanded={all}
+            onClick={() => setAll((v) => !v)}
+            className="text-body-sm font-semibold text-fg-brand underline-offset-2 hover:underline"
+          >
+            {all ? t('moreChecks.hide') : t('moreChecks.show', { count: more.length })}
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
 function ClusterCard({ state, rows, defaultOpen }: { state: EvidenceState; rows: ClusterRow[]; defaultOpen: boolean }) {
   const { t } = useTranslation('results');
   const now = rows.filter((r) => !r.radar);
@@ -183,7 +237,7 @@ function ClusterCard({ state, rows, defaultOpen }: { state: EvidenceState; rows:
               <span className="text-body-3xs text-fg-tertiary">{s.items.length}</span>
             </div>
           )}
-          {s.items.map((r, i) => <Row key={r.rowKey ?? `${r.title}-${i}`} row={r} />)}
+          <SectionRows items={s.items} />
         </div>
       ))}
     </DisclosureCard>

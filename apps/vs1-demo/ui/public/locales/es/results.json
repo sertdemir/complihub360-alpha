@@ -453,6 +453,8 @@
     "onlyArea": "Ha elegido esta área. Nada en sus respuestas indica todavía que esta obligación aplique.",
     "outside": "No eligió esta área: la revisamos para sus mercados.",
     "nothingYet": "Nada en sus respuestas indica todavía que esta obligación aplique.",
+    "seat": "Porque su empresa está establecida allí.",
+    "noCoverage": "Aún no tenemos una fuente oficial para este país o estado. Esto no significa que no existan obligaciones.",
     "fact": {
       "consumer_sales": "vende a consumidores",
       "business_sales": "vende a empresas",
@@ -486,8 +488,7 @@
       "cross_border_shipping": "si envía a otros países",
       "packaging_none": "qué se considera envase en sus productos: usted indicó que no usa ninguno",
       "establishment_assessment": "cómo trata la ley de este mercado su lugar de establecimiento",
-      "packaging_assessment": "qué función de envasado le asigna la ley de este mercado",
-      "national_rule": "qué norma de este país o estado lo cubre; aún no tenemos una fuente para ello"
+      "packaging_assessment": "qué función de envasado le asigna la ley de este mercado"
     },
     "factPlanned": {
       "eu_market": "usted planea vender en la UE"
@@ -517,6 +518,9 @@
     "profileBodyGeneric": "Llega a este perfil desde proveedores que trabajan en el mismo mercado, pero no en el área solicitada. Desde aquí no se ofrece la reserva."
   },
   "outsideTag": "Fuera de las áreas elegidas",
+  "moreChecks": {"show_one": "Ver {{count}} comprobación más", "show_other": "Ver {{count}} comprobaciones más", "hide": "Mostrar menos comprobaciones"},
+  "existingBusiness": {"title": "Su negocio actual", "text": "Este Risk Map cubre los mercados por los que ha preguntado. Su negocio actual en {{countries}} no forma parte de él.", "action": "Revisar también mi negocio actual"},
+  "seatTag": "Porque su empresa está establecida allí",
   "plannedTag": "previsto",
   "duePlanned": "cuando empiece allí",
   "euBasis": "Base de la UE: {{act}}",

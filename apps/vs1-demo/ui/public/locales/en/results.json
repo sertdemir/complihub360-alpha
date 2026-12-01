@@ -489,6 +489,8 @@
     "onlyArea": "You chose this area. Nothing in your answers shows yet that this obligation applies.",
     "outside": "You didn't choose this area — we checked it for your markets.",
     "nothingYet": "Nothing in your answers shows yet that this obligation applies.",
+    "seat": "Because your business is established there.",
+    "noCoverage": "We don’t have an official source for this country or state yet. This doesn’t mean there are no obligations.",
     "fact": {
       "consumer_sales": "you sell to consumers",
       "business_sales": "you sell to businesses",
@@ -522,8 +524,7 @@
       "cross_border_shipping": "whether you ship across borders",
       "packaging_none": "what counts as packaging for your goods — you told us you use none",
       "establishment_assessment": "how the law of this market treats your place of establishment",
-      "packaging_assessment": "which packaging role the law of this market assigns to you",
-      "national_rule": "which rule of this country or state covers this — we have no source for it yet"
+      "packaging_assessment": "which packaging role the law of this market assigns to you"
     },
     "factPlanned": {
       "eu_market": "you plan to sell into the EU"
@@ -567,6 +568,9 @@
     "saveFull": "Your selection holds up to 200 providers. Remove one under Saved Providers to add another."
   },
   "outsideTag": "Outside the areas you chose",
+  "moreChecks": {"show_one": "See {{count}} more check", "show_other": "See {{count}} more checks", "hide": "Show fewer checks"},
+  "existingBusiness": {"title": "Your existing business", "text": "This Risk Map covers the markets you asked about. Your existing business in {{countries}} is not part of it.", "action": "Also review my existing business"},
+  "seatTag": "Because your business is established there",
   "plannedTag": "planned",
   "duePlanned": "once you start there",
   "euBasis": "EU basis: {{act}}",

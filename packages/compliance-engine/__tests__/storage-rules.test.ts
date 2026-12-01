@@ -164,7 +164,7 @@ describe('storage rules · STO-A04 mechanics (with the invented test rule)', () 
 
   it('the result reacts to German storage and its phase — Germany is never a sales market', () => {
     const [a, b] = [run('current'), run('planned')];
-    for (const r of [a, b]) expect(r.assessed).toEqual({ current: ['US'], planned: ['FR'] });
+    for (const r of [a, b]) expect(r.assessed).toEqual({ current: ['US'], planned: ['FR'], seat: [] });
     const de = (r: typeof a) => r.storage.locations.find((l) => l.country === 'DE')!;
     expect([de(a).phase, de(a).also_market, de(a).assessed, de(a).checks.map((c) => c.state)]).toEqual(['current', false, true, ['confirmed']]);
     expect([de(b).phase, de(b).also_market, de(b).assessed, de(b).checks.map((c) => c.state)]).toEqual(['planned', false, true, ['likely']]);

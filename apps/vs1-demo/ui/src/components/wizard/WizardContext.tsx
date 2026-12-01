@@ -70,6 +70,9 @@ export interface WizardDetails {
     /** Antworten auf Zusatzfragen einer Lagerregel: `<regel-id>.<key>` → Wert.
      *  Der Wizard stellt sie im Lagerschritt, nur fuer freigegebene Regeln. */
     ruleInputs?: Record<string, string>;
+    /** In der Risk Map gewaehlt: "Also review my existing business". Nimmt die
+     *  heutigen Maerkte und den Sitz zusaetzlich in die Pruefung. */
+    reviewExisting?: boolean;
     /** CW08; fehlt, wenn nicht gefragt. "all-current" verweist auf `markets`. */
     checkScope?: { mode: "all-current" | "countries" | "unknown" | ""; countries: string[] };
     /** "I am not sure what I need" — unabhaengig von den gewaehlten Bereichen. */
