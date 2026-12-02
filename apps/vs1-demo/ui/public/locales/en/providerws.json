@@ -1031,6 +1031,7 @@
       "cta": "To the dossier · Evidence"
     },
     "requestFor": "For {{country}}",
+    "requests": {"title_one": "{{count}} open request", "title_other": "{{count}} open requests", "title_zero": "No open requests", "intro": "Each request names the country, the service and the evidence our review team asked for. Upload the document at the request. You do not need to submit your application again.", "forService": "For the service: {{service}}", "forAccount": "For your account", "requestedOn": "requested on {{date}}", "upload": "Upload document", "uploadFor": "Upload document for {{country}}", "formats": "PDF, PNG or JPEG, up to 20 MB", "uploadError": "The upload did not go through. Nothing was saved. Please try again.", "answeredTitle": "Uploaded, waiting for review", "waiting": "Waiting for review"},
     "stat": {
       "status": "Account status",
       "approvals": "Approvals",

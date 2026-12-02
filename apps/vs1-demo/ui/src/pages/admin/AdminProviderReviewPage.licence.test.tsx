@@ -9,6 +9,14 @@ vi.mock('../../store/useAuthStore', () => ({ useAuthStore: () => ({ user: null }
 const labels = (xs: ReturnType<typeof cellActions>) => xs.map(([l]) => l);
 
 describe('cellActions', () => {
+  it('a licence that is uploaded and waits for review is reviewed, not requested again', () => {
+    const got = cellActions('pending', { required: true, state: 'received', expires_at: null });
+    // Keine Freigabe ohne gepruefte Zulassung — und "Request license" ist nicht die Hauptaktion.
+    expect(labels(got)).not.toContain('Approve');
+    expect(labels(got)).not.toContain('Request license');
+    expect(got.find(([l]) => l === 'Request another')).toEqual(['Request another', 'request_info', 'ghost']);
+    expect(got.some(([, , tone]) => tone === 'success')).toBe(false);
+  });
   it('offers Approve where no licence is needed', () => {
     expect(labels(cellActions('pending', { required: false, state: 'not_required', expires_at: null }))).toContain('Approve');
   });

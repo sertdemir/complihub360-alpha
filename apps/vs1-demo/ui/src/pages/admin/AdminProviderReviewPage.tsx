@@ -65,7 +65,12 @@ export function cellActions(st: CellState, licence?: CellLicence): Array<[string
   const base: Array<[string, CellAction, 'success' | 'ghost']> = st === 'pending' || st === 'requested' ? [['Approve', 'approve', 'success'], ['Limit', 'limit', 'ghost'], ['Reject', 'reject', 'ghost'], ['Request', 'request_info', 'ghost']]
     : st === 'approved' ? [['Limit', 'limit', 'ghost'], ['Pause', 'pause', 'ghost']] : st === 'limited' ? [['Approve', 'approve', 'success'], ['Pause', 'pause', 'ghost']] : [['Reopen', 'reopen', 'ghost']];
   if (!licence?.required || licence.state === 'reviewed' || st === 'rejected' || st === 'suspended' || st === 'expired') return base;
-  return [['Request license', 'request_info', 'success'], ...base.filter(([, a]) => a !== 'approve' && a !== 'limit' && a !== 'request_info')];
+  const rest = base.filter(([, a]) => a !== 'approve' && a !== 'limit' && a !== 'request_info');
+  // Ein Dokument liegt schon vor und wartet auf die Pruefung (P01, 02.12.2026):
+  // die Hauptaktion ist dann nicht, es noch einmal anzufordern. Anfordern bleibt
+  // moeglich, etwa wenn das Dokument nicht passt.
+  if (licence.state === 'received') return [...rest, ['Request another', 'request_info', 'ghost']];
+  return [['Request license', 'request_info', 'success'], ...rest];
 }
 
 /** Zulassungsstand einer Zelle (Entscheidung b). Admin-Copy bleibt Englisch. */
@@ -73,6 +78,9 @@ export function LicenceLine({ licence, country, locale }: { licence: CellLicence
   if (!licence.required) return <p className="mt-1 text-[12px] text-fg-tertiary">No license needed</p>;
   if (licence.state === 'reviewed') {
     return <p className="mt-1 flex items-center gap-1.5 text-[12px] font-semibold text-fg-brand"><ShieldCheck size={13} aria-hidden />License reviewed{licence.expires_at ? ` · until ${fmt(licence.expires_at, locale)}` : ''}</p>;
+  }
+  if (licence.state === 'received') {
+    return <p className="mt-1 flex items-center gap-1.5 text-[12px] font-semibold text-info-700 dark:text-sky-300" data-testid="licence-received"><Clock size={13} aria-hidden />License uploaded · review it under Evidence</p>;
   }
   return (
     <p className="mt-1 flex items-center gap-1.5 text-[12px] font-semibold text-warning-800 dark:text-amber-300">
@@ -233,8 +241,21 @@ export function AdminProviderReviewPage() {
                   <Card styleVariant="outlined" className="space-y-2 p-5">
                     <h2 className="text-[15px] font-semibold text-fg">Open requests</h2>
                     {d.open_requests.map((r) => (
-                      <div key={r.id} className="flex items-start gap-3 text-[13px]"><AlertCircle size={15} className="mt-0.5 text-warning-600" /><span className="min-w-0 flex-1"><span className="font-medium text-fg">{EVIDENCE_LABEL[r.evidence_type] ?? r.evidence_type}{r.country_code ? ` · ${r.country_code}` : ''}</span><span className="block text-[12px] text-fg-tertiary">{r.message} · {fmt(r.requested_at, locale, true)}</span></span><Button size="sm" variant="ghost" onClick={() => act(() => withdrawRequest(key, r.id), 'Request withdrawn.')}>Withdraw</Button></div>
+                      <div key={r.id} className="flex items-start gap-3 text-[13px]"><AlertCircle size={15} className="mt-0.5 text-warning-600" /><span className="min-w-0 flex-1"><span className="font-medium text-fg">{EVIDENCE_LABEL[r.evidence_type] ?? r.evidence_type}{r.country_code ? ` · ${r.country_code}` : ''}{r.service_name ? ` · ${r.service_name}` : ''}</span><span className="block text-[12px] text-fg-tertiary">{r.message} · {fmt(r.requested_at, locale, true)}</span></span><Button size="sm" variant="ghost" onClick={() => act(() => withdrawRequest(key, r.id), 'Request withdrawn.')}>Withdraw</Button></div>
                     ))}
+                  </Card>
+                )}
+
+                {/* Beantwortet, Nachweis wartet auf Pruefung (P01-Befund 02.12.2026):
+                    der Reviewer findet den Upload bei SEINER Nachfrage — Land,
+                    Leistung, Datei. Entschieden wird weiter am Nachweis unten. */}
+                {(d.answered_requests?.length ?? 0) > 0 && (
+                  <Card styleVariant="outlined" className="space-y-2 p-5" data-testid="answered-requests">
+                    <h2 className="text-[15px] font-semibold text-fg">Answered requests · waiting for review</h2>
+                    {d.answered_requests!.map((r) => (
+                      <div key={r.id} className="flex items-start gap-3 text-[13px]"><Clock size={15} className="mt-0.5 text-info-500" /><span className="min-w-0 flex-1"><span className="font-medium text-fg">{EVIDENCE_LABEL[r.evidence_type] ?? r.evidence_type}{r.country_code ? ` · ${r.country_code}` : ''}{r.service_name ? ` · ${r.service_name}` : ''}</span><span className="block text-[12px] text-fg-tertiary">{r.evidence.original_name ?? 'Document'}{r.evidence.uploaded_at ? ` · uploaded ${fmt(r.evidence.uploaded_at, locale, true)}` : ''} · not reviewed yet</span></span></div>
+                    ))}
+                    <p className="text-[12px] text-fg-tertiary">Review the document in the Evidence list. An upload is not an approval.</p>
                   </Card>
                 )}
 

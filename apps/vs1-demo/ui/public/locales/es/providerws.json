@@ -1031,6 +1031,7 @@
       "cta": "Al expediente · Justificantes"
     },
     "requestFor": "Para {{country}}",
+    "requests": {"title_one": "{{count}} solicitud abierta", "title_other": "{{count}} solicitudes abiertas", "title_zero": "No hay solicitudes abiertas", "intro": "Cada solicitud indica el país, el servicio y el justificante que ha pedido nuestro equipo de revisión. Suba el documento en la propia solicitud. No necesita volver a enviar su solicitud de alta.", "forService": "Para el servicio: {{service}}", "forAccount": "Para su cuenta", "requestedOn": "solicitado el {{date}}", "upload": "Subir documento", "uploadFor": "Subir documento para {{country}}", "formats": "PDF, PNG o JPEG, hasta 20 MB", "uploadError": "La subida no se ha completado. No se ha guardado nada. Inténtelo de nuevo.", "answeredTitle": "Subido, pendiente de revisión", "waiting": "Pendiente de revisión"},
     "stat": {
       "status": "Estado de la cuenta",
       "approvals": "Aprobaciones",

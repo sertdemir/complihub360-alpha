@@ -3597,7 +3597,17 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 //    Ranking = 0.6·Relevance + 0.3·Quality + 0.1·Priority (spec §6).
                 //    Output is ANONYMOUS: no name/website/contact — only attributes,
                 //    billing_model and a match score. Identity is revealed post-booking.
-                const country = requestData.country as string | undefined;
+                // Der Markt der Anbietersuche ist der GEPRUEFTE Markt, nicht der
+                // Firmensitz und nicht der bestehende Absatzmarkt. Bis 02.12.2026
+                // stand hier `requestData.country` — das Heimatland des Profils.
+                // Seit die Risk Map bei reiner Expansion nur die Zielmaerkte
+                // prueft (#498), suchte sie fuer "DE (planned)" weiter Anbieter
+                // fuer die USA, und die Karte sagte "Covers your market (US)"
+                // (Befund der Mitgruenderin auf Beta-Build 11e8fbf1). Reihenfolge:
+                // erster heutiger Markt der Pruefung, sonst erster geplanter,
+                // sonst das Sitzland der Pruefung. Das Heimatland nur, wenn die
+                // Pruefung gar kein bekanntes Land hat.
+                const country = (engineCountries[0] ?? seatCountries[0] ?? requestData.country) as string | undefined;
                 const rawCats: string[] = requestedSlugs;
 
                 // Sichtbarkeit kommt aus `matchable_provider_services` (§3 × §4 × §19):
