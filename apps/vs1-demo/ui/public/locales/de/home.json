@@ -27,7 +27,7 @@
     "close": "Schließen",
     "whatWeCover": "Verfügbare Unterstützung",
     "whenThisMatters": "Das brauchen Sie, wenn",
-    "continues": "Wird im 6-Minuten-Assessment fortgesetzt.",
+    "continues": "Wird im 2-Minuten-Assessment fortgesetzt.",
     "seeIfApplies": "Prüfen Sie, ob das auf Sie zutrifft"
   },
   "hero": {
@@ -37,8 +37,8 @@
       "gold": "nicht",
       "post": " allein erledigen sollten."
     },
-    "subtitleDesktop": "CompliHub360 kartiert die Regeln, die für Ihre Geschäftstätigkeit in europäischen Märkten gelten, und verbindet Sie mit einem verifizierten Spezialisten, sobald etwas Umsetzung braucht. Etwa sechs Minuten bis zu Ihrer ersten Risk Map. Kein Konto erforderlich.",
-    "subtitleMobile": "CompliHub360 kartiert die Regeln in europäischen Märkten und verbindet Sie mit einem verifizierten Spezialisten, sobald etwas Umsetzung braucht. Etwa sechs Minuten bis zu Ihrer ersten Risk Map. Kein Konto erforderlich.",
+    "subtitleDesktop": "CompliHub360 kartiert die Regeln, die für Ihre Geschäftstätigkeit in europäischen Märkten gelten, und verbindet Sie mit einem verifizierten Spezialisten, sobald etwas Umsetzung braucht. Etwa zwei Minuten bis zu Ihrer ersten Risk Map. Kein Konto erforderlich.",
+    "subtitleMobile": "CompliHub360 kartiert die Regeln in europäischen Märkten und verbindet Sie mit einem verifizierten Spezialisten, sobald etwas Umsetzung braucht. Etwa zwei Minuten bis zu Ihrer ersten Risk Map. Kein Konto erforderlich.",
     "cta": {
       "start": "Meinen Bedarf ermitteln",
       "showMap": "Beispiel-Risk-Map ansehen",
@@ -49,7 +49,7 @@
       "Keine Kreditkarte",
       "Ergebnisse in Ihrem Browser"
     ],
-    "visualCaption": "Etwa sechs Minuten · Ein paar Fragen · Kein Konto erforderlich",
+    "visualCaption": "Etwa zwei Minuten · Ein paar Fragen · Kein Konto erforderlich",
     "preview": {
       "context": "Cross-Border-Launch — DE → UK + NL",
       "steps": [
@@ -75,7 +75,7 @@
       "placeholder": "Beschreiben Sie Ihr Anliegen in eigenen Worten…",
       "answer": "Eine Compliance-Frage stellen",
       "guided": "Meinen Bedarf ermitteln",
-      "trust": "Kostenlos · anonym · etwa sechs Minuten"
+      "trust": "Kostenlos · anonym · etwa zwei Minuten"
     }
   },
   "heroWorld": {
@@ -1057,7 +1057,7 @@
     "steps": [
       {
         "title": "Assessment starten",
-        "desc": "Ein paar Fragen. Etwa sechs Minuten. Kein Konto nötig."
+        "desc": "Ein paar Fragen. Etwa zwei Minuten. Kein Konto nötig."
       },
       {
         "title": "Risk Map ansehen",
@@ -1790,7 +1790,7 @@
   },
   "entryDoor": {
     "journey": [
-      "6 Min.",
+      "2 Min.",
       "Risk Map",
       "Registrieren",
       "Workspace"
@@ -1801,7 +1801,7 @@
       "highlight": "für Sie gilt",
       "post": "."
     },
-    "subtitle": "Beantworten Sie ein paar Fragen dazu, wo und wie Ihr Unternehmen tätig ist. In etwa sechs Minuten erhalten Sie eine persönliche Risk Map. Ein Konto ist nicht nötig.",
+    "subtitle": "Beantworten Sie ein paar Fragen dazu, wo und wie Ihr Unternehmen tätig ist. In etwa zwei Minuten erhalten Sie eine persönliche Risk Map. Ein Konto ist nicht nötig.",
     "cta": "Meinen Bedarf ermitteln",
     "demo": {
       "pause": "Demo pausieren",

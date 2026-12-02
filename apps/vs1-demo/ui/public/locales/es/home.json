@@ -27,7 +27,7 @@
     "close": "Cerrar",
     "whatWeCover": "Apoyo disponible",
     "whenThisMatters": "Puede necesitarlo cuando",
-    "continues": "Continúa en la evaluación de 6 minutos.",
+    "continues": "Continúa en la evaluación de 2 minutos.",
     "seeIfApplies": "Compruebe si esto le aplica"
   },
   "hero": {
@@ -37,8 +37,8 @@
       "gold": "no debería",
       "post": " hacer usted solo."
     },
-    "subtitleDesktop": "CompliHub360 mapea las normas que aplican a sus operaciones en los mercados europeos y le conecta con un especialista verificado cuando algo requiere ejecución. Unos seis minutos hasta su primera Risk Map. Sin necesidad de cuenta.",
-    "subtitleMobile": "CompliHub360 mapea las normas en los mercados europeos y le conecta con un especialista verificado cuando algo requiere ejecución. Unos seis minutos hasta su primera Risk Map. Sin necesidad de cuenta.",
+    "subtitleDesktop": "CompliHub360 mapea las normas que aplican a sus operaciones en los mercados europeos y le conecta con un especialista verificado cuando algo requiere ejecución. Unos dos minutos hasta su primera Risk Map. Sin necesidad de cuenta.",
+    "subtitleMobile": "CompliHub360 mapea las normas en los mercados europeos y le conecta con un especialista verificado cuando algo requiere ejecución. Unos dos minutos hasta su primera Risk Map. Sin necesidad de cuenta.",
     "cta": {
       "start": "Evaluar mis necesidades",
       "showMap": "Ver una Risk Map de ejemplo",
@@ -49,7 +49,7 @@
       "Sin tarjeta de crédito",
       "Resultados en su navegador"
     ],
-    "visualCaption": "Unos seis minutos · Unas pocas preguntas · Sin necesidad de cuenta",
+    "visualCaption": "Unos dos minutos · Unas pocas preguntas · Sin necesidad de cuenta",
     "preview": {
       "context": "Lanzamiento transfronterizo — DE → UK + NL",
       "steps": [
@@ -75,7 +75,7 @@
       "placeholder": "Describa su situación con sus propias palabras…",
       "answer": "Hacer una pregunta de compliance",
       "guided": "Evaluar mis necesidades",
-      "trust": "Gratis · anónimo · unos seis minutos"
+      "trust": "Gratis · anónimo · unos dos minutos"
     }
   },
   "heroWorld": {
@@ -1057,7 +1057,7 @@
     "steps": [
       {
         "title": "Inicie su evaluación",
-        "desc": "Unas pocas preguntas. Unos seis minutos. Sin necesidad de cuenta."
+        "desc": "Unas pocas preguntas. Unos dos minutos. Sin necesidad de cuenta."
       },
       {
         "title": "Vea su Risk Map",
@@ -1790,7 +1790,7 @@
   },
   "entryDoor": {
     "journey": [
-      "6 min",
+      "2 min",
       "Risk Map",
       "Registro",
       "Workspace"
@@ -1801,7 +1801,7 @@
       "highlight": "se aplica a usted",
       "post": "."
     },
-    "subtitle": "Responda unas pocas preguntas sobre dónde y cómo opera su empresa. En unos seis minutos recibirá una Risk Map personalizada. No necesita cuenta.",
+    "subtitle": "Responda unas pocas preguntas sobre dónde y cómo opera su empresa. En unos dos minutos recibirá una Risk Map personalizada. No necesita cuenta.",
     "cta": "Evaluar mis necesidades",
     "demo": {
       "pause": "Pausar la demo",
