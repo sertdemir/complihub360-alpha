@@ -641,6 +641,26 @@ describe('POST /api/v1/search', () => {
         expect((again.body.laws as any[]).some((l) => l.markets.includes('US'))).toBe(true);
     });
 
+    // Befund auf Beta-Build 11e8fbf1 (02.12.2026): Die Risk Map zeigte "DE
+    // (planned)", die Anbieterkarten sagten "Covers your market (US)".
+    it('providers are searched for the assessed market, not for the seat or the existing sales market', async () => {
+        seedProvider({ provider_key: 'nur-de', countries_supported: ['DE'] });
+        seedProvider({ provider_key: 'nur-us', countries_supported: ['US'] });
+        const body = (extra: Record<string, unknown> = {}) => JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: ['tax-vat'],
+            details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'], ...extra } } });
+        const r = await api('/api/v1/search', { method: 'POST', body: body() });
+        expect(r.body.market_phase).toEqual({ DE: 'planned' });
+        expect((r.body.providers as any[]).length).toBeGreaterThan(0);
+        // Jede Karte nennt Deutschland; kein Anbieter, der nur die USA abdeckt.
+        for (const p of r.body.providers as any[]) expect(p.match_basis).toMatchObject({ country: 'DE', country_covered: true });
+        expect(db.providers.filter((x: any) => x.provider_key === 'nur-us')).toHaveLength(1);
+        const names = JSON.stringify(r.body.providers);
+        expect(names).not.toContain('nur-us');
+        // Mit dem bestehenden Geschaeft ist der erste heutige Markt wieder der Suchmarkt.
+        const again = await api('/api/v1/search', { method: 'POST', body: body({ reviewExisting: true }) });
+        for (const p of again.body.providers as any[]) expect(p.match_basis.country).toBe('US');
+    });
+
     it('"I am not sure what I need" without any service chosen still shows the relevant checks for the scope', async () => {
         const r = await api('/api/v1/search', {
             method: 'POST',
