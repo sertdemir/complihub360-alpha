@@ -326,7 +326,7 @@
       },
       "hubCta": {
         "title": "Sizin için ne geçerli, görmeye hazır mısınız?",
-        "lead": "Değerlendirme, dokuz alanı işletmenize, pazarlarınıza ve ürününüze göre daraltır — yaklaşık altı dakikada.",
+        "lead": "Değerlendirme, dokuz alanı işletmenize, pazarlarınıza ve ürününüze göre daraltır — yaklaşık iki dakikada.",
         "btn": "Bir değerlendirme başlatın"
       }
     },
@@ -716,7 +716,7 @@
       "relatedTitle": "Bununla birlikte gelen alanlar",
       "relatedLead": "Okuduğunuz alanla aynı tetikleyicileri paylaşıyorlar — işinize dair aynı olgu bunları da devreye sokuyor.",
       "ctaTitle": "Size neyin uygulandığını görmeye hazır mısınız?",
-      "ctaBody": "Değerlendirme bu alanı işinize, pazarlarınıza ve ürününüze indirger — yaklaşık altı dakikada.",
+      "ctaBody": "Değerlendirme bu alanı işinize, pazarlarınıza ve ürününüze indirger — yaklaşık iki dakikada.",
       "metrics": {
         "obligations": "Bu alandaki yükümlülükler",
         "obligationsNote": "{{count}} tanesi bu pazara özgü bir kaynakla",
@@ -1048,7 +1048,7 @@
         "default": "uygulanamaz maddeler; uyuşmazlık riski"
       }
     },
-    "heroBody": "Her uyum alanı, size özel bir değerlendirmeye açılır. Konunuzu belirleyin, risklerinizi yaklaşık altı dakikada anlayın, ardından size uyan uzmanları görün."
+    "heroBody": "Her uyum alanı, size özel bir değerlendirmeye açılır. Konunuzu belirleyin, risklerinizi yaklaşık iki dakikada anlayın, ardından size uyan uzmanları görün."
   },
   "resources": {
     "meta": {
@@ -1088,7 +1088,7 @@
     },
     "cta": {
       "title": "Ya da kendi durumunuzla başlayın.",
-      "lead": "Birkaç soru, yaklaşık altı dakika, hesap gerekmez."
+      "lead": "Birkaç soru, yaklaşık iki dakika, hesap gerekmez."
     }
   },
   "aiGov": {
@@ -1149,7 +1149,7 @@
     "dimEyebrow": "Yönetişim",
     "dimCounter": "{{total}} boyuttan {{num}}.",
     "featEyebrow": "Kullanımda",
-    "ctaBody": "Aynı kurallar, aynı yapay zekâ: değerlendirme yaklaşık altı dakikada sizin için geçerli olanı daraltır — her ifade kaynağıyla.",
+    "ctaBody": "Aynı kurallar, aynı yapay zekâ: değerlendirme yaklaşık iki dakikada sizin için geçerli olanı daraltır — her ifade kaynağıyla.",
     "dimEthicsDesc": "Yapay zekâ özelliklerimiz insanların özerkliğine saygı gösterir; uzmanların yerini almak için değil, onları desteklemek için tasarlanmıştır.",
     "featPrivacyDesc": "İşletme bağlamı bir yapay zekâ modeline ulaşmadan önce sabit kalıp kuralları e-posta adreslerini, telefon numaralarını ve diğer tanımlayıcıları maskeler. Her ismi yakalayamazlar; bu yüzden lütfen kişisel bilgileri serbest metne yazmayın."
   },
@@ -1334,7 +1334,7 @@
     },
     "cta": {
       "title": "Nereden mantıklıysa oradan başlayın.",
-      "lead": "Birkaç soru, yaklaşık altı dakika, hesap gerekmez."
+      "lead": "Birkaç soru, yaklaşık iki dakika, hesap gerekmez."
     },
     "seeAll": "Her adımın nasıl işlediğini görün",
     "ctaAsk": "Soru sor",
@@ -1395,7 +1395,7 @@
       "leadDays_one": "{{count}} gün hazırlık süresi",
       "leadDays_other": "{{count}} gün hazırlık süresi",
       "exposureNote": "Bu pazardaki en yüksek tekil ceza: {{duty}} için {{max}}. Belirtilen üst sınırların toplamı {{total}} — her şey aynı anda ters gitseydi diye bir tavan, tahmin değil.",
-      "ctaBody": "Değerlendirme bu pazarı şirketinize, ürününüze ve alanlarınıza göre daraltır — yaklaşık altı dakikada.",
+      "ctaBody": "Değerlendirme bu pazarı şirketinize, ürününüze ve alanlarınıza göre daraltır — yaklaşık iki dakikada.",
       "allAreas": "Tüm alanlar",
       "facts": {
         "duties": "Bu pazardaki yükümlülükler",
@@ -1572,7 +1572,7 @@
         {
           "title": "Değerlendirme",
           "desc": "İşletmeniz, pazarlarınız ve destek almak istediğiniz alanlar hakkında birkaç soru. Hesap yok, satış görüşmesi yok, devam etme zorunluluğu yok.",
-          "price": "0 € · yaklaşık 6 dakika"
+          "price": "0 € · yaklaşık 2 dakika"
         },
         {
           "title": "Risk Map'iniz",
@@ -1603,7 +1603,7 @@
     },
     "cta": {
       "title": "Sizin için anlamlı olan yerden başlayın.",
-      "lead": "Birkaç soru, yaklaşık altı dakika, hesap gerekmez."
+      "lead": "Birkaç soru, yaklaşık iki dakika, hesap gerekmez."
     },
     "vignette": {
       "confirmed": "Randevu onaylandı",
@@ -1703,7 +1703,7 @@
     "close": "Karmaşıklık bize ait. Sadelik size ait.",
     "cta": {
       "title": "İşletmeniz için neyin geçerli olduğunu görün.",
-      "lead": "Değerlendirme ücretsizdir, hesap gerektirmez ve birkaç dakika sürer."
+      "lead": "Değerlendirme ücretsizdir, hesap gerektirmez ve yaklaşık iki dakika sürer."
     }
   },
   "a11y": {

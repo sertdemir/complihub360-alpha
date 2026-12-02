@@ -326,7 +326,7 @@
       },
       "hubCta": {
         "title": "¿Listo para ver qué le aplica?",
-        "lead": "La evaluación acota las {{areas}} áreas a su empresa, sus mercados y su producto, en unos seis minutos.",
+        "lead": "La evaluación acota las {{areas}} áreas a su empresa, sus mercados y su producto, en unos dos minutos.",
         "btn": "Iniciar una evaluación"
       }
     },
@@ -716,7 +716,7 @@
       "relatedTitle": "Áreas que van de la mano con esta",
       "relatedLead": "Comparten desencadenantes con el área que está leyendo — el mismo hecho de su negocio también las activa.",
       "ctaTitle": "¿Listo para ver qué le aplica?",
-      "ctaBody": "La evaluación acota esta área a su negocio, sus mercados y su producto — en unos seis minutos.",
+      "ctaBody": "La evaluación acota esta área a su negocio, sus mercados y su producto — en unos dos minutos.",
       "metrics": {
         "obligations": "Obligaciones en este ámbito",
         "obligationsNote": "{{count}} con una fuente específica para este mercado",
@@ -1048,7 +1048,7 @@
         "default": "cláusulas inaplicables; riesgo de litigio"
       }
     },
-    "heroBody": "Cada área de cumplimiento lleva a su propia evaluación. Identifique su tema, entienda sus riesgos en unos seis minutos y vea después a los especialistas que encajan con usted."
+    "heroBody": "Cada área de cumplimiento lleva a su propia evaluación. Identifique su tema, entienda sus riesgos en unos dos minutos y vea después a los especialistas que encajan con usted."
   },
   "resources": {
     "meta": {
@@ -1088,7 +1088,7 @@
     },
     "cta": {
       "title": "O empiece por su propia situación.",
-      "lead": "Unas pocas preguntas, unos seis minutos, sin necesidad de cuenta."
+      "lead": "Unas pocas preguntas, unos dos minutos, sin necesidad de cuenta."
     }
   },
   "aiGov": {
@@ -1149,7 +1149,7 @@
     "dimEyebrow": "Gobernanza",
     "dimCounter": "Dimensión {{num}} de {{total}}",
     "featEyebrow": "En uso",
-    "ctaBody": "Las mismas reglas, la misma IA: la evaluación acota en unos seis minutos lo que se le aplica, con la fuente de cada afirmación.",
+    "ctaBody": "Las mismas reglas, la misma IA: la evaluación acota en unos dos minutos lo que se le aplica, con la fuente de cada afirmación.",
     "dimEthicsDesc": "Nuestras funciones de IA respetan la autonomía de las personas y están pensadas para apoyar a los profesionales, no para sustituirlos.",
     "featPrivacyDesc": "Antes de que el contexto de su negocio llegue a un modelo de IA, reglas de patrones fijas enmascaran direcciones de correo electrónico, números de teléfono y otros identificadores. No detectan todos los nombres, así que le rogamos que no incluya datos personales en el texto libre."
   },
@@ -1334,7 +1334,7 @@
     },
     "cta": {
       "title": "Empiece por donde tenga sentido.",
-      "lead": "Unas pocas preguntas, unos seis minutos, sin necesidad de cuenta."
+      "lead": "Unas pocas preguntas, unos dos minutos, sin necesidad de cuenta."
     },
     "seeAll": "Ver cómo funciona cada paso",
     "ctaAsk": "Hacer una pregunta",
@@ -1395,7 +1395,7 @@
       "leadDays_one": "{{count}} día de antelación",
       "leadDays_other": "{{count}} días de antelación",
       "exposureNote": "Sanción individual más alta en este mercado: {{max}} sobre {{duty}}. Los límites declarados suman {{total}}: un techo si todo saliera mal a la vez, no una previsión.",
-      "ctaBody": "La evaluación acota este mercado a su empresa, su producto y sus áreas, en unos seis minutos.",
+      "ctaBody": "La evaluación acota este mercado a su empresa, su producto y sus áreas, en unos dos minutos.",
       "allAreas": "Todas las áreas",
       "facts": {
         "duties": "Obligaciones en este mercado",
@@ -1572,7 +1572,7 @@
         {
           "title": "La evaluación",
           "desc": "Unas pocas preguntas sobre su empresa, sus mercados y las áreas en las que necesita apoyo. Sin cuenta, sin llamada comercial, sin obligación de continuar.",
-          "price": "0 € · unos 6 minutos"
+          "price": "0 € · unos 2 minutos"
         },
         {
           "title": "Su Risk Map",
@@ -1603,7 +1603,7 @@
     },
     "cta": {
       "title": "Empiece donde tenga sentido para usted.",
-      "lead": "Unas pocas preguntas, unos seis minutos, sin necesidad de cuenta."
+      "lead": "Unas pocas preguntas, unos dos minutos, sin necesidad de cuenta."
     },
     "vignette": {
       "confirmed": "Cita confirmada",
@@ -1703,7 +1703,7 @@
     "close": "La complejidad es nuestra. La sencillez es suya.",
     "cta": {
       "title": "Vea qué se aplica a su empresa.",
-      "lead": "La evaluación es gratuita, no requiere cuenta y se completa en unos minutos."
+      "lead": "La evaluación es gratuita, no requiere cuenta y se completa en unos dos minutos."
     }
   },
   "a11y": {
