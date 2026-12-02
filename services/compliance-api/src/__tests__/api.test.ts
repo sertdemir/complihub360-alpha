@@ -4080,6 +4080,72 @@ describe('Review-Arbeitsplatz (6A/7A/8A): nur Admin, Zell-Aktionen, Gate', () =>
         void serviceId;
     });
 
+    // P01-Befund 02.12.2026: sechs Nachfragen, kein Upload an der Nachfrage, und
+    // ein Upload ohne Laenderangabe haette alle auf einmal erfuellt.
+    it('ein Upload an der Nachfrage beantwortet genau diese — die uebrigen bleiben offen, der Nachweis wartet auf Pruefung', async () => {
+        seedApplicant();
+        const serviceId = await fillDossier();
+        await own(`/services/${serviceId}/coverage`, { method: 'PUT', body: JSON.stringify({ countries: ['DE', 'AT'] }) });
+        await own('/submit', { method: 'POST', body: '{}' });
+        const cells = db.provider_service_coverage.filter((c: any) => c.service_id === serviceId);
+        for (const land of ['DE', 'AT']) {
+            const cell = cells.find((c: any) => c.country_code === land);
+            const r = await adminApi(`/api/v1/admin/review/neue-kanzlei/coverage/${cell.id}`, { method: 'POST', body: JSON.stringify({ action: 'request_info', evidence_type: 'professional_licence', reason: `Bitte die Zulassung fuer ${land} nachreichen.` }) });
+            expect(r.status).toBe(201);
+        }
+        // Der Anbieter sieht beide Nachfragen mit Land, Leistung und Hinweis.
+        const vor = await own('/verification');
+        expect(vor.body.open_requests.map((r: any) => [r.country_code, r.service_name, r.message])).toEqual([
+            ['DE', expect.any(String), 'Bitte die Zulassung fuer DE nachreichen.'],
+            ['AT', expect.any(String), 'Bitte die Zulassung fuer AT nachreichen.'],
+        ]);
+        expect(vor.body.answered_requests).toEqual([]);
+        const at = vor.body.open_requests.find((r: any) => r.country_code === 'AT');
+
+        // Die Mail nennt Land, Leistung und Nachweis und traegt einen Link zur Nachfrage.
+        const mails = db.event_log.filter((e: any) => e.type === 'email_outbox' && e.payload?.kind === 'verification_info_requested').map((e: any) => e.payload.text as string);
+        expect(mails).toHaveLength(2);
+        // Die Sprache folgt dem Anbieter (hier Deutsch).
+        const mailAt = mails.find((m: string) => m.includes('Land: AT'))!;
+        expect(mailAt).toContain('Nachweis: Berufszulassung');
+        expect(mailAt).toMatch(/Leistung: \S+/);
+        expect(mailAt).toContain('Bitte die Zulassung fuer AT nachreichen.');
+        expect(mailAt).toMatch(new RegExp(`https://[^\\s]+/de/provider-dashboard/verification#request-${at.id}`));
+        expect(mailAt).not.toContain('→');
+        expect(mailAt.startsWith('Guten Tag')).toBe(true);
+
+        // Ein Upload ohne Laenderangabe erfuellt keine Nachfrage mit Land.
+        const lose = await own('/evidence/upload-url', { method: 'POST', body: JSON.stringify({ evidence_type: 'professional_licence', original_name: 'irgendwas.pdf', mime_type: 'application/pdf', size_bytes: 500 }) });
+        uploaded.add(lose.body.file_ref);
+        const c0 = await own(`/evidence/${lose.body.evidence_id}/confirm`, { method: 'POST', body: '{}' });
+        expect(c0.body.fulfilled_requests).toEqual([]);
+
+        // Upload an der Nachfrage fuer AT.
+        const up = await own('/evidence/upload-url', { method: 'POST', body: JSON.stringify({ evidence_type: 'professional_licence', original_name: 'zulassung-at.pdf', mime_type: 'application/pdf', size_bytes: 500, supports_countries: ['AT'] }) });
+        uploaded.add(up.body.file_ref);
+        const c = await own(`/evidence/${up.body.evidence_id}/confirm`, { method: 'POST', body: JSON.stringify({ request_id: at.id }) });
+        expect(c.status).toBe(200);
+        expect(c.body.fulfilled_requests).toEqual([at.id]);
+        // DE bleibt offen, das Konto bleibt bei "Nachweis angefordert".
+        expect(db.provider_evidence_requests.map((r: any) => `${r.country_code}:${r.status}`).sort()).toEqual(['AT:fulfilled', 'DE:open']);
+        expect(db.providers[0].lifecycle_status).toBe('more_info_required');
+
+        // Beide Seiten sehen den Nachweis bei seiner Nachfrage; er ist nicht akzeptiert.
+        const nach = await own('/verification');
+        expect(nach.body.open_requests.map((r: any) => r.country_code)).toEqual(['DE']);
+        expect(nach.body.answered_requests).toEqual([expect.objectContaining({ country_code: 'AT', evidence: expect.objectContaining({ id: up.body.evidence_id, original_name: 'zulassung-at.pdf', result: 'received' }) })]);
+        const admin = await adminApi('/api/v1/admin/review/neue-kanzlei');
+        expect(admin.body.answered_requests).toEqual([expect.objectContaining({ country_code: 'AT', service_name: expect.any(String), evidence: expect.objectContaining({ original_name: 'zulassung-at.pdf', result: 'received' }) })]);
+        expect(admin.body.open_requests.map((r: any) => r.country_code)).toEqual(['DE']);
+
+        // Eine fremde oder unpassende Nachfrage-ID erfuellt nichts.
+        const up2 = await own('/evidence/upload-url', { method: 'POST', body: JSON.stringify({ evidence_type: 'professional_licence', original_name: 'zulassung-de.pdf', mime_type: 'application/pdf', size_bytes: 500, supports_countries: ['DE'] }) });
+        uploaded.add(up2.body.file_ref);
+        const fremd = await own(`/evidence/${up2.body.evidence_id}/confirm`, { method: 'POST', body: JSON.stringify({ request_id: '00000000-0000-4000-8000-000000000000' }) });
+        expect(fremd.body.fulfilled_requests).toEqual([]);
+        expect(db.provider_evidence_requests.find((r: any) => r.country_code === 'DE').status).toBe('open');
+    });
+
     it('Gate: active, wenn Nachweise geprueft, eine Zelle frei und die Annahmen da sind — Billing sperrt nicht (TKT-PROV-05)', async () => {
         seedApplicant();
         const serviceId = await fillDossier();

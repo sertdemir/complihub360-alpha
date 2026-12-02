@@ -233,8 +233,21 @@ export function AdminProviderReviewPage() {
                   <Card styleVariant="outlined" className="space-y-2 p-5">
                     <h2 className="text-[15px] font-semibold text-fg">Open requests</h2>
                     {d.open_requests.map((r) => (
-                      <div key={r.id} className="flex items-start gap-3 text-[13px]"><AlertCircle size={15} className="mt-0.5 text-warning-600" /><span className="min-w-0 flex-1"><span className="font-medium text-fg">{EVIDENCE_LABEL[r.evidence_type] ?? r.evidence_type}{r.country_code ? ` · ${r.country_code}` : ''}</span><span className="block text-[12px] text-fg-tertiary">{r.message} · {fmt(r.requested_at, locale, true)}</span></span><Button size="sm" variant="ghost" onClick={() => act(() => withdrawRequest(key, r.id), 'Request withdrawn.')}>Withdraw</Button></div>
+                      <div key={r.id} className="flex items-start gap-3 text-[13px]"><AlertCircle size={15} className="mt-0.5 text-warning-600" /><span className="min-w-0 flex-1"><span className="font-medium text-fg">{EVIDENCE_LABEL[r.evidence_type] ?? r.evidence_type}{r.country_code ? ` · ${r.country_code}` : ''}{r.service_name ? ` · ${r.service_name}` : ''}</span><span className="block text-[12px] text-fg-tertiary">{r.message} · {fmt(r.requested_at, locale, true)}</span></span><Button size="sm" variant="ghost" onClick={() => act(() => withdrawRequest(key, r.id), 'Request withdrawn.')}>Withdraw</Button></div>
                     ))}
+                  </Card>
+                )}
+
+                {/* Beantwortet, Nachweis wartet auf Pruefung (P01-Befund 02.12.2026):
+                    der Reviewer findet den Upload bei SEINER Nachfrage — Land,
+                    Leistung, Datei. Entschieden wird weiter am Nachweis unten. */}
+                {(d.answered_requests?.length ?? 0) > 0 && (
+                  <Card styleVariant="outlined" className="space-y-2 p-5" data-testid="answered-requests">
+                    <h2 className="text-[15px] font-semibold text-fg">Answered requests · waiting for review</h2>
+                    {d.answered_requests!.map((r) => (
+                      <div key={r.id} className="flex items-start gap-3 text-[13px]"><Clock size={15} className="mt-0.5 text-info-500" /><span className="min-w-0 flex-1"><span className="font-medium text-fg">{EVIDENCE_LABEL[r.evidence_type] ?? r.evidence_type}{r.country_code ? ` · ${r.country_code}` : ''}{r.service_name ? ` · ${r.service_name}` : ''}</span><span className="block text-[12px] text-fg-tertiary">{r.evidence.original_name ?? 'Document'}{r.evidence.uploaded_at ? ` · uploaded ${fmt(r.evidence.uploaded_at, locale, true)}` : ''} · not reviewed yet</span></span></div>
+                    ))}
+                    <p className="text-[12px] text-fg-tertiary">Review the document in the Evidence list. An upload is not an approval.</p>
                   </Card>
                 )}
 

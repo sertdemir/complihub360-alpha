@@ -91,6 +91,14 @@ export interface EvidenceRequest {
   message: string;
   status: 'open' | 'fulfilled' | 'withdrawn';
   requested_at: string;
+  /** Die Leistung der Nachfrage beim Namen — null bei einer Nachfrage zum Konto. */
+  service_code?: string | null;
+  service_name?: string | null;
+}
+
+/** Eine beantwortete Nachfrage, deren Nachweis vorliegt und auf Pruefung wartet. */
+export interface AnsweredRequest extends EvidenceRequest {
+  evidence: { id: string; original_name: string | null; result: string; uploaded_at: string | null };
 }
 
 export interface Chapter { complete: boolean; missing: string[] }
@@ -115,6 +123,7 @@ export interface Application {
   evidence: Evidence[];
   agreements: Agreement[];
   open_requests: EvidenceRequest[];
+  answered_requests?: AnsweredRequest[];
 }
 
 export interface ApplicationPatch {
@@ -176,6 +185,8 @@ export interface EvidenceMeta {
   identifier?: string;
   issue_date?: string;
   expires_at?: string;
+  /** Der Upload beantwortet genau diese Nachfrage; die uebrigen bleiben offen. */
+  request_id?: string;
 }
 
 /** Schritt 1 + 2 + 3 in einem: Zeile anlegen, Datei direkt in den Bucket, bestaetigen. */
@@ -189,7 +200,7 @@ export async function uploadEvidence(file: File, meta: EvidenceMeta, providerKey
   const put = await fetch(ticket.upload.url, { method: 'PUT', headers: { ...ticket.upload.headers, Authorization: `Bearer ${ticket.upload.token}` }, body: file });
   if (!put.ok) throw new Error(`Upload failed (${put.status})`);
   onProgress?.(80);
-  const res = await apiFetch<{ ok: boolean; evidence: Evidence }>(`/api/v1/provider/${k}/evidence/${ticket.evidence_id}/confirm`, { method: 'POST', body: '{}' });
+  const res = await apiFetch<{ ok: boolean; evidence: Evidence }>(`/api/v1/provider/${k}/evidence/${ticket.evidence_id}/confirm`, { method: 'POST', body: JSON.stringify(meta.request_id ? { request_id: meta.request_id } : {}) });
   onProgress?.(100);
   return res.evidence;
 }
@@ -235,6 +246,7 @@ export interface Verification {
   matrix: MatrixRow[];
   checklist: ChecklistItem[];
   open_requests: EvidenceRequest[];
+  answered_requests?: AnsweredRequest[];
   history: HistoryEntry[];
 }
 
