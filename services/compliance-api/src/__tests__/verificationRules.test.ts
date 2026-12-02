@@ -264,10 +264,20 @@ describe('licenceForCell — eine Zelle im regulierten Bereich haengt an ihrer Z
 
     it('ohne Zulassung: missing', () => {
         expect(cell([])).toEqual({ required: true, state: 'missing' });
-        // Hochgeladen, aber nicht geprueft, zaehlt nicht.
-        expect(cell([lic('a', { result: 'received' }), lic('b', { result: 'rejected' })]).state).toBe('missing');
+        // Abgelehnt zaehlt nicht.
+        expect(cell([lic('b', { result: 'rejected' })]).state).toBe('missing');
+        // Ein Upload, der noch nicht bestaetigt ist, auch nicht.
+        expect(cell([lic('u', { result: 'received', upload_confirmed: false })]).state).toBe('missing');
         // Ein anderer Nachweistyp auch nicht.
         expect(cell([lic('c', { evidence_type: 'insurance' })]).state).toBe('missing');
+    });
+
+    // P01-Befund 02.12.2026: sechs Zulassungen lagen vor und warteten auf die
+    // Pruefung; der Admin-Bereich bot trotzdem "Request license" an.
+    it('hochgeladen, aber nicht geprueft: received — traegt keine Freigabe, ist aber nicht "fehlt"', () => {
+        expect(cell([lic('a', { result: 'received' }), lic('b', { result: 'rejected' })])).toMatchObject({ required: true, state: 'received', evidenceId: 'a' });
+        // Eine gepruefte Zulassung geht vor.
+        expect(cell([lic('a', { result: 'received' }), lic('r', { result: 'reviewed' })]).state).toBe('reviewed');
     });
 
     it('gepruefte Zulassung fuer Bereich und Land: reviewed, mit Id und Ablauf', () => {

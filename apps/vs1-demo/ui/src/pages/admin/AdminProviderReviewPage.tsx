@@ -65,7 +65,12 @@ export function cellActions(st: CellState, licence?: CellLicence): Array<[string
   const base: Array<[string, CellAction, 'success' | 'ghost']> = st === 'pending' || st === 'requested' ? [['Approve', 'approve', 'success'], ['Limit', 'limit', 'ghost'], ['Reject', 'reject', 'ghost'], ['Request', 'request_info', 'ghost']]
     : st === 'approved' ? [['Limit', 'limit', 'ghost'], ['Pause', 'pause', 'ghost']] : st === 'limited' ? [['Approve', 'approve', 'success'], ['Pause', 'pause', 'ghost']] : [['Reopen', 'reopen', 'ghost']];
   if (!licence?.required || licence.state === 'reviewed' || st === 'rejected' || st === 'suspended' || st === 'expired') return base;
-  return [['Request license', 'request_info', 'success'], ...base.filter(([, a]) => a !== 'approve' && a !== 'limit' && a !== 'request_info')];
+  const rest = base.filter(([, a]) => a !== 'approve' && a !== 'limit' && a !== 'request_info');
+  // Ein Dokument liegt schon vor und wartet auf die Pruefung (P01, 02.12.2026):
+  // die Hauptaktion ist dann nicht, es noch einmal anzufordern. Anfordern bleibt
+  // moeglich, etwa wenn das Dokument nicht passt.
+  if (licence.state === 'received') return [...rest, ['Request another', 'request_info', 'ghost']];
+  return [['Request license', 'request_info', 'success'], ...rest];
 }
 
 /** Zulassungsstand einer Zelle (Entscheidung b). Admin-Copy bleibt Englisch. */
@@ -73,6 +78,9 @@ export function LicenceLine({ licence, country, locale }: { licence: CellLicence
   if (!licence.required) return <p className="mt-1 text-[12px] text-fg-tertiary">No license needed</p>;
   if (licence.state === 'reviewed') {
     return <p className="mt-1 flex items-center gap-1.5 text-[12px] font-semibold text-fg-brand"><ShieldCheck size={13} aria-hidden />License reviewed{licence.expires_at ? ` · until ${fmt(licence.expires_at, locale)}` : ''}</p>;
+  }
+  if (licence.state === 'received') {
+    return <p className="mt-1 flex items-center gap-1.5 text-[12px] font-semibold text-info-700 dark:text-sky-300" data-testid="licence-received"><Clock size={13} aria-hidden />License uploaded · review it under Evidence</p>;
   }
   return (
     <p className="mt-1 flex items-center gap-1.5 text-[12px] font-semibold text-warning-800 dark:text-amber-300">

@@ -130,7 +130,11 @@ export function evidenceMatches(req: RequiredEvidence, e: EvidenceLike): boolean
 // eine gepruefte, nicht abgelaufene Zulassung fuer genau diesen Bereich und
 // dieses Land vorliegt. Eine DE-Zulassung deckt AT nicht.
 
-export type LicenceState = 'not_required' | 'reviewed' | 'missing' | 'expired';
+export type LicenceState = 'not_required' | 'reviewed' | 'missing' | 'expired' | 'received';
+// 'received' (02.12.2026): ein Dokument liegt vor und wartet auf die Pruefung.
+// Fuer die Freigabe zaehlt es wie 'missing' — nur 'reviewed' traegt eine Zelle —,
+// aber der Reviewer soll pruefen, nicht ein zweites Mal anfordern (P01-Befund:
+// sechs Zulassungen lagen vor, der Admin-Bereich bot "Request license" an).
 
 export interface CellLicence {
     required: boolean;
@@ -179,6 +183,8 @@ export function licenceForCell(input: { serviceCode: string; countryCode: string
 
     const expired = matching.filter((e) => e.result === 'expired' || (checked(e) && lapsed(e))).sort((a, b) => laterExpiry(a.expires_at, b.expires_at));
     if (expired.length) return { required: true, state: 'expired', evidenceId: expired[0].id, expiresAt: expired[0].expires_at ?? null };
+    const waiting = matching.filter((e) => e.result === 'received' && e.upload_confirmed !== false);
+    if (waiting.length) return { required: true, state: 'received', evidenceId: waiting[0].id, expiresAt: waiting[0].expires_at ?? null };
     return { required: true, state: 'missing' };
 }
 
