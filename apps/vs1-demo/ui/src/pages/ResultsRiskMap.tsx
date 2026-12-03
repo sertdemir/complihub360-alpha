@@ -506,6 +506,7 @@ export function ResultsRiskMap() {
   // darf nur stehen, wenn es stimmt. Die Seite rendert weiter sofort.
   const savedRef = useRef(false);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
+  const [savedId, setSavedId] = useState<string | null>(null);
   useEffect(() => {
     // Eine geoeffnete Sitzung ist schon gespeichert. Ohne diese Sperre legte
     // jedes Oeffnen aus dem Workspace das alte lokale Profil als neue Sitzung
@@ -515,10 +516,27 @@ export function ResultsRiskMap() {
     localStorage.setItem('ch360_last_profile', JSON.stringify(profile));
     setSaveState('saving');
     saveWizardSession(profile)
-      .then(() => setSaveState('saved'))
+      .then((id) => { setSavedId(id); setSaveState('saved'); })
       .catch(() => setSaveState('failed')); /* offline/demo — kein Anker, kein "saved" */
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Angemeldet gehoert die Seite unter die Adresse ihrer Sitzung. Ohne
+  // `?session=` oeffnete "Edit answers" einen leeren Wizard, und jedes
+  // Neuladen legte dieselben Antworten als weitere Sitzung an (Beta-QA
+  // 02.12.2026). Erst wechseln, wenn die Sitzung dem Konto wirklich gehoert —
+  // direkt nach dem Signup kann die Uebernahme noch laufen; dann bliebe unter
+  // der neuen Adresse nur "session unavailable".
+  useEffect(() => {
+    if (!isLoggedIn || !savedId || sessionId) return;
+    let alive = true;
+    fetchSessions()
+      .then((list) => {
+        if (alive && list.some((x) => x.id === savedId)) navigate(`/${locale}/results?session=${savedId}`, { replace: true });
+      })
+      .catch(() => { /* die Seite bleibt, wie sie ist */ });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoggedIn, savedId, sessionId]);
   // Antworten gelten als gespeichert, wenn das Speichern bestaetigt ist oder
   // die Suche aus einer gespeicherten Sitzung kommt.
   const answersSaved = saveState === 'saved' || !!sessionId;
@@ -668,6 +686,14 @@ export function ResultsRiskMap() {
     },
   })));
   clusterRows.push(...storageRows);
+  // Ausloeser und offene Punkte einer Lagerzeile in einem Text — fuer die
+  // Flaechen ohne "Why is this here?" (Snapshot, PDF). Dieselben Bausteine wie
+  // in der Gastansicht, in derselben Reihenfolge.
+  const storageText = (r: ClusterRow): string => [
+    r.storage?.exception ?? r.storage?.explanation,
+    r.storage?.note,
+    r.storage?.open.length ? `${t('why.decides')} ${r.storage.open.join('; ')}.` : '',
+  ].filter(Boolean).join(' ');
   const evidenceCounts = {
     confirmed: clusterRows.filter((r) => r.evidence === 'confirmed').length,
     likely: clusterRows.filter((r) => r.evidence === 'likely').length,
@@ -807,6 +833,25 @@ export function ResultsRiskMap() {
     sourceUrl: o.sourceUrl,
     sourceText: o.sourceUrl ? undefined : o.law,
   }));
+  // Lagerpruefungen gehoeren auch in die angemeldete Ansicht. Bis 03.12.2026
+  // standen sie nur in der Gastansicht: der Snapshot las allein die
+  // Pflichtenliste, die Lagerzeilen kommen aber aus `assessment.storage`.
+  // Dieselben Antworten zeigten vor dem Signup 23 Zeilen und danach 22
+  // (Beta-QA 02.12.2026, Build 48717c32). Ohne `obligationId`: eine
+  // Lagerpruefung laesst sich nicht abhaken.
+  snapshotRows.push(...storageRows.map((r): SnapshotRow => ({
+    severity: r.severity,
+    title: r.title,
+    market: r.market,
+    due: r.due,
+    dueSub: r.dueSub,
+    state: r.evidence === 'open' ? { kind: 'answer', count: Math.max(1, r.storage?.open.length ?? 0) } : { kind: r.evidence },
+    sourceLabel: r.sourceLabel,
+    sourceUrl: r.sourceUrl,
+    sourceText: r.sourceUrl ? undefined : r.sourceLabel,
+    note: storageText(r),
+    rowKey: r.rowKey,
+  })));
 
   const exportPdf = async () => {
     if (!stats) return;
@@ -814,7 +859,16 @@ export function ResultsRiskMap() {
       profile: profile ?? null,
       t,
       stats: stats.map((s2, i) => ({ value: s2.value, label: statLabel(i, s2) })),
-      obligations: pdfObligations(rows, t),
+      // Mit den Lagerpruefungen: das PDF zeigt dieselben Zeilen wie die Risk Map.
+      obligations: [...pdfObligations(rows, t), ...storageRows.map((r): PdfObligation => ({
+        severity: r.severity,
+        title: r.title,
+        detail: [storageText(r), r.sourceLabel].filter(Boolean).join(' '),
+        market: r.market,
+        due: r.due,
+        dueSub: r.dueSub,
+        stateLabel: t(`state.${r.evidence}`, { defaultValue: r.evidence }),
+      }))],
     });
   };
 
@@ -894,7 +948,7 @@ export function ResultsRiskMap() {
         emptyState={stateNode || undefined}
         // Mit gespeicherter Sitzung oeffnet sich die Schublade; ohne (Fixture,
         // Gast-Profil) bleibt der Weg zum Erst-Wizard.
-        onEditAnswers={() => (sessionId && session ? setAnswersOpen(true) : navigate(`/${locale}/wizard`))}
+        onEditAnswers={() => (sessionId && session ? setAnswersOpen(true) : navigate(`/${locale}/wizard?refine=1`))}
         onProviderDetails={(ref) => { setPartnerStart('profil'); setPartnerOpen(anonProviders.find((p) => p.public_ref === ref) ?? null); }}
         onProviderBook={(ref) => { setPartnerStart('termin'); setPartnerOpen(anonProviders.find((p) => p.public_ref === ref) ?? null); }}
         providerPriorities={prioritiesCovered}
