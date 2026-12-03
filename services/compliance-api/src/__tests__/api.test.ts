@@ -463,6 +463,64 @@ describe('auth gate', () => {
         expect(noAnchor.body.errorCode).toBe('VALIDATION_ERROR');
     });
 
+    // Beta-Nachtest 03.12.2026 (Build f3a32afe): ein neues Konto hatte nach
+    // EINER Gastbewertung zwei bis drei gleiche Risk Maps. Die Ergebnisseite
+    // speichert bei jedem Aufruf ohne `?session=`.
+    describe('saving the same answers again', () => {
+        const answers = { country: 'US', markets: ['US'], details: { plannedMarkets: ['DE'], stock: ['US'], ruleInputs: { a: 'planned' } } };
+        const body = (guest_key: string, over: Record<string, unknown> = {}) => JSON.stringify({ guest_key, country: 'US', markets: ['US'], categories: ['tax-vat'], answers, ...over });
+        const count = (guest_key: string) => db.sessions.filter((s: any) => s.guest_key === guest_key).length;
+
+        it('guest → signup → reload: one assessment, now owned by the account', async () => {
+            const guest = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-1') });
+            expect(guest.status).toBe(201);
+            const afterSignup = await api('/api/v1/session', { method: 'POST', auth: 'jwt', body: body('guest-dup-1') });
+            expect(afterSignup.status).toBe(200);
+            expect(afterSignup.body).toMatchObject({ id: guest.body.id, existing: true });
+            const reload = await api('/api/v1/session', { method: 'POST', auth: 'jwt', body: body('guest-dup-1') });
+            expect(reload.body.id).toBe(guest.body.id);
+            expect(count('guest-dup-1')).toBe(1);
+            expect(db.sessions.find((s: any) => s.id === guest.body.id)?.user_id).toBe(USER_ID);
+        });
+
+        it('the order of keys in the answers does not make it a new assessment', async () => {
+            const first = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-2') });
+            const reordered = { details: { ruleInputs: { a: 'planned' }, stock: ['US'], plannedMarkets: ['DE'] }, markets: ['US'], country: 'US' };
+            const again = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-2', { answers: reordered }) });
+            expect(again.body.id).toBe(first.body.id);
+            expect(count('guest-dup-2')).toBe(1);
+        });
+
+        it('changed answers are a new assessment', async () => {
+            const first = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-3') });
+            const changed = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-3', { answers: { ...answers, details: { ...answers.details, plannedMarkets: ['FR'] } } }) });
+            expect(changed.status).toBe(201);
+            expect(changed.body.id).not.toBe(first.body.id);
+            expect(count('guest-dup-3')).toBe(2);
+        });
+
+        it('never hands out a session that belongs to another account under the same guest key', async () => {
+            const fremd = randomUUID();
+            const other = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-4') });
+            db.sessions.find((s: any) => s.id === other.body.id).user_id = fremd;
+            const mine = await api('/api/v1/session', { method: 'POST', auth: 'jwt', body: body('guest-dup-4') });
+            expect(mine.status).toBe(201);
+            expect(mine.body.id).not.toBe(other.body.id);
+            expect(db.sessions.find((s: any) => s.id === other.body.id).user_id).toBe(fremd);
+            // Und als Gast unter demselben Schluessel ebenfalls nicht.
+            const guest = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-4') });
+            expect(guest.body.id).not.toBe(other.body.id);
+        });
+
+        it('an archived assessment is not reused', async () => {
+            const first = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-5') });
+            db.sessions.find((s: any) => s.id === first.body.id).status = 'archived';
+            const again = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-5') });
+            expect(again.status).toBe(201);
+            expect(again.body.id).not.toBe(first.body.id);
+        });
+    });
+
     it('keeps admin + booking routes closed for guests', async () => {
         const tick = await api('/api/v1/admin/watchers/tick', { method: 'POST', body: '{}', auth: 'none' });
         expect(tick.status).toBe(401);

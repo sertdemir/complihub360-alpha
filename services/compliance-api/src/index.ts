@@ -1,5 +1,6 @@
 import { searchCoverage, priceRangeOf, timelineRangeOf } from './searchCoverage.js';
 import { buildSharedSnapshot, providerSharedView, sharedPreview } from './sharedSnapshot.js';
+import { findSameSession } from './sessionReuse.js';
 import { logAccessDenied } from './accessDenied.js';
 import { createServer, IncomingMessage, ServerResponse } from "http";
 import * as crypto from "node:crypto";
@@ -3015,13 +3016,35 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     res.end(JSON.stringify({ errorCode: 'VALIDATION_ERROR', message: 'guest_key or user_id required', correlationId }));
                     return;
                 }
-                const inserted = (await supabaseApi.insert('sessions', {
-                    user_id: ownerId,
-                    guest_key: d.guest_key || null,
+                const row = {
                     country: d.country || null,
                     markets: d.markets || [],
                     categories: d.categories || [],
                     answers: d.answers || {},
+                };
+                // Dieselben Antworten sind dieselbe Bewertung. Die Ergebnisseite
+                // speichert bei jedem Aufruf ohne `?session=` — nach dem Signup,
+                // nach der Einwilligung, nach "Zurueck". Bis 04.12.2026 legte
+                // jeder dieser Aufrufe eine weitere, gleiche Sitzung an: ein
+                // neues Konto hatte nach einer einzigen Gastbewertung zwei bis
+                // drei Risk Maps (Beta-Nachtest 03.12.2026, Build f3a32afe).
+                // Wiederverwendet wird nur, was dem Aufrufer gehoert: seine
+                // eigene Sitzung oder eine noch herrenlose unter seinem
+                // guest_key. Ein guest_key allein reicht nicht — derselbe
+                // Browser kann nacheinander mehreren Konten gehoert haben.
+                const existing = await findSameSession(row, ownerId, typeof d.guest_key === 'string' ? d.guest_key : null);
+                if (existing) {
+                    // Die Gastsitzung gehoert ab jetzt dem Konto (wie adoption.ts).
+                    if (ownerId && !existing.user_id) await supabaseApi.update('sessions', { id: existing.id }, { user_id: ownerId });
+                    res.setHeader('x-correlation-id', correlationId);
+                    res.writeHead(200, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ ok: true, id: existing.id, existing: true }));
+                    return;
+                }
+                const inserted = (await supabaseApi.insert('sessions', {
+                    user_id: ownerId,
+                    guest_key: d.guest_key || null,
+                    ...row,
                     risk_summary: d.risk_summary || null,
                 })) as Array<{ id: string }>;
                 await supabaseApi.insert('event_log', { type: 'session_saved', payload: { sessionId: inserted?.[0]?.id, guest: !ownerId } });
