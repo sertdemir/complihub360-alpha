@@ -4381,13 +4381,14 @@ describe('Review-Arbeitsplatz (6A/7A/8A): nur Admin, Zell-Aktionen, Gate', () =>
         expect(d.status).toBe(200);
         const datenschutz = d.body.matrix.find((m: any) => m.service_id === privacyId);
         expect(datenschutz.regulated).toBe(false);
-        expect(datenschutz.cells[0].licence).toEqual({ required: false, state: 'not_required', expires_at: null });
+        expect(datenschutz.cells[0].licence).toEqual({ required: false, state: 'not_required', expires_at: null, evidence_ids: [] });
         const steuer = d.body.matrix.find((m: any) => m.service_id === svc.body.service.id);
         expect(steuer.regulated).toBe(true);
         const byLand = Object.fromEntries(steuer.cells.map((c: any) => [c.country_code, c.licence]));
         expect(byLand).toEqual({
-            DE: { required: true, state: 'reviewed', expires_at: '2099-03-31' },
-            AT: { required: true, state: 'expired', expires_at: '2026-01-31' },
+            // `evidence_ids`: das Dokument hinter dem Stand — die Zelle fuehrt dorthin.
+            DE: { required: true, state: 'reviewed', expires_at: '2099-03-31', evidence_ids: [expect.any(String)] },
+            AT: { required: true, state: 'expired', expires_at: '2026-01-31', evidence_ids: [expect.any(String)] },
         });
     });
 

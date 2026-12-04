@@ -141,6 +141,8 @@ export interface CellLicence {
     state: LicenceState;
     /** Die Zulassung, an der die Zelle haengt (bei 'reviewed') bzw. die zuletzt abgelaufene (bei 'expired'). */
     evidenceId?: string;
+    /** Bei 'received': alle wartenden Dokumente der Zelle. */
+    evidenceIds?: string[];
     /** Ablauf dieser Zulassung; null = kein Ablaufdatum. */
     expiresAt?: string | null;
 }
@@ -184,7 +186,9 @@ export function licenceForCell(input: { serviceCode: string; countryCode: string
     const expired = matching.filter((e) => e.result === 'expired' || (checked(e) && lapsed(e))).sort((a, b) => laterExpiry(a.expires_at, b.expires_at));
     if (expired.length) return { required: true, state: 'expired', evidenceId: expired[0].id, expiresAt: expired[0].expires_at ?? null };
     const waiting = matching.filter((e) => e.result === 'received' && e.upload_confirmed !== false);
-    if (waiting.length) return { required: true, state: 'received', evidenceId: waiting[0].id, expiresAt: waiting[0].expires_at ?? null };
+    // Alle wartenden Dokumente der Zelle: der Reviewer oeffnet aus der Zelle
+    // genau diese, nicht nur das erste (P01-Nachtest 04.12.2026).
+    if (waiting.length) return { required: true, state: 'received', evidenceId: waiting[0].id, evidenceIds: waiting.map((e) => e.id), expiresAt: waiting[0].expires_at ?? null };
     return { required: true, state: 'missing' };
 }
 

@@ -274,6 +274,18 @@ describe('licenceForCell — eine Zelle im regulierten Bereich haengt an ihrer Z
 
     // P01-Befund 02.12.2026: sechs Zulassungen lagen vor und warteten auf die
     // Pruefung; der Admin-Bereich bot trotzdem "Request license" an.
+    // P01-Nachtest 04.12.2026: zwei Uploads fuer dieselbe Zelle (Bereich und
+    // einzelne Leistung). Die Zelle nennt beide, damit der Reviewer sie oeffnet.
+    it('received nennt ALLE wartenden Dokumente der Zelle, nicht die eines anderen Landes', () => {
+        const got = cell([
+            lic('area', { result: 'received' }),
+            lic('service', { result: 'received', supports_service_codes: ['tax-vat.returns'] }),
+            lic('es', { result: 'received', supports_countries: ['ES'] }),
+        ]);
+        expect(got.state).toBe('received');
+        expect(got.evidenceIds).toEqual(['area', 'service']);
+    });
+
     it('hochgeladen, aber nicht geprueft: received — traegt keine Freigabe, ist aber nicht "fehlt"', () => {
         expect(cell([lic('a', { result: 'received' }), lic('b', { result: 'rejected' })])).toMatchObject({ required: true, state: 'received', evidenceId: 'a' });
         // Eine gepruefte Zulassung geht vor.

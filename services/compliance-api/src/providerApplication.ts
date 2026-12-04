@@ -952,7 +952,9 @@ export function coverageMatrix(services: any[], coverage: any[], evidence: any[]
             return {
                 coverage_id: c.id, country_code: c.country_code, jurisdiction_code: c.jurisdiction_code ?? null,
                 status: c.status, limitations: c.limitations ?? null, approved_at: c.approved_at ?? null, expires_at: c.expires_at ?? null,
-                licence: { required: lic.required, state: lic.state, expires_at: lic.expiresAt ?? null },
+                // `evidence_ids`: die Dokumente, die diesen Stand tragen — die Zelle
+                // fuehrt im Admin-Dossier direkt zu ihnen.
+                licence: { required: lic.required, state: lic.state, expires_at: lic.expiresAt ?? null, evidence_ids: lic.evidenceIds ?? (lic.evidenceId ? [lic.evidenceId] : []) },
             };
         }),
     }));
