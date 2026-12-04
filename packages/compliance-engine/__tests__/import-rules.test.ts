@@ -30,7 +30,8 @@ describe('the register', () => {
   });
 
   it('does not accept a release without reviewer, date and complete sources', () => {
-    const released: ImportRule = { ...RULE, review: { status: 'released' } };
+    // Ein Pruefdatum fehlt: Die Freigabe scheitert auch an der unvollstaendigen Quelle.
+    const released: ImportRule = { ...RULE, sources: RULE.sources.map((s, i) => (i === 0 ? { ...s, last_checked: '' } : s)), review: { status: 'released' } };
     const errors = validateImportRule(released);
     expect(errors.some((e) => e.startsWith('review'))).toBe(true);
     expect(errors.some((e) => e.includes('last_checked'))).toBe(true);

@@ -83,6 +83,8 @@ export interface ImportRule {
       territory_note: string;
       /** Steht dabei, wenn daneben ueber Marktplaetze verkauft wird. */
       own_shop_only: string;
+      /** Steht dabei, wenn derselbe Markt auch aus EU-Bestand beliefert wird. */
+      eu_stock_apart: string;
     };
     priority: 'critical' | 'high' | 'medium' | 'low';
   };
@@ -116,23 +118,22 @@ export function intrinsicValueEur(v: { goodsPrice: number; transportAndInsurance
 
 export const EUR_LEX_VAT = 'https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A02006L0112-20250414';
 
-/** ENTWURF, Fassung 4 — nicht freigegeben, wirkt nicht.
+/** ENTWURF, Fassung 5 — nicht freigegeben, wirkt nicht.
  *
  *  Inhalt: Vorgaben der Mitgruenderin vom 03.12. und 04.12.2026. Englischer
  *  Wortlaut, Fragen, Antwortoptionen, Titel und Prioritaet stammen aus der
  *  Umsetzung und stehen mit zur Freigabe.
  *
  *  QUELLEN: Titel, Stand und Links stammen aus den Angaben der Mitgruenderin
- *  vom 04.12.2026. `last_checked` bleibt leer, bis sie ihr Lesedatum nach der
- *  eigenen Pruefung bestaetigt — ohne das laesst sich die Regel nicht
- *  freigeben. Ausnahme: den Wortlaut zum Sachwert hat sie am 04.12.2026
- *  abgeglichen. Aus der Entwicklungsumgebung war nur die Seite der
+ *  vom 04.12.2026. `last_checked` = 04.12.2026 ist IHR Pruefdatum fuer den
+ *  Quellenabgleich (so von ihr vorgegeben) — kein Freigabedatum. Die Freigabe
+ *  kommt je Regel separat mit Pruefer-ID und eigenem Datum. Aus der Entwicklungsumgebung war nur die Seite der
  *  EU-Kommission lesbar (04.12.2026).
  *  Art. 369y ff. der Richtlinie (besondere Erhebungsregelung ohne IOSS) ist
  *  bewusst KEINE Quelle dieser Regel: Die Regel sagt dazu nichts. */
 export const EU_DIRECT_IMPORT_VAT_IOSS: ImportRule = {
   id: 'eu-direct-import-vat-ioss',
-  version: 4,
+  version: 5,
   territory: 'EU_VAT_TERRITORY',
   ioss_threshold: {
     intrinsic_value_eur: 150,
@@ -215,18 +216,19 @@ export const EU_DIRECT_IMPORT_VAT_IOSS: ImportRule = {
       with_ioss: 'When IOSS is used, VAT of the destination country is charged at the time of sale. The exemption from import VAT depends on conditions, among them that the valid IOSS number is given in the customs declaration.',
       territory_note: 'Some territories of EU member states are outside the EU VAT area. This overview works by country and does not check individual territories.',
       own_shop_only: 'This applies to orders through your own shop. Marketplace orders are not assessed here.',
+      eu_stock_apart: 'This covers only the orders shipped directly from outside the EU. Orders for the same country that ship from stock inside the EU are assessed separately.',
     },
     priority: 'medium',
   },
   sources: [
-    { authority: 'European Union', title: 'Richtlinie 2006/112/EG über das gemeinsame Mehrwertsteuersystem', url: EUR_LEX_VAT, provision: 'Directive 2006/112/EC, Art. 2(1)(d), Art. 201', kind: 'statute', legal_status_as_of: '2025-04-14', last_checked: '', note: 'Allgemeiner Hinweis zur Einfuhrumsatzsteuer. Konsolidierte Fassung vom 14.04.2025.' },
-    { authority: 'European Union', title: 'Richtlinie 2006/112/EG über das gemeinsame Mehrwertsteuersystem', url: EUR_LEX_VAT, provision: 'Directive 2006/112/EC, Art. 143(1)(ca), Art. 369l–369m', kind: 'statute', legal_status_as_of: '2025-04-14', last_checked: '', note: 'IOSS: Einfuhrbefreiung und Teilnahme, Vermittler.' },
-    { authority: 'European Union', title: 'Richtlinie 2006/112/EG über das gemeinsame Mehrwertsteuersystem', url: EUR_LEX_VAT, provision: 'Directive 2006/112/EC, Art. 14a', kind: 'statute', legal_status_as_of: '2025-04-14', last_checked: '', note: 'Von der Mitgruenderin am 04.12.2026 in die Quellenliste aufgenommen. Hier dem Grund fuer die Begrenzung auf den eigenen Shop zugeordnet (Marktplatz als Lieferer) — diese Zuordnung stammt aus der Umsetzung und steht mit zur Freigabe.' },
-    { authority: 'European Commission', title: 'Durchführungsbeschluss (EU) 2021/942 der Kommission vom 10.06.2021', url: 'https://eur-lex.europa.eu/eli/dec_impl/2021/942/oj', provision: 'Implementing Decision (EU) 2021/942', kind: 'statute', legal_status_as_of: '2021-06-10', last_checked: '', note: 'Enge Ausnahme vom Vermittler: nur bei Ansaessigkeit in Norwegen UND Versand aus Norwegen. Deshalb "generally" im Text. Stand = Datum des Beschlusses.' },
+    { authority: 'European Union', title: 'Richtlinie 2006/112/EG über das gemeinsame Mehrwertsteuersystem', url: EUR_LEX_VAT, provision: 'Directive 2006/112/EC, Art. 2(1)(d), Art. 201', kind: 'statute', legal_status_as_of: '2025-04-14', last_checked: '2026-12-04', note: 'Allgemeiner Hinweis zur Einfuhrumsatzsteuer. Konsolidierte Fassung vom 14.04.2025.' },
+    { authority: 'European Union', title: 'Richtlinie 2006/112/EG über das gemeinsame Mehrwertsteuersystem', url: EUR_LEX_VAT, provision: 'Directive 2006/112/EC, Art. 143(1)(ca), Art. 369l–369m', kind: 'statute', legal_status_as_of: '2025-04-14', last_checked: '2026-12-04', note: 'IOSS: Einfuhrbefreiung und Teilnahme, Vermittler.' },
+    { authority: 'European Union', title: 'Richtlinie 2006/112/EG über das gemeinsame Mehrwertsteuersystem', url: EUR_LEX_VAT, provision: 'Directive 2006/112/EC, Art. 14a', kind: 'statute', legal_status_as_of: '2025-04-14', last_checked: '2026-12-04', note: 'Von der Mitgruenderin am 04.12.2026 in die Quellenliste aufgenommen. Hier dem Grund fuer die Begrenzung auf den eigenen Shop zugeordnet (Marktplatz als Lieferer) — diese Zuordnung stammt aus der Umsetzung und steht mit zur Freigabe.' },
+    { authority: 'European Commission', title: 'Durchführungsbeschluss (EU) 2021/942 der Kommission vom 10.06.2021', url: 'https://eur-lex.europa.eu/eli/dec_impl/2021/942/oj', provision: 'Implementing Decision (EU) 2021/942', kind: 'statute', legal_status_as_of: '2021-06-10', last_checked: '2026-12-04', note: 'Enge Ausnahme vom Vermittler: nur bei Ansaessigkeit in Norwegen UND Versand aus Norwegen. Deshalb "generally" im Text. Stand = Datum des Beschlusses.' },
     { authority: 'European Union', title: 'Delegierte Verordnung (EU) 2015/2446', url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A02015R2446-20261101#page=8', provision: 'Delegated Regulation (EU) 2015/2446, Art. 1(48)(a)', kind: 'statute', legal_status_as_of: '2026-11-01', last_checked: '2026-12-04', note: 'Sachwert. Konsolidierung vom 01.11.2026, S. 8. Wortlaut von der Mitgruenderin am 04.12.2026 mit der Juli-Fassung abgeglichen: unveraendert.' },
-    { authority: 'European Commission', title: 'Territorial Scope', url: 'https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/territorial-scope_en', provision: 'Table "EU countries", column "VAT rules apply"', kind: 'official_guidance', legal_status_as_of: '', last_checked: '2026-12-04', note: 'EU-Mehrwertsteuergebiet. Aus der Session gelesen am 04.12.2026; die Seite nennt keinen eigenen Stand.' },
-    { authority: 'Bundesministerium der Justiz', title: 'Umsatzsteuergesetz', url: 'https://www.gesetze-im-internet.de/ustg_1980/__18k.html', provision: '§ 18k UStG', kind: 'statute', legal_status_as_of: '', edition: 'zuletzt geändert durch Art. 5 des Gesetzes vom 29.06.2026 (BGBl. 2026 I Nr. 197)', last_checked: '', note: 'Deutschsprachige Referenz zu IOSS.' },
-    { authority: 'Bundesministerium der Justiz', title: 'Umsatzsteuergesetz', url: 'https://www.gesetze-im-internet.de/ustg_1980/__5.html', provision: '§ 5 Abs. 1 Nr. 7 UStG', kind: 'statute', legal_status_as_of: '', edition: 'zuletzt geändert durch Art. 5 des Gesetzes vom 29.06.2026 (BGBl. 2026 I Nr. 197)', last_checked: '', note: 'Deutschsprachige Referenz zur Einfuhrbefreiung.' },
+    { authority: 'European Commission', title: 'Territorial Scope', url: 'https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/territorial-scope_en', provision: 'Table "EU countries", column "VAT rules apply"', kind: 'official_guidance', legal_status_as_of: '', edition: 'Webseite ohne eigenen Stand; abgerufen am 04.12.2026', last_checked: '2026-12-04', note: 'EU-Mehrwertsteuergebiet. Aus der Session gelesen am 04.12.2026; die Seite nennt keinen eigenen Stand.' },
+    { authority: 'Bundesministerium der Justiz', title: 'Umsatzsteuergesetz', url: 'https://www.gesetze-im-internet.de/ustg_1980/__18k.html', provision: '§ 18k UStG', kind: 'statute', legal_status_as_of: '', edition: 'zuletzt geändert durch Art. 5 des Gesetzes vom 29.06.2026 (BGBl. 2026 I Nr. 197)', last_checked: '2026-12-04', note: 'Deutschsprachige Referenz zu IOSS.' },
+    { authority: 'Bundesministerium der Justiz', title: 'Umsatzsteuergesetz', url: 'https://www.gesetze-im-internet.de/ustg_1980/__5.html', provision: '§ 5 Abs. 1 Nr. 7 UStG', kind: 'statute', legal_status_as_of: '', edition: 'zuletzt geändert durch Art. 5 des Gesetzes vom 29.06.2026 (BGBl. 2026 I Nr. 197)', last_checked: '2026-12-04', note: 'Deutschsprachige Referenz zur Einfuhrbefreiung.' },
   ],
   review: { status: 'draft' },
 };
@@ -251,8 +253,8 @@ export const DE_IMPORT_VAT_PLACE_OF_SUPPLY: ImportFollowUpRule = {
     text_en: 'The goods are imported in another EU country and the delivery ends in Germany. Check separately where the place of supply is for this distance sale. That the import check for Germany does not apply here says nothing about German VAT in general.',
   },
   sources: [
-    { authority: 'Bundesministerium der Justiz', title: 'Umsatzsteuergesetz', url: 'https://www.gesetze-im-internet.de/ustg_1980/__3.html', provision: '§ 3 Abs. 5a und 8 UStG', kind: 'statute', legal_status_as_of: '', edition: 'zuletzt geändert durch Art. 5 des Gesetzes vom 29.06.2026 (BGBl. 2026 I Nr. 197)', last_checked: '', note: 'Lieferort bei Einfuhr. Aus der Session nicht abrufbar; Lesedatum bestaetigt die Mitgruenderin.' },
-    { authority: 'Bundesministerium der Justiz', title: 'Umsatzsteuergesetz', url: 'https://www.gesetze-im-internet.de/ustg_1980/__3c.html', provision: '§ 3c Abs. 2 UStG', kind: 'statute', legal_status_as_of: '', edition: 'zuletzt geändert durch Art. 5 des Gesetzes vom 29.06.2026 (BGBl. 2026 I Nr. 197)', last_checked: '', note: 'Fuer den Hinweis bei Einfuhr in einem anderen EU-Land.' },
+    { authority: 'Bundesministerium der Justiz', title: 'Umsatzsteuergesetz', url: 'https://www.gesetze-im-internet.de/ustg_1980/__3.html', provision: '§ 3 Abs. 5a und 8 UStG', kind: 'statute', legal_status_as_of: '', edition: 'zuletzt geändert durch Art. 5 des Gesetzes vom 29.06.2026 (BGBl. 2026 I Nr. 197)', last_checked: '2026-12-04', note: 'Lieferort bei Einfuhr. Aus der Session nicht abrufbar; Pruefdatum der Mitgruenderin.' },
+    { authority: 'Bundesministerium der Justiz', title: 'Umsatzsteuergesetz', url: 'https://www.gesetze-im-internet.de/ustg_1980/__3c.html', provision: '§ 3c Abs. 2 UStG', kind: 'statute', legal_status_as_of: '', edition: 'zuletzt geändert durch Art. 5 des Gesetzes vom 29.06.2026 (BGBl. 2026 I Nr. 197)', last_checked: '2026-12-04', note: 'Fuer den Hinweis bei Einfuhr in einem anderen EU-Land.' },
   ],
   review: { status: 'draft' },
 };
@@ -445,6 +447,8 @@ export function evaluateImportRule(rule: ImportRule, a: ImportRuleAnswers, follo
   if (usesIoss) notes.push(t.with_ioss);
   notes.push(t.territory_note);
   if (a.channels.includes('marketplaces')) notes.push(t.own_shop_only);
+  // Zwei Versandwege fuer denselben Markt: Hier steht nur der Direktversand.
+  if (confirmed.some((c) => routeOf(a, c) === 'both')) notes.push(t.eu_stock_apart);
 
   const follow_ups: ImportCheck['follow_ups'] = [];
   if (deRelevant && followUp && a.importPlaceDE === 'germany' && a.importVatDebtor === 'seller_or_agent') {

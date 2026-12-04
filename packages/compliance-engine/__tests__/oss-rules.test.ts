@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { EU_INTRA_DISTANCE_SALES_OSS as RULE, OSS_RULES, validateOssRule, evaluateOssRule, ossChecks, ossQuestions, dispatchFromEstablishmentOfStock, type OssRule, type OssRuleAnswers } from '../oss-rules';
-import { EU_DIRECT_IMPORT_VAT_IOSS, evaluateImportRule } from '../import-rules';
+import { EU_DIRECT_IMPORT_VAT_IOSS, evaluateImportRule, validateImportRule, validateImportFollowUp, DE_IMPORT_VAT_PLACE_OF_SUPPLY, type ImportRule } from '../import-rules';
 
 // Vorgabe der Mitgruenderin (Rueckmeldung zur Prueffassung 3, 04.12.2026):
 // eigener Shop, Unternehmen ausschliesslich in Deutschland ansaessig, Versand
@@ -32,7 +32,7 @@ describe('the register', () => {
     expect(ossChecks(base)).toEqual([]);
   });
   it('does not accept a release without reviewer, date and complete sources', () => {
-    const released: OssRule = { ...RULE, review: { status: 'released' } };
+    const released: OssRule = { ...RULE, sources: RULE.sources.map((s, i) => (i === 0 ? { ...s, last_checked: '' } : s)), review: { status: 'released' } };
     expect(validateOssRule(released).some((e) => e.startsWith('review'))).toBe(true);
     expect(validateOssRule(released).some((e) => e.includes('last_checked'))).toBe(true);
     expect(ossChecks(base, [released])).toEqual([]);
@@ -164,6 +164,54 @@ describe('next to the import rule', () => {
     const shared = { offering: ['physical'], customers: 'consumers', channels: ['own-site'], currentMarkets: ['FR'], plannedMarkets: [], shipsFrom: null, shipsFromByMarket: { FR: 'eu_stock' as const } };
     expect(evaluateImportRule(EU_DIRECT_IMPORT_VAT_IOSS, { ...shared, exciseGoods: 'no', intrinsicValue: 100, iossUse: null, importVatDebtor: null, importPlaceDE: null })).toBeNull();
     expect(evaluateOssRule(RULE, { ...base, ...shared })).not.toBeNull();
+  });
+
+  // Rueckmeldung der Mitgruenderin (04.12.2026): derselbe Zielmarkt, zwei
+  // Versandwege. Nur in Deutschland ansaessig, eigener Shop, Privatkunden in
+  // Frankreich; ein Teil direkt aus Kanada, ein Teil aus deutschem Lager.
+  it('France by two routes: A assesses the Canadian shipments, C the German ones, side by side', () => {
+    const shared = { offering: ['physical'], customers: 'consumers', channels: ['own-site'], currentMarkets: ['FR'], plannedMarkets: [], shipsFrom: null, shipsFromByMarket: { FR: 'both' as const } };
+    const a = evaluateImportRule(EU_DIRECT_IMPORT_VAT_IOSS, { ...shared, exciseGoods: 'no', intrinsicValue: 100, iossUse: null, importVatDebtor: null, importPlaceDE: null })!;
+    const c = evaluateOssRule(RULE, { ...base, ...shared, euDispatchCountries: ['DE'], thresholdPreviousYear: 9000, thresholdCurrentYear: 10001 })!;
+
+    // Regel A: nur der Direktversand, IOSS als Option.
+    expect(a.countries).toEqual(['FR']);
+    expect(a.ioss_option).toBe(true);
+    expect(a.notes).toContain(EU_DIRECT_IMPORT_VAT_IOSS.result.texts_en.ioss_option);
+    expect(a.notes).toContain(EU_DIRECT_IMPORT_VAT_IOSS.result.texts_en.eu_stock_apart);
+    expect(a.follow_ups).toEqual([]);
+
+    // Regel C: nur der Versand aus Deutschland, Bestimmungsland ab Ueberschreitung.
+    expect(c.countries).toEqual(['FR']);
+    expect(c.taxation).toBe('destination_from_excess');
+    expect(c.union_oss_option).toBe(true);
+    expect(c.notes).toContain(T.destination_from_excess);
+    expect(c.notes).toContain(T.union_oss);
+    expect(c.notes).toContain(T.direct_shipments_apart);
+    expect(T.direct_shipments_apart).toContain('do not count towards the €10,000 threshold');
+
+    // Zwei Eintraege, keine Vermischung: kein IOSS-Satz bei C, kein OSS-Satz bei A.
+    expect(a.rule_id).not.toBe(c.rule_id);
+    expect(c.notes.join(' ')).not.toContain('IOSS');
+    expect(a.notes.join(' ')).not.toMatch(/Union One-Stop Shop|€10,000/);
+  });
+
+  it('one route only: neither rule adds the "assessed separately" sentence', () => {
+    expect(run({})!.notes).not.toContain(T.direct_shipments_apart);
+  });
+});
+
+describe('source check of 04.12.2026', () => {
+  const rev = { status: 'released' as const, reviewer: 'REV-001', reviewed_on: '2026-12-05' };
+  it('rules A and B are formally ready for a release with reviewer and date', () => {
+    expect(validateImportRule({ ...EU_DIRECT_IMPORT_VAT_IOSS, review: rev } as ImportRule)).toEqual([]);
+    expect(validateImportFollowUp({ ...DE_IMPORT_VAT_PLACE_OF_SUPPLY, review: rev })).toEqual([]);
+  });
+  it('rule C still lacks the edition of Directive (EU) 2025/516, and nothing else', () => {
+    const errors = validateOssRule({ ...RULE, review: rev });
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('legal_status_as_of');
+    expect(RULE.sources[Number(errors[0].match(/sources\[(\d+)\]/)![1])].title).toBe('Richtlinie (EU) 2025/516');
   });
 });
 

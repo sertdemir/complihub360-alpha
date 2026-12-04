@@ -57,6 +57,8 @@ export interface OssRule {
       threshold_scope: string;
       union_oss: string;
       own_shop_only: string;
+      /** Steht dabei, wenn derselbe Markt auch direkt aus einem Drittland beliefert wird. */
+      direct_shipments_apart: string;
     };
     priority: 'critical' | 'high' | 'medium' | 'low';
   };
@@ -67,7 +69,7 @@ export interface OssRule {
 const USTG = 'zuletzt geändert durch Art. 5 des Gesetzes vom 29.06.2026 (BGBl. 2026 I Nr. 197)';
 const DIRECTIVE = 'Richtlinie 2006/112/EG über das gemeinsame Mehrwertsteuersystem';
 
-/** ENTWURF, Fassung 1 — nicht freigegeben, wirkt nicht.
+/** ENTWURF, Fassung 2 — nicht freigegeben, wirkt nicht.
  *
  *  Inhalt: Vorgaben der Mitgruenderin vom 04.12.2026. Englischer Wortlaut,
  *  Fragen, Antwortoptionen, Titel und Prioritaet stammen aus der Umsetzung und
@@ -80,10 +82,13 @@ const DIRECTIVE = 'Richtlinie 2006/112/EG über das gemeinsame Mehrwertsteuersys
  *  ausdruecklich zur Pruefung.
  *
  *  QUELLEN: Titel, Stand und Links wie von der Mitgruenderin genannt. Aus der
- *  Entwicklungsumgebung war keine davon lesbar; `last_checked` ist leer. */
+ *  Entwicklungsumgebung war keine davon lesbar. `last_checked` = 04.12.2026 ist
+ *  IHR Pruefdatum fuer den Quellenabgleich — kein Freigabedatum.
+ *  NOCH OFFEN: der Stand der Richtlinie (EU) 2025/516. Ohne ihn weist die
+ *  formale Pruefung eine Freigabe ab. */
 export const EU_INTRA_DISTANCE_SALES_OSS: OssRule = {
   id: 'eu-intra-distance-sales-union-oss',
-  version: 1,
+  version: 2,
   territory: 'EU_VAT_TERRITORY',
   threshold: {
     net_eur: 10_000,
@@ -168,16 +173,17 @@ export const EU_INTRA_DISTANCE_SALES_OSS: OssRule = {
       threshold_scope: 'The €10,000 threshold is one EU-wide total, not a threshold per destination country. It counts sales of goods to consumers in other EU countries together with cross-border telecommunications, broadcasting and electronically supplied services to consumers. The current and the previous calendar year are each looked at on their own.',
       union_oss: 'The Union One-Stop Shop (OSS) is an option for reporting the VAT of the destination countries in one return. It is a choice, not an obligation.',
       own_shop_only: 'This applies to orders through your own shop. Marketplace orders are not assessed here.',
+      direct_shipments_apart: 'This covers only the orders shipped from stock inside the EU. Orders shipped directly from outside the EU are assessed separately and do not count towards the €10,000 threshold.',
     },
     priority: 'medium',
   },
   sources: [
-    { authority: 'European Union', title: DIRECTIVE, url: EUR_LEX_VAT, provision: 'Directive 2006/112/EC, Art. 33(a), Art. 59c, Art. 369b', kind: 'statute', legal_status_as_of: '2025-04-14', last_checked: '', note: 'Lieferort bei Fernverkaeufen, Schwelle, Union OSS. Konsolidierte Fassung vom 14.04.2025.' },
-    { authority: 'Bundesministerium der Justiz', title: 'Umsatzsteuergesetz', url: 'https://www.gesetze-im-internet.de/ustg_1980/__3c.html', provision: '§ 3c Abs. 1 und 4 UStG', kind: 'statute', legal_status_as_of: '', edition: USTG, last_checked: '', note: 'Deutschsprachige Referenz zu Lieferort und Schwelle.' },
-    { authority: 'Bundesministerium der Justiz', title: 'Umsatzsteuergesetz', url: 'https://www.gesetze-im-internet.de/ustg_1980/__18j.html', provision: '§ 18j UStG', kind: 'statute', legal_status_as_of: '', edition: USTG, last_checked: '', note: 'Deutschsprachige Referenz zu Union OSS.' },
-    { authority: 'European Commission', title: 'One Stop Shop', url: 'https://vat-one-stop-shop.ec.europa.eu/one-stop-shop_en', provision: 'Overview page', kind: 'official_guidance', legal_status_as_of: '', last_checked: '', note: 'Aus der Session nicht abrufbar. Stand der Seite offen.' },
-    { authority: 'European Union', title: 'Richtlinie (EU) 2025/516', url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ%3AL_202500516#page=9', provision: 'Directive (EU) 2025/516, Art. 2(4), p. 9', kind: 'statute', legal_status_as_of: '', last_checked: '', note: 'Art. 59c in der Fassung ab 01.01.2027. Stand offen.' },
-    { authority: 'European Commission', title: 'Explanatory Notes, revised for 1 January 2027', url: 'https://vat-one-stop-shop.ec.europa.eu/document/download/774b31ca-03c6-4fb1-8209-9e447aeeb1e9_en?filename=Explanatory+Notes_revised_1Jan2027_0.pdf#page=44', provision: 'Section 3.2.7a, p. 44', kind: 'official_guidance', legal_status_as_of: '2027-01-01', last_checked: '', note: 'Erlaeuterungen zum Stand ab 01.01.2027: Versand aus einem anderen als dem Niederlassungsmitgliedstaat zaehlt nicht zur Schwelle.' },
+    { authority: 'European Union', title: DIRECTIVE, url: EUR_LEX_VAT, provision: 'Directive 2006/112/EC, Art. 33(a), Art. 59c, Art. 369b', kind: 'statute', legal_status_as_of: '2025-04-14', last_checked: '2026-12-04', note: 'Lieferort bei Fernverkaeufen, Schwelle, Union OSS. Konsolidierte Fassung vom 14.04.2025.' },
+    { authority: 'Bundesministerium der Justiz', title: 'Umsatzsteuergesetz', url: 'https://www.gesetze-im-internet.de/ustg_1980/__3c.html', provision: '§ 3c Abs. 1 und 4 UStG', kind: 'statute', legal_status_as_of: '', edition: USTG, last_checked: '2026-12-04', note: 'Deutschsprachige Referenz zu Lieferort und Schwelle.' },
+    { authority: 'Bundesministerium der Justiz', title: 'Umsatzsteuergesetz', url: 'https://www.gesetze-im-internet.de/ustg_1980/__18j.html', provision: '§ 18j UStG', kind: 'statute', legal_status_as_of: '', edition: USTG, last_checked: '2026-12-04', note: 'Deutschsprachige Referenz zu Union OSS.' },
+    { authority: 'European Commission', title: 'One Stop Shop', url: 'https://vat-one-stop-shop.ec.europa.eu/one-stop-shop_en', provision: 'Overview page', kind: 'official_guidance', legal_status_as_of: '', edition: 'Webseite ohne eigenen Stand; abgerufen am 04.12.2026', last_checked: '2026-12-04', note: 'Aus der Session nicht abrufbar; Abruf und Pruefdatum der Mitgruenderin.' },
+    { authority: 'European Union', title: 'Richtlinie (EU) 2025/516', url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ%3AL_202500516#page=9', provision: 'Directive (EU) 2025/516, Art. 2(4), p. 9', kind: 'statute', legal_status_as_of: '', last_checked: '2026-12-04', note: 'Art. 59c in der Fassung ab 01.01.2027. Stand offen.' },
+    { authority: 'European Commission', title: 'Explanatory Notes, revised for 1 January 2027', url: 'https://vat-one-stop-shop.ec.europa.eu/document/download/774b31ca-03c6-4fb1-8209-9e447aeeb1e9_en?filename=Explanatory+Notes_revised_1Jan2027_0.pdf#page=44', provision: 'Section 3.2.7a, p. 44', kind: 'official_guidance', legal_status_as_of: '2027-01-01', last_checked: '2026-12-04', note: 'Erlaeuterungen zum Stand ab 01.01.2027: Versand aus einem anderen als dem Niederlassungsmitgliedstaat zaehlt nicht zur Schwelle.' },
   ],
   review: { status: 'draft' },
 };
@@ -306,6 +312,8 @@ export function evaluateOssRule(rule: OssRule, a: OssRuleAnswers): OssCheck | nu
   const union_oss_option = taxation === null ? null : taxation !== 'origin';
   if (union_oss_option) notes.push(t.union_oss);
   if (a.channels.includes('marketplaces')) notes.push(t.own_shop_only);
+  // Zwei Versandwege fuer denselben Markt: Hier steht nur der Versand aus EU-Bestand.
+  if (confirmed.some((c) => routeOf(a, c) === 'both')) notes.push(t.direct_shipments_apart);
 
   return {
     rule_id: rule.id,
