@@ -121,7 +121,9 @@ export interface Dossier {
     coverage: any[];
     evidence: any[];
     agreements: any[];          // nur die gueltigen (superseded_at IS NULL)
-    requests: any[];            // offene Nachfragen
+    requests: any[];            // offene Nachfragen, je mit service_code und service_name
+    /** Beantwortete Nachfragen, deren Nachweis vorliegt und auf Pruefung wartet. */
+    answeredRequests: any[];
     checklist: ChecklistItem[];
 }
 
@@ -133,14 +135,28 @@ export async function loadDossier(providerKey: string): Promise<Dossier | null> 
         supabaseApi.select('provider_services', { provider_key: providerKey }, { order: 'created_at.asc', limit: 200 }) as Promise<any[]>,
         supabaseApi.select('provider_evidence', { provider_key: providerKey }, { order: 'received_at.desc', limit: 200 }) as Promise<any[]>,
         supabaseApi.select('provider_agreement_acceptance', { provider_key: providerKey }, { order: 'accepted_at.desc', limit: 100 }) as Promise<any[]>,
-        supabaseApi.select('provider_evidence_requests', { provider_key: providerKey, status: 'open' }, { order: 'requested_at.asc', limit: 100 }) as Promise<any[]>,
+        supabaseApi.select('provider_evidence_requests', { provider_key: providerKey }, { order: 'requested_at.asc', limit: 200 }) as Promise<any[]>,
     ]);
     const coverage = (await Promise.all(
         services.map((s) => supabaseApi.select('provider_service_coverage', { service_id: s.id }, { order: 'country_code.asc', limit: 200 }) as Promise<any[]>),
     )).flat();
     const agreements = agreementsAll.filter((a) => !a.superseded_at);
     const checklist = evidenceChecklist(requiredEvidence(services, coverage), evidence);
-    return { provider: providers[0], confidential: conf[0] ?? null, services, coverage, evidence, agreements, requests, checklist };
+    // Jede Nachfrage nennt ihre Leistung beim Namen: der Anbieter sieht "Land,
+    // Leistung, Nachweis" an der Nachfrage selbst (P01-Befund 02.12.2026).
+    const named = requests.map((r) => {
+        const svc = r.service_id ? services.find((x) => x.id === r.service_id) : null;
+        return { ...r, service_code: svc?.service_code ?? null, service_name: svc?.service_name ?? null };
+    });
+    // Beantwortet, aber noch nicht geprueft: der Nachweis liegt vor und wartet.
+    // Er gilt nicht als akzeptiert — das entscheidet der Reviewer am Nachweis.
+    const answered = named.filter((r) => r.status === 'fulfilled' && r.fulfilled_evidence_id).flatMap((r) => {
+        const e = evidence.find((x) => x.id === r.fulfilled_evidence_id);
+        return e && e.result === 'received'
+            ? [{ ...r, evidence: { id: e.id, original_name: e.original_name ?? null, result: e.result, uploaded_at: e.uploaded_at ?? e.received_at ?? null } }]
+            : [];
+    });
+    return { provider: providers[0], confidential: conf[0] ?? null, services, coverage, evidence, agreements, requests: named.filter((r) => r.status === 'open'), answeredRequests: answered, checklist };
 }
 
 /**
@@ -203,6 +219,7 @@ function dossierResponse(d: Dossier, correlationId: string) {
         evidence: d.evidence.map(evidenceView),
         agreements: d.agreements.map((a) => ({ agreement_type: a.agreement_type, version: a.version, language: a.language, accepted_at: a.accepted_at, accepted_by_name: a.accepted_by_name ?? null })),
         open_requests: d.requests,
+        answered_requests: d.answeredRequests,
         correlationId,
     };
 }
@@ -740,7 +757,9 @@ async function evidenceUploadUrl(req: IncomingMessage, res: ServerResponse, corr
     });
 }
 
-async function evidenceConfirm(res: ServerResponse, correlationId: string, caller: Caller, providerKey: string, evidenceId: string) {
+async function evidenceConfirm(req: IncomingMessage, res: ServerResponse, correlationId: string, caller: Caller, providerKey: string, evidenceId: string) {
+    const body = await readJson(req).catch(() => ({} as Record<string, unknown>));
+    const requestId = isUuid(body?.request_id) ? body.request_id as string : null;
     if (!isUuid(evidenceId)) { json(res, 404, { errorCode: 'NOT_FOUND', message: 'Evidence not found', correlationId }); return; }
     const rows = (await supabaseApi.select('provider_evidence', { id: evidenceId, provider_key: providerKey }, { limit: 1 })) as any[];
     const e = rows[0];
@@ -760,14 +779,28 @@ async function evidenceConfirm(res: ServerResponse, correlationId: string, calle
     if (info.mimeType) patch.mime_type = info.mimeType;
     await supabaseApi.update('provider_evidence', { id: evidenceId }, patch);
 
-    // Offene Nachfragen desselben Typs sind damit erfuellt — die des passenden
-    // Landes zuerst, sonst die allgemeine.
+    // Welche offenen Nachfragen dieser Nachweis beantwortet (P01-Befund
+    // 02.12.2026). Bis dahin erfuellte ein Upload ohne Laenderangabe ALLE
+    // offenen Nachfragen desselben Typs auf einmal, und die Leistung zaehlte
+    // gar nicht.
+    //  - Kommt der Upload von einer Nachfrage (`request_id`), beantwortet er
+    //    genau diese — die uebrigen bleiben offen.
+    //  - Sonst (Upload aus der Checkliste im Dossier) beantwortet er die
+    //    Nachfragen, deren Land er ausdruecklich traegt. Eine Nachfrage mit
+    //    Land wird nie durch einen Nachweis ohne Laenderangabe erfuellt. Die
+    //    Checkliste fuehrt Zulassungen je Bereich und Land, nicht je Leistung;
+    //    die Leistung grenzt hier deshalb nicht ein.
     const open = (await supabaseApi.select('provider_evidence_requests', { provider_key: providerKey, status: 'open' }, { limit: 100 })) as any[];
     const lands: string[] = e.supports_countries ?? [];
+    const matches = (r: any): boolean => {
+        if (r.evidence_type !== e.evidence_type) return false;
+        if (requestId) return r.id === requestId;
+        if (r.country_code && !lands.includes(r.country_code)) return false;
+        return true;
+    };
     const fulfilled: string[] = [];
     for (const r of open) {
-        if (r.evidence_type !== e.evidence_type) continue;
-        if (r.country_code && lands.length && !lands.includes(r.country_code)) continue;
+        if (!matches(r)) continue;
         await supabaseApi.update('provider_evidence_requests', { id: r.id }, { status: 'fulfilled', fulfilled_at: now, fulfilled_evidence_id: evidenceId });
         fulfilled.push(r.id);
         await reviewLog({ providerKey, subject: 'request', subjectId: r.id, action: 'fulfilled', from: 'open', to: 'fulfilled', actorId: caller.userId, actorKind: 'provider' });
@@ -919,7 +952,9 @@ export function coverageMatrix(services: any[], coverage: any[], evidence: any[]
             return {
                 coverage_id: c.id, country_code: c.country_code, jurisdiction_code: c.jurisdiction_code ?? null,
                 status: c.status, limitations: c.limitations ?? null, approved_at: c.approved_at ?? null, expires_at: c.expires_at ?? null,
-                licence: { required: lic.required, state: lic.state, expires_at: lic.expiresAt ?? null },
+                // `evidence_ids`: die Dokumente, die diesen Stand tragen — die Zelle
+                // fuehrt im Admin-Dossier direkt zu ihnen.
+                licence: { required: lic.required, state: lic.state, expires_at: lic.expiresAt ?? null, evidence_ids: lic.evidenceIds ?? (lic.evidenceId ? [lic.evidenceId] : []) },
             };
         }),
     }));
@@ -939,6 +974,7 @@ async function verification(res: ServerResponse, correlationId: string, provider
         matrix: coverageMatrix(d.services, d.coverage, d.evidence),
         checklist: d.checklist,
         open_requests: d.requests,
+        answered_requests: d.answeredRequests,
         // Das Protokoll ohne Reviewer-IDs: der Anbieter sieht, WAS entschieden
         // wurde und warum, nicht wer.
         history: log.map((l) => ({ id: l.id, subject: l.subject, subject_id: l.subject_id, action: l.action, from: l.from_value, to: l.to_value, reason: l.reason, actor_kind: l.actor_kind, created_at: l.created_at })),
@@ -981,7 +1017,7 @@ export async function handleProviderApplication(
         if (section === 'evidence') {
             if (a === 'upload-url' && !b && method === 'POST') { await evidenceUploadUrl(req, res, correlationId, caller, providerKey); return true; }
             if (a === 'registry' && !b && method === 'POST') { await evidenceRegistry(req, res, correlationId, caller, providerKey); return true; }
-            if (a && b === 'confirm' && method === 'POST') { await evidenceConfirm(res, correlationId, caller, providerKey, a); return true; }
+            if (a && b === 'confirm' && method === 'POST') { await evidenceConfirm(req, res, correlationId, caller, providerKey, a); return true; }
         }
         if (section === 'agreements' && !a && method === 'POST') { await acceptAgreement(req, res, correlationId, caller, providerKey, ip); return true; }
         if (section === 'submit' && !a && method === 'POST') { await submit(res, correlationId, caller, providerKey); return true; }

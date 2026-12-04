@@ -1031,6 +1031,7 @@
       "cta": "Zum Dossier · Nachweise"
     },
     "requestFor": "Für {{country}}",
+    "requests": {"title_one": "{{count}} offene Anfrage", "title_other": "{{count}} offene Anfragen", "title_zero": "Keine offenen Anfragen", "intro": "Jede Anfrage nennt das Land, die Leistung und den Nachweis, den unser Prüfteam angefordert hat. Laden Sie das Dokument direkt an der Anfrage hoch. Sie müssen Ihre Bewerbung nicht erneut einreichen.", "forService": "Für die Leistung: {{service}}", "forAccount": "Für Ihr Konto", "requestedOn": "angefordert am {{date}}", "upload": "Dokument hochladen", "uploadFor": "Dokument für {{country}} hochladen", "formats": "PDF, PNG oder JPEG, bis 20 MB", "uploadError": "Der Upload ist nicht durchgegangen. Es wurde nichts gespeichert. Bitte versuchen Sie es erneut.", "answeredTitle": "Hochgeladen, wartet auf Prüfung", "waiting": "Wartet auf Prüfung"},
     "stat": {
       "status": "Kontostatus",
       "approvals": "Freigaben",

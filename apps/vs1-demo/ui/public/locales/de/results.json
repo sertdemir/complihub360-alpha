@@ -453,6 +453,8 @@
     "onlyArea": "Sie haben diesen Bereich gewählt. Noch zeigt nichts in Ihren Angaben, dass diese Pflicht greift.",
     "outside": "Diesen Bereich haben Sie nicht gewählt — wir haben ihn für Ihre Märkte geprüft.",
     "nothingYet": "Noch zeigt nichts in Ihren Angaben, dass diese Pflicht greift.",
+    "seat": "Weil Ihr Unternehmen dort seinen Sitz hat.",
+    "noCoverage": "Für dieses Land oder diesen Bundesstaat haben wir noch keine amtliche Quelle. Das bedeutet nicht, dass es keine Pflichten gibt.",
     "fact": {
       "consumer_sales": "Sie verkaufen an Verbraucher",
       "business_sales": "Sie verkaufen an Unternehmen",
@@ -516,6 +518,9 @@
     "profileBodyGeneric": "Sie kommen von Anbietern, die im selben Markt arbeiten, aber nicht in dem angefragten Bereich. Eine Buchung bieten wir von hier aus nicht an."
   },
   "outsideTag": "Außerhalb Ihrer gewählten Bereiche",
+  "moreChecks": {"show_one": "{{count}} weitere Prüfung anzeigen", "show_other": "{{count}} weitere Prüfungen anzeigen", "hide": "Weniger Prüfungen anzeigen"},
+  "existingBusiness": {"title": "Ihr bestehendes Geschäft", "text": "Diese Risk Map umfasst die Märkte, nach denen Sie gefragt haben. Ihr bestehendes Geschäft in {{countries}} gehört nicht dazu.", "action": "Auch mein bestehendes Geschäft prüfen"},
+  "seatTag": "Weil Ihr Unternehmen dort seinen Sitz hat",
   "plannedTag": "geplant",
   "duePlanned": "sobald Sie dort starten",
   "euBasis": "EU-Grundlage: {{act}}",

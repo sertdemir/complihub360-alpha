@@ -15,6 +15,7 @@ import { ApiError } from '../api/client';
 // below still apply; the transform cost now lands in the untimed collect phase.
 import { ResultsRiskMap } from './ResultsRiskMap';
 import { saveWizardSession } from '../api/sessions';
+import { generateRiskMapPdf } from '../lib/riskMapPdf';
 
 // Erster Titel der Design-Fixture, die bis 2026-09-22 auf der Risk Map stand.
 // Die Fixture ist geloescht; der Titel bleibt als Anker, dass sie nicht zurueckkehrt.
@@ -933,6 +934,79 @@ describe('ResultsRiskMap header subtitle', () => {
     // Der Block verweist auf den Check, statt "keine Pruefung hinterlegt" zu sagen.
     expect(screen.getAllByTestId('storage-location')[0]).toHaveTextContent('storage.assessed');
     expect(screen.getAllByTestId('storage-location')[0]).not.toHaveTextContent('storage.notAssessed');
+  });
+
+  // Beta-QA 02.12.2026 (Build 48717c32): dieselben Antworten zeigten als Gast
+  // die Lagerpruefung und nach dem Signup nicht mehr — weder in der Risk Map
+  // noch im PDF. Der Snapshot las nur die Pflichtenliste.
+  describe('signed in', () => {
+    const check = (phase: string, state: string, open: unknown[]) => ({
+      rule_id: 'test-storage-check', rule_version: 1, country: 'DE', phase, confirmation: 'confirmed', state, area: 'tax-vat', priority: 'medium',
+      title: 'TEST storage check', explanation: 'TEST explanation.', open,
+      source: { authority: 'TEST authority', title: 'TEST source', url: 'https://example.invalid/test', provision: 'TEST provision', kind: 'official_guidance' },
+    });
+    const session = { id: 's1', country: 'US', markets: ['US'], categories: ['tax-vat'], label: 'Test', answers: { details: { plannedMarkets: ['DE'] } },
+      status: 'active', risk_summary: null, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z' };
+    const result = (locations: unknown[]) => ({ providers: [], laws: [law({ id: 'vat', title: 'VAT return', due: inDays(10), domain: 'TAX', focus: true, state: 'confirmed' })], market_phase: { DE: 'planned' },
+      assessment: storage({ status: 'countries', countries: ['US'], confirmation: {} }, { status: 'countries', countries: ['DE'], confirmation: {} }, locations) });
+
+    it('the storage check stays on the Risk Map and in the PDF, with trigger, status and source', async () => {
+      auth.isLoggedIn = true;
+      fetchSessions.mockResolvedValue([session]);
+      runSearch.mockResolvedValue(result([
+        { ...loc('DE', 'planned', 'unconfirmed', true), assessed: true, reason: 'rule', checks: [check('planned', 'likely', [{ kind: 'location', key: 'location' }])] },
+      ]));
+      renderPage('/en/results?session=s1');
+      const row = await screen.findByTestId('snapshot-storage-row');
+      expect(row).toHaveTextContent('TEST storage check');
+      expect(row).toHaveTextContent('DE · storage.phase.planned');
+      expect(row).toHaveTextContent('TEST explanation. why.decides storage.openItem.location.planned.');
+      expect(within(row).getByRole('link')).toHaveAttribute('href', 'https://example.invalid/test');
+      expect(row).toHaveTextContent('snapshot.geltung.likelyDuty');
+      fireEvent.click(screen.getByRole('button', { name: 'snapshot.exportPdf' }));
+      await waitFor(() => expect(generateRiskMapPdf).toHaveBeenCalled());
+      const pdf = vi.mocked(generateRiskMapPdf).mock.calls[0][0];
+      expect(pdf.obligations.map((o) => o.title)).toEqual(['VAT return', 'TEST storage check']);
+      expect(pdf.obligations[1]).toMatchObject({ market: 'DE · storage.phase.planned', stateLabel: 'likely' });
+      expect(pdf.obligations[1].detail).toContain('TEST explanation.');
+      expect(pdf.obligations[1].detail).toContain('TEST authority — TEST provision');
+    });
+
+    // Negativkontrolle: Direktversand ohne deutschen Bestand → keine Lagerpruefung.
+    it('shows no storage check when the engine returns none', async () => {
+      auth.isLoggedIn = true;
+      fetchSessions.mockResolvedValue([session]);
+      runSearch.mockResolvedValue(result([loc('US', 'current', 'confirmed', true)]));
+      renderPage('/en/results?session=s1');
+      expect(await screen.findByText('VAT return')).toBeInTheDocument();
+      expect(screen.queryByTestId('snapshot-storage-row')).not.toBeInTheDocument();
+    });
+
+    // "Edit answers" oeffnete ohne `?session=` einen leeren Wizard, und jedes
+    // Neuladen legte dieselben Antworten als weitere Sitzung an.
+    it('moves to the address of the saved session, so Edit answers has the answers of this Risk Map', async () => {
+      auth.isLoggedIn = true;
+      localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'US', markets: ['US'], categories: ['tax-vat'] }));
+      vi.mocked(saveWizardSession).mockResolvedValueOnce('s1');
+      fetchSessions.mockResolvedValue([session]);
+      runSearch.mockResolvedValue(result([]));
+      renderPage();
+      // Zweite Suche: mit den Antworten der gespeicherten Sitzung.
+      await waitFor(() => expect(runSearch).toHaveBeenCalledWith(expect.objectContaining({ details: { plannedMarkets: ['DE'] } })));
+      expect(saveWizardSession).toHaveBeenCalledTimes(1);
+    });
+
+    it('stays where it is while the saved session does not belong to the account yet', async () => {
+      auth.isLoggedIn = true;
+      localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'US', markets: ['US'], categories: ['tax-vat'] }));
+      vi.mocked(saveWizardSession).mockResolvedValueOnce('s-other');
+      fetchSessions.mockResolvedValue([session]);
+      runSearch.mockResolvedValue(result([]));
+      renderPage();
+      expect(await screen.findByText('VAT return')).toBeInTheDocument();
+      await waitFor(() => expect(fetchSessions).toHaveBeenCalled());
+      expect(runSearch).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('shows no storage block when storage was not asked', async () => {

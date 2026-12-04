@@ -326,7 +326,7 @@
       },
       "hubCta": {
         "title": "Bereit zu sehen, was für Sie gilt?",
-        "lead": "Das Assessment grenzt die neun Bereiche auf Ihr Unternehmen, Ihre Märkte und Ihr Produkt ein — in etwa sechs Minuten.",
+        "lead": "Das Assessment grenzt die neun Bereiche auf Ihr Unternehmen, Ihre Märkte und Ihr Produkt ein — in etwa zwei Minuten.",
         "btn": "Ein Assessment starten"
       }
     },
@@ -716,7 +716,7 @@
       "relatedTitle": "Bereiche, die damit einhergehen",
       "relatedLead": "Diese teilen Auslöser mit dem Bereich, den Sie gerade lesen — derselbe Umstand in Ihrem Unternehmen zieht sie mit.",
       "ctaTitle": "Bereit zu sehen, was für Sie gilt?",
-      "ctaBody": "Das Assessment grenzt diesen Bereich auf Ihr Unternehmen, Ihre Märkte und Ihr Produkt ein — in etwa sechs Minuten.",
+      "ctaBody": "Das Assessment grenzt diesen Bereich auf Ihr Unternehmen, Ihre Märkte und Ihr Produkt ein — in etwa zwei Minuten.",
       "metrics": {
         "obligations": "Pflichten in diesem Bereich",
         "obligationsNote": "{{count}} davon mit einer Quelle speziell für diesen Markt",
@@ -1048,7 +1048,7 @@
         "default": "nicht durchsetzbare Klauseln; Streitrisiko"
       }
     },
-    "heroBody": "Jeder Compliance-Bereich führt zu Ihrem eigenen Assessment. Benennen Sie Ihr Thema, verstehen Sie Ihre Risiken in etwa sechs Minuten und sehen Sie dann die passenden Fachleute."
+    "heroBody": "Jeder Compliance-Bereich führt zu Ihrem eigenen Assessment. Benennen Sie Ihr Thema, verstehen Sie Ihre Risiken in etwa zwei Minuten und sehen Sie dann die passenden Fachleute."
   },
   "resources": {
     "meta": {
@@ -1088,7 +1088,7 @@
     },
     "cta": {
       "title": "Oder fangen Sie mit Ihrer eigenen Lage an.",
-      "lead": "Ein paar Fragen, etwa sechs Minuten, kein Konto nötig."
+      "lead": "Ein paar Fragen, etwa zwei Minuten, kein Konto nötig."
     }
   },
   "aiGov": {
@@ -1149,7 +1149,7 @@
     "dimEyebrow": "Governance",
     "dimCounter": "Dimension {{num}} von {{total}}",
     "featEyebrow": "Im Einsatz",
-    "ctaBody": "Dieselben Regeln, dieselbe KI: Das Assessment grenzt in etwa sechs Minuten ein, was für Sie gilt — jede Aussage mit Quelle.",
+    "ctaBody": "Dieselben Regeln, dieselbe KI: Das Assessment grenzt in etwa zwei Minuten ein, was für Sie gilt — jede Aussage mit Quelle.",
     "dimEthicsDesc": "Unsere KI-Funktionen achten die menschliche Selbstbestimmung. Sie sind dafür gebaut, Fachleute zu unterstützen, nicht sie zu ersetzen.",
     "featPrivacyDesc": "Bevor Geschäftskontext ein KI-Modell erreicht, maskieren feste Musterregeln E-Mail-Adressen, Telefonnummern und andere Kennungen. Sie erkennen nicht jeden Namen — lassen Sie persönliche Angaben deshalb bitte aus dem Freitext heraus."
   },
@@ -1334,7 +1334,7 @@
     },
     "cta": {
       "title": "Fangen Sie dort an, wo es für Sie Sinn ergibt.",
-      "lead": "Ein paar Fragen, etwa sechs Minuten, kein Konto nötig."
+      "lead": "Ein paar Fragen, etwa zwei Minuten, kein Konto nötig."
     },
     "seeAll": "Ansehen, wie jeder Schritt funktioniert",
     "ctaAsk": "Frage stellen",
@@ -1395,7 +1395,7 @@
       "leadDays_one": "{{count}} Tag Vorlauf",
       "leadDays_other": "{{count}} Tage Vorlauf",
       "exposureNote": "Höchstes Einzelbußgeld in diesem Markt: {{max}} auf {{duty}}. Die benannten Obergrenzen summieren sich auf {{total}} — ein Deckel, falls alles gleichzeitig schiefginge, keine Prognose.",
-      "ctaBody": "Das Assessment grenzt diesen Markt auf Ihr Unternehmen, Ihr Produkt und Ihre Bereiche ein — in etwa sechs Minuten.",
+      "ctaBody": "Das Assessment grenzt diesen Markt auf Ihr Unternehmen, Ihr Produkt und Ihre Bereiche ein — in etwa zwei Minuten.",
       "allAreas": "Alle Bereiche",
       "facts": {
         "duties": "Pflichten in diesem Markt",
@@ -1572,7 +1572,7 @@
         {
           "title": "Das Assessment",
           "desc": "Ein paar Fragen zu Ihrem Unternehmen, Ihren Märkten und den Bereichen, in denen Sie Unterstützung brauchen. Kein Konto, kein Verkaufsgespräch, keine Verpflichtung weiterzumachen.",
-          "price": "0 € · etwa 6 Minuten"
+          "price": "0 € · etwa 2 Minuten"
         },
         {
           "title": "Ihre Risk Map",
@@ -1603,7 +1603,7 @@
     },
     "cta": {
       "title": "Fangen Sie dort an, wo es für Sie Sinn ergibt.",
-      "lead": "Ein paar Fragen, etwa sechs Minuten, kein Konto nötig."
+      "lead": "Ein paar Fragen, etwa zwei Minuten, kein Konto nötig."
     },
     "vignette": {
       "confirmed": "Termin bestätigt",
@@ -1703,7 +1703,7 @@
     "close": "Die Komplexität gehört uns. Die Einfachheit gehört Ihnen.",
     "cta": {
       "title": "Sehen Sie, was für Ihr Unternehmen gilt.",
-      "lead": "Das Assessment ist kostenlos, braucht kein Konto und dauert wenige Minuten."
+      "lead": "Das Assessment ist kostenlos, braucht kein Konto und dauert etwa zwei Minuten."
     }
   },
   "a11y": {

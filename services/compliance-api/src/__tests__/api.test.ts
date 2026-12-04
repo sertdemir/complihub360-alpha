@@ -463,6 +463,97 @@ describe('auth gate', () => {
         expect(noAnchor.body.errorCode).toBe('VALIDATION_ERROR');
     });
 
+    // Beta-Nachtest 04.12.2026 (Build bf04b522): ein neues Konto zeigte nach
+    // EINER Gastbewertung 22 Risk Maps — alle aelteren Gastbewertungen aus
+    // demselben Browserprofil gingen beim Signup mit an das Konto.
+    describe('signup adoption', () => {
+        const save = (guest_key: string, market: string) => api('/api/v1/session', { method: 'POST', auth: 'none', body: JSON.stringify({ guest_key, country: 'US', markets: [market], categories: ['tax-vat'], answers: { country: 'US', markets: [market] } }) });
+        const owned = (guest_key: string) => db.sessions.filter((s: any) => s.guest_key === guest_key && s.user_id === USER_ID).map((s: any) => s.id);
+
+        it('claims the assessment just made, not the older ones from the same browser', async () => {
+            const old1 = await save('guest-adopt-01', 'DE');
+            const old2 = await save('guest-adopt-01', 'FR');
+            db.sessions.find((s: any) => s.id === old1.body.id).created_at = '2026-12-03T22:45:00Z';
+            db.sessions.find((s: any) => s.id === old2.body.id).created_at = '2026-12-03T22:46:00Z';
+            const fresh = await save('guest-adopt-01', 'IT');
+            db.sessions.find((s: any) => s.id === fresh.body.id).created_at = '2026-12-04T18:11:00Z';
+            const res = await api('/api/v1/auth/adopt', { method: 'POST', auth: 'jwt', body: JSON.stringify({ guest_key: 'guest-adopt-01' }) });
+            expect(res.status).toBe(200);
+            expect(res.body.adopted).toBe(1);
+            expect(owned('guest-adopt-01')).toEqual([fresh.body.id]);
+        });
+
+        it('leaves a session of another account and an archived one alone', async () => {
+            const fremd = randomUUID();
+            const other = await save('guest-adopt-02', 'DE');
+            const archived = await save('guest-adopt-02', 'FR');
+            Object.assign(db.sessions.find((s: any) => s.id === other.body.id), { user_id: fremd, created_at: '2026-12-04T10:00:00Z' });
+            Object.assign(db.sessions.find((s: any) => s.id === archived.body.id), { status: 'archived', created_at: '2026-12-04T11:00:00Z' });
+            const res = await api('/api/v1/auth/adopt', { method: 'POST', auth: 'jwt', body: JSON.stringify({ guest_key: 'guest-adopt-02' }) });
+            expect(res.body.adopted).toBe(0);
+            expect(owned('guest-adopt-02')).toEqual([]);
+            expect(db.sessions.find((s: any) => s.id === other.body.id).user_id).toBe(fremd);
+        });
+    });
+
+    // Beta-Nachtest 03.12.2026 (Build f3a32afe): ein neues Konto hatte nach
+    // EINER Gastbewertung zwei bis drei gleiche Risk Maps. Die Ergebnisseite
+    // speichert bei jedem Aufruf ohne `?session=`.
+    describe('saving the same answers again', () => {
+        const answers = { country: 'US', markets: ['US'], details: { plannedMarkets: ['DE'], stock: ['US'], ruleInputs: { a: 'planned' } } };
+        const body = (guest_key: string, over: Record<string, unknown> = {}) => JSON.stringify({ guest_key, country: 'US', markets: ['US'], categories: ['tax-vat'], answers, ...over });
+        const count = (guest_key: string) => db.sessions.filter((s: any) => s.guest_key === guest_key).length;
+
+        it('guest → signup → reload: one assessment, now owned by the account', async () => {
+            const guest = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-1') });
+            expect(guest.status).toBe(201);
+            const afterSignup = await api('/api/v1/session', { method: 'POST', auth: 'jwt', body: body('guest-dup-1') });
+            expect(afterSignup.status).toBe(200);
+            expect(afterSignup.body).toMatchObject({ id: guest.body.id, existing: true });
+            const reload = await api('/api/v1/session', { method: 'POST', auth: 'jwt', body: body('guest-dup-1') });
+            expect(reload.body.id).toBe(guest.body.id);
+            expect(count('guest-dup-1')).toBe(1);
+            expect(db.sessions.find((s: any) => s.id === guest.body.id)?.user_id).toBe(USER_ID);
+        });
+
+        it('the order of keys in the answers does not make it a new assessment', async () => {
+            const first = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-2') });
+            const reordered = { details: { ruleInputs: { a: 'planned' }, stock: ['US'], plannedMarkets: ['DE'] }, markets: ['US'], country: 'US' };
+            const again = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-2', { answers: reordered }) });
+            expect(again.body.id).toBe(first.body.id);
+            expect(count('guest-dup-2')).toBe(1);
+        });
+
+        it('changed answers are a new assessment', async () => {
+            const first = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-3') });
+            const changed = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-3', { answers: { ...answers, details: { ...answers.details, plannedMarkets: ['FR'] } } }) });
+            expect(changed.status).toBe(201);
+            expect(changed.body.id).not.toBe(first.body.id);
+            expect(count('guest-dup-3')).toBe(2);
+        });
+
+        it('never hands out a session that belongs to another account under the same guest key', async () => {
+            const fremd = randomUUID();
+            const other = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-4') });
+            db.sessions.find((s: any) => s.id === other.body.id).user_id = fremd;
+            const mine = await api('/api/v1/session', { method: 'POST', auth: 'jwt', body: body('guest-dup-4') });
+            expect(mine.status).toBe(201);
+            expect(mine.body.id).not.toBe(other.body.id);
+            expect(db.sessions.find((s: any) => s.id === other.body.id).user_id).toBe(fremd);
+            // Und als Gast unter demselben Schluessel ebenfalls nicht.
+            const guest = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-4') });
+            expect(guest.body.id).not.toBe(other.body.id);
+        });
+
+        it('an archived assessment is not reused', async () => {
+            const first = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-5') });
+            db.sessions.find((s: any) => s.id === first.body.id).status = 'archived';
+            const again = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-5') });
+            expect(again.status).toBe(201);
+            expect(again.body.id).not.toBe(first.body.id);
+        });
+    });
+
     it('keeps admin + booking routes closed for guests', async () => {
         const tick = await api('/api/v1/admin/watchers/tick', { method: 'POST', body: '{}', auth: 'none' });
         expect(tick.status).toBe(401);
@@ -612,8 +703,9 @@ describe('POST /api/v1/search', () => {
         });
         const vat = (r.body.laws as any[]).filter((l) => l.id === 'tax-vat-registration');
         expect(vat.map((l) => [l.markets.join('+'), l.phase, l.source, l.source_url ? l.source_url_label : null, l.due_days])).toEqual([
-            ['TR', 'current', 'KDV Kanunu No. 3065', null, 26],
-            ['DE', 'planned', 'UStG §18 / §18i (OSS)', 'EU VAT Directive 2006/112/EC', null],
+            // Seit 30.11.2026 traegt keine Zeile mehr "typische Tage".
+            ['TR', 'current', 'KDV Kanunu No. 3065', null, null],
+            ['DE', 'planned', 'UStG §18', 'EU VAT Directive 2006/112/EC', null],
             ['US', 'planned', 'State economic-nexus rules (post-Wayfair)', null, null],
             ['IT', 'planned', 'Testo unico IVA (D.Lgs. 10/2026), vorher DPR 633/1972 Art. 35', 'EU VAT Directive 2006/112/EC', null],
         ]);
@@ -621,6 +713,75 @@ describe('POST /api/v1/search', () => {
         // Jede Zeile ist eindeutig, auch wenn die Vorlage sich wiederholt.
         const keys = (r.body.laws as any[]).map((l) => l.key);
         expect(new Set(keys).size).toBe(keys.length);
+    });
+
+    // Die zwei Abnahmefaelle der Mitgruenderin (30.11.2026).
+    it('a US business that only asks about expanding to Germany gets no US check — until it asks for it', async () => {
+        const body = (extra: Record<string, unknown> = {}) => JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: ['tax-vat'],
+            details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'], ...extra } } });
+        const r = await api('/api/v1/search', { method: 'POST', body: body() });
+        expect(r.body.market_phase).toEqual({ DE: 'planned' });
+        expect(r.body.assessment.assessed).toEqual({ current: [], planned: ['DE'], seat: [] });
+        expect(r.body.assessment.existing_not_assessed).toEqual(['US']);
+        expect((r.body.laws as any[]).filter((l) => l.markets.includes('US'))).toEqual([]);
+        expect((r.body.laws as any[]).some((l) => l.markets.includes('DE'))).toBe(true);
+        // "Also review my existing business": die US-Pruefung kommt dazu.
+        const again = await api('/api/v1/search', { method: 'POST', body: body({ reviewExisting: true }) });
+        expect(again.body.market_phase).toEqual({ US: 'current', DE: 'planned' });
+        expect(again.body.assessment.existing_not_assessed).toEqual([]);
+        expect((again.body.laws as any[]).some((l) => l.markets.includes('US'))).toBe(true);
+    });
+
+    // Befund auf Beta-Build 11e8fbf1 (02.12.2026): Die Risk Map zeigte "DE
+    // (planned)", die Anbieterkarten sagten "Covers your market (US)".
+    it('providers are searched for the assessed market, not for the seat or the existing sales market', async () => {
+        seedProvider({ provider_key: 'nur-de', countries_supported: ['DE'] });
+        seedProvider({ provider_key: 'nur-us', countries_supported: ['US'] });
+        const body = (extra: Record<string, unknown> = {}) => JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: ['tax-vat'],
+            details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'], ...extra } } });
+        const r = await api('/api/v1/search', { method: 'POST', body: body() });
+        expect(r.body.market_phase).toEqual({ DE: 'planned' });
+        expect((r.body.providers as any[]).length).toBeGreaterThan(0);
+        // Jede Karte nennt Deutschland; kein Anbieter, der nur die USA abdeckt.
+        for (const p of r.body.providers as any[]) expect(p.match_basis).toMatchObject({ country: 'DE', country_covered: true });
+        expect(db.providers.filter((x: any) => x.provider_key === 'nur-us')).toHaveLength(1);
+        const names = JSON.stringify(r.body.providers);
+        expect(names).not.toContain('nur-us');
+        // Mit dem bestehenden Geschaeft ist der erste heutige Markt wieder der Suchmarkt.
+        const again = await api('/api/v1/search', { method: 'POST', body: body({ reviewExisting: true }) });
+        for (const p of again.body.providers as any[]) expect(p.match_basis.country).toBe('US');
+    });
+
+    it('"I am not sure what I need" without any service chosen still shows the relevant checks for the scope', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: [],
+                details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'], helpIdentify: true } } }),
+        });
+        const laws = r.body.laws as any[];
+        // Mehr als vier Bereiche, alle fuer Deutschland, keiner als "nicht gewaehlt" markiert.
+        expect(new Set(laws.map((l) => l.domain)).size).toBeGreaterThan(4);
+        for (const id of ['tax-vat-registration', 'prod-epr', 'prod-safety', 'data-privacy']) expect(laws.map((l) => l.id), id).toContain(id);
+        expect(laws.every((l) => l.focus === true)).toBe(true);
+        expect(laws.filter((l) => l.markets.includes('US'))).toEqual([]);
+    });
+
+    // Beta-QA 29.11.2026, T02: Verkauf in Deutschland, Sitz im UK.
+    it('the seat is assessed separately: not a sales market, no UK VAT row, rows marked by their basis', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'DE', structured_answers: { markets: ['DE'], domains: ['tax-vat', 'corporate-structure'],
+                details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['UK'], goals: ['check'] } } }),
+        });
+        expect(r.body.market_phase).toEqual({ DE: 'current' });
+        expect(r.body.assessment.assessed).toEqual({ current: ['DE'], planned: [], seat: ['UK'] });
+        const uk = (r.body.laws as any[]).filter((l) => l.markets.includes('UK'));
+        expect(uk.length).toBeGreaterThan(0);
+        for (const l of uk) expect([l.id, l.basis]).toEqual([l.id, 'establishment']);
+        expect(uk.map((l) => l.id)).not.toContain('tax-vat-registration');
+        expect((r.body.laws as any[]).filter((l) => l.markets.includes('DE')).every((l) => l.basis === null)).toBe(true);
+        // Keine Zeile traegt Melderhythmus oder Tage.
+        expect((r.body.laws as any[]).filter((l) => l.due != null || l.due_days != null)).toEqual([]);
     });
 
     // Feedback CW-F01: S06 geplantes Lager DE/FR · S07 kein anderes Land · S08 unentschieden.
@@ -4010,6 +4171,72 @@ describe('Review-Arbeitsplatz (6A/7A/8A): nur Admin, Zell-Aktionen, Gate', () =>
         void serviceId;
     });
 
+    // P01-Befund 02.12.2026: sechs Nachfragen, kein Upload an der Nachfrage, und
+    // ein Upload ohne Laenderangabe haette alle auf einmal erfuellt.
+    it('ein Upload an der Nachfrage beantwortet genau diese — die uebrigen bleiben offen, der Nachweis wartet auf Pruefung', async () => {
+        seedApplicant();
+        const serviceId = await fillDossier();
+        await own(`/services/${serviceId}/coverage`, { method: 'PUT', body: JSON.stringify({ countries: ['DE', 'AT'] }) });
+        await own('/submit', { method: 'POST', body: '{}' });
+        const cells = db.provider_service_coverage.filter((c: any) => c.service_id === serviceId);
+        for (const land of ['DE', 'AT']) {
+            const cell = cells.find((c: any) => c.country_code === land);
+            const r = await adminApi(`/api/v1/admin/review/neue-kanzlei/coverage/${cell.id}`, { method: 'POST', body: JSON.stringify({ action: 'request_info', evidence_type: 'professional_licence', reason: `Bitte die Zulassung fuer ${land} nachreichen.` }) });
+            expect(r.status).toBe(201);
+        }
+        // Der Anbieter sieht beide Nachfragen mit Land, Leistung und Hinweis.
+        const vor = await own('/verification');
+        expect(vor.body.open_requests.map((r: any) => [r.country_code, r.service_name, r.message])).toEqual([
+            ['DE', expect.any(String), 'Bitte die Zulassung fuer DE nachreichen.'],
+            ['AT', expect.any(String), 'Bitte die Zulassung fuer AT nachreichen.'],
+        ]);
+        expect(vor.body.answered_requests).toEqual([]);
+        const at = vor.body.open_requests.find((r: any) => r.country_code === 'AT');
+
+        // Die Mail nennt Land, Leistung und Nachweis und traegt einen Link zur Nachfrage.
+        const mails = db.event_log.filter((e: any) => e.type === 'email_outbox' && e.payload?.kind === 'verification_info_requested').map((e: any) => e.payload.text as string);
+        expect(mails).toHaveLength(2);
+        // Die Sprache folgt dem Anbieter (hier Deutsch).
+        const mailAt = mails.find((m: string) => m.includes('Land: AT'))!;
+        expect(mailAt).toContain('Nachweis: Berufszulassung');
+        expect(mailAt).toMatch(/Leistung: \S+/);
+        expect(mailAt).toContain('Bitte die Zulassung fuer AT nachreichen.');
+        expect(mailAt).toMatch(new RegExp(`https://[^\\s]+/de/provider-dashboard/verification#request-${at.id}`));
+        expect(mailAt).not.toContain('→');
+        expect(mailAt.startsWith('Guten Tag')).toBe(true);
+
+        // Ein Upload ohne Laenderangabe erfuellt keine Nachfrage mit Land.
+        const lose = await own('/evidence/upload-url', { method: 'POST', body: JSON.stringify({ evidence_type: 'professional_licence', original_name: 'irgendwas.pdf', mime_type: 'application/pdf', size_bytes: 500 }) });
+        uploaded.add(lose.body.file_ref);
+        const c0 = await own(`/evidence/${lose.body.evidence_id}/confirm`, { method: 'POST', body: '{}' });
+        expect(c0.body.fulfilled_requests).toEqual([]);
+
+        // Upload an der Nachfrage fuer AT.
+        const up = await own('/evidence/upload-url', { method: 'POST', body: JSON.stringify({ evidence_type: 'professional_licence', original_name: 'zulassung-at.pdf', mime_type: 'application/pdf', size_bytes: 500, supports_countries: ['AT'] }) });
+        uploaded.add(up.body.file_ref);
+        const c = await own(`/evidence/${up.body.evidence_id}/confirm`, { method: 'POST', body: JSON.stringify({ request_id: at.id }) });
+        expect(c.status).toBe(200);
+        expect(c.body.fulfilled_requests).toEqual([at.id]);
+        // DE bleibt offen, das Konto bleibt bei "Nachweis angefordert".
+        expect(db.provider_evidence_requests.map((r: any) => `${r.country_code}:${r.status}`).sort()).toEqual(['AT:fulfilled', 'DE:open']);
+        expect(db.providers[0].lifecycle_status).toBe('more_info_required');
+
+        // Beide Seiten sehen den Nachweis bei seiner Nachfrage; er ist nicht akzeptiert.
+        const nach = await own('/verification');
+        expect(nach.body.open_requests.map((r: any) => r.country_code)).toEqual(['DE']);
+        expect(nach.body.answered_requests).toEqual([expect.objectContaining({ country_code: 'AT', evidence: expect.objectContaining({ id: up.body.evidence_id, original_name: 'zulassung-at.pdf', result: 'received' }) })]);
+        const admin = await adminApi('/api/v1/admin/review/neue-kanzlei');
+        expect(admin.body.answered_requests).toEqual([expect.objectContaining({ country_code: 'AT', service_name: expect.any(String), evidence: expect.objectContaining({ original_name: 'zulassung-at.pdf', result: 'received' }) })]);
+        expect(admin.body.open_requests.map((r: any) => r.country_code)).toEqual(['DE']);
+
+        // Eine fremde oder unpassende Nachfrage-ID erfuellt nichts.
+        const up2 = await own('/evidence/upload-url', { method: 'POST', body: JSON.stringify({ evidence_type: 'professional_licence', original_name: 'zulassung-de.pdf', mime_type: 'application/pdf', size_bytes: 500, supports_countries: ['DE'] }) });
+        uploaded.add(up2.body.file_ref);
+        const fremd = await own(`/evidence/${up2.body.evidence_id}/confirm`, { method: 'POST', body: JSON.stringify({ request_id: '00000000-0000-4000-8000-000000000000' }) });
+        expect(fremd.body.fulfilled_requests).toEqual([]);
+        expect(db.provider_evidence_requests.find((r: any) => r.country_code === 'DE').status).toBe('open');
+    });
+
     it('Gate: active, wenn Nachweise geprueft, eine Zelle frei und die Annahmen da sind — Billing sperrt nicht (TKT-PROV-05)', async () => {
         seedApplicant();
         const serviceId = await fillDossier();
@@ -4154,13 +4381,14 @@ describe('Review-Arbeitsplatz (6A/7A/8A): nur Admin, Zell-Aktionen, Gate', () =>
         expect(d.status).toBe(200);
         const datenschutz = d.body.matrix.find((m: any) => m.service_id === privacyId);
         expect(datenschutz.regulated).toBe(false);
-        expect(datenschutz.cells[0].licence).toEqual({ required: false, state: 'not_required', expires_at: null });
+        expect(datenschutz.cells[0].licence).toEqual({ required: false, state: 'not_required', expires_at: null, evidence_ids: [] });
         const steuer = d.body.matrix.find((m: any) => m.service_id === svc.body.service.id);
         expect(steuer.regulated).toBe(true);
         const byLand = Object.fromEntries(steuer.cells.map((c: any) => [c.country_code, c.licence]));
         expect(byLand).toEqual({
-            DE: { required: true, state: 'reviewed', expires_at: '2099-03-31' },
-            AT: { required: true, state: 'expired', expires_at: '2026-01-31' },
+            // `evidence_ids`: das Dokument hinter dem Stand — die Zelle fuehrt dorthin.
+            DE: { required: true, state: 'reviewed', expires_at: '2099-03-31', evidence_ids: [expect.any(String)] },
+            AT: { required: true, state: 'expired', expires_at: '2026-01-31', evidence_ids: [expect.any(String)] },
         });
     });
 

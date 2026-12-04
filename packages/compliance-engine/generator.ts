@@ -24,6 +24,10 @@ export interface GeneratorContext {
         factsFor: (countries: CountryCode[]) => Facts;
         /** Schon beantwortete Fragen und "keine Verpackung". */
         row?: Pick<RowContext, 'answered' | 'packagingNone'>;
+        /** Laender, die NUR als Sitz geprueft werden — kein Absatzmarkt
+         *  (Beta-QA 29.11.2026, T02). Sie bekommen allein die Pruefungen, die
+         *  am Sitz haengen, und ihre Zeilen tragen `basis: 'establishment'`. */
+        seat?: string[];
     };
 }
 
@@ -88,6 +92,9 @@ export interface EnrichedSubdomain {
     key?: string;
     /** Heutige oder geplante Taetigkeit — nur mit `perCountry`. */
     phase?: 'current' | 'planned';
+    /** 'establishment': die Zeile steht da, weil das Unternehmen dort seinen
+     *  Sitz hat — nicht, weil es dort verkauft. */
+    basis?: 'establishment';
     /** `<id>.<Land>`, wenn die Zeile in diesem Land anders heisst (MARKET_LABELS). */
     labelKey?: string;
 }
@@ -158,16 +165,17 @@ export function generateRelevantSubdomains(context: GeneratorContext): EnrichedS
         return a.domain.localeCompare(b.domain);
     });
 
-    // 5) Domain selection: every explicitly requested focus domain, topped up
-    //    with the best-scored remaining domains to at least 4 in score order.
+    // 5) Domain selection: every explicitly requested focus domain first,
+    //    then ALL remaining domains in score order. Bis 30.11.2026 wurde auf
+    //    vier Bereiche aufgefuellt und der Rest verworfen — damit entschied der
+    //    Vertriebsweg ueber die Punktzahl, ob Verpackung oder Datenschutz
+    //    ueberhaupt erschien (Beta-QA 29.11.2026, S2/S3). Ob eine Pruefung
+    //    relevant ist, sagen die Antworten je Zeile, nicht eine Rangliste.
     const focus = new Set(context.focusDomains ?? []);
-    const selected: ComplianceDomain[] = domainScores
-        .filter(ds => focus.has(ds.domain))
-        .map(ds => ds.domain);
-    for (const ds of domainScores) {
-        if (selected.length >= 4) break;
-        if (!focus.has(ds.domain)) selected.push(ds.domain);
-    }
+    const selected: ComplianceDomain[] = [
+        ...domainScores.filter(ds => focus.has(ds.domain)).map(ds => ds.domain),
+        ...domainScores.filter(ds => !focus.has(ds.domain)).map(ds => ds.domain),
+    ];
 
     // 6) Select subdomains based on domain + businessModel, enriched with the
     //    editorial legal metadata (severity, statute, penalty, deadline).
@@ -204,12 +212,7 @@ export function generateRelevantSubdomains(context: GeneratorContext): EnrichedS
                 evidence: evaluateEvidence(template.id, context.facts ?? {}),
                 source: scope === 'placeholder' ? undefined : enrichment?.source,
                 scope,
-                penalty: enrichment?.penalty,
-                penaltyKey: enrichmentKey ? `${template.id}.${enrichmentKey}` : undefined,
-                penaltyMaxEur: enrichment?.penaltyMaxEur,
-                penaltyCeiling: enrichment?.penaltyCeiling,
-                due: enrichment?.due,
-                dueDays: enrichment?.dueDays,
+                ...shownPenalty(enrichment, enrichmentKey ? `${template.id}.${enrichmentKey}` : undefined),
                 appliesFrom: enrichment?.appliesFrom,
                 celex: template.celex,
                 sourceUrl: template.celex ? eurLexUrl(template.celex) : undefined,
@@ -229,6 +232,32 @@ export function generateRelevantSubdomains(context: GeneratorContext): EnrichedS
 }
 
 type Template = (typeof DomainTemplateLibrary)[ComplianceDomain][number];
+
+/** Was eine Zeile an Bussgeld zeigt: nur die BELEGTE Obergrenze mit
+ *  Fundstelle (`penaltyCeiling.basis`). Der redaktionelle Satz `penalty`
+ *  ohne Fundstelle, der Melderhythmus (`due`) und die "typischen Tage"
+ *  (`dueDays`) verlassen die Engine nicht mehr: Sie sahen aus wie die
+ *  persoenliche Frist des Nutzers und hatten keine amtliche Quelle
+ *  (Freigabe der Mitgruenderin, 30.11.2026). Was wann einzureichen ist,
+ *  klaert der Anbieter am Einzelfall. */
+function shownPenalty(entry: ObligationEnrichment | null | undefined, key: string | undefined): Pick<EnrichedSubdomain, 'penalty' | 'penaltyKey' | 'penaltyMaxEur' | 'penaltyCeiling'> {
+    if (!entry?.penaltyCeiling?.basis) return {};
+    return { penalty: entry.penalty, penaltyKey: key, penaltyMaxEur: entry.penaltyMaxEur, penaltyCeiling: entry.penaltyCeiling };
+}
+
+/** Vorlagen, deren Name ein EU-Regime ist. Fuer ein Nicht-EU-Land ohne
+ *  eigenen Eintrag entsteht daraus keine Zeile. */
+const EU_REGIME_TEMPLATES = new Set(['env-weee-registration', 'env-reach-substances', 'log-eori']);
+
+/** Eine Zeile ohne hinterlegte Rechtsquelle fuer ihr Land behauptet nichts:
+ *  Sie ist hoechstens "open" — auch wenn die Antworten des Nutzers die
+ *  EU-Vorlage tragen wuerden (Beta-QA 29.11.2026: "US batteries" unter
+ *  "Applies" ohne Quelle). Dass UNS die Quelle fehlt, ist fehlende Abdeckung
+ *  und keine Frage an den Nutzer: es steht deshalb nicht unter `decides`,
+ *  die Oberflaeche liest es aus `scope: 'placeholder'`. */
+function withoutSource(evidence: Evidence, noSource: boolean): Evidence {
+    return noSource ? { ...evidence, state: 'open' } : evidence;
+}
 
 /** Eine Zeile je Rechtsgrundlage und Phase (CW-F04).
  *
@@ -255,25 +284,34 @@ function rowsPerSource(
     const entries = ObligationEnrichmentMap[template.id] ?? {};
     const fallback = entries.default;
     const fallbackScope = fallback ? fallback.scope ?? 'eu' : undefined;
-    type Group = { key: CountryCode | 'default' | null; entry: ObligationEnrichment | null; phase: 'current' | 'planned'; countries: CountryCode[] };
+    type Group = { key: CountryCode | 'default' | null; entry: ObligationEnrichment | null; phase: 'current' | 'planned'; countries: CountryCode[]; bySeat: boolean };
     const groups = new Map<string, Group>();
+    const seat = new Set(per.seat ?? []);
     for (const c of countries) {
         const inEu = EU27.has(c);
         const own = entries[c];
+        // Ein reines Sitzland ist kein Absatzmarkt: dort zaehlen nur die
+        // Pruefungen, die am Sitz haengen (Koerperschaftsteuer, Registrierung).
+        const bySeat = seat.has(c);
+        if (bySeat && !EVIDENCE_RULES[template.id]?.requires.includes('established_in_market')) continue;
         // Eine Vorlage, deren Regel selbst "verkauft in die EU" verlangt, IST
         // die EU-Pflicht (PPWR, Intrastat). Fuer ein Nicht-EU-Land ohne eigenen
         // Eintrag gibt es dazu nichts zu sagen — keine Zeile, statt "PPWR · US".
         if (!own && !inEu && EVIDENCE_RULES[template.id]?.requires.includes('eu_market')) continue;
+        // Dasselbe gilt fuer Vorlagen, die ein EU-Regime beim Namen nennen
+        // (Beta-QA 29.11.2026: "US WEEE", "US REACH", "US EORI"). Ohne eigenen
+        // Landeseintrag waere die Zeile eine Spiegelregel, die es so nicht gibt.
+        if (!own && !inEu && EU_REGIME_TEMPLATES.has(template.id)) continue;
         const key: Group['key'] = own ? c : fallback && (fallbackScope === 'placeholder' || inEu) ? 'default' : null;
         const entry = own ?? (key === 'default' ? fallback ?? null : null);
         const phase = per.phase[c] === 'planned' ? 'planned' : 'current';
         // Gleicher Inhalt = gleiche Zeile: mehrere Vorlagen fuehren unter 'DE'
         // woertlich den EU-Eintrag. Ein eigener Landesname trennt immer.
         const named = MARKET_LABELS[template.id]?.[c] ? c : '';
-        const sig = [entry ? `${entry.source}|${entry.due ?? ''}|${entry.dueDays ?? ''}|${entry.penalty}` : 'none', phase, inEu ? 'eu' : 'non-eu', named].join('#');
+        const sig = [entry ? `${entry.source}|${entry.penalty}` : 'none', phase, inEu ? 'eu' : 'non-eu', named, bySeat ? 'seat' : ''].join('#');
         const g = groups.get(sig);
         if (g) g.countries.push(c);
-        else groups.set(sig, { key, entry, phase, countries: [c] });
+        else groups.set(sig, { key, entry, phase, countries: [c], bySeat });
     }
     return [...groups.values()].map((g) => {
         const inEu = EU27.has(g.countries[0]);
@@ -297,15 +335,11 @@ function rowsPerSource(
             markets: g.countries,
             phase: g.phase,
             focus: isFocus,
-            evidence: evaluateEvidence(template.id, per.factsFor(g.countries), { ...per.row, euRow: inEu }),
+            evidence: withoutSource(evaluateEvidence(template.id, per.factsFor(g.countries), { ...per.row, euRow: inEu }), scope === 'placeholder'),
             source: scope === 'placeholder' ? undefined : g.entry?.source,
             scope,
-            penalty: g.entry?.penalty,
-            penaltyKey: g.entry && g.key ? `${template.id}.${g.key}` : undefined,
-            penaltyMaxEur: g.entry?.penaltyMaxEur,
-            penaltyCeiling: g.entry?.penaltyCeiling,
-            due: g.entry?.due,
-            dueDays: g.phase === 'planned' ? undefined : g.entry?.dueDays,
+            ...shownPenalty(g.entry, g.entry && g.key ? `${template.id}.${g.key}` : undefined),
+            basis: g.bySeat ? 'establishment' as const : undefined,
             appliesFrom: g.entry?.appliesFrom,
             celex: inEu ? template.celex : undefined,
             sourceUrl: link,

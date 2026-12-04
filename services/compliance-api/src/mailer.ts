@@ -867,14 +867,66 @@ const VERIFICATION_STRINGS: Record<MailLocale, Record<VerificationMailKind, { su
     },
 };
 
+/** Was eine Nachfrage konkret verlangt — fuer die Mail an den Anbieter. */
+export interface VerificationRequestDetail {
+    id?: string | null;
+    firstName?: string | null;
+    countryCode?: string | null;
+    serviceName?: string | null;
+    evidenceType?: string | null;
+    message?: string | null;
+}
+
+// Anrede, die konkrete Anforderung und ein klickbarer Link (P01-Befund
+// 02.12.2026): Die Mail sagte nur "ein weiterer Nachweis" und nannte als Ziel
+// "Provider dashboard → Verification" als Text. Bei sechs Anfragen kamen sechs
+// gleichlautende Mails an.
+const REQUEST_STRINGS: Record<MailLocale, { hello: string; helloName: string; requested: string; country: string; service: string; evidence: string; note: string; open: string; types: Record<string, string> }> = {
+    en: { hello: 'Hello,', helloName: 'Hello {name},', requested: 'What is requested', country: 'Country', service: 'Service', evidence: 'Evidence', note: 'Note from our review team', open: 'Open the request and upload the document',
+        types: { professional_licence: 'Professional license', incorporation: 'Commercial register extract', insurance: 'Professional liability insurance', representative_identity: 'Authorized representative', vat_id: 'VAT ID' } },
+    de: { hello: 'Guten Tag,', helloName: 'Guten Tag {name},', requested: 'Was angefordert ist', country: 'Land', service: 'Leistung', evidence: 'Nachweis', note: 'Hinweis unseres Prüfteams', open: 'Anforderung öffnen und Nachweis hochladen',
+        types: { professional_licence: 'Berufszulassung', incorporation: 'Handelsregisterauszug', insurance: 'Berufshaftpflichtversicherung', representative_identity: 'Vertretungsberechtigte Person', vat_id: 'USt-IdNr.' } },
+    es: { hello: 'Hola:', helloName: 'Hola, {name}:', requested: 'Qué se solicita', country: 'País', service: 'Servicio', evidence: 'Justificante', note: 'Nota de nuestro equipo de revisión', open: 'Abrir la solicitud y subir el documento',
+        types: { professional_licence: 'Habilitación profesional', incorporation: 'Extracto del registro mercantil', insurance: 'Seguro de responsabilidad profesional', representative_identity: 'Representante autorizado', vat_id: 'NIF-IVA' } },
+    tr: { hello: 'Merhaba,', helloName: 'Merhaba {name},', requested: 'Talep edilen', country: 'Ülke', service: 'Hizmet', evidence: 'Belge', note: 'İnceleme ekibimizin notu', open: 'Talebi açın ve belgeyi yükleyin',
+        types: { professional_licence: 'Mesleki yetki belgesi', incorporation: 'Ticaret sicili özeti', insurance: 'Mesleki sorumluluk sigortası', representative_identity: 'Yetkili temsilci', vat_id: 'KDV numarası' } },
+};
+
+/** Die Mail zu einer Nachfrage: Anrede, Text, die konkrete Anforderung, Link. */
+export function renderRequestMail(locale: string | undefined, r: VerificationRequestDetail): { subject: string; text: string } {
+    const loc = resolveLocale(locale);
+    const base = VERIFICATION_STRINGS[loc].info_requested;
+    const t = REQUEST_STRINGS[loc];
+    const name = (r.firstName ?? '').trim();
+    const lines = [
+        r.countryCode ? `${t.country}: ${r.countryCode}` : '',
+        r.serviceName ? `${t.service}: ${r.serviceName}` : '',
+        r.evidenceType ? `${t.evidence}: ${t.types[r.evidenceType] ?? r.evidenceType}` : '',
+        r.message ? `${t.note}: ${r.message}` : '',
+    ].filter(Boolean);
+    const url = `${PUBLIC_APP_URL}/${loc}/provider-dashboard/verification${r.id ? `#request-${r.id}` : ''}`;
+    const text = [
+        name ? t.helloName.replace('{name}', name) : t.hello,
+        // Der alte Schluss "→ Provider dashboard → Verification" war kein Link.
+        base.body.replace(/\n\n→[^\n]*$/, ''),
+        ...(lines.length ? [`${t.requested}\n${lines.join('\n')}`] : []),
+        `${t.open}:\n${url}`,
+    ].join('\n\n');
+    return { subject: base.subject, text };
+}
+
 export async function sendVerificationMail(p: {
     kind: VerificationMailKind;
     to: string | null;
     providerKey: string;
     locale?: string;
     correlationId?: string;
+    /** Nur bei `info_requested`: was konkret verlangt ist. */
+    request?: VerificationRequestDetail;
 }): Promise<void> {
-    const t = VERIFICATION_STRINGS[resolveLocale(p.locale)][p.kind];
+    const plain = VERIFICATION_STRINGS[resolveLocale(p.locale)][p.kind];
+    const rendered = p.kind === 'info_requested' && p.request ? renderRequestMail(p.locale, p.request) : null;
+    const t = { subject: rendered?.subject ?? plain.subject, body: rendered?.text ?? plain.body };
     const apiKey = process.env.RESEND_API_KEY;
     try {
         if (!p.to) {

@@ -27,7 +27,7 @@
     "close": "Kapat",
     "whatWeCover": "Sunulan destek",
     "whenThisMatters": "Buna şu durumlarda ihtiyaç duyabilirsiniz",
-    "continues": "6 dakikalık değerlendirmede devam eder.",
+    "continues": "2 dakikalık değerlendirmede devam eder.",
     "seeIfApplies": "Bunun size uygulanıp uygulanmadığını görün"
   },
   "hero": {
@@ -37,8 +37,8 @@
       "gold": "gereken",
       "post": " uyum işleri."
     },
-    "subtitleDesktop": "CompliHub360, Avrupa pazarlarındaki operasyonlarınız için geçerli kuralları haritalar ve bir işin uygulanması gerektiğinde sizi doğrulanmış bir uzmanla buluşturur. İlk Risk Map'inize yaklaşık altı dakika. Hesap gerekmez.",
-    "subtitleMobile": "CompliHub360, Avrupa pazarlarındaki kuralları haritalar ve bir işin uygulanması gerektiğinde sizi doğrulanmış bir uzmanla buluşturur. İlk Risk Map'inize yaklaşık altı dakika. Hesap gerekmez.",
+    "subtitleDesktop": "CompliHub360, Avrupa pazarlarındaki operasyonlarınız için geçerli kuralları haritalar ve bir işin uygulanması gerektiğinde sizi doğrulanmış bir uzmanla buluşturur. İlk Risk Map'inize yaklaşık iki dakika. Hesap gerekmez.",
+    "subtitleMobile": "CompliHub360, Avrupa pazarlarındaki kuralları haritalar ve bir işin uygulanması gerektiğinde sizi doğrulanmış bir uzmanla buluşturur. İlk Risk Map'inize yaklaşık iki dakika. Hesap gerekmez.",
     "cta": {
       "start": "İhtiyaçlarımı değerlendir",
       "showMap": "Örnek bir Risk Map görün",
@@ -49,7 +49,7 @@
       "Kredi kartı gerekmez",
       "Sonuçlar tarayıcınızda"
     ],
-    "visualCaption": "Yaklaşık altı dakika · Birkaç soru · Hesap gerekmez",
+    "visualCaption": "Yaklaşık iki dakika · Birkaç soru · Hesap gerekmez",
     "preview": {
       "context": "Sınır ötesi lansman — DE → UK + NL",
       "steps": [
@@ -75,7 +75,7 @@
       "placeholder": "Durumunuzu kendi kelimelerinizle anlatın…",
       "answer": "Bir uyum sorusu sorun",
       "guided": "İhtiyaçlarımı değerlendir",
-      "trust": "Ücretsiz · anonim · yaklaşık altı dakika"
+      "trust": "Ücretsiz · anonim · yaklaşık iki dakika"
     }
   },
   "heroWorld": {
@@ -1057,7 +1057,7 @@
     "steps": [
       {
         "title": "Değerlendirmenizi başlatın",
-        "desc": "Birkaç soru. Yaklaşık altı dakika. Hesap gerekmez."
+        "desc": "Birkaç soru. Yaklaşık iki dakika. Hesap gerekmez."
       },
       {
         "title": "Risk Map'inizi görün",
@@ -1790,7 +1790,7 @@
   },
   "entryDoor": {
     "journey": [
-      "6 dk",
+      "2 dk",
       "Risk Map",
       "Kayıt",
       "Çalışma alanı"
@@ -1801,7 +1801,7 @@
       "highlight": "sizin için geçerli olduğunu",
       "post": " görün."
     },
-    "subtitle": "İşletmenizin nerede ve nasıl faaliyet gösterdiğine dair birkaç soruyu yanıtlayın. Yaklaşık altı dakikada size özel bir Risk Map alırsınız. Hesap gerekmez.",
+    "subtitle": "İşletmenizin nerede ve nasıl faaliyet gösterdiğine dair birkaç soruyu yanıtlayın. Yaklaşık iki dakikada size özel bir Risk Map alırsınız. Hesap gerekmez.",
     "cta": "İhtiyaçlarımı değerlendir",
     "demo": {
       "pause": "Demoyu duraklat",

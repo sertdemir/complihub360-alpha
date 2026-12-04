@@ -1,5 +1,6 @@
 import { searchCoverage, priceRangeOf, timelineRangeOf } from './searchCoverage.js';
 import { buildSharedSnapshot, providerSharedView, sharedPreview } from './sharedSnapshot.js';
+import { findSameSession } from './sessionReuse.js';
 import { logAccessDenied } from './accessDenied.js';
 import { createServer, IncomingMessage, ServerResponse } from "http";
 import * as crypto from "node:crypto";
@@ -3015,13 +3016,35 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     res.end(JSON.stringify({ errorCode: 'VALIDATION_ERROR', message: 'guest_key or user_id required', correlationId }));
                     return;
                 }
-                const inserted = (await supabaseApi.insert('sessions', {
-                    user_id: ownerId,
-                    guest_key: d.guest_key || null,
+                const row = {
                     country: d.country || null,
                     markets: d.markets || [],
                     categories: d.categories || [],
                     answers: d.answers || {},
+                };
+                // Dieselben Antworten sind dieselbe Bewertung. Die Ergebnisseite
+                // speichert bei jedem Aufruf ohne `?session=` — nach dem Signup,
+                // nach der Einwilligung, nach "Zurueck". Bis 04.12.2026 legte
+                // jeder dieser Aufrufe eine weitere, gleiche Sitzung an: ein
+                // neues Konto hatte nach einer einzigen Gastbewertung zwei bis
+                // drei Risk Maps (Beta-Nachtest 03.12.2026, Build f3a32afe).
+                // Wiederverwendet wird nur, was dem Aufrufer gehoert: seine
+                // eigene Sitzung oder eine noch herrenlose unter seinem
+                // guest_key. Ein guest_key allein reicht nicht — derselbe
+                // Browser kann nacheinander mehreren Konten gehoert haben.
+                const existing = await findSameSession(row, ownerId, typeof d.guest_key === 'string' ? d.guest_key : null);
+                if (existing) {
+                    // Die Gastsitzung gehoert ab jetzt dem Konto (wie adoption.ts).
+                    if (ownerId && !existing.user_id) await supabaseApi.update('sessions', { id: existing.id }, { user_id: ownerId });
+                    res.setHeader('x-correlation-id', correlationId);
+                    res.writeHead(200, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ ok: true, id: existing.id, existing: true }));
+                    return;
+                }
+                const inserted = (await supabaseApi.insert('sessions', {
+                    user_id: ownerId,
+                    guest_key: d.guest_key || null,
+                    ...row,
                     risk_summary: d.risk_summary || null,
                 })) as Array<{ id: string }>;
                 await supabaseApi.insert('event_log', { type: 'session_saved', payload: { sessionId: inserted?.[0]?.id, guest: !ownerId } });
@@ -3507,8 +3530,12 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // US als heute und DE/FR als geplant — nicht nur US. Kein
                 // stilles 'DE' mehr, wenn gar kein Land genannt ist: dann gibt
                 // es keine Gesetze statt deutscher.
-                // Dazu Sitz und geplantes Gruendungsland (CW-F05): ein Gruender
-                // ohne Verkaeufe bekommt eine Auswertung fuer sein Gruendungsland.
+                // Dazu das geplante Gruendungsland (CW-F05): ein Gruender ohne
+                // Verkaeufe bekommt eine Auswertung fuer sein Gruendungsland.
+                // Der Sitz wird getrennt geprueft und ist nie Absatzmarkt
+                // (Beta-QA 29.11.2026, T02): `seatCountries` bekommt nur die
+                // Pruefungen, die am Sitz haengen, und steht weder in
+                // `market_phase` noch in der Anbieter-Abdeckung.
                 //
                 // Der Pruefumfang grenzt die heutigen Laender ein (CW-F02):
                 // "nur US" wertet DE nicht still mit aus. Lagerlaender sind
@@ -3523,6 +3550,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 const assessment = assessmentOf(scopeInput);
                 const engineCountries = [...new Set([...phases.current, ...phases.planned])]
                     .filter((c): c is CountryCode => isKnownCountry(String(c)));
+                const seatCountries = phases.seat.filter((c): c is CountryCode => isKnownCountry(String(c)));
                 // Je ausgewertetem Land: heute, geplant oder beides. Die Risk Map
                 // zeigt damit, ob eine Pflicht eine heutige oder eine geplante
                 // Taetigkeit betrifft.
@@ -3540,9 +3568,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 try {
                     // No known market at all → no laws rather than a silent DE
                     // fallback (foreign users must not see German statutes).
-                    if (engineCountries.length) {
+                    if (engineCountries.length || seatCountries.length) {
                         engineResults = generateRelevantSubdomains({
-                            countries: engineCountries,
+                            countries: [...engineCountries, ...seatCountries],
                             industry: requestData.structured_answers?.industry as IndustryType,
                             businessModel: businessModelFromAnswers(requestData.structured_answers),
                             focusDomains,
@@ -3553,7 +3581,8 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             // jede Zeile traegt die Quelle, die Frist und die
                             // Fakten IHRER Laender, nicht die des ersten Landes.
                             perCountry: {
-                                phase: marketPhase,
+                                phase: { ...marketPhase, ...Object.fromEntries(seatCountries.map((c) => [c, 'current' as const])) },
+                                seat: seatCountries,
                                 factsFor: (cs) => factsFromAnswers(requestData.structured_answers, cs),
                                 row: answeredQuestions(requestData.structured_answers?.details),
                             },
@@ -3591,7 +3620,17 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 //    Ranking = 0.6·Relevance + 0.3·Quality + 0.1·Priority (spec §6).
                 //    Output is ANONYMOUS: no name/website/contact — only attributes,
                 //    billing_model and a match score. Identity is revealed post-booking.
-                const country = requestData.country as string | undefined;
+                // Der Markt der Anbietersuche ist der GEPRUEFTE Markt, nicht der
+                // Firmensitz und nicht der bestehende Absatzmarkt. Bis 02.12.2026
+                // stand hier `requestData.country` — das Heimatland des Profils.
+                // Seit die Risk Map bei reiner Expansion nur die Zielmaerkte
+                // prueft (#498), suchte sie fuer "DE (planned)" weiter Anbieter
+                // fuer die USA, und die Karte sagte "Covers your market (US)"
+                // (Befund der Mitgruenderin auf Beta-Build 11e8fbf1). Reihenfolge:
+                // erster heutiger Markt der Pruefung, sonst erster geplanter,
+                // sonst das Sitzland der Pruefung. Das Heimatland nur, wenn die
+                // Pruefung gar kein bekanntes Land hat.
+                const country = (engineCountries[0] ?? seatCountries[0] ?? requestData.country) as string | undefined;
                 const rawCats: string[] = requestedSlugs;
 
                 // Sichtbarkeit kommt aus `matchable_provider_services` (§3 × §4 × §19):
@@ -3844,6 +3883,10 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         // seit CW-F04 je Rechtsgrundlage und Phase einmal vor.
                         key: r.key ?? r.id,
                         phase: r.phase ?? null,
+                        // 'establishment' = die Zeile steht da, weil das
+                        // Unternehmen dort seinen Sitz hat, nicht weil es dort
+                        // verkauft. Die Risk Map sagt das dazu.
+                        basis: r.basis ?? null,
                         // `<id>.<Land>`, wo die Pflicht in dem Land anders heisst.
                         title_key: r.labelKey ?? null,
                         title: r.label,
@@ -3893,7 +3936,10 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         // aus dem Auffuellen der Engine (mind. vier Bereiche).
                         // Die Risk Map sagt das dazu (Variante 1, 25.10.2026),
                         // statt fremde Bereiche still unter "deine" zu mischen.
-                        focus: r.focus,
+                        // Hat der Nutzer gar keinen Bereich gewaehlt ("I'm not
+                        // sure what I need"), gibt es kein "nicht gewaehlt":
+                        // keine Zeile traegt dann den Hinweis darauf.
+                        focus: focusDomains.length ? r.focus : true,
                     })),
                 }));
             } catch (err) {

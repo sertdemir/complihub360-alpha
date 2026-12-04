@@ -52,6 +52,12 @@ export type SnapshotRow = {
   sourceUrl?: string;
   /** Rechtsgrundlage im Klartext, wenn es keine verlinkbare Fundstelle gibt. */
   sourceText?: string;
+  /** Der Ausloeser in einem Satz — bei einer Lagerpruefung der Sachverhalt,
+   *  aus dem sie folgt. Ohne ihn stuende dort nur ein Titel. */
+  note?: string;
+  /** Eindeutiger Schluessel, wenn der Titel es nicht ist: dieselbe
+   *  Lagerpruefung kann heute und geplant je eine Zeile haben. */
+  rowKey?: string;
 };
 
 const SOFT = [0.22, 1, 0.36, 1] as const;
@@ -231,7 +237,8 @@ function GroupCard({ label, sub, dot, rows, entered, offset, taskOf, statusRowOf
             "Antworten bearbeiten". */}
         {rows.map((r, i) => (
           <div
-            key={r.title}
+            key={r.rowKey ?? r.title}
+            data-testid={r.rowKey ? 'snapshot-storage-row' : undefined}
             className={'grid grid-cols-[minmax(0,1fr)_124px] items-center gap-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_128px_116px_130px] '
               + (i < rows.length - 1 ? 'border-b border-stroke-subtle' : '')}
           >
@@ -255,6 +262,7 @@ function GroupCard({ label, sub, dot, rows, entered, offset, taskOf, statusRowOf
                   r.sourceText
                 )}
               </p>
+              {r.note && <p className="mt-1 text-body-2xs text-fg-secondary">{r.note}</p>}
             </div>
             <GeltungCell state={r.state} entered={entered} index={offset + i} />
             <div className="hidden justify-center sm:flex">

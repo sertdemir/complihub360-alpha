@@ -27,7 +27,7 @@
     "close": "Close",
     "whatWeCover": "Support available",
     "whenThisMatters": "You may need this when",
-    "continues": "Continues in the 6-minute assessment.",
+    "continues": "Continues in the 2-minute assessment.",
     "seeIfApplies": "See if this applies to you"
   },
   "hero": {
@@ -37,8 +37,8 @@
       "gold": "shouldn't",
       "post": " be doing alone."
     },
-    "subtitleDesktop": "CompliHub360 maps the rules that apply to your operations across European markets, then connects you to a verified specialist when something needs hands. About six minutes to your first Risk Map. No account required.",
-    "subtitleMobile": "CompliHub360 maps the rules across European markets, then connects you to a verified specialist when something needs hands. About six minutes to your first Risk Map. No account required.",
+    "subtitleDesktop": "CompliHub360 maps the rules that apply to your operations across European markets, then connects you to a verified specialist when something needs hands. About two minutes to your first Risk Map. No account required.",
+    "subtitleMobile": "CompliHub360 maps the rules across European markets, then connects you to a verified specialist when something needs hands. About two minutes to your first Risk Map. No account required.",
     "cta": {
       "start": "Assess My Needs",
       "showMap": "See an example Risk Map",
@@ -49,7 +49,7 @@
       "No credit card",
       "Results in your browser"
     ],
-    "visualCaption": "About six minutes · A few questions · No account required",
+    "visualCaption": "About two minutes · A few questions · No account required",
     "preview": {
       "context": "Cross-border launch — DE → UK + NL",
       "steps": [
@@ -75,7 +75,7 @@
       "placeholder": "Describe your situation in your own words…",
       "answer": "Ask a Compliance Question",
       "guided": "Assess My Needs",
-      "trust": "Free · anonymous · about six minutes"
+      "trust": "Free · anonymous · about two minutes"
     }
   },
   "heroWorld": {
@@ -1059,7 +1059,7 @@
     "steps": [
       {
         "title": "Start your assessment",
-        "desc": "A few questions. About six minutes. No account needed."
+        "desc": "A few questions. About two minutes. No account needed."
       },
       {
         "title": "See your Risk Map",
@@ -1776,7 +1776,7 @@
   },
   "entryDoor": {
     "journey": [
-      "6 min",
+      "2 min",
       "Risk Map",
       "Register",
       "Workspace"
@@ -1787,7 +1787,7 @@
       "highlight": "applies to you",
       "post": "."
     },
-    "subtitle": "Answer a few questions about where and how your business operates. In around six minutes, you will receive a personalized Risk Map. No account is required.",
+    "subtitle": "Answer a few questions about where and how your business operates. In around two minutes, you will receive a personalized Risk Map. No account is required.",
     "cta": "Assess My Needs",
     "demo": {
       "pause": "Pause demo",

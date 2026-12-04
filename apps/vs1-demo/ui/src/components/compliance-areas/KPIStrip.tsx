@@ -17,7 +17,7 @@ import { useInViewOnce } from '../../lib/useInViewOnce';
 const ITEMS: { icon: LucideIcon; key: string; count?: number; value?: string; labelDefault: string }[] = [
   { icon: Globe, key: 'jurisdictions', count: 27, labelDefault: 'Jurisdictions Covered' },
   { icon: Layers, key: 'domains', count: DOMAINS.length, labelDefault: 'Compliance Domains' },
-  { icon: Timer, key: 'time', value: '< 5 min', labelDefault: 'Guided Assessment' },
+  { icon: Timer, key: 'time', value: '~2 min', labelDefault: 'Guided Assessment' },
   { icon: ShieldCheck, key: 'specialists', value: '✓', labelDefault: 'Verified Specialists Network' },
 ];
 

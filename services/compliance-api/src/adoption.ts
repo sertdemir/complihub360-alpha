@@ -7,7 +7,8 @@ import { supabaseApi } from "./supabase.js";
 // claims the sessions created anonymously under their guest_key
 // (localStorage `ch360_guest_key`, a client-side random UUID):
 //   1. Upsert the public.users row (id = JWT sub, email = JWT email).
-//   2. Backfill sessions.user_id for all unclaimed rows with that guest_key.
+//   2. Set sessions.user_id on the most recent unclaimed session with that
+//      guest_key — the assessment the person just made, not the browser's history.
 // Requires a real user JWT — API-key (server-to-server) callers carry no user
 // identity and are rejected with SIGNIN_REQUIRED.
 
@@ -71,16 +72,24 @@ export function handleAuthAdopt(
                 }
             }
 
-            // 2. Claim all unclaimed sessions anchored to this guest_key.
-            // Already-claimed rows (any user_id, including this one) are left
-            // untouched so re-login or a shared device never re-assigns data.
-            const rows = (await supabaseApi.select('sessions', { guest_key: guestKey })) as
-                Array<{ id: string; user_id: string | null }>;
+            // 2. Claim the guest assessment the person just made: the most
+            // recent unclaimed, non-archived session under this guest_key.
+            // Until 04.12.2026 this claimed EVERY unclaimed session under the
+            // key. A browser profile keeps its guest_key for good, so a new
+            // account inherited every guest assessment ever made in that
+            // browser — also those of someone else on a shared device
+            // (Beta retest 04.12.2026, build bf04b522: 22 risk maps in a new
+            // account after one guest assessment). Older guest assessments
+            // stay where they are. Already-claimed rows are never re-assigned.
+            const rows = (await supabaseApi.select('sessions', { guest_key: guestKey }, { order: 'created_at.desc' })) as
+                Array<{ id: string; user_id: string | null; status?: string | null; created_at?: string }>;
+            const latest = rows
+                .filter((r) => !r.user_id && r.status !== 'archived')
+                .sort((x, y) => String(y.created_at ?? '').localeCompare(String(x.created_at ?? '')))[0];
             let adopted = 0;
-            for (const row of rows) {
-                if (row.user_id) continue;
-                const updated = (await supabaseApi.update('sessions', { id: row.id }, { user_id: identity.userId })) as unknown[];
-                adopted += updated.length;
+            if (latest) {
+                const updated = (await supabaseApi.update('sessions', { id: latest.id }, { user_id: identity.userId })) as unknown[];
+                adopted = updated.length;
             }
 
             // Event log without PII: counts only, no email / keys.

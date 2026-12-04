@@ -117,6 +117,8 @@ type Obligation = {
    *  `law` traegt dann "Noch keine benannte Quelle", gedaempft und kursiv
    *  wie auf den Bereichsseiten — nie den zitatfoermigen Platzhalter. */
   noSource?: boolean;
+  /** Geprueft, weil das Unternehmen dort seinen Sitz hat — kein Absatzmarkt. */
+  seat?: boolean;
   /** Die Bussgeld-Zeile allein. Mobil steht sie unter der Quelle (Canvas
    *  N1); `detail` bleibt fuer das PDF die zusammengesetzte Zeile. */
   penalty?: string;
@@ -206,6 +208,7 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
     domain: l.domain,
     area: areaSlugOfLaw(l) ?? undefined,
     noSource: l.source_scope === 'placeholder' || undefined,
+    seat: l.basis === 'establishment' || undefined,
     severity: l.severity as Severity,
     // Der Engine-Titel ist englisch; die Sprachdateien fuehren ihn fuer alle
     // Pflichten (markets.obligations.<id>, Waechter: obligationText.test.ts).
@@ -357,6 +360,9 @@ export function ResultsRiskMap() {
   // Klarnamen statt des Pseudonyms (Stufe 3).
   const [booked, setBooked] = useState<BookingByKey>({});
   const [reloadKey, setReloadKey] = useState(0);
+  // "Also review my existing business" (Entscheidung 30.11.2026): Das
+  // bestehende Geschaeft kommt erst nach diesem Klick in die Pruefung.
+  const [reviewExisting, setReviewExisting] = useState(false);
   const { isLoggedIn, user } = useAuthStore();
 
   // Nur angemeldet: ein Gast hat keine Termine, und die Anfrage endete fuer
@@ -442,12 +448,13 @@ export function ResultsRiskMap() {
       // (Wizard-Audit F4).
       if (!session) throw new Error('session unavailable');
     }
+    if (reviewExisting) query = { ...query, details: { ...(query.details ?? {}), reviewExisting: true } as SearchProfile['details'] };
     const res = await runSearch(query);
     // Engine nicht gerechnet → riskMapFailed mit Referenz, nicht "keine
     // Pflichten" und auch keine Anbieter ohne die Pflichten dazu.
     const laws = lawsOf(res);
     return { providers: res.providers, providersOutside: res.providers_outside ?? [], laws, coverage: res.coverage, phases: res.market_phase, assessment: res.assessment, session, query };
-  }, { providers: [], providersOutside: [], laws: [], session: null, query: null }, [sessionId, reloadKey]);
+  }, { providers: [], providersOutside: [], laws: [], session: null, query: null }, [sessionId, reloadKey, reviewExisting]);
   // Anbieter zaehlen nur, wenn die Engine sie geliefert hat. Bis 2026-09-22
   // stand hier beim Laden und bei einem API-Fehler eine Design-Fixture mit drei
   // erfundenen Anbietern (100/87/73 %); sie haette einem Nutzer ohne einen
@@ -499,6 +506,7 @@ export function ResultsRiskMap() {
   // darf nur stehen, wenn es stimmt. Die Seite rendert weiter sofort.
   const savedRef = useRef(false);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
+  const [savedId, setSavedId] = useState<string | null>(null);
   useEffect(() => {
     // Eine geoeffnete Sitzung ist schon gespeichert. Ohne diese Sperre legte
     // jedes Oeffnen aus dem Workspace das alte lokale Profil als neue Sitzung
@@ -508,10 +516,27 @@ export function ResultsRiskMap() {
     localStorage.setItem('ch360_last_profile', JSON.stringify(profile));
     setSaveState('saving');
     saveWizardSession(profile)
-      .then(() => setSaveState('saved'))
+      .then((id) => { setSavedId(id); setSaveState('saved'); })
       .catch(() => setSaveState('failed')); /* offline/demo — kein Anker, kein "saved" */
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Angemeldet gehoert die Seite unter die Adresse ihrer Sitzung. Ohne
+  // `?session=` oeffnete "Edit answers" einen leeren Wizard, und jedes
+  // Neuladen legte dieselben Antworten als weitere Sitzung an (Beta-QA
+  // 02.12.2026). Erst wechseln, wenn die Sitzung dem Konto wirklich gehoert —
+  // direkt nach dem Signup kann die Uebernahme noch laufen; dann bliebe unter
+  // der neuen Adresse nur "session unavailable".
+  useEffect(() => {
+    if (!isLoggedIn || !savedId || sessionId) return;
+    let alive = true;
+    fetchSessions()
+      .then((list) => {
+        if (alive && list.some((x) => x.id === savedId)) navigate(`/${locale}/results?session=${savedId}`, { replace: true });
+      })
+      .catch(() => { /* die Seite bleibt, wie sie ist */ });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoggedIn, savedId, sessionId]);
   // Antworten gelten als gespeichert, wenn das Speichern bestaetigt ist oder
   // die Suche aus einer gespeicherten Sitzung kommt.
   const answersSaved = saveState === 'saved' || !!sessionId;
@@ -622,7 +647,7 @@ export function ResultsRiskMap() {
     o.state.kind === 'confirmed' ? 'confirmed' : o.state.kind === 'likely' ? 'likely' : 'open';
   const clusterRows: ClusterRow[] = rows.map((o) => ({
     title: o.title, severity: o.severity, market: o.market, due: o.due, dueSub: o.dueSub,
-    sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, penalty: o.penalty,
+    sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, seat: o.seat, penalty: o.penalty,
     radar: o.radar, evidence: evidenceOf(o), supports: o.supports ?? [], decides: o.decides ?? [],
     rowKey: o.rowKey, phase: o.phase,
     outside: o.outside, area: o.area,
@@ -661,6 +686,14 @@ export function ResultsRiskMap() {
     },
   })));
   clusterRows.push(...storageRows);
+  // Ausloeser und offene Punkte einer Lagerzeile in einem Text — fuer die
+  // Flaechen ohne "Why is this here?" (Snapshot, PDF). Dieselben Bausteine wie
+  // in der Gastansicht, in derselben Reihenfolge.
+  const storageText = (r: ClusterRow): string => [
+    r.storage?.exception ?? r.storage?.explanation,
+    r.storage?.note,
+    r.storage?.open.length ? `${t('why.decides')} ${r.storage.open.join('; ')}.` : '',
+  ].filter(Boolean).join(' ');
   const evidenceCounts = {
     confirmed: clusterRows.filter((r) => r.evidence === 'confirmed').length,
     likely: clusterRows.filter((r) => r.evidence === 'likely').length,
@@ -800,6 +833,25 @@ export function ResultsRiskMap() {
     sourceUrl: o.sourceUrl,
     sourceText: o.sourceUrl ? undefined : o.law,
   }));
+  // Lagerpruefungen gehoeren auch in die angemeldete Ansicht. Bis 03.12.2026
+  // standen sie nur in der Gastansicht: der Snapshot las allein die
+  // Pflichtenliste, die Lagerzeilen kommen aber aus `assessment.storage`.
+  // Dieselben Antworten zeigten vor dem Signup 23 Zeilen und danach 22
+  // (Beta-QA 02.12.2026, Build 48717c32). Ohne `obligationId`: eine
+  // Lagerpruefung laesst sich nicht abhaken.
+  snapshotRows.push(...storageRows.map((r): SnapshotRow => ({
+    severity: r.severity,
+    title: r.title,
+    market: r.market,
+    due: r.due,
+    dueSub: r.dueSub,
+    state: r.evidence === 'open' ? { kind: 'answer', count: Math.max(1, r.storage?.open.length ?? 0) } : { kind: r.evidence },
+    sourceLabel: r.sourceLabel,
+    sourceUrl: r.sourceUrl,
+    sourceText: r.sourceUrl ? undefined : r.sourceLabel,
+    note: storageText(r),
+    rowKey: r.rowKey,
+  })));
 
   const exportPdf = async () => {
     if (!stats) return;
@@ -807,7 +859,16 @@ export function ResultsRiskMap() {
       profile: profile ?? null,
       t,
       stats: stats.map((s2, i) => ({ value: s2.value, label: statLabel(i, s2) })),
-      obligations: pdfObligations(rows, t),
+      // Mit den Lagerpruefungen: das PDF zeigt dieselben Zeilen wie die Risk Map.
+      obligations: [...pdfObligations(rows, t), ...storageRows.map((r): PdfObligation => ({
+        severity: r.severity,
+        title: r.title,
+        detail: [storageText(r), r.sourceLabel].filter(Boolean).join(' '),
+        market: r.market,
+        due: r.due,
+        dueSub: r.dueSub,
+        stateLabel: t(`state.${r.evidence}`, { defaultValue: r.evidence }),
+      }))],
     });
   };
 
@@ -887,7 +948,7 @@ export function ResultsRiskMap() {
         emptyState={stateNode || undefined}
         // Mit gespeicherter Sitzung oeffnet sich die Schublade; ohne (Fixture,
         // Gast-Profil) bleibt der Weg zum Erst-Wizard.
-        onEditAnswers={() => (sessionId && session ? setAnswersOpen(true) : navigate(`/${locale}/wizard`))}
+        onEditAnswers={() => (sessionId && session ? setAnswersOpen(true) : navigate(`/${locale}/wizard?refine=1`))}
         onProviderDetails={(ref) => { setPartnerStart('profil'); setPartnerOpen(anonProviders.find((p) => p.public_ref === ref) ?? null); }}
         onProviderBook={(ref) => { setPartnerStart('termin'); setPartnerOpen(anonProviders.find((p) => p.public_ref === ref) ?? null); }}
         providerPriorities={prioritiesCovered}
@@ -1157,6 +1218,19 @@ export function ResultsRiskMap() {
           {/* Lagerorte stehen am Ergebnis, nicht nur im Kopf (Folgeauftrag Lagerung). */}
           <StorageLocations storage={searchData.assessment?.storage} />
           <ObligationClusters rows={clusterRows} />
+          {/* Am Ende der Risk Map: das bestehende Geschaeft ist ein Angebot, keine
+              stille Zugabe. Erst nach dem Klick kommt seine Pruefung dazu. */}
+          {!reviewExisting && (searchData.assessment?.existing_not_assessed?.length ?? 0) > 0 && (
+            <div data-testid="existing-business-offer" className="mt-4 flex flex-col gap-3 rounded-lg border border-stroke-subtle bg-surface-primary px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-body-md font-semibold text-fg">{t('existingBusiness.title')}</p>
+                <p className="mt-0.5 text-body-sm text-fg-secondary">
+                  {t('existingBusiness.text', { countries: (searchData.assessment?.existing_not_assessed ?? []).join(', ') })}
+                </p>
+              </div>
+              <Button variant="secondary" size="sm" onClick={() => setReviewExisting(true)}>{t('existingBusiness.action')}</Button>
+            </div>
+          )}
         </div>
 
         {/* Partners matched — echte Treffer der Engine, sonst nichts.

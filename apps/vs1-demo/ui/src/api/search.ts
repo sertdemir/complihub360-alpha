@@ -94,6 +94,8 @@ export interface SearchLaw {
   key?: string;
   /** Heutige oder geplante Taetigkeit der Laender dieser Zeile. */
   phase?: 'current' | 'planned' | null;
+  /** 'establishment' = geprueft, weil das Unternehmen dort seinen Sitz hat — kein Absatzmarkt. */
+  basis?: 'establishment' | null;
   /** `<id>.<Land>`, wo die Pflicht in dem Land anders heisst (US Sales Tax). */
   title_key?: string | null;
   /** Was `source_url` oeffnet, wenn es nicht `source` ist: der EU-Rechtsakt

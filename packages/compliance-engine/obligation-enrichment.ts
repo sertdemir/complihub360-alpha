@@ -196,7 +196,9 @@ type EnrichmentMap = Record<string, Partial<Record<CountryCode | 'default', Obli
 
 export const ObligationEnrichmentMap: EnrichmentMap = {
     'tax-vat-registration': {
-        DE: { source: 'UStG §18 / §18i (OSS)', penalty: 'late-filing surcharge up to 10%, max €25,000', penaltyMaxEur: 25000, due: 'Quarterly', dueDays: 30, penaltyCeiling: { kind: 'amount', value: 25000, currency: 'EUR', basis: 'AO § 152 Abs. 10', basisNote: 'deLateSurchargeCap', asOf: '2026-09-17' } },
+        // § 18i betrifft Nicht-EU-OSS fuer bestimmte Dienstleistungen, nicht den
+        // Warenfall — der Verweis ist seit dem 30.11.2026 heraus (Beta-QA, S1).
+        DE: { source: 'UStG §18', penalty: 'late-filing surcharge up to 10%, max €25,000', penaltyMaxEur: 25000, due: 'Quarterly', dueDays: 30, penaltyCeiling: { kind: 'amount', value: 25000, currency: 'EUR', basis: 'AO § 152 Abs. 10', basisNote: 'deLateSurchargeCap', asOf: '2026-09-17' } },
         UK: { source: 'UK VATA 1994 §3', penalty: 'up to 100% of the tax lost', penaltyMaxEur: 23000, due: 'Quarterly', dueDays: 30, penaltyCeiling: { kind: 'proportional', percent: 100, of: 'potentialLostRevenue', basis: 'FA 2008 Sch. 41 Abs. 6 Nr. 2 Buchst. a i.V.m. Abs. 1', basisNote: 'ukDeliberateConcealed', asOf: '2026-09-19' } },
         FR: {
             source: 'CGI Art. 256 / 287',

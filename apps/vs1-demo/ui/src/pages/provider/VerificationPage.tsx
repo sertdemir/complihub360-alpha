@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, CheckCircle2, Clock, Info, XCircle } from 'lucide-react';
 import { ProviderShell } from '../../components/provider/ProviderShell';
@@ -11,7 +10,7 @@ import { Tag } from '../../components/ui/Tag';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { MaterialEventCard } from '../../components/provider/MaterialEventCard';
-import { fetchVerification, type ChecklistItem, type CoverageStatus, type LifecycleStatus, type MatrixCell, type Verification } from '../../api/application';
+import { fetchVerification, uploadEvidence, type ChecklistItem, type CoverageStatus, type EvidenceRequest, type EvidenceType, type LifecycleStatus, type MatrixCell, type Verification } from '../../api/application';
 
 // ─── Provider · Verification Center ──────────────────────────────────────────
 // Figma "Provider · Verification Center v2", Canvas-Wahl 5B: die Matrix
@@ -60,10 +59,66 @@ function Stat({ label, value, hint, badge }: { label: string; value: React.React
   );
 }
 
+/** Welche Nachweisarten als Datei hochgeladen werden (die API nimmt genau diese). */
+const UPLOADABLE = new Set(['incorporation', 'insurance', 'representative_identity', 'professional_licence']);
+
+/** Eine offene Nachfrage: Land, Leistung, Nachweis, der Hinweis des Prueferteams
+ *  — und der Upload direkt an ihr (P01-Befund 02.12.2026). Der Upload
+ *  beantwortet genau diese Nachfrage; die uebrigen bleiben offen. */
+function RequestRow({ r, serviceName, locale, onDone }: { r: EvidenceRequest; serviceName: string | null; locale: string; onDone: () => void }) {
+  const { t } = useTranslation('providerws');
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const uploadable = UPLOADABLE.has(r.evidence_type);
+  const onFile = async (file: File | undefined) => {
+    if (!file) return;
+    setBusy(true); setError(null);
+    try {
+      await uploadEvidence(file, {
+        evidence_type: r.evidence_type as Exclude<EvidenceType, 'vat_id'>,
+        supports_countries: r.country_code ? [r.country_code] : [],
+        supports_service_codes: r.service_code ? [r.service_code] : [],
+        request_id: r.id,
+      });
+      onDone();
+    } catch {
+      setError(t('verification.requests.uploadError'));
+    } finally {
+      setBusy(false);
+      if (input.current) input.current.value = '';
+    }
+  };
+  return (
+    <li id={`request-${r.id}`} data-testid="open-request" className="scroll-mt-24 border-t border-stroke-subtle py-4 first:border-t-0 first:pt-0">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <p className="flex flex-wrap items-center gap-2 text-[14px] font-semibold text-fg">
+            {r.country_code && <Tag tone="neutral">{r.country_code}</Tag>}
+            <span>{t(`application.evidence.type.${r.evidence_type}`, { defaultValue: r.evidence_type })}</span>
+          </p>
+          <p className="mt-1 text-[12px] text-fg-tertiary">
+            {serviceName ? t('verification.requests.forService', { service: serviceName }) : t('verification.requests.forAccount')}
+            {' · '}{t('verification.requests.requestedOn', { date: fmtDate(r.requested_at, locale) })}
+          </p>
+          <p className="mt-2 text-[13px] leading-relaxed text-fg-secondary">{r.message}</p>
+          {error && <p role="alert" className="mt-2 text-[12px] text-error-600">{error}</p>}
+        </div>
+        {uploadable && (
+          <div className="shrink-0">
+            <input ref={input} type="file" accept="application/pdf,image/png,image/jpeg" className="sr-only" aria-label={t('verification.requests.uploadFor', { country: r.country_code ?? '' })} onChange={(e) => void onFile(e.target.files?.[0])} />
+            <Button size="sm" loading={busy} onClick={() => input.current?.click()}>{t('verification.requests.upload')}</Button>
+            <p className="mt-1 text-[11px] text-fg-tertiary">{t('verification.requests.formats')}</p>
+          </div>
+        )}
+      </div>
+    </li>
+  );
+}
+
 export function VerificationPage() {
   const { t, i18n } = useTranslation('providerws');
   const locale = i18n.resolvedLanguage || 'en';
-  const base = `/${locale}/provider-dashboard`;
   const [v, setV] = useState<Verification | null>(null);
   const [error, setError] = useState<string | null>(null);
   const load = () => fetchVerification().then(setV).catch(() => setError(t('verification.loadError')));
@@ -76,7 +131,15 @@ export function VerificationPage() {
   const cells = v ? v.matrix.flatMap((r) => r.cells) : [];
   const approved = cells.filter((c) => c.status === 'approved' || c.status === 'limited').length;
   const reviewed = v ? v.checklist.filter((c) => c.state === 'reviewed').length : 0;
-  const firstRequest = v?.open_requests[0];
+  const serviceNameOf = (r: EvidenceRequest) => r.service_name ?? v?.matrix.find((m) => m.service_id === r.service_id)?.service_name ?? null;
+  const answered = v?.answered_requests ?? [];
+  // Der Link aus der Mail fuehrt an die Nachfrage (#request-<id>).
+  const hasRequests = (v?.open_requests.length ?? 0) > 0;
+  useEffect(() => {
+    if (!hasRequests) return;
+    const id = window.location.hash.slice(1);
+    if (id.startsWith('request-')) document.getElementById(id)?.scrollIntoView({ block: 'start' });
+  }, [hasRequests]);
 
   return (
     <ProviderShell>
@@ -90,10 +153,34 @@ export function VerificationPage() {
 
         {v && (
           <>
-            {firstRequest && (
-              <Banner status="warning" title={t('verification.banner.title')} action={<Link to={`${base}/application`}><Button size="sm">{t('verification.banner.cta')}</Button></Link>}>
-                {firstRequest.country_code ? `${t('verification.requestFor', { country: firstRequest.country_code })}: ` : ''}{firstRequest.message}
-              </Banner>
+            {(v.open_requests.length > 0 || answered.length > 0) && (
+              <Card styleVariant="outlined" className="space-y-4 border-warning-200 p-5" data-testid="evidence-requests">
+                <div>
+                  <h2 className="text-[15px] font-semibold text-fg">{t('verification.requests.title', { count: v.open_requests.length })}</h2>
+                  <p className="mt-1 max-w-3xl text-[12px] leading-relaxed text-fg-tertiary">{t('verification.requests.intro')}</p>
+                </div>
+                {v.open_requests.length > 0 && (
+                  <ul>
+                    {v.open_requests.map((r) => <RequestRow key={r.id} r={r} serviceName={serviceNameOf(r)} locale={locale} onDone={() => void load()} />)}
+                  </ul>
+                )}
+                {answered.length > 0 && (
+                  <div data-testid="answered-requests">
+                    <h3 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-tertiary">{t('verification.requests.answeredTitle')}</h3>
+                    <ul className="mt-2 space-y-2">
+                      {answered.map((r) => (
+                        <li key={r.id} className="flex flex-wrap items-center gap-2 text-[13px] text-fg-secondary">
+                          {r.country_code && <Tag tone="neutral">{r.country_code}</Tag>}
+                          <span className="font-medium text-fg">{t(`application.evidence.type.${r.evidence_type}`, { defaultValue: r.evidence_type })}</span>
+                          {serviceNameOf(r) && <span>· {serviceNameOf(r)}</span>}
+                          {r.evidence.original_name && <span className="text-fg-tertiary">· {r.evidence.original_name}</span>}
+                          <Badge tone="info" size="sm">{t('verification.requests.waiting')}</Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </Card>
             )}
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
