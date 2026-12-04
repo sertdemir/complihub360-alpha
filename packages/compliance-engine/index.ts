@@ -8,3 +8,4 @@ export * from './fx-rates.generated.js';
 export * from './evidence.js';
 export * from './storage-rules.js';
 export * from './import-rules.js';
+export * from './oss-rules.js';

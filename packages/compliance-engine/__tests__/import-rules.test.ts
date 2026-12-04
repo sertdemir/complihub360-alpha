@@ -6,6 +6,7 @@ import { EU_DIRECT_IMPORT_VAT_IOSS as RULE, DE_IMPORT_VAT_PLACE_OF_SUPPLY as DE_
 const base: ImportRuleAnswers = {
   offering: ['physical'],
   customers: 'consumers',
+  channels: ['own-site'],
   currentMarkets: [],
   plannedMarkets: ['DE'],
   shipsFrom: 'non_eu',
@@ -245,9 +246,9 @@ describe('version 3: the German follow-up needs the import place and the debtor'
     expect(c.open.map((o) => o.key)).toEqual(['import_place']);
   });
 
-  it('imported in another EU country: no follow-up, and the debtor no longer matters', () => {
+  it('imported in another EU country: not the § 3 (8) point, and the debtor no longer matters', () => {
     const c = de({ importPlaceDE: 'other_eu', importVatDebtor: null });
-    expect(c.follow_ups).toEqual([]);
+    expect(c.follow_ups.map((f) => f.variant)).toEqual(['imported_elsewhere']);
     expect(c.open).toEqual([]);
   });
 
@@ -285,8 +286,73 @@ describe('version 3: sources', () => {
       if (s.kind === 'statute') expect(s.legal_status_as_of || s.edition).toBeTruthy();
     }
     expect(RULE.sources[0].url).toContain('02006L0112-20250414');
+    expect(RULE.sources.find((x) => x.provision.includes('2015/2446'))!.legal_status_as_of).toBe('2026-11-01');
     expect(RULE.sources.some((s) => s.provision.includes('369y'))).toBe(false);
     expect(RULE.result.texts_en.territory_note).toContain('does not check individual territories');
+  });
+});
+
+// Fassung 4 (Rueckmeldung zur Prueffassung 3, 04.12.2026).
+describe('version 4: own shop only', () => {
+  it('marketplace-only sales and an unknown channel are not assessed', () => {
+    expect(run({ channels: ['marketplaces'] })).toBeNull();
+    expect(run({ channels: [] })).toBeNull();
+  });
+  it('own shop next to a marketplace: assessed for the own shop, and says so', () => {
+    const c = run({ channels: ['own-site', 'marketplaces'] })!;
+    expect(c.ioss_option).toBe(true);
+    expect(c.notes).toContain(RULE.result.texts_en.own_shop_only);
+    expect(run({})!.notes).not.toContain(RULE.result.texts_en.own_shop_only);
+  });
+});
+
+describe('version 4: acceptance, German online seller shipping from Canada to consumers in France', () => {
+  const ca = (over: Partial<ImportRuleAnswers>) => run({ currentMarkets: ['FR'], plannedMarkets: [], shipsFrom: shipsFromOfStock(['CA']), iossUse: null, ...over })!;
+  it('100 and exactly 150: IOSS is an option; 150.01: it is not', () => {
+    expect(ca({ intrinsicValue: 100 }).ioss_option).toBe(true);
+    expect(ca({ intrinsicValue: 150 }).ioss_option).toBe(true);
+    expect(ca({ intrinsicValue: 150.01 }).ioss_option).toBe(false);
+  });
+  it('150 plus 12 shipping stated separately is 150; one price of 162 is 162', () => {
+    expect(intrinsicValueEur({ goodsPrice: 150, transportAndInsurance: 12, statedSeparately: true })).toBe(150);
+    expect(ca({ intrinsicValue: intrinsicValueEur({ goodsPrice: 150, transportAndInsurance: 12, statedSeparately: true }) }).ioss_option).toBe(true);
+    expect(intrinsicValueEur({ goodsPrice: 162 })).toBe(162);
+    expect(ca({ intrinsicValue: intrinsicValueEur({ goodsPrice: 162 }) }).ioss_option).toBe(false);
+  });
+  it('French orders from German stock: no IOSS note for France', () => {
+    expect(run({ currentMarkets: ['FR'], plannedMarkets: [], shipsFrom: null, shipsFromByMarket: { FR: 'eu_stock' } })).toBeNull();
+  });
+  it('unclear route: the result stays open', () => {
+    const c = ca({ shipsFrom: 'not_sure' });
+    expect(c.state).toBe('open');
+    expect(c.ioss_option).toBeNull();
+  });
+});
+
+describe('version 4: Germany, acceptance for the follow-up', () => {
+  const us = (over: Partial<ImportRuleAnswers>) => run({ intrinsicValue: 180, iossUse: null, ...over })!;
+  it('180 from the US, imported in Germany, the seller owes: the follow-up', () => {
+    expect(us({ importPlaceDE: 'germany', importVatDebtor: 'seller_or_agent' }).follow_ups.map((f) => f.variant)).toEqual(['place_of_supply']);
+  });
+  it('same case, the customer owes: no follow-up', () => {
+    const c = us({ importPlaceDE: 'germany', importVatDebtor: 'customer' });
+    expect(c.follow_ups).toEqual([]);
+    expect(c.open).toEqual([]);
+  });
+  it('imported in the Netherlands, delivery ends in Germany: not the § 3 (8) point, but its own check', () => {
+    const c = us({ importPlaceDE: 'other_eu', importVatDebtor: null });
+    expect(c.follow_ups.map((f) => f.variant)).toEqual(['imported_elsewhere']);
+    expect(c.follow_ups[0].text).toBe(DE_RULE.imported_elsewhere.text_en);
+    expect(c.follow_ups[0].text).toContain('says nothing about German VAT in general');
+    expect(c.open).toEqual([]);
+    // Auch wenn der Kunde die Einfuhrumsatzsteuer schuldet.
+    expect(us({ importPlaceDE: 'other_eu', importVatDebtor: 'customer' }).follow_ups.map((f) => f.variant)).toEqual(['imported_elsewhere']);
+  });
+  it('never for France', () => {
+    expect(us({ plannedMarkets: ['FR'], importPlaceDE: 'other_eu' }).follow_ups).toEqual([]);
+  });
+  it('names its sources: § 3 (5a) and (8), § 3c (2)', () => {
+    expect(DE_RULE.sources.map((x) => x.provision)).toEqual(['§ 3 Abs. 5a und 8 UStG', '§ 3c Abs. 2 UStG']);
   });
 });
 
