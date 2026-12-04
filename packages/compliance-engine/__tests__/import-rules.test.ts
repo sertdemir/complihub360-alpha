@@ -13,6 +13,7 @@ const base: ImportRuleAnswers = {
   intrinsicValue: 150,
   iossUse: 'yes',
   importVatDebtor: null,
+  importPlaceDE: 'germany',
 };
 const run = (over: Partial<ImportRuleAnswers>) => evaluateImportRule(RULE, { ...base, ...over });
 
@@ -190,16 +191,116 @@ describe('version 2', () => {
   });
 });
 
+// Fassung 3 (Mitgruenderin 04.12.2026, zweite Rueckmeldung).
+describe('version 3: the shipping route, not the stock location', () => {
+  it('US and DE stock, French orders ship from Germany only: no IOSS note for France', () => {
+    expect(shipsFromOfStock(['US', 'DE'])).toBeNull();
+    expect(run({ plannedMarkets: ['FR'], shipsFrom: null, shipsFromByMarket: { FR: 'eu_stock' } })).toBeNull();
+  });
+
+  it('assesses each market by its own route, current and planned alike', () => {
+    const c = run({ currentMarkets: ['FR'], plannedMarkets: ['DE', 'IT'], shipsFrom: null, shipsFromByMarket: { FR: 'eu_stock', DE: 'non_eu', IT: 'non_eu' } })!;
+    expect(c.countries).toEqual(['DE', 'IT']);
+    // Frankreich wird schon beliefert, faellt aber nicht unter die Regel.
+    expect(c.phase).toBe('planned');
+  });
+
+  it('asks once when the route is not clear', () => {
+    const a: ImportRuleAnswers = { ...base, plannedMarkets: ['FR'], shipsFrom: shipsFromOfStock(['US', 'DE']) };
+    expect(importQuestions(RULE, a).map((q) => q.key)).toEqual(['ships_from']);
+    expect(RULE.inputs.find((i) => i.key === 'ships_from')!.scope).toBe('per_market');
+  });
+
+  it('"Not sure": exactly this point stays open, no IOSS eligibility assumed, no second question', () => {
+    const a: ImportRuleAnswers = { ...base, plannedMarkets: ['FR'], shipsFrom: 'not_sure', intrinsicValue: null, exciseGoods: null, iossUse: null };
+    const c = evaluateImportRule(RULE, a)!;
+    expect(c.state).toBe('open');
+    expect(c.ioss_option).toBeNull();
+    expect(c.open).toEqual([{ key: 'ships_from', text: RULE.inputs[0].open_text_en, countries: ['FR'] }]);
+    expect(c.notes.join(' ')).not.toContain('is an option');
+    expect(importQuestions(RULE, a)).toEqual([]);
+  });
+
+  it('one market unsure, one confirmed: the confirmed one is assessed, the other is named', () => {
+    const c = run({ plannedMarkets: ['DE', 'FR'], shipsFromByMarket: { FR: 'not_sure' } })!;
+    expect(c.ioss_option).toBe(true);
+    expect(c.open).toEqual([{ key: 'ships_from', text: RULE.inputs[0].open_text_en, countries: ['FR'] }]);
+  });
+
+  it('seller established in Germany, own shop, 100 from Canada to a consumer in France: IOSS is an option', () => {
+    // Der Sitz ist keine Eingabe der Regel und schliesst den Direktversand nicht aus.
+    const c = run({ currentMarkets: ['FR'], plannedMarkets: [], shipsFrom: shipsFromOfStock(['CA']), intrinsicValue: 100, exciseGoods: 'no', iossUse: null })!;
+    expect(c.ioss_option).toBe(true);
+    expect(c.notes).toContain(RULE.result.texts_en.ioss_option);
+    expect(c.follow_ups).toEqual([]);
+  });
+});
+
+describe('version 3: the German follow-up needs the import place and the debtor', () => {
+  const de = (over: Partial<ImportRuleAnswers>) => run({ iossUse: 'no', ...over })!;
+
+  it('a German delivery address alone does not trigger it', () => {
+    const c = de({ importPlaceDE: null, importVatDebtor: 'seller_or_agent' });
+    expect(c.follow_ups).toEqual([]);
+    expect(c.open.map((o) => o.key)).toEqual(['import_place']);
+  });
+
+  it('imported in another EU country: no follow-up, and the debtor no longer matters', () => {
+    const c = de({ importPlaceDE: 'other_eu', importVatDebtor: null });
+    expect(c.follow_ups).toEqual([]);
+    expect(c.open).toEqual([]);
+  });
+
+  it('both unknown: both are open; "Not sure" is not asked again', () => {
+    expect(de({ importPlaceDE: null, importVatDebtor: null }).open.map((o) => o.key)).toEqual(['import_place', 'import_vat_debtor']);
+    const a: ImportRuleAnswers = { ...base, iossUse: 'no', importPlaceDE: 'not_sure', importVatDebtor: 'not_sure' };
+    expect(evaluateImportRule(RULE, a)!.open.map((o) => o.key)).toEqual(['import_place', 'import_vat_debtor']);
+    expect(importQuestions(RULE, a)).toEqual([]);
+  });
+
+  it('imported in Germany and the seller owes the import VAT: the follow-up appears', () => {
+    const c = de({ importPlaceDE: 'germany', importVatDebtor: 'seller_or_agent' });
+    expect(c.follow_ups.map((f) => f.id)).toEqual(['de-import-vat-place-of-supply']);
+    expect(c.follow_ups[0].text).toContain('imported into Germany from outside the EU');
+  });
+
+  it('mixed shipments: 100 with IOSS and 180 without, debtor unknown: exactly the debtor stays open', () => {
+    const c = run({ intrinsicValue: 'mixed', iossUse: 'yes', importPlaceDE: 'germany', importVatDebtor: null })!;
+    expect(c.ioss_option).toBe(true);
+    expect(c.open.map((o) => o.key)).toEqual(['import_vat_debtor']);
+    expect(c.follow_ups).toEqual([]);
+    // Ohne gemischte Werte deckt das "Yes" alle Sendungen: nichts offen.
+    expect(run({ intrinsicValue: 100, iossUse: 'yes', importVatDebtor: null })!.open).toEqual([]);
+  });
+
+  it('mixed shipments, imported in Germany, seller owes: the follow-up is not hidden by "Yes" to IOSS', () => {
+    expect(run({ intrinsicValue: 'mixed', iossUse: 'yes', importVatDebtor: 'seller_or_agent' })!.follow_ups).toHaveLength(1);
+  });
+});
+
+describe('version 3: sources', () => {
+  it('name title and edition; the reading date waits for the reviewer', () => {
+    for (const s of [...RULE.sources, ...DE_RULE.sources]) {
+      expect(s.title).not.toBe('');
+      if (s.kind === 'statute') expect(s.legal_status_as_of || s.edition).toBeTruthy();
+    }
+    expect(RULE.sources[0].url).toContain('02006L0112-20250414');
+    expect(RULE.sources.some((s) => s.provision.includes('369y'))).toBe(false);
+    expect(RULE.result.texts_en.territory_note).toContain('does not check individual territories');
+  });
+});
+
 describe('keeping the wizard lean', () => {
   it('reads the shipping origin from the stock answers', () => {
     expect(shipsFromOfStock(['US'])).toBe('non_eu');
     expect(shipsFromOfStock(['DE'])).toBe('eu_stock');
-    expect(shipsFromOfStock(['US', 'DE'])).toBe('both');
+    // Bestand auf beiden Seiten sagt nichts ueber den Versandweg: es wird gefragt.
+    expect(shipsFromOfStock(['US', 'DE'])).toBeNull();
     expect(shipsFromOfStock([])).toBeNull();
     expect(shipsFromOfStock(null)).toBeNull();
   });
 
-  const blank: ImportRuleAnswers = { ...base, shipsFrom: null, exciseGoods: null, intrinsicValue: null, iossUse: null, importVatDebtor: null };
+  const blank: ImportRuleAnswers = { ...base, shipsFrom: null, exciseGoods: null, intrinsicValue: null, iossUse: null, importVatDebtor: null, importPlaceDE: null };
   const keys = (a: ImportRuleAnswers) => importQuestions(RULE, a).map((q) => q.key);
 
   it('asks for the origin only when the answers do not show it', () => {
@@ -210,7 +311,7 @@ describe('keeping the wizard lean', () => {
 
   it('asks only what still changes the result', () => {
     // Deutschland, ohne IOSS-Entscheidung: die Einfuhrrolle zaehlt schon.
-    expect(keys({ ...blank, shipsFrom: 'non_eu' })).toEqual(['intrinsic_value', 'excise_goods', 'import_vat_debtor']);
+    expect(keys({ ...blank, shipsFrom: 'non_eu' })).toEqual(['intrinsic_value', 'excise_goods', 'import_place', 'import_vat_debtor']);
     expect(keys({ ...blank, shipsFrom: 'non_eu', plannedMarkets: ['FR'] })).toEqual(['intrinsic_value', 'excise_goods']);
     expect(keys({ ...blank, shipsFrom: 'non_eu', plannedMarkets: ['FR'], intrinsicValue: 'over_150' })).toEqual([]);
     expect(keys({ ...blank, shipsFrom: 'non_eu', plannedMarkets: ['FR'], intrinsicValue: 'up_to_150', exciseGoods: 'no' })).toEqual(['ioss_use']);
