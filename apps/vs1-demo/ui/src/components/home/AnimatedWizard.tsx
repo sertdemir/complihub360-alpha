@@ -32,7 +32,8 @@ import { Badge } from '../ui/Badge';
 import { Toggle } from '../ui/Toggle';
 import { Button } from '../ui/Button';
 import { isCountryCode, countryName } from '../../lib/countries';
-import { isKnownCountry, storageQuestionsFor, STORAGE_RULES } from '@complihub/compliance-engine';
+import { isKnownCountry, storageQuestionsFor, vatQuestionsFor, STORAGE_RULES } from '@complihub/compliance-engine';
+import { rulePreviewEnabled } from '../../lib/rulePreview';
 import { track } from '../../lib/analytics';
 
 // ─── AnimatedWizard — auto-playing hero key-visual ───────────────────────────
@@ -1420,6 +1421,51 @@ export function AnimatedWizard({
                         );
                       })}
                       <p className="text-body-sm text-fg-secondary">{t('wizard.storage.questionsNote')}</p>
+                    </div>
+                  );
+                })()}
+
+                {/* Zusatzfragen der VAT-Regeln (Einfuhr und IOSS, Union OSS), im
+                    Lagerschritt: Versandweg je Markt zuerst, dann nur, was das
+                    Ergebnis noch aendert. Im Betrieb nur fuer freigegebene
+                    Regeln; Entwuerfe allein in der Testansicht und dort als
+                    solche gekennzeichnet. Keine Antwort ist erlaubt. */}
+                {interactive && def.key === 'stock' && (() => {
+                  const profile = buildProfile(selected, extraMarkets, countryExtras);
+                  const questions = vatQuestionsFor(profile, { includeDrafts: rulePreviewEnabled() });
+                  if (!questions.length) return null;
+                  return (
+                    <div className="mt-5 flex flex-col gap-5 rounded-md bg-surface-secondary px-5 py-4" data-testid="vat-questions">
+                      <div>
+                        <p className="text-body-md font-semibold text-fg">{t('wizard.vat.title')}</p>
+                        {questions.some((q) => q.draft) && <p className="mt-0.5 text-body-sm text-fg-secondary" data-testid="vat-questions-preview">{t('wizard.vat.preview')}</p>}
+                      </div>
+                      {questions.map((q) => {
+                        const pre = `${RULE_INPUT}${q.id}=`;
+                        return (
+                          <fieldset key={q.id} data-question={q.id}>
+                            <legend className="text-body-md font-semibold text-fg">
+                              {q.question}
+                              {q.country && <span className="ml-2 font-normal text-fg-secondary">{t('wizard.vat.forCountry', { country: countryName(q.country, i18n.language) })}</span>}
+                            </legend>
+                            {q.help && <p className="mt-1 text-body-sm text-fg-secondary">{q.help}</p>}
+                            <div className="mt-2.5 flex flex-wrap gap-2" role="radiogroup" aria-label={q.country ? `${q.question} ${q.country}` : q.question}>
+                              {q.options.map((o) => {
+                                const id = pre + o.value;
+                                const on = selected.has(id);
+                                return (
+                                  <button key={o.value} type="button" role="radio" aria-checked={on}
+                                    onClick={() => setSelected((prev) => { const n = new Set([...prev].filter((x) => !x.startsWith(pre))); if (!on) n.add(id); return n; })}
+                                    className={'rounded-full border px-4 py-2 text-body-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus ' + (on ? 'border-stroke-brand bg-brand-light text-fg' : 'border-stroke bg-surface text-fg-secondary hover:border-stroke-strong')}>
+                                    {o.label_en}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </fieldset>
+                        );
+                      })}
+                      <p className="text-body-sm text-fg-secondary">{t('wizard.vat.note')}</p>
                     </div>
                   );
                 })()}

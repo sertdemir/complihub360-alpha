@@ -53,6 +53,8 @@ export interface ImportRuleInput {
    *  geplantes Geschaeft). Gefragt wird einmal, beantwortet je Markt. */
   scope?: 'per_market';
   question_en: string;
+  /** Erlaeuterung unter der Frage. */
+  help_en?: string;
   options: Array<{ value: string; label_en: string }>;
   /** Der Satz, mit dem die fehlende Angabe als offen genannt wird. */
   open_text_en: string;
@@ -118,7 +120,7 @@ export function intrinsicValueEur(v: { goodsPrice: number; transportAndInsurance
 
 export const EUR_LEX_VAT = 'https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?uri=CELEX%3A02006L0112-20250414';
 
-/** ENTWURF, Fassung 5 — nicht freigegeben, wirkt nicht.
+/** ENTWURF, Fassung 6 — nicht freigegeben, wirkt nicht.
  *
  *  Inhalt: Vorgaben der Mitgruenderin vom 03.12. und 04.12.2026. Englischer
  *  Wortlaut, Fragen, Antwortoptionen, Titel und Prioritaet stammen aus der
@@ -133,7 +135,7 @@ export const EUR_LEX_VAT = 'https://eur-lex.europa.eu/legal-content/DE/TXT/PDF/?
  *  bewusst KEINE Quelle dieser Regel: Die Regel sagt dazu nichts. */
 export const EU_DIRECT_IMPORT_VAT_IOSS: ImportRule = {
   id: 'eu-direct-import-vat-ioss',
-  version: 5,
+  version: 6,
   territory: 'EU_VAT_TERRITORY',
   ioss_threshold: {
     intrinsic_value_eur: 150,
@@ -165,7 +167,8 @@ export const EU_DIRECT_IMPORT_VAT_IOSS: ImportRule = {
     },
     {
       key: 'intrinsic_value',
-      question_en: 'What is the value of the goods per shipment, without separately stated transport and insurance costs?',
+      question_en: 'What is the intrinsic value of the goods per shipment?',
+      help_en: 'This is the price of the goods themselves, not the invoice total. Separately stated transport and insurance costs are not part of it.',
       options: [
         { value: 'up_to_150', label_en: 'Up to €150' },
         { value: 'over_150', label_en: 'More than €150' },
@@ -244,7 +247,7 @@ export const EU_DIRECT_IMPORT_VAT_IOSS: ImportRule = {
  *  damit der Wegfall nicht als Entwarnung gelesen wird. */
 export const DE_IMPORT_VAT_PLACE_OF_SUPPLY: ImportFollowUpRule = {
   id: 'de-import-vat-place-of-supply',
-  version: 3,
+  version: 4,
   jurisdiction: 'DE',
   title_en: 'Germany: place of supply when you owe the import VAT',
   text_en: 'For Germany, check separately whether the place of supply is in Germany because the goods are imported into Germany from outside the EU and you, or someone acting on your behalf, legally owe the import VAT. This check is specific to Germany.',
@@ -431,12 +434,13 @@ export function evaluateImportRule(rule: ImportRule, a: ImportRuleAnswers, follo
   const withoutIoss = !usesIoss || mixed;
   const followUp = followUps.find((f) => f.jurisdiction === 'DE');
   const deRelevant = !!followUp && withoutIoss && confirmed.includes('DE');
-  // Entschieden "nein", sobald EINE der beiden Angaben dagegen steht; dann
-  // aendert die andere nichts mehr und bleibt nicht offen.
-  const deRuledOut = a.importPlaceDE === 'other_eu' || a.importVatDebtor === 'customer';
-  if (deRelevant && !deRuledOut) {
+  // Der Einfuhrort bleibt offen, auch wenn der Kunde die Einfuhrumsatzsteuer
+  // schuldet: Bei Einfuhr in einem anderen EU-Land kann der Hinweis nach
+  // § 3c Abs. 2 UStG trotzdem greifen (Rueckmeldung der Mitgruenderin,
+  // 04.12.2026). Wer sie schuldet, aendert nur bei Einfuhr in Deutschland etwas.
+  if (deRelevant && a.importPlaceDE !== 'other_eu') {
     if (a.importPlaceDE !== 'germany') miss('import_place');
-    if (a.importVatDebtor !== 'seller_or_agent') miss('import_vat_debtor');
+    if (a.importVatDebtor !== 'seller_or_agent' && a.importVatDebtor !== 'customer') miss('import_vat_debtor');
   }
 
   const t = rule.result.texts_en;
@@ -489,10 +493,13 @@ export const released = <T extends { review: ImportRule['review'] }>(r: T) => r.
 
 /** Was die Risk Map bekommt: nur aus FREIGEGEBENEN Regeln, mit nur
  *  freigegebenen Folgepunkten. */
-export function importChecks(a: ImportRuleAnswers, rules: ImportRule[] = IMPORT_RULES, followUps: ImportFollowUpRule[] = IMPORT_FOLLOW_UPS): ImportCheck[] {
-  const fu = followUps.filter((f) => released(f) && validateImportFollowUp(f).length === 0);
+export function importChecks(a: ImportRuleAnswers, rules: ImportRule[] = IMPORT_RULES, followUps: ImportFollowUpRule[] = IMPORT_FOLLOW_UPS, opts: { includeDrafts?: boolean } = {}): ImportCheck[] {
+  // `includeDrafts` ist die Testansicht: Entwuerfe werden ausgewertet, damit
+  // die Prueferin sie im Browser abnehmen kann. Nie der Normalfall.
+  const live = (r: { review: ImportRule['review'] }) => released(r) || !!opts.includeDrafts;
+  const fu = followUps.filter((f) => live(f) && validateImportFollowUp(f).length === 0);
   return rules
-    .filter((r) => released(r) && validateImportRule(r).length === 0)
+    .filter((r) => live(r) && validateImportRule(r).length === 0)
     .map((r) => evaluateImportRule(r, a, fu))
     .filter((c): c is ImportCheck => c !== null);
 }

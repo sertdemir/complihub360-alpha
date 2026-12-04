@@ -402,3 +402,43 @@ describe('the general VAT row', () => {
     expect(destinationAloneNoLongerLikely({ ...base, shipsFrom: 'not_sure' }, [main])).toBe(false);
   });
 });
+
+// Rueckmeldung der Mitgruenderin (04.12.2026, nach dem Frankreich-Test).
+describe('intrinsic value and place of import', () => {
+  it('asks for the intrinsic value per shipment, not the invoice total', () => {
+    const q = RULE.inputs.find((i) => i.key === 'intrinsic_value')!;
+    expect(q.question_en).toContain('intrinsic value of the goods per shipment');
+    expect(q.help_en).toContain('not the invoice total');
+  });
+  it('leaves the IOSS option open while the intrinsic value is unknown', () => {
+    for (const v of [null, 'not_sure'] as const) {
+      const c = run({ intrinsicValue: v })!;
+      expect(c.ioss_option).toBeNull();
+      expect(c.state).toBe('open');
+      expect(c.open.map((o) => o.key)).toContain('intrinsic_value');
+      expect(c.notes).not.toContain(RULE.result.texts_en.ioss_option);
+    }
+  });
+  const noIoss = { iossUse: 'no' as const };
+  it('customer owes the import VAT, place of import unknown: the place stays open, nothing else', () => {
+    for (const p of [null, 'not_sure'] as const) {
+      const c = evaluateImportRule(RULE, { ...base, ...noIoss, importVatDebtor: 'customer', importPlaceDE: p }, [DE_RULE])!;
+      expect(c.open.map((o) => o.key)).toEqual(['import_place']);
+      expect(c.follow_ups).toEqual([]);
+    }
+  });
+  it('customer owes the import VAT, imported in another EU country: the § 3c hint still appears', () => {
+    const c = evaluateImportRule(RULE, { ...base, ...noIoss, importVatDebtor: 'customer', importPlaceDE: 'other_eu' }, [DE_RULE])!;
+    expect(c.follow_ups.map((f) => f.variant)).toEqual(['imported_elsewhere']);
+    expect(c.open).toEqual([]);
+  });
+  it('customer owes the import VAT, imported in Germany: no follow-up, nothing open', () => {
+    const c = evaluateImportRule(RULE, { ...base, ...noIoss, importVatDebtor: 'customer', importPlaceDE: 'germany' }, [DE_RULE])!;
+    expect(c.follow_ups).toEqual([]);
+    expect(c.open).toEqual([]);
+  });
+  it('gives drafts to the test view only when asked', () => {
+    expect(importChecks(base)).toEqual([]);
+    expect(importChecks(base, IMPORT_RULES, IMPORT_FOLLOW_UPS, { includeDrafts: true })).toHaveLength(1);
+  });
+});

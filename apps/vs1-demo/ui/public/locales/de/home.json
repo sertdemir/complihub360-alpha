@@ -556,6 +556,12 @@
       "toggle": "Standort steht fest",
       "toggleFor": "Standort in {{country}} steht fest",
       "questionsNote": "Diese Antworten helfen uns nur, die Lagerprüfung zu formulieren. Lassen Sie eine offen, bleibt die Prüfung offen und nennt, was fehlt."
+    },
+    "vat": {
+      "title": "Versandweg und Umsatzsteuer",
+      "preview": "Testansicht: Diese Fragen gehören zu Regeln, die noch nicht freigegeben sind.",
+      "forCountry": "Bestellungen nach {{country}}",
+      "note": "Diese Antworten helfen uns nur, die Umsatzsteuer-Prüfpunkte zu formulieren. Wenn Sie eine offen lassen, bleibt der Prüfpunkt offen und nennt, was fehlt."
     }
   },
   "marketsDrawer": {
@@ -1836,7 +1842,7 @@
         }
       },
       "areas": {
-        "title": "Unterstützungs\u00adbereiche",
+        "title": "Unterstützungs­bereiche",
         "links": {
           "areasOverview": "Alle Bereiche",
           "taxVat": "Steuern & USt",

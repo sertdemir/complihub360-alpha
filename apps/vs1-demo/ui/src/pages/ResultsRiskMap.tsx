@@ -685,11 +685,38 @@ export function ResultsRiskMap() {
         : t(`storage.openItem.answer.${o.key}`, { defaultValue: o.key }))),
     },
   })));
+  // VAT-Regeln (Einfuhr und IOSS, deutscher Lieferort, Union OSS): eine Zeile
+  // je Regel und Folgepunkt, mit ihren Maerkten. Sie laufen mit den
+  // Lagerzeilen durch dieselben Flaechen (Risk Map, Snapshot, PDF). Eine Zeile
+  // aus einem Entwurf sagt das auf jeder Flaeche dazu.
+  storageRows.push(...(searchData.assessment?.vat?.checks ?? []).map((c): ClusterRow => ({
+    title: c.title,
+    severity: c.priority,
+    market: `${c.countries.join(', ')} · ${t(`storage.phase.${c.phase}`)}`,
+    due: '—',
+    dueSub: c.phase === 'planned' ? t('duePlanned', { defaultValue: 'once you start there' }) : '',
+    sourceLabel: c.sources[0] ? `${c.sources[0].authority} — ${c.sources[0].provision}` : undefined,
+    sourceUrl: c.sources[0]?.url,
+    evidence: c.state,
+    supports: [],
+    decides: [],
+    rowKey: `vat:${c.key}`,
+    phase: c.phase,
+    area: 'tax-vat',
+    storage: {
+      explanation: c.explanation,
+      note: c.notes.join(' ') || undefined,
+      open: c.open.map((o) => o.replace(/\.$/, '')),
+      sources: c.sources.map((s) => ({ label: `${s.authority} — ${s.provision}`, url: s.url })),
+      preview: c.draft ? t('vat.preview', { version: c.rule_version }) : undefined,
+    },
+  })));
   clusterRows.push(...storageRows);
   // Ausloeser und offene Punkte einer Lagerzeile in einem Text — fuer die
   // Flaechen ohne "Why is this here?" (Snapshot, PDF). Dieselben Bausteine wie
   // in der Gastansicht, in derselben Reihenfolge.
   const storageText = (r: ClusterRow): string => [
+    r.storage?.preview,
     r.storage?.exception ?? r.storage?.explanation,
     r.storage?.note,
     r.storage?.open.length ? `${t('why.decides')} ${r.storage.open.join('; ')}.` : '',
@@ -863,7 +890,8 @@ export function ResultsRiskMap() {
       obligations: [...pdfObligations(rows, t), ...storageRows.map((r): PdfObligation => ({
         severity: r.severity,
         title: r.title,
-        detail: [storageText(r), r.sourceLabel].filter(Boolean).join(' '),
+        // Mehrere Quellen (VAT-Regeln) stehen alle im PDF, nicht nur die erste.
+        detail: [storageText(r), r.storage?.sources && r.storage.sources.length > 1 ? r.storage.sources.map((s2) => s2.label).join('; ') : r.sourceLabel].filter(Boolean).join(' '),
         market: r.market,
         due: r.due,
         dueSub: r.dueSub,

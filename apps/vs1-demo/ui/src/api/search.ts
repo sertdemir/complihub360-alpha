@@ -1,4 +1,5 @@
 import type { AssessmentRecord } from '@complihub/compliance-engine';
+import { rulePreviewEnabled } from '../lib/rulePreview';
 import type { PenaltyCeiling } from '@complihub/compliance-engine';
 import { ApiError, apiFetch } from './client';
 import type { SearchProfile } from '../components/wizard/WizardContext';
@@ -189,6 +190,8 @@ export async function runSearch(profile: Partial<SearchProfile> & { country?: st
       country: profile.country || '',
       domains: profile.categories || [],
       structured_answers: profile,
+      // Testansicht fuer Regelentwuerfe; die API prueft ihren eigenen Schalter.
+      ...(rulePreviewEnabled() ? { preview_rules: true } : {}),
     }),
   });
   return res;
