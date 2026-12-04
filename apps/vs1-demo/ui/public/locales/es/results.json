@@ -518,8 +518,16 @@
     "profileBodyGeneric": "Llega a este perfil desde proveedores que trabajan en el mismo mercado, pero no en el área solicitada. Desde aquí no se ofrece la reserva."
   },
   "outsideTag": "Fuera de las áreas elegidas",
-  "moreChecks": {"show_one": "Ver {{count}} comprobación más", "show_other": "Ver {{count}} comprobaciones más", "hide": "Mostrar menos comprobaciones"},
-  "existingBusiness": {"title": "Su negocio actual", "text": "Este Risk Map cubre los mercados por los que ha preguntado. Su negocio actual en {{countries}} no forma parte de él.", "action": "Revisar también mi negocio actual"},
+  "moreChecks": {
+    "show_one": "Ver {{count}} comprobación más",
+    "show_other": "Ver {{count}} comprobaciones más",
+    "hide": "Mostrar menos comprobaciones"
+  },
+  "existingBusiness": {
+    "title": "Su negocio actual",
+    "text": "Este Risk Map cubre los mercados por los que ha preguntado. Su negocio actual en {{countries}} no forma parte de él.",
+    "action": "Revisar también mi negocio actual"
+  },
   "seatTag": "Porque su empresa está establecida allí",
   "plannedTag": "previsto",
   "duePlanned": "cuando empiece allí",
@@ -617,5 +625,9 @@
     "inSelection": "En su selección",
     "saveFailed": "No ha funcionado. Inténtelo de nuevo.",
     "saveFull": "Su selección admite hasta 200 proveedores. Quite uno en «Proveedores guardados» para añadir otro."
+  },
+  "vat": {
+    "preview": "Vista de prueba: esta comprobación procede de una regla que aún no está aprobada (versión {{version}}).",
+    "sources": "Fuentes"
   }
 }

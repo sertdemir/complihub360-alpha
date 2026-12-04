@@ -556,6 +556,12 @@
       "toggle": "Location is settled",
       "toggleFor": "Location in {{country}} is settled",
       "questionsNote": "These answers only help us word the storage check. If you leave one open, the check stays open and says what is missing."
+    },
+    "vat": {
+      "title": "Shipping route and VAT",
+      "preview": "Test view: these questions belong to rules that are not released yet.",
+      "forCountry": "Orders to {{country}}",
+      "note": "These answers only help us word the VAT checks. If you leave one open, the check stays open and says what is missing."
     }
   },
   "marketsDrawer": {

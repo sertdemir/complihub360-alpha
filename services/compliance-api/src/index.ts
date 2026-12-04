@@ -8,7 +8,7 @@ import { Orchestrator } from "@complihub/task-orchestrator";
 import { createDefaultRegistry } from "@complihub/agent-registry";
 import { DefaultPolicyEngine } from "@complihub/policy-engine";
 import { createTaskContext, ComplianceCheckRequest, type TaskContext, normalizeCorrelationId, structuredLog, type AnalyticsEvent } from "@complihub360/types";
-import { generateRelevantSubdomains, factsFromAnswers, answeredQuestions, countryPhases, assessmentOf, isKnownCountry, type CountryCode, type IndustryType, businessModelFromAnswers, type EnrichedSubdomain } from "@complihub/compliance-engine";
+import { generateRelevantSubdomains, factsFromAnswers, answeredQuestions, countryPhases, assessmentOf, vatChecksFor, isKnownCountry, type CountryCode, type IndustryType, businessModelFromAnswers, type EnrichedSubdomain } from "@complihub/compliance-engine";
 
 import { nylasConfigured, fetchBusy, createEvent, cancelEvent, updateEventTime, calendarRefFor, subtractBusy } from './nylas.js';
 import { supabaseApi } from "./supabase.js";
@@ -3548,6 +3548,13 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 };
                 const phases = countryPhases(scopeInput);
                 const assessment = assessmentOf(scopeInput);
+                // VAT-Regeln (Einfuhr und IOSS, deutscher Lieferort, Union OSS):
+                // im Betrieb nur freigegebene. Entwuerfe wertet die API allein
+                // in einem Test-Build aus (RULE_DRAFT_PREVIEW=1, gesetzt von den
+                // Workflows fuer Staging und Beta) und nur, wenn die Anfrage
+                // die Testansicht ausdruecklich verlangt.
+                const previewRules = process.env.RULE_DRAFT_PREVIEW === '1' && requestData.preview_rules === true;
+                assessment.vat = { preview: previewRules, checks: vatChecksFor(scopeInput, { includeDrafts: previewRules }) };
                 const engineCountries = [...new Set([...phases.current, ...phases.planned])]
                     .filter((c): c is CountryCode => isKnownCountry(String(c)));
                 const seatCountries = phases.seat.filter((c): c is CountryCode => isKnownCountry(String(c)));

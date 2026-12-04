@@ -207,11 +207,42 @@ describe('source check of 04.12.2026', () => {
     expect(validateImportRule({ ...EU_DIRECT_IMPORT_VAT_IOSS, review: rev } as ImportRule)).toEqual([]);
     expect(validateImportFollowUp({ ...DE_IMPORT_VAT_PLACE_OF_SUPPLY, review: rev })).toEqual([]);
   });
-  it('rule C still lacks the edition of two sources, and nothing else', () => {
-    const errors = validateOssRule({ ...RULE, review: rev });
-    expect(errors.every((e) => e.includes('legal_status_as_of'))).toBe(true);
-    const titles = errors.map((e) => RULE.sources[Number(e.match(/sources\[(\d+)\]/)![1])].title);
-    expect(titles).toEqual(['One Stop Shop', 'Richtlinie (EU) 2025/516']);
+  it('rule C is formally ready too, once the reviewer named the edition of the last two sources', () => {
+    expect(validateOssRule({ ...RULE, review: rev })).toEqual([]);
+  });
+});
+
+// Rueckmeldung der Mitgruenderin (04.12.2026, nach dem Frankreich-Test).
+describe('what counts towards the threshold, and who can use the exception', () => {
+  const q = (k: string) => RULE.inputs.find((i) => i.key === k)!;
+  it('says in both threshold questions which sales count', () => {
+    for (const k of ['threshold_previous', 'threshold_current']) {
+      expect(q(k).help_en).toContain('Goods shipped directly from outside the EU do not count');
+      expect(q(k).help_en).toContain('telecommunications, broadcasting and electronically supplied services');
+      expect(q(k).help_en).toContain('From 1 January 2027, goods count only where they ship from the one EU country in which your business is established');
+    }
+  });
+  it('a seat outside the EU with a fixed establishment in the EU does not get the exception', () => {
+    const c = run({ establishment: 'non_eu_with_eu_fe' })!;
+    expect(c.taxation).toBe('destination');
+    expect(c.notes).toContain(T.non_eu_seat);
+    expect(c.union_oss_option).toBe(true);
+    expect(c.open).toEqual([]);
+  });
+  it('a Union OSS registration counts as the choice from 1 January 2027, not before', () => {
+    const a = { ...base, optedDestination: 'union_oss' as const };
+    const before = evaluateOssRule(RULE, a, '2026-12-31')!;
+    expect(before.taxation).toBe('origin');
+    expect(before.notes).toContain(T.registration_from_2027);
+    const after = evaluateOssRule(RULE, a, '2027-01-01')!;
+    expect(after.taxation).toBe('destination');
+    expect(after.notes).toContain(T.opted_by_registration);
+    expect(q('opted_destination').help_en).toContain('From 1 January 2027');
+    expect(q('opted_destination').options.map((o) => o.value)).toContain('union_oss');
+  });
+  it('gives drafts to the test view only when asked', () => {
+    expect(ossChecks(base)).toEqual([]);
+    expect(ossChecks(base, OSS_RULES, { includeDrafts: true })).toHaveLength(1);
   });
 });
 

@@ -67,8 +67,11 @@ jobs:
                    services/redaction; do
             npm run build --workspace "$p" --if-present
           done
+          # RULE_DRAFT_PREVIEW=1 nur in diesem Test-Build: Die API wertet
+          # Regelentwuerfe aus, wenn eine Anfrage die Testansicht verlangt.
           npx esbuild services/compliance-api/src/index.ts --bundle --platform=node \
-            --format=cjs --outfile=out/index.cjs
+            --format=cjs --outfile=out/index.cjs \
+            '--define:process.env.RULE_DRAFT_PREVIEW="1"'
           echo "{\"sha\":\"$(git rev-parse HEAD)\",\"channel\":\"beta\",\"builtAt\":\"$(date -u +%FT%TZ)\"}" > out/api-build-info.json
           # Welche Migrationen dieser Stand erwartet (schemaCheck.ts). Die API
           # vergleicht sie mit der Datenbank und meldet es im Health-Check.
@@ -126,6 +129,9 @@ jobs:
           # Google-Login aus, bis im Beta-Projekt ein eigener OAuth-Client steht
           # (lib/supabase.ts, isGoogleLoginEnabled). Einschalten: '1'.
           VITE_AUTH_GOOGLE: ''
+          # Testansicht fuer Regelentwuerfe (VAT-Regeln vor der Freigabe). Sie
+          # zeigt sich erst, wenn ein Browser sie mit ?rulepreview=1 einschaltet.
+          VITE_RULE_PREVIEW: '1'
           # Plausible (cookielos, ohne Personenbezug) als eigene Site, damit
           # Beta-Zahlen nicht in Staging landen. Leer = aus (index.html).
           VITE_PLAUSIBLE_DOMAIN: ${{ vars.BETA_PLAUSIBLE_DOMAIN }}

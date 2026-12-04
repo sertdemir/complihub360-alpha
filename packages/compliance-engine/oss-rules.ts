@@ -30,6 +30,8 @@ export type OssInputKey = 'ships_from' | 'establishment' | 'dispatch_origin' | '
 export interface OssRuleInput {
   key: OssInputKey;
   question_en: string;
+  /** Erlaeuterung unter der Frage. */
+  help_en?: string;
   options: Array<{ value: string; label_en: string }>;
   /** Der Satz, mit dem die fehlende Angabe als offen genannt wird. */
   open_text_en: string;
@@ -52,6 +54,9 @@ export interface OssRule {
       destination_from_excess: string;
       opted: string;
       no_eu_establishment: string;
+      non_eu_seat: string;
+      opted_by_registration: string;
+      registration_from_2027: string;
       several_establishments: string;
       dispatch_elsewhere: string;
       threshold_scope: string;
@@ -69,7 +74,7 @@ export interface OssRule {
 const USTG = 'zuletzt geändert durch Art. 5 des Gesetzes vom 29.06.2026 (BGBl. 2026 I Nr. 197)';
 const DIRECTIVE = 'Richtlinie 2006/112/EG über das gemeinsame Mehrwertsteuersystem';
 
-/** ENTWURF, Fassung 2 — nicht freigegeben, wirkt nicht.
+/** ENTWURF, Fassung 3 — nicht freigegeben, wirkt nicht.
  *
  *  Inhalt: Vorgaben der Mitgruenderin vom 04.12.2026. Englischer Wortlaut,
  *  Fragen, Antwortoptionen, Titel und Prioritaet stammen aus der Umsetzung und
@@ -84,12 +89,15 @@ const DIRECTIVE = 'Richtlinie 2006/112/EG über das gemeinsame Mehrwertsteuersys
  *  QUELLEN: Titel, Stand und Links wie von der Mitgruenderin genannt. Aus der
  *  Entwicklungsumgebung war keine davon lesbar. `last_checked` = 04.12.2026 ist
  *  IHR Pruefdatum fuer den Quellenabgleich — kein Freigabedatum.
- *  NOCH OFFEN: der Stand der OSS-Uebersichtsseite der Kommission und der
- *  Richtlinie (EU) 2025/516. Ohne beide weist die
- *  formale Pruefung eine Freigabe ab. */
+ *  Den Stand der OSS-Uebersichtsseite und der Richtlinie (EU) 2025/516 hat
+ *  die Mitgruenderin am 04.12.2026 nachgereicht.
+ *
+ *  AUS IHRER VORGABE (04.12.2026): Sitz ausserhalb der EU mit EU-Betriebsstaette
+ *  faellt nicht unter die Ausnahme; eine Union-OSS-Registrierung gilt ab
+ *  01.01.2027 als Wahl der Bestimmungslandbesteuerung. */
 export const EU_INTRA_DISTANCE_SALES_OSS: OssRule = {
   id: 'eu-intra-distance-sales-union-oss',
-  version: 2,
+  version: 3,
   territory: 'EU_VAT_TERRITORY',
   threshold: {
     net_eur: 10_000,
@@ -113,6 +121,7 @@ export const EU_INTRA_DISTANCE_SALES_OSS: OssRule = {
       options: [
         { value: 'one_eu', label_en: 'In one EU country only' },
         { value: 'several_eu', label_en: 'In more than one EU country' },
+        { value: 'non_eu_with_eu_fe', label_en: 'Seat outside the EU, with a fixed establishment in the EU' },
         { value: 'non_eu', label_en: 'Outside the EU, with no establishment in the EU' },
         { value: 'not_sure', label_en: 'Not sure' },
       ],
@@ -130,7 +139,8 @@ export const EU_INTRA_DISTANCE_SALES_OSS: OssRule = {
     },
     {
       key: 'threshold_previous',
-      question_en: 'In the previous calendar year, did your sales of goods to consumers in other EU countries, together with cross-border digital services to consumers, exceed €10,000 net across all EU countries?',
+      question_en: 'In the previous calendar year, did the sales that count towards the EU-wide threshold exceed €10,000 net in total?',
+      help_en: 'What counts: distance sales of goods from one EU country to consumers in other EU countries, and cross-border telecommunications, broadcasting and electronically supplied services to consumers. Goods shipped directly from outside the EU do not count. From 1 January 2027, goods count only where they ship from the one EU country in which your business is established.',
       options: [
         { value: 'not_over', label_en: 'No' },
         { value: 'over', label_en: 'Yes' },
@@ -140,7 +150,8 @@ export const EU_INTRA_DISTANCE_SALES_OSS: OssRule = {
     },
     {
       key: 'threshold_current',
-      question_en: 'In the current calendar year so far, have these sales exceeded €10,000 net across all EU countries?',
+      question_en: 'In the current calendar year so far, have the sales that count towards the EU-wide threshold exceeded €10,000 net in total?',
+      help_en: 'What counts: distance sales of goods from one EU country to consumers in other EU countries, and cross-border telecommunications, broadcasting and electronically supplied services to consumers. Goods shipped directly from outside the EU do not count. From 1 January 2027, goods count only where they ship from the one EU country in which your business is established.',
       options: [
         { value: 'not_over', label_en: 'No' },
         { value: 'over', label_en: 'Yes' },
@@ -151,9 +162,11 @@ export const EU_INTRA_DISTANCE_SALES_OSS: OssRule = {
     {
       key: 'opted_destination',
       question_en: 'Have you opted to have these sales taxed in the destination country?',
+      help_en: 'From 1 January 2027, an existing registration for the Union One-Stop Shop (OSS) counts as this choice.',
       options: [
         { value: 'no', label_en: 'No' },
         { value: 'yes', label_en: 'Yes' },
+        { value: 'union_oss', label_en: 'No separate choice, but registered for the Union OSS' },
         { value: 'not_sure', label_en: 'Not sure' },
       ],
       open_text_en: 'Whether you have opted for taxation in the destination country is still open.',
@@ -169,6 +182,9 @@ export const EU_INTRA_DISTANCE_SALES_OSS: OssRule = {
       destination_from_excess: 'The threshold has been exceeded in the current calendar year. VAT of the destination country applies from the sale that exceeds it.',
       opted: 'You have opted for taxation in the destination country. VAT of the destination country applies to these sales.',
       no_eu_establishment: 'The €10,000 exception is not available to a business without an establishment in the EU. VAT of the destination country generally applies from the first qualifying sale.',
+      non_eu_seat: 'The €10,000 exception is not available to a business with its seat outside the EU, also where it has a fixed establishment in the EU. VAT of the destination country generally applies to these sales.',
+      opted_by_registration: 'You are registered for the Union One-Stop Shop (OSS). From 1 January 2027 this registration counts as choosing taxation in the destination country. VAT of the destination country applies to these sales.',
+      registration_from_2027: 'You are registered for the Union One-Stop Shop (OSS). From 1 January 2027 this registration counts as choosing taxation in the destination country.',
       several_establishments: 'The €10,000 exception is available to a business established in a single EU country. VAT of the destination country generally applies to these sales.',
       dispatch_elsewhere: 'These orders ship from an EU country other than the one where your business is established. VAT of the destination country applies. From 1 January 2027 the rules state expressly that these sales do not count towards the €10,000 threshold.',
       threshold_scope: 'The €10,000 threshold is one EU-wide total, not a threshold per destination country. It counts sales of goods to consumers in other EU countries together with cross-border telecommunications, broadcasting and electronically supplied services to consumers. The current and the previous calendar year are each looked at on their own.',
@@ -182,8 +198,8 @@ export const EU_INTRA_DISTANCE_SALES_OSS: OssRule = {
     { authority: 'European Union', title: DIRECTIVE, url: EUR_LEX_VAT, provision: 'Directive 2006/112/EC, Art. 33(a), Art. 59c, Art. 369b', kind: 'statute', legal_status_as_of: '2025-04-14', last_checked: '2026-12-04', note: 'Lieferort bei Fernverkaeufen, Schwelle, Union OSS. Konsolidierte Fassung vom 14.04.2025.' },
     { authority: 'Bundesministerium der Justiz', title: 'Umsatzsteuergesetz', url: 'https://www.gesetze-im-internet.de/ustg_1980/__3c.html', provision: '§ 3c Abs. 1 und 4 UStG', kind: 'statute', legal_status_as_of: '', edition: USTG, last_checked: '2026-12-04', note: 'Deutschsprachige Referenz zu Lieferort und Schwelle.' },
     { authority: 'Bundesministerium der Justiz', title: 'Umsatzsteuergesetz', url: 'https://www.gesetze-im-internet.de/ustg_1980/__18j.html', provision: '§ 18j UStG', kind: 'statute', legal_status_as_of: '', edition: USTG, last_checked: '2026-12-04', note: 'Deutschsprachige Referenz zu Union OSS.' },
-    { authority: 'European Commission', title: 'One Stop Shop', url: 'https://vat-one-stop-shop.ec.europa.eu/one-stop-shop_en', provision: 'Overview page', kind: 'official_guidance', legal_status_as_of: '', last_checked: '2026-12-04', note: 'Aus der Session nicht abrufbar; Pruefdatum der Mitgruenderin. Stand der Seite offen: ob sie einen eigenen Stand nennt, hat hier niemand bestaetigt.' },
-    { authority: 'European Union', title: 'Richtlinie (EU) 2025/516', url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ%3AL_202500516#page=9', provision: 'Directive (EU) 2025/516, Art. 2(4), p. 9', kind: 'statute', legal_status_as_of: '', last_checked: '2026-12-04', note: 'Art. 59c in der Fassung ab 01.01.2027. Stand offen.' },
+    { authority: 'European Commission', title: 'One Stop Shop', url: 'https://vat-one-stop-shop.ec.europa.eu/one-stop-shop_en', provision: 'Overview page', kind: 'official_guidance', legal_status_as_of: '', edition: 'Webseite ohne eigenen Versionsstand; geprüft am 04.12.2026', last_checked: '2026-12-04', note: 'Aus der Session nicht abrufbar. Dass die Seite keinen eigenen Versionsstand nennt, hat die Mitgruenderin am 04.12.2026 bestaetigt.' },
+    { authority: 'European Union', title: 'Richtlinie (EU) 2025/516', url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ%3AL_202500516#page=9', provision: 'Directive (EU) 2025/516, Art. 2(4), p. 9', kind: 'statute', legal_status_as_of: '2025-03-11', edition: 'vom 11.03.2025, veröffentlicht am 25.03.2025; die Änderung gilt ab 01.01.2027', last_checked: '2026-12-04', note: 'Art. 59c in der Fassung ab 01.01.2027. Stand wie von der Mitgruenderin genannt.' },
     { authority: 'European Commission', title: 'Explanatory Notes, revised for 1 January 2027', url: 'https://vat-one-stop-shop.ec.europa.eu/document/download/774b31ca-03c6-4fb1-8209-9e447aeeb1e9_en?filename=Explanatory+Notes_revised_1Jan2027_0.pdf#page=44', provision: 'Section 3.2.7a, p. 44', kind: 'official_guidance', legal_status_as_of: '2027-01-01', last_checked: '2026-12-04', note: 'Erlaeuterungen zum Stand ab 01.01.2027: Versand aus einem anderen als dem Niederlassungsmitgliedstaat zaehlt nicht zur Schwelle.' },
   ],
   review: { status: 'draft' },
@@ -217,13 +233,15 @@ export interface OssRuleAnswers {
   /** EU-Laender, aus denen versendet wird, soweit bekannt. Ein Markt, der nur
    *  aus sich selbst beliefert wird, ist kein Fernverkauf. */
   euDispatchCountries: string[] | null;
-  establishment: 'one_eu' | 'several_eu' | 'non_eu' | 'not_sure' | null;
+  establishment: 'one_eu' | 'several_eu' | 'non_eu_with_eu_fe' | 'non_eu' | 'not_sure' | null;
   /** Beginnt der Versand im (einzigen) Mitgliedstaat der Niederlassung? */
   dispatchFromEstablishment: 'yes' | 'no' | 'not_sure' | null;
   /** EU-weite Summe netto in Euro, wenn bekannt; sonst die Antwort der Frage. */
   thresholdPreviousYear: Threshold;
   thresholdCurrentYear: Threshold;
-  optedDestination: 'yes' | 'no' | 'not_sure' | null;
+  /** `union_oss`: keine eigene Wahl, aber fuer Union OSS registriert. Ab
+   *  01.01.2027 gilt die Registrierung als Wahl (Richtlinie (EU) 2025/516). */
+  optedDestination: 'yes' | 'no' | 'union_oss' | 'not_sure' | null;
 }
 
 /** Ob der Versand im Niederlassungsstaat beginnt — nur dort aus den
@@ -261,7 +279,10 @@ export interface OssCheck {
 }
 
 /** Wertet EINE Regel aus, gleich in welchem Status. Die Risk Map liest `ossChecks`. */
-export function evaluateOssRule(rule: OssRule, a: OssRuleAnswers): OssCheck | null {
+/** Ab diesem Tag gilt Art. 59c in der Fassung der Richtlinie (EU) 2025/516. */
+export const OSS_2027 = '2027-01-01';
+
+export function evaluateOssRule(rule: OssRule, a: OssRuleAnswers, today: string = new Date().toISOString().slice(0, 10)): OssCheck | null {
   if (!a.offering.includes('physical')) return null;
   if (a.customers !== 'consumers' && a.customers !== 'both') return null;
   if (!a.channels.includes('own-site')) return null;
@@ -289,12 +310,17 @@ export function evaluateOssRule(rule: OssRule, a: OssRuleAnswers): OssCheck | nu
     const limit = rule.threshold.net_eur;
     const over = (v: Threshold): boolean | null => typeof v === 'number' ? v > limit : v === 'over' ? true : v === 'not_over' ? false : null;
     if (a.establishment === 'non_eu') { taxation = 'destination'; notes.push(t.no_eu_establishment); }
+    else if (a.establishment === 'non_eu_with_eu_fe') { taxation = 'destination'; notes.push(t.non_eu_seat); }
     else if (a.establishment === 'several_eu') { taxation = 'destination'; notes.push(t.several_establishments); }
     else if (a.establishment !== 'one_eu') miss('establishment');
     else if (a.dispatchFromEstablishment === 'no') { taxation = 'destination'; notes.push(t.dispatch_elsewhere); }
     else if (a.dispatchFromEstablishment !== 'yes') miss('dispatch_origin');
     else if (a.optedDestination === 'yes') { taxation = 'destination'; notes.push(t.opted); }
+    else if (a.optedDestination === 'union_oss' && today >= OSS_2027) { taxation = 'destination'; notes.push(t.opted_by_registration); }
     else {
+      // Vor dem 01.01.2027 ist die Registrierung allein noch keine Wahl.
+      const noChoice = a.optedDestination === 'no' || a.optedDestination === 'union_oss';
+      if (a.optedDestination === 'union_oss') notes.push(t.registration_from_2027);
       const prev = over(a.thresholdPreviousYear), cur = over(a.thresholdCurrentYear);
       if (prev === true) { taxation = 'destination'; notes.push(t.destination_previous_year); }
       else if (prev === null) {
@@ -304,7 +330,7 @@ export function evaluateOssRule(rule: OssRule, a: OssRuleAnswers): OssCheck | nu
       }
       else if (cur === true) { taxation = 'destination_from_excess'; notes.push(t.destination_from_excess); }
       else if (cur === null) miss('threshold_current');
-      else if (a.optedDestination === 'no') { taxation = 'origin'; notes.push(t.origin); }
+      else if (noChoice) { taxation = 'origin'; notes.push(t.origin); }
       else miss('opted_destination');
       notes.push(t.threshold_scope);
     }
@@ -354,9 +380,9 @@ export function ossQuestions(rule: OssRule, a: OssRuleAnswers): OssRuleInput[] {
 }
 
 /** Was die Risk Map bekommt: nur aus FREIGEGEBENEN Regeln. */
-export function ossChecks(a: OssRuleAnswers, rules: OssRule[] = OSS_RULES): OssCheck[] {
+export function ossChecks(a: OssRuleAnswers, rules: OssRule[] = OSS_RULES, opts: { includeDrafts?: boolean; today?: string } = {}): OssCheck[] {
   return rules
-    .filter((r) => released(r) && validateOssRule(r).length === 0)
-    .map((r) => evaluateOssRule(r, a))
+    .filter((r) => (released(r) || !!opts.includeDrafts) && validateOssRule(r).length === 0)
+    .map((r) => evaluateOssRule(r, a, opts.today))
     .filter((c): c is OssCheck => c !== null);
 }

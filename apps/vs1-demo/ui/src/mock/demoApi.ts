@@ -1,4 +1,4 @@
-import { isKnownCountry, countryPhases, assessmentOf, STORAGE_RULES, type StorageRule } from '@complihub/compliance-engine';
+import { isKnownCountry, countryPhases, assessmentOf, vatChecksFor, STORAGE_RULES, type StorageRule } from '@complihub/compliance-engine';
 
 // VORSCHAU eines Regelentwurfs, nur im lokalen Mock und nur mit gesetztem
 // Schalter VITE_STORAGE_DRAFT_PREVIEW=1: Entwuerfe werden wie freigegeben
@@ -515,7 +515,7 @@ const titled = (p: (typeof PROVIDERS)[number], i: number) => {
 function search(body: unknown) {
   // runSearch schickt die Bereiche als `domains` (der Server erwartet das so);
   // `categories` bleibt als zweite Schreibweise stehen.
-  const req = (body ?? {}) as { domains?: unknown; categories?: unknown; country?: unknown; structured_answers?: { markets?: unknown; details?: unknown } };
+  const req = (body ?? {}) as { domains?: unknown; categories?: unknown; country?: unknown; structured_answers?: { markets?: unknown; details?: unknown }; preview_rules?: unknown };
   const asked = Array.isArray(req.domains) && req.domains.length ? req.domains
     : Array.isArray(req.categories) && req.categories.length ? req.categories
     : null;
@@ -563,7 +563,12 @@ function search(body: unknown) {
   const outside = matching.length ? [] : providers
     .filter((p) => p.match_basis.country_covered)
     .map(({ match: _m, match_tier: _t, price_range: _pr, timeline_days: _td, ...rest }, j) => ({ ...rest, title: `Verified Provider ${LETTER(j)}`, letter: LETTER(j) }));
-  return { ok: true, providers: matching, providers_outside: outside, laws: anyKnown ? LAWS : [], coverage: { markets: knownMarkets, areas: requested, covered }, market_phase, assessment: assessmentOf({ markets: req.structured_answers?.markets, country: req.country, details: req.structured_answers?.details }, mockStorageRules()) };
+  return { ok: true, providers: matching, providers_outside: outside, laws: anyKnown ? LAWS : [], coverage: { markets: knownMarkets, areas: requested, covered }, market_phase, assessment: (() => {
+    const input = { markets: req.structured_answers?.markets, country: req.country, details: req.structured_answers?.details };
+    // Wie die API: Entwurfszeilen nur, wenn die Testansicht darum bittet.
+    const preview = req.preview_rules === true;
+    return { ...assessmentOf(input, mockStorageRules()), vat: { preview, checks: vatChecksFor(input, { includeDrafts: preview }) } };
+  })() };
 }
 
 type MockDetail = {

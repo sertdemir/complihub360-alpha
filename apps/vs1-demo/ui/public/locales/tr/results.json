@@ -518,8 +518,16 @@
     "profileBodyGeneric": "Bu profile aynı pazarda çalışan ancak talep ettiğiniz alanda çalışmayan sağlayıcılardan ulaştınız. Buradan rezervasyon sunulmuyor."
   },
   "outsideTag": "Seçtiğiniz alanların dışında",
-  "moreChecks": {"show_one": "{{count}} kontrol daha göster", "show_other": "{{count}} kontrol daha göster", "hide": "Daha az kontrol göster"},
-  "existingBusiness": {"title": "Mevcut işiniz", "text": "Bu Risk Map sorduğunuz pazarları kapsar. {{countries}} bölgesindeki mevcut işiniz buna dahil değildir.", "action": "Mevcut işimi de incele"},
+  "moreChecks": {
+    "show_one": "{{count}} kontrol daha göster",
+    "show_other": "{{count}} kontrol daha göster",
+    "hide": "Daha az kontrol göster"
+  },
+  "existingBusiness": {
+    "title": "Mevcut işiniz",
+    "text": "Bu Risk Map sorduğunuz pazarları kapsar. {{countries}} bölgesindeki mevcut işiniz buna dahil değildir.",
+    "action": "Mevcut işimi de incele"
+  },
   "seatTag": "İşletmenizin merkezi orada olduğu için",
   "plannedTag": "planlanan",
   "duePlanned": "orada başladığınızda",
@@ -617,5 +625,9 @@
     "inSelection": "Seçiminizde",
     "saveFailed": "Bu işe yaramadı. Lütfen tekrar deneyin.",
     "saveFull": "Seçiminiz en fazla 200 sağlayıcı alır. Bir başkasını eklemek için “Kaydedilen Sağlayıcılar” bölümünden birini kaldırın."
+  },
+  "vat": {
+    "preview": "Test görünümü: Bu kontrol henüz onaylanmamış bir kuraldan gelmektedir (sürüm {{version}}).",
+    "sources": "Kaynaklar"
   }
 }

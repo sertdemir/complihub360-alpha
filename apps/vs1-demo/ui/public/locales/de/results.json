@@ -518,8 +518,16 @@
     "profileBodyGeneric": "Sie kommen von Anbietern, die im selben Markt arbeiten, aber nicht in dem angefragten Bereich. Eine Buchung bieten wir von hier aus nicht an."
   },
   "outsideTag": "Außerhalb Ihrer gewählten Bereiche",
-  "moreChecks": {"show_one": "{{count}} weitere Prüfung anzeigen", "show_other": "{{count}} weitere Prüfungen anzeigen", "hide": "Weniger Prüfungen anzeigen"},
-  "existingBusiness": {"title": "Ihr bestehendes Geschäft", "text": "Diese Risk Map umfasst die Märkte, nach denen Sie gefragt haben. Ihr bestehendes Geschäft in {{countries}} gehört nicht dazu.", "action": "Auch mein bestehendes Geschäft prüfen"},
+  "moreChecks": {
+    "show_one": "{{count}} weitere Prüfung anzeigen",
+    "show_other": "{{count}} weitere Prüfungen anzeigen",
+    "hide": "Weniger Prüfungen anzeigen"
+  },
+  "existingBusiness": {
+    "title": "Ihr bestehendes Geschäft",
+    "text": "Diese Risk Map umfasst die Märkte, nach denen Sie gefragt haben. Ihr bestehendes Geschäft in {{countries}} gehört nicht dazu.",
+    "action": "Auch mein bestehendes Geschäft prüfen"
+  },
   "seatTag": "Weil Ihr Unternehmen dort seinen Sitz hat",
   "plannedTag": "geplant",
   "duePlanned": "sobald Sie dort starten",
@@ -617,5 +625,9 @@
     "inSelection": "In Ihrer Auswahl",
     "saveFailed": "Das hat nicht geklappt. Bitte versuchen Sie es erneut.",
     "saveFull": "Ihre Auswahl fasst bis zu 200 Anbieter. Entfernen Sie einen unter „Gespeicherte Anbieter“, um einen weiteren hinzuzufügen."
+  },
+  "vat": {
+    "preview": "Testansicht: Dieser Prüfpunkt stammt aus einer Regel, die noch nicht freigegeben ist (Version {{version}}).",
+    "sources": "Quellen"
   }
 }

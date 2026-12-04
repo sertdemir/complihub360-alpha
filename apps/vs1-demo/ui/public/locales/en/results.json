@@ -568,8 +568,16 @@
     "saveFull": "Your selection holds up to 200 providers. Remove one under Saved Providers to add another."
   },
   "outsideTag": "Outside the areas you chose",
-  "moreChecks": {"show_one": "See {{count}} more check", "show_other": "See {{count}} more checks", "hide": "Show fewer checks"},
-  "existingBusiness": {"title": "Your existing business", "text": "This Risk Map covers the markets you asked about. Your existing business in {{countries}} is not part of it.", "action": "Also review my existing business"},
+  "moreChecks": {
+    "show_one": "See {{count}} more check",
+    "show_other": "See {{count}} more checks",
+    "hide": "Show fewer checks"
+  },
+  "existingBusiness": {
+    "title": "Your existing business",
+    "text": "This Risk Map covers the markets you asked about. Your existing business in {{countries}} is not part of it.",
+    "action": "Also review my existing business"
+  },
   "seatTag": "Because your business is established there",
   "plannedTag": "planned",
   "duePlanned": "once you start there",
@@ -617,5 +625,9 @@
       }
     },
     "notAssessed": "We haven’t assessed this storage scenario in {{country}} yet. This doesn’t mean there are no obligations."
+  },
+  "vat": {
+    "preview": "Test view: this check comes from a rule that is not released yet (version {{version}}).",
+    "sources": "Sources"
   }
 }
