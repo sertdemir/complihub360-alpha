@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { EU_DIRECT_IMPORT_VAT_IOSS as RULE, IMPORT_RULES, validateImportRule, evaluateImportRule, importChecks, intrinsicValueEur, type ImportRule, type ImportRuleAnswers } from '../import-rules';
+import { EU_DIRECT_IMPORT_VAT_IOSS as RULE, DE_IMPORT_VAT_PLACE_OF_SUPPLY as DE_RULE, IMPORT_RULES, IMPORT_FOLLOW_UPS, validateImportRule, validateImportFollowUp, evaluateImportRule, importChecks, importQuestions, shipsFromOfStock, destinationAloneNoLongerLikely, intrinsicValueEur, type ImportRule, type ImportFollowUpRule, type ImportRuleAnswers } from '../import-rules';
 
 // Abnahmefaelle der Mitgruenderin (Beta-Feedback 03.12.2026, Abschnitt 2):
 // Nicht-Verbrauchsteuerware, eigener US-Shop, Privatkunden, US-Versand.
@@ -12,7 +12,7 @@ const base: ImportRuleAnswers = {
   exciseGoods: 'no',
   intrinsicValue: 150,
   iossUse: 'yes',
-  importVatPayer: null,
+  importVatDebtor: null,
 };
 const run = (over: Partial<ImportRuleAnswers>) => evaluateImportRule(RULE, { ...base, ...over });
 
@@ -62,7 +62,7 @@ describe('acceptance cases', () => {
   });
 
   it('DE at 150.01: not under the current rule', () => {
-    const c = run({ intrinsicValue: 150.01, importVatPayer: 'customer' })!;
+    const c = run({ intrinsicValue: 150.01, importVatDebtor: 'customer' })!;
     expect(c.ioss_option).toBe(false);
     expect(c.open).toEqual([]);
   });
@@ -91,27 +91,27 @@ describe('acceptance cases', () => {
     expect(c.notes.join(' ')).not.toContain('is an option');
   });
 
-  it('unknown import role without IOSS: named as open, no German follow-up assumed', () => {
-    const c = run({ iossUse: 'no', importVatPayer: 'not_sure' })!;
+  it('unknown import role without IOSS in DE: named as open, no German follow-up assumed', () => {
+    const c = run({ iossUse: 'no', importVatDebtor: 'not_sure' })!;
     expect(c.state).toBe('open');
-    expect(c.open.map((o) => o.key)).toEqual(['import_vat_payer']);
+    expect(c.open.map((o) => o.key)).toEqual(['import_vat_debtor']);
     expect(c.follow_ups).toEqual([]);
   });
 
-  it('excise goods, EU stock or a destination outside the EU: nothing from this rule', () => {
-    expect(run({ exciseGoods: 'yes' })).toBeNull();
+  it('EU stock or a destination outside the EU: nothing from this rule', () => {
     expect(run({ shipsFrom: 'eu_stock' })).toBeNull();
     expect(run({ plannedMarkets: ['US', 'CH'] })).toBeNull();
   });
 
-  it('without IOSS and the seller pays import VAT in DE: triggers the separate German check', () => {
-    const c = run({ iossUse: 'no', importVatPayer: 'seller' })!;
-    expect(c.follow_ups).toEqual(['de-import-vat-place-of-supply']);
+  it('without IOSS and the seller owes import VAT in DE: triggers the separate German check', () => {
+    const c = run({ iossUse: 'no', importVatDebtor: 'seller_or_agent' })!;
+    expect(c.follow_ups.map((f) => f.id)).toEqual(['de-import-vat-place-of-supply']);
+    expect(c.follow_ups[0].text).toBe(DE_RULE.text_en);
     expect(c.state).toBe('likely');
   });
 
   it('does not carry the German check over to France', () => {
-    expect(run({ plannedMarkets: ['FR'], iossUse: 'no', importVatPayer: 'seller' })!.follow_ups).toEqual([]);
+    expect(run({ plannedMarkets: ['FR'], iossUse: 'no', importVatDebtor: 'seller_or_agent' })!.follow_ups).toEqual([]);
   });
 });
 
@@ -127,13 +127,110 @@ describe('what does not trigger the rule', () => {
 
 describe('wording', () => {
   it('never says IOSS is required and never rates a local registration', () => {
-    for (const over of [{}, { intrinsicValue: 200 as const, importVatPayer: 'seller' as const }, { iossUse: 'no' as const, importVatPayer: 'seller' as const }]) {
+    for (const over of [{}, { intrinsicValue: 200 as const, importVatDebtor: 'seller_or_agent' as const }, { iossUse: 'no' as const, importVatDebtor: 'seller_or_agent' as const }, { exciseGoods: 'yes' as const }]) {
       const c = run(over)!;
-      const all = [c.title, c.explanation, ...c.notes, ...c.open.map((o) => o.text)].join(' ');
+      const all = [c.title, c.explanation, ...c.notes, ...c.open.map((o) => o.text), ...c.follow_ups.map((f) => f.text)].join(' ');
       expect(all).not.toMatch(/required|must |registration/i);
     }
   });
   it('current sales make it current', () => {
     expect(run({ currentMarkets: ['DE'], plannedMarkets: ['FR'] })!.phase).toBe('current');
+  });
+});
+
+// Fassung 2 (Mitgruenderin 04.12.2026).
+describe('version 2', () => {
+  it('excise goods: the import VAT check stays, only the IOSS option goes', () => {
+    const c = run({ exciseGoods: 'yes', importVatDebtor: 'customer' })!;
+    expect(c).not.toBeNull();
+    expect(c.ioss_option).toBe(false);
+    expect(c.explanation).toContain('import VAT');
+    expect(c.notes).toContain(RULE.result.texts_en.excise_no_ioss);
+    expect(c.notes).not.toContain(RULE.result.texts_en.ioss_option);
+    // Der Sachwert aendert hier nichts mehr: weder offen noch gefragt.
+    expect(run({ exciseGoods: 'yes', intrinsicValue: null, importVatDebtor: 'customer' })!.open).toEqual([]);
+  });
+
+  it('mixed values: both cases are shown', () => {
+    const c = run({ intrinsicValue: 'mixed', importVatDebtor: 'customer' })!;
+    expect(c.notes).toContain(RULE.result.texts_en.ioss_option);
+    expect(c.notes).toContain(RULE.result.texts_en.over_threshold);
+  });
+
+  it('says "generally" about the intermediary', () => {
+    expect(RULE.result.texts_en.ioss_option).toContain('generally needs an EU-established intermediary');
+  });
+
+  it('both shipping routes: the direct branch is assessed here', () => {
+    expect(run({ shipsFrom: 'both' })!.ioss_option).toBe(true);
+  });
+
+  it('the import role is only open where it changes something: Germany, without IOSS', () => {
+    expect(run({ plannedMarkets: ['FR'], iossUse: 'no' })!.open).toEqual([]);
+    expect(run({ iossUse: 'yes' })!.open).toEqual([]);
+    expect(run({ iossUse: 'no' })!.open.map((o) => o.key)).toEqual(['import_vat_debtor']);
+  });
+
+  it('over the threshold, excise goods no longer matter', () => {
+    expect(run({ intrinsicValue: 200, exciseGoods: null, importVatDebtor: 'customer' })!.open).toEqual([]);
+  });
+
+  it('the German follow-up is its own draft and reaches the risk map only when released itself', () => {
+    expect(IMPORT_FOLLOW_UPS).toContain(DE_RULE);
+    expect(DE_RULE.review.status).toBe('draft');
+    expect(validateImportFollowUp(DE_RULE)).toEqual([]);
+    const src = { ...RULE.sources[4], legal_status_as_of: '2026-12-04' };
+    const main: ImportRule = { ...RULE, sources: [src], review: { status: 'released', reviewer: 'REV-TEST', reviewed_on: '2026-12-04' } };
+    const answers = { ...base, iossUse: 'no' as const, importVatDebtor: 'seller_or_agent' as const };
+    const withDraft = importChecks(answers, [main]);
+    expect(withDraft).toHaveLength(1);
+    expect(withDraft[0].follow_ups).toEqual([]);
+    const fu: ImportFollowUpRule = { ...DE_RULE, sources: [src], review: main.review };
+    expect(importChecks(answers, [main], [fu])[0].follow_ups).toHaveLength(1);
+  });
+});
+
+describe('keeping the wizard lean', () => {
+  it('reads the shipping origin from the stock answers', () => {
+    expect(shipsFromOfStock(['US'])).toBe('non_eu');
+    expect(shipsFromOfStock(['DE'])).toBe('eu_stock');
+    expect(shipsFromOfStock(['US', 'DE'])).toBe('both');
+    expect(shipsFromOfStock([])).toBeNull();
+    expect(shipsFromOfStock(null)).toBeNull();
+  });
+
+  const blank: ImportRuleAnswers = { ...base, shipsFrom: null, exciseGoods: null, intrinsicValue: null, iossUse: null, importVatDebtor: null };
+  const keys = (a: ImportRuleAnswers) => importQuestions(RULE, a).map((q) => q.key);
+
+  it('asks for the origin only when the answers do not show it', () => {
+    expect(keys(blank)).toEqual(['ships_from']);
+    expect(keys({ ...blank, customers: 'businesses' })).toEqual([]);
+    expect(keys({ ...blank, shipsFrom: 'eu_stock' })).toEqual([]);
+  });
+
+  it('asks only what still changes the result', () => {
+    // Deutschland, ohne IOSS-Entscheidung: die Einfuhrrolle zaehlt schon.
+    expect(keys({ ...blank, shipsFrom: 'non_eu' })).toEqual(['intrinsic_value', 'excise_goods', 'import_vat_debtor']);
+    expect(keys({ ...blank, shipsFrom: 'non_eu', plannedMarkets: ['FR'] })).toEqual(['intrinsic_value', 'excise_goods']);
+    expect(keys({ ...blank, shipsFrom: 'non_eu', plannedMarkets: ['FR'], intrinsicValue: 'over_150' })).toEqual([]);
+    expect(keys({ ...blank, shipsFrom: 'non_eu', plannedMarkets: ['FR'], intrinsicValue: 'up_to_150', exciseGoods: 'no' })).toEqual(['ioss_use']);
+    expect(keys({ ...blank, shipsFrom: 'non_eu', plannedMarkets: ['FR'], exciseGoods: 'yes' })).toEqual([]);
+  });
+
+  it('does not ask again after "Not sure"', () => {
+    expect(keys({ ...blank, shipsFrom: 'non_eu', plannedMarkets: ['FR'], intrinsicValue: 'not_sure', exciseGoods: 'no' })).toEqual([]);
+  });
+});
+
+describe('the general VAT row', () => {
+  it('stays as it is while the rule is a draft', () => {
+    expect(destinationAloneNoLongerLikely(base)).toBe(false);
+  });
+  it('a released rule takes its place for confirmed direct shipping only', () => {
+    const src = { ...RULE.sources[4], legal_status_as_of: '2026-12-04' };
+    const main: ImportRule = { ...RULE, sources: [src], review: { status: 'released', reviewer: 'REV-TEST', reviewed_on: '2026-12-04' } };
+    expect(destinationAloneNoLongerLikely(base, [main])).toBe(true);
+    expect(destinationAloneNoLongerLikely({ ...base, shipsFrom: 'both' }, [main])).toBe(false);
+    expect(destinationAloneNoLongerLikely({ ...base, shipsFrom: 'not_sure' }, [main])).toBe(false);
   });
 });

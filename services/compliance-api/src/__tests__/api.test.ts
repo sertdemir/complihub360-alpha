@@ -463,6 +463,39 @@ describe('auth gate', () => {
         expect(noAnchor.body.errorCode).toBe('VALIDATION_ERROR');
     });
 
+    // Beta-Nachtest 04.12.2026 (Build bf04b522): ein neues Konto zeigte nach
+    // EINER Gastbewertung 22 Risk Maps — alle aelteren Gastbewertungen aus
+    // demselben Browserprofil gingen beim Signup mit an das Konto.
+    describe('signup adoption', () => {
+        const save = (guest_key: string, market: string) => api('/api/v1/session', { method: 'POST', auth: 'none', body: JSON.stringify({ guest_key, country: 'US', markets: [market], categories: ['tax-vat'], answers: { country: 'US', markets: [market] } }) });
+        const owned = (guest_key: string) => db.sessions.filter((s: any) => s.guest_key === guest_key && s.user_id === USER_ID).map((s: any) => s.id);
+
+        it('claims the assessment just made, not the older ones from the same browser', async () => {
+            const old1 = await save('guest-adopt-01', 'DE');
+            const old2 = await save('guest-adopt-01', 'FR');
+            db.sessions.find((s: any) => s.id === old1.body.id).created_at = '2026-12-03T22:45:00Z';
+            db.sessions.find((s: any) => s.id === old2.body.id).created_at = '2026-12-03T22:46:00Z';
+            const fresh = await save('guest-adopt-01', 'IT');
+            db.sessions.find((s: any) => s.id === fresh.body.id).created_at = '2026-12-04T18:11:00Z';
+            const res = await api('/api/v1/auth/adopt', { method: 'POST', auth: 'jwt', body: JSON.stringify({ guest_key: 'guest-adopt-01' }) });
+            expect(res.status).toBe(200);
+            expect(res.body.adopted).toBe(1);
+            expect(owned('guest-adopt-01')).toEqual([fresh.body.id]);
+        });
+
+        it('leaves a session of another account and an archived one alone', async () => {
+            const fremd = randomUUID();
+            const other = await save('guest-adopt-02', 'DE');
+            const archived = await save('guest-adopt-02', 'FR');
+            Object.assign(db.sessions.find((s: any) => s.id === other.body.id), { user_id: fremd, created_at: '2026-12-04T10:00:00Z' });
+            Object.assign(db.sessions.find((s: any) => s.id === archived.body.id), { status: 'archived', created_at: '2026-12-04T11:00:00Z' });
+            const res = await api('/api/v1/auth/adopt', { method: 'POST', auth: 'jwt', body: JSON.stringify({ guest_key: 'guest-adopt-02' }) });
+            expect(res.body.adopted).toBe(0);
+            expect(owned('guest-adopt-02')).toEqual([]);
+            expect(db.sessions.find((s: any) => s.id === other.body.id).user_id).toBe(fremd);
+        });
+    });
+
     // Beta-Nachtest 03.12.2026 (Build f3a32afe): ein neues Konto hatte nach
     // EINER Gastbewertung zwei bis drei gleiche Risk Maps. Die Ergebnisseite
     // speichert bei jedem Aufruf ohne `?session=`.
@@ -4348,13 +4381,14 @@ describe('Review-Arbeitsplatz (6A/7A/8A): nur Admin, Zell-Aktionen, Gate', () =>
         expect(d.status).toBe(200);
         const datenschutz = d.body.matrix.find((m: any) => m.service_id === privacyId);
         expect(datenschutz.regulated).toBe(false);
-        expect(datenschutz.cells[0].licence).toEqual({ required: false, state: 'not_required', expires_at: null });
+        expect(datenschutz.cells[0].licence).toEqual({ required: false, state: 'not_required', expires_at: null, evidence_ids: [] });
         const steuer = d.body.matrix.find((m: any) => m.service_id === svc.body.service.id);
         expect(steuer.regulated).toBe(true);
         const byLand = Object.fromEntries(steuer.cells.map((c: any) => [c.country_code, c.licence]));
         expect(byLand).toEqual({
-            DE: { required: true, state: 'reviewed', expires_at: '2099-03-31' },
-            AT: { required: true, state: 'expired', expires_at: '2026-01-31' },
+            // `evidence_ids`: das Dokument hinter dem Stand — die Zelle fuehrt dorthin.
+            DE: { required: true, state: 'reviewed', expires_at: '2099-03-31', evidence_ids: [expect.any(String)] },
+            AT: { required: true, state: 'expired', expires_at: '2026-01-31', evidence_ids: [expect.any(String)] },
         });
     });
 

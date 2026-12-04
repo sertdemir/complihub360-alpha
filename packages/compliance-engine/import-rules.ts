@@ -9,8 +9,13 @@
 //    allein loest nichts aus.
 //  - IOSS ist eine OPTION, nie eine Pflicht. Die Regel sagt nie "required".
 //  - Aus dem Zielland wird keine lokale Registrierung abgeleitet.
-//  - Fehlt Sachwert, IOSS-Nutzung oder Einfuhrrolle, wird genau das als
-//    offen genannt.
+//  - Eine Angabe wird nur dann erfragt oder als offen genannt, wenn ihre
+//    Antwort das Ergebnis aendert (Fassung 2, 04.12.2026).
+//  - Einfuhrumsatzsteuer und IOSS sind zwei Aussagen: Bei
+//    verbrauchsteuerpflichtiger Ware bleibt der Hinweis zur
+//    Einfuhrumsatzsteuer, nur die IOSS-Option entfaellt.
+//  - Der deutsche Folgepunkt (§ 3 Abs. 8 UStG) ist eine EIGENE Regel mit
+//    eigener Freigabe und gilt nur fuer Deutschland.
 //  - Nicht mit der Lagerregel zusammenlegen.
 //
 // Was die Engine aus der Regel macht, steht in `evaluateImportRule` und nicht
@@ -24,8 +29,10 @@
 import { EU27 } from './eu.js';
 import type { RuleSource } from './storage-rules.js';
 
+export type ImportInputKey = 'ships_from' | 'excise_goods' | 'intrinsic_value' | 'ioss_use' | 'import_vat_debtor';
+
 export interface ImportRuleInput {
-  key: 'ships_from' | 'excise_goods' | 'intrinsic_value' | 'ioss_use' | 'import_vat_payer';
+  key: ImportInputKey;
   question_en: string;
   options: Array<{ value: string; label_en: string }>;
   /** Der Satz, mit dem die fehlende Angabe als offen genannt wird. */
@@ -52,14 +59,26 @@ export interface ImportRule {
     texts_en: {
       ioss_option: string;
       over_threshold: string;
+      excise_no_ioss: string;
       with_ioss: string;
-      de_follow_up: string;
       territory_note: string;
     };
     priority: 'critical' | 'high' | 'medium' | 'low';
   };
   sources: RuleSource[];
   review: { status: 'draft' | 'reviewed' | 'released'; reviewer?: string; reviewed_on?: string };
+}
+
+/** Eine eigene Pruefung, die eine Einfuhrregel nur ausloest, nicht
+ *  beantwortet. Eigene Quelle, eigene Freigabe, ein Land. */
+export interface ImportFollowUpRule {
+  id: 'de-import-vat-place-of-supply';
+  version: number;
+  jurisdiction: string;
+  title_en: string;
+  text_en: string;
+  sources: RuleSource[];
+  review: ImportRule['review'];
 }
 
 /** Sachwert einer Sendung: der Warenpreis. Getrennt ausgewiesene Transport-
@@ -70,19 +89,22 @@ export function intrinsicValueEur(v: { goodsPrice: number; transportAndInsurance
   return v.statedSeparately ? v.goodsPrice : v.goodsPrice + extra;
 }
 
-/** ENTWURF — nicht freigegeben, wirkt nicht.
+const EUR_LEX_VAT = 'https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02006L0112-20250320';
+
+/** ENTWURF, Fassung 2 — nicht freigegeben, wirkt nicht.
  *
- *  Inhalt: Vorgabe der Mitgruenderin vom 03.12.2026. Englischer Wortlaut,
- *  Fragen, Antwortoptionen, Titel und Prioritaet stammen aus der Umsetzung und
- *  stehen mit zur Freigabe.
+ *  Inhalt: Vorgaben der Mitgruenderin vom 03.12. und 04.12.2026. Englischer
+ *  Wortlaut, Fragen, Antwortoptionen, Titel und Prioritaet stammen aus der
+ *  Umsetzung und stehen mit zur Freigabe.
  *
- *  OFFEN AN DEN QUELLEN: Keine der Seiten war aus der Entwicklungsumgebung
- *  abrufbar. Behoerde, Link und Fundstelle stehen so da, wie die Mitgruenderin
- *  sie genannt hat; Titel, Stand und `last_checked` sind leer und nicht aus
- *  dem Gedaechtnis ergaenzt. */
+ *  OFFEN AN DEN QUELLEN: Aus der Entwicklungsumgebung war nur die Seite der
+ *  EU-Kommission zum Mehrwertsteuergebiet lesbar (04.12.2026). EUR-Lex und
+ *  gesetze-im-internet.de waren nicht abrufbar; dort stehen Behoerde, Link und
+ *  Fundstelle so, wie die Mitgruenderin sie genannt hat, Titel, Stand und
+ *  `last_checked` sind leer und nicht aus dem Gedaechtnis ergaenzt. */
 export const EU_DIRECT_IMPORT_VAT_IOSS: ImportRule = {
   id: 'eu-direct-import-vat-ioss',
-  version: 1,
+  version: 2,
   territory: 'EU_VAT_TERRITORY',
   ioss_threshold: {
     intrinsic_value_eur: 150,
@@ -92,14 +114,14 @@ export const EU_DIRECT_IMPORT_VAT_IOSS: ImportRule = {
   inputs: [
     {
       key: 'ships_from',
-      question_en: 'Where do orders for customers in the EU ship from?',
+      question_en: 'Where do orders for consumers in the EU ship from?',
       options: [
         { value: 'non_eu', label_en: 'Directly from stock outside the EU' },
         { value: 'eu_stock', label_en: 'From stock inside the EU' },
         { value: 'both', label_en: 'Both' },
         { value: 'not_sure', label_en: 'Not sure' },
       ],
-      open_text_en: 'Confirm where orders for customers in the EU ship from.',
+      open_text_en: 'Confirm where orders for consumers in the EU ship from.',
     },
     {
       key: 'excise_goods',
@@ -109,11 +131,11 @@ export const EU_DIRECT_IMPORT_VAT_IOSS: ImportRule = {
         { value: 'yes', label_en: 'Yes' },
         { value: 'not_sure', label_en: 'Not sure' },
       ],
-      open_text_en: 'Confirm whether the shipments contain goods subject to excise duty.',
+      open_text_en: 'Whether the shipments contain goods subject to excise duty is still open. It decides whether the Import One-Stop Shop (IOSS) is an option.',
     },
     {
       key: 'intrinsic_value',
-      question_en: 'What is the value of the goods in a typical shipment, without separately stated transport and insurance costs?',
+      question_en: 'What is the value of the goods per shipment, without separately stated transport and insurance costs?',
       options: [
         { value: 'up_to_150', label_en: 'Up to €150' },
         { value: 'over_150', label_en: 'More than €150' },
@@ -133,14 +155,14 @@ export const EU_DIRECT_IMPORT_VAT_IOSS: ImportRule = {
       open_text_en: 'Whether you will use IOSS is still open.',
     },
     {
-      key: 'import_vat_payer',
-      question_en: 'Who pays the import VAT when the goods arrive?',
+      key: 'import_vat_debtor',
+      question_en: 'For shipments to Germany: who legally owes the import VAT?',
       options: [
         { value: 'customer', label_en: 'The customer' },
-        { value: 'seller', label_en: 'We do, or someone acting for us' },
+        { value: 'seller_or_agent', label_en: 'We do, or someone acting on our behalf' },
         { value: 'not_sure', label_en: 'Not sure' },
       ],
-      open_text_en: 'Who pays the import VAT on arrival is still open. It depends on the rules and the handling in the country of import.',
+      open_text_en: 'For Germany, it is still open who legally owes the import VAT: the customer, or you or someone acting on your behalf. Who hands the amount to the carrier does not decide this.',
     },
   ],
   result: {
@@ -148,50 +170,81 @@ export const EU_DIRECT_IMPORT_VAT_IOSS: ImportRule = {
     title_en: 'Import VAT & IOSS',
     explanation_en: 'Goods shipped directly from outside the EU to consumers in the EU are generally subject to import VAT. Who owes it depends on the rules and the handling in the country of import.',
     texts_en: {
-      ioss_option: 'For shipments with a goods value up to €150, the Import One-Stop Shop (IOSS) is an option: VAT of the destination country is charged at the time of sale and reported centrally. A business established only outside the EU needs an intermediary in the EU for IOSS.',
+      ioss_option: 'For shipments with a goods value up to €150, the Import One-Stop Shop (IOSS) is an option. A business established outside the EU generally needs an EU-established intermediary for IOSS.',
       over_threshold: 'For shipments with a goods value above €150, IOSS is not available under the current rules.',
-      with_ioss: 'With IOSS, the import is exempt from import VAT if the conditions are met, in particular if the valid IOSS number is given in the customs declaration at the latest.',
-      de_follow_up: 'For Germany, check separately whether paying the import VAT yourself moves the place of supply to Germany. This check is specific to Germany.',
+      excise_no_ioss: 'IOSS is not available for shipments with goods subject to excise duty.',
+      with_ioss: 'When IOSS is used, VAT of the destination country is charged at the time of sale. The exemption from import VAT depends on conditions, among them that the valid IOSS number is given in the customs declaration.',
       territory_note: 'Some territories of EU member states are outside the EU VAT area.',
     },
     priority: 'medium',
   },
   sources: [
-    { authority: 'European Union', title: '', url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02006L0112-20250320', provision: 'Directive 2006/112/EC, Art. 2(1)(d), Art. 201, Art. 369y ff.', kind: 'statute', legal_status_as_of: '', last_checked: '', note: 'Einfuhr ohne IOSS.' },
-    { authority: 'European Union', title: '', url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02006L0112-20250320', provision: 'Directive 2006/112/EC, Art. 33(c), Art. 143(1)(ca), Art. 369l–369n, Art. 369s–369t', kind: 'statute', legal_status_as_of: '', last_checked: '', note: 'IOSS als Option, Einfuhrbefreiung, Vermittler.' },
-    { authority: 'European Union', title: '', url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32021D0942', provision: 'Implementing Decision (EU) 2021/942', kind: 'statute', legal_status_as_of: '', last_checked: '', note: 'Drittland-Ausnahme beim Vermittler.' },
+    { authority: 'European Union', title: '', url: EUR_LEX_VAT, provision: 'Directive 2006/112/EC, Art. 2(1)(d), Art. 201', kind: 'statute', legal_status_as_of: '', last_checked: '', note: 'Einfuhr und Steuerschuldner ohne IOSS.' },
+    { authority: 'European Union', title: '', url: EUR_LEX_VAT, provision: 'Directive 2006/112/EC, Art. 143(1)(ca), Art. 369l–369m', kind: 'statute', legal_status_as_of: '', last_checked: '', note: 'IOSS als Option, Einfuhrbefreiung, Vermittler.' },
+    { authority: 'European Union', title: '', url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32021D0942', provision: 'Implementing Decision (EU) 2021/942', kind: 'statute', legal_status_as_of: '', last_checked: '', note: 'Enge Ausnahme vom Vermittler: berechtigte, in Norwegen ansaessige Verkaeufer, die aus Norwegen versenden. Deshalb "generally" im Text.' },
     { authority: 'European Union', title: '', url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A02015R2446-20260701#page=8', provision: 'Delegated Regulation (EU) 2015/2446, Art. 1(48)', kind: 'statute', legal_status_as_of: '', last_checked: '', note: 'Sachwert.' },
-    { authority: 'European Commission', title: '', url: 'https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/territorial-scope_en', provision: 'Territorial scope', kind: 'official_guidance', legal_status_as_of: '', last_checked: '', note: 'EU-Mehrwertsteuergebiet.' },
-    { authority: 'Bundesministerium der Justiz', title: '', url: 'https://www.gesetze-im-internet.de/ustg_1980/__3.html', provision: '§ 3 Abs. 8 UStG', kind: 'statute', legal_status_as_of: '', last_checked: '', note: 'Nur fuer die separate deutsche Pruefung.' },
+    { authority: 'European Commission', title: 'Territorial Scope', url: 'https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/how-does-vat-work/territorial-scope_en', provision: 'Table "EU countries", column "VAT rules apply"', kind: 'official_guidance', legal_status_as_of: '', last_checked: '2026-12-04', note: 'EU-Mehrwertsteuergebiet. Aus der Session gelesen am 04.12.2026; die Seite nennt keinen eigenen Stand.' },
+    { authority: 'Bundesministerium der Justiz', title: '', url: 'https://www.gesetze-im-internet.de/ustg_1980/__18k.html', provision: '§ 18k UStG', kind: 'statute', legal_status_as_of: '', last_checked: '', note: 'Deutschsprachige Referenz zu IOSS.' },
+    { authority: 'Bundesministerium der Justiz', title: '', url: 'https://www.gesetze-im-internet.de/ustg_1980/__5.html', provision: '§ 5 Abs. 1 Nr. 7 UStG', kind: 'statute', legal_status_as_of: '', last_checked: '', note: 'Deutschsprachige Referenz zur Einfuhrbefreiung.' },
   ],
   review: { status: 'draft' },
 };
 
-/** Das Register. Ein Entwurf wirkt nicht. */
+/** ENTWURF — eigener Folgepunkt, eigene Freigabe, nur Deutschland.
+ *  Entscheidend ist, wer die Einfuhrumsatzsteuer rechtlich SCHULDET, nicht,
+ *  wer sie an den Zusteller zahlt. Nicht auf andere Maerkte uebertragen. */
+export const DE_IMPORT_VAT_PLACE_OF_SUPPLY: ImportFollowUpRule = {
+  id: 'de-import-vat-place-of-supply',
+  version: 1,
+  jurisdiction: 'DE',
+  title_en: 'Germany: place of supply when you owe the import VAT',
+  text_en: 'For Germany, check separately whether the place of supply is in Germany because you, or someone acting on your behalf, legally owe the import VAT. This check is specific to Germany.',
+  sources: [
+    { authority: 'Bundesministerium der Justiz', title: '', url: 'https://www.gesetze-im-internet.de/ustg_1980/__3.html', provision: '§ 3 Abs. 8 UStG', kind: 'statute', legal_status_as_of: '', last_checked: '', note: 'Aus der Session nicht abrufbar.' },
+  ],
+  review: { status: 'draft' },
+};
+
+/** Die Register. Ein Entwurf wirkt nicht. */
 export const IMPORT_RULES: ImportRule[] = [EU_DIRECT_IMPORT_VAT_IOSS];
+export const IMPORT_FOLLOW_UPS: ImportFollowUpRule[] = [DE_IMPORT_VAT_PLACE_OF_SUPPLY];
+
+const isDate = (v: string | undefined) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const REQUIREMENT = /\b(required|must|mandatory)\b/i;
+
+function sourceAndReviewErrors(sources: RuleSource[], review: ImportRule['review']): string[] {
+  const errors: string[] = [];
+  if (!sources.length) errors.push('sources: at least one official source');
+  const draft = review.status === 'draft';
+  sources.forEach((s, i) => {
+    if (!s.authority.trim() || !s.provision.trim()) errors.push(`sources[${i}]: authority and provision are required`);
+    if (!/^https:\/\//.test(s.url)) errors.push(`sources[${i}].url: an https link to the official source`);
+    if (draft) return;
+    if (!s.title.trim()) errors.push(`sources[${i}].title: required`);
+    if (!isDate(s.legal_status_as_of) && !s.edition?.trim()) errors.push(`sources[${i}].legal_status_as_of: YYYY-MM-DD, or an edition`);
+    if (!isDate(s.last_checked)) errors.push(`sources[${i}].last_checked: YYYY-MM-DD`);
+  });
+  if (!draft && (!review.reviewer?.trim() || !isDate(review.reviewed_on))) errors.push('review: a reviewed or released rule names its reviewer and the review date');
+  return errors;
+}
 
 /** Formale Pruefung. Ein Entwurf darf an der Quelle offen sein; eine gepruefte
  *  oder freigegebene Regel braucht vollstaendige Quellen, Pruefer-ID und Datum. */
 export function validateImportRule(r: ImportRule): string[] {
   const errors: string[] = [];
-  const date = (v: string | undefined) => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v);
   if (!/^[a-z0-9-]+$/.test(r.id)) errors.push('id: only lowercase letters, digits and hyphens');
   if (!Number.isInteger(r.version) || r.version < 1) errors.push('version: integer >= 1');
-  if (!(r.ioss_threshold.intrinsic_value_eur > 0) || !date(r.ioss_threshold.applicable_as_of)) errors.push('ioss_threshold: a value and the day it was last checked');
+  if (!(r.ioss_threshold.intrinsic_value_eur > 0) || !isDate(r.ioss_threshold.applicable_as_of)) errors.push('ioss_threshold: a value and the day it was last checked');
   if (!r.result.title_en.trim() || !r.result.explanation_en.trim()) errors.push('result: title and explanation are required');
-  if (/\b(required|must|mandatory)\b/i.test([r.result.title_en, r.result.explanation_en, ...Object.values(r.result.texts_en)].join(' '))) errors.push('result: IOSS is an option, the texts may not state a requirement');
-  if (!r.sources.length) errors.push('sources: at least one official source');
-  const draft = r.review.status === 'draft';
-  r.sources.forEach((s, i) => {
-    if (!s.authority.trim() || !s.provision.trim()) errors.push(`sources[${i}]: authority and provision are required`);
-    if (!/^https:\/\//.test(s.url)) errors.push(`sources[${i}].url: an https link to the official source`);
-    if (draft) return;
-    if (!s.title.trim()) errors.push(`sources[${i}].title: required`);
-    if (!date(s.legal_status_as_of) && !s.edition?.trim()) errors.push(`sources[${i}].legal_status_as_of: YYYY-MM-DD, or an edition`);
-    if (!date(s.last_checked)) errors.push(`sources[${i}].last_checked: YYYY-MM-DD`);
-  });
-  if (!draft && (!r.review.reviewer?.trim() || !date(r.review.reviewed_on))) errors.push('review: a reviewed or released rule names its reviewer and the review date');
-  return errors;
+  if (REQUIREMENT.test([r.result.title_en, r.result.explanation_en, ...Object.values(r.result.texts_en)].join(' '))) errors.push('result: IOSS is an option, the texts may not state a requirement');
+  return [...errors, ...sourceAndReviewErrors(r.sources, r.review)];
+}
+
+export function validateImportFollowUp(r: ImportFollowUpRule): string[] {
+  const errors: string[] = [];
+  if (!/^[A-Z]{2}$/.test(r.jurisdiction)) errors.push('jurisdiction: one two-letter country code');
+  if (!r.title_en.trim() || !r.text_en.trim()) errors.push('title and text are required');
+  return [...errors, ...sourceAndReviewErrors(r.sources, r.review)];
 }
 
 /** Die Antworten, die eine Einfuhrregel lesen darf. `null` = nicht angegeben. */
@@ -200,12 +253,22 @@ export interface ImportRuleAnswers {
   customers: string;
   currentMarkets: string[];
   plannedMarkets: string[];
+  /** `both`: nur der Direktversand-Zweig wird hier bewertet. */
   shipsFrom: 'non_eu' | 'eu_stock' | 'both' | 'not_sure' | null;
   exciseGoods: 'yes' | 'no' | 'not_sure' | null;
   /** Sachwert je Sendung in Euro, wenn bekannt; sonst die Antwort der Frage. */
   intrinsicValue: number | 'up_to_150' | 'over_150' | 'mixed' | 'not_sure' | null;
   iossUse: 'yes' | 'no' | 'not_decided' | null;
-  importVatPayer: 'customer' | 'seller' | 'not_sure' | null;
+  /** Wer die Einfuhrumsatzsteuer rechtlich schuldet — nicht, wer sie zahlt. */
+  importVatDebtor: 'customer' | 'seller_or_agent' | 'not_sure' | null;
+}
+
+/** Der Versandursprung aus den Lagerantworten, die der Wizard ohnehin erhebt.
+ *  `null`: geht daraus nicht hervor — nur dann wird gefragt. */
+export function shipsFromOfStock(stockCountries: string[] | null | undefined): ImportRuleAnswers['shipsFrom'] {
+  if (!stockCountries?.length) return null;
+  const eu = stockCountries.filter((c) => EU27.has(c)).length;
+  return eu === 0 ? 'non_eu' : eu === stockCountries.length ? 'eu_stock' : 'both';
 }
 
 export interface ImportCheck {
@@ -221,20 +284,20 @@ export interface ImportCheck {
   priority: ImportRule['result']['priority'];
   title: string;
   explanation: string;
-  /** `true`: IOSS ist eine Option · `false`: nach geltender Regel nicht ·
-   *  `null`: haengt an einer offenen Angabe. */
+  /** `true`: IOSS ist (fuer Sendungen bis zur Schwelle) eine Option ·
+   *  `false`: nach geltender Regel nicht · `null`: haengt an einer offenen Angabe. */
   ioss_option: boolean | null;
   notes: string[];
-  /** Die fehlenden Angaben, je mit ihrem Satz. */
-  open: Array<{ key: ImportRuleInput['key']; text: string }>;
+  /** Die fehlenden Angaben, die das Ergebnis aendern, je mit ihrem Satz. */
+  open: Array<{ key: ImportInputKey; text: string }>;
   /** Eigene Pruefungen, die diese Regel nur ausloest, nicht beantwortet. */
-  follow_ups: Array<'de-import-vat-place-of-supply'>;
+  follow_ups: Array<{ id: ImportFollowUpRule['id']; title: string; text: string; sources: RuleSource[] }>;
   sources: RuleSource[];
 }
 
 /** Wertet EINE Regel aus, gleich in welchem Status — fuer Tests und die
  *  Entwurfsansicht. Die Risk Map liest `importChecks`. */
-export function evaluateImportRule(rule: ImportRule, a: ImportRuleAnswers): ImportCheck | null {
+export function evaluateImportRule(rule: ImportRule, a: ImportRuleAnswers, followUps: ImportFollowUpRule[] = IMPORT_FOLLOW_UPS): ImportCheck | null {
   if (!a.offering.includes('physical')) return null;
   if (a.customers !== 'consumers' && a.customers !== 'both') return null;
   const current = a.currentMarkets.filter((c) => EU27.has(c));
@@ -244,40 +307,47 @@ export function evaluateImportRule(rule: ImportRule, a: ImportRuleAnswers): Impo
   // Versand aus regulaerem EU-Bestand: nicht diese Regel. Ohne Angabe zum
   // Versandort auch nicht — Sitz und Absatzmarkt allein loesen nichts aus.
   if (a.shipsFrom === 'eu_stock' || a.shipsFrom === null) return null;
-  // Verbrauchsteuerpflichtige Ware: kein IOSS-Hinweis aus dieser Regel.
-  if (a.exciseGoods === 'yes') return null;
 
-  const text = (k: ImportRuleInput['key']) => rule.inputs.find((i) => i.key === k)?.open_text_en ?? '';
+  const text = (k: ImportInputKey) => rule.inputs.find((i) => i.key === k)?.open_text_en ?? '';
   const open: ImportCheck['open'] = [];
-  const miss = (k: ImportRuleInput['key']) => open.push({ key: k, text: text(k) });
+  const miss = (k: ImportInputKey) => open.push({ key: k, text: text(k) });
   if (a.shipsFrom === 'not_sure') miss('ships_from');
-  if (a.exciseGoods === null || a.exciseGoods === 'not_sure') miss('excise_goods');
 
   const limit = rule.ioss_threshold.intrinsic_value_eur;
   const v = a.intrinsicValue;
-  const within = typeof v === 'number' ? v <= limit : v === 'up_to_150' || v === 'mixed' ? true : v === 'over_150' ? false : null;
-  if (within === null) miss('intrinsic_value');
-  // Ohne geklaerte Verbrauchsteuerfrage bleibt auch die IOSS-Eignung offen.
-  const exciseKnown = a.exciseGoods === 'no';
-  const ioss_option = within === false ? false : within === true && exciseKnown ? true : null;
+  const mixed = v === 'mixed';
+  const within = typeof v === 'number' ? v <= limit : v === 'up_to_150' || mixed ? true : v === 'over_150' ? false : null;
+  const excise = a.exciseGoods === 'yes' ? true : a.exciseGoods === 'no' ? false : null;
+
+  // Eine Angabe ist nur offen, wenn sie das Ergebnis noch aendern kann:
+  // der Sachwert nicht mehr bei Verbrauchsteuerware, die Verbrauchsteuer
+  // nicht mehr ueber der Schwelle.
+  if (within === null && excise !== true) miss('intrinsic_value');
+  if (excise === null && within !== false) miss('excise_goods');
+  const ioss_option = excise === true || within === false ? false : within === true && excise === false ? true : null;
 
   const usesIoss = ioss_option === true && a.iossUse === 'yes';
-  if (ioss_option !== false && (a.iossUse === null || a.iossUse === 'not_decided')) miss('ioss_use');
-  // Die Einfuhrrolle zaehlt, sobald (auch) ohne IOSS eingefuehrt wird.
-  const withoutIoss = !usesIoss || v === 'mixed';
-  if (withoutIoss && (a.importVatPayer === null || a.importVatPayer === 'not_sure')) miss('import_vat_payer');
+  if (ioss_option === true && (a.iossUse === null || a.iossUse === 'not_decided')) miss('ioss_use');
+
+  // Die Einfuhrrolle aendert nur den deutschen Folgepunkt — und nur, wo
+  // (auch) ohne IOSS eingefuehrt wird.
+  const withoutIoss = !usesIoss || mixed;
+  const followUp = followUps.find((f) => f.jurisdiction === 'DE');
+  const deRelevant = !!followUp && withoutIoss && countries.includes('DE');
+  if (deRelevant && (a.importVatDebtor === null || a.importVatDebtor === 'not_sure')) miss('import_vat_debtor');
 
   const t = rule.result.texts_en;
   const notes: string[] = [];
+  if (excise === true) notes.push(t.excise_no_ioss);
   if (ioss_option === true) notes.push(t.ioss_option);
-  if (ioss_option === false || v === 'mixed') notes.push(t.over_threshold);
+  if (excise !== true && (within === false || mixed)) notes.push(t.over_threshold);
   if (usesIoss) notes.push(t.with_ioss);
-  const follow_ups: ImportCheck['follow_ups'] = [];
-  if (withoutIoss && a.importVatPayer === 'seller' && countries.includes('DE')) {
-    follow_ups.push('de-import-vat-place-of-supply');
-    notes.push(t.de_follow_up);
-  }
   notes.push(t.territory_note);
+
+  const follow_ups: ImportCheck['follow_ups'] = [];
+  if (deRelevant && followUp && a.importVatDebtor === 'seller_or_agent') {
+    follow_ups.push({ id: followUp.id, title: followUp.title_en, text: followUp.text_en, sources: followUp.sources });
+  }
 
   return {
     rule_id: rule.id,
@@ -297,10 +367,43 @@ export function evaluateImportRule(rule: ImportRule, a: ImportRuleAnswers): Impo
   };
 }
 
-/** Was die Risk Map bekommt: nur aus FREIGEGEBENEN Regeln. */
-export function importChecks(a: ImportRuleAnswers, rules: ImportRule[] = IMPORT_RULES): ImportCheck[] {
+/** Die Fragen, die JETZT zu stellen sind: der Versandursprung, wenn er aus
+ *  den Antworten nicht hervorgeht; sonst nur, was das Ergebnis noch aendert. */
+export function importQuestions(rule: ImportRule, a: ImportRuleAnswers, followUps: ImportFollowUpRule[] = IMPORT_FOLLOW_UPS): ImportRuleInput[] {
+  const input = (k: ImportInputKey) => rule.inputs.filter((i) => i.key === k);
+  if (a.shipsFrom === null) {
+    const probe = evaluateImportRule(rule, { ...a, shipsFrom: 'not_sure' }, followUps);
+    return probe ? input('ships_from') : [];
+  }
+  const check = evaluateImportRule(rule, a, followUps);
+  // "Not sure" und "Not decided yet" sind gegebene Antworten: der Punkt
+  // bleibt offen, die Frage wird nicht noch einmal gestellt.
+  const unanswered: Record<ImportInputKey, boolean> = {
+    ships_from: false,
+    excise_goods: a.exciseGoods === null,
+    intrinsic_value: a.intrinsicValue === null,
+    ioss_use: a.iossUse === null,
+    import_vat_debtor: a.importVatDebtor === null,
+  };
+  return (check?.open ?? []).filter((o) => unanswered[o.key]).flatMap((o) => input(o.key));
+}
+
+const released = <T extends { review: ImportRule['review'] }>(r: T) => r.review.status === 'released';
+
+/** Was die Risk Map bekommt: nur aus FREIGEGEBENEN Regeln, mit nur
+ *  freigegebenen Folgepunkten. */
+export function importChecks(a: ImportRuleAnswers, rules: ImportRule[] = IMPORT_RULES, followUps: ImportFollowUpRule[] = IMPORT_FOLLOW_UPS): ImportCheck[] {
+  const fu = followUps.filter((f) => released(f) && validateImportFollowUp(f).length === 0);
   return rules
-    .filter((r) => r.review.status === 'released' && validateImportRule(r).length === 0)
-    .map((r) => evaluateImportRule(r, a))
+    .filter((r) => released(r) && validateImportRule(r).length === 0)
+    .map((r) => evaluateImportRule(r, a, fu))
     .filter((c): c is ImportCheck => c !== null);
+}
+
+/** Bei bestaetigtem Direktversand ohne EU-Lager setzt das Zielland allein die
+ *  allgemeine Zeile "VAT Registration & Filing" nicht mehr auf "likely" —
+ *  aber erst, wenn eine freigegebene Einfuhrregel an ihre Stelle tritt.
+ *  Andere begruendete VAT-Pflichten bleiben davon unberuehrt. */
+export function destinationAloneNoLongerLikely(a: ImportRuleAnswers, rules: ImportRule[] = IMPORT_RULES): boolean {
+  return a.shipsFrom === 'non_eu' && importChecks(a, rules, []).length > 0;
 }
