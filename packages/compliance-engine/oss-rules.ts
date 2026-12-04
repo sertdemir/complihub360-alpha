@@ -84,7 +84,8 @@ const DIRECTIVE = 'Richtlinie 2006/112/EG über das gemeinsame Mehrwertsteuersys
  *  QUELLEN: Titel, Stand und Links wie von der Mitgruenderin genannt. Aus der
  *  Entwicklungsumgebung war keine davon lesbar. `last_checked` = 04.12.2026 ist
  *  IHR Pruefdatum fuer den Quellenabgleich — kein Freigabedatum.
- *  NOCH OFFEN: der Stand der Richtlinie (EU) 2025/516. Ohne ihn weist die
+ *  NOCH OFFEN: der Stand der OSS-Uebersichtsseite der Kommission und der
+ *  Richtlinie (EU) 2025/516. Ohne beide weist die
  *  formale Pruefung eine Freigabe ab. */
 export const EU_INTRA_DISTANCE_SALES_OSS: OssRule = {
   id: 'eu-intra-distance-sales-union-oss',
@@ -181,7 +182,7 @@ export const EU_INTRA_DISTANCE_SALES_OSS: OssRule = {
     { authority: 'European Union', title: DIRECTIVE, url: EUR_LEX_VAT, provision: 'Directive 2006/112/EC, Art. 33(a), Art. 59c, Art. 369b', kind: 'statute', legal_status_as_of: '2025-04-14', last_checked: '2026-12-04', note: 'Lieferort bei Fernverkaeufen, Schwelle, Union OSS. Konsolidierte Fassung vom 14.04.2025.' },
     { authority: 'Bundesministerium der Justiz', title: 'Umsatzsteuergesetz', url: 'https://www.gesetze-im-internet.de/ustg_1980/__3c.html', provision: '§ 3c Abs. 1 und 4 UStG', kind: 'statute', legal_status_as_of: '', edition: USTG, last_checked: '2026-12-04', note: 'Deutschsprachige Referenz zu Lieferort und Schwelle.' },
     { authority: 'Bundesministerium der Justiz', title: 'Umsatzsteuergesetz', url: 'https://www.gesetze-im-internet.de/ustg_1980/__18j.html', provision: '§ 18j UStG', kind: 'statute', legal_status_as_of: '', edition: USTG, last_checked: '2026-12-04', note: 'Deutschsprachige Referenz zu Union OSS.' },
-    { authority: 'European Commission', title: 'One Stop Shop', url: 'https://vat-one-stop-shop.ec.europa.eu/one-stop-shop_en', provision: 'Overview page', kind: 'official_guidance', legal_status_as_of: '', edition: 'Webseite ohne eigenen Stand; abgerufen am 04.12.2026', last_checked: '2026-12-04', note: 'Aus der Session nicht abrufbar; Abruf und Pruefdatum der Mitgruenderin.' },
+    { authority: 'European Commission', title: 'One Stop Shop', url: 'https://vat-one-stop-shop.ec.europa.eu/one-stop-shop_en', provision: 'Overview page', kind: 'official_guidance', legal_status_as_of: '', last_checked: '2026-12-04', note: 'Aus der Session nicht abrufbar; Pruefdatum der Mitgruenderin. Stand der Seite offen: ob sie einen eigenen Stand nennt, hat hier niemand bestaetigt.' },
     { authority: 'European Union', title: 'Richtlinie (EU) 2025/516', url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ%3AL_202500516#page=9', provision: 'Directive (EU) 2025/516, Art. 2(4), p. 9', kind: 'statute', legal_status_as_of: '', last_checked: '2026-12-04', note: 'Art. 59c in der Fassung ab 01.01.2027. Stand offen.' },
     { authority: 'European Commission', title: 'Explanatory Notes, revised for 1 January 2027', url: 'https://vat-one-stop-shop.ec.europa.eu/document/download/774b31ca-03c6-4fb1-8209-9e447aeeb1e9_en?filename=Explanatory+Notes_revised_1Jan2027_0.pdf#page=44', provision: 'Section 3.2.7a, p. 44', kind: 'official_guidance', legal_status_as_of: '2027-01-01', last_checked: '2026-12-04', note: 'Erlaeuterungen zum Stand ab 01.01.2027: Versand aus einem anderen als dem Niederlassungsmitgliedstaat zaehlt nicht zur Schwelle.' },
   ],

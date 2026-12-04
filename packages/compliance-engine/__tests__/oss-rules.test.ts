@@ -207,11 +207,11 @@ describe('source check of 04.12.2026', () => {
     expect(validateImportRule({ ...EU_DIRECT_IMPORT_VAT_IOSS, review: rev } as ImportRule)).toEqual([]);
     expect(validateImportFollowUp({ ...DE_IMPORT_VAT_PLACE_OF_SUPPLY, review: rev })).toEqual([]);
   });
-  it('rule C still lacks the edition of Directive (EU) 2025/516, and nothing else', () => {
+  it('rule C still lacks the edition of two sources, and nothing else', () => {
     const errors = validateOssRule({ ...RULE, review: rev });
-    expect(errors).toHaveLength(1);
-    expect(errors[0]).toContain('legal_status_as_of');
-    expect(RULE.sources[Number(errors[0].match(/sources\[(\d+)\]/)![1])].title).toBe('Richtlinie (EU) 2025/516');
+    expect(errors.every((e) => e.includes('legal_status_as_of'))).toBe(true);
+    const titles = errors.map((e) => RULE.sources[Number(e.match(/sources\[(\d+)\]/)![1])].title);
+    expect(titles).toEqual(['One Stop Shop', 'Richtlinie (EU) 2025/516']);
   });
 });
 
