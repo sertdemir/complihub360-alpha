@@ -318,7 +318,7 @@
       },
       "match": {
         "title": "Eşleşmeleri karşılaştırın",
-        "body": "Verified Provider'lar uyuma, doğrulanmış uzmanlığa ve hizmet kalitesine göre sıralanır — asla ne ödediklerine göre değil."
+        "body": "Verified Provider eşleşmeleri, ihtiyaçlarınıza uygunluk, uzmanlık ve hizmet kalitesine göre gösterilir."
       },
       "engage": {
         "title": "Harekete geçin",
@@ -774,9 +774,9 @@
         "penalty": "Uygulanabilecek yaptırım",
         "cadence": "Sıklık",
         "scope": "Geçerlilik alanı",
-        "noNamedSource": "Henüz adlandırılmış kaynak yok",
+        "noNamedSource": "Kaynak henüz belirtilmedi",
         "placeholderNote": "Motor burada {{market}} için bir mevzuat taşımıyor — bu, hukuktaki değil kapsamımızdaki bir boşluk.",
-        "pendingNote": "AB kaynağı. {{market}} bunun üzerine kendi metnini de koyuyor; onu henüz taşımıyoruz.",
+        "pendingNote": "AB düzeyindeki kaynak gösteriliyor; ilgili ülkenin ulusal metni henüz platforma eklenmedi.",
         "euDirect": "AB Tüzüğü — doğrudan uygulanır, burada geçerli olan norm budur",
         "ceiling": "Belgelenmiş üst sınır"
       },
@@ -841,7 +841,7 @@
       "checkTitle": "Bunlardan biri sizin için geçerli mi?",
       "checkFoot": "Bunlardan biri sizin için geçerliyse, bu alandaki yükümlülükler sizin için de ilgili olabilir. Değerlendirme, hangi kuralların durumunuza uygulanabileceğini daraltır.",
       "ceiling": {
-        "unproven": "Henüz belgelenmedi",
+        "unproven": "Henüz doğrulanmış bir tutar bulunmuyor",
         "unprovenNote": "Risk Map'in hesapladığı tutar devralınmış bir değerdir; kanun metninden okunmuş değildir.",
         "perUnit": "{{per}} başına {{amount}}",
         "proportional": "{{of}} tutarının %{{percent}} kadarı",

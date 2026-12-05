@@ -218,9 +218,16 @@ export function SiteFooter() {
         {/* Markets + legal disclaimer */}
         <div className="border-t border-stroke-subtle py-10 text-center">
           <p className="mx-auto max-w-2xl text-body-sm text-fg-secondary">
-            {t('footer.markets.pre')}
-            <span className="font-semibold text-fg">{marketNames((c) => t(`common:markets.countries.${c}`, { defaultValue: c })).join(' · ')}</span>
-            {t('footer.markets.post')}
+            {/* Eine Sprache kann die Abdeckung als ganzen Satz nach Regionen
+                fassen (`footer.markets.regions`, Tuerkisch seit 05.12.2026).
+                Leer: Laenderliste aus der Marktliste wie bisher. */}
+            {t('footer.markets.regions', { defaultValue: '' }) || (
+              <>
+                {t('footer.markets.pre')}
+                <span className="font-semibold text-fg">{marketNames((c) => t(`common:markets.countries.${c}`, { defaultValue: c })).join(' · ')}</span>
+                {t('footer.markets.post')}
+              </>
+            )}
           </p>
           {/* Handover 1.0 §12B, Coverage Note: nur der zweite Satz. Der erste
               ("supports businesses across global markets") und die Liste der

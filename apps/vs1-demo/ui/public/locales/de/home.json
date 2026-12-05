@@ -1876,6 +1876,7 @@
     },
     "markets": {
       "pre": "Märkte, die wir heute abdecken: ",
+      "regions": "",
       "post": ". Weitere Länder folgen im Lauf des Jahres 2026."
     },
     "disclaimer": "CompliHub360 bietet Compliance-Informationen und technologiegestützte Vermittlung. Wir sind keine Kanzlei, keine Wirtschaftsprüfungsgesellschaft, keine Steuerberatung, kein Zollagent und keine Behörde, und wir leisten keine Rechts-, Steuer-, Buchhaltungs-, Zoll- oder sonstige regulierte Fachberatung. Fachliche Leistungen erbringen unabhängige Dienstleister in eigener Verantwortung und zu eigenen Bedingungen.",

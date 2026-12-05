@@ -1876,6 +1876,7 @@
     },
     "markets": {
       "pre": "Mercados que cubrimos hoy: ",
+      "regions": "",
       "post": ". Más países se incorporarán a lo largo de 2026."
     },
     "disclaimer": "CompliHub360 ofrece información de cumplimiento y servicios de matching basados en tecnología. No somos un despacho de abogados, una firma de contabilidad, un asesor fiscal, un agente de aduanas ni una autoridad reguladora, y no prestamos asesoramiento jurídico, fiscal, contable, aduanero ni otro asesoramiento profesional regulado. Los servicios profesionales los prestan proveedores independientes bajo su propia responsabilidad y condiciones.",
