@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Table, THead, TBody, TR, TH, TD } from './Table';
 import { Avatar } from './Avatar';
 import { Badge } from './Badge';

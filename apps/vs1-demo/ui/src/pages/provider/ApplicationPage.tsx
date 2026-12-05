@@ -10,6 +10,7 @@ import { Input } from '../../components/ui/Input';
 import { Checkbox } from '../../components/ui/Checkbox';
 import { Radio } from '../../components/ui/Radio';
 import { Banner } from '../../components/ui/Banner';
+import { Combobox, type ComboboxOption } from '../../components/ui/Combobox';
 import { Modal } from '../../components/ui/Modal';
 import { Tag } from '../../components/ui/Tag';
 import { FormField } from '../../components/ui/FormField';
@@ -22,8 +23,8 @@ import { EMAIL_RE } from '../../api/contact';
 import { FormErrorSummary, focusField, type FormError } from '../../components/ui/FormErrorSummary';
 import { FieldError, errorAria } from '../../components/ui/FieldError';
 import {
-  acceptAgreement, checkVatRegistry, createService, fetchApplication, fetchChanges, isPendingChange, patchApplication, previewService, putCoverage, removeService, saveService, submitApplication, uploadEvidence, withdrawChange,
-  type AgreementType, type Application, type ApplicationPatch, type ChangePreview, type ChecklistItem, type Evidence, type EvidenceType, type ProviderChange, type Service, type ServiceInput,
+  acceptAgreement, checkVatRegistry, createService, fetchApplication, fetchServiceCatalog, fetchChanges, isPendingChange, patchApplication, previewService, putCoverage, removeService, saveService, submitApplication, uploadEvidence, withdrawChange,
+  type AgreementType, type Application, type ApplicationPatch, type ChangePreview, type ChecklistItem, type Evidence, type EvidenceType, type ProviderChange, type Service, type ServiceCatalog, type ServiceInput,
 } from '../../api/application';
 import { cn } from '../../lib/utils';
 import { activeSinceMax, parseActiveSince } from '../../lib/activeSince';
@@ -134,7 +135,7 @@ const ohneHinweis = (label: string) => label.replace(/\s*\([^)]*\)\s*$/, '');
 
 function ReadFields({ fields }: { fields: Array<{ label: string; value: string | null | undefined }> }) {
   return (
-    <dl className="grid gap-x-6 gap-y-3 md:grid-cols-2">
+    <dl className="grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2">
       {fields.map((f) => (
         <div key={f.label} className="min-w-0">
           <dt className="text-[12px] text-fg-tertiary">{ohneHinweis(f.label)}</dt>
@@ -197,7 +198,7 @@ export function ApplicationPage() {
     <ProviderShell>
       <div className="mx-auto max-w-[1140px] space-y-5">
         <div>
-          <h1 className="font-serif text-[30px] font-bold leading-tight text-fg">{t('application.title')}</h1>
+          <h1 className="font-copy text-[30px] font-bold leading-tight text-fg">{t('application.title')}</h1>
           <p className="mt-1 max-w-4xl text-body-sm leading-relaxed text-fg-secondary">{t('application.subtitle')}</p>
         </div>
 
@@ -208,7 +209,7 @@ export function ApplicationPage() {
           </Banner>
         )}
         {!app && !error && (
-          <div className="grid gap-4 lg:grid-cols-[264px_1fr]"><Skeleton variant="rect" height={280} /><Skeleton variant="rect" height={480} /></div>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[264px_1fr]"><Skeleton variant="rect" height={280} /><Skeleton variant="rect" height={480} /></div>
         )}
 
         {app && (
@@ -226,7 +227,7 @@ export function ApplicationPage() {
                     const isActive = active === k;
                     return (
                       <li key={k}>
-                        <button type="button" onClick={() => jump(k)} className={cn('flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] transition-colors', isActive ? 'bg-brand/10 font-medium text-fg' : 'text-fg-secondary hover:bg-surface-secondary')}>
+                        <button type="button" onClick={() => jump(k)} className={cn('flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] transition-colors', isActive ? 'bg-selected/10 font-medium text-fg' : 'text-fg-secondary hover:bg-surface-secondary')}>
                           <span className={cn('grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold', done ? 'bg-success-500 text-white' : isActive ? 'bg-brand text-fg-on-brand' : 'border border-stroke text-fg-tertiary')}>
                             {done ? <CheckCircle2 size={14} /> : i + 1}
                           </span>
@@ -242,7 +243,7 @@ export function ApplicationPage() {
 
             <div className="min-w-0 space-y-4">
               <section ref={(el) => { refs.current.account = el; }}><AccountPanel app={app} settled={settled} onSaved={reload} /></section>
-              <section ref={(el) => { refs.current.legal = el; }}><LegalPanel app={app} settled={settled} onSaved={reload} /></section>
+              <section ref={(el) => { refs.current.legal = el; }}><LegalPanel app={app} settled={settled} onSaved={reload} onGoToEvidence={() => jump('evidence')} /></section>
               <section ref={(el) => { refs.current.services = el; }}><ServicesPanel app={app} changes={changes} onChanged={reload} /></section>
               <section ref={(el) => { refs.current.evidence = el; }}><EvidencePanel app={app} locale={locale} onChanged={reload} /></section>
               <section ref={(el) => { refs.current.agreements = el; }}><AgreementsPanel app={app} locale={locale} onChanged={reload} /></section>
@@ -327,7 +328,7 @@ function AccountPanel({ app, settled, onSaved }: { app: Application; settled: bo
           { label: t('application.account.activeSince'), value: p.active_since != null ? String(p.active_since) : null },
         ]} />
       ) : (<>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <FormField label={t('application.account.name')} htmlFor="app-account-name" required>
           <Input id="app-account-name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
         </FormField>
@@ -336,7 +337,7 @@ function AccountPanel({ app, settled, onSaved }: { app: Application; settled: bo
           <FieldError id="app-account-contact_email" alert message={errFor('app-account-contact_email')} />
         </FormField>
       </div>
-      <div className="grid gap-4 md:grid-cols-[1fr_200px_200px]">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_200px_200px]">
         <FormField label={t('application.account.website')}><Input value={f.website_url} onChange={(e) => setF({ ...f, website_url: e.target.value })} placeholder="https://" /></FormField>
         <FormField label={t('application.account.languages')}><Input value={f.languages} onChange={(e) => setF({ ...f, languages: e.target.value })} /></FormField>
         <FormField label={t('application.account.region')} htmlFor="app-account-region">
@@ -374,7 +375,7 @@ function AccountPanel({ app, settled, onSaved }: { app: Application; settled: bo
 
 // ─── 2 · Rechtsform ──────────────────────────────────────────────────────────
 
-function LegalPanel({ app, settled, onSaved }: { app: Application; settled: boolean; onSaved: () => Promise<void> | void }) {
+function LegalPanel({ app, settled, onSaved, onGoToEvidence }: { app: Application; settled: boolean; onSaved: () => Promise<void> | void; onGoToEvidence: () => void }) {
   const { t, i18n } = useTranslation('providerws');
   const c = app.confidential;
   const [editing, setEditing] = useState(!settled);
@@ -404,19 +405,29 @@ function LegalPanel({ app, settled, onSaved }: { app: Application; settled: bool
           { label: t('application.legal.insuranceValidUntil'), value: fmtDate(c?.insurance_valid_until, i18n.resolvedLanguage || 'en') },
         ]} />
       ) : (<>
-      <div className="grid gap-4 md:grid-cols-[200px_1fr_240px]">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[200px_1fr_240px]">
         <FormField label={t('application.legal.entityType')} htmlFor="app-legal-entity_type" required>{req('entity_type')}</FormField>
         <FormField label={t('application.legal.registrationNumber')} htmlFor="app-legal-registration_number" required>{req('registration_number')}</FormField>
-        <FormField label={t('application.evidence.type.vat_id')}><Input value={app.provider.vat_id ?? ''} readOnly /></FormField>
+        {/* Befund P01 (28.11.2026): hier stand ein Eingabefeld, das nichts annahm.
+            Die Kennung wird unter "Evidence" eingegeben und geprueft; dieses Feld
+            zeigt sie nur und fuehrt dorthin — keine doppelte Eingabe. */}
+        <div data-tax-id-readout>
+          <p className="text-[13px] font-medium text-fg">{t('application.evidence.type.vat_id')}</p>
+          <p className="mt-2 text-[14px] text-fg">{app.provider.vat_id || <span className="text-fg-tertiary">{t('application.legal.taxIdEmpty')}</span>}</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-fg-tertiary">
+            {t('application.legal.taxIdHint')}{' '}
+            <button type="button" onClick={onGoToEvidence} className="font-medium text-brand underline underline-offset-2 hover:no-underline">{t('application.legal.taxIdGo')}</button>
+          </p>
+        </div>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <FormField label={t('application.legal.registeredAddress')} htmlFor="app-legal-registered_address" required>{req('registered_address')}</FormField>
-        <div className="grid gap-4 md:grid-cols-[1fr_160px]">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_160px]">
           <FormField label={t('application.legal.representative')} htmlFor="app-legal-representative_name" required>{req('representative_name')}</FormField>
           <FormField label={t('application.legal.representativeTitle')}><Input value={f.representative_title} onChange={set('representative_title')} /></FormField>
         </div>
       </div>
-      <div className="grid gap-4 md:grid-cols-[1fr_200px]">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_200px]">
         <FormField label={t('application.legal.insuranceProvider')}><Input value={f.insurance_provider} onChange={set('insurance_provider')} /></FormField>
         <FormField label={t('application.legal.insuranceValidUntil')}><Input type="date" value={f.insurance_valid_until} onChange={set('insurance_valid_until')} /></FormField>
       </div>
@@ -444,6 +455,20 @@ function ServicesPanel({ app, changes, onChanged }: { app: Application; changes:
   const [busy, setBusy] = useState(false);
   const labels = { complete: t('application.state.complete'), open: t('application.state.open') };
 
+  // Befund P01 (28.11.2026): das Feld verlangte den internen Code als Freitext.
+  // Jetzt sucht man im Katalog nach dem Namen der Leistung (auch ueber
+  // gelaeufige Begriffe); `code` bleibt der Katalogcode, der gespeichert wird.
+  const [catalog, setCatalog] = useState<ServiceCatalog | null>(null);
+  const [catalogFailed, setCatalogFailed] = useState(false);
+  const loadCatalog = () => { setCatalogFailed(false); fetchServiceCatalog().then(setCatalog).catch(() => setCatalogFailed(true)); };
+  useEffect(() => { if (adding && !catalog && !catalogFailed) loadCatalog(); }, [adding]); // eslint-disable-line react-hooks/exhaustive-deps
+  const listed = new Set(app.services.filter((s) => s.status !== 'retired').map((s) => s.service_code));
+  const options: ComboboxOption[] = (catalog?.services ?? []).map((s) => ({
+    value: s.code, label: s.label,
+    description: listed.has(s.code) ? `${s.area_label} · ${t('application.services.alreadyListed')}` : s.area_label,
+    keywords: [...s.keywords, s.code, s.area_label], disabled: listed.has(s.code),
+  }));
+
   const add = async () => {
     if (busy) return;
     if (!code.trim()) { setCodeError(t('application.errors.serviceCode')); focusField('app-service-code'); return; }
@@ -458,7 +483,8 @@ function ServicesPanel({ app, changes, onChanged }: { app: Application; changes:
   };
 
   return (
-    <Card styleVariant="outlined" className="space-y-4 p-5">
+    // overflow-visible: die Liste der Auswahl darf ueber den Kartenrand hinaus.
+    <Card styleVariant="outlined" className="space-y-4 overflow-visible p-5">
       <PanelHeader n={3} title={t('application.chapter.services')} badge={<StateBadge complete={app.chapters.services.complete} labels={labels} />} />
       <p className="max-w-3xl text-[12px] leading-relaxed text-fg-tertiary">{t('application.services.intro')}</p>
       {app.services.length === 0 && !adding && <EmptyState size="compact" title={t('application.services.empty')} action={<Button size="sm" onClick={() => setAdding(true)}>{t('application.services.add')}</Button>} />}
@@ -467,13 +493,22 @@ function ServicesPanel({ app, changes, onChanged }: { app: Application; changes:
       ))}
       {adding ? (
         <div className="flex flex-wrap items-end gap-3 rounded-lg border border-stroke p-3">
-          <FormField label={t('application.services.codePlaceholder')} htmlFor="app-service-code" className="min-w-[240px] flex-1">
-            <Input id="app-service-code" value={code} onChange={(e) => { setCode(e.target.value); setCodeError(null); }} placeholder="tax-vat.returns" error={!!codeError} {...errorAria('app-service-code', !!codeError)} />
+          <FormField label={t('application.services.codePlaceholder')} htmlFor="app-service-code" className="min-w-[280px] flex-1">
+            <Combobox id="app-service-code" options={options} value={code || undefined} onChange={(v) => { setCode(v); setCodeError(null); }}
+              placeholder={catalog ? t('application.services.searchPlaceholder') : t('application.services.catalogLoading')} emptyMessage={t('application.services.searchEmpty')}
+              disabled={!catalog} error={!!codeError} aria-describedby={codeError ? 'app-service-code-error' : 'app-service-code-hint'} />
           </FormField>
           <FormField label={t('application.services.namePlaceholder')} className="min-w-[240px] flex-1"><Input value={name} onChange={(e) => setName(e.target.value)} /></FormField>
           <Button size="sm" disabled={busy} onClick={add}>{t('application.services.add')}</Button>
           <Button size="sm" variant="ghost" onClick={() => { setAdding(false); setCodeError(null); }}>{t('application.agreements.cancel')}</Button>
           <FieldError id="app-service-code" alert message={codeError} className="basis-full" />
+          {!codeError && <p id="app-service-code-hint" className="basis-full text-[12px] text-fg-tertiary">{t('application.services.searchHint')}</p>}
+          {catalogFailed && (
+            <p role="alert" className="basis-full text-[12px] text-error-700 dark:text-red-300" data-catalog-failed>
+              {t('application.services.catalogFailed')}{' '}
+              <button type="button" onClick={loadCatalog} className="font-medium underline underline-offset-2 hover:no-underline">{t('application.submit.retry')}</button>
+            </p>
+          )}
           {err && <SaveFailureView failure={err} heading={t('application.services.addFailed')} className="basis-full" />}
         </div>
       ) : (
@@ -622,7 +657,7 @@ function ServiceCard({ service: s, changes, expanded, onToggle, onChanged }: { s
           ) : (
             <>
               <div className="flex items-start gap-3">
-                <div className="grid flex-1 gap-3 text-[12px] text-fg-secondary md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+                <div className="grid grid-cols-1 flex-1 gap-3 text-[12px] text-fg-secondary md:grid-cols-[1.6fr_1fr_1fr_1fr]">
                   <div>
                     <span className="block text-fg-tertiary">{t('application.services.priceRange')}</span>
                     <span>{priceLive}{priceRows.length > 0 && <span className="text-fg-tertiary"> · {t('application.change.live')}</span>}</span>
@@ -823,7 +858,7 @@ function TermsEditor({ service: s, pendingRows, onDone, onCancel }: { service: S
           </div>
         )}
       </fieldset>
-      <div className="grid gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
         {TERMS.map((k) => (
           <FormField key={k} label={label(k)} htmlFor={fid(k)}>
             <Input id={fid(k)} inputSize="sm" type="number" min={0} inputMode="numeric" value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })}
@@ -1003,7 +1038,7 @@ function AgreementsPanel({ app, locale, onChanged }: { app: Application; locale:
           {modal === 'billing_authorization'
             ? <MandateText t={t} />
             : <p className="text-[13px] leading-relaxed text-fg-secondary">{t('application.agreements.intro')}</p>}
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <FormField label={t('application.agreements.nameLabel')} htmlFor="app-agreement-name" required>
               <Input id="app-agreement-name" value={name} onChange={(e) => { setName(e.target.value); setNameMissing(false); }} error={nameMissing} {...errorAria('app-agreement-name', nameMissing)} />
               <FieldError id="app-agreement-name" alert message={nameMissing ? t('application.errors.agreementName') : null} />
@@ -1020,7 +1055,7 @@ function AgreementsPanel({ app, locale, onChanged }: { app: Application; locale:
 // ─── 6 · Einreichen (4A) ─────────────────────────────────────────────────────
 
 function SubmitPanel({ app, onChanged, onGoTo }: { app: Application; onChanged: () => Promise<void> | void; onGoTo: (missing: string) => void }) {
-  const { t } = useTranslation('providerws');
+  const { t, i18n } = useTranslation('providerws');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [noteIsError, setNoteIsError] = useState(false);
@@ -1034,16 +1069,44 @@ function SubmitPanel({ app, onChanged, onGoTo }: { app: Application; onChanged: 
   const inReview = app.provider.lifecycle_status === 'submitted' || app.provider.lifecycle_status === 'under_verification';
   const lockReason = !submittable ? t(inReview ? 'shell.applicationBanner.submitted' : 'application.submit.notSubmittable')
     : !app.chapters.submit.ready ? t('application.submit.lockedHint') : null;
+  // Befund P01 (28.11.2026): nach dem Einreichen wurde nur der Knopf blass, das
+  // Schild blieb "Ready". Jetzt steht der Stand als Banner da (auch nach dem
+  // Neuladen, er kommt aus lifecycle_status), das Schild sagt "Submitted ·
+  // under review", und ein Fehler ist ein Banner mit "Try again".
+  const [receipt, setReceipt] = useState<{ sent: boolean; to: string | null } | null>(null);
+  const [failed, setFailed] = useState(false);
   const submit = async () => {
-    setBusy(true); setNote(null); setNoteIsError(false);
-    try { const r = await submitApplication(); setNote(r.ok ? t('application.submit.done') : null); await onChanged(); }
-    catch (e) { setNoteIsError(true); setNote(e instanceof ApiError && e.status === 409 ? t('application.submit.notSubmittable') : t('application.saveError')); }
+    setBusy(true); setNote(null); setNoteIsError(false); setFailed(false);
+    try {
+      const r = await submitApplication();
+      if (r.ok) setReceipt({ sent: r.confirmation_sent === true, to: r.confirmation_to ?? null });
+      await onChanged();
+    }
+    catch (e) {
+      if (e instanceof ApiError && e.status === 409) { setNoteIsError(true); setNote(t('application.submit.notSubmittable')); }
+      else setFailed(true);
+    }
     finally { setBusy(false); }
   };
+  const since = fmtDate(app.provider.lifecycle_status_since, i18n.resolvedLanguage || 'en');
   return (
     <Card styleVariant="outlined" className="space-y-4 p-5">
-      <PanelHeader n={6} title={t('application.chapter.submit')} badge={<Badge tone={app.chapters.submit.ready ? 'success' : 'neutral'} size="sm">{app.chapters.submit.ready ? t('application.state.ready') : t('application.state.notReady')}</Badge>} />
-      <div className="grid gap-6 md:grid-cols-2">
+      <PanelHeader n={6} title={t('application.chapter.submit')} badge={inReview
+        ? <Badge tone="info" size="sm">{t('application.state.inReview')}</Badge>
+        : <Badge tone={app.chapters.submit.ready ? 'success' : 'neutral'} size="sm">{app.chapters.submit.ready ? t('application.state.ready') : t('application.state.notReady')}</Badge>} />
+      {inReview && (
+        <Banner status="success" title={t('application.submit.inReviewTitle')} role="status" data-submitted>
+          {since ? t('application.submit.inReviewBody', { date: since }) : t('application.submit.inReviewBodyNoDate')}
+          {receipt && <span className="mt-1 block">{receipt.sent && receipt.to ? t('application.submit.receiptSent', { email: receipt.to }) : t('application.submit.receiptNotSent')}</span>}
+        </Banner>
+      )}
+      {failed && (
+        <Banner status="error" title={t('application.submit.failedTitle')} role="alert" data-submit-failed
+          actions={<Button size="sm" variant="secondary" loading={busy} onClick={submit}>{t('application.submit.retry')}</Button>}>
+          {t('application.submit.failedBody')}
+        </Banner>
+      )}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-2">
           <p className="text-[13px] font-medium text-fg">{t('application.submit.missingTitle')}</p>
           {missing.length === 0 && <p className="text-[12px] text-fg-tertiary">—</p>}
@@ -1067,13 +1130,17 @@ function SubmitPanel({ app, onChanged, onGoTo }: { app: Application; onChanged: 
           <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className={agreementsDone === SUBMIT_AGREEMENTS.length ? 'text-success-600' : 'text-fg-tertiary'} />{t('application.submit.ready.agreements', { done: agreementsDone, total: SUBMIT_AGREEMENTS.length })}</p>
         </div>
       </div>
+      {/* Liegt das Dossier beim Pruefteam, gibt es keinen blassen Knopf mehr:
+          der Banner oben ist der Stand. */}
+      {!inReview && (
       <div className="flex flex-wrap items-center gap-4">
-        <Button size="lg" disabled={busy || !app.chapters.submit.ready || !submittable} aria-describedby={lockReason ? 'app-submit-lock' : undefined} onClick={submit}>{t('application.submit.cta')}</Button>
+        <Button size="lg" loading={busy} disabled={busy || !app.chapters.submit.ready || !submittable} aria-describedby={lockReason ? 'app-submit-lock' : undefined} onClick={submit}>{t('application.submit.cta')}</Button>
         <span className="max-w-xl space-y-1 text-[12px] leading-relaxed text-fg-tertiary">
           {lockReason && !note && <span id="app-submit-lock" className="block font-medium text-fg-secondary">{lockReason}</span>}
           <span className="block" role={note && noteIsError ? 'alert' : undefined}>{note ?? t('application.submit.note')}</span>
         </span>
       </div>
+      )}
     </Card>
   );
 }

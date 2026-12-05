@@ -79,7 +79,7 @@ export function PlatformPage() {
           <Container size="xl">
             <Reveal className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
               <SectionEyebrow tone="brand">{t('platform.hero.eyebrow')}</SectionEyebrow>
-              <h1 className="font-serif text-[2.25rem] font-semibold leading-tight tracking-tight text-fg lg:text-[3rem]">
+              <h1 className="font-title text-[2.25rem] leading-tight tracking-tight text-fg lg:text-[3rem]">
                 {t('platform.hero.titlePre')}
                 <GoldWord>{t('platform.hero.titleGold')}</GoldWord>
                 {t('platform.hero.titlePost')}
@@ -95,7 +95,7 @@ export function PlatformPage() {
               <div className="grid grid-cols-1 gap-y-7 sm:grid-cols-3 sm:divide-x sm:divide-stroke-subtle">
                 {(['confirm', 'answer', 'fee'] as const).map((k) => (
                   <div key={k} className="min-w-0 sm:px-8 sm:first:pl-0 sm:last:pr-0">
-                    <p className="font-serif text-[1.5rem] font-bold tabular-nums text-fg">
+                    <p className="font-ui text-[1.5rem] font-bold tabular-nums text-fg">
                       {t(`platform.hero.facts.${k}.value`)}
                     </p>
                     <p className="mt-2 text-body-sm font-bold leading-snug text-fg">
@@ -117,7 +117,7 @@ export function PlatformPage() {
           <Container size="xl">
             <Reveal className="max-w-[660px]">
               <SectionEyebrow tone="brand">{t('platform.arrives.eyebrow')}</SectionEyebrow>
-              <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+              <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
                 {t('platform.arrives.title')}
               </h2>
               <p className="mt-4 text-body-md leading-relaxed text-fg-secondary">
@@ -125,12 +125,12 @@ export function PlatformPage() {
               </p>
             </Reveal>
 
-            <Stagger className="mt-8 grid gap-5 md:grid-cols-3">
+            <Stagger className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
               {BENEFITS.map(({ id, icon: Icon }) => (
                 <StaggerItem key={id}>
                   <div className="h-full rounded-xl border border-stroke-subtle bg-surface p-6 shadow-[0_18px_44px_-30px_rgba(2,22,17,0.25)]">
                     <Icon size={32} strokeWidth={1.6} className="text-brand" aria-hidden />
-                    <h3 className="mt-4 font-serif text-[1.25rem] font-bold leading-snug text-fg">
+                    <h3 className="mt-4 font-copy text-[1.25rem] font-bold leading-snug text-fg">
                       {t(`platform.benefit.${id}.title`)}
                     </h3>
                     <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">
@@ -150,7 +150,7 @@ export function PlatformPage() {
           <Container size="xl">
             <Reveal className="max-w-[660px]">
               <SectionEyebrow tone="brand">{t('platform.flow.eyebrow')}</SectionEyebrow>
-              <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+              <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
                 {t('platform.flow.title')}
               </h2>
               <p className="mt-4 text-body-md leading-relaxed text-fg-secondary">{t('platform.flow.lead')}</p>
@@ -168,7 +168,7 @@ export function PlatformPage() {
                 aria-hidden
                 className="absolute left-[1.6875rem] right-[calc(25%-1.6875rem)] top-[1.6875rem] hidden h-px bg-stroke-subtle md:block"
               />
-              <Stagger className="relative grid gap-9 md:grid-cols-4 md:gap-0">
+              <Stagger className="relative grid grid-cols-1 gap-9 md:grid-cols-4 md:gap-0">
                 {FLOW.map(({ id, icon: Icon }, i) => (
                   <StaggerItem key={id} className="md:pr-7">
                     <div className="flex h-[3.375rem] w-[3.375rem] items-center justify-center rounded-full border border-stroke-subtle bg-surface">
@@ -200,18 +200,18 @@ export function PlatformPage() {
                 zentriert, der steht bewusst mittig zwischen den Gold-Hairlines. */}
             <Reveal className="max-w-[660px]">
               <SectionEyebrow tone="brand">{t('platform.rules.eyebrow')}</SectionEyebrow>
-              <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+              <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
                 {t('platform.rules.title')}
               </h2>
               <p className="mt-4 text-body-md leading-relaxed text-fg-secondary">{t('platform.rules.lead')}</p>
             </Reveal>
 
-            <Stagger className="mt-9 grid gap-5 sm:grid-cols-2 desktop-s:grid-cols-4">
+            <Stagger className="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 desktop-s:grid-cols-4">
               {RULES.map(({ id, icon: Icon }) => (
                 <StaggerItem key={id}>
                   <div className="h-full rounded-xl border border-stroke-subtle bg-surface p-6 shadow-[0_18px_44px_-30px_rgba(2,22,17,0.25)]">
                     <Icon size={26} strokeWidth={1.6} className="text-brand" aria-hidden />
-                    <h3 className="mt-4 font-serif text-[1.0625rem] font-bold leading-snug text-fg">
+                    <h3 className="mt-4 font-copy text-[1.0625rem] font-bold leading-snug text-fg">
                       {t(`platform.rule.${id}.title`)}
                     </h3>
                     <p className="mt-2 text-body-xs leading-relaxed text-fg-tertiary">
@@ -239,13 +239,13 @@ export function PlatformPage() {
             <div className="flex flex-col gap-10 desktop-s:flex-row desktop-s:items-stretch desktop-s:gap-12">
               <Reveal className="min-w-0 flex-1">
                 <SectionEyebrow tone="brand">{t('platform.intake.eyebrow')}</SectionEyebrow>
-                <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+                <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
                   {t('platform.intake.title')}
                 </h2>
                 <div className="mt-6 divide-y divide-stroke-subtle border-y border-stroke-subtle">
                   {INTAKE_STEPS.map((id, i) => (
                     <div key={id} className="flex gap-4 py-4">
-                      <span className="w-6 shrink-0 font-serif text-body-md font-bold tabular-nums text-fg-accent-strong">
+                      <span className="w-6 shrink-0 font-ui text-body-md font-bold tabular-nums text-fg-accent-strong">
                         {`0${i + 1}`}
                       </span>
                       <div className="min-w-0">
@@ -261,7 +261,7 @@ export function PlatformPage() {
 
               <Reveal delay={0.1} className="w-full shrink-0 desktop-s:w-[380px]">
                 <div className="flex h-full flex-col justify-center rounded-xl bg-gradient-stage p-8">
-                  <h3 className="font-serif text-[1.25rem] font-bold leading-snug text-fg">
+                  <h3 className="font-copy text-[1.25rem] font-bold leading-snug text-fg">
                     {t('platform.intake.ctaTitle')}
                   </h3>
                   <p className="mt-2.5 text-body-sm leading-relaxed text-fg-secondary">

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
-import { isKnownCountry } from '@complihub/compliance-engine';
+import { isKnownCountry, countryPhases } from '@complihub/compliance-engine';
 import { DOMAIN_BY_SLUG } from '../../lib/domains';
 import { Accordion, AccordionItem } from '../ui/Accordion';
 import { Button, outlineBrandClass } from '../ui/Button';
@@ -30,15 +30,16 @@ export function RiskMapStateHero({
   children?: ReactNode;
 }) {
   const { t } = useTranslation('results');
-  // 1040 statt der 877 aus Figma: IBM Plex Serif setzt die Ueberschrift
-  // breiter als Figma — EN 880, DE 1030, ES 1012 px (Staging, 27.09.).
+  // 1040 statt der 877 aus Figma: gemessen am 27.09. mit IBM Plex Serif
+  // (EN 880, DE 1030, ES 1012 px). Seit 29.11.2026 steht die Ueberschrift in
+  // Young Serif; die Breite bleibt als Obergrenze.
   return (
     <div role="status" className="flex max-w-[1040px] flex-col items-center gap-4 text-center">
       {/* Versalien per CSS: Compass hat keinen Versalien-Stil (Uebergabe-Notiz). */}
       <span className="text-body-2xs font-semibold uppercase tracking-[0.16em] text-fg-brand">
         {t('header.eyebrow')}
       </span>
-      <h1 className="text-balance font-serif text-[2.25rem] font-bold leading-[1.1] tracking-[-0.02em] text-fg sm:text-[3rem]">
+      <h1 className="text-balance font-title text-[2.25rem] leading-[1.1] tracking-[-0.02em] text-fg sm:text-[3rem]">
         {heading}
       </h1>
       {/* text-pretty: kein einzelnes Wort in der letzten Zeile (Figma-Notiz D3). */}
@@ -110,10 +111,16 @@ export function RiskMapTableSkeleton({ rows = 4 }: { rows?: number }) {
  *  checked" darf nichts nennen, was nicht geprueft wurde. "What we tried to
  *  assess" nennt dagegen die Anfrage, wie sie gestellt war. */
 export function scopeOf(
-  profile: { country?: string; markets?: string[]; categories?: string[] },
+  profile: { country?: string; markets?: string[]; categories?: string[]; details?: unknown },
   mode: 'requested' | 'checked',
 ): { markets: string[]; areas: string[] } {
-  const requested = [...new Set([profile.country || 'DE', ...(profile.markets ?? [])].filter(Boolean))];
+  // Dieselbe Rechnung wie der Server (`countryPhases`): heutige und geplante
+  // Laender, Sitz und geplantes Gruendungsland; kein stilles 'DE', wenn keines
+  // genannt ist. Ein eingegrenzter Pruefumfang (CW-F02) laesst die uebrigen
+  // heutigen Laender aus — sie sind dann weder geprueft noch "nicht
+  // verfuegbar", sondern nicht gefragt.
+  const ph = countryPhases(profile);
+  const requested = [...new Set([...ph.current, ...ph.planned])];
   return {
     markets: mode === 'checked' ? requested.filter((c) => isKnownCountry(c)) : requested,
     areas: [...new Set((profile.categories ?? []).filter(Boolean))],
@@ -222,7 +229,7 @@ export function RiskMapDelayedCard({ markets, areas, onTryAgain, onReturn }: {
       <IndeterminateProgress className="w-full" />
       <div className="flex flex-col gap-[18px] px-6 pb-8 pt-7 sm:px-9">
         <div className="flex flex-col gap-2">
-          <h1 id="delayed-heading" className="font-serif text-[1.75rem] font-bold leading-[1.15] text-fg">
+          <h1 id="delayed-heading" className="font-copy text-[1.75rem] font-bold leading-[1.15] text-fg">
             {t('common:states.riskMapDelayed.heading')}
           </h1>
           <p className="text-body-md leading-relaxed text-fg-secondary">{t('common:states.riskMapDelayed.message')}</p>

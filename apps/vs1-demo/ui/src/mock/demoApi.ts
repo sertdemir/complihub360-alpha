@@ -1,4 +1,15 @@
-import { isKnownCountry } from '@complihub/compliance-engine';
+import { isKnownCountry, countryPhases, assessmentOf, vatChecksFor, STORAGE_RULES, type StorageRule } from '@complihub/compliance-engine';
+
+// VORSCHAU eines Regelentwurfs, nur im lokalen Mock und nur mit gesetztem
+// Schalter VITE_STORAGE_DRAFT_PREVIEW=1: Entwuerfe werden wie freigegeben
+// ausgewertet, damit die pruefende Person sieht, was die Regel nach einer
+// Freigabe taete. Im Betrieb gibt es diesen Zweig nicht — der Mock wird dort
+// nicht ausgeliefert, und die echte API kennt den Schalter nicht.
+const STORAGE_PREVIEW = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_STORAGE_DRAFT_PREVIEW === '1'
+  || (typeof process !== 'undefined' && process.env?.VITE_STORAGE_DRAFT_PREVIEW === '1');
+const mockStorageRules = (): StorageRule[] => (STORAGE_PREVIEW
+  ? STORAGE_RULES.map((r) => ({ ...r, review: { status: 'released' as const, reviewer: 'PREVIEW', reviewed_on: '2026-11-29' } }))
+  : STORAGE_RULES);
 
 // ─── Demo-Datensatz der Mock-API ─────────────────────────────────────────────
 // Zwei Abnehmer, ein Datensatz:
@@ -386,14 +397,16 @@ const SESSIONS: Array<Record<string, any>> = [
 // Pflichten der Sitzung "EU-Expansion Shop" — Titel auf Deutsch, weil das
 // hier Pruefdaten sind (die echte Engine liefert englische Titel). Die IDs
 // tax-vat-registration / prod-epr / data-privacy passen zu obligations().
+// `evidence` wie von der Engine (F1): was eine Pflicht stuetzt und welche
+// Angabe sie noch entscheidet — davon leben die Hinweise 5A je Bereich.
 const LAWS = [
   { id: 'tax-vat-registration', title: 'OSS-Quartalsmeldung', description: '', domain: 'tax-vat', severity: 'critical', markets: ['DE', 'NL'], source: 'UStG §18i (OSS)', penalty: '5.000 € + 1 %/Monat', due: '30. Apr', due_days: 6, state: 'confirmed' },
   { id: 'tax-vat-uk', title: 'USt-Registrierung — UK', description: '', domain: 'tax-vat', severity: 'critical', markets: ['UK'], source: 'UK VATA 1994 §3', penalty: 'bis 20.000 £', due: '15. Mai', due_days: 21, state: 'likely' },
-  { id: 'prod-epr', title: 'EPR-Verpackungsregistrierung (LUCID)', description: '', domain: 'product-packaging', severity: 'critical', markets: ['DE'], source: 'VerpackG Art. 9 Abs. 1', penalty: 'bis 50.000 €', due: '02. Mai', due_days: 8, state: 'likely' },
+  { id: 'prod-epr', title: 'EPR-Verpackungsregistrierung (LUCID)', description: '', domain: 'product-packaging', severity: 'critical', markets: ['DE'], source: 'VerpackG Art. 9 Abs. 1', penalty: 'bis 50.000 €', due: '02. Mai', due_days: 8, state: 'likely', evidence: { supports: ['eu_market'], decides: ['physical_goods'] } },
   { id: 'prod-epr-uk', title: 'EPR-Registrierungserneuerung (PackUK)', description: '', domain: 'product-packaging', severity: 'high', markets: ['UK'], source: 'UK Packaging Regs. 2023 §7', penalty: '4 % des UK-Umsatzes', due: '15. Mai', due_days: 21, state: 'likely' },
   { id: 'mktg-consent', title: 'Cookie-Banner + Einwilligungsnachweise', description: '', domain: 'data-privacy', severity: 'high', markets: [], source: 'DSGVO Art. 6/7 · TTDSG §25', celex: '32016R0679', source_url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj', penalty: null, due: 'Ongoing', due_days: null, state: 'confirmed' },
   { id: 'data-privacy', title: 'DSFA für Tracking-Pixel', description: '', domain: 'data-privacy', severity: 'medium', markets: [], source: 'DSGVO Art. 35', celex: '32016R0679', source_url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj', penalty: null, due: null, due_days: null, state: 'likely' },
-  { id: 'tax-reverse-charge', title: 'Reverse-Charge-Verfahren', description: '', domain: 'tax-vat', severity: 'medium', markets: ['DE', 'NL'], source: 'UStG §13b', penalty: null, due: null, due_days: null, state: 'likely' },
+  { id: 'tax-reverse-charge', title: 'Reverse-Charge-Verfahren', description: '', domain: 'tax-vat', severity: 'medium', markets: ['DE', 'NL'], source: 'UStG §13b', penalty: null, due: null, due_days: null, state: 'likely', evidence: { supports: [], decides: ['business_sales'] } },
   { id: 'corp-registration', title: 'Transparenzregister aktualisieren', description: '', domain: 'legal-advisory', severity: 'medium', markets: ['DE'], source: 'GwG §20 Abs. 1', penalty: '1.000–5.000 €', due: '30. Jun', due_days: 67, state: 'confirmed' },
   { id: 'mktg-claims', title: 'Werbeaussagen und Preisangaben prüfen', description: '', domain: 'marketing-seo', severity: 'medium', markets: ['ES'], source: 'Ley 3/1991 (LCD) · PAngV', penalty: 'bis 30.000 €', due: 'laufend', due_days: null, state: 'likely' },
   { id: 'tax-ioss', title: 'IOSS für Importe unter 150 €', description: '', domain: 'tax-vat', severity: 'medium', markets: [], source: 'MwStSystRL Art. 369l', penalty: 'Einfuhr-USt + Säumnis', due: 'laufend', due_days: null, state: 'likely' },
@@ -502,14 +515,20 @@ const titled = (p: (typeof PROVIDERS)[number], i: number) => {
 function search(body: unknown) {
   // runSearch schickt die Bereiche als `domains` (der Server erwartet das so);
   // `categories` bleibt als zweite Schreibweise stehen.
-  const req = (body ?? {}) as { domains?: unknown; categories?: unknown; country?: unknown; structured_answers?: { markets?: unknown } };
+  const req = (body ?? {}) as { domains?: unknown; categories?: unknown; country?: unknown; structured_answers?: { markets?: unknown; details?: unknown }; preview_rules?: unknown };
   const asked = Array.isArray(req.domains) && req.domains.length ? req.domains
     : Array.isArray(req.categories) && req.categories.length ? req.categories
     : null;
   const requested = (asked as string[] | null) ?? DEFAULT_REQUEST;
-  const country = typeof req.country === 'string' && req.country ? req.country.toUpperCase() : 'DE';
-  const marketsAsked = Array.isArray(req.structured_answers?.markets) ? (req.structured_answers.markets as string[]).map((m) => String(m).toUpperCase()) : [];
-  const knownMarkets = [...new Set([country, ...marketsAsked])].filter((c) => isKnownCountry(c));
+  // Wie der Server: heutige und geplante Maerkte getrennt, kein stilles 'DE'.
+  const phases = countryPhases({ markets: req.structured_answers?.markets, country: req.country, details: req.structured_answers?.details });
+  const country = typeof req.country === 'string' && req.country ? req.country.toUpperCase() : '';
+  const knownMarkets = [...new Set([...phases.current, ...phases.planned])].filter((c) => isKnownCountry(c));
+  const market_phase: Record<string, 'current' | 'planned' | 'both'> = {};
+  for (const c of knownMarkets) {
+    const cur = phases.current.includes(c), pl = phases.planned.includes(c);
+    market_phase[c] = cur && pl ? 'both' : pl ? 'planned' : 'current';
+  }
   const providers = PROVIDERS.map((p, i) => {
     const covers = COVERS[p._key] ?? [];
     return {
@@ -530,8 +549,7 @@ function search(body: unknown) {
   // Wie der Server (index.ts, /search): ohne einen einzigen Markt mit
   // Laenderprofil keine Pflichten, statt still deutsche Gesetze zu zeigen. So
   // ist der Zustand marketUnavailable lokal erreichbar (Wizard: nur Brasilien).
-  const markets = Array.isArray(req.structured_answers?.markets) ? (req.structured_answers.markets as string[]) : [];
-  const anyKnown = [country, ...markets].some((c) => isKnownCountry(String(c).toUpperCase()));
+  const anyKnown = knownMarkets.length > 0;
   const covered: Record<string, string[]> = {};
   for (const m of knownMarkets) covered[m] = requested.filter((a) => PROVIDERS.some((p) => (COVERS[p._key] ?? []).includes(a) && (PROVIDER_DETAIL[p._key]?.markets ?? []).includes(m)));
   // Wie der Server: wer keinen der angefragten Bereiche abdeckt, steht nicht in
@@ -545,7 +563,12 @@ function search(body: unknown) {
   const outside = matching.length ? [] : providers
     .filter((p) => p.match_basis.country_covered)
     .map(({ match: _m, match_tier: _t, price_range: _pr, timeline_days: _td, ...rest }, j) => ({ ...rest, title: `Verified Provider ${LETTER(j)}`, letter: LETTER(j) }));
-  return { ok: true, providers: matching, providers_outside: outside, laws: anyKnown ? LAWS : [], coverage: { markets: knownMarkets, areas: requested, covered } };
+  return { ok: true, providers: matching, providers_outside: outside, laws: anyKnown ? LAWS : [], coverage: { markets: knownMarkets, areas: requested, covered }, market_phase, assessment: (() => {
+    const input = { markets: req.structured_answers?.markets, country: req.country, details: req.structured_answers?.details };
+    // Wie die API: Entwurfszeilen nur, wenn die Testansicht darum bittet.
+    const preview = req.preview_rules === true;
+    return { ...assessmentOf(input, mockStorageRules()), vat: { preview, checks: vatChecksFor(input, { includeDrafts: preview }) } };
+  })() };
 }
 
 type MockDetail = {
@@ -683,7 +706,7 @@ const PROVIDER_IDENTITY: Record<string, { name: string; website_url: string | nu
 // vier Sprachen, dieselben Absaetze wie die Migration booking_charge.
 const ACK_VERSION = 'booking-ack-v1';
 const ACK_BODY: Record<string, string> = {
-  en: 'With this booking, the provider\'s name and contact details become visible to you, and the provider receives your company name, your e-mail address and your message.\n\nThe provider may contact you about this request — including scheduling, a proposal and reasonable follow-up — even if you cancel, do not attend or stop responding. Marketing on other topics requires your separate permission.\n\nYou receive a 10 % discount on the provider\'s professional fees for this request because you booked through CompliHub360. The booking itself costs you nothing.',
+  en: 'With this booking, the provider\'s name and contact details become visible to you, and the provider receives your company name, your email address and your message.\n\nThe provider may contact you about this request — including scheduling, a proposal and reasonable follow-up — even if you cancel, do not attend or stop responding. Marketing on other topics requires your separate permission.\n\nYou receive a 10 % discount on the provider\'s professional fees for this request because you booked through CompliHub360. The booking itself costs you nothing.',
   de: 'Mit dieser Buchung werden Name und Kontakt des Anbieters für Sie sichtbar; der Anbieter erhält Ihren Firmennamen, Ihre E-Mail-Adresse und Ihre Nachricht.\n\nDer Anbieter darf Sie zu diesem Anliegen kontaktieren — zu Terminen, einem Angebot und angemessenen Rückfragen — auch wenn Sie absagen, nicht erscheinen oder nicht mehr antworten. Werbung zu anderen Themen braucht Ihre gesonderte Erlaubnis.\n\nSie erhalten 10 % Rabatt auf das Honorar des Anbieters für dieses Anliegen, weil Sie über CompliHub360 buchen. Die Buchung selbst kostet Sie nichts.',
   es: 'Con esta reserva, el nombre y los datos de contacto del proveedor pasan a ser visibles para usted, y el proveedor recibe el nombre de su empresa, su dirección de correo electrónico y su mensaje.\n\nEl proveedor puede contactarle sobre esta solicitud — citas, una propuesta y consultas razonables — aunque usted cancele, no asista o deje de responder. La publicidad sobre otros temas requiere su permiso por separado.\n\nUsted recibe un 10 % de descuento sobre los honorarios del proveedor para esta solicitud porque reserva a través de CompliHub360. La reserva en sí no le cuesta nada.',
   tr: 'Bu rezervasyonla sağlayıcının adı ve iletişim bilgileri sizin için görünür olur; sağlayıcı şirket adınızı, e-posta adresinizi ve mesajınızı alır.\n\nSağlayıcı bu talep hakkında sizinle iletişime geçebilir — randevular, bir teklif ve makul takip soruları dahil — iptal etseniz, katılmasanız veya yanıt vermeyi kesseniz bile. Başka konulardaki reklamlar için ayrı izniniz gerekir.\n\nCompliHub360 üzerinden rezervasyon yaptığınız için bu talep için sağlayıcının ücretlerinde % 10 indirim alırsınız. Rezervasyonun kendisi size hiçbir şey maliyet getirmez.',
@@ -702,35 +725,37 @@ function acknowledgement(lang: string) {
 // Wie der Server: Text versioniert je Sprache, Annahme je Nutzer. Der Demo-
 // Nutzer hat die Fassung angenommen (sonst sperrte der Schritt jede E2E-Fahrt
 // aus); `POST /api/v1/mock/agreements/reset` macht ihn zum Neuling.
-const BETA_VERSION = 'beta-2026-10';
+const BETA_VERSION = 'beta-2026-11';
 const BETA_POINTS: Record<string, { title: string; points: Array<{ lead: string; text: string }> }> = {
   de: { title: 'Beta-Vereinbarung', points: [
     { lead: 'Das ist ein Test.', text: 'Sie nutzen eine unfertige Version von CompliHub360, auf Einladung, für eine begrenzte Zeit. Was offen ist, sagen wir Ihnen, bevor Sie es brauchen.' },
     { lead: 'Es kostet nichts.', text: 'In der Beta wird nichts berechnet und nichts abgebucht. Zahlungsfunktionen laufen im Testmodus. Sollte sich das je ändern, bestätigen Sie vorher eine neue Fassung dieses Blatts.' },
     { lead: 'Es kann schiefgehen.', text: 'Ausfälle, Fehler und Datenverlust sind in einer Beta möglich. Wir übernehmen keine Gewähr für Verfügbarkeit oder Ergebnisse. Wenn etwas passiert ist, sagen wir es Ihnen, ohne dass Sie fragen müssen.' },
-    { lead: 'Keine Rechtsberatung.', text: 'Risk Map und Antworten sind Orientierung, kein Ersatz für eine Prüfung Ihres Falls. Verified Provider beraten in eigener beruflicher Verantwortung; CompliHub360 ist keine Kanzlei.' },
+    { lead: 'Keine Rechtsberatung.', text: 'Risk Map und Antworten sind Orientierung, kein Ersatz für eine Prüfung Ihres Falls. CompliHub360 ist keine Kanzlei.' },
+    { lead: 'Anbieter sind Testkonten.', text: 'In der Beta gibt es noch keine echten Anbieter. Alle Anbieter, die Sie sehen und buchen können, sind Testkonten mit erfundenen Namen. Auf Buchungen und Nachrichten antwortet ein Mensch aus unserem Team. Was Sie dort erfahren, ist keine Beratung zu Ihrem Fall.' },
     { lead: 'Ihre Daten.', text: 'Es gilt die Datenschutzerklärung. Laden Sie bitte nur Dokumente hoch, die Sie dafür verwenden dürfen, am besten keine echten Kundendaten.' },
     { lead: 'Ihr Feedback hilft.', text: 'Was Sie uns melden, dürfen wir nutzen, um das Produkt zu verbessern, ohne Vergütung und ohne Ihren Namen.' },
     { lead: 'Bitte nicht öffentlich.', text: 'Screenshots und Inhalte der Beta bleiben im Kreis der Tester, bis wir starten.' },
     { lead: 'Das Ende.', text: 'Die Beta endet mit Ankündigung. Ihr Konto und Ihre Daten löschen wir 30 Tage danach, außer Sie übernehmen das Konto in den Regelbetrieb. Dazu fragen wir Sie rechtzeitig.' },
-    { lead: 'Jederzeit raus.', text: 'Sie können das Konto jederzeit löschen oder uns schreiben. Ändern wir dieses Blatt, bitten wir Sie neu um Ihre Zustimmung. Dieses Blatt ist ohne anwaltliche Prüfung erstellt.' },
+    { lead: 'Jederzeit raus.', text: 'Sie können jederzeit aufhören. Schreiben Sie uns, dann löschen wir Ihr Konto. Ändern wir dieses Blatt, bitten wir Sie neu um Ihre Zustimmung. Dieses Blatt ist ohne anwaltliche Prüfung erstellt.' },
   ] },
   en: { title: 'Beta agreement', points: [
     { lead: 'This is a test.', text: 'You are using an unfinished version of CompliHub360, by invitation, for a limited time. Whatever is still open, we tell you before you need it.' },
     { lead: 'It costs nothing.', text: 'Nothing is charged or debited during the beta. Payment features run in test mode. Should that ever change, you confirm a new version of this sheet first.' },
     { lead: 'Things can go wrong.', text: 'Outages, bugs and data loss are possible in a beta. We give no warranty for availability or results. If something has happened, we tell you without you having to ask.' },
-    { lead: 'No legal advice.', text: 'The risk map and answers are orientation, not a substitute for a review of your case. Verified Providers advise under their own professional responsibility; CompliHub360 is not a law firm.' },
+    { lead: 'No legal advice.', text: 'The Risk Map and answers are orientation, not a substitute for a review of your case. CompliHub360 is not a law firm.' },
+    { lead: 'Providers are test accounts.', text: 'There are no real providers in the beta yet. Every provider you can see and book is a test account with an invented name. A person on our team answers bookings and messages. What you learn there is not advice on your case.' },
     { lead: 'Your data.', text: 'The privacy policy applies. Please upload only documents you are allowed to use for this, ideally no real client data.' },
     { lead: 'Your feedback helps.', text: 'What you report to us we may use to improve the product, without payment and without your name.' },
     { lead: 'Please keep it private.', text: 'Screenshots and content of the beta stay within the circle of testers until we launch.' },
     { lead: 'The end.', text: 'The beta ends with notice. We delete your account and data 30 days after that, unless you take the account into regular operation. We will ask you in good time.' },
-    { lead: 'Leave any time.', text: 'You can delete your account or write to us at any time. If we change this sheet, we ask for your consent again. This sheet was written without review by legal counsel.' },
+    { lead: 'Leave any time.', text: 'You can stop at any time. Write to us and we delete your account. If we change this sheet, we ask for your consent again. This sheet was written without review by legal counsel.' },
   ] },
 };
 let BETA_ACCEPTED: { version: string; language: string; accepted_at: string } | null = { version: BETA_VERSION, language: 'en', accepted_at: plus(-5 * 24 * H) };
 function betaAgreement(lang: string) {
   const l = BETA_POINTS[lang] ? lang : 'en';
-  return { ok: true, agreement: 'beta', version: BETA_VERSION, language: l, title: BETA_POINTS[l].title, points: BETA_POINTS[l].points, effective_from: '2026-10-22' };
+  return { ok: true, agreement: 'beta', version: BETA_VERSION, language: l, title: BETA_POINTS[l].title, points: BETA_POINTS[l].points, effective_from: '2026-11-23' };
 }
 function myAgreements() {
   const a = BETA_ACCEPTED;
@@ -768,6 +793,12 @@ function createBooking(body: unknown) {
   }
   if (typeof d.acknowledgement_version !== 'string' || !d.acknowledgement_version) {
     return { __status: 400, errorCode: 'VALIDATION_ERROR', message: 'acknowledgement_version required' };
+  }
+  // Wie der Server (23.11.2026): keine Buchung ohne die geltende Beta-
+  // Vereinbarung. Nach `POST /api/v1/mock/agreements/reset` spielt der Mock
+  // damit den alten Tab durch, an dem das Gate vorbeiging.
+  if (BETA_ACCEPTED?.version !== BETA_VERSION) {
+    return { __status: 409, errorCode: 'AGREEMENT_REQUIRED', message: 'The beta agreement must be accepted before booking', agreement: 'beta', current_version: BETA_VERSION };
   }
   if (d.acknowledgement_version !== ACK_VERSION) {
     return { __status: 409, errorCode: 'ACKNOWLEDGEMENT_OUTDATED', message: 'The booking acknowledgement has changed — please read it again', current_version: ACK_VERSION };
@@ -865,9 +896,12 @@ function obligations(sessionId: string) {
   ] };
 }
 
-function engagement(id: string) {
+function engagement(id: string, role?: string) {
   const e = [...requests(), ...partnerRequests()].find((r) => r.id === id) ?? requests()[0];
-  return { ok: true, engagement: e, messages: [
+  // Wie der Server: das Unternehmen liest seine Anfrage ohne provider_key.
+  const { provider_key: key, ...ohne } = e;
+  const sicht = role === 'partner' ? e : { ...ohne, provider_ref: REF[key as string] ?? null };
+  return { ok: true, engagement: sicht, messages: [
     { id: 'm1', author: 'user', body: e.message, created_at: e.created_at },
     { id: 'm2', author: 'system', body: 'Anfrage zugestellt — der Anbieter hat 24 Stunden zur Bestätigung.', created_at: e.created_at },
     ...(['confirmed', 'replied'].includes(e.status) ? [{ id: 'm3', author: 'system', body: 'Der Anbieter hat bestätigt. Identität und Kontakt sind jetzt freigeschaltet.', created_at: plus(-20 * H) }] : []),
@@ -1386,8 +1420,56 @@ function adminApiDecide(id: string, body: Record<string, unknown>) {
 // die echte API kennt die Route nicht, und der Demo-Login auf Staging ruft
 // sie nie.
 const INITIAL_MOCK_STATE = JSON.stringify({ ATT, STATUS_OVERRIDE, READINESS, AVAIL, API_STATE });
+// ─── Gemerkte Anbieter (savedProviders.ts) ───────────────────────────────────
+// Wie der Server: anonym, nie ein Detail-Aufruf, neueste zuerst; der Buchstabe
+// ist die Position in DIESER Liste. Der Demo-Nutzer hat einen gemerkt.
+const SAVED: Array<{ key: string; at: string; session_id: string | null }> = [];
+const INITIAL_SAVED = () => [{ key: 'studio-bianchi', at: plus(-3 * 24 * H), session_id: uuid(1, 1) }];
+SAVED.push(...INITIAL_SAVED());
+function savedList() {
+  const sorted = [...SAVED].sort((a, b) => b.at.localeCompare(a.at));
+  return {
+    ok: true,
+    providers: sorted.map((s, i) => {
+      const p = PROVIDERS.find((x) => x._key === s.key);
+      if (!p) return { available: false, public_ref: REF[s.key] ?? null, saved_at: s.at };
+      return {
+        available: true,
+        public_ref: REF[s.key],
+        title: `Verified Provider ${LETTER(i)}`,
+        letter: LETTER(i),
+        descriptor: DESCRIPTOR[s.key] ?? '',
+        area_codes: AREAS[s.key] ?? [],
+        descriptor_region: REGION[s.key] ?? null,
+        specializations: p.specializations,
+        markets: PROVIDER_DETAIL[s.key]?.markets ?? [],
+        completed_count: p.completed_count,
+        avg_response_hours: p.avg_response_hours,
+        billing_model: p.billing_model,
+        price_range: PRICE_RANGE[s.key] ?? null,
+        timeline_days: TIMELINE_DAYS[s.key] ?? null,
+        saved_at: s.at,
+        session_id: s.session_id,
+      };
+    }),
+  };
+}
+function saveProvider(ref: string, body: Record<string, unknown>) {
+  const key = keyOfRef(ref);
+  if (!key || !PROVIDERS.some((x) => x._key === key)) return { __status: 404, errorCode: 'NOT_FOUND', message: 'Provider not found' };
+  if (!SAVED.some((s) => s.key === key)) SAVED.push({ key, at: new Date().toISOString(), session_id: typeof body.session_id === 'string' ? body.session_id : null });
+  return { ok: true, saved: true, public_ref: ref };
+}
+function forgetProvider(ref: string) {
+  const key = keyOfRef(ref);
+  const i = SAVED.findIndex((s) => s.key === key);
+  if (i >= 0) SAVED.splice(i, 1);
+  return { ok: true, removed: i >= 0 };
+}
+
 export function resetMockState(): void {
   SEEN_REQUESTS.clear();
+  SAVED.splice(0, SAVED.length, ...INITIAL_SAVED());
   BETA_ACCEPTED = { version: BETA_VERSION, language: 'en', accepted_at: plus(-5 * 24 * H) };
   for (const k of Object.keys(ACCOUNT_OVERRIDE)) delete ACCOUNT_OVERRIDE[k];
   const init = JSON.parse(INITIAL_MOCK_STATE) as { ATT: typeof ATT; STATUS_OVERRIDE: typeof STATUS_OVERRIDE; READINESS: typeof READINESS; AVAIL: typeof AVAIL; API_STATE: typeof API_STATE };
@@ -1405,6 +1487,76 @@ export function resetMockState(): void {
   API_STATE.clients = init.API_STATE.clients;
   REVIEWED.clear();
   PROVIDER_REVIEWED.clear();
+  APPLICATIONS = null;
+}
+
+// ─── Bewerbungen und Einladung (providerInvites.ts) ──────────────────────────
+// Drei Bewerbungen in den drei Staenden. Der Mock-Link ist fest: `mock-invite`
+// fuer die eingeladene Bewerbung, `mock-expired` fuer eine abgelaufene.
+type MockApplication = Record<string, unknown> & { id: string; status: string };
+function mockApplications(): MockApplication[] {
+  return [
+    { id: 'a0000000-0000-4000-8000-000000000001', reference: 'c7f2a1d0-5b6e-4f3a-9c1d-2e8b7a6f5d41', created_at: plus(-5 * H), locale: 'en', first_name: 'Elise', contact_name: 'Elise Marlow', email: 'elise@alderquay.example', firm: 'Alder Quay VAT Services LLC', website: 'https://alderquay.example', credentials: 'Enrolled Agent (US), VAT adviser for EU distance sales since 2014', areas: ['tax-vat'], markets: ['DE', 'FR', 'NL'], message: 'We support US sellers with EU VAT registrations and OSS filings.', status: 'received', invited_at: null, invite_expires_at: null, invite_expired: false, invite_send_count: 0, redeemed_at: null, provider_key: null, declined_at: null, decline_reason: null },
+    { id: 'a0000000-0000-4000-8000-000000000002', reference: '1d9e4b72-3a5c-4e8f-b6d2-7c0a9f8e1b35', created_at: plus(-52 * H), locale: 'de', first_name: 'Jonas', contact_name: 'Jonas Reuter', email: 'j.reuter@reuter-zoll.example', firm: 'Reuter Zollberatung GmbH', website: 'https://reuter-zoll.example', credentials: 'Zugelassener Wirtschaftsbeteiligter (AEO-C), Zollberater', areas: ['logistics-customs'], markets: ['DE', 'AT'], message: null, status: 'invited', invited_at: plus(-20 * H), invite_expires_at: plus(13 * 24 * H), invite_expired: false, invite_send_count: 1, redeemed_at: null, provider_key: null, declined_at: null, decline_reason: null },
+    { id: 'a0000000-0000-4000-8000-000000000003', reference: '8b3c6f10-9d2e-4a7b-8f5c-4e1d0a9b7c62', created_at: plus(-9 * 24 * H), locale: 'en', first_name: 'Marta', contact_name: 'Marta Kowalczyk', email: 'marta@kowalczyk-epr.example', firm: 'Kowalczyk EPR Advisory', website: null, credentials: 'Authorized representative for packaging (DE, FR), 9 years', areas: ['product-packaging', 'environment'], markets: ['DE', 'FR', 'PL'], message: null, status: 'onboarding', invited_at: plus(-7 * 24 * H), invite_expires_at: plus(7 * 24 * H), invite_expired: false, invite_send_count: 1, redeemed_at: plus(-6 * 24 * H), provider_key: 'dahlmann-cpa', declined_at: null, decline_reason: null },
+  ];
+}
+let APPLICATIONS: MockApplication[] | null = null;
+const applications = () => (APPLICATIONS ??= mockApplications());
+function applicationList() {
+  const rows = applications();
+  const n = (st: string) => rows.filter((r) => r.status === st).length;
+  return { ok: true, applications: rows, counts: { total: rows.length, received: n('received'), invited: n('invited'), onboarding: n('onboarding'), declined: n('declined') } };
+}
+function applicationInvite(id: string) {
+  const row = applications().find((r) => r.id === id);
+  if (!row) return { __status: 404, errorCode: 'NOT_FOUND', message: 'Application not found' };
+  if (row.status === 'onboarding') return { __status: 409, errorCode: 'ALREADY_ONBOARDING', message: 'This invitation was already used; the provider has an account' };
+  Object.assign(row, { declined_at: null, decline_reason: null, status: 'invited', invited_at: plus(0), invite_expires_at: plus(14 * 24 * H), invite_expired: false, invite_send_count: Number(row.invite_send_count ?? 0) + 1 });
+  return { ok: true, application: row };
+}
+function applicationDecline(id: string, body: Record<string, unknown>) {
+  const row = applications().find((r) => r.id === id);
+  if (!row) return { __status: 404, errorCode: 'NOT_FOUND', message: 'Application not found' };
+  if (row.status === 'onboarding') return { __status: 409, errorCode: 'ALREADY_ONBOARDING', message: 'The provider has an account' };
+  if (row.status === 'declined') return { __status: 409, errorCode: 'ALREADY_DECLINED', message: 'This application was already declined' };
+  const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+  if (reason.length < 20) return { __status: 400, errorCode: 'VALIDATION_ERROR', field: 'reason', message: 'reason: 20 to 1200 characters' };
+  Object.assign(row, { status: 'declined', declined_at: plus(0), decline_reason: reason });
+  return { ok: true, application: row };
+}
+// Leistungskatalog (serviceCatalog.ts): ein Ausschnitt, genug fuer die Auswahl.
+function mockServiceCatalog() {
+  const area: Record<string, string> = { 'tax-vat': 'Tax and VAT', 'product-packaging': 'EPR and Packaging', 'data-privacy': 'Data and Privacy', 'logistics-customs': 'Logistics and Customs', 'environment': 'Environment and Substances' };
+  const rows: Array<[string, string, string[]]> = [
+    ['tax-vat.registrations', 'VAT registrations', ['vat registration', 'vat number', 'umsatzsteuer', 'ust-idnr']],
+    ['tax-vat.returns', 'VAT returns', ['vat return', 'vat filing', 'tax return', 'voranmeldung']],
+    ['tax-vat.oss-ioss', 'OSS and IOSS', ['oss', 'ioss', 'one stop shop']],
+    ['tax-vat.fiscal-representation', 'Fiscal representation', ['fiscal representative', 'tax representative', 'fiskalvertreter']],
+    ['tax-vat.threshold-monitoring', 'Threshold monitoring', ['threshold', 'nexus', 'sales tax nexus']],
+    ['product-packaging.packaging', 'Packaging registration', ['packaging', 'lucid', 'verpackg']],
+    ['product-packaging.reporting', 'EPR reporting', ['epr', 'extended producer responsibility']],
+    ['data-privacy.assessments', 'Privacy assessments', ['gdpr', 'dsgvo', 'privacy audit']],
+    ['logistics-customs.customs-registration', 'Customs registration', ['eori', 'customs registration']],
+    ['environment.weee', 'WEEE', ['weee', 'elektrog', 'electronic waste']],
+  ];
+  return {
+    ok: true,
+    areas: Object.entries(area).map(([code, label]) => ({ code, label })),
+    services: rows.map(([code, label, keywords]) => { const a = code.split('.')[0]; return { code, area_code: a, area_label: area[a], label, keywords }; }),
+  };
+}
+function inviteRead(token: string | null) {
+  if (token === 'mock-expired') return { __status: 410, errorCode: 'INVITE_EXPIRED', message: 'This invitation has expired' };
+  if (token === 'mock-used') return { __status: 409, errorCode: 'INVITE_USED', message: 'This invitation was already used' };
+  if (token !== 'mock-invite') return { __status: 404, errorCode: 'INVITE_INVALID', message: 'This invitation link is not valid' };
+  return { ok: true, invite: { first_name: 'Elise', firm: 'Alder Quay VAT Services LLC', email: 'elise@alderquay.example', expires_at: plus(13 * 24 * H) } };
+}
+function inviteAccept(body: Record<string, unknown>) {
+  const read = inviteRead(typeof body.token === 'string' ? body.token : null);
+  if ('__status' in read) return read;
+  if (typeof body.password !== 'string' || body.password.length < 8) return { __status: 400, errorCode: 'VALIDATION_ERROR', field: 'password', message: 'password: at least 8 characters' };
+  return { ok: true, provider_key: PARTNER_KEY, email: 'elise@alderquay.example' };
 }
 
 export function route(method: string, path: string, body: Record<string, unknown> = {}, role = '', query: URLSearchParams = new URLSearchParams()): unknown {
@@ -1415,6 +1567,15 @@ export function route(method: string, path: string, body: Record<string, unknown
   if (p[0] === 'agreements' && p[1] && method === 'GET') return p[1] === 'beta' ? betaAgreement((query.get('lang') ?? 'en').slice(0, 2).toLowerCase()) : { __status: 404, errorCode: 'AGREEMENT_UNKNOWN', message: 'Unknown agreement' };
   if (p[0] === 'me' && p[1] === 'agreements' && !p[2] && method === 'GET') return myAgreements();
   if (p[0] === 'me' && p[1] === 'agreements' && p[2] === 'beta' && method === 'POST') return acceptBeta(body);
+  if (p[0] === 'me' && p[1] === 'saved-providers' && !p[2] && method === 'GET') return savedList();
+  if (p[0] === 'me' && p[1] === 'saved-providers' && p[2] && method === 'PUT') return saveProvider(p[2], body);
+  if (p[0] === 'me' && p[1] === 'saved-providers' && p[2] && method === 'DELETE') return forgetProvider(p[2]);
+  if (p[0] === 'admin' && p[1] === 'provider-applications' && !p[2] && method === 'GET') return role === 'admin' ? applicationList() : { __status: 403, errorCode: 'FORBIDDEN', message: 'Admin only' };
+  if (p[0] === 'admin' && p[1] === 'provider-applications' && p[2] && p[3] === 'invite' && method === 'POST') return role === 'admin' ? applicationInvite(p[2]) : { __status: 403, errorCode: 'FORBIDDEN', message: 'Admin only' };
+  if (p[0] === 'admin' && p[1] === 'provider-applications' && p[2] && p[3] === 'decline' && method === 'POST') return role === 'admin' ? applicationDecline(p[2], body) : { __status: 403, errorCode: 'FORBIDDEN', message: 'Admin only' };
+  if (p[0] === 'service-catalog' && !p[1] && method === 'GET') return mockServiceCatalog();
+  if (p[0] === 'provider-invite' && !p[1] && method === 'GET') return inviteRead(query.get('token'));
+  if (p[0] === 'provider-invite' && p[1] === 'accept' && method === 'POST') return inviteAccept(body);
   if (method === 'GET') {
     // Kalender-Status (nylasAuth.ts) — vor dem allgemeinen GET-Rueckfall unten.
     if (p[0] === 'provider' && p[2] === 'calendar' && p.length === 3) return calendarStatus();
@@ -1426,7 +1587,15 @@ export function route(method: string, path: string, body: Record<string, unknown
     if (p[0] === 'bookings') return { ok: true, bookings: bookings() };
     // Dieselbe Route wie beim echten Server; dort trennt der Login die Sicht,
     // hier die Demo-Rolle aus dem Header x-demo-role.
-    if (p[0] === 'requests') return { ok: true, requests: role === 'partner' ? partnerRequests() : requests() };
+    // Wie der Server: das Unternehmen bekommt den provider_key nie (er traegt
+    // den Namen), sondern Ref, Bereiche und Region — wie bei /bookings.
+    if (p[0] === 'requests') {
+      if (role === 'partner') return { ok: true, requests: partnerRequests() };
+      return { ok: true, requests: requests().map(({ provider_key: key, ...r }) => ({
+        ...r, provider_ref: REF[key as string] ?? null, provider_descriptor: DESCRIPTOR[key as string] ?? '',
+        provider_area_codes: AREAS[key as string] ?? [], provider_region: REGION[key as string] ?? null,
+      })) };
+    }
     if (p[0] === 'provider' && p[2] === 'bookings') return { ok: true, bookings: partnerBookings() };
     // Phase 6: Performance aus Fakten (CSV hier als JSON-Feld — der Mock antwortet immer JSON) und Übersicht.
     if (p[0] === 'provider' && p[2] === 'performance') return query.get('format') === 'csv'
@@ -1453,7 +1622,7 @@ export function route(method: string, path: string, body: Record<string, unknown
     if (p[0] === 'notifications') { const rows = role === 'partner' ? partnerNotifications() : notifications(); return { ok: true, notifications: rows, unread: rows.filter((r) => !r.read_at).length }; }
     if (p[0] === 'sessions') return { ok: true, sessions: SESSIONS.map(({ open: _open, total: _total, severity: _severity, by_severity: _bySeverity, ...s }) => s) };
     if (p[0] === 'session' && p[2] === 'obligations') return obligations(p[1]);
-    if (p[0] === 'engagement' && p.length === 2) return engagement(p[1]);
+    if (p[0] === 'engagement' && p.length === 2) return engagement(p[1], role);
     // Phase 2 · Onboarding: der Demo-Anbieter steckt in der Pruefung (Rueckfrage offen).
     if (p[0] === 'provider' && p[2] === 'application') return p2Application(p[1]);
     if (p[0] === 'provider' && p[2] === 'verification') return p2Verification(p[1]);
@@ -1545,7 +1714,7 @@ export function route(method: string, path: string, body: Record<string, unknown
     const svc = p2Services().find((sv) => sv.coverage.some((c) => c.id === p[4]));
     const cell = svc?.coverage.find((c) => c.id === p[4]);
     if (svc && cell && mockLicence(svc.service_code, cell.country_code).state !== 'not_required' && mockLicence(svc.service_code, cell.country_code).state !== 'reviewed') {
-      return { __status: 422, errorCode: 'LICENCE_REQUIRED', message: 'A tax or legal service needs a reviewed licence for this country before the cell can be approved.', area: svc.service_code.split('.')[0], country: cell.country_code };
+      return { __status: 422, errorCode: 'LICENCE_REQUIRED', message: 'A tax or legal service needs a reviewed license for this country before the cell can be approved.', area: svc.service_code.split('.')[0], country: cell.country_code };
     }
   }
   if (p[0] === 'admin' && p[1] === 'review' && p[3] === 'coverage') return String(body.action) === 'request_info' ? { ok: true, request: { ...p2Requests()[0], id: uuid(96, 7), country_code: 'AT' }, lifecycle_status: 'more_info_required' } : { ok: true, coverage: { id: p[4], status: body.action === 'approve' ? 'approved' : body.action === 'reject' ? 'rejected' : body.action === 'limit' ? 'limited' : body.action === 'pause' ? 'suspended' : 'pending' }, service_status: 'limited' };

@@ -43,8 +43,8 @@ function StepRail({ steps, current = 0 }: { steps: WizardStep[]; current?: numbe
               <span
                 className={cn(
                   'grid h-4 w-4 place-items-center rounded-full',
-                  state === 'done' && 'bg-brand text-fg-on-brand',
-                  state === 'active' && 'bg-brand text-fg-on-brand ring-4 ring-brand-light',
+                  state === 'done' && 'bg-selected text-fg-on-selected',
+                  state === 'active' && 'bg-selected text-fg-on-selected ring-4 ring-selected/15',
                   state === 'upcoming' && 'border border-stroke bg-surface',
                 )}
               >
@@ -98,7 +98,7 @@ export function WizardScreen({
           {eyebrow && (
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-brand">{eyebrow}</p>
           )}
-          <h1 className="mt-2 font-serif text-[2rem] font-bold leading-tight tracking-tight text-fg">{title}</h1>
+          <h1 className="mt-2 font-title text-[2rem] leading-tight tracking-tight text-fg">{title}</h1>
           {subtitle && <p className="mx-auto mt-2 max-w-xl text-body leading-relaxed text-fg-secondary">{subtitle}</p>}
         </div>
         <div className="mx-auto mt-8 max-w-[960px]">{children}</div>

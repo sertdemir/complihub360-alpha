@@ -30,7 +30,7 @@ function CodeCard({ label, demo, title, desc }: { label: string; demo: ReactNode
           <div className="overflow-hidden">{demo}</div>
         </div>
 
-        <h3 className="font-serif text-[26px] font-bold leading-[1.15] text-fg">{title}</h3>
+        <h3 className="font-copy text-[26px] font-bold leading-[1.15] text-fg">{title}</h3>
 
         {/* Explanation — collapsed until hover */}
         <div className="grid grid-rows-[0fr] opacity-0 transition-all duration-500 ease-out group-hover:mt-3 group-hover:grid-rows-[1fr] group-hover:opacity-100">
@@ -117,7 +117,7 @@ export function BrandCodePreview() {
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-current" />
             {t('brandCode.eyebrow')}
           </span>
-          <h2 className="mt-4 font-serif text-[2rem] font-semibold leading-tight tracking-tight text-white sm:text-[2.75rem]">
+          <h2 className="mt-4 font-title text-[2rem] leading-tight tracking-tight text-white sm:text-[2.75rem]">
             {/* Not <GoldWord>: that token steps down to gold-700 on light
                 surfaces, which reads at 2.54:1 on this petrol panel. The panel
                 is dark in both themes, so the gold stays put. */}
@@ -131,7 +131,7 @@ export function BrandCodePreview() {
 
         {/* Cards row — stagger reveal */}
         <motion.div
-          className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+          className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
           variants={{ show: { transition: { staggerChildren: 0.14 } } }}
           initial="hidden"
           whileInView="show"

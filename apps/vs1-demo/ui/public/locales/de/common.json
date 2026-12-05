@@ -53,7 +53,8 @@
       "stat1Label": "Schritte zum Risikoprofil",
       "stat2Label": "Max. Bestätigungszeit",
       "stat3Label": "Max. Antwortfenster",
-      "railSub": "Tempo und Klarheit statt Rechtsgutachten"
+      "railSub": "Tempo und Klarheit statt Rechtsgutachten",
+      "pain3Desc": "Das Assessment erfasst Ihren Kontext in vier Schritten, kartiert die Risiken, die in Ihren Märkten gelten, und verbindet Sie mit Verified Providern, die innerhalb von 24 Stunden bestätigen und innerhalb von 48 Stunden antworten."
     },
     "operations": {
       "overline": "Für Operations Teams",
@@ -63,12 +64,12 @@
       "card1Problem": "Informationen zu Werbebeschränkungen, EPR und Steuerrecht sind über unstrukturierte Behördenwebseiten verstreut.",
       "card1Solution": "Die Seiten Märkte und Compliance-Bereiche führen die Pflichten, gegen die wir prüfen, jede mit ihrer Norm. Leitfäden und Tutorials folgen, sobald sie das Lesen wert sind.",
       "card2Title": "Verlust der Kontinuität",
-      "card2Problem": "Das Verfolgen von Anbieteranfragen, gespeicherten Sitzungen und rechtlichen Updates ist ohne ein einheitliches System chaotisch.",
-      "card2Solution": "Das Dashboard-Kontrollzentrum ermöglicht es Ihnen, Sitzungen zu speichern, Engagement-Status in Echtzeit zu verfolgen und Aufgaben zu überwachen.",
+      "card2Problem": "Anbieteranfragen, gespeicherte Risk Maps und rechtliche Updates im Blick zu behalten, ist ohne ein einheitliches System chaotisch.",
+      "card2Solution": "Im Kontrollzentrum des Dashboards speichern Sie Risk Maps, verfolgen den Stand Ihrer Mandate in Echtzeit und behalten Aufgaben im Blick.",
       "card3Title": "Berichterstattungsaufwand",
       "card3Problem": "Das Zusammenfassen der regulatorischen Belastung für Stakeholder ist manuelle, zeitaufwändige Arbeit.",
       "card3Solution": "Ein-Klick-PDF-Export: Risiko-Snapshot, Aktionsplan und Quellenindex – bereit für die interne Zirkulation.",
-      "panel1Title": "Sitzungsraster",
+      "panel1Title": "Risk-Map-Übersicht",
       "panel1Desc": "Gespeicherte Risikoprofile nach Land",
       "panel2Title": "Aktive Anfragen",
       "panel2Desc": "Status der Anbieter-Engagements",
@@ -82,7 +83,7 @@
       "item3": "Quellenindex",
       "stat1Label": "Sichtbarkeit des Engagement-Lebenszyklus",
       "stat2Label": "PDF-Berichtsexport",
-      "stat3Label": "Gespeicherte Compliance-Sitzungen",
+      "stat3Label": "Gespeicherte Risk Maps",
       "railSub": "Ein Kontrollzentrum statt E-Mail-Threads"
     },
     "counsel": {
@@ -291,7 +292,7 @@
       "title": "Alle Bereiche auf einen Blick",
       "body": "Schnell-Vergleich für Recherchierende und Entscheider. Nach Risiko sortieren, um zuerst zu triagieren.",
       "area": "Compliance-Bereich",
-      "disclaimer": "Indikative Spannen basierend auf öffentlichen regulatorischen Quellen. Die tatsächliche Exposition hängt von Ihrem Fall ab – die Erhebung grenzt sie auf Ihren ein.",
+      "disclaimer": "Indikative Spannen auf Basis öffentlicher regulatorischer Quellen. Was tatsächlich auf Sie zukommt, hängt von Ihrem Fall ab — das Assessment grenzt es auf Ihren Fall ein.",
       "col": {
         "risk": "Risiko",
         "time": "Handlungsfrist",
@@ -316,7 +317,8 @@
         "body": "4–5 präzise Fragen übersetzen Ihre Situation in ein strukturiertes Suchprofil."
       },
       "match": {
-        "title": "Matchen"
+        "title": "Matchen",
+        "body": "Verified Provider werden nach Passung, geprüfter Expertise und Servicequalität gereiht — nie danach, was sie bezahlen."
       },
       "engage": {
         "title": "Anfragen",
@@ -324,7 +326,7 @@
       },
       "hubCta": {
         "title": "Bereit zu sehen, was für Sie gilt?",
-        "lead": "Das Assessment grenzt die neun Bereiche auf Ihr Unternehmen, Ihre Märkte und Ihr Produkt ein — in unter fünf Minuten.",
+        "lead": "Das Assessment grenzt die neun Bereiche auf Ihr Unternehmen, Ihre Märkte und Ihr Produkt ein — in etwa zwei Minuten.",
         "btn": "Ein Assessment starten"
       }
     },
@@ -638,7 +640,7 @@
       "askPlaceholder": "Z. B.: Gilt mein deutsches Widerrufsrecht auch in Frankreich?"
     },
     "environment": {
-      "title": "Umwelt-Compliance",
+      "title": "Umwelt- & Chemikalien-Compliance",
       "headline": "Herstellerverantwortung für Geräte und Batterien, und Stoffe in Ihren Waren",
       "description": "Umweltpflichten jenseits der Verpackung: nationale Register für Elektrogeräte und Batterien, Rücknahme am Lebensende, und die Informationspflichten für Stoffe in den Erzeugnissen, die Sie verkaufen.",
       "affected": "Alle, die Elektrogeräte, batteriebetriebene Waren oder chemisch behandelte Erzeugnisse auf einem europäischen Markt in Verkehr bringen — ob selbst hergestellt, importiert oder unter eigener Marke verkauft.",
@@ -714,7 +716,7 @@
       "relatedTitle": "Bereiche, die damit einhergehen",
       "relatedLead": "Diese teilen Auslöser mit dem Bereich, den Sie gerade lesen — derselbe Umstand in Ihrem Unternehmen zieht sie mit.",
       "ctaTitle": "Bereit zu sehen, was für Sie gilt?",
-      "ctaBody": "Das Assessment grenzt diesen Bereich auf Ihr Unternehmen, Ihre Märkte und Ihr Produkt ein — in unter fünf Minuten.",
+      "ctaBody": "Das Assessment grenzt diesen Bereich auf Ihr Unternehmen, Ihre Märkte und Ihr Produkt ein — in etwa zwei Minuten.",
       "metrics": {
         "obligations": "Pflichten in diesem Bereich",
         "obligationsNote": "{{count}} davon mit einer Quelle speziell für diesen Markt",
@@ -840,7 +842,7 @@
       "checkFoot": "Trifft eines zu, trägt dieser Bereich Pflichten für Sie — das Assessment grenzt sie auf Ihren Fall ein.",
       "ceiling": {
         "unproven": "Noch nicht belegt",
-        "unprovenNote": "Die Zahl, mit der die Risikokarte rechnet, ist Bestand — wir haben sie nicht am Gesetzestext gelesen.",
+        "unprovenNote": "Die Zahl, mit der die Risk Map rechnet, ist Bestand — wir haben sie nicht am Gesetzestext gelesen.",
         "perUnit": "{{amount}} je {{per}}",
         "proportional": "{{percent}} % {{of}}",
         "turnover": "{{percent}} % des weltweiten Jahresumsatzes",
@@ -1045,7 +1047,8 @@
         "DE": "unwirksame Klauseln; Prozessrisiko",
         "default": "nicht durchsetzbare Klauseln; Streitrisiko"
       }
-    }
+    },
+    "heroBody": "Jeder Compliance-Bereich führt zu Ihrem eigenen Assessment. Benennen Sie Ihr Thema, verstehen Sie Ihre Risiken in etwa zwei Minuten und sehen Sie dann die passenden Fachleute."
   },
   "resources": {
     "meta": {
@@ -1085,7 +1088,7 @@
     },
     "cta": {
       "title": "Oder fangen Sie mit Ihrer eigenen Lage an.",
-      "lead": "Vier Fragen, etwa fünf Minuten, kein Konto nötig."
+      "lead": "Ein paar Fragen, etwa zwei Minuten, kein Konto nötig."
     }
   },
   "aiGov": {
@@ -1146,7 +1149,9 @@
     "dimEyebrow": "Governance",
     "dimCounter": "Dimension {{num}} von {{total}}",
     "featEyebrow": "Im Einsatz",
-    "ctaBody": "Dieselben Regeln, dieselbe KI: Das Assessment grenzt in unter fünf Minuten ein, was für Sie gilt — jede Aussage mit Quelle."
+    "ctaBody": "Dieselben Regeln, dieselbe KI: Das Assessment grenzt in etwa zwei Minuten ein, was für Sie gilt — jede Aussage mit Quelle.",
+    "dimEthicsDesc": "Unsere KI-Funktionen achten die menschliche Selbstbestimmung. Sie sind dafür gebaut, Fachleute zu unterstützen, nicht sie zu ersetzen.",
+    "featPrivacyDesc": "Bevor Geschäftskontext ein KI-Modell erreicht, maskieren feste Musterregeln E-Mail-Adressen, Telefonnummern und andere Kennungen. Sie erkennen nicht jeden Namen — lassen Sie persönliche Angaben deshalb bitte aus dem Freitext heraus."
   },
   "header": {
     "nav": {
@@ -1185,44 +1190,44 @@
     "meta": {
       "title": "So funktioniert es · CompliHub360"
     },
-    "eyebrow": "So funktioniert es",
+    "eyebrow": "So funktioniert CompliHub360",
     "title": {
-      "pre": "Von einer Frage zu jemandem, der ",
-      "gold": "handeln",
-      "post": " kann."
+      "pre": "Ein klarerer Weg von Ihrer ersten Frage ",
+      "gold": "zum Handeln",
+      "post": "."
     },
-    "lead": "Fünf Schritte. Sie können nach jedem davon aufhören — die meisten tun das, und das ist ein völlig gutes Ergebnis.",
+    "lead": "Nutzen Sie den ganzen Weg oder nur die Unterstützung, die Sie brauchen. Sie entscheiden, was als Nächstes passiert.",
     "heroListTitle": "Die fünf Schritte",
     "stages": [
       {
-        "kicker": "Verstehen",
+        "kicker": "Fragen",
         "title": "Fragen Sie in eigenen Worten.",
         "body": "Beschreiben Sie Ihre Lage so, wie Sie es einer Kollegin erklären würden. Direkte Antworten auf frei formulierte Fragen gibt es in der Beta noch nicht; das Beispiel zeigt, wohin es geht. Bis dahin führt Ihre Frage zum passenden Bereich und ins Assessment. Kein Konto, kein Verkaufsgespräch, keine Verpflichtung weiterzumachen.",
-        "short": "Stellen Sie Ihre Frage in eigenen Worten — in der Beta führt sie zum passenden Bereich und ins Assessment. Ohne Konto."
+        "short": "Stellen Sie eine Frage in Ihren eigenen Worten. In der Beta führt sie zum passenden Bereich und ins Assessment, noch nicht zu einer direkten Antwort. Ein Konto ist nicht nötig."
       },
       {
         "kicker": "Einschätzen",
         "title": "Sehen Sie, was tatsächlich für Sie gilt.",
-        "body": "Vier Fragen zu Ihren Märkten, Ihrem Geschäftsmodell und Ihrem Volumen ergeben eine Risk Map: die Pflichten, die für Ihren Betrieb gelten, jede mit Rechtsgrundlage und Frist. Sie stammen aus unserer eigenen Compliance-Engine und verweisen auf die EU-Rechtsdatenbank — sie werden nicht von einem Chatbot erzeugt.",
-        "short": "Der Wizard fragt vier Dinge ab und erstellt Ihre Risk Map — jede Pflicht mit Rechtsgrundlage und Frist."
+        "body": "Erzählen Sie uns von Ihren Märkten, Ihrem Geschäftsmodell und den Bereichen, in denen Sie Unterstützung brauchen. Ihre Risk Map zeigt dann die Pflichten, die für Ihr Unternehmen gelten, jede mit ihrer Priorität und, wo vorhanden, mit amtlicher Quelle und Frist. Sie stammen aus unserer Compliance-Engine, nicht aus einem Chatbot.",
+        "short": "Erzählen Sie uns von Ihren Märkten, Ihrem Geschäftsmodell und den Bereichen, in denen Sie Unterstützung brauchen. Wir ordnen das Ergebnis in Ihrer Risk Map."
       },
       {
         "kicker": "Entscheiden",
         "title": "Entscheiden Sie, wofür Sie Hilfe brauchen.",
-        "body": "Die Karte trennt, was Sie intern erledigen können, von dem, was wirklich eine Fachperson braucht — und in welcher Reihenfolge. Stellt sich heraus, dass Sie bereits alles abgedeckt haben, sagen wir Ihnen das. Dann gibt es für uns nichts zu verkaufen.",
-        "short": "Die Risk Map trennt, was Sie intern erledigen, von dem, was eine Fachperson braucht."
+        "body": "Sehen Sie Ihre Prioritäten, Fristen und Quellen und welche Themen Sie möglicherweise intern oder mit professioneller Unterstützung erledigen. Stellt sich heraus, dass Sie bereits alles abgedeckt haben, sagen wir Ihnen das. Dann gibt es für uns nichts zu verkaufen.",
+        "short": "Sehen Sie Ihre Prioritäten, Fristen und Quellen — und was Sie intern erledigen können oder mit fachlicher Unterstützung."
       },
       {
         "kicker": "Matchen",
-        "title": "Eignung vor Namen.",
-        "body": "Sie sehen die passenden Fachleute zuerst ohne Identität: Abdeckung, geprüfte Qualifikationen, Reaktionszeit, Passung zu Ihren Märkten. Die Eignung vor dem Briefkopf zu beurteilen, ist Absicht — ein bekannter Name ist kein Beleg für die richtige Passung. Das Ranking ist nicht käuflich.",
-        "short": "Fachleute zuerst ohne Identität: Abdeckung, geprüfte Qualifikationen, Reaktionszeit."
+        "title": "Zuerst nach Passung vergleichen.",
+        "body": "Mit einem kostenlosen Konto sehen Sie Ihre besten Anbieter-Matches ohne Identität: abgedeckte Bereiche und Märkte, geprüfte Nachweise, Antwortzeit und Preisspanne. Sie beurteilen die Passung, bevor Sie einen Namen sehen — ein bekannter Name ist kein Beleg für die richtige Passung. Das Ranking ist nie käuflich.",
+        "short": "Vergleichen Sie Ihre besten anonymen Anbieter-Matches nach echter Passung."
       },
       {
         "kicker": "Handeln",
-        "title": "Buchen, dann übergeben.",
-        "body": "Wählen Sie einen Termin im Kalender der Fachperson. Die Identität wird bei der Buchung sichtbar, zusammen mit einem Dossier all dessen, was Sie uns bereits gesagt haben — Sie erklären Ihr Geschäft also kein sechstes Mal. Danach können Sie die Zusammenarbeit bewerten, und die Pflichten bleiben mit ihren Fristen auf Ihrer Karte.",
-        "short": "Termin wählen — Ihr Dossier reist mit, Sie erklären Ihr Geschäft kein sechstes Mal."
+        "title": "Beratung buchen.",
+        "body": "Wählen Sie einen Anbieter und einen Termin in seinem Kalender. Vor der Buchung sehen Sie genau, was geteilt wird. Die Identität des Anbieters wird bei der Buchung sichtbar, und geteilt wird nur, was für die Bearbeitung Ihrer Anfrage nötig ist. Danach können Sie den Termin bewerten, und Ihre Pflichten bleiben mit ihren Fristen in Ihrer Risk Map.",
+        "short": "Wählen und buchen Sie einen Termin. Die Identität des Anbieters wird sichtbar, und geteilt wird nur, was zur Bearbeitung Ihrer Anfrage nötig ist."
       }
     ],
     "demos": {
@@ -1265,18 +1270,18 @@
           {
             "level": "medium",
             "title": "DSFA für Tracking-Pixel",
-            "meta": "EU-weit · Fällig —"
+            "meta": "EU-weit · Kein festes Datum"
           },
           {
             "level": "high",
             "title": "Cookie-Banner + Nachweise",
-            "meta": "EU-weit · Fällig Laufend"
+            "meta": "EU-weit · Laufend"
           }
         ]
       },
       "decide": {
-        "selfTitle": "Selbst erledigen",
-        "proTitle": "Fachperson nötig",
+        "selfTitle": "Intern möglich",
+        "proTitle": "Mit professioneller Unterstützung",
         "self": [
           "Cookie-Banner aktualisieren",
           "Impressum FR ergänzen"
@@ -1291,10 +1296,10 @@
       "match": {
         "rows": [
           {
-            "meta": "Antwort in 24h · 4.8 ★ · Verifiziert"
+            "meta": "Antwort in ~24 h · Verifiziert"
           },
           {
-            "meta": "Antwort in 21h · 4.9 ★ · Verifiziert"
+            "meta": "Antwort in ~21 h · Verifiziert"
           }
         ],
         "note": "Identität wird erst bei der Buchung sichtbar. Das Ranking ist nicht käuflich."
@@ -1308,20 +1313,20 @@
           "Do 11:30"
         ],
         "points": [
-          "Ihr Dossier reist mit — Sie erklären Ihr Geschäft kein sechstes Mal.",
+          "Vor der Buchung sehen Sie, was geteilt wird — nur, was Ihre Anfrage braucht.",
           "Pflichten bleiben mit ihren Fristen auf Ihrer Karte."
         ]
       }
     },
     "cost": {
       "kicker": "Was Sie das kostet",
-      "title": "Nichts.",
-      "body": "Die Plattform, die Risk Map und das Matching sind für Sie kostenlos. Bezahlt werden wir von den Fachleuten, wenn tatsächlich eine Buchung zustande kommt. Genau deshalb ist das Ranking nicht käuflich: ein bezahlter Platz würde das Match für beide Seiten wertlos machen."
+      "title": "Kostenlos: Anbieter finden und buchen.",
+      "body": "Das Assessment, Ihre Risk Map, das Matching und die Buchung sind für Sie kostenlos. Bezahlt werden wir von den Anbietern, wenn tatsächlich eine Buchung zustande kommt. Genau deshalb ist das Ranking nicht käuflich: Eine bezahlte Position würde das Match für beide Seiten wertlos machen. Nur der KI-Assistent in Ihrem Workspace hat einen optionalen Bezahlplan für mehr Fragen pro Tag."
     },
     "privacy": {
       "kicker": "Was mit Ihren Daten passiert",
       "title": "Ihre Daten bleiben bei Ihnen.",
-      "body": "Sie bleiben anonym, bis Sie sich entscheiden, ein Konto anzulegen — die Einschätzung braucht weder Namen noch Firma noch E-Mail-Adresse. Eine Fachperson sieht Ihre Angaben erst, wenn Sie buchen, und Ihr Dossier wird nie ohne Ihre Anweisung geteilt."
+      "body": "Sie bleiben anonym, bis Sie sich entscheiden, ein Konto anzulegen — das Assessment braucht weder Namen noch Firma noch E-Mail-Adresse. Ein Anbieter sieht Ihre Angaben erst, wenn Sie buchen, und geteilt wird nur, was zur Bearbeitung Ihrer Anfrage nötig ist."
     },
     "closing": {
       "eyebrow": "Kein Kleingedrucktes",
@@ -1329,9 +1334,11 @@
     },
     "cta": {
       "title": "Fangen Sie dort an, wo es für Sie Sinn ergibt.",
-      "lead": "Vier Fragen, etwa fünf Minuten, kein Konto nötig."
+      "lead": "Ein paar Fragen, etwa zwei Minuten, kein Konto nötig."
     },
-    "seeAll": "Ansehen, wie jeder Schritt funktioniert"
+    "seeAll": "Ansehen, wie jeder Schritt funktioniert",
+    "ctaAsk": "Frage stellen",
+    "ctaAssess": "Bedarf ermitteln"
   },
   "markets": {
     "meta": {
@@ -1388,7 +1395,7 @@
       "leadDays_one": "{{count}} Tag Vorlauf",
       "leadDays_other": "{{count}} Tage Vorlauf",
       "exposureNote": "Höchstes Einzelbußgeld in diesem Markt: {{max}} auf {{duty}}. Die benannten Obergrenzen summieren sich auf {{total}} — ein Deckel, falls alles gleichzeitig schiefginge, keine Prognose.",
-      "ctaBody": "Das Assessment grenzt diesen Markt auf Ihr Unternehmen, Ihr Produkt und Ihre Bereiche ein — in unter fünf Minuten.",
+      "ctaBody": "Das Assessment grenzt diesen Markt auf Ihr Unternehmen, Ihr Produkt und Ihre Bereiche ein — in etwa zwei Minuten.",
       "allAreas": "Alle Bereiche",
       "facts": {
         "duties": "Pflichten in diesem Markt",
@@ -1420,7 +1427,7 @@
     },
     "cta": {
       "title": "Sehen, welche davon für Sie gelten.",
-      "lead": "Die Einschätzung engt diese Liste auf Ihre Tätigkeit ein — Ihre Märkte, Ihr Modell."
+      "lead": "Das Assessment grenzt diese Liste auf Ihre Tätigkeit ein — Ihre Märkte, Ihr Modell."
     },
     "countries": {
       "DE": "Deutschland",
@@ -1496,10 +1503,54 @@
       "title": "Wo wir stehen — und wo es hingeht",
       "items": {
         "eu": {
-          "name": "Europäische Union"
+          "name": "Europäische Union",
+          "focus": [
+            "DSGVO",
+            "EPR & Verpackung (PPWR)",
+            "EU-weite Umsatzsteuer",
+            "Produktsicherheit (GPSR)"
+          ]
         },
-        "uk": {},
-        "us": {}
+        "uk": {
+          "name": "Vereinigtes Königreich",
+          "focus": [
+            "UK GDPR",
+            "HMRC-Umsatzsteuer",
+            "Verpackungs-EPR (PackUK)",
+            "Produktsicherheit"
+          ]
+        },
+        "us": {
+          "name": "Vereinigte Staaten",
+          "focus": [
+            "Sales Tax der Bundesstaaten",
+            "CCPA/CPRA & Datenschutz der Bundesstaaten",
+            "FTC-Werberegeln",
+            "Zolltarifierung"
+          ]
+        },
+        "tr": {
+          "name": "Türkei",
+          "focus": [
+            "KDV (Umsatzsteuer)",
+            "KVKK-Datenschutz",
+            "Einwilligung im E-Commerce (ETK)",
+            "Zoll & EORI"
+          ]
+        }
+      },
+      "lead": "Jeder Eintrag nennt das Recht, aus dem er stammt: national, wo wir es führen, auf EU-Ebene, wo das das geltende Recht ist.",
+      "note": "{{markets}} Märkte heute: {{marketList}}. Wo wir noch keinen nationalen Text führen, sagt es die Marktseite.",
+      "scope": {
+        "eu": "Deutschland · Frankreich · Italien · Spanien · Niederlande + EU-Recht",
+        "uk": "Nationales Recht",
+        "us": "Bundesrecht + CA, TX, NY, FL",
+        "tr": "Nationales Recht"
+      }
+    },
+    "obligationsByMarket": {
+      "tax-vat-registration": {
+        "US": "US-Sales-Tax (Bundesstaaten)"
       }
     }
   },
@@ -1513,15 +1564,15 @@
       "gold": "nichts",
       "post": "."
     },
-    "lead": "Die Einschätzung, die Risk Map und das Matching sind kostenlos. Bezahlt werden wir von den Fachleuten, und nur dann, wenn tatsächlich eine Buchung zustande kommt.",
+    "lead": "Das Assessment, die Risk Map und das Matching sind kostenlos. Bezahlt werden wir von den Fachleuten, und nur dann, wenn tatsächlich eine Buchung zustande kommt.",
     "free": {
       "kicker": "Was kostenlos ist",
       "title": "Alles bis zur Buchung.",
       "items": [
         {
-          "title": "Die Einschätzung",
-          "desc": "Vier Fragen zu Ihren Märkten, Ihrem Geschäftsmodell und Ihrem Volumen. Kein Konto, kein Verkaufsgespräch, keine Verpflichtung weiterzumachen.",
-          "price": "0 € · unter 5 Minuten"
+          "title": "Das Assessment",
+          "desc": "Ein paar Fragen zu Ihrem Unternehmen, Ihren Märkten und den Bereichen, in denen Sie Unterstützung brauchen. Kein Konto, kein Verkaufsgespräch, keine Verpflichtung weiterzumachen.",
+          "price": "0 € · etwa 2 Minuten"
         },
         {
           "title": "Ihre Risk Map",
@@ -1546,11 +1597,13 @@
       "body": "Plätze sind nicht verkäuflich. Ein bezahlter Platz würde das Match für beide Seiten wertlos machen: Sie träfen den, der am meisten gezahlt hat, und die Fachperson träfe jemanden, dessen Fall sie nicht bedienen kann. Die Eignung ist das einzige Kriterium."
     },
     "specialist": {
-      "kicker": "Was die Fachperson kostet"
+      "kicker": "Was die Fachperson kostet",
+      "title": "Ihr Honorar — besprochen, bevor Sie sich festlegen.",
+      "body": "Die Beratung selbst ist nicht kostenlos, und wir tun nicht so, als wäre sie es. Jeder Verified Provider legt sein Honorar selbst fest; Umfang und Preis besprechen Sie im Termin, bevor Sie sich auf etwas festlegen."
     },
     "cta": {
       "title": "Fangen Sie dort an, wo es für Sie Sinn ergibt.",
-      "lead": "Vier Fragen, etwa fünf Minuten, kein Konto nötig."
+      "lead": "Ein paar Fragen, etwa zwei Minuten, kein Konto nötig."
     },
     "vignette": {
       "confirmed": "Termin bestätigt",
@@ -1577,12 +1630,12 @@
       "title": "Was Besucher vor dem Start wissen wollen.",
       "items": [
         {
-          "q": "Ist die Einschätzung wirklich kostenlos?",
-          "a": "Ja — die vier Fragen, die Risk Map und der Vergleich der Fachleute kosten nichts und brauchen kein Konto. Bezahlt wird erst die Beratung selbst, direkt bei der Fachperson, zu deren vorab veröffentlichter Schätzung."
+          "q": "Ist das Assessment wirklich kostenlos?",
+          "a": "Ja — das Assessment und die Risk Map kosten nichts und brauchen kein Konto; für den Vergleich der Anbieter genügt ein kostenloses Konto. Bezahlt wird erst die Beratung selbst, direkt beim Anbieter, zu dessen vorab veröffentlichter Schätzung."
         },
         {
           "q": "Brauche ich ein Konto?",
-          "a": "Für die Einschätzung und den Vergleich nicht. Ein kostenloses Konto öffnet die vollständige Karte — jede Pflicht mit Rechtsgrundlage und Frist."
+          "a": "Für das Assessment und den Vergleich nicht. Ein kostenloses Konto öffnet die vollständige Karte — jede Pflicht mit Rechtsgrundlage und Frist."
         },
         {
           "q": "Wovon lebt CompliHub360 dann?",
@@ -1593,7 +1646,8 @@
           "a": "Nein. Plätze sind nicht verkäuflich — ein bezahlter Platz würde das Match für beide Seiten wertlos machen. Die Eignung ist das einzige Kriterium."
         },
         {
-          "q": "Was kostet die Beratung bei der Fachperson?"
+          "q": "Was kostet die Beratung bei der Fachperson?",
+          "a": "Das Honorar legt die Fachperson fest. Umfang und Preis besprechen Sie im Termin, bevor Sie sich auf etwas festlegen."
         },
         {
           "q": "Sieht die Fachperson meine Daten vor der Buchung?",
@@ -1649,11 +1703,13 @@
     "close": "Die Komplexität gehört uns. Die Einfachheit gehört Ihnen.",
     "cta": {
       "title": "Sehen Sie, was für Ihr Unternehmen gilt.",
-      "lead": "Die Ermittlung ist kostenlos, braucht kein Konto und dauert wenige Minuten."
+      "lead": "Das Assessment ist kostenlos, braucht kein Konto und dauert etwa zwei Minuten."
     }
   },
   "a11y": {
-    "skipToContent": "Zum Inhalt springen"
+    "skipToContent": "Zum Inhalt springen",
+    "close": "Schließen",
+    "dismissNotice": "Hinweis schließen"
   },
   "seo": {
     "home": {
@@ -1674,7 +1730,7 @@
     },
     "pricing": {
       "title": "Preise · CompliHub360",
-      "description": "Einschätzung, Risk Map und Matching kosten Sie nichts. Bezahlt wird von den Fachleuten, und erst wenn ein Termin zustande kommt."
+      "description": "Assessment, Risk Map und Matching kosten Sie nichts. Bezahlt wird von den Fachleuten, und erst wenn ein Termin zustande kommt."
     },
     "resources": {
       "title": "Ressourcen · CompliHub360",
@@ -1701,8 +1757,8 @@
       "description": "Wie CompliHub360 personenbezogene Daten verarbeitet, auf welcher Rechtsgrundlage und welche Rechte Sie dabei haben."
     },
     "terms": {
-      "title": "AGB · CompliHub360",
-      "description": "Die Allgemeinen Geschäftsbedingungen für die Nutzung von CompliHub360."
+      "title": "Beta-Vereinbarung · CompliHub360",
+      "description": "Was die geschlossene Beta von CompliHub360 ist und was nicht: die Beta-Vereinbarung im Wortlaut."
     },
     "imprint": {
       "title": "Impressum · CompliHub360",
@@ -1732,12 +1788,12 @@
         "desc": "Wir prüfen jede Bewerbung von Hand: Zulassung, Website, Abdeckung. Sie erhalten eine Eingangsbestätigung, danach eine begründete Rückmeldung."
       },
       "access": {
-        "title": "Ihr persönlicher Zugangslink",
-        "desc": "Passt es, bekommen Sie einen Magic-Link per E-Mail — kein Passwort, der Link führt direkt in Ihren Anbieter-Bereich."
+        "title": "Ihr Einladungslink",
+        "desc": "Geht Ihre Bewerbung weiter, bekommen Sie einen Einladungslink per E-Mail. Damit richten Sie Ihr Konto ein und gelangen in Ihren Anbieter-Bereich."
       },
       "listing": {
         "title": "Onboarding und Listung",
-        "desc": "Beim ersten Öffnen vervollständigen Sie Ihr Profil in wenigen Schritten. Sobald die Pflichtangaben stehen, sind Sie für passende Anfragen gelistet."
+        "desc": "Sie vervollständigen Ihr Unternehmensprofil und laden die benötigten Nachweise hoch. Mit dem Einreichen beginnt die Verifizierung; danach sind Sie für passende Anfragen gelistet."
       }
     },
     "facts": {
@@ -1757,7 +1813,8 @@
     "formTitle": "Ihre Bewerbung",
     "formLead": "Das Minimum, mit dem die Prüfung starten kann. Alles Weitere klären wir im Gespräch.",
     "firm": "Kanzlei / Firma",
-    "contact": "Ansprechperson",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
     "email": "E-Mail",
     "emailPh": "sie@kanzlei.de",
     "website": "Website (optional)",
@@ -1773,7 +1830,7 @@
     "questionsLink": "Zum Kontakt für Anbieter",
     "sent": {
       "title": "Ihre Bewerbung ist angekommen.",
-      "body": "Eine Bestätigung ist an {{email}} unterwegs. Wir prüfen Ihre Angaben von Hand und melden uns innerhalb von 3 Werktagen.",
+      "body": "Eine Bestätigung ist an {{email}} unterwegs. Unser Team sieht sich Ihre Angaben an und meldet sich innerhalb von drei Werktagen per E-Mail. Geht Ihre Bewerbung weiter, erhalten Sie einen Einladungslink, über den Sie Ihr Unternehmensprofil vervollständigen und Ihre Unterlagen hochladen.",
       "progress": "läuft · Rückmeldung in 3 Werktagen",
       "home": "Zur Startseite"
     }
@@ -1939,7 +1996,8 @@
       "credentials": "Bitte nennen Sie Ihre Zulassung oder Qualifikation.",
       "areas": "Bitte wählen Sie mindestens einen Bereich.",
       "markets": "Bitte wählen Sie mindestens einen Markt.",
-      "website": "Bitte prüfen Sie die Website-Adresse."
+      "website": "Bitte prüfen Sie die Website-Adresse.",
+      "first_name": "Bitte geben Sie Ihren Vornamen an, nur Buchstaben."
     }
   },
   "states": {
@@ -2149,5 +2207,38 @@
     "areasIn_other": "{{count}} Bereichen",
     "areasFrom_one": "{{count}} Bereich",
     "areasFrom_other": "{{count}} Bereichen"
+  },
+  "pageTitles": {
+    "contact": "Kontakt",
+    "search": "Suche",
+    "wizard": "Assessment",
+    "results": "Risk Map",
+    "login": "Anmelden",
+    "register": "Konto anlegen",
+    "verifyEmail": "E-Mail bestätigen",
+    "resetPassword": "Neues Passwort festlegen",
+    "betaAgreement": "Beta-Vereinbarung",
+    "providerApply": "Anbieter werden",
+    "providerOnboarding": "Anbieter-Onboarding",
+    "forProviders": "Für Anbieter",
+    "providerProfile": "Anbieterprofil",
+    "bookAppointment": "Termin buchen",
+    "dashboard": "Dashboard",
+    "riskMaps": "Risk Maps",
+    "appointments": "Termine",
+    "notifications": "Benachrichtigungen",
+    "account": "Konto",
+    "savedProviders": "Gespeicherte Anbieter",
+    "alerts": "Alerts",
+    "calendar": "Kalender",
+    "library": "Bibliothek",
+    "providerOverview": "Übersicht",
+    "providerPerformance": "Performance",
+    "providerCoverage": "Abdeckung",
+    "providerBilling": "Abrechnung",
+    "providerPlan": "Tarif",
+    "providerSettings": "Einstellungen",
+    "providerApplication": "Bewerbung",
+    "providerVerification": "Verifizierung"
   }
 }

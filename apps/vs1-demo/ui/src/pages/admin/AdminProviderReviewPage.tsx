@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, CheckCircle2, Clock, ExternalLink, FileText, Info, ShieldCheck, XCircle } from 'lucide-react';
@@ -39,12 +39,12 @@ const CELL: Record<CellState, { tone: BadgeTone; icon: typeof CheckCircle2; colo
   suspended: { tone: 'neutral', icon: Clock, color: 'text-fg-tertiary', label: 'Suspended' },
   expired: { tone: 'neutral', icon: Clock, color: 'text-fg-tertiary', label: 'Expired' },
 };
-const EVIDENCE_LABEL: Record<string, string> = { incorporation: 'Commercial register extract', vat_id: 'VAT ID (VIES)', insurance: 'Professional liability insurance', representative_identity: 'Authorised representative', professional_licence: 'Professional licence' };
-const RESULT: Record<ReviewEvidence['result'], { label: string; tone: BadgeTone }> = { received: { label: 'Received', tone: 'info' }, reviewed: { label: 'Verified', tone: 'success' }, independently_verified: { label: 'Registry-verified', tone: 'success' }, rejected: { label: 'Rejected', tone: 'error' }, expired: { label: 'Expired', tone: 'error' } };
+const EVIDENCE_LABEL: Record<string, string> = { incorporation: 'Commercial register extract', vat_id: 'VAT ID (VIES)', insurance: 'Professional liability insurance', representative_identity: 'Authorized representative', professional_licence: 'Professional license' };
+const RESULT: Record<ReviewEvidence['result'], { label: string; tone: BadgeTone }> = { received: { label: 'Uploaded · not reviewed', tone: 'info' }, reviewed: { label: 'Verified', tone: 'success' }, independently_verified: { label: 'Registry-verified', tone: 'success' }, rejected: { label: 'Rejected', tone: 'error' }, expired: { label: 'Expired', tone: 'error' } };
 const GATE_LABEL: Record<string, string> = {
   'evidence.incorporation': 'Register extract verified', 'evidence.vat_id': 'VAT ID confirmed (VIES)', 'evidence.insurance': 'Insurance verified', 'evidence.representative_identity': 'Representative verified',
-  'coverage.none_approved': '≥ 1 cell approved', 'agreements.provider_agreement': 'Provider agreement accepted', 'agreements.privacy_notice': 'Privacy notice accepted', 'agreements.billing_authorization': 'Billing authorisation accepted',
-  'billing.not_ready': 'not ready', 'billing.no_payment_method': 'no payment method', 'billing.incomplete_billing_info': 'billing details incomplete', 'billing.inactive_subscription': 'no active subscription', 'billing.withdrawn_authorization': 'authorisation withdrawn', 'billing.overdue_invoice': 'overdue invoice', 'billing.account_paused': 'account paused',
+  'coverage.none_approved': '≥ 1 cell approved', 'agreements.provider_agreement': 'Provider agreement accepted', 'agreements.privacy_notice': 'Privacy notice accepted', 'agreements.billing_authorization': 'Billing authorization accepted',
+  'billing.not_ready': 'not ready', 'billing.no_payment_method': 'no payment method', 'billing.incomplete_billing_info': 'billing details incomplete', 'billing.inactive_subscription': 'no active subscription', 'billing.withdrawn_authorization': 'authorization withdrawn', 'billing.overdue_invoice': 'overdue invoice', 'billing.account_paused': 'account paused',
   'plan.category_allowance': 'Plan category allowance', 'lifecycle.terminated': 'Account closed',
 };
 // Ohne 'billing.not_ready': Zahlungsbereitschaft sperrt die gebuehrenpflichtige
@@ -60,24 +60,46 @@ function fmt(iso: string | null | undefined, locale: string, time = false): stri
 
 /** Aktionen einer Zelle. In regulierten Bereichen ohne gepruefte Zulassung
  *  (R1, Entscheidung b) kein Approve und kein Limit — der Server antwortet
- *  dort 422 LICENCE_REQUIRED —, sondern "Request licence" als Hauptaktion. */
+ *  dort 422 LICENCE_REQUIRED —, sondern "Request license" als Hauptaktion. */
 export function cellActions(st: CellState, licence?: CellLicence): Array<[string, CellAction, 'success' | 'ghost']> {
   const base: Array<[string, CellAction, 'success' | 'ghost']> = st === 'pending' || st === 'requested' ? [['Approve', 'approve', 'success'], ['Limit', 'limit', 'ghost'], ['Reject', 'reject', 'ghost'], ['Request', 'request_info', 'ghost']]
     : st === 'approved' ? [['Limit', 'limit', 'ghost'], ['Pause', 'pause', 'ghost']] : st === 'limited' ? [['Approve', 'approve', 'success'], ['Pause', 'pause', 'ghost']] : [['Reopen', 'reopen', 'ghost']];
   if (!licence?.required || licence.state === 'reviewed' || st === 'rejected' || st === 'suspended' || st === 'expired') return base;
-  return [['Request licence', 'request_info', 'success'], ...base.filter(([, a]) => a !== 'approve' && a !== 'limit' && a !== 'request_info')];
+  const rest = base.filter(([, a]) => a !== 'approve' && a !== 'limit' && a !== 'request_info');
+  // Ein Dokument liegt schon vor und wartet auf die Pruefung (P01, 02.12.2026):
+  // die Hauptaktion ist dann nicht, es noch einmal anzufordern. Anfordern bleibt
+  // moeglich, etwa wenn das Dokument nicht passt.
+  if (licence.state === 'received') return [...rest, ['Request another', 'request_info', 'ghost']];
+  return [['Request license', 'request_info', 'success'], ...rest];
 }
 
-/** Zulassungsstand einer Zelle (Entscheidung b). Admin-Copy bleibt Englisch. */
-export function LicenceLine({ licence, country, locale }: { licence: CellLicence; country: string; locale: string }) {
-  if (!licence.required) return <p className="mt-1 text-[12px] text-fg-tertiary">No licence needed</p>;
+/** Zulassungsstand einer Zelle (Entscheidung b). Admin-Copy bleibt Englisch.
+ *  Mit `onOpen` fuehrt die Zeile zum Dokument dahinter (P01-Nachtest
+ *  04.12.2026: der Hinweis sah wie ein Link aus und oeffnete nichts). */
+export function LicenceLine({ licence, country, locale, onOpen }: { licence: CellLicence; country: string; locale: string; onOpen?: (evidenceIds: string[]) => void }) {
+  if (!licence.required) return <p className="mt-1 text-[12px] text-fg-tertiary">No license needed</p>;
+  const ids = licence.evidence_ids ?? [];
+  const open = onOpen && ids.length ? () => onOpen(ids) : null;
   if (licence.state === 'reviewed') {
-    return <p className="mt-1 flex items-center gap-1.5 text-[12px] font-semibold text-fg-brand"><ShieldCheck size={13} aria-hidden />Licence reviewed{licence.expires_at ? ` · until ${fmt(licence.expires_at, locale)}` : ''}</p>;
+    return (
+      <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] font-semibold text-fg-brand">
+        <ShieldCheck size={13} aria-hidden />License reviewed{licence.expires_at ? ` · until ${fmt(licence.expires_at, locale)}` : ''}
+        {open && <button type="button" onClick={open} className="font-semibold underline underline-offset-2 hover:no-underline">View</button>}
+      </p>
+    );
+  }
+  if (licence.state === 'received') {
+    return (
+      <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] font-semibold text-info-700 dark:text-sky-300" data-testid="licence-received">
+        <Clock size={13} aria-hidden />License uploaded · not reviewed yet
+        {open && <button type="button" onClick={open} data-testid="licence-open" className="font-semibold underline underline-offset-2 hover:no-underline">{ids.length > 1 ? `Open ${ids.length} documents` : 'Open document'}</button>}
+      </p>
+    );
   }
   return (
     <p className="mt-1 flex items-center gap-1.5 text-[12px] font-semibold text-warning-800 dark:text-amber-300">
       <Info size={13} aria-hidden />
-      {licence.state === 'expired' ? `Licence expired${licence.expires_at ? ` · ${fmt(licence.expires_at, locale)}` : ''}` : `No reviewed licence for ${country}`}
+      {licence.state === 'expired' ? `License expired${licence.expires_at ? ` · ${fmt(licence.expires_at, locale)}` : ''}` : `No reviewed license for ${country}`}
     </p>
   );
 }
@@ -96,6 +118,9 @@ export function AdminProviderReviewPage() {
   const [note, setNote] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [gate, setGate] = useState<Gate | null>(null);
+  // Dokumente einer Zelle: gesetzt, wenn der Reviewer aus der Tabelle kommt.
+  const [focus, setFocus] = useState<{ ids: string[]; label: string } | null>(null);
+  const documentsRef = useRef<HTMLDivElement | null>(null);
   const [dialog, setDialog] = useState<{ kind: 'cell'; cell: MatrixCell; action: CellAction } | { kind: 'lifecycle'; to: LifecycleStatus } | { kind: 'request' } | null>(null);
 
   const reload = useCallback(() => fetchReviewDossier(key).then((x) => { setD(x); setGate(x.gate); setError(null); if (!selected) setSelected(x.evidence.find((e) => e.source === 'document' && e.result === 'received')?.id ?? x.evidence[0]?.id ?? null); })
@@ -114,6 +139,17 @@ export function AdminProviderReviewPage() {
   const requestedCells = new Set((d?.open_requests ?? []).filter((r) => r.country_code).map((r) => `${r.service_id ?? '*'}:${r.country_code}`));
   const countries = d ? Array.from(new Set(d.matrix.flatMap((r) => r.cells.map((c) => c.country_code)))).sort() : [];
   const ev = d?.evidence.find((e) => e.id === selected) ?? null;
+  const serviceName = (code: string) => d?.matrix.find((r) => r.service_code === code)?.service_name ?? code;
+  const openDocuments = (ids: string[], label: string | null) => {
+    const known = ids.filter((id) => d?.evidence.some((e) => e.id === id));
+    if (!known.length) return;
+    setFocus(label && known.length < (d?.evidence.length ?? 0) ? { ids: known, label } : null);
+    setSelected(known[0]);
+    documentsRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    documentsRef.current?.focus?.({ preventScroll: true });
+  };
+  const listed = d ? (focus ? d.evidence.filter((e) => focus.ids.includes(e.id)) : d.evidence) : [];
+  const waitingDocs = d ? d.evidence.filter((e) => e.source === 'document' && e.result === 'received').length : 0;
   const lc = d ? (LIFECYCLE[d.provider.lifecycle_status] ?? { label: d.provider.lifecycle_status, tone: 'neutral' as BadgeTone }) : null;
   const canActivate = !!gate?.ok;
 
@@ -132,7 +168,7 @@ export function AdminProviderReviewPage() {
         {d && (
           <>
             <div>
-              <h1 className="font-serif text-[32px] font-semibold text-fg">{d.provider.name}</h1>
+              <h1 className="font-title text-[32px] text-fg">{d.provider.name}</h1>
               <p className="mt-1 text-[13px] text-fg-secondary">{d.provider.provider_key} · {d.services.map((s) => s.service_code.split('.')[0]).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'no services'} · {countries.join(', ') || 'no countries'} · since {fmt(d.provider.lifecycle_status_since, locale)}{d.has_dashboard_user ? '' : ' · no dashboard login linked'}</p>
             </div>
             {note && <Banner status="info" title={note} onClose={() => setNote(null)} />}
@@ -144,7 +180,7 @@ export function AdminProviderReviewPage() {
                 <Badge tone={gate?.ok ? 'success' : 'warning'} size="sm">{GATE_ITEMS.length - (gate?.missing.filter((m) => GATE_ITEMS.includes(m)).length ?? 0)} of {GATE_ITEMS.length} conditions</Badge>
                 <span className="ml-auto text-[12px] text-fg-tertiary">Target on activation today: <strong className="text-fg">{gate?.target ?? '—'}</strong> ({gate?.approved_cells ?? 0} of {gate?.total_cells ?? 0} cells approved)</span>
               </div>
-              <div className="grid gap-2 md:grid-cols-4">
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
                 {GATE_ITEMS.map((g) => {
                   const missing = gate?.missing.includes(g) ?? true;
                   const reasons = g === 'plan.category_allowance' && gate?.allowance ? [gate.allowance.plan ? `over: ${gate.allowance.over.join(', ')}` : 'no plan chosen'] : [];
@@ -177,7 +213,46 @@ export function AdminProviderReviewPage() {
               </div>
             </Card>
 
-            <div className="grid items-start gap-4 lg:grid-cols-[1fr_440px]">
+            {/* Dokumente und Nachweise — volle Breite, direkt unter dem Gate
+                (P01-Nachtest 04.12.2026). Bis dahin stand die Liste in der
+                rechten Spalte und rutschte auf schmalen Fenstern ans Seitenende;
+                die Zelle sagte "review it under Evidence" und fuehrte nirgends
+                hin. Je Dokument: Art, Land, Leistung, Datei, Pruefstand.
+                Hochgeladen ist nicht geprueft, geprueft ist nicht freigegeben. */}
+            <Card styleVariant="outlined" className="space-y-3 p-5 outline-none" data-testid="documents">
+              <div ref={documentsRef} tabIndex={-1} id="documents" className="flex scroll-mt-4 flex-wrap items-center gap-3 outline-none">
+                <h2 className="text-[15px] font-semibold text-fg">Documents / Evidence</h2>
+                <Badge tone={d.checklist.every((c) => c.state === 'reviewed') ? 'success' : 'warning'} size="sm">{d.checklist.filter((c) => c.state === 'reviewed').length} of {d.checklist.length} required verified</Badge>
+                {waitingDocs > 0 && <Badge tone="info" size="sm">{waitingDocs} uploaded · not reviewed</Badge>}
+                {focus && <span className="ml-auto flex items-center gap-2 text-[12px] text-fg-secondary" data-testid="documents-focus">Showing {focus.label}<Button size="sm" variant="ghost" onClick={() => setFocus(null)}>Show all</Button></span>}
+              </div>
+              <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
+                <div className="overflow-x-auto rounded-md border border-stroke-subtle">
+                  <table className="w-full text-[13px]">
+                    <thead className="bg-surface-secondary text-[11px] font-semibold uppercase tracking-[0.08em] text-fg-tertiary"><tr>{['Document', 'Country', 'Service', 'File', 'Review status'].map((h) => <th key={h} className="px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
+                    <tbody>
+                      {listed.map((e) => (
+                        <tr key={e.id} data-testid="document-row" aria-selected={selected === e.id} className={cn('border-t border-stroke-subtle align-top', selected === e.id ? 'bg-selected/10' : 'hover:bg-surface-secondary')}>
+                          <td className="px-3 py-2.5"><button type="button" onClick={() => setSelected(e.id)} className="flex items-center gap-2 text-left font-medium text-fg underline-offset-2 hover:underline"><FileText size={14} className="shrink-0 text-fg-tertiary" aria-hidden />{EVIDENCE_LABEL[e.evidence_type] ?? e.evidence_type}</button></td>
+                          <td className="px-3 py-2.5 text-fg-secondary">{e.supports_countries?.length ? e.supports_countries.join(', ') : 'All'}</td>
+                          <td className="px-3 py-2.5 text-fg-secondary">{e.supports_service_codes?.length ? e.supports_service_codes.map(serviceName).join(', ') : 'All'}</td>
+                          <td className="max-w-[170px] truncate px-3 py-2.5 text-fg-secondary" title={e.original_name ?? undefined}>{e.original_name ?? (e.source === 'registry_check' ? 'Registry check' : '—')}{e.uploaded_at ? <span className="block text-[12px] text-fg-tertiary">{fmt(e.uploaded_at, locale, true)}</span> : null}</td>
+                          <td className="px-3 py-2.5"><Badge tone={RESULT[e.result].tone} size="sm">{RESULT[e.result].label}</Badge></td>
+                        </tr>
+                      ))}
+                      {listed.length === 0 && <tr><td colSpan={5} className="px-3 py-3 text-[12px] text-fg-tertiary">No evidence uploaded yet.</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+                <div>
+                  {ev ? <EvidenceDecision key={ev.id} providerKey={key} ev={ev} locale={locale} onDone={(msg) => act(async () => undefined, msg)} onRequest={() => setDialog({ kind: 'request' })} />
+                    : <p className="text-[12px] text-fg-tertiary">Select a document to open and review it.</p>}
+                </div>
+              </div>
+              <p className="text-[12px] text-fg-tertiary">Uploaded is not reviewed, and a reviewed document is not an approval: a service and country is approved in the table below, after its documents are verified.</p>
+            </Card>
+
+            <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_440px]">
               {/* Links: Angabe */}
               <div className="space-y-4">
                 <Card styleVariant="outlined" className="space-y-2.5 p-5">
@@ -216,7 +291,7 @@ export function AdminProviderReviewPage() {
                                 <td key={c} className="px-3 py-3">
                                   <span className="flex items-center gap-2"><Icon size={15} className={CELL[st].color} /><Badge tone={CELL[st].tone} size="sm">{CELL[st].label}</Badge></span>
                                   <p className="mt-1 text-[12px] text-fg-tertiary">{cell.limitations ?? (cell.approved_at ? `since ${fmt(cell.approved_at, locale)}` : '')}</p>
-                                  {lic && <LicenceLine licence={lic} country={c} locale={locale} />}
+                                  {lic && <LicenceLine licence={lic} country={c} locale={locale} onOpen={(ids) => openDocuments(ids, `${row.service_name} · ${c}`)} />}
                                   <div className="mt-1.5 flex flex-wrap gap-1">{actions.map(([l, a, v]) => <Button key={a} size="sm" variant={v} onClick={() => a === 'approve' || a === 'reopen' ? act(() => decideCoverage(key, cell.coverage_id, { action: a }), `${l}: ${row.service_name} · ${c}`) : setDialog({ kind: 'cell', cell, action: a })}>{l}</Button>)}</div>
                                 </td>
                               );
@@ -233,8 +308,21 @@ export function AdminProviderReviewPage() {
                   <Card styleVariant="outlined" className="space-y-2 p-5">
                     <h2 className="text-[15px] font-semibold text-fg">Open requests</h2>
                     {d.open_requests.map((r) => (
-                      <div key={r.id} className="flex items-start gap-3 text-[13px]"><AlertCircle size={15} className="mt-0.5 text-warning-600" /><span className="min-w-0 flex-1"><span className="font-medium text-fg">{EVIDENCE_LABEL[r.evidence_type] ?? r.evidence_type}{r.country_code ? ` · ${r.country_code}` : ''}</span><span className="block text-[12px] text-fg-tertiary">{r.message} · {fmt(r.requested_at, locale, true)}</span></span><Button size="sm" variant="ghost" onClick={() => act(() => withdrawRequest(key, r.id), 'Request withdrawn.')}>Withdraw</Button></div>
+                      <div key={r.id} className="flex items-start gap-3 text-[13px]"><AlertCircle size={15} className="mt-0.5 text-warning-600" /><span className="min-w-0 flex-1"><span className="font-medium text-fg">{EVIDENCE_LABEL[r.evidence_type] ?? r.evidence_type}{r.country_code ? ` · ${r.country_code}` : ''}{r.service_name ? ` · ${r.service_name}` : ''}</span><span className="block text-[12px] text-fg-tertiary">{r.message} · {fmt(r.requested_at, locale, true)}</span></span><Button size="sm" variant="ghost" onClick={() => act(() => withdrawRequest(key, r.id), 'Request withdrawn.')}>Withdraw</Button></div>
                     ))}
+                  </Card>
+                )}
+
+                {/* Beantwortet, Nachweis wartet auf Pruefung (P01-Befund 02.12.2026):
+                    der Reviewer findet den Upload bei SEINER Nachfrage — Land,
+                    Leistung, Datei. Entschieden wird weiter am Nachweis unten. */}
+                {(d.answered_requests?.length ?? 0) > 0 && (
+                  <Card styleVariant="outlined" className="space-y-2 p-5" data-testid="answered-requests">
+                    <h2 className="text-[15px] font-semibold text-fg">Answered requests · waiting for review</h2>
+                    {d.answered_requests!.map((r) => (
+                      <div key={r.id} className="flex items-start gap-3 text-[13px]"><Clock size={15} className="mt-0.5 text-info-500" /><span className="min-w-0 flex-1"><span className="font-medium text-fg">{EVIDENCE_LABEL[r.evidence_type] ?? r.evidence_type}{r.country_code ? ` · ${r.country_code}` : ''}{r.service_name ? ` · ${r.service_name}` : ''}</span><span className="block text-[12px] text-fg-tertiary">{r.evidence.original_name ?? 'Document'}{r.evidence.uploaded_at ? ` · uploaded ${fmt(r.evidence.uploaded_at, locale, true)}` : ''} · not reviewed yet</span></span><Button size="sm" variant="ghost" onClick={() => openDocuments([r.evidence.id], null)}>Open document</Button></div>
+                    ))}
+                    <p className="text-[12px] text-fg-tertiary">Review each document under Documents / Evidence. An upload is not an approval.</p>
                   </Card>
                 )}
 
@@ -256,20 +344,6 @@ export function AdminProviderReviewPage() {
                   <p className="text-[12px] text-fg-tertiary">Registry check instead of a document: the result is stored, not an ID card.</p>
                 </Card>
 
-                <Card styleVariant="outlined" className="space-y-3 p-5">
-                  <div className="flex items-center justify-between"><h2 className="text-[15px] font-semibold text-fg">Evidence</h2><Badge tone={d.checklist.every((c) => c.state === 'reviewed') ? 'success' : 'warning'} size="sm">{d.checklist.filter((c) => c.state === 'reviewed').length} of {d.checklist.length}</Badge></div>
-                  <div className="divide-y divide-stroke-subtle overflow-hidden rounded-md border border-stroke-subtle">
-                    {d.evidence.map((e) => (
-                      <button key={e.id} type="button" onClick={() => setSelected(e.id)} className={cn('flex w-full items-center gap-2 px-3 py-2.5 text-left text-[13px]', selected === e.id ? 'bg-brand/10' : 'hover:bg-surface-secondary')}>
-                        <FileText size={14} className="shrink-0 text-fg-tertiary" />
-                        <span className="min-w-0 flex-1 truncate text-fg">{EVIDENCE_LABEL[e.evidence_type] ?? e.evidence_type}{e.supports_countries?.length ? ` · ${e.supports_countries.join(', ')}` : ''}{e.original_name ? ` · ${e.original_name}` : ''}</span>
-                        <Badge tone={RESULT[e.result].tone} size="sm">{RESULT[e.result].label}</Badge>
-                      </button>
-                    ))}
-                    {d.evidence.length === 0 && <p className="px-3 py-3 text-[12px] text-fg-tertiary">No evidence uploaded yet.</p>}
-                  </div>
-                  {ev && <EvidenceDecision key={ev.id} providerKey={key} ev={ev} locale={locale} onDone={(msg) => act(async () => undefined, msg)} onRequest={() => setDialog({ kind: 'request' })} />}
-                </Card>
               </div>
             </div>
           </>
@@ -304,16 +378,16 @@ function EvidenceDecision({ providerKey, ev, locale, onDone, onRequest }: { prov
   return (
     <div className="space-y-3">
       <div className="rounded-md bg-surface-tertiary p-3">
-        <div className="flex items-center justify-between text-[12px] text-fg-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px] text-fg-secondary">
           <span>{ev.original_name ?? (ev.source === 'registry_check' ? `Registry · ${ev.registry_reference ?? ''}` : '—')}{ev.size_bytes ? ` · ${Math.round(ev.size_bytes / 1000)} KB` : ''}{ev.uploaded_at ? ` · ${fmt(ev.uploaded_at, locale)}` : ''}</span>
-          {ev.download_url && <a href={ev.download_url} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-fg-brand hover:underline">open · link valid {Math.round((ev.download_expires_in_sec ?? 600) / 60)} min <ExternalLink size={12} /></a>}
+          {ev.download_url && <a href={ev.download_url} target="_blank" rel="noreferrer" data-testid="document-open" className="flex items-center gap-1 font-semibold text-fg-brand underline underline-offset-2 hover:no-underline">Open file in a new tab · link valid {Math.round((ev.download_expires_in_sec ?? 600) / 60)} min <ExternalLink size={12} /></a>}
         </div>
         {ev.source === 'document' && (
           ev.download_url ? <iframe title={ev.original_name ?? 'document'} src={ev.download_url} className="mt-2 h-[280px] w-full rounded border border-stroke bg-surface" /> : <div className="mt-2 grid h-[120px] place-items-center rounded border border-dashed border-stroke text-[12px] text-fg-tertiary">{ev.upload_confirmed ? 'No signed link available.' : 'Upload not confirmed yet — nothing to show.'}</div>
         )}
       </div>
       <p className="text-[13px] font-medium text-fg">Decision on this evidence</p>
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <label className="text-[12px] text-fg-tertiary">Valid until<Input type="date" inputSize="sm" value={expires} onChange={(e) => setExpires(e.target.value)} className="mt-1" /></label>
         <label className="text-[12px] text-fg-tertiary">Next review<Input type="date" inputSize="sm" value={next} onChange={(e) => setNext(e.target.value)} className="mt-1" /></label>
       </div>
@@ -348,7 +422,7 @@ function ReasonDialog({ dialog, onClose, onSubmit }: { dialog: { kind: 'cell'; c
           </label>
         )}
         <label className="block text-[12px] text-fg-tertiary">{needsReason ? 'Reason — the provider reads this' : 'Note (optional)'}
-          <Textarea inputSize="sm" rows={4} value={reason} onChange={(e) => setReason(e.target.value)} className="mt-1" placeholder={dialog.kind === 'request' ? 'e.g. Please provide the tax-advisory licence for Austria (chamber certificate or register extract).' : ''} />
+          <Textarea inputSize="sm" rows={4} value={reason} onChange={(e) => setReason(e.target.value)} className="mt-1" placeholder={dialog.kind === 'request' ? 'e.g. Please provide the tax-advisory license for Austria (chamber certificate or register extract).' : ''} />
         </label>
         <p className="text-[12px] text-fg-tertiary">Plain, actionable, no deadline threats. The provider sees exactly this text in the Verification Center and by email.</p>
       </div>

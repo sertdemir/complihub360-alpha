@@ -86,7 +86,7 @@ export function AreaAffected({ slug, eyebrow }: Props) {
       {/* Centered header: eyebrow, serif title, the context paragraph beneath. */}
       <Reveal className="mx-auto flex max-w-[720px] flex-col items-center text-center">
         <SectionEyebrow tone="brand">{eyebrow}</SectionEyebrow>
-        <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+        <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
           {t('compliance.whoAffected', 'Who is affected')}
         </h2>
         {description && (
@@ -97,7 +97,7 @@ export function AreaAffected({ slug, eyebrow }: Props) {
       {roles.length > 0 ? (
         <div className="mt-12 flex flex-col gap-8 desktop-s:mt-14 desktop-s:flex-row desktop-s:items-stretch desktop-s:gap-10">
           {/* WHO: the role cards, feet on one shared baseline. */}
-          <Stagger stagger={0.09} className="grid flex-[1.15] content-stretch gap-3.5 tablet:grid-cols-2">
+          <Stagger stagger={0.09} className="grid grid-cols-1 flex-[1.15] content-stretch gap-3.5 tablet:grid-cols-2">
             {roles.map((r, i) => {
               const Icon = icons[i] ?? Users;
               return (
@@ -106,7 +106,7 @@ export function AreaAffected({ slug, eyebrow }: Props) {
                   className="flex flex-col items-center rounded-xl border border-stroke-subtle bg-surface p-6 text-center shadow-[0_18px_44px_-30px_rgba(2,22,17,0.22)] dark:bg-surface-secondary"
                 >
                   <Icon size={32} strokeWidth={1.6} className="shrink-0 text-fg-brand" aria-hidden />
-                  <span className="mt-3 font-serif text-[1.0625rem] font-bold leading-snug text-fg">{r.name}</span>
+                  <span className="mt-3 font-copy text-[1.0625rem] font-bold leading-snug text-fg">{r.name}</span>
                   <span className="mt-auto pt-3 text-body-2xs leading-relaxed text-fg-secondary">… {r.line}.</span>
                 </StaggerItem>
               );
@@ -118,7 +118,7 @@ export function AreaAffected({ slug, eyebrow }: Props) {
               role cascade; reduced motion shows the finished list. */}
           <div ref={panelRef} className="flex flex-1 items-center rounded-xl bg-gradient-stage p-5 sm:p-9">
             <div className="w-full rounded-xl bg-surface p-6 shadow-[0_34px_80px_-30px_rgba(2,22,17,0.4)] dark:bg-surface-secondary sm:p-7">
-              <span className="block border-b border-stroke-subtle pb-3 font-serif text-[1.0625rem] font-bold text-fg">
+              <span className="block border-b border-stroke-subtle pb-3 font-copy text-[1.0625rem] font-bold text-fg">
                 {t('compliance.area.checkTitle', 'Does this apply to you?')}
               </span>
               <div>

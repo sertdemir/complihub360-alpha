@@ -80,8 +80,8 @@ Rules — follow ALL of them:
 // Umsatzsteuer-Auszuegen fuellen.
 const DOMAIN_LABEL: Record<string, string> = {
     'tax-vat': 'Tax & VAT', 'product-packaging': 'EPR & Packaging', 'data-privacy': 'Data & Privacy',
-    'marketing-seo': 'Marketing Compliance', 'corporate-structure': 'Corporate & Structure',
-    'product-compliance': 'Product Compliance', 'logistics-customs': 'Logistics & Customs', 'legal-advisory': 'Legal Advisory', 'environment': 'Environmental Compliance',
+    'marketing-seo': 'Marketing Compliance', 'corporate-structure': 'Company Setup & Filings',
+    'product-compliance': 'Product Compliance', 'logistics-customs': 'Logistics & Customs', 'legal-advisory': 'Legal Support', 'environment': 'Environmental & Chemical Compliance',
 };
 function domainPrompt(slug: string): string {
     return `You are the CompliHub360 compliance assistant for the area "${DOMAIN_LABEL[slug] ?? slug}".
@@ -102,9 +102,13 @@ Rules — follow ALL of them:
 8. Penalties are context, not the headline: lead with what applies and by when; mention a penalty only when the user asks or when it changes the priority, and then as one factual sentence.${SHARED_RULES}`;
 }
 
-// Kalibriert am 23.10.2026 mit Qwen3-Embedding-8B auf Staging (12 Prüffragen):
-// passende Treffer 0,656–0,761, unpassende 0,567–0,646. 0,6 ist vorläufig.
-const MATCH_THRESHOLD = 0.6;
+// Kalibriert mit Qwen3-Embedding-8B auf Staging. 23.10.2026 (12 Prüffragen):
+// 0,6 vorläufig. 27.11.2026 (30 Prüffragen, Zuordnung über correlation_id):
+// passende Treffer 0,656–0,843, unpassende 0,529–0,670. Mit 0,64 bleiben alle
+// 21 passenden Fragen drin, 6 von 9 unpassenden fallen raus. Trennscharf ist
+// keine Schwelle (Smalltalk 0,670, Körperschaftsteuer 0,669); TR- und ES-Fragen
+// liegen am unteren Rand, eine höhere Schwelle träfe sie zuerst.
+const MATCH_THRESHOLD = 0.64;
 const MATCH_COUNT = 6;
 
 // Ergebnis-Ereignis nach dem Aufruf (Ausgang, Abdeckung, Kalibrierung), ohne
@@ -112,7 +116,8 @@ const MATCH_COUNT = 6;
 // (P2, `assistant_chat` VOR dem ersten Anbieter-Aufruf). Dieses hier bleibt
 // nicht-blockierend, aber nie still.
 async function logAssistantEvent(payload: Record<string, unknown>, correlationId: string): Promise<void> {
-    await supabaseApi.insert('event_log', { type: 'assistant_chat_result', payload }).catch((err: unknown) => {
+    // correlation_id: ordnet das Ergebnis einer Antwort zu (Prüfbogen-Kalibrierung, Support). Kein Frageinhalt.
+    await supabaseApi.insert('event_log', { type: 'assistant_chat_result', payload: { ...payload, correlation_id: correlationId } }).catch((err: unknown) => {
         structuredLog('warn', 'Assistant result event not written', { correlationId, errorCode: 'ERR_ASSISTANT_AUDIT_RESULT', severity: 'warn', detail: String(err).slice(0, 200) });
     });
 }

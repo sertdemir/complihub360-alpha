@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Skeleton } from './Skeleton';
 
 const DESCRIPTION = `**Skeleton** — pulsing loading placeholder in \`text\`, \`rect\`, and \`circle\` variants. Ships **light + dark** (neutral fill flips on dark surfaces).`;

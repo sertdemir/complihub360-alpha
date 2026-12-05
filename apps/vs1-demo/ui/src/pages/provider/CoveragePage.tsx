@@ -70,7 +70,7 @@ export function CoveragePage() {
         {ver.state === 'ready' && (
           <>
             <div>
-              <h1 className="font-serif text-[32px] font-bold leading-tight text-fg">
+              <h1 className="font-title text-[32px] leading-tight text-fg">
                 <Trans t={t} i18nKey="states.partner.coverage.heading" components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
               </h1>
               <p className="mt-2 max-w-3xl text-body-sm leading-relaxed text-fg-secondary">{t('states.partner.coverage.message')}</p>

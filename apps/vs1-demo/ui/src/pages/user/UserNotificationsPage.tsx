@@ -147,7 +147,9 @@ export function UserNotificationsPage() {
             in eine eigene Zeile, sobald der Platz fehlt. */}
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <h1 className="font-serif text-[32px] font-bold leading-tight text-fg">
+            {/* 28 px unter sm, wie die H1 der Rechtsseiten: „Benachrichtigungen"
+                lief in 32 px bei 360 px Bildschirm ueber den Rand. */}
+            <h1 className="font-title text-[28px] leading-tight text-fg sm:text-[32px]">
               <span className="text-fg-accent-emphasis">{t('notifications.title')}</span>
             </h1>
             {/* Nur wenn es etwas zu zaehlen gibt. "0 ungelesen" ist keine
@@ -238,9 +240,16 @@ export function UserNotificationsPage() {
               const Icon = ICON[n.type];
               // Nur ein Name ist zeigbar. Der Ref (Phase 3) ist opak und bleibt es.
               const anbieter = n.payload.providerName;
+              const zeit = zeitTitel(n.createdAt, locale, t);
               return (
                 <EntityCard
                   key={n.id}
+                  // Unter 600 px der Compass-Aufbau Layout=Mobile (Canvas-Wahl A,
+                  // 2026-12-05): Titel und Beschreibung brechen um, Art und Zeit
+                  // stehen als Fusszeile statt als Etikett und Randspalte.
+                  layout="responsive"
+                  footer={`${t(`notifications.chip.${n.kind}`)} · ${zeit}`}
+                  unreadLabel={t('notifications.unreadMark')}
                   name={t(`notifications.type.${n.type}`, { provider: anbieter ?? t('notifications.providerFallback') })}
                   badge={<Tag tone={KIND_TONE[n.kind]}>{t(`notifications.chip.${n.kind}`)}</Tag>}
                   meta={t(`notifications.desc.${n.type}`, {
@@ -248,13 +257,13 @@ export function UserNotificationsPage() {
                     from: n.payload.from ? new Date(n.payload.from).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '',
                     to: n.payload.to ? new Date(n.payload.to).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '',
                   })}
-                  trailing={<span className="text-[11px] text-fg-tertiary">{zeitTitel(n.createdAt, locale, t)}</span>}
+                  trailing={<span className="text-[11px] text-fg-tertiary">{zeit}</span>}
                   unread={n.unread}
                   interactive={!!n.subject}
                   onClick={n.subject ? () => oeffnen(n) : undefined}
                   avatar={
-                    <span className="text-fg-tertiary">
-                      <Icon size={36} strokeWidth={1.4} />
+                    <span className="grid h-[40px] w-[40px] shrink-0 place-items-center text-fg-tertiary sm:h-auto sm:w-auto">
+                      <Icon aria-hidden="true" className="h-[20px] w-[20px] [stroke-width:1.75] sm:h-[36px] sm:w-[36px] sm:[stroke-width:1.4]" />
                     </span>
                   }
                 />

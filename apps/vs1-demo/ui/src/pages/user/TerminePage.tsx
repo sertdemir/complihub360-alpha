@@ -88,7 +88,7 @@ function Herkunft({ r }: { r: Pick<Row, 'descriptor' | 'areaCodes' | 'region' | 
   const text = beschreibung({ areaCodes: r.areaCodes, region: r.region, fallback: r.descriptor });
   if (!text) return null;
   return (
-    <p className="truncate text-[11.5px] text-fg-tertiary">
+    <p className="break-words text-[11.5px] text-fg-tertiary sm:truncate">
       {r.revealed ? t('termine.origin', { descriptor: text }) : text}
     </p>
   );
@@ -386,24 +386,30 @@ export function TerminePage() {
   ) : null;
 
   // ── Terminzeile (3B) ────────────────────────────────────────────────────────
+  // Unter sm bekommt die rechte Gruppe (Status, Aktionen) eine eigene Zeile.
+  // In einer Reihe blieben dem Anbieternamen auf dem Telefon rund 90 px —
+  // „Studi…" (UI-Check 2026-11-29).
+  // Seit 2026-12-05 wird unter sm gar nicht mehr gekuerzt (Anbietername,
+  // Herkunft, Zeitzeile): der Text bricht um und die Karte waechst — dieselbe
+  // Regel wie bei den Telefon-Zeilen (Canvas-Wahl A). Ab sm bleibt `truncate`.
   const card = (r: Row, opts: { flatTop?: boolean } = {}) => (
     <div
       key={r.id}
-      className={`flex items-center gap-4 border border-stroke bg-surface-secondary/40 px-5 py-4 ${
+      className={`flex flex-wrap items-start gap-x-4 gap-y-3 border border-stroke bg-surface-secondary/40 px-5 py-4 sm:items-center ${
         opts.flatTop ? 'rounded-b-xl border-t-0' : 'rounded-xl'
       }`}
     >
       <DateMark iso={r.slotStartIso} locale={locale} size="lg" soon={next?.id === r.id} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-semibold text-fg">{r.provider}</p>
+        <p className="break-words text-[15px] font-semibold text-fg sm:truncate">{r.provider}</p>
         <Herkunft r={r} />
-        <p className="truncate text-[12px] text-fg-tertiary">{r.dateLine} · {r.timeLine}{r.meta !== '—' ? ` · ${r.meta}` : ''}</p>
+        <p className="text-[12px] text-fg-tertiary sm:truncate">{r.dateLine} · {r.timeLine}{r.meta !== '—' ? ` · ${r.meta}` : ''}</p>
         {r.website && !r.needsOutcome && (
           // Affiliate 1b: provider website, revealed only post-booking.
           <WebsiteLink r={r} label={t('termine.website')} />
         )}
       </div>
-      <div className="flex shrink-0 items-center gap-2.5">
+      <div className="flex basis-full flex-wrap items-center gap-2.5 sm:shrink-0 sm:basis-auto">
         <Tag tone={r.needsOutcome ? 'warning' : STATUS_TONE[r.status]}>
           {r.needsOutcome ? t('termine.status.outcome_open') : t(`termine.status.${r.status}`)}
         </Tag>
@@ -440,7 +446,7 @@ export function TerminePage() {
     <div key={r.id}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-t-xl bg-warning-bg px-5 py-2.5 dark:bg-amber-500/15">
         <span className="text-[13px] font-semibold text-warning-800 dark:text-amber-300">{t('termine.outcomeQuestion')}</span>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="secondary" onClick={() => onOutcome(r.id, 'completed')}>{t('termine.outcomeYes')}</Button>
           <Button size="sm" variant="ghost" onClick={() => onOutcome(r.id, 'no_show')}>{t('termine.outcomeNo')}</Button>
         </div>
@@ -459,7 +465,7 @@ export function TerminePage() {
         <Tag tone={STATUS_TONE[r.status]}>{t(`termine.status.${r.status}`)}</Tag>
       </div>
       <div className="min-w-0">
-        <p className="truncate text-[15px] font-semibold text-fg">{r.provider}</p>
+        <p className="break-words text-[15px] font-semibold text-fg sm:truncate">{r.provider}</p>
         <Herkunft r={r} />
         <p className="text-[12px] text-fg-tertiary">{r.dateLine} · {r.timeLine}{r.meta !== '—' ? ` · ${r.meta}` : ''}</p>
         {r.website && <WebsiteLink r={r} label={t('termine.website')} />}
@@ -510,7 +516,7 @@ export function TerminePage() {
             Karten-Grid. Darunter der Anfragen-Posteingang. Nichts ist mehr
             hinter einem Reiter versteckt. */}
         <div>
-          <h1 className="font-serif text-[36px] font-bold leading-tight text-fg">
+          <h1 className="font-title text-[36px] leading-tight text-fg">
             <Trans t={t} i18nKey="termine.title" components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
           </h1>
           <p className="mt-1 text-body-sm text-fg-secondary">{t('termine.sub')}</p>
@@ -527,13 +533,13 @@ export function TerminePage() {
               <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-fg-brand">
                 {t('termine.nextLabel')} · {nextRelativ}
               </p>
-              <p className="truncate font-serif text-[26px] font-bold leading-tight text-fg-brand">{next.provider}</p>
-              <p className="truncate text-[13px] text-fg-brand">
+              <p className="break-words font-copy text-[20px] font-bold leading-tight text-fg-brand sm:truncate sm:text-[26px]">{next.provider}</p>
+              <p className="text-[13px] text-fg-brand sm:truncate">
                 {next.dateLine} · {next.timeLine}{next.meta !== '—' ? ` · ${next.meta}` : ''}
               </p>
               {next.paused && <p className="mt-1 text-[12.5px] font-medium text-fg-brand">{t('termine.paused.short')}</p>}
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
               <Button size="sm" iconLeft={<CalendarPlus size={14} />} onClick={() => ladeIcs(next, t('termine.icsSummary', { provider: next.provider }))}>
                 {t('termine.addToCalendar')}
               </Button>
@@ -570,7 +576,12 @@ export function TerminePage() {
             </TabList>
           </Tabs>
           {(sicht === 'upcoming' ? upcoming : past).length ? (
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            // grid-cols-1 ausdruecklich: ohne Spaltenangabe ist die eine Spalte
+            // `auto` und waechst auf die breiteste Karte — eine nicht umbrechende
+            // Zeile (Anbietername, Herkunft) schob alle Karten auf 563 px und
+            // die Seite auf dem Telefon 213 px ueber den Rand. minmax(0,1fr)
+            // laesst `truncate` wieder greifen.
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {(sicht === 'upcoming' ? upcoming : past).map(karte)}
             </div>
           ) : (

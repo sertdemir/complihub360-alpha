@@ -3,7 +3,7 @@ import { generateRelevantSubdomains, aggregateCountryRiskProfiles } from '../gen
 import { ObligationEnrichmentMap } from '../obligation-enrichment';
 import type { CountryCode } from '../country-profile';
 import { IndustryType, BusinessModel } from '../business-modifier';
-import { ComplianceDomain } from '../domain-schema';
+import { ComplianceDomain, DomainTemplateLibrary } from '../domain-schema';
 
 describe('Compliance Engine Generator', () => {
     it('1) DE + ECOMMERCE + MARKETPLACE_SELLER prioritizes VAT/EPR-like domains (TAX/PRODUCT)', () => {
@@ -42,23 +42,18 @@ describe('Compliance Engine Generator', () => {
         expect(aggregated.domainWeights.TAX).toBeGreaterThan(deProfile.domainWeights.TAX);
     });
 
-    it('4) HEALTH industry strictly increases the weighting of MARKETING', () => {
-        // Generate without health
-        const noHealth = generateRelevantSubdomains({
-            countries: ['US'],
-            businessModel: BusinessModel.DTC
-        });
-
-        // Generate with health
-        const withHealth = generateRelevantSubdomains({
-            countries: ['US'],
-            industry: IndustryType.HEALTH,
-            businessModel: BusinessModel.DTC
-        });
-
-        // We verify Health brings in Marketing (mktg-health-claims)
-        expect(noHealth.map(r => r.id)).not.toContain('mktg-health-claims');
-        expect(withHealth.map(r => r.id)).toContain('mktg-health-claims');
+    it('4) no cap on areas: every domain reaches the result, whatever the industry or its score', () => {
+        // Bis 30.11.2026 kamen nur die vier staerksten Bereiche in die Karte;
+        // HEALTH hob MARKETING hinein, sonst fehlte es. Ob eine Pruefung
+        // relevant ist, entscheidet jetzt die Zeile, nicht die Rangliste.
+        for (const industry of [undefined, IndustryType.HEALTH]) {
+            const rows = generateRelevantSubdomains({ countries: ['US'], industry, businessModel: BusinessModel.DTC });
+            // Jeder Bereich, der fuer dieses Geschaeftsmodell ueberhaupt eine Vorlage hat.
+            const withTemplates = Object.values(ComplianceDomain).filter(d => (DomainTemplateLibrary[d] ?? []).some(t => t.applicableBusinessModels.includes(BusinessModel.DTC)));
+            expect(withTemplates.length).toBeGreaterThan(4);
+            expect([...new Set(rows.map(r => r.domain))].sort(), String(industry)).toEqual([...withTemplates].sort());
+            expect(rows.map(r => r.id)).toContain('mktg-health-claims');
+        }
     });
 
     it('5) Aggregating multiple countries asserts maximum strictness score', () => {
@@ -92,7 +87,7 @@ describe('Obligations enrichment (final-8 coverage)', () => {
         expect(results.slice(0, firstNonFocus).every(r => r.focus)).toBe(true);
     });
 
-    it('8) laws carry severity, source, penalty and cadence; country override wins', () => {
+    it('8) laws carry severity, source and the cited penalty; country override wins', () => {
         const results = generateRelevantSubdomains({
             countries: ['DE'],
             industry: IndustryType.GENERIC_ECOMMERCE,
@@ -104,7 +99,9 @@ describe('Obligations enrichment (final-8 coverage)', () => {
         expect(vat?.penalty).toBeTruthy();
         // The key the UI translates `penalty` by: subdomain + the entry that won.
         expect(vat?.penaltyKey).toBe('tax-vat-registration.DE');
-        expect(vat?.due).toBe('Quarterly');
+        // Melderhythmus und Tage verlassen die Engine nicht mehr (30.11.2026).
+        expect(vat?.due).toBeUndefined();
+        expect(vat?.dueDays).toBeUndefined();
         // EU-scoped obligations report an empty markets list (= EU-wide).
         const privacy = results.find(r => r.id === 'data-privacy');
         expect(privacy?.markets).toEqual([]);
@@ -271,5 +268,33 @@ describe('ENVIRONMENT domain', () => {
             expect(o.celex, `${o.id} ohne CELEX`).toBeTruthy();
             expect(o.sourceUrl).toContain('eur-lex.europa.eu');
         }
+    });
+});
+
+// ─── Geschaeftsmodell aus dem Wizard (25.10.2026) ───────────────────────────
+// Der Wizard schickt businessType, die Engine filtert ueber businessModel. Ohne
+// Uebersetzung war der Filter aus: ein D2C-Shop bekam "Data Localization".
+import { businessModelFromAnswers } from '../business-modifier';
+
+describe('businessModelFromAnswers', () => {
+    it('maps the wizard business types; other stays unfiltered', () => {
+        expect(businessModelFromAnswers({ businessType: 'ecommerce' })).toBe(BusinessModel.DTC);
+        expect(businessModelFromAnswers({ businessType: 'marketplace' })).toBe(BusinessModel.MARKETPLACE_SELLER);
+        expect(businessModelFromAnswers({ businessType: 'saas' })).toBe(BusinessModel.SAAS_SUBSCRIPTION);
+        expect(businessModelFromAnswers({ businessType: 'other' })).toBeUndefined();
+        expect(businessModelFromAnswers(undefined)).toBeUndefined();
+    });
+    it('an explicit businessModel wins over businessType', () => {
+        expect(businessModelFromAnswers({ businessModel: 'AGENCY', businessType: 'ecommerce' })).toBe(BusinessModel.AGENCY);
+        expect(businessModelFromAnswers({ businessModel: 'nonsense', businessType: 'saas' })).toBe(BusinessModel.SAAS_SUBSCRIPTION);
+    });
+    it('a D2C shop no longer gets the SaaS-only data localization duty', () => {
+        const ids = (bm?: BusinessModel) => generateRelevantSubdomains({
+            countries: ['DE', 'IT'] as CountryCode[], businessModel: bm,
+            focusDomains: [ComplianceDomain.TAX, ComplianceDomain.PRODUCT],
+        }).map((r) => r.id);
+        expect(ids(undefined)).toContain('data-hosting');
+        expect(ids(businessModelFromAnswers({ businessType: 'ecommerce' }))).not.toContain('data-hosting');
+        expect(ids(businessModelFromAnswers({ businessType: 'ecommerce' }))).toContain('data-privacy');
     });
 });

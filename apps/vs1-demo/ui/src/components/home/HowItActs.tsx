@@ -19,8 +19,8 @@ function Card({ n, panel, title, desc }: { n: string; panel: React.ReactNode; ti
   return (
     <StaggerItem className="flex">
       <div className="flex w-full flex-col rounded-xl bg-surface p-7 shadow-[0_34px_80px_-30px_rgba(2,22,17,0.4)] dark:bg-surface-secondary lg:p-8">
-        <p className="font-serif text-[21px] font-bold leading-none text-fg-accent-emphasis">{n}</p>
-        <p className="mt-3.5 font-serif text-[21px] font-bold leading-snug text-fg">{title}</p>
+        <p className="font-copy text-[21px] font-bold leading-none text-fg-accent-emphasis">{n}</p>
+        <p className="mt-3.5 font-copy text-[21px] font-bold leading-snug text-fg">{title}</p>
         <p className="mb-5 mt-2.5 text-body-sm leading-relaxed text-fg-secondary">{desc}</p>
         <div className="mt-auto rounded-[10px] bg-surface-secondary p-5 dark:bg-white/[0.04] dark:ring-1 dark:ring-white/10">{panel}</div>
       </div>
@@ -45,7 +45,7 @@ export function HowItActs() {
       <div className="bg-gradient-stage px-4 py-16 md:px-6 lg:px-10 lg:py-20">
         <Reveal className="mx-auto flex max-w-[820px] flex-col items-center gap-4 text-center">
           <SectionEyebrow tone="brand">{t('howItActs.eyebrow')}</SectionEyebrow>
-          <h2 className="font-serif text-[2rem] font-semibold leading-tight tracking-tight text-fg sm:text-[2.5rem]">
+          <h2 className="font-title text-[2rem] leading-tight tracking-tight text-fg sm:text-[2.5rem]">
             {t('howItActs.title.pre')}<GoldWord>{t('howItActs.title.gold')}</GoldWord>{t('howItActs.title.post')}
           </h2>
           <p className="max-w-[62ch] text-body leading-relaxed text-fg-secondary">{t('howItActs.subtitle')}</p>

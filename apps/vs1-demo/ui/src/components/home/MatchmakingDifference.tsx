@@ -107,7 +107,7 @@ export function MatchmakingDifference() {
         {/* Heading */}
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
           <SectionEyebrow tone="brand">{t('matchmaking.eyebrow')}</SectionEyebrow>
-          <h2 className="font-serif text-[2rem] font-semibold leading-tight tracking-tight text-fg sm:text-[2.5rem]">
+          <h2 className="font-title text-[2rem] leading-tight tracking-tight text-fg sm:text-[2.5rem]">
             {t('matchmaking.title.line1')}
             <br className="hidden sm:block" /> {t('matchmaking.title.pre')}<GoldWord>{t('matchmaking.title.gold')}</GoldWord>{t('matchmaking.title.post')}
           </h2>
@@ -118,7 +118,7 @@ export function MatchmakingDifference() {
 
         {/* Match cards — start as an overlapped stack, spread on scroll into a
             3-column grid with gaps (their final placement). */}
-        <div ref={ref} className="mx-auto mt-14 grid max-w-container-xl gap-[24px] lg:grid-cols-3">
+        <div ref={ref} className="mx-auto mt-14 grid grid-cols-1 max-w-container-xl gap-[24px] lg:grid-cols-3">
           {MATCHES.map((m, i) => (
             <motion.div
               key={m.name}
@@ -160,7 +160,7 @@ export function MatchmakingDifference() {
                   className={
                     'grid h-[40px] w-[40px] place-items-center rounded-full text-body-md font-semibold ' +
                     (s.tone === 'brand'
-                      ? 'bg-brand text-fg-on-brand'
+                      ? 'bg-selected text-fg-on-selected'
                       : s.tone === 'gold'
                       ? 'bg-accent-500 text-fg-on-accent'
                       : 'bg-surface-tertiary/80 text-fg-secondary')

@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ProgressBar, Spinner, CircleProgress } from './Progress';
 
 const DESCRIPTION = `

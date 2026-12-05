@@ -5,10 +5,13 @@ import { supabaseApi } from './supabase.js';
 import type { Caller } from './providerAuth.js';
 import { categoryAllowanceCheck, getActiveSubscription, loadPricingConfig } from './billing.js';
 import { checkVatId } from './vies.js';
+import { resendSender } from './contact.js';
+import { sendSubmissionReceipt, type ReceiptInput } from './submissionReceipt.js';
 import { sendServicePausedMail } from './mailer.js';
 import { bookingAffected, localeFromCountry, pausedAreasByProvider, requestOf } from './changeImpact.js';
 import { scanFields, type IdentityContext } from './anonymity.js';
 import { readActiveSince } from './activeSince.js';
+import { syncBillingReadiness } from './leadCharge.js';
 import {
     EVIDENCE_ALLOWED_MIME, EVIDENCE_BUCKET, EVIDENCE_MAX_BYTES, evidenceObjectPath, objectInfo, signedUploadUrl,
 } from './storage.js';
@@ -118,7 +121,9 @@ export interface Dossier {
     coverage: any[];
     evidence: any[];
     agreements: any[];          // nur die gueltigen (superseded_at IS NULL)
-    requests: any[];            // offene Nachfragen
+    requests: any[];            // offene Nachfragen, je mit service_code und service_name
+    /** Beantwortete Nachfragen, deren Nachweis vorliegt und auf Pruefung wartet. */
+    answeredRequests: any[];
     checklist: ChecklistItem[];
 }
 
@@ -130,14 +135,28 @@ export async function loadDossier(providerKey: string): Promise<Dossier | null> 
         supabaseApi.select('provider_services', { provider_key: providerKey }, { order: 'created_at.asc', limit: 200 }) as Promise<any[]>,
         supabaseApi.select('provider_evidence', { provider_key: providerKey }, { order: 'received_at.desc', limit: 200 }) as Promise<any[]>,
         supabaseApi.select('provider_agreement_acceptance', { provider_key: providerKey }, { order: 'accepted_at.desc', limit: 100 }) as Promise<any[]>,
-        supabaseApi.select('provider_evidence_requests', { provider_key: providerKey, status: 'open' }, { order: 'requested_at.asc', limit: 100 }) as Promise<any[]>,
+        supabaseApi.select('provider_evidence_requests', { provider_key: providerKey }, { order: 'requested_at.asc', limit: 200 }) as Promise<any[]>,
     ]);
     const coverage = (await Promise.all(
         services.map((s) => supabaseApi.select('provider_service_coverage', { service_id: s.id }, { order: 'country_code.asc', limit: 200 }) as Promise<any[]>),
     )).flat();
     const agreements = agreementsAll.filter((a) => !a.superseded_at);
     const checklist = evidenceChecklist(requiredEvidence(services, coverage), evidence);
-    return { provider: providers[0], confidential: conf[0] ?? null, services, coverage, evidence, agreements, requests, checklist };
+    // Jede Nachfrage nennt ihre Leistung beim Namen: der Anbieter sieht "Land,
+    // Leistung, Nachweis" an der Nachfrage selbst (P01-Befund 02.12.2026).
+    const named = requests.map((r) => {
+        const svc = r.service_id ? services.find((x) => x.id === r.service_id) : null;
+        return { ...r, service_code: svc?.service_code ?? null, service_name: svc?.service_name ?? null };
+    });
+    // Beantwortet, aber noch nicht geprueft: der Nachweis liegt vor und wartet.
+    // Er gilt nicht als akzeptiert — das entscheidet der Reviewer am Nachweis.
+    const answered = named.filter((r) => r.status === 'fulfilled' && r.fulfilled_evidence_id).flatMap((r) => {
+        const e = evidence.find((x) => x.id === r.fulfilled_evidence_id);
+        return e && e.result === 'received'
+            ? [{ ...r, evidence: { id: e.id, original_name: e.original_name ?? null, result: e.result, uploaded_at: e.uploaded_at ?? e.received_at ?? null } }]
+            : [];
+    });
+    return { provider: providers[0], confidential: conf[0] ?? null, services, coverage, evidence, agreements, requests: named.filter((r) => r.status === 'open'), answeredRequests: answered, checklist };
 }
 
 /**
@@ -200,6 +219,7 @@ function dossierResponse(d: Dossier, correlationId: string) {
         evidence: d.evidence.map(evidenceView),
         agreements: d.agreements.map((a) => ({ agreement_type: a.agreement_type, version: a.version, language: a.language, accepted_at: a.accepted_at, accepted_by_name: a.accepted_by_name ?? null })),
         open_requests: d.requests,
+        answered_requests: d.answeredRequests,
         correlationId,
     };
 }
@@ -737,7 +757,9 @@ async function evidenceUploadUrl(req: IncomingMessage, res: ServerResponse, corr
     });
 }
 
-async function evidenceConfirm(res: ServerResponse, correlationId: string, caller: Caller, providerKey: string, evidenceId: string) {
+async function evidenceConfirm(req: IncomingMessage, res: ServerResponse, correlationId: string, caller: Caller, providerKey: string, evidenceId: string) {
+    const body = await readJson(req).catch(() => ({} as Record<string, unknown>));
+    const requestId = isUuid(body?.request_id) ? body.request_id as string : null;
     if (!isUuid(evidenceId)) { json(res, 404, { errorCode: 'NOT_FOUND', message: 'Evidence not found', correlationId }); return; }
     const rows = (await supabaseApi.select('provider_evidence', { id: evidenceId, provider_key: providerKey }, { limit: 1 })) as any[];
     const e = rows[0];
@@ -757,14 +779,28 @@ async function evidenceConfirm(res: ServerResponse, correlationId: string, calle
     if (info.mimeType) patch.mime_type = info.mimeType;
     await supabaseApi.update('provider_evidence', { id: evidenceId }, patch);
 
-    // Offene Nachfragen desselben Typs sind damit erfuellt — die des passenden
-    // Landes zuerst, sonst die allgemeine.
+    // Welche offenen Nachfragen dieser Nachweis beantwortet (P01-Befund
+    // 02.12.2026). Bis dahin erfuellte ein Upload ohne Laenderangabe ALLE
+    // offenen Nachfragen desselben Typs auf einmal, und die Leistung zaehlte
+    // gar nicht.
+    //  - Kommt der Upload von einer Nachfrage (`request_id`), beantwortet er
+    //    genau diese — die uebrigen bleiben offen.
+    //  - Sonst (Upload aus der Checkliste im Dossier) beantwortet er die
+    //    Nachfragen, deren Land er ausdruecklich traegt. Eine Nachfrage mit
+    //    Land wird nie durch einen Nachweis ohne Laenderangabe erfuellt. Die
+    //    Checkliste fuehrt Zulassungen je Bereich und Land, nicht je Leistung;
+    //    die Leistung grenzt hier deshalb nicht ein.
     const open = (await supabaseApi.select('provider_evidence_requests', { provider_key: providerKey, status: 'open' }, { limit: 100 })) as any[];
     const lands: string[] = e.supports_countries ?? [];
+    const matches = (r: any): boolean => {
+        if (r.evidence_type !== e.evidence_type) return false;
+        if (requestId) return r.id === requestId;
+        if (r.country_code && !lands.includes(r.country_code)) return false;
+        return true;
+    };
     const fulfilled: string[] = [];
     for (const r of open) {
-        if (r.evidence_type !== e.evidence_type) continue;
-        if (r.country_code && lands.length && !lands.includes(r.country_code)) continue;
+        if (!matches(r)) continue;
         await supabaseApi.update('provider_evidence_requests', { id: r.id }, { status: 'fulfilled', fulfilled_at: now, fulfilled_evidence_id: evidenceId });
         fulfilled.push(r.id);
         await reviewLog({ providerKey, subject: 'request', subjectId: r.id, action: 'fulfilled', from: 'open', to: 'fulfilled', actorId: caller.userId, actorKind: 'provider' });
@@ -797,20 +833,26 @@ async function evidenceRegistry(req: IncomingMessage, res: ServerResponse, corre
     // unsupported → received, der Reviewer entscheidet am Dokument. Nie wird
     // ein Ausfall von VIES als Ablehnung gespeichert.
     const result = vat.status === 'valid' ? 'independently_verified' : vat.status === 'invalid' ? 'rejected' : 'received';
+    const checkNote = vat.checkedBy === 'format' ? 'Format check: not the pattern of a VAT ID; VIES was not queried'
+        : vat.checkedBy === 'vies' ? `VIES ${vat.status}`
+        : vat.status === 'unsupported' ? 'No registry check: country is outside VIES' : 'No registry check: VIES did not answer';
     const now = new Date().toISOString();
     const inserted = (await supabaseApi.insert('provider_evidence', {
         provider_key: providerKey, evidence_type: 'vat_id', source: 'registry_check', result,
-        identifier: vat.vatId, issuing_authority: 'VIES', covered_entity: vat.name ?? null,
-        registry_reference: `vies:${vat.countryCode}:${vat.checkedAt}`,
-        reviewed_at: result === 'received' ? null : now, reviewer_notes: `VIES ${vat.status}`,
+        // Befund P01 (28.11.2026): eine Nummer mit falschem Aufbau wird abgelehnt,
+        // bevor VIES gefragt wird. Die Aufzeichnung nannte trotzdem VIES als
+        // Quelle. Sie nennt jetzt, wer wirklich geantwortet hat.
+        identifier: vat.vatId, issuing_authority: vat.checkedBy === 'vies' ? 'VIES' : null, covered_entity: vat.name ?? null,
+        registry_reference: vat.checkedBy === 'vies' ? `vies:${vat.countryCode}:${vat.checkedAt}` : null,
+        reviewed_at: result === 'received' ? null : now, reviewer_notes: checkNote,
         upload_confirmed: true,
     })) as any[];
     await supabaseApi.update('providers', { provider_key: providerKey }, {
         vat_id: vat.vatId, vat_id_status: vat.status, vat_id_checked_at: vat.checkedAt, updated_at: now,
         ...(vat.status === 'valid' || vat.status === 'unsupported' ? { billing_country: vat.countryCode } : {}),
     });
-    await reviewLog({ providerKey, subject: 'evidence', subjectId: inserted[0]?.id, action: 'registry_check', to: result, reason: `VIES ${vat.status}`, actorId: caller.userId, actorKind: 'provider' });
-    json(res, 201, { ok: true, evidence: evidenceView(inserted[0]), vat: { status: vat.status, vat_id: vat.vatId, country_code: vat.countryCode, name: vat.name ?? null, checked_at: vat.checkedAt }, correlationId });
+    await reviewLog({ providerKey, subject: 'evidence', subjectId: inserted[0]?.id, action: 'registry_check', to: result, reason: checkNote, actorId: caller.userId, actorKind: 'provider' });
+    json(res, 201, { ok: true, evidence: evidenceView(inserted[0]), vat: { status: vat.status, checked_by: vat.checkedBy, vat_id: vat.vatId, country_code: vat.countryCode, name: vat.name ?? null, checked_at: vat.checkedAt }, correlationId });
 }
 
 // ─── Annahmen (4A) ───────────────────────────────────────────────────────────
@@ -840,6 +882,12 @@ async function acceptAgreement(req: IncomingMessage, res: ServerResponse, correl
         accepted_by_user_id: caller.userId, audit_ref: auditRef,
     })) as any[];
     await supabaseApi.insert('event_log', { type: 'provider_agreement_accepted', payload: { providerKey, agreementType: type, version, by: caller.userId } });
+    // Die Zustimmung zur Abrechnung ist eine der Bedingungen der
+    // Zahlungsbereitschaft. Ohne diesen Anstoss bliebe `billing_ready` stehen,
+    // bis der Auffang-Lauf des Watchers den Anbieter wieder aufnimmt. Die
+    // Annahme steht an dieser Stelle schon; scheitert der Abgleich, holt ihn
+    // der Auffang-Lauf nach.
+    if (type === 'billing_authorization') await syncBillingReadiness(providerKey).catch(() => null);
     json(res, 201, { ok: true, agreement: { agreement_type: type, version, language, accepted_at: now, accepted_by_name: name, id: inserted[0]?.id }, correlationId });
 }
 
@@ -865,7 +913,26 @@ async function submit(res: ServerResponse, correlationId: string, caller: Caller
     });
     await reviewLog({ providerKey, subject: 'lifecycle', action: 'submitted', from: status, to: 'submitted', actorId: caller.userId, actorKind: 'provider' });
     await supabaseApi.insert('event_log', { type: 'provider_application_submitted', payload: { providerKey, services: d.services.length, countries: d.coverage.length, by: caller.userId } });
-    json(res, 200, { ok: true, lifecycle_status: 'submitted', submitted_at: now, correlationId });
+    // Empfangsbestaetigung (Befund P01). Die Einreichung steht schon; scheitert
+    // die Mail, sagt die Antwort das, statt eine Bestaetigung zu behaupten.
+    const receipt = await receiptFor(providerKey, d.provider).catch(() => null);
+    const confirmationSent = await sendSubmissionReceipt({
+        send: resendSender(process.env.RESEND_API_KEY),
+        mailFrom: process.env.MAIL_FROM || 'CompliHub360 <onboarding@resend.dev>',
+        inbox: process.env.CONTACT_INBOX?.trim() || null,
+    }, receipt);
+    await supabaseApi.insert('event_log', { type: confirmationSent ? 'provider_submission_receipt_sent' : 'provider_submission_receipt_failed', payload: { providerKey, hadAddress: !!receipt } }).catch(() => {});
+    json(res, 200, { ok: true, lifecycle_status: 'submitted', submitted_at: now, confirmation_sent: confirmationSent, confirmation_to: confirmationSent ? receipt?.to ?? null : null, correlationId });
+}
+
+/** An wen die Bestaetigung geht: die Kontaktadresse des Anbieters, sonst die
+ *  Adresse der Bewerbung. Vorname und Sprache kommen aus der Bewerbung. */
+async function receiptFor(providerKey: string, provider: any): Promise<ReceiptInput | null> {
+    const apps = (await supabaseApi.select('provider_applications', { provider_key: providerKey }, { limit: 1 }).catch(() => [])) as any[];
+    const app = apps[0] ?? null;
+    const to = (typeof provider.contact_email === 'string' && provider.contact_email.trim()) || (typeof app?.email === 'string' ? app.email : '');
+    if (!to) return null;
+    return { to, firm: provider.name ?? app?.firm ?? '', firstName: app?.first_name ?? null, locale: app?.locale ?? null };
 }
 
 // ─── Verification Center (5B) ────────────────────────────────────────────────
@@ -885,7 +952,9 @@ export function coverageMatrix(services: any[], coverage: any[], evidence: any[]
             return {
                 coverage_id: c.id, country_code: c.country_code, jurisdiction_code: c.jurisdiction_code ?? null,
                 status: c.status, limitations: c.limitations ?? null, approved_at: c.approved_at ?? null, expires_at: c.expires_at ?? null,
-                licence: { required: lic.required, state: lic.state, expires_at: lic.expiresAt ?? null },
+                // `evidence_ids`: die Dokumente, die diesen Stand tragen — die Zelle
+                // fuehrt im Admin-Dossier direkt zu ihnen.
+                licence: { required: lic.required, state: lic.state, expires_at: lic.expiresAt ?? null, evidence_ids: lic.evidenceIds ?? (lic.evidenceId ? [lic.evidenceId] : []) },
             };
         }),
     }));
@@ -905,6 +974,7 @@ async function verification(res: ServerResponse, correlationId: string, provider
         matrix: coverageMatrix(d.services, d.coverage, d.evidence),
         checklist: d.checklist,
         open_requests: d.requests,
+        answered_requests: d.answeredRequests,
         // Das Protokoll ohne Reviewer-IDs: der Anbieter sieht, WAS entschieden
         // wurde und warum, nicht wer.
         history: log.map((l) => ({ id: l.id, subject: l.subject, subject_id: l.subject_id, action: l.action, from: l.from_value, to: l.to_value, reason: l.reason, actor_kind: l.actor_kind, created_at: l.created_at })),
@@ -947,7 +1017,7 @@ export async function handleProviderApplication(
         if (section === 'evidence') {
             if (a === 'upload-url' && !b && method === 'POST') { await evidenceUploadUrl(req, res, correlationId, caller, providerKey); return true; }
             if (a === 'registry' && !b && method === 'POST') { await evidenceRegistry(req, res, correlationId, caller, providerKey); return true; }
-            if (a && b === 'confirm' && method === 'POST') { await evidenceConfirm(res, correlationId, caller, providerKey, a); return true; }
+            if (a && b === 'confirm' && method === 'POST') { await evidenceConfirm(req, res, correlationId, caller, providerKey, a); return true; }
         }
         if (section === 'agreements' && !a && method === 'POST') { await acceptAgreement(req, res, correlationId, caller, providerKey, ip); return true; }
         if (section === 'submit' && !a && method === 'POST') { await submit(res, correlationId, caller, providerKey); return true; }

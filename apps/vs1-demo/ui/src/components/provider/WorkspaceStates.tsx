@@ -43,7 +43,7 @@ export function LoadFailedState({
     <div role="status" className={section ? 'flex max-w-[720px] flex-col gap-3 py-2' : 'flex max-w-[720px] flex-col gap-3'}>
       <Heading className={section
         ? 'text-[17px] font-semibold leading-snug text-fg'
-        : 'text-balance font-serif text-[32px] font-bold leading-tight text-fg'}>
+        : 'text-balance font-title text-[32px] leading-tight text-fg'}>
         {t(`states.partner.loadFailed.${surface}`)}
       </Heading>
       <p className="text-pretty text-body-sm leading-relaxed text-fg-secondary">{t('states.partner.loadFailed.message')}</p>
@@ -183,13 +183,13 @@ export function ReadinessEmpty({
           <Icon size={20} strokeWidth={1.9} />
         </span>
         <div className="min-w-0">
-          <h2 className="font-serif text-[20px] font-bold leading-tight text-fg">{t(`states.partner.empty.${kind}`)}</h2>
+          <h2 className="font-copy text-[20px] font-bold leading-tight text-fg">{t(`states.partner.empty.${kind}`)}</h2>
           <p className="mt-0.5 text-body-2xs text-fg-tertiary">{closing}</p>
         </div>
       </div>
       <p className="mt-[18px] text-body-xs leading-relaxed text-fg-secondary [text-wrap:pretty]">{how}</p>
       {items && (
-        <ul className="mt-[22px] grid gap-5 border-t border-stroke-subtle pt-[22px] sm:grid-cols-3">
+        <ul className="mt-[22px] grid grid-cols-1 gap-5 border-t border-stroke-subtle pt-[22px] sm:grid-cols-3">
           {items.map((it) => (
             <li key={it.key} className="flex items-start gap-3" data-readiness={it.key} data-done={it.done}>
               <span

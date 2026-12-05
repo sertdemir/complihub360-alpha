@@ -43,4 +43,13 @@ describe('useRequestContext', () => {
     const { result } = renderHook(() => useRequestContext());
     expect(result.current.beschreibung({ areaCodes: [], fallback: 'Tax and VAT · Berlin' })).toBe('Tax and VAT · Berlin');
   });
+
+  // Privacy-Befund 28.11.2026: vor der Buchung steht der angefragte Anbieter
+  // als "Verified Provider" mit Bereichen und Region da — nie als Schluessel.
+  it('benennt den angefragten Anbieter anonym, in der Sprache des Nutzers', () => {
+    const { result } = renderHook(() => useRequestContext());
+    expect(result.current.anbieter({ providerAreaCodes: ['tax-vat'], providerRegion: 'Berlin', providerDescriptor: 'Tax and VAT · Berlin' }))
+      .toBe('Verified Provider · Steuern & USt · Berlin');
+    expect(result.current.anbieter({})).toBe('Verified Provider');
+  });
 });

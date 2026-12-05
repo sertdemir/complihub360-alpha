@@ -24,7 +24,7 @@ export function HowItWorksSteps() {
       <Container size="xl">
         <Reveal className="mx-auto flex max-w-[720px] flex-col items-center gap-4 text-center">
           <SectionEyebrow tone="brand">{t('howItWorks.eyebrow')}</SectionEyebrow>
-          <h2 className="font-serif text-[2rem] font-semibold leading-tight tracking-tight text-fg lg:text-[2.5rem]">
+          <h2 className="font-title text-[2rem] leading-tight tracking-tight text-fg lg:text-[2.5rem]">
             {t('howItWorks.title.pre')}
             <GoldWord>{t('howItWorks.title.gold')}</GoldWord>
             {t('howItWorks.title.post')}
@@ -32,7 +32,7 @@ export function HowItWorksSteps() {
           <p className="text-body-lg leading-relaxed text-fg-secondary">{t('howItWorks.lead')}</p>
         </Reveal>
 
-        <Stagger className="mx-auto mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Stagger className="mx-auto mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {Array.from({ length: STAGE_COUNT }, (_, i) => (
             <StaggerItem
               key={i}

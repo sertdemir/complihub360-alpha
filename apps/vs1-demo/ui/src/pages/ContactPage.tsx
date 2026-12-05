@@ -136,7 +136,7 @@ export function ContactPage() {
           <Container size="xl">
             <Reveal className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
               <SectionEyebrow tone="brand">{t('contact.hero.eyebrow')}</SectionEyebrow>
-              <h1 className="font-serif text-[2.25rem] font-semibold leading-tight tracking-tight text-fg lg:text-[3rem]">
+              <h1 className="font-title text-[2.25rem] leading-tight tracking-tight text-fg lg:text-[3rem]">
                 {t('contact.hero.titlePre')}
                 <GoldWord>{t('contact.hero.titleGold')}</GoldWord>
                 {t('contact.hero.titlePost')}
@@ -150,7 +150,7 @@ export function ContactPage() {
               <div className="grid grid-cols-1 gap-y-6 border-y border-stroke-subtle py-7 tablet:grid-cols-3 tablet:divide-x tablet:divide-stroke-subtle">
                 {(['ways', 'day', 'human'] as const).map((k) => (
                   <div key={k} className="px-6 text-center">
-                    <span className="font-serif text-[1.0625rem] font-bold text-fg">
+                    <span className="font-copy text-[1.0625rem] font-bold text-fg">
                       {t(`contact.hero.facts.${k}.value`)}
                     </span>
                     <span className="mt-1 block text-body-2xs text-fg-tertiary">
@@ -171,7 +171,7 @@ export function ContactPage() {
           <Container size="xl">
             <Reveal className="max-w-[660px]">
               <SectionEyebrow tone="brand">{t('contact.lanes.eyebrow')}</SectionEyebrow>
-              <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+              <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
                 {t('contact.lanes.title')}
               </h2>
               <p className="mt-4 text-body-md leading-relaxed text-fg-secondary">
@@ -179,14 +179,14 @@ export function ContactPage() {
               </p>
             </Reveal>
 
-            <div className="mt-8 grid gap-5 md:grid-cols-2">
+            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
               {LANE_IDS.map((id, i) => {
                 const Icon = LANE_ICON[id];
                 return (
                   <Reveal key={id} delay={0.06 * i}>
                     <div className="h-full rounded-xl border border-stroke-subtle bg-surface p-6 shadow-[0_18px_44px_-30px_rgba(2,22,17,0.25)]">
                       <Icon size={32} strokeWidth={1.6} className="text-brand" aria-hidden />
-                      <h3 className="mt-4 font-serif text-[1.25rem] font-bold leading-snug text-fg">
+                      <h3 className="mt-4 font-copy text-[1.25rem] font-bold leading-snug text-fg">
                         {t(`contact.lane.${id}.title`)}
                       </h3>
                       <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">
@@ -219,7 +219,7 @@ export function ContactPage() {
           <Container size="xl">
             <Reveal className="mx-auto max-w-[640px] text-center">
               <SectionEyebrow tone="brand">{t('contact.form.eyebrow')}</SectionEyebrow>
-              <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+              <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
                 {t('contact.form.title')}
               </h2>
               <p className="mt-4 text-body-md leading-relaxed text-fg-secondary">
@@ -233,7 +233,7 @@ export function ContactPage() {
                   <div className="flex flex-col gap-5" role="status">
                     {acknowledged ? (
                       <div className="flex flex-col gap-2.5 rounded-xl border border-success-500/30 bg-success-bg dark:bg-emerald-500/10 px-[18px] py-[15px]">
-                        <p className="font-serif text-[1.125rem] font-bold text-fg">{t('contact.sent.title')}</p>
+                        <p className="font-copy text-[1.125rem] font-bold text-fg">{t('contact.sent.title')}</p>
                         <p className="text-body-sm leading-relaxed text-fg-secondary">{t('contact.sent.body', { email: sentTo })}</p>
                         {/* A3: die Schritte aus K4 — Schritt 1 ist erledigt. */}
                         <ul className="mt-1 flex flex-col gap-2.5">
@@ -242,7 +242,7 @@ export function ContactPage() {
                               <span
                                 aria-hidden
                                 className={'grid h-5 w-5 shrink-0 place-items-center rounded-full text-body-4xs font-bold '
-                                  + (i === 0 ? 'bg-brand text-fg-on-brand' : 'border border-stroke bg-surface text-fg-tertiary')}
+                                  + (i === 0 ? 'bg-selected text-fg-on-selected' : 'border border-stroke bg-surface text-fg-tertiary')}
                               >
                                 {i === 0 ? '✓' : i + 1}
                               </span>
@@ -258,7 +258,7 @@ export function ContactPage() {
                       // Angekommen, aber die Bestaetigung ging nicht raus —
                       // dann steht dort kein Haken, sondern der Hinweis.
                       <div className="flex flex-col gap-2 rounded-xl border border-warning-500/30 bg-warning-bg dark:bg-amber-500/10 px-[18px] py-[15px]">
-                        <p className="font-serif text-[1.125rem] font-bold text-fg">{t('contact.sent.title')}</p>
+                        <p className="font-copy text-[1.125rem] font-bold text-fg">{t('contact.sent.title')}</p>
                         <p className="text-body-sm leading-relaxed text-warning-800 dark:text-amber-200">{t('contactSend.ackFailed', { email: sentTo })}</p>
                       </div>
                     )}
@@ -283,7 +283,7 @@ export function ContactPage() {
                       </div>
                     </fieldset>
 
-                    <div className="mt-7 grid gap-5 sm:grid-cols-2">
+                    <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2">
                       <FormField label={t('contact.form.name')} htmlFor="contact-name" error={fieldErrors.name}>
                         <Input id="contact-name" name="name" autoComplete="name" placeholder={t('contact.form.namePlaceholder')}
                           value={name} onChange={(e) => setName(e.target.value)} error={!!fieldErrors.name} />
@@ -353,7 +353,7 @@ export function ContactPage() {
             <div className="flex flex-col gap-10 desktop-s:flex-row desktop-s:items-start desktop-s:gap-14">
               <Reveal className="min-w-0 flex-1">
                 <SectionEyebrow tone="brand">{t('contact.faster.eyebrow')}</SectionEyebrow>
-                <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+                <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
                   {t('contact.faster.title')}
                 </h2>
                 <div className="mt-6 divide-y divide-stroke-subtle border-y border-stroke-subtle">
@@ -415,7 +415,7 @@ export function ContactPage() {
                 des Aufrufers — dann aber ueberall derselbe. */}
             <Reveal className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
               <SectionEyebrow tone="brand">{t('contact.faq.eyebrow')}</SectionEyebrow>
-              <h2 className="font-serif text-[2rem] font-bold leading-tight tracking-tight text-fg sm:text-[2.75rem]">
+              <h2 className="font-title text-[2rem] leading-tight tracking-tight text-fg sm:text-[2.75rem]">
                 {t('contact.faq.title')}
               </h2>
             </Reveal>

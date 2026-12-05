@@ -53,7 +53,7 @@ export function ProviderStateHead({ count }: { count: number }) {
       <span className="text-body-2xs font-semibold uppercase tracking-[0.14em] text-fg-tertiary">
         {t('results:partners.eyebrow', { count })}
       </span>
-      <h2 className="font-serif text-[20px] font-bold leading-[1.22] text-fg">{t(`common:states.${key}.heading`)}</h2>
+      <h2 className="font-copy text-[20px] font-bold leading-[1.22] text-fg">{t(`common:states.${key}.heading`)}</h2>
       <p className="text-body-xs leading-[1.5] text-fg-secondary">{t(`common:states.${key}.message`)}</p>
     </div>
   );
@@ -100,7 +100,7 @@ export function LimitedCoverageCard({ coverage, asGuest, onReviewMatch }: {
       aria-label={t('common:states.limitedCoverage.heading')}
       className="flex flex-col gap-3 rounded-2xl border border-stroke bg-surface px-[22px] py-5"
     >
-      <h2 className="font-serif text-[19px] font-bold leading-[1.22] text-fg">{t('common:states.limitedCoverage.heading')}</h2>
+      <h2 className="font-copy text-[19px] font-bold leading-[1.22] text-fg">{t('common:states.limitedCoverage.heading')}</h2>
       <p className="text-body-xs leading-[1.5] text-fg-secondary">{t('common:states.limitedCoverage.message')}</p>
       <div role="table" aria-label={t('results:matchStates.matrixLabel')} className="mt-1 flex flex-col gap-1.5">
         <div role="row" className="grid items-center gap-1.5" style={{ gridTemplateColumns: cols }}>
@@ -199,12 +199,12 @@ export function OneMatchGuest({ provider: p, requestedMarkets, onReview }: {
     <section aria-labelledby="one-match-heading" className="flex flex-col gap-4">
       <div className="flex max-w-[760px] flex-col gap-1.5">
         <span className="text-body-2xs font-semibold uppercase tracking-[0.14em] text-fg-brand">{t('results:partners.eyebrow', { count: 1 })}</span>
-        <h2 id="one-match-heading" className="font-serif text-[1.625rem] font-bold leading-tight text-fg">{t('common:states.oneProviderMatch.heading')}</h2>
+        <h2 id="one-match-heading" className="font-copy text-[1.625rem] font-bold leading-tight text-fg">{t('common:states.oneProviderMatch.heading')}</h2>
         <p className="text-body-sm leading-relaxed text-fg-secondary">{t('common:states.oneProviderMatch.message')}</p>
       </div>
       <div
         data-testid="one-match-card"
-        className="grid gap-6 rounded-xl border border-stroke-subtle bg-surface-secondary px-6 py-5 lg:grid-cols-[230px_minmax(0,1fr)_220px] lg:items-center"
+        className="grid grid-cols-1 gap-6 rounded-xl border border-stroke-subtle bg-surface-secondary px-6 py-5 lg:grid-cols-[230px_minmax(0,1fr)_220px] lg:items-center"
       >
         <div className="flex items-center gap-3">
           <Lock size={18} className="shrink-0 text-fg-tertiary" aria-hidden />
@@ -214,7 +214,7 @@ export function OneMatchGuest({ provider: p, requestedMarkets, onReview }: {
             <p className="mt-1.5 text-body-md font-bold text-fg-brand">{t('results:partners.match', { pct: `${p.match}%` })}</p>
           </div>
         </div>
-        <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
           <Fact
             label={t('results:matchStates.factExpertise')}
             value={(matched.length ? matched : (p.area_codes ?? [])).map(names.area).join(' · ') || '—'}

@@ -204,7 +204,7 @@ export function AreaMetrics({ slug, selectedCountry }: Props) {
                     order trotzdem oben. Die Notiz ist ein zweites dd. */}
                 <dt className="order-2 mt-2 text-body-xs font-semibold leading-snug text-fg">{m.label}</dt>
                 <dd
-                  className={`order-1 font-serif text-[1.625rem] font-bold leading-none tracking-tight tabular-nums ${m.tone}`}
+                  className={`order-1 font-ui text-[1.625rem] font-bold leading-none tracking-tight tabular-nums ${m.tone}`}
                 >
                   {m.value}
                 </dd>

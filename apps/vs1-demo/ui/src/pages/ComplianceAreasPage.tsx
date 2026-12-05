@@ -143,7 +143,7 @@ export function ComplianceAreasPage() {
         <Container gutter="flat" className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between lg:gap-[60px]">
           <Reveal className="min-w-0 max-w-[680px]">
             <SectionEyebrow tone="brand">{t('compliance.heroOverline', 'Compliance Areas')}</SectionEyebrow>
-            <h1 className="mt-3.5 font-serif text-[2.25rem] font-semibold leading-[1.14] tracking-tight text-fg lg:text-[3rem]">
+            <h1 className="mt-3.5 font-title text-[2.25rem] leading-[1.14] tracking-tight text-fg lg:text-[3rem]">
               {t('compliance.heroTitlePre', 'Find Your Regulatory Challenge.')}
               <br />
               <GoldWord>{t('compliance.heroTitleGold', 'Start Here.')}</GoldWord>
@@ -151,7 +151,7 @@ export function ComplianceAreasPage() {
             <p className="mt-5 max-w-[56ch] text-body-lg leading-relaxed text-fg-secondary">
               {t(
                 'compliance.heroBody',
-                'Each compliance area is a gateway to your specific assessment. Identify your topic, understand your risks in under five minutes, then see your matched specialists.',
+                'Each compliance area is a gateway to your specific assessment. Identify your topic, understand your risks in about two minutes, then see your matched specialists.',
               )}
             </p>
           </Reveal>
@@ -190,7 +190,7 @@ export function ComplianceAreasPage() {
               titles against the icon tiles. Twice the card width gives the
               serif title, badge and headline one calm line each. */}
           <SectionEyebrow tone="brand">{t('compliance.areasEyebrow', { ...COVERAGE_COUNTS, defaultValue: '{{areas}} areas, one way in' })}</SectionEyebrow>
-          <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+          <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
             {t('compliance.areasTitle', { ...COVERAGE_COUNTS, defaultValue: 'The {{areas}} compliance areas' })}
           </h2>
           <p className="mt-3.5 max-w-2xl text-body leading-relaxed text-fg-secondary">
@@ -231,13 +231,13 @@ export function ComplianceAreasPage() {
             cta={
               <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-10">
                 <div className="max-w-[560px]">
-                  <h3 className="font-serif text-[1.375rem] font-bold leading-snug text-fg">
+                  <h3 className="font-copy text-[1.375rem] font-bold leading-snug text-fg">
                     {t('compliance.howItWorks.hubCta.title', 'Ready to see what applies to you?')}
                   </h3>
                   <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">
                     {t('compliance.howItWorks.hubCta.lead', {
                       ...COVERAGE_COUNTS,
-                      defaultValue: 'The assessment narrows the {{areas}} areas down to your business, your markets and your product — in under five minutes.',
+                      defaultValue: 'The assessment narrows the {{areas}} areas down to your business, your markets and your product — in about two minutes.',
                     })}
                   </p>
                 </div>

@@ -3,7 +3,8 @@ import { structuredLog } from '@complihub360/types';
 import { supabaseApi } from './supabase.js';
 import type { Caller } from './providerAuth.js';
 import { notify } from './notifications.js';
-import { sendChangeDecisionMail, sendVerificationMail, type ChangeDecisionMailKind } from './mailer.js';
+import { syncBillingReadiness } from './leadCharge.js';
+import { sendChangeDecisionMail, sendVerificationMail, type ChangeDecisionMailKind, type VerificationRequestDetail } from './mailer.js';
 import { EVIDENCE_BUCKET, signedDownloadUrl } from './storage.js';
 import { scanFields } from './anonymity.js';
 import { same } from './changeControl.js';
@@ -51,12 +52,27 @@ async function providerUserId(providerKey: string): Promise<string | null> {
 }
 
 async function tellProvider(providerKey: string, providerName: string | null, contactEmail: string | null, locale: string | undefined,
-    kind: 'info_requested' | 'activated' | 'decided', actorId: string | null, correlationId: string) {
+    kind: 'info_requested' | 'activated' | 'decided', actorId: string | null, correlationId: string,
+    /** Nur bei `info_requested`: die Nachfrage, damit die Mail sagt, was verlangt ist. */
+    request?: { id?: string | null; evidence_type?: string | null; service_id?: string | null; country_code?: string | null; message?: string | null }) {
     const to = await providerUserId(providerKey);
     const type = kind === 'info_requested' ? 'verification_info_requested' : kind === 'activated' ? 'verification_activated' : 'verification_decided';
-    await notify({ to, actor: actorId, type, subject: 'provider', subjectId: providerKey, payload: { providerKey, providerName: providerName ?? undefined } });
+    await notify({ to, actor: actorId, type, subject: 'provider', subjectId: providerKey, payload: { providerKey, providerName: providerName ?? undefined, ...(request?.id ? { requestId: request.id } : {}) } });
     if (kind !== 'decided') {
-        await sendVerificationMail({ kind, to: contactEmail, providerKey, locale, correlationId });
+        let detail: VerificationRequestDetail | undefined;
+        if (kind === 'info_requested' && request) {
+            // Vorname aus der Bewerbung, Leistungsname aus dem Dossier. Fehlt
+            // eines, bleibt die Zeile weg — die Mail geht trotzdem raus.
+            const apps = (await supabaseApi.select('provider_applications', { provider_key: providerKey }, { limit: 1 }).catch(() => [])) as any[];
+            const svc = request.service_id
+                ? ((await supabaseApi.select('provider_services', { id: request.service_id }, { limit: 1 }).catch(() => [])) as any[])[0]
+                : null;
+            detail = {
+                id: request.id ?? null, firstName: apps[0]?.first_name ?? null, countryCode: request.country_code ?? null,
+                serviceName: svc?.service_name ?? null, evidenceType: request.evidence_type ?? null, message: request.message ?? null,
+            };
+        }
+        await sendVerificationMail({ kind, to: contactEmail, providerKey, locale, correlationId, request: detail });
     }
 }
 
@@ -208,6 +224,9 @@ async function dossier(res: ServerResponse, correlationId: string, providerKey: 
         // Reviewer entscheidet ueber die Aktivierung.
         required_agreements: ACTIVATION_AGREEMENTS,
         open_requests: d.requests,
+        // Beantwortet, Nachweis wartet auf Pruefung: der Reviewer findet ihn bei
+        // der Nachfrage, nach Land und Leistung, nicht nur in der flachen Liste.
+        answered_requests: d.answeredRequests,
         gate,
         history: log,
         correlationId,
@@ -271,7 +290,7 @@ async function decideCoverage(req: IncomingMessage, res: ServerResponse, correla
         if (licence.state !== 'reviewed') {
             json(res, 422, {
                 errorCode: 'LICENCE_REQUIRED',
-                message: 'A tax or legal service needs a reviewed licence for this country before the cell can be approved.',
+                message: 'A tax or legal service needs a reviewed license for this country before the cell can be approved.',
                 area: areaCodeOf(service.service_code), country: cell.country_code, correlationId,
             });
             return;
@@ -292,7 +311,7 @@ async function decideCoverage(req: IncomingMessage, res: ServerResponse, correla
             await supabaseApi.update('providers', { provider_key: providerKey }, { lifecycle_status: 'more_info_required', lifecycle_status_reason: reason, updated_at: now });
             await reviewLog({ providerKey, subject: 'lifecycle', action: 'request_info', from: p.lifecycle_status, to: 'more_info_required', reason, actorId: caller.userId, actorKind: 'reviewer' });
         }
-        await tellProvider(providerKey, p?.name ?? null, p?.contact_email ?? null, p?.languages?.[0], 'info_requested', caller.userId, correlationId);
+        await tellProvider(providerKey, p?.name ?? null, p?.contact_email ?? null, p?.languages?.[0], 'info_requested', caller.userId, correlationId, inserted[0]);
         json(res, 201, { ok: true, request: inserted[0], lifecycle_status: p ? (['submitted', 'under_verification', 'approved_pending_activation'].includes(p.lifecycle_status) ? 'more_info_required' : p.lifecycle_status) : null, correlationId });
         return;
     }
@@ -333,6 +352,9 @@ async function decideCoverage(req: IncomingMessage, res: ServerResponse, correla
 
 // ─── Lifecycle mit Gate ──────────────────────────────────────────────────────
 
+/** In diesen Status meldet die Zahlungsbereitschaft `account_paused` (leadCharge.syncBillingReadiness). */
+const PAUSES_BILLING = new Set(['paused', 'suspended']);
+
 async function lifecycle(req: IncomingMessage, res: ServerResponse, correlationId: string, caller: Caller, providerKey: string) {
     const d0 = await readJson(req);
     const to = str(d0.to, 40);
@@ -371,6 +393,29 @@ async function lifecycle(req: IncomingMessage, res: ServerResponse, correlationI
     await supabaseApi.update('providers', { provider_key: providerKey }, patch);
     await reviewLog({ providerKey, subject: 'lifecycle', action: 'transition', from, to, reason, actorId: caller.userId, actorKind: 'reviewer' });
     await supabaseApi.insert('event_log', { type: 'provider_lifecycle_changed', payload: { providerKey, from, to, by: caller.userId ?? 'api_key' } });
+    // `paused` und `suspended` sind ein Eingang der Zahlungsbereitschaft (Grund
+    // `account_paused`). Der Auffang-Lauf des Watchers nimmt pausierte und
+    // gesperrte Anbieter gar nicht auf: Ohne diesen Anstoss kaeme der Grund
+    // nach einer Pause erst in die Spalten, wenn der Anbieter selbst pruefen
+    // laesst, und fiele nach der Reaktivierung erst mit dem naechsten Lauf weg.
+    // Der Wechsel steht an dieser Stelle schon; der Abgleich darf ihn nicht
+    // scheitern lassen.
+    if (PAUSES_BILLING.has(from) || PAUSES_BILLING.has(to)) {
+        await syncBillingReadiness(providerKey).catch(async (err) => {
+            // Anders als an den anderen Stellen holt hier niemand den Abgleich
+            // nach, solange das Konto pausiert oder gesperrt ist. Deshalb wird
+            // der Fehler protokolliert statt verschluckt (Entscheidung
+            // 28.11.2026: protokollieren, den Watcher nicht erweitern). Die
+            // Spalten stimmen wieder, sobald jemand den Abgleich ausloest:
+            // POST /provider/:key/billing/sync oder „Jetzt pruefen".
+            const detail = err instanceof Error ? err.message : String(err);
+            structuredLog('error', 'Billing readiness not synced after lifecycle change — columns keep the previous state', {
+                correlationId, errorCode: 'ERR_BILLING_SYNC_AFTER_LIFECYCLE', severity: 'error', route: req.url, providerKey, from, to, detail,
+            });
+            await supabaseApi.insert('event_log', { type: 'billing_readiness_sync_failed', payload: { providerKey, cause: 'lifecycle', from, to, detail } }).catch(() => { /* das Log oben steht */ });
+            return null;
+        });
+    }
     if (to === 'active' || to === 'limited') {
         await tellProvider(providerKey, d.provider.name, d.provider.contact_email ?? null, d.provider.languages?.[0], 'activated', caller.userId, correlationId);
     } else if (to === 'more_info_required') {
@@ -507,7 +552,7 @@ async function requestInfo(req: IncomingMessage, res: ServerResponse, correlatio
         await reviewLog({ providerKey, subject: 'lifecycle', action: 'request_info', from: p.lifecycle_status, to: 'more_info_required', reason: message, actorId: caller.userId, actorKind: 'reviewer' });
         lifecycle = 'more_info_required';
     }
-    await tellProvider(providerKey, p.name, p.contact_email ?? null, p.languages?.[0], 'info_requested', caller.userId, correlationId);
+    await tellProvider(providerKey, p.name, p.contact_email ?? null, p.languages?.[0], 'info_requested', caller.userId, correlationId, inserted[0]);
     json(res, 201, { ok: true, request: inserted[0], lifecycle_status: lifecycle, correlationId });
 }
 

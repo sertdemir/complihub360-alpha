@@ -231,7 +231,7 @@ export function MarketRequestCard({
       className="flex w-full max-w-[720px] flex-col gap-4 rounded-2xl border border-stroke-subtle bg-surface px-7 py-6 text-left shadow-[0_18px_44px_-32px_rgba(2,22,17,0.3)]"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <span className="font-serif text-[1.5rem] font-bold leading-[1.2] text-fg">{name}</span>
+        <span className="font-copy text-[1.5rem] font-bold leading-[1.2] text-fg">{name}</span>
         {areas.length > 0 && <span className="text-body-sm text-fg-tertiary">{areas.map(names.area).join(' · ')}</span>}
       </div>
       {email && (
@@ -501,7 +501,7 @@ export function NoProviderMatchGuest({ gaps, status, onRequest }: {
       className="flex flex-col items-center gap-3 border-t border-stroke-subtle pt-8 text-center"
     >
       <span className="text-body-2xs font-semibold uppercase tracking-[0.16em] text-fg-brand">{t('results:snapshot.providersEyebrow')}</span>
-      <h2 className="max-w-[640px] text-balance font-serif text-[1.75rem] font-bold leading-tight text-fg">{t('common:states.noProviderMatch.heading')}</h2>
+      <h2 className="max-w-[640px] text-balance font-copy text-[1.75rem] font-bold leading-tight text-fg">{t('common:states.noProviderMatch.heading')}</h2>
       <p className="max-w-[560px] text-body-sm leading-relaxed text-fg-secondary">{t('common:states.marketRequest.guestMessage')}</p>
       <GapChips gaps={gaps} />
       <span className="flex flex-col items-center gap-1.5 pt-1">

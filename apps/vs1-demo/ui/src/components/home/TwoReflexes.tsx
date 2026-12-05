@@ -55,7 +55,7 @@ function ReflexCard({
       <div style={{ backgroundColor: cream }}>
         {/* Fläche ist ein bildabgestimmter Inline-Cremeton und bleibt hell — Text daher
             hartcodiert dunkel, nicht text-fg (das ergab 1,01:1 im Dark-Mode). */}
-        <h3 className="px-7 pt-7 font-serif text-[2rem] font-bold leading-[1.2] text-neutral-900">{title}</h3>
+        <h3 className="px-7 pt-7 font-title text-[2rem] leading-[1.2] text-neutral-900">{title}</h3>
         {/* Beide Karten liegen bei rund 24.700 px Scrolltiefe — Bildschirm 31 von 56.
             Sie sofort zu laden kostete 216 kB, bevor irgendjemand sie sehen kann.
             width/height standen schon da, es gibt also keinen Layoutsprung. */}
@@ -88,7 +88,7 @@ function Row({ card, body, cardSide }: { card: ReactNode; body: ReactNode; cardS
       initial={{ opacity: 0, y: 28 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.6, ease: 'easeOut' }}
-      className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16"
+      className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16"
     >
       <div className={cardSide === 'right' ? 'lg:order-2' : ''}>{card}</div>
       <div className={cardSide === 'right' ? 'lg:order-1' : ''}>{body}</div>
@@ -104,7 +104,7 @@ export function TwoReflexes() {
         {/* Title block */}
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
           <SectionEyebrow tone="brand">{t('twoReflexes.eyebrow')}</SectionEyebrow>
-          <h2 className="font-serif text-[2rem] font-semibold leading-tight tracking-tight text-fg sm:text-[2.5rem]">
+          <h2 className="font-title text-[2rem] leading-tight tracking-tight text-fg sm:text-[2.5rem]">
             {t('twoReflexes.title.pre')}<GoldWord>{t('twoReflexes.title.gold')}</GoldWord>{t('twoReflexes.title.post')}
           </h2>
           <p className="max-w-2xl text-body leading-relaxed text-fg-secondary">

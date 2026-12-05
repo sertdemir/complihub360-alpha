@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router-dom';
 import { MarketingHeader, type MarketingHeaderProps } from './MarketingHeader';
 
@@ -62,7 +62,7 @@ function Demo(args: MarketingHeaderProps) {
             id={s.id}
             className={`flex min-h-[80vh] items-center justify-center ${i % 2 ? 'bg-surface-secondary' : 'bg-surface'}`}
           >
-            <p className="font-serif text-[2rem] text-fg">{s.label}</p>
+            <p className="font-title text-[2rem] text-fg">{s.label}</p>
           </section>
         ))}
       </main>
@@ -83,7 +83,7 @@ export const InverseOverDarkHero: Story = {
         <MarketingHeader {...args} embedded />
       </div>
       <div className="flex h-[60vh] items-center justify-center">
-        <p className="font-serif text-[2rem] text-fg-inverse">Dark hero section</p>
+        <p className="font-title text-[2rem] text-fg-inverse">Dark hero section</p>
       </div>
     </div>
   ),

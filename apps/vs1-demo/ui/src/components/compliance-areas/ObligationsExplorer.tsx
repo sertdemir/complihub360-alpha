@@ -278,7 +278,7 @@ export function ObligationsExplorer({ slug, selectedCountry }: Props) {
                                 : t('compliance.area.appliesTodayShort', 'applies today'),
                             })}
                           </RiskBadge>
-                          <h3 className="mt-3.5 font-serif text-[1.5rem] font-semibold leading-tight text-fg">
+                          <h3 className="mt-3.5 font-copy text-[1.5rem] font-semibold leading-tight text-fg">
                             {obligationLabel(t, o.id, o.label)}
                           </h3>
                           <p className="mt-3 max-w-xl text-body-sm leading-relaxed text-fg-secondary">
@@ -326,7 +326,7 @@ export function ObligationsExplorer({ slug, selectedCountry }: Props) {
                         )}
                       </div>
 
-                      <dl className="mt-7 grid gap-px overflow-hidden rounded-xl border border-stroke-subtle bg-stroke-subtle tablet:grid-cols-2">
+                      <dl className="mt-7 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-stroke-subtle bg-stroke-subtle tablet:grid-cols-2">
                         {/* Three states, not two. A placeholder is a string
                             SHAPED like a citation — "National corporate income
                             tax act" — standing where a source belongs. Printed
@@ -463,7 +463,7 @@ function CeilingFact({ o }: { o: AreaObligation }) {
         value={t('compliance.area.ceiling.unproven', 'Not proven yet')}
         note={t('compliance.area.ceiling.unprovenNote', {
           defaultValue:
-            'The figure the risk map counts with is carried stock — we have not read it off the statute.',
+            'The figure the Risk Map counts with is carried stock — we have not read it off the statute.',
         })}
         muted
       />

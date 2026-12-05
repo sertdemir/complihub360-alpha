@@ -170,7 +170,7 @@ export function HowItWorksRoute() {
         <div>
           <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <SectionEyebrow tone="brand">{t('howItWorks.eyebrow')}</SectionEyebrow>
-            <h2 className="font-serif text-[2rem] font-semibold leading-[1.18] tracking-tight text-fg lg:text-[2.75rem]">
+            <h2 className="font-title text-[2rem] leading-[1.18] tracking-tight text-fg lg:text-[2.75rem]">
               {t('howItWorks.title.pre')}
               <GoldWord>{t('howItWorks.title.gold')}</GoldWord>
               {t('howItWorks.title.post')}

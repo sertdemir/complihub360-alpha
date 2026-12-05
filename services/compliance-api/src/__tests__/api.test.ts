@@ -189,6 +189,19 @@ vi.mock('../nylasAuth.js', async (importOriginal) => {
     const real = await importOriginal<typeof import('../nylasAuth.js')>();
     return { ...real, exchangeCode: (...a: any[]) => nylasAuthMock.exchangeCode(...a), revokeGrant: (...a: any[]) => nylasAuthMock.revokeGrant(...a) };
 });
+// Kalender-Belegung: echt, ausser ein Test schaltet `nylasMock.on` ein — dann
+// gilt Nylas als eingerichtet und `fetchBusy` antwortet aus dem Test. Der Key
+// wird in nylas.ts beim Laden gelesen; ohne diesen Schalter liesse sich der
+// Weg "Kalender verbunden" in der Slot-Route gar nicht betreten.
+const { nylasMock } = vi.hoisted(() => ({ nylasMock: { on: false, fetchBusy: vi.fn() } }));
+vi.mock('../nylas.js', async (importOriginal) => {
+    const real = await importOriginal<typeof import('../nylas.js')>();
+    return {
+        ...real,
+        nylasConfigured: () => nylasMock.on || real.nylasConfigured(),
+        fetchBusy: (...a: Parameters<typeof real.fetchBusy>) => (nylasMock.on ? nylasMock.fetchBusy(...a) : real.fetchBusy(...a)),
+    };
+});
 // Engine: echt, ausser ein Test setzt `engineFault.error` — dann wirft sie,
 // wie bei einem Fehler im Laenderprofil.
 const { engineFault } = vi.hoisted(() => ({ engineFault: { error: null as Error | null } }));
@@ -219,7 +232,9 @@ vi.mock('../vies.js', () => ({
     async checkVatId(raw: string) {
         const vatId = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
         const valid = /^DE\d{9}$/.test(vatId);
-        return { status: valid ? 'valid' : 'invalid', vatId, countryCode: vatId.slice(0, 2), name: valid ? 'Testkanzlei' : null, checkedAt: new Date().toISOString() };
+        // Wie das echte Modul: falscher Aufbau wird abgelehnt, ohne VIES zu fragen.
+        const checkedBy = /^[A-Z]{2}[A-Z0-9]{2,}$/.test(vatId) ? 'vies' : 'format';
+        return { status: valid ? 'valid' : 'invalid', vatId, countryCode: vatId.slice(0, 2), name: valid ? 'Testkanzlei' : null, checkedAt: new Date().toISOString(), checkedBy };
     },
 }));
 
@@ -448,6 +463,97 @@ describe('auth gate', () => {
         expect(noAnchor.body.errorCode).toBe('VALIDATION_ERROR');
     });
 
+    // Beta-Nachtest 04.12.2026 (Build bf04b522): ein neues Konto zeigte nach
+    // EINER Gastbewertung 22 Risk Maps — alle aelteren Gastbewertungen aus
+    // demselben Browserprofil gingen beim Signup mit an das Konto.
+    describe('signup adoption', () => {
+        const save = (guest_key: string, market: string) => api('/api/v1/session', { method: 'POST', auth: 'none', body: JSON.stringify({ guest_key, country: 'US', markets: [market], categories: ['tax-vat'], answers: { country: 'US', markets: [market] } }) });
+        const owned = (guest_key: string) => db.sessions.filter((s: any) => s.guest_key === guest_key && s.user_id === USER_ID).map((s: any) => s.id);
+
+        it('claims the assessment just made, not the older ones from the same browser', async () => {
+            const old1 = await save('guest-adopt-01', 'DE');
+            const old2 = await save('guest-adopt-01', 'FR');
+            db.sessions.find((s: any) => s.id === old1.body.id).created_at = '2026-12-03T22:45:00Z';
+            db.sessions.find((s: any) => s.id === old2.body.id).created_at = '2026-12-03T22:46:00Z';
+            const fresh = await save('guest-adopt-01', 'IT');
+            db.sessions.find((s: any) => s.id === fresh.body.id).created_at = '2026-12-04T18:11:00Z';
+            const res = await api('/api/v1/auth/adopt', { method: 'POST', auth: 'jwt', body: JSON.stringify({ guest_key: 'guest-adopt-01' }) });
+            expect(res.status).toBe(200);
+            expect(res.body.adopted).toBe(1);
+            expect(owned('guest-adopt-01')).toEqual([fresh.body.id]);
+        });
+
+        it('leaves a session of another account and an archived one alone', async () => {
+            const fremd = randomUUID();
+            const other = await save('guest-adopt-02', 'DE');
+            const archived = await save('guest-adopt-02', 'FR');
+            Object.assign(db.sessions.find((s: any) => s.id === other.body.id), { user_id: fremd, created_at: '2026-12-04T10:00:00Z' });
+            Object.assign(db.sessions.find((s: any) => s.id === archived.body.id), { status: 'archived', created_at: '2026-12-04T11:00:00Z' });
+            const res = await api('/api/v1/auth/adopt', { method: 'POST', auth: 'jwt', body: JSON.stringify({ guest_key: 'guest-adopt-02' }) });
+            expect(res.body.adopted).toBe(0);
+            expect(owned('guest-adopt-02')).toEqual([]);
+            expect(db.sessions.find((s: any) => s.id === other.body.id).user_id).toBe(fremd);
+        });
+    });
+
+    // Beta-Nachtest 03.12.2026 (Build f3a32afe): ein neues Konto hatte nach
+    // EINER Gastbewertung zwei bis drei gleiche Risk Maps. Die Ergebnisseite
+    // speichert bei jedem Aufruf ohne `?session=`.
+    describe('saving the same answers again', () => {
+        const answers = { country: 'US', markets: ['US'], details: { plannedMarkets: ['DE'], stock: ['US'], ruleInputs: { a: 'planned' } } };
+        const body = (guest_key: string, over: Record<string, unknown> = {}) => JSON.stringify({ guest_key, country: 'US', markets: ['US'], categories: ['tax-vat'], answers, ...over });
+        const count = (guest_key: string) => db.sessions.filter((s: any) => s.guest_key === guest_key).length;
+
+        it('guest → signup → reload: one assessment, now owned by the account', async () => {
+            const guest = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-1') });
+            expect(guest.status).toBe(201);
+            const afterSignup = await api('/api/v1/session', { method: 'POST', auth: 'jwt', body: body('guest-dup-1') });
+            expect(afterSignup.status).toBe(200);
+            expect(afterSignup.body).toMatchObject({ id: guest.body.id, existing: true });
+            const reload = await api('/api/v1/session', { method: 'POST', auth: 'jwt', body: body('guest-dup-1') });
+            expect(reload.body.id).toBe(guest.body.id);
+            expect(count('guest-dup-1')).toBe(1);
+            expect(db.sessions.find((s: any) => s.id === guest.body.id)?.user_id).toBe(USER_ID);
+        });
+
+        it('the order of keys in the answers does not make it a new assessment', async () => {
+            const first = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-2') });
+            const reordered = { details: { ruleInputs: { a: 'planned' }, stock: ['US'], plannedMarkets: ['DE'] }, markets: ['US'], country: 'US' };
+            const again = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-2', { answers: reordered }) });
+            expect(again.body.id).toBe(first.body.id);
+            expect(count('guest-dup-2')).toBe(1);
+        });
+
+        it('changed answers are a new assessment', async () => {
+            const first = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-3') });
+            const changed = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-3', { answers: { ...answers, details: { ...answers.details, plannedMarkets: ['FR'] } } }) });
+            expect(changed.status).toBe(201);
+            expect(changed.body.id).not.toBe(first.body.id);
+            expect(count('guest-dup-3')).toBe(2);
+        });
+
+        it('never hands out a session that belongs to another account under the same guest key', async () => {
+            const fremd = randomUUID();
+            const other = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-4') });
+            db.sessions.find((s: any) => s.id === other.body.id).user_id = fremd;
+            const mine = await api('/api/v1/session', { method: 'POST', auth: 'jwt', body: body('guest-dup-4') });
+            expect(mine.status).toBe(201);
+            expect(mine.body.id).not.toBe(other.body.id);
+            expect(db.sessions.find((s: any) => s.id === other.body.id).user_id).toBe(fremd);
+            // Und als Gast unter demselben Schluessel ebenfalls nicht.
+            const guest = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-4') });
+            expect(guest.body.id).not.toBe(other.body.id);
+        });
+
+        it('an archived assessment is not reused', async () => {
+            const first = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-5') });
+            db.sessions.find((s: any) => s.id === first.body.id).status = 'archived';
+            const again = await api('/api/v1/session', { method: 'POST', auth: 'none', body: body('guest-dup-5') });
+            expect(again.status).toBe(201);
+            expect(again.body.id).not.toBe(first.body.id);
+        });
+    });
+
     it('keeps admin + booking routes closed for guests', async () => {
         const tick = await api('/api/v1/admin/watchers/tick', { method: 'POST', body: '{}', auth: 'none' });
         expect(tick.status).toBe(401);
@@ -491,6 +597,221 @@ describe('auth gate', () => {
 });
 
 describe('POST /api/v1/search', () => {
+    // Core Wizard Handover v1.1 (18.11.2026): heutige und geplante Maerkte
+    // bleiben bis in die Risk Map getrennt.
+    it('US seller expanding to DE and FR: US is current, DE and FR are planned — not US-only', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({
+                country: 'US',
+                structured_answers: { markets: ['US'], domains: ['tax-vat'], details: { plannedMarkets: ['DE', 'FR'] } },
+            }),
+        });
+        expect(r.status).toBe(200);
+        expect(r.body.market_phase).toEqual({ US: 'current', DE: 'planned', FR: 'planned' });
+        // Die Engine hat die geplanten Laender ausgewertet …
+        const assessed = new Set<string>(r.body.laws.flatMap((l: any) => l.markets));
+        expect(assessed.has('DE') || assessed.has('FR')).toBe(true);
+        // … und die Abdeckung fragt nach allen drei, statt US fuer DE/FR einzusetzen.
+        expect([...r.body.coverage.markets].sort()).toEqual(['DE', 'FR', 'US']);
+    });
+
+    it('undecided expansion stays unresolved: no planned country, and no invented one', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: ['tax-vat'], details: { plannedMarkets: ['undecided'] } } }),
+        });
+        expect(r.body.market_phase).toEqual({ US: 'current' });
+    });
+
+    it('no current market yet: the planned country is assessed as planned, never as current', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'DE', structured_answers: { markets: [], domains: ['tax-vat'], details: { marketsStatus: 'not-yet', plannedMarkets: ['DE'] } } }),
+        });
+        expect(r.body.market_phase).toEqual({ DE: 'planned' });
+    });
+
+    // Feedback CW-F05 (19.11.2026): ein Gruender ohne Verkaeufe.
+    it('a planned establishment country is assessed as planned, without an invented expansion', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'DE', structured_answers: { markets: [], domains: ['corporate-structure'], details: { marketsStatus: 'not-yet', establishment: ['not-yet'], plannedEstablishment: ['DE'], plannedMarkets: [] } } }),
+        });
+        expect(r.status).toBe(200);
+        expect(r.body.market_phase).toEqual({ DE: 'planned' });
+        expect(r.body.laws.length).toBeGreaterThan(0);
+    });
+
+    // Feedback CW-F02 (19.11.2026): S09 "alle heutigen" gegen S10 "nur US".
+    it('the check scope narrows today: "only US" does not assess DE, France stays planned', async () => {
+        const run = (checkScope: unknown) => api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'US', structured_answers: { markets: ['US', 'DE'], domains: ['tax-vat'], details: { goals: ['check', 'expansion'], plannedMarkets: ['FR'], checkScope } } }),
+        });
+        const s09 = await run({ mode: 'all-current', countries: [] });
+        const s10 = await run({ mode: 'countries', countries: ['US'] });
+        expect(s09.body.market_phase).toEqual({ US: 'current', DE: 'current', FR: 'planned' });
+        expect(s10.body.market_phase).toEqual({ US: 'current', FR: 'planned' });
+        expect(s09.body.assessment.check).toEqual({ mode: 'all-current', countries: [], outside: [], current_markets_known: true });
+        expect(s10.body.assessment.check).toEqual({ mode: 'countries', countries: ['US'], outside: ['DE'], current_markets_known: true });
+        const markets = (r: any) => new Set<string>(r.body.laws.flatMap((l: any) => l.markets));
+        expect(markets(s09).has('DE')).toBe(true);
+        expect(markets(s10).has('DE')).toBe(false);
+        expect(markets(s10).has('FR')).toBe(true);
+        expect([...s10.body.coverage.markets].sort()).toEqual(['FR', 'US']);
+    });
+
+    it('"all current markets" with unknown markets is not a complete, empty check', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'FR', structured_answers: { markets: [], domains: ['tax-vat'], details: { marketsStatus: 'not-sure', plannedMarkets: ['FR'], checkScope: { mode: 'all-current', countries: [] } } } }),
+        });
+        expect(r.body.assessment.check).toEqual({ mode: 'all-current', countries: [], outside: [], current_markets_known: false });
+        expect(r.body.market_phase).toEqual({ FR: 'planned' });
+    });
+
+    // Folgeauftrag Lagerung (20.11.2026), Kontrollen 2 und 3.
+    it('a named, unconfirmed storage country is kept; a storage-only country never becomes a market', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: ['tax-vat'], details: {
+                offering: ['physical'], customers: 'consumers', channels: ['marketplaces'], plannedMarkets: ['DE', 'FR'],
+                stock: ['US', 'NL'], stockStatus: { US: 'confirmed', NL: 'confirmed' }, plannedStock: ['DE'], plannedStockStatus: { DE: 'unconfirmed' } } } }),
+        });
+        expect(r.body.market_phase).toEqual({ US: 'current', DE: 'planned', FR: 'planned' });
+        expect(r.body.assessment.storage.locations.map((l: any) => [l.country, l.phase, l.confirmation, l.also_market, l.assessed, l.reason])).toEqual([
+            ['US', 'current', 'confirmed', true, false, 'no_rule'],
+            ['NL', 'current', 'confirmed', false, false, 'no_rule'],
+            // Seit der Freigabe der deutschen Lagerregel (28.11.2026): Der Sitz ist
+            // hier nicht angegeben, der Check bleibt deshalb offen und nennt ihn.
+            ['DE', 'planned', 'unconfirmed', true, true, 'rule'],
+        ]);
+        const de = r.body.assessment.storage.locations.find((l: any) => l.country === 'DE');
+        expect(de.checks.map((c: any) => [c.rule_id, c.state])).toEqual([['de-vat-local-stock-consumers', 'open']]);
+        expect(de.checks[0].open.map((o: any) => o.key)).toContain('established_in_eu');
+        // Ein Lagerland ohne Regel erzeugt keine Pflichtzeile.
+        expect((r.body.laws as any[]).some((l) => l.markets.includes('NL'))).toBe(false);
+    });
+
+    // Feedback CW-F04: eine Zeile je Rechtsgrundlage und Phase.
+    it('each row carries the source, link and phase of its own countries', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'TR', structured_answers: { markets: ['TR'], domains: ['tax-vat'],
+                details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['TR'], plannedMarkets: ['DE', 'US', 'IT'] } } }),
+        });
+        const vat = (r.body.laws as any[]).filter((l) => l.id === 'tax-vat-registration');
+        expect(vat.map((l) => [l.markets.join('+'), l.phase, l.source, l.source_url ? l.source_url_label : null, l.due_days])).toEqual([
+            // Seit 30.11.2026 traegt keine Zeile mehr "typische Tage".
+            ['TR', 'current', 'KDV Kanunu No. 3065', null, null],
+            ['DE', 'planned', 'UStG §18', 'EU VAT Directive 2006/112/EC', null],
+            ['US', 'planned', 'State economic-nexus rules (post-Wayfair)', null, null],
+            ['IT', 'planned', 'Testo unico IVA (D.Lgs. 10/2026), vorher DPR 633/1972 Art. 35', 'EU VAT Directive 2006/112/EC', null],
+        ]);
+        expect(vat[2]).toMatchObject({ title: 'US Sales Tax (state level)', title_key: 'tax-vat-registration.US' });
+        // Jede Zeile ist eindeutig, auch wenn die Vorlage sich wiederholt.
+        const keys = (r.body.laws as any[]).map((l) => l.key);
+        expect(new Set(keys).size).toBe(keys.length);
+    });
+
+    // Die zwei Abnahmefaelle der Mitgruenderin (30.11.2026).
+    it('a US business that only asks about expanding to Germany gets no US check — until it asks for it', async () => {
+        const body = (extra: Record<string, unknown> = {}) => JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: ['tax-vat'],
+            details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'], ...extra } } });
+        const r = await api('/api/v1/search', { method: 'POST', body: body() });
+        expect(r.body.market_phase).toEqual({ DE: 'planned' });
+        expect(r.body.assessment.assessed).toEqual({ current: [], planned: ['DE'], seat: [] });
+        expect(r.body.assessment.existing_not_assessed).toEqual(['US']);
+        expect((r.body.laws as any[]).filter((l) => l.markets.includes('US'))).toEqual([]);
+        expect((r.body.laws as any[]).some((l) => l.markets.includes('DE'))).toBe(true);
+        // "Also review my existing business": die US-Pruefung kommt dazu.
+        const again = await api('/api/v1/search', { method: 'POST', body: body({ reviewExisting: true }) });
+        expect(again.body.market_phase).toEqual({ US: 'current', DE: 'planned' });
+        expect(again.body.assessment.existing_not_assessed).toEqual([]);
+        expect((again.body.laws as any[]).some((l) => l.markets.includes('US'))).toBe(true);
+    });
+
+    // Befund auf Beta-Build 11e8fbf1 (02.12.2026): Die Risk Map zeigte "DE
+    // (planned)", die Anbieterkarten sagten "Covers your market (US)".
+    it('providers are searched for the assessed market, not for the seat or the existing sales market', async () => {
+        seedProvider({ provider_key: 'nur-de', countries_supported: ['DE'] });
+        seedProvider({ provider_key: 'nur-us', countries_supported: ['US'] });
+        const body = (extra: Record<string, unknown> = {}) => JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: ['tax-vat'],
+            details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'], ...extra } } });
+        const r = await api('/api/v1/search', { method: 'POST', body: body() });
+        expect(r.body.market_phase).toEqual({ DE: 'planned' });
+        expect((r.body.providers as any[]).length).toBeGreaterThan(0);
+        // Jede Karte nennt Deutschland; kein Anbieter, der nur die USA abdeckt.
+        for (const p of r.body.providers as any[]) expect(p.match_basis).toMatchObject({ country: 'DE', country_covered: true });
+        expect(db.providers.filter((x: any) => x.provider_key === 'nur-us')).toHaveLength(1);
+        const names = JSON.stringify(r.body.providers);
+        expect(names).not.toContain('nur-us');
+        // Mit dem bestehenden Geschaeft ist der erste heutige Markt wieder der Suchmarkt.
+        const again = await api('/api/v1/search', { method: 'POST', body: body({ reviewExisting: true }) });
+        for (const p of again.body.providers as any[]) expect(p.match_basis.country).toBe('US');
+    });
+
+    it('"I am not sure what I need" without any service chosen still shows the relevant checks for the scope', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: [],
+                details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'], helpIdentify: true } } }),
+        });
+        const laws = r.body.laws as any[];
+        // Mehr als vier Bereiche, alle fuer Deutschland, keiner als "nicht gewaehlt" markiert.
+        expect(new Set(laws.map((l) => l.domain)).size).toBeGreaterThan(4);
+        for (const id of ['tax-vat-registration', 'prod-epr', 'prod-safety', 'data-privacy']) expect(laws.map((l) => l.id), id).toContain(id);
+        expect(laws.every((l) => l.focus === true)).toBe(true);
+        expect(laws.filter((l) => l.markets.includes('US'))).toEqual([]);
+    });
+
+    // Beta-QA 29.11.2026, T02: Verkauf in Deutschland, Sitz im UK.
+    it('the seat is assessed separately: not a sales market, no UK VAT row, rows marked by their basis', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'DE', structured_answers: { markets: ['DE'], domains: ['tax-vat', 'corporate-structure'],
+                details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['UK'], goals: ['check'] } } }),
+        });
+        expect(r.body.market_phase).toEqual({ DE: 'current' });
+        expect(r.body.assessment.assessed).toEqual({ current: ['DE'], planned: [], seat: ['UK'] });
+        const uk = (r.body.laws as any[]).filter((l) => l.markets.includes('UK'));
+        expect(uk.length).toBeGreaterThan(0);
+        for (const l of uk) expect([l.id, l.basis]).toEqual([l.id, 'establishment']);
+        expect(uk.map((l) => l.id)).not.toContain('tax-vat-registration');
+        expect((r.body.laws as any[]).filter((l) => l.markets.includes('DE')).every((l) => l.basis === null)).toBe(true);
+        // Keine Zeile traegt Melderhythmus oder Tage.
+        expect((r.body.laws as any[]).filter((l) => l.due != null || l.due_days != null)).toEqual([]);
+    });
+
+    // Feedback CW-F01: S06 geplantes Lager DE/FR · S07 kein anderes Land · S08 unentschieden.
+    it('planned storage keeps its own status and never becomes a market or an obligation', async () => {
+        const run = (plannedStock: string[]) => api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: ['tax-vat'], details: { offering: ['physical'], channels: ['marketplaces'], stock: ['US'], plannedStock } } }),
+        });
+        const [s06, s07, s08] = await Promise.all([run(['DE', 'FR']), run(['no-other']), run(['undecided'])]);
+        expect(s06.body.assessment.storage.planned).toEqual({ status: 'countries', countries: ['DE', 'FR'], confirmation: { DE: 'unstated', FR: 'unstated' } });
+        expect(s06.body.assessment.storage.open_countries).toEqual({ current: ['US'], planned: ['DE', 'FR'] });
+        expect(s07.body.assessment.storage.planned).toEqual({ status: 'no-other', countries: [], confirmation: {} });
+        expect(s08.body.assessment.storage.planned).toEqual({ status: 'undecided', countries: [], confirmation: {} });
+        // Kein Lagerland wird Markt, und keine Pflicht entsteht allein aus ihm.
+        for (const r of [s06, s07, s08]) expect(r.body.market_phase).toEqual({ US: 'current' });
+        const ids = (r: any) => r.body.laws.map((l: any) => `${l.id}:${l.state}`).sort();
+        expect(ids(s06)).toEqual(ids(s07));
+        expect(ids(s07)).toEqual(ids(s08));
+    });
+
+    it('no country at all: no laws — and no silent German fallback', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: '', structured_answers: { markets: [], domains: ['tax-vat'] } }),
+        });
+        expect(r.status).toBe(200);
+        expect(r.body.laws).toEqual([]);
+        expect(r.body.market_phase).toEqual({});
+    });
+
     it('matches a wizard slug against an APPROVED service and anonymizes the result', async () => {
         seedProvider({ depth: 'independent' });
         const r = await api('/api/v1/search', {
@@ -621,8 +942,30 @@ describe('POST /api/v1/search', () => {
         expect(byId['env-weee-registration']).toMatchObject({ state: 'confirmed', evidence: { supports: ['electronics'] } });
         expect(byId['env-batteries-epr']).toMatchObject({ state: 'confirmed' });
         expect(byId['corp-registration']).toMatchObject({ state: 'confirmed', evidence: { supports: ['established_in_market'] } });
-        // Die Verpackungs-Taetigkeit beantwortet die Rollenfrage nicht.
-        expect(byId['prod-epr']).toMatchObject({ state: 'likely', evidence: { decides: ['packaging_role'] } });
+        // Die Verpackungs-Taetigkeit erledigt die Rollenfrage nicht — aber die
+        // Zeile fragt nicht noch einmal, wer verpackt (CW-F06): offen ist die
+        // fachliche Einordnung, und so heisst der Punkt jetzt auch.
+        expect(byId['prod-epr']).toMatchObject({ state: 'likely', evidence: { decides: ['packaging_assessment'] } });
+    });
+
+    // 25.10.2026: businessType kommt als Geschaeftsmodell an (vorher nie —
+    // ein D2C-Shop bekam "Data Localization", nur SaaS), und jede Pflicht sagt,
+    // ob sie aus einem gewaehlten Bereich stammt (Variante 1).
+    it('filters by the wizard business type and marks top-up areas', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'DE', structured_answers: {
+                markets: ['DE', 'IT'], categories: ['tax-vat', 'product-packaging'], businessType: 'ecommerce',
+            } }),
+        });
+        const byId = Object.fromEntries((r.body.laws as any[]).map((l) => [l.id, l]));
+        expect(byId['data-hosting']).toBeUndefined();
+        expect(byId['data-privacy']).toMatchObject({ focus: false });
+        expect(byId['tax-vat-registration']).toMatchObject({ focus: true });
+        // EPR & Packaging fragt Elektronik und Batterien ab — deren Pflichten
+        // liegen in der Engine unter ENVIRONMENT und zaehlen als gewaehlt.
+        expect(byId['env-weee-registration']).toMatchObject({ focus: true });
+        expect(byId['env-batteries-epr']).toMatchObject({ focus: true });
     });
 
     it('survives an unknown engine country (laws empty, providers still scored)', async () => {
@@ -664,7 +1007,7 @@ describe('POST /api/v1/search', () => {
             expect(r.body).not.toHaveProperty('tutorials');
             expect(r.body).not.toHaveProperty('articles');
             expect(r.body).not.toHaveProperty('tips');
-            expect(Object.keys(r.body).sort()).toEqual(['coverage', 'laws', 'laws_status', 'overview_summary', 'providers', 'providers_outside']);
+            expect(Object.keys(r.body).sort()).toEqual(['assessment', 'coverage', 'laws', 'laws_status', 'market_phase', 'overview_summary', 'providers', 'providers_outside']);
             // Erfolg: kein Fehlersignal, keine Referenz im Koerper.
             expect(r.body.laws_status).toBe('ok');
         } finally {
@@ -907,6 +1250,85 @@ describe('POST /api/v1/scheduling — Buchung ist der bezahlte Lead (Phase 4, AD
         expect(db.provider_lead_ledger[0]).toMatchObject({ area_code: 'legal-advisory', standard_fee_cents: 0, final_fee_cents: 0, payment_status: 'n/a' });
         expect(db.provider_lead_ledger_payment_events ?? []).toHaveLength(0);
         expect(db.scheduling[0]).toMatchObject({ lead_charged: false, identity_revealed: true });
+    });
+
+    // Geschlossene Beta (Entscheidungen 15.10. und 23.11.2026): Die Oberflaeche
+    // fragt vor dem Workspace und vor /results nach der Beta-Vereinbarung. Der
+    // Server ist das Netz dahinter, fuer alte Tabs und fuer ein Gate, das bei
+    // einem Ausfall offen bleibt. Eine Buchung belastet den Anbieter und legt
+    // Namen offen; ohne Blatt darf sie nicht entstehen.
+    describe('Beta-Vereinbarung vor der Buchung', () => {
+        const accept = (version: string) => (db.user_agreement_acceptance ??= []).push(
+            { id: randomUUID(), user_id: USER_ID, agreement: 'beta', version, language: 'de', accepted_at: new Date().toISOString() });
+
+        it('ohne Annahme: 409 AGREEMENT_REQUIRED mit der geltenden Fassung, keine Buchung, keine Belastung', async () => {
+            const { session } = seedBookable();
+            seedBetaAgreement();
+            const r = await book(standardBody(session));
+            expect(r.status).toBe(409);
+            expect(r.body).toMatchObject({ errorCode: 'AGREEMENT_REQUIRED', agreement: 'beta', current_version: 'beta-2026-10' });
+            expect(db.scheduling ?? []).toHaveLength(0);
+            expect(db.provider_lead_ledger ?? []).toHaveLength(0);
+            expect(stripeMock.createPaymentIntent).not.toHaveBeenCalled();
+            // Nichts ueber den Anbieter verlaesst den Server.
+            expect(JSON.stringify(r.body)).not.toContain('Testkanzlei');
+        });
+
+        it('mit Annahme der geltenden Fassung geht die Buchung durch', async () => {
+            const { session } = seedBookable();
+            seedBetaAgreement();
+            accept('beta-2026-10');
+            const r = await book(standardBody(session));
+            expect(r.status).toBe(201);
+            expect(db.scheduling).toHaveLength(1);
+        });
+
+        it('eine alte Annahme reicht nicht, sobald eine neuere Fassung gilt', async () => {
+            const { session } = seedBookable();
+            seedBetaAgreement();
+            seedBetaAgreement({ version: 'beta-2026-11', effective_from: '2026-11-23' });
+            accept('beta-2026-10');
+            const r = await book(standardBody(session));
+            expect(r.status).toBe(409);
+            expect(r.body).toMatchObject({ errorCode: 'AGREEMENT_REQUIRED', current_version: 'beta-2026-11' });
+            expect(db.scheduling ?? []).toHaveLength(0);
+        });
+
+        it('gilt keine Fassung (nach dem Launch), ist nichts erforderlich', async () => {
+            const { session } = seedBookable();
+            const r = await book(standardBody(session));
+            expect(r.status).toBe(201);
+        });
+
+        it('laesst sich der Stand nicht lesen, gibt es keine Buchung (geschlossen statt offen)', async () => {
+            const { session } = seedBookable();
+            seedBetaAgreement();
+            Object.defineProperty(db, 'user_agreement_acceptance', { configurable: true, enumerable: true, get() { throw new Error('acceptance table unreachable'); } });
+            const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+            try {
+                const r = await book(standardBody(session));
+                expect(r.status).toBe(500);
+                expect(db.scheduling ?? []).toHaveLength(0);
+                expect(db.provider_lead_ledger ?? []).toHaveLength(0);
+                expect(stripeMock.createPaymentIntent).not.toHaveBeenCalled();
+            } finally {
+                spy.mockRestore();
+                delete (db as Record<string, unknown>).user_agreement_acceptance;
+            }
+        });
+
+        it('die Wiederholung einer schon angelegten Buchung kommt weiter zurueck', async () => {
+            const { session } = seedBookable();
+            const body = standardBody(session, { request_id: 'beta-replay-0001' });
+            const first = await book(body);
+            expect(first.status).toBe(201);
+            // Danach gilt eine Fassung, die der Nutzer nicht angenommen hat.
+            seedBetaAgreement();
+            const again = await book(body);
+            expect(again.status).toBe(201);
+            expect(again.body).toMatchObject({ replay: true });
+            expect(db.scheduling).toHaveLength(1);
+        });
     });
 
     it('Karte abgelehnt: keine Buchung, neutraler Satz, Anbieter gesperrt und informiert', async () => {
@@ -2203,6 +2625,21 @@ describe('Ownership: Anbieter-eigene Routen gehoeren ihren Mitgliedern', () => {
         expect(r2.status).toBe(200);
     });
 
+    // user_metadata gehoert dem Nutzer: jedes angemeldete Konto kann es mit
+    // supabase.auth.updateUser({ data: { role: 'admin' } }) selbst schreiben,
+    // und der Wert steht danach im JWT. Eine Rolle zaehlt deshalb nur aus
+    // app_metadata, das allein der Server setzt.
+    it('macht niemanden zum Admin, der sich die Rolle selbst in user_metadata schreibt', async () => {
+        seedProvider();
+        const selbsternannt = signJwt({ sub: randomUUID(), email: 'x@y.example', user_metadata: { role: 'admin' } });
+        const auth = { headers: { authorization: `Bearer ${selbsternannt}` } };
+        // Fremder Anbieter: kein Mitglied, also 404 wie fuer jeden Fremden.
+        expect((await fetch(`${BASE}/api/v1/provider/test-kanzlei/billing/preview`, auth)).status).toBe(404);
+        // Admin-Routen bleiben zu.
+        expect((await fetch(`${BASE}/api/v1/admin/readiness`, auth)).status).toBe(403);
+        expect((await fetch(`${BASE}/api/v1/admin/provider-applications`, auth)).status).toBe(403);
+    });
+
     it('laesst die Nutzer-Routen eines Anbieters offen — ueber den Ref, nie ueber den Schluessel', async () => {
         seedProvider();
         const r = await api(`/api/v1/p/${refOf('test-kanzlei')}/reviews`, { auth: 'jwt' });
@@ -2666,6 +3103,99 @@ describe('POST /api/v1/admin/watchers/tick', () => {
         const r = await api('/api/v1/admin/watchers/tick', { method: 'POST', body: '{}', auth: 'key' });
         expect(r.status).toBe(200);
         expect(r.body.summary ?? r.body).toBeTruthy();
+    });
+});
+
+// Systemcheck 24.11.2026: die Route, ueber die ein Mensch oder ein Lauf von
+// aussen fragt, ob die Anbindungen noch antworten. Die Pruefungen selbst haelt
+// dependencyCheck.test.ts; hier zaehlt, wer fragen darf und was der Status sagt.
+describe('GET /api/v1/admin/readiness', () => {
+    // Die "Datenbank" ist im Test der lokale JWKS-Server: er antwortet auf alles mit 200.
+    beforeEach(() => { process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key'; });
+    afterEach(() => { delete process.env.SUPABASE_SERVICE_ROLE_KEY; delete process.env.READINESS_REQUIRED; });
+
+    it('bleibt fuer Gaeste und fuer angemeldete Nutzer zu', async () => {
+        expect((await api('/api/v1/admin/readiness', { auth: 'none' })).status).toBe(401);
+        const user = await api('/api/v1/admin/readiness', { auth: 'jwt' });
+        expect(user.status).toBe(403);
+        expect(user.body.checks).toBeUndefined();
+    });
+
+    it('mit Server-Key: 200, je Anbindung ein Zustand, kein Geheimnis', async () => {
+        const r = await api('/api/v1/admin/readiness?fresh=1');
+        expect(r.status).toBe(200);
+        expect(r.body.ok).toBe(true);
+        expect(r.body.checks.map((c: any) => c.name)).toEqual(['database', 'stripe', 'mail', 'calendar', 'calendar_grants', 'llm']);
+        expect(r.body.checks.find((c: any) => c.name === 'database').state).toBe('ok');
+        expect(r.body.checks.find((c: any) => c.name === 'mail').state).toBe('not_configured');
+        expect(JSON.stringify(r.body)).not.toContain('test-service-key');
+    });
+
+    it('fehlt etwas Verlangtes, antwortet die Route mit 503 und nennt es', async () => {
+        process.env.READINESS_REQUIRED = 'mail';
+        const r = await api('/api/v1/admin/readiness?fresh=1');
+        expect(r.status).toBe(503);
+        expect(r.body.ok).toBe(false);
+        expect(r.body.required).toEqual(['database', 'mail']);
+    });
+
+    it('ohne ?fresh=1 kommt die zweite Antwort aus dem Zwischenspeicher', async () => {
+        await api('/api/v1/admin/readiness?fresh=1');
+        expect((await api('/api/v1/admin/readiness')).body.cached).toBe(true);
+    });
+});
+
+// Stufe A (24.11.2026): der Szenario-Laeufer, der spaeter mit zwei echten
+// Konten gegen Staging laeuft, hier gegen die echten Routen dieses Servers.
+// Bricht eine Route ihre Form, faellt es hier auf und nicht erst auf Staging.
+describe('Stufe A: Szenarien zwischen Nutzer und Anbieter (scripts/e2e/scenarios.mjs)', () => {
+    const tokens = () => ({ user: USER_JWT, provider: signJwt({ sub: MEMBER_ID, email: 'member@complihub.test' }) });
+    const run = async (level: 'smoke' | 'full') => {
+        // @ts-expect-error — reines ESM-Skript ohne Typen, absichtlich ausserhalb des Workspaces
+        const { runScenarios } = await import('../../../../scripts/e2e/scenarios.mjs');
+        const lines: string[] = [];
+        const out = await runScenarios({ apiUrl: BASE, level, tokens: tokens(), apiKey: API_KEY, providerRef: refOf('test-kanzlei'), log: (l: string) => lines.push(l) });
+        return { out, lines };
+    };
+    beforeEach(() => { process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key'; });
+    afterEach(() => { delete process.env.SUPABASE_SERVICE_ROLE_KEY; });
+
+    it('smoke: liest nur, alles bestanden, nichts geschrieben', async () => {
+        seedBookable();
+        seedBetaAgreement();
+        const { out, lines } = await run('smoke');
+        expect(lines.filter((l) => l.includes('✗'))).toEqual([]);
+        expect(out).toMatchObject({ ok: true, failed: 0, skipped: 0 });
+        expect(db.scheduling ?? []).toHaveLength(0);
+        expect(db.user_agreement_acceptance ?? []).toHaveLength(0);
+        expect(stripeMock.createPaymentIntent).not.toHaveBeenCalled();
+    });
+
+    it('full: Annahme, Buchung, Wiederholung, vergebener Termin, Absage, und am Ende steht nichts Bestaetigtes', async () => {
+        seedBookable();
+        seedBetaAgreement();
+        const { out, lines } = await run('full');
+        expect(lines.filter((l) => l.includes('✗'))).toEqual([]);
+        expect(out).toMatchObject({ ok: true, failed: 0, skipped: 0 });
+        // Genau eine Buchung, genau eine Belastung, und sie ist abgesagt.
+        expect(db.scheduling).toHaveLength(1);
+        expect(db.scheduling[0].status).toBe('cancelled');
+        expect(stripeMock.createPaymentIntent).toHaveBeenCalledTimes(1);
+        expect(db.user_agreement_acceptance).toHaveLength(1);
+        // Was der Laeufer hinterlaesst, ist als Test gekennzeichnet.
+        expect(String(db.scheduling[0].message)).toMatch(/^\[E2E-Test\]/);
+    });
+
+    it('full: ist der Anbieter nicht buchbar, scheitert der Lauf sichtbar und bucht nichts', async () => {
+        seedBookable({ bookable: false });
+        seedBetaAgreement();
+        const { out, lines } = await run('full');
+        expect(out.ok).toBe(false);
+        expect(lines.some((l) => l.includes('✗') && l.includes('PROVIDER_NOT_BOOKABLE'))).toBe(true);
+        expect(db.scheduling ?? []).toHaveLength(0);
+        expect(stripeMock.createPaymentIntent).not.toHaveBeenCalled();
+        // Was an der Buchung haengt, ist uebersprungen und nicht als bestanden gezaehlt.
+        expect(out.skipped).toBeGreaterThan(0);
     });
 });
 
@@ -3272,6 +3802,51 @@ describe('Anfragen gehoeren ihrem Ersteller', () => {
         const r = await api('/api/v1/requests', { auth: 'key' });
         expect(r.body.requests).toHaveLength(2);
     });
+
+    // 11A (Canvas-Wahl 28.11.2026): die Alternative nach einer verpassten
+    // Frist schliesst den angefragten Anbieter aus — ueber den anonymen Ref,
+    // den auch die Suche traegt.
+    it('traegt an jeder Anfrage den anonymen public_ref des angefragten Anbieters', async () => {
+        seedProvider();
+        (db.engagement_requests ??= []).push(
+            { id: randomUUID(), user_id: USER_ID, provider_key: 'test-kanzlei', country: 'DE', category: 'tax-vat', structured_answers: {}, status: 'confirmed', created_at: new Date().toISOString() },
+            { id: randomUUID(), user_id: USER_ID, provider_key: 'unbekannt', country: 'DE', category: 'tax-vat', structured_answers: {}, status: 'created', created_at: new Date().toISOString() },
+        );
+        const r = await api('/api/v1/requests', { auth: 'jwt' });
+        expect(r.status).toBe(200);
+        const refs = r.body.requests.map((x: any) => x.provider_ref).sort();
+        expect(refs).toEqual([refOf('test-kanzlei'), null].sort());
+    });
+
+    // Privacy-Befund 28.11.2026 (Checklist "Browser payload"): der
+    // provider_key traegt den Namen des Anbieters. Vor der Buchung sieht das
+    // Unternehmen nur Ref, Bereiche und maskierte Region — wie bei /bookings.
+    it('gibt dem Unternehmen keinen provider_key und keinen Anbieternamen, nur die anonyme Sicht', async () => {
+        seedProvider();
+        (db.engagement_requests ??= []).push(
+            { id: randomUUID(), user_id: USER_ID, provider_key: 'test-kanzlei', country: 'DE', category: 'tax-vat', structured_answers: {}, status: 'created', created_at: new Date().toISOString() },
+        );
+        const r = await api('/api/v1/requests', { auth: 'jwt' });
+        const row = r.body.requests[0];
+        expect(row).not.toHaveProperty('provider_key');
+        expect(JSON.stringify(r.body)).not.toMatch(/test-kanzlei|Testkanzlei|testkanzlei-schmidt|geheim@/);
+        expect(row).toMatchObject({ provider_ref: refOf('test-kanzlei'), provider_area_codes: ['tax-vat'] });
+        expect(typeof row.provider_descriptor).toBe('string');
+        // Die Betriebssicht bleibt vollstaendig.
+        const ops = await api('/api/v1/requests', { auth: 'key' });
+        expect(ops.body.requests[0].provider_key).toBe('test-kanzlei');
+    });
+
+    it('der Verlauf einer eigenen Anfrage traegt ebenfalls keinen provider_key', async () => {
+        seedProvider();
+        const id = randomUUID();
+        (db.engagement_requests ??= []).push({ id, user_id: USER_ID, provider_key: 'test-kanzlei', country: 'DE', category: 'tax-vat', structured_answers: {}, status: 'created', created_at: new Date().toISOString() });
+        const r = await api(`/api/v1/engagement/${id}`, { auth: 'jwt' });
+        expect(r.status).toBe(200);
+        expect(r.body.engagement).not.toHaveProperty('provider_key');
+        expect(r.body.engagement.provider_ref).toBe(refOf('test-kanzlei'));
+        expect(JSON.stringify(r.body)).not.toMatch(/test-kanzlei|Testkanzlei/);
+    });
 });
 
 // ─── Phase 2: Onboarding und Verifikation ────────────────────────────────────
@@ -3410,6 +3985,14 @@ describe('Bewerbungsstrecke: Dossier, Leistungen, Nachweise (Phase 2)', () => {
         expect(db.providers[0]).toMatchObject({ vat_id: 'DE123456789', vat_id_status: 'valid' });
         const schlecht = await own('/evidence/registry', { method: 'POST', body: JSON.stringify({ vat_id: 'XX1' }) });
         expect(schlecht.body.evidence.result).toBe('rejected');
+        // Befund P01: 'XX1' hat nicht den Aufbau einer USt-IdNr. VIES wurde nie
+        // gefragt, also nennt die Aufzeichnung VIES auch nicht als Quelle.
+        expect(schlecht.body.vat.checked_by).toBe('format');
+        const zeile = db.provider_evidence.find((e: any) => e.identifier === 'XX1');
+        expect(zeile).toMatchObject({ issuing_authority: null, registry_reference: null });
+        expect(zeile.reviewer_notes).toContain('VIES was not queried');
+        expect(r.body.vat.checked_by).toBe('vies');
+        expect(db.provider_evidence.find((e: any) => e.identifier === 'DE123456789')).toMatchObject({ issuing_authority: 'VIES', reviewer_notes: 'VIES valid' });
     });
 
     it('haelt Annahmen versioniert und loest die alte Fassung ab, ohne sie zu loeschen', async () => {
@@ -3588,6 +4171,72 @@ describe('Review-Arbeitsplatz (6A/7A/8A): nur Admin, Zell-Aktionen, Gate', () =>
         void serviceId;
     });
 
+    // P01-Befund 02.12.2026: sechs Nachfragen, kein Upload an der Nachfrage, und
+    // ein Upload ohne Laenderangabe haette alle auf einmal erfuellt.
+    it('ein Upload an der Nachfrage beantwortet genau diese — die uebrigen bleiben offen, der Nachweis wartet auf Pruefung', async () => {
+        seedApplicant();
+        const serviceId = await fillDossier();
+        await own(`/services/${serviceId}/coverage`, { method: 'PUT', body: JSON.stringify({ countries: ['DE', 'AT'] }) });
+        await own('/submit', { method: 'POST', body: '{}' });
+        const cells = db.provider_service_coverage.filter((c: any) => c.service_id === serviceId);
+        for (const land of ['DE', 'AT']) {
+            const cell = cells.find((c: any) => c.country_code === land);
+            const r = await adminApi(`/api/v1/admin/review/neue-kanzlei/coverage/${cell.id}`, { method: 'POST', body: JSON.stringify({ action: 'request_info', evidence_type: 'professional_licence', reason: `Bitte die Zulassung fuer ${land} nachreichen.` }) });
+            expect(r.status).toBe(201);
+        }
+        // Der Anbieter sieht beide Nachfragen mit Land, Leistung und Hinweis.
+        const vor = await own('/verification');
+        expect(vor.body.open_requests.map((r: any) => [r.country_code, r.service_name, r.message])).toEqual([
+            ['DE', expect.any(String), 'Bitte die Zulassung fuer DE nachreichen.'],
+            ['AT', expect.any(String), 'Bitte die Zulassung fuer AT nachreichen.'],
+        ]);
+        expect(vor.body.answered_requests).toEqual([]);
+        const at = vor.body.open_requests.find((r: any) => r.country_code === 'AT');
+
+        // Die Mail nennt Land, Leistung und Nachweis und traegt einen Link zur Nachfrage.
+        const mails = db.event_log.filter((e: any) => e.type === 'email_outbox' && e.payload?.kind === 'verification_info_requested').map((e: any) => e.payload.text as string);
+        expect(mails).toHaveLength(2);
+        // Die Sprache folgt dem Anbieter (hier Deutsch).
+        const mailAt = mails.find((m: string) => m.includes('Land: AT'))!;
+        expect(mailAt).toContain('Nachweis: Berufszulassung');
+        expect(mailAt).toMatch(/Leistung: \S+/);
+        expect(mailAt).toContain('Bitte die Zulassung fuer AT nachreichen.');
+        expect(mailAt).toMatch(new RegExp(`https://[^\\s]+/de/provider-dashboard/verification#request-${at.id}`));
+        expect(mailAt).not.toContain('→');
+        expect(mailAt.startsWith('Guten Tag')).toBe(true);
+
+        // Ein Upload ohne Laenderangabe erfuellt keine Nachfrage mit Land.
+        const lose = await own('/evidence/upload-url', { method: 'POST', body: JSON.stringify({ evidence_type: 'professional_licence', original_name: 'irgendwas.pdf', mime_type: 'application/pdf', size_bytes: 500 }) });
+        uploaded.add(lose.body.file_ref);
+        const c0 = await own(`/evidence/${lose.body.evidence_id}/confirm`, { method: 'POST', body: '{}' });
+        expect(c0.body.fulfilled_requests).toEqual([]);
+
+        // Upload an der Nachfrage fuer AT.
+        const up = await own('/evidence/upload-url', { method: 'POST', body: JSON.stringify({ evidence_type: 'professional_licence', original_name: 'zulassung-at.pdf', mime_type: 'application/pdf', size_bytes: 500, supports_countries: ['AT'] }) });
+        uploaded.add(up.body.file_ref);
+        const c = await own(`/evidence/${up.body.evidence_id}/confirm`, { method: 'POST', body: JSON.stringify({ request_id: at.id }) });
+        expect(c.status).toBe(200);
+        expect(c.body.fulfilled_requests).toEqual([at.id]);
+        // DE bleibt offen, das Konto bleibt bei "Nachweis angefordert".
+        expect(db.provider_evidence_requests.map((r: any) => `${r.country_code}:${r.status}`).sort()).toEqual(['AT:fulfilled', 'DE:open']);
+        expect(db.providers[0].lifecycle_status).toBe('more_info_required');
+
+        // Beide Seiten sehen den Nachweis bei seiner Nachfrage; er ist nicht akzeptiert.
+        const nach = await own('/verification');
+        expect(nach.body.open_requests.map((r: any) => r.country_code)).toEqual(['DE']);
+        expect(nach.body.answered_requests).toEqual([expect.objectContaining({ country_code: 'AT', evidence: expect.objectContaining({ id: up.body.evidence_id, original_name: 'zulassung-at.pdf', result: 'received' }) })]);
+        const admin = await adminApi('/api/v1/admin/review/neue-kanzlei');
+        expect(admin.body.answered_requests).toEqual([expect.objectContaining({ country_code: 'AT', service_name: expect.any(String), evidence: expect.objectContaining({ original_name: 'zulassung-at.pdf', result: 'received' }) })]);
+        expect(admin.body.open_requests.map((r: any) => r.country_code)).toEqual(['DE']);
+
+        // Eine fremde oder unpassende Nachfrage-ID erfuellt nichts.
+        const up2 = await own('/evidence/upload-url', { method: 'POST', body: JSON.stringify({ evidence_type: 'professional_licence', original_name: 'zulassung-de.pdf', mime_type: 'application/pdf', size_bytes: 500, supports_countries: ['DE'] }) });
+        uploaded.add(up2.body.file_ref);
+        const fremd = await own(`/evidence/${up2.body.evidence_id}/confirm`, { method: 'POST', body: JSON.stringify({ request_id: '00000000-0000-4000-8000-000000000000' }) });
+        expect(fremd.body.fulfilled_requests).toEqual([]);
+        expect(db.provider_evidence_requests.find((r: any) => r.country_code === 'DE').status).toBe('open');
+    });
+
     it('Gate: active, wenn Nachweise geprueft, eine Zelle frei und die Annahmen da sind — Billing sperrt nicht (TKT-PROV-05)', async () => {
         seedApplicant();
         const serviceId = await fillDossier();
@@ -3617,13 +4266,17 @@ describe('Review-Arbeitsplatz (6A/7A/8A): nur Admin, Zell-Aktionen, Gate', () =>
         const cell = db.provider_service_coverage.find((c: any) => c.service_id === serviceId);
         await adminApi(`/api/v1/admin/review/neue-kanzlei/coverage/${cell.id}`, { method: 'POST', body: JSON.stringify({ action: 'approve' }) });
 
-        // Der Anbieter steht auf billing_ready=false mit Grund 'no_payment_method'.
-        // Vorher stand genau das in `missing`, und weil niemand das Flag setzte,
-        // ging das Gate fuer keinen Anbieter je auf. Jetzt wird es GEMELDET.
+        // Der Anbieter steht auf billing_ready=false. Vorher stand genau das in
+        // `missing`, und weil niemand das Flag setzte, ging das Gate fuer keinen
+        // Anbieter je auf. Jetzt wird es GEMELDET.
+        // Die Gruende sind seit 28.11.2026 die gerechneten, nicht mehr der
+        // Platzhalter aus dem Fixture: Die Zustimmung zur Abrechnung in
+        // fillDossier stoesst den Abgleich an, und dem Bewerber fehlen Karte,
+        // Rechnungsangaben und Tarif.
         const offen = await adminApi('/api/v1/admin/review/neue-kanzlei/gate');
         expect(offen.body.gate.missing).toEqual([]);
         expect(offen.body.gate.ok).toBe(true);
-        expect(offen.body.gate.billing).toEqual({ ready: false, blocks_chargeable_booking: ['not_ready', 'no_payment_method'] });
+        expect(offen.body.gate.billing).toEqual({ ready: false, blocks_chargeable_booking: ['not_ready', 'no_payment_method', 'incomplete_billing_info', 'inactive_subscription'] });
 
         // Aktivieren OHNE billing_ready anzufassen.
         const auf = await adminApi('/api/v1/admin/review/neue-kanzlei/lifecycle', { method: 'POST', body: JSON.stringify({ to: 'active' }) });
@@ -3669,7 +4322,7 @@ describe('Review-Arbeitsplatz (6A/7A/8A): nur Admin, Zell-Aktionen, Gate', () =>
             expect(r.status).toBe(422);
             expect(r.body).toMatchObject({
                 errorCode: 'LICENCE_REQUIRED',
-                message: 'A tax or legal service needs a reviewed licence for this country before the cell can be approved.',
+                message: 'A tax or legal service needs a reviewed license for this country before the cell can be approved.',
                 area: 'tax-vat', country: 'DE',
             });
             expect(typeof r.body.correlationId).toBe('string');
@@ -3728,13 +4381,14 @@ describe('Review-Arbeitsplatz (6A/7A/8A): nur Admin, Zell-Aktionen, Gate', () =>
         expect(d.status).toBe(200);
         const datenschutz = d.body.matrix.find((m: any) => m.service_id === privacyId);
         expect(datenschutz.regulated).toBe(false);
-        expect(datenschutz.cells[0].licence).toEqual({ required: false, state: 'not_required', expires_at: null });
+        expect(datenschutz.cells[0].licence).toEqual({ required: false, state: 'not_required', expires_at: null, evidence_ids: [] });
         const steuer = d.body.matrix.find((m: any) => m.service_id === svc.body.service.id);
         expect(steuer.regulated).toBe(true);
         const byLand = Object.fromEntries(steuer.cells.map((c: any) => [c.country_code, c.licence]));
         expect(byLand).toEqual({
-            DE: { required: true, state: 'reviewed', expires_at: '2099-03-31' },
-            AT: { required: true, state: 'expired', expires_at: '2026-01-31' },
+            // `evidence_ids`: das Dokument hinter dem Stand — die Zelle fuehrt dorthin.
+            DE: { required: true, state: 'reviewed', expires_at: '2099-03-31', evidence_ids: [expect.any(String)] },
+            AT: { required: true, state: 'expired', expires_at: '2026-01-31', evidence_ids: [expect.any(String)] },
         });
     });
 
@@ -5759,6 +6413,59 @@ describe('Kalender: Nylas Hosted Auth', () => {
 // Bis hierher versprach die Oberflaeche „umgeleitet, Ranking eingefroren",
 // der Server liess den Anbieter sichtbar und buchbar und halbierte seinen Rang.
 // Jetzt gilt das Versprechen: raus aus Suche, Slots und Buchung — ohne Abzug.
+describe('Slots: `calendar_checked` sagt, ob der Kalender geantwortet hat', () => {
+    const slots = () => api(`/api/v1/p/${refOf('test-kanzlei')}/slots`, { auth: 'jwt' });
+    const sec = (iso: string) => Math.floor(Date.parse(iso) / 1000);
+
+    beforeEach(() => { nylasMock.on = true; nylasMock.fetchBusy.mockReset(); });
+    afterEach(() => { nylasMock.on = false; vi.restoreAllMocks(); });
+
+    it('zieht die Belegung ab und meldet true, wenn der Kalender antwortet', async () => {
+        seedProvider({ nylas_grant_id: 'grant-1', nylas_calendar_id: 'k@x.de' });
+        nylasMock.fetchBusy.mockResolvedValue([]);
+        const frei = await slots();
+        expect(frei.body.calendar_checked).toBe(true);
+        expect(frei.body.slots.length).toBeGreaterThan(1);
+        expect(nylasMock.fetchBusy).toHaveBeenCalledWith('grant-1', 'k@x.de', expect.any(Number), expect.any(Number));
+
+        // Ein Termin quer zum Raster macht genau den ersten Slot unbuchbar.
+        const erster = frei.body.slots[0];
+        nylasMock.fetchBusy.mockResolvedValue([{ start: sec(erster) + 300, end: sec(erster) + 900 }]);
+        const belegt = await slots();
+        expect(belegt.body.calendar_checked).toBe(true);
+        expect(belegt.body.slots).toEqual(frei.body.slots.slice(1));
+    });
+
+    it('meldet false und schreibt einen Fehler ins Log, wenn der Kalender nicht antwortet — die Slots bleiben stehen', async () => {
+        seedProvider({ nylas_grant_id: 'grant-1', nylas_calendar_id: 'k@x.de' });
+        nylasMock.fetchBusy.mockResolvedValue([]);
+        const mitKalender = await slots();
+
+        const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+        nylasMock.fetchBusy.mockResolvedValue(null);
+        const r = await slots();
+        expect(r.status).toBe(200);
+        expect(r.body.calendar_checked).toBe(false);
+        expect(r.body.booking_open).toBe(true);
+        // Lieber ein Slot zu viel als eine leere Buchungsseite.
+        expect(r.body.slots).toEqual(mitKalender.body.slots);
+        const zeile = log.mock.calls.map((c) => String(c[0])).find((l) => l.includes('ERR_CALENDAR_BUSY'));
+        expect(zeile).toBeDefined();
+        expect(JSON.parse(zeile!)).toMatchObject({ level: 'error', errorCode: 'ERR_CALENDAR_BUSY', providerKey: 'test-kanzlei' });
+    });
+
+    it('meldet false ohne verbundenen Kalender und fragt Nylas dann nicht', async () => {
+        seedProvider();
+        const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const r = await slots();
+        expect(r.body.calendar_checked).toBe(false);
+        expect(r.body.slots.length).toBeGreaterThan(0);
+        expect(nylasMock.fetchBusy).not.toHaveBeenCalled();
+        // Kein Kalender ist kein Fehler.
+        expect(log.mock.calls.some((c) => String(c[0]).includes('ERR_CALENDAR_BUSY'))).toBe(false);
+    });
+});
+
 describe('availability = ooo — pausiert', () => {
     const suche = () => api('/api/v1/search', {
         method: 'POST',
@@ -5823,6 +6530,26 @@ describe('Privacy Critical Tests (Checklist v1.0)', () => {
     const PROFILE_JWT = signJwt({ sub: USER_ID, email: 'test@complihub.test', user_metadata: { company_name: 'Profilfirma GmbH' } });
     const settle = () => new Promise((r) => setTimeout(r, 20));
     const denied = () => (db.event_log ?? []).filter((e) => e.type === 'access_denied');
+
+    it('#5 Alternative: nach verpasster Frist bleibt die Alternative anonym, und nichts geht an sie', async () => {
+        seedProvider();
+        seedProvider({ provider_key: 'zweite-kanzlei', public_ref: refOf('zweite-kanzlei'), name: 'Zweite Kanzlei Berlin GmbH', contact_email: 'zweite@kanzlei.example', website_url: 'https://zweite-kanzlei.example', pseudonym_label: 'Verifizierte Steuerberatung · Berlin' });
+        const past = new Date(Date.now() - 3_600_000).toISOString();
+        (db.engagement_requests ??= []).push({ id: randomUUID(), user_id: USER_ID, provider_key: 'test-kanzlei', country: 'DE', category: 'tax-vat', structured_answers: { company: 'Profilfirma GmbH' }, status: 'confirmed', sla_reply_deadline: past, created_at: past });
+        const requestsBefore = db.engagement_requests.length;
+
+        const mine = await api('/api/v1/requests', { auth: 'jwt' });
+        const current = mine.body.requests[0].provider_ref;
+        const search = await api('/api/v1/search', { method: 'POST', auth: 'jwt', body: JSON.stringify({ country: 'DE', domains: ['tax-vat'], structured_answers: { domains: ['tax-vat'] } }) });
+        expect(search.status).toBe(200);
+        const alternative = search.body.providers.find((p: any) => p.public_ref !== current);
+        expect(alternative?.public_ref).toBe(refOf('zweite-kanzlei'));
+        // Anonym auf dem Draht, nicht nur im UI versteckt.
+        expect(JSON.stringify(search.body)).not.toMatch(/Zweite Kanzlei|zweite@kanzlei|zweite-kanzlei\.example/);
+        // Vorschlagen teilt nichts: keine neue Anfrage, keine Buchung.
+        expect(db.engagement_requests).toHaveLength(requestsBefore);
+        expect(db.scheduling ?? []).toHaveLength(0);
+    });
 
     it('#2 vor der Buchung: Website-Link 403, das Detail anonym — und der Versuch steht im Log', async () => {
         seedProvider();
@@ -6407,5 +7134,318 @@ describe('Beta-Vereinbarung — Text, Stand, Annahme', () => {
         const tr = await api('/api/v1/me/agreements/beta', { method: 'POST', auth: 'jwt', body: JSON.stringify({ version: 'beta-2026-10', language: 'tr' }) });
         expect(tr.status).toBe(201);
         expect(tr.body.language).toBe('en');
+    });
+});
+
+// ─── Gemerkte Anbieter (Handover 1.0 §5 "Add to Selection", 24.10.2026) ─────
+
+describe('Saved providers — merken, Liste, vergessen', () => {
+    it('verlangt einen Nutzer: Gast und API-Schluessel bekommen 401', async () => {
+        expect((await api('/api/v1/me/saved-providers', { auth: 'none' })).status).toBe(401);
+        expect((await api('/api/v1/me/saved-providers', { auth: 'key' })).status).toBe(401);
+    });
+
+    it('merken, Liste anonym und ohne Abrechnung, vergessen', async () => {
+        seedProvider();
+        const ref = refOf('test-kanzlei');
+        const put = await api(`/api/v1/me/saved-providers/${ref}`, { method: 'PUT', auth: 'jwt', body: '{}' });
+        expect(put.status).toBe(200);
+        expect(db.saved_providers).toEqual([expect.objectContaining({ user_id: USER_ID, provider_key: 'test-kanzlei' })]);
+        // Zweimal merken bleibt ein Eintrag.
+        await api(`/api/v1/me/saved-providers/${ref}`, { method: 'PUT', auth: 'jwt', body: '{}' });
+        expect(db.saved_providers).toHaveLength(1);
+
+        const list = await api('/api/v1/me/saved-providers', { auth: 'jwt' });
+        expect(list.status).toBe(200);
+        expect(list.body.providers).toHaveLength(1);
+        const p = list.body.providers[0];
+        expect(p).toMatchObject({ available: true, public_ref: ref, letter: 'A', title: 'Verified Provider A' });
+        // ADR-0004: weder Name noch Kontakt noch Website noch Schluessel.
+        const wire = JSON.stringify(list.body);
+        expect(wire).not.toMatch(/Testkanzlei|testkanzlei|geheim@|provider_key|pseudonym_label/);
+        // Die Liste ist kein Detail-Aufruf: kein billable Event.
+        expect((db.event_log ?? []).some((e: any) => e.type === 'provider_detail_opened')).toBe(false);
+
+        const del = await api(`/api/v1/me/saved-providers/${ref}`, { method: 'DELETE', auth: 'jwt' });
+        expect(del.status).toBe(200);
+        expect(db.saved_providers ?? []).toHaveLength(0);
+    });
+
+    it('nur Anbieter aus der View; unbekannter Ref 404, nichts geschrieben', async () => {
+        expect((await api('/api/v1/me/saved-providers/000000000000', { method: 'PUT', auth: 'jwt', body: '{}' })).status).toBe(404);
+        expect((await api('/api/v1/me/saved-providers/nicht-hex', { method: 'PUT', auth: 'jwt', body: '{}' })).status).toBe(404);
+        expect(db.saved_providers ?? []).toHaveLength(0);
+    });
+
+    it('faellt ein gemerkter Anbieter aus der View, sagt die Liste das', async () => {
+        seedProvider();
+        await api(`/api/v1/me/saved-providers/${refOf('test-kanzlei')}`, { method: 'PUT', auth: 'jwt', body: '{}' });
+        db.matchable_provider_services = [];
+        const list = await api('/api/v1/me/saved-providers', { auth: 'jwt' });
+        expect(list.body.providers).toEqual([expect.objectContaining({ available: false })]);
+        expect(JSON.stringify(list.body)).not.toMatch(/Testkanzlei|Norddeutschland/);
+    });
+
+    it('eine volle Liste nimmt keinen weiteren an (409), statt alte still zu verlieren', async () => {
+        seedProvider();
+        db.saved_providers = Array.from({ length: 200 }, (_, i) => ({ user_id: USER_ID, provider_key: `alt-${i}`, session_id: null, created_at: new Date(2026, 0, 1, 0, i).toISOString() }));
+        const put = await api(`/api/v1/me/saved-providers/${refOf('test-kanzlei')}`, { method: 'PUT', auth: 'jwt', body: '{}' });
+        expect(put.status).toBe(409);
+        expect(put.body.errorCode).toBe('SELECTION_FULL');
+        expect(db.saved_providers).toHaveLength(200);
+        // Schon Gemerktes nochmal merken geht auch bei voller Liste.
+        db.saved_providers[0].provider_key = 'test-kanzlei';
+        expect((await api(`/api/v1/me/saved-providers/${refOf('test-kanzlei')}`, { method: 'PUT', auth: 'jwt', body: '{}' })).status).toBe(200);
+    });
+
+    it('eine fremde Sitzung wird nicht mitgespeichert', async () => {
+        seedProvider();
+        const fremd = randomUUID();
+        (db.sessions ??= []).push({ id: fremd, user_id: randomUUID() });
+        await api(`/api/v1/me/saved-providers/${refOf('test-kanzlei')}`, { method: 'PUT', auth: 'jwt', body: JSON.stringify({ session_id: fremd }) });
+        expect(db.saved_providers[0].session_id ?? null).toBeNull();
+    });
+});
+
+// ─── Zahlungsbereitschaft: eigener Anstoss statt Auffang-Lauf (28.11.2026) ───
+//
+// Drei Stellen aendern einen Eingang der Zahlungsbereitschaft und stiessen den
+// Abgleich nicht an: die Zustimmung zur Abrechnung, der Lifecycle-Wechsel von
+// und nach paused/suspended, die Rechnungsliste. `billing_ready` stimmte dort
+// erst, wenn der Watcher den Anbieter wieder aufnahm — bei pausierten Konten
+// gar nicht, die laesst der Watcher aus.
+//
+// Je Stelle steht hier fest: (1) der Abgleich laeuft sofort, fuer genau diesen
+// Anbieter — der zweite Anbieter im Test bleibt unberuehrt; (2) scheitert der
+// Abgleich, steht die eigentliche Aktion trotzdem.
+describe('Zahlungsbereitschaft: Anstoss bei Zustimmung, Lifecycle-Wechsel und Rechnungsliste', () => {
+    const tag = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    const anbieter = (key: string) => db.providers.find((p: any) => p.provider_key === key);
+    const zustimmung = (key: string) => (db.provider_agreement_acceptance ??= []).push({ id: randomUUID(), provider_key: key, agreement_type: 'billing_authorization', version: '2026-09', superseded_at: null });
+    /** Ein zweiter Anbieter, dem alles fehlt. Wuerde er mitgeprueft, staende danach ein Zeitstempel in seiner Zeile. */
+    const unbeteiligt = () => seedProvider({ provider_key: 'andere-kanzlei', stripe_customer_id: 'cus_andere', lifecycle_status: 'active', billing_ready: true, billing_block_reasons: [], billing_synced_at: null });
+    const stripeFaelltAus = async () => {
+        const { StripeError } = await import('../stripe.js');
+        stripeMock.getCustomerBilling.mockRejectedValue(new StripeError('customers/cus_x', 500, { error: { message: 'boom', type: 'api_error' } }));
+    };
+    const geprueft = () => stripeMock.getCustomerBilling.mock.calls.map((c: any[]) => c[0]);
+
+    // ── 1. Zustimmung zur Abrechnung ─────────────────────────────────────────
+    describe('Zustimmung zur Abrechnung', () => {
+        const annehmen = (agreement_type: string, version = '2026-09') =>
+            own('/agreements', { method: 'POST', body: JSON.stringify({ agreement_type, version, language: 'de', accepted_by_name: 'Anna Beispiel' }) });
+        function ohneZustimmung() {
+            seedApplicant({ stripe_customer_id: 'cus_neue', lifecycle_status: 'active', billing_ready: false, billing_block_reasons: ['withdrawn_authorization'], billing_synced_at: null });
+            seedPricing(); seedSubscription('neue-kanzlei', 'growth');
+            unbeteiligt();
+        }
+
+        it('die Annahme macht sofort zahlungsbereit — fuer diesen Anbieter, keinen anderen', async () => {
+            ohneZustimmung();
+            const r = await annehmen('billing_authorization');
+            expect(r.status).toBe(201);
+            expect(anbieter('neue-kanzlei')).toMatchObject({ billing_ready: true, billing_block_reasons: [] });
+            expect(anbieter('neue-kanzlei').billing_synced_at).toBeTruthy();
+            expect(db.event_log.filter((e: any) => e.type === 'billing_readiness_changed').map((e: any) => e.payload.providerKey)).toEqual(['neue-kanzlei']);
+            expect(geprueft()).toEqual(['cus_neue']);
+            expect(anbieter('andere-kanzlei').billing_synced_at).toBeNull();
+        });
+
+        it('eine neue Fassung loest die alte ab und stoesst wieder an', async () => {
+            ohneZustimmung();
+            await annehmen('billing_authorization', '2026-09');
+            const zuerst = anbieter('neue-kanzlei').billing_synced_at;
+            await new Promise((r) => setTimeout(r, 5));
+            expect((await annehmen('billing_authorization', '2026-12')).status).toBe(201);
+            expect(geprueft()).toEqual(['cus_neue', 'cus_neue']);
+            expect(anbieter('neue-kanzlei').billing_synced_at > zuerst).toBe(true);
+            expect(anbieter('neue-kanzlei')).toMatchObject({ billing_ready: true, billing_block_reasons: [] });
+        });
+
+        it('eine andere Annahme ist kein Eingang der Zahlungsbereitschaft — kein Abgleich', async () => {
+            ohneZustimmung();
+            expect((await annehmen('privacy_notice')).status).toBe(201);
+            expect(geprueft()).toEqual([]);
+            expect(anbieter('neue-kanzlei').billing_synced_at).toBeNull();
+        });
+
+        it('scheitert der Abgleich, steht die Annahme trotzdem', async () => {
+            ohneZustimmung();
+            await stripeFaelltAus();
+            const r = await annehmen('billing_authorization');
+            expect(r.status).toBe(201);
+            expect(r.body.agreement).toMatchObject({ agreement_type: 'billing_authorization', version: '2026-09' });
+            expect(db.provider_agreement_acceptance.filter((a: any) => a.provider_key === 'neue-kanzlei' && !a.superseded_at)).toHaveLength(1);
+            expect(db.event_log.map((e: any) => e.type)).toContain('provider_agreement_accepted');
+            // Der Abgleich wurde versucht; die Spalten behalten den alten Stand,
+            // bis der Auffang-Lauf ihn nachholt.
+            expect(geprueft()).toEqual(['cus_neue']);
+            expect(anbieter('neue-kanzlei')).toMatchObject({ billing_ready: false, billing_block_reasons: ['withdrawn_authorization'] });
+        });
+    });
+
+    // ── 2. Lifecycle-Wechsel von und nach paused / suspended ─────────────────
+    describe('Lifecycle-Wechsel von und nach paused und suspended', () => {
+        const wechsel = (to: string, reason?: string) =>
+            adminApi('/api/v1/admin/review/neue-kanzlei/lifecycle', { method: 'POST', body: JSON.stringify({ to, ...(reason ? { reason } : {}) }) });
+        function aktivUndBereit() {
+            seedApplicant({ stripe_customer_id: 'cus_neue', lifecycle_status: 'active', partner_status: 'active', billing_ready: true, billing_block_reasons: [], billing_synced_at: null });
+            seedPricing(); seedSubscription('neue-kanzlei', 'growth'); zustimmung('neue-kanzlei');
+            unbeteiligt();
+        }
+
+        it.each([['paused'], ['suspended']])('nach %s: `account_paused` steht sofort in den Spalten', async (to) => {
+            aktivUndBereit();
+            const r = await wechsel(to, 'Auf Wunsch des Anbieters');
+            expect(r.status).toBe(200);
+            expect(anbieter('neue-kanzlei')).toMatchObject({ lifecycle_status: to, billing_ready: false, billing_block_reasons: ['account_paused'] });
+            expect(geprueft()).toEqual(['cus_neue']);
+            expect(anbieter('andere-kanzlei').billing_synced_at).toBeNull();
+        });
+
+        it('zurueck aus der Pause: der Grund faellt mit der Reaktivierung weg, nicht erst mit dem Watcher', async () => {
+            // Die Reaktivierung laeuft durch das Gate — also ein vollstaendiges Dossier.
+            seedApplicant({ stripe_customer_id: 'cus_neue' });
+            seedPricing(); seedSubscription('neue-kanzlei', 'growth');
+            const serviceId = await fillDossier();
+            await own('/submit', { method: 'POST', body: '{}' });
+            await wechsel('under_verification');
+            for (const e of db.provider_evidence.filter((x: any) => x.source === 'document')) {
+                await adminApi(`/api/v1/admin/review/neue-kanzlei/evidence/${e.id}`, { method: 'POST', body: JSON.stringify({ result: 'reviewed' }) });
+            }
+            db.provider_evidence.push({ id: randomUUID(), provider_key: 'neue-kanzlei', evidence_type: 'representative_identity', source: 'registry_check', result: 'independently_verified', upload_confirmed: true });
+            const de = db.provider_service_coverage.find((c: any) => c.service_id === serviceId && c.country_code === 'DE');
+            await adminApi(`/api/v1/admin/review/neue-kanzlei/coverage/${de.id}`, { method: 'POST', body: JSON.stringify({ action: 'approve' }) });
+            expect((await wechsel('active')).status).toBe(200);
+            expect((await wechsel('paused', 'Auf Wunsch des Anbieters')).status).toBe(200);
+            expect(anbieter('neue-kanzlei')).toMatchObject({ billing_ready: false, billing_block_reasons: ['account_paused'] });
+
+            stripeMock.getCustomerBilling.mockClear();
+            const zurueck = await wechsel('active');
+            expect(zurueck.status).toBe(200);
+            expect(anbieter('neue-kanzlei')).toMatchObject({ lifecycle_status: 'active', billing_ready: true, billing_block_reasons: [] });
+            expect(geprueft()).toEqual(['cus_neue']);
+        });
+
+        it('ein Wechsel ohne Pause oder Sperre ist kein Eingang — kein Abgleich', async () => {
+            seedApplicant({ stripe_customer_id: 'cus_neue', lifecycle_status: 'submitted', billing_synced_at: null });
+            expect((await wechsel('under_verification')).status).toBe(200);
+            expect(geprueft()).toEqual([]);
+            expect(anbieter('neue-kanzlei').billing_synced_at).toBeNull();
+        });
+
+        it('scheitert der Abgleich, steht der Wechsel trotzdem — mit Protokoll', async () => {
+            aktivUndBereit();
+            await stripeFaelltAus();
+            const r = await wechsel('paused', 'Auf Wunsch des Anbieters');
+            expect(r.status).toBe(200);
+            expect(r.body).toMatchObject({ ok: true, from: 'active', to: 'paused' });
+            expect(anbieter('neue-kanzlei')).toMatchObject({ lifecycle_status: 'paused', partner_status: 'inactive' });
+            expect(db.event_log.map((e: any) => e.type)).toContain('provider_lifecycle_changed');
+            expect(db.provider_review_log.some((l: any) => l.action === 'transition' && l.to_value === 'paused')).toBe(true);
+            expect(geprueft()).toEqual(['cus_neue']);
+            // Alter Stand bleibt stehen; die Buchung ist ueber den Lifecycle ohnehin gesperrt.
+            expect(anbieter('neue-kanzlei')).toMatchObject({ billing_ready: true, billing_block_reasons: [] });
+            // Pausierte Konten nimmt der Watcher nicht auf — niemand holt den
+            // Abgleich nach. Deshalb steht der Fehler im Protokoll, mit Anbieter
+            // und Wechsel, damit ihn jemand findet und den Abgleich ausloest.
+            const fehler = db.event_log.filter((e: any) => e.type === 'billing_readiness_sync_failed');
+            expect(fehler).toHaveLength(1);
+            expect(fehler[0].payload).toMatchObject({ providerKey: 'neue-kanzlei', cause: 'lifecycle', from: 'active', to: 'paused' });
+            expect(fehler[0].payload.detail).toBeTruthy();
+        });
+
+        it('laeuft der Abgleich durch, steht kein Fehler im Protokoll', async () => {
+            aktivUndBereit();
+            expect((await wechsel('paused', 'Auf Wunsch des Anbieters')).status).toBe(200);
+            expect(db.event_log.some((e: any) => e.type === 'billing_readiness_sync_failed')).toBe(false);
+        });
+
+        it('scheitert auch der Protokolleintrag, steht der Wechsel trotzdem', async () => {
+            aktivUndBereit();
+            await stripeFaelltAus();
+            const { supabaseApi } = await import('../supabase.js');
+            const realInsert = supabaseApi.insert;
+            const spy = vi.spyOn(supabaseApi, 'insert').mockImplementation(async (table: string, data: any) => {
+                if (table === 'event_log' && data?.type === 'billing_readiness_sync_failed') throw new Error('injected failure on event_log');
+                return realInsert(table, data);
+            });
+            try {
+                const r = await wechsel('suspended', 'Vorfall in Klaerung');
+                expect(r.status).toBe(200);
+                expect(anbieter('neue-kanzlei').lifecycle_status).toBe('suspended');
+                expect(spy.mock.calls.some(([t, d]: any[]) => t === 'event_log' && d?.type === 'billing_readiness_sync_failed')).toBe(true);
+            } finally { spy.mockRestore(); }
+        });
+    });
+
+    // ── 3. Rechnungsliste ────────────────────────────────────────────────────
+    describe('Rechnungsliste holt die Zahlung bei Stripe ab', () => {
+        const liste = () => api('/api/v1/provider/test-kanzlei/invoices');
+        /** Stripe kennt `in_test_1` in diesem Status; jede andere Rechnung waere ein unerwarteter Aufruf. */
+        const stripeMeldet = (status: string) => stripeMock.stripeRequest.mockImplementation(async (method: string, path: string) => {
+            if (method === 'GET' && path === 'invoices/in_test_1') return { status, status_transitions: { paid_at: status === 'paid' ? 1795824000 : null } };
+            throw new Error(`unmocked stripe call: ${path}`);
+        });
+        /** Eine Rechnung, 30 Tage faellig — die Kulanzfrist (7 Tage) ist lange vorbei, sie sperrt. */
+        function ueberfaellig() {
+            seedProvider({ stripe_customer_id: 'cus_test', lifecycle_status: 'active', billing_ready: false, billing_block_reasons: ['overdue_invoice'], billing_synced_at: null });
+            seedPricing(); seedSubscription('test-kanzlei', 'growth'); zustimmung('test-kanzlei');
+            (db.invoices ??= []).push({ id: 'inv-1', provider_key: 'test-kanzlei', invoice_number: 'INV-0012', period: '2026-10', amount_cents: 9900, currency: 'USD', status: 'open', due_at: tag(-30), stripe_invoice_id: 'in_test_1' });
+            unbeteiligt();
+        }
+
+        it.each([['paid'], ['void'], ['uncollectible']])('Stripe meldet %s: die Sperre faellt mit dem Oeffnen der Liste weg', async (status) => {
+            ueberfaellig();
+            stripeMeldet(status);
+            const r = await liste();
+            expect(r.status).toBe(200);
+            expect(r.body.invoices[0].status).toBe(status === 'uncollectible' ? 'failed' : status);
+            expect(anbieter('test-kanzlei')).toMatchObject({ billing_ready: true, billing_block_reasons: [] });
+            expect(db.event_log.filter((e: any) => e.type === 'billing_readiness_changed').map((e: any) => e.payload.providerKey)).toEqual(['test-kanzlei']);
+            expect(geprueft()).toEqual(['cus_test']);
+            expect(anbieter('andere-kanzlei').billing_synced_at).toBeNull();
+        });
+
+        it('aendert sich keine Zeile, laeuft auch kein Abgleich — die Liste wird oft geoeffnet', async () => {
+            ueberfaellig();
+            stripeMeldet('open');
+            const r = await liste();
+            expect(r.status).toBe(200);
+            expect(r.body.invoices[0].status).toBe('open');
+            expect(geprueft()).toEqual([]);
+            expect(anbieter('test-kanzlei')).toMatchObject({ billing_ready: false, billing_block_reasons: ['overdue_invoice'], billing_synced_at: null });
+        });
+
+        it('ohne offene Rechnung fragt die Liste weder Stripe noch den Abgleich', async () => {
+            seedProvider({ stripe_customer_id: 'cus_test', lifecycle_status: 'active', billing_synced_at: null });
+            (db.invoices ??= []).push({ id: 'inv-0', provider_key: 'test-kanzlei', invoice_number: 'INV-0011', period: '2026-09', status: 'paid', stripe_invoice_id: 'in_test_0' });
+            const r = await liste();
+            expect(r.status).toBe(200);
+            expect(stripeMock.stripeRequest).not.toHaveBeenCalled();
+            expect(geprueft()).toEqual([]);
+            expect(anbieter('test-kanzlei').billing_synced_at).toBeNull();
+        });
+
+        it('antwortet Stripe fuer die Rechnung nicht, bleibt sie offen und es laeuft kein Abgleich', async () => {
+            ueberfaellig();          // stripeRequest wirft im Standard: „unmocked stripe call"
+            const r = await liste();
+            expect(r.status).toBe(200);
+            expect(r.body.invoices[0].status).toBe('open');
+            expect(geprueft()).toEqual([]);
+        });
+
+        it('scheitert der Abgleich, kommt die Liste trotzdem — mit der bezahlten Rechnung', async () => {
+            ueberfaellig();
+            stripeMeldet('paid');
+            await stripeFaelltAus();
+            const r = await liste();
+            expect(r.status).toBe(200);
+            expect(r.body.invoices).toHaveLength(1);
+            expect(r.body.invoices[0]).toMatchObject({ id: 'inv-1', status: 'paid' });
+            expect(geprueft()).toEqual(['cus_test']);
+            // Alter Stand bleibt, bis der Auffang-Lauf ihn nachholt.
+            expect(anbieter('test-kanzlei')).toMatchObject({ billing_ready: false, billing_block_reasons: ['overdue_invoice'] });
+        });
     });
 });

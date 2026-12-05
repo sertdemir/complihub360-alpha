@@ -43,7 +43,7 @@ export function OperationsStep() {
     >
       <p className="text-[10px] font-semibold uppercase tracking-wide text-fg-tertiary">Business model</p>
       <p className="mb-3 text-[13px] text-fg-secondary">Pick one. Determines which regulations actually apply.</p>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {businessModels.map((m) => (
           <WizardOptionCard key={m.title} title={m.title} desc={m.desc} selected={m.selected} />
         ))}
@@ -59,7 +59,7 @@ export function OperationsStep() {
               key={band}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-[13px] font-medium',
-                on ? 'border-stroke-brand bg-brand-light/60 text-fg-brand' : 'border-stroke text-fg-secondary',
+                on ? 'border-selected bg-selected/10 text-selected' : 'border-stroke text-fg-secondary',
               )}
             >
               {band}

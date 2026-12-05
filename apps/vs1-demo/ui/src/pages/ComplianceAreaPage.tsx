@@ -172,7 +172,7 @@ export function ComplianceAreaPage() {
           hero ran 36px over it; the min-h floor holds the line downwards. */}
       <section className="flex flex-col justify-center bg-gradient-stage pb-24 pt-[7.2rem] desktop-s:min-h-[38.3125rem] desktop-s:pb-[4.75rem] desktop-s:pt-[9.6rem]">
         <Container size="xl">
-          <div className="grid gap-10 desktop-s:grid-cols-12 desktop-s:gap-14">
+          <div className="grid grid-cols-1 gap-10 desktop-s:grid-cols-12 desktop-s:gap-14">
             <div className="desktop-s:col-span-7">
               {/* No back link here: the sticky switcher above carries one, and
                   the canvas hero opens on the eyebrow. */}
@@ -182,7 +182,7 @@ export function ComplianceAreaPage() {
                 </SectionEyebrow>
               </div>
 
-              <h1 className="mt-4 font-serif text-[2.5rem] font-semibold leading-[1.08] tracking-tight text-fg lg:text-[3.5rem]">
+              <h1 className="mt-4 font-title text-[2.5rem] leading-[1.08] tracking-tight text-fg lg:text-[3.5rem]">
                 {title}
               </h1>
               {(headline || description) && (
@@ -330,7 +330,7 @@ export function ComplianceAreaPage() {
                         i > 0 ? 'border-t border-stroke-subtle' : 'pt-0 desktop-s:pt-1'
                       }`}
                     >
-                      <span className="w-14 shrink-0 font-serif text-[1.875rem] font-bold leading-none tabular-nums text-fg-brand">
+                      <span className="w-14 shrink-0 font-ui text-[1.875rem] font-bold leading-none tabular-nums text-fg-brand">
                         {String(i + 1).padStart(2, '0')}
                       </span>
                       <div className="min-w-0">
@@ -405,13 +405,13 @@ export function ComplianceAreaPage() {
             cta={
               <div className="flex flex-col gap-6 desktop-s:flex-row desktop-s:items-center desktop-s:justify-between desktop-s:gap-10">
                 <div className="max-w-[560px]">
-                  <h3 className="font-serif text-[1.375rem] font-bold leading-snug text-fg">
+                  <h3 className="font-copy text-[1.375rem] font-bold leading-snug text-fg">
                     {t('compliance.area.ctaTitle', 'Ready to see what applies to you?')}
                   </h3>
                   <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">
                     {t('compliance.area.ctaBody', {
                       defaultValue:
-                        'The assessment narrows this area to your business, your markets and your product — in under five minutes.',
+                        'The assessment narrows this area to your business, your markets and your product — in about two minutes.',
                     })}
                   </p>
                 </div>

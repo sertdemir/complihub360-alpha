@@ -105,7 +105,7 @@ function DomainDrawer({ index, onClose }: { index: number; onClose: () => void }
               <X size={22} />
             </button>
           </div>
-          <h3 className="mt-3 font-serif text-[2.25rem] font-bold leading-none text-fg">{t(`${base}.title`)}</h3>
+          <h3 className="mt-3 font-title text-[2.25rem] leading-none text-fg">{t(`${base}.title`)}</h3>
           <p className="mt-3 text-body-sm font-semibold text-fg-brand">
             {t('domains.activeIn')} <span className="text-fg-secondary">{areaReachLine(DOMAINS[index].slug, t('domains.euWide'))}</span>
           </p>
@@ -139,7 +139,7 @@ export function DomainsKnows() {
         {/* Heading */}
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
           <SectionEyebrow tone="brand">{t('domains.eyebrow')}</SectionEyebrow>
-          <h2 className="font-serif text-[2rem] font-semibold leading-tight tracking-tight text-fg sm:text-[2.5rem]">
+          <h2 className="font-title text-[2rem] leading-tight tracking-tight text-fg sm:text-[2.5rem]">
             {t('domains.title.pre')}<GoldWord>{t('domains.title.gold')}</GoldWord>{t('domains.title.post')}
           </h2>
           <p className="max-w-xl text-body leading-relaxed text-fg-secondary">
@@ -154,7 +154,7 @@ export function DomainsKnows() {
 
         {/* Domain grid — stagger-reveal on scroll */}
         <motion.div
-          className="mx-auto mt-14 grid gap-x-10 gap-y-4 sm:grid-cols-2 lg:grid-cols-3"
+          className="mx-auto mt-14 grid grid-cols-1 gap-x-10 gap-y-4 sm:grid-cols-2 lg:grid-cols-3"
           variants={{ show: { transition: { staggerChildren: 0.1 } } }}
           initial="hidden"
           whileInView="show"

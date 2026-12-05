@@ -13,10 +13,11 @@ während laufender Incidents):**
 
 | Check | Bedingung „OK" |
 |---|---|
-| `ui` | https://staging.complihub360.com antwortet 401 (Auth-Wall) |
+| `ui` | https://staging.complihub360.com antwortet 2xx. Die Wand ist seit dem 30.08.2026 ab; bis 19.11.2026 erwartete der Check noch 401 und stand deshalb still auf FAIL. |
 | `api` | `/health` im API-Container liefert `"ok":true` |
 | `supabase` | REST antwortet 200 (Pause-/Ausfall-Erkennung) |
 | `containers` | api-, web- und traefik-Container laufen |
+| `deps` / `beta_deps` | `GET /api/v1/admin/readiness` im API-Container sagt `ok:true`: Supabase, Stripe, Resend, Nylas und das LLM antworten mit ihren Schlüsseln (seit 24.11.2026, `system-check.md`) |
 
 **API-Error-Digest:** neue `"level":"error"`-Zeilen im API-Container-Log
 seit dem letzten Scan → max. **1 Digest-Mail pro Stunde** (erste 10 Zeilen

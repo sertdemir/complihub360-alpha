@@ -50,7 +50,8 @@
     "cancel": "Abbrechen",
     "confirm": "Bestätigen",
     "typePrefix": "Geben Sie ",
-    "typeSuffix": " ein, um zu bestätigen:"
+    "typeSuffix": " ein, um zu bestätigen:",
+    "keywordHint": "Geben Sie oben {{keyword}} ein, um fortzufahren."
   },
   "changeEmail": {
     "eyebrow": "EINSTELLUNGEN",
@@ -72,25 +73,6 @@
       "heading": "Wir konnten den Bestätigungslink nicht senden",
       "message": "Ihre Kontaktadresse bleibt unverändert. Bitte versuchen Sie es erneut. Wenn das Problem bleibt, wenden Sie sich an den Support."
     }
-  },
-  "addMarket": {
-    "eyebrow": "ABDECKUNG",
-    "title": "Markt hinzufügen",
-    "addButton": "Markt hinzufügen",
-    "addSelected": "{{code}} hinzufügen",
-    "footerNote": "Neue Märkte werden vor dem Ranking erneut verifiziert — meist etwa 2 Werktage.",
-    "coverageToday": "Ihre Abdeckung heute: {{markets}}. Wählen Sie den Markt für die Expansion — Nachfragezahlen beziehen sich auf die letzten 30 Tage.",
-    "addedTitle": "{{code}} hinzugefügt",
-    "addedBody": " — Verifizierung ausstehend (≈ 2 Werktage). Nach der Verifizierung erscheint der Markt im Ranking.",
-    "candidateNote": "{{requests}} offene Anfragen / 30 T · {{partners}} Anbieter",
-    "allCovered": "Alle gelisteten Märkte sind bereits abgedeckt.",
-    "errorFallback": "Der Markt konnte nicht hinzugefügt werden.",
-    "countryNl": "Niederlande",
-    "countryCh": "Schweiz",
-    "countryFr": "Frankreich",
-    "countryIt": "Italien",
-    "countryEs": "Spanien",
-    "countryPl": "Polen"
   },
   "invoiceDetail": {
     "eyebrow": "RECHNUNG",
@@ -169,7 +151,8 @@
       "network": "Keine Verbindung. An Ihrem Konto hat sich nichts geändert — bitte versuchen Sie es erneut.",
       "rateLimit": "Zu viele Nachrichten in kurzer Zeit. Bitte warten Sie einen Moment."
     },
-    "scope": "Nicht Teil des Supports: Ihre Honorarverhandlungen mit Mandanten und fachliche Beratung — Sie sind die Fachperson, wir die Plattform. Fragen zu einer Lead-Gebühr, einem Band oder einer Gutschrift gehören sehr wohl hierher, unter Abrechnung."
+    "scope": "Nicht Teil des Supports: Ihre Honorarverhandlungen mit Mandanten und fachliche Beratung — Sie sind die Fachperson, wir die Plattform. Fragen zu einer Lead-Gebühr, einem Band oder einer Gutschrift gehören sehr wohl hierher, unter Abrechnung.",
+    "messageTooShort": "Bitte beschreiben Sie in mindestens 10 Zeichen, was passiert ist."
   },
   "billing": {
     "title": "Abrechnung",
@@ -181,7 +164,6 @@
     "portalNotConfigured": "Stripe wird gerade angebunden — Zahlungsmethoden lassen sich verwalten, sobald das Billing Portal live ist.",
     "portalUnavailable": "Das Billing Portal ist gerade nicht erreichbar — bitte später erneut versuchen.",
     "kpiThisMonth": "DIESER MONAT (LAUFEND)",
-    "kpiThisMonthTrend": "14 Bestätigungen + 17 Klicks",
     "kpiLastInvoice": "LETZTE RECHNUNG",
     "kpiPaymentFailed": "nicht eingezogen",
     "kpiNextInvoice": "NÄCHSTE RECHNUNG",
@@ -273,32 +255,13 @@
   },
   "notifications": {
     "title": "Benachrichtigungen",
-    "subtitle": "Alles, was wir Ihnen geschickt haben, an einem Ort: neue Anfragen, SLA-Erinnerungen, Plan- und Zahlungsmeldungen, Bewertungen. Zustellung per E-Mail oder in der App wählen Sie unter Einstellungen → Benachrichtigungen.",
     "markAllRead": "Alle als gelesen markieren",
-    "preferences": "Einstellungen",
     "chipAll": "Alle",
     "chipUnread": "Ungelesen",
-    "chipRequests": "Anfragen",
-    "chipSla": "SLA",
     "chipBilling": "Abrechnung",
-    "chipReviews": "Bewertungen",
-    "chipSystem": "System",
     "emptyFilter": "Nichts zu sehen — probieren Sie einen anderen Filter.",
     "dayToday": "Heute",
-    "dayYesterday": "Gestern",
-    "itemNewRequest": "Neue Anfrage",
-    "itemSlaReminder": "SLA-Erinnerung",
-    "itemEngagementClosed": "Mandat abgeschlossen",
-    "itemNewReview": "Neue 5-Sterne-Bewertung",
-    "timeMinAgo_one": "vor {{count}} Min.",
-    "timeMinAgo_other": "vor {{count}} Min.",
-    "timeHoursAgo_one": "vor {{count}} Std.",
-    "timeHoursAgo_other": "vor {{count}} Std.",
-    "descRq0234": "EPR-Setup für DE-Marktplatz-Launch · 4,2 M € Umsatz · 91 % Match-Score · SLA 24 h ab jetzt",
-    "descRq0233": "USt-Prüfung für DE+AT · 1,8 M € Umsatz · OSS-Expansion · 84 % Match-Score",
-    "descRq0232": "Erinnerung #1 (T+24 h) gesendet · 14 h 12 m bis zur Umleitung · DPIA-Workshop für SaaS-Unternehmen",
-    "descEngagementClosed": "Mandant hat das Mandat als abgeschlossen markiert · 5-Sterne-Bewertung · 3.600 € abgerechnet · Performance-Wert aktualisiert",
-    "actionOpenRq": "{{id}} öffnen →"
+    "dayYesterday": "Gestern"
   },
   "performance": {
     "title": "Ihre <accent>Performance</accent>.",
@@ -390,7 +353,8 @@
       "cancelled": "abgesagt"
     },
     "trendsNote": "Monatsverlauf ab Growth; Bereich und Land ebenso. Essential zeigt die Fakten oben ohne Verlauf; CSV-Export ab Global. Dieselben Fakten in jedem Tarif.",
-    "bySelf": "durch Sie"
+    "bySelf": "durch Sie",
+    "appealTooShort": "Bitte begründen Sie Ihren Einspruch in mindestens 10 Zeichen."
   },
   "magicAction": {
     "partnerBadge": "Anbieter",
@@ -420,31 +384,23 @@
     "doneTitle": "Erledigt ✓",
     "dossierUnlocked": "🔓 Dossier freigeschaltet",
     "contactInDashboard": "Die Kontaktdaten des Anfragenden erscheinen im Thread Ihres Anbieter-Dashboards.",
-    "closeNote": "Sie können dieses Fenster schließen oder Ihr Anbieter-Dashboard öffnen."
-  },
-  "requests": {
-    "title": "Anfragen",
-    "subtitle": "Jede Anfrage, die an Sie geleitet wurde. Neue Anfragen kommen per E-Mail mit einem Einmal-Link und bleiben hier hervorgehoben, bis Sie bestätigen. Der Standardfilter zeigt, was auf Sie wartet.",
-    "outOfOffice": "Abwesend",
-    "oooBannerTitle": "Abwesenheit aktiv",
-    "oooBannerBody": "Neue Anfragen sind pausiert und werden umgeleitet · Ihr Ranking ist während der Abwesenheit eingefroren · SLA-Timer laufen bei Rückkehr weiter.",
-    "oooEndEarly": "Vorzeitig beenden",
-    "newBannerTitle_one": "{{count}} neue Anfrage seit Ihrem letzten Besuch",
-    "newBannerTitle_other": "{{count}} neue Anfragen seit Ihrem letzten Besuch",
-    "newBannerBody": "Magic-Link-E-Mails versendet · sie erscheinen auch hier",
-    "markAllSeen": "Alle als gesehen markieren",
-    "filterAwaitingConfirmation": "Bestätigung ausstehend",
-    "filterAwaitingReply": "Antwort ausstehend",
-    "filterActive": "Aktiv",
-    "statusAwaitingConfirm": "Bestätigung ausstehend",
-    "statusAwaitingReply": "Antwort ausstehend",
-    "statusActive": "Aktiv",
-    "actionOpenConfirm": "Öffnen · bestätigen",
-    "actionReply": "Antworten",
-    "actionView": "Anzeigen",
-    "sortSla": "Sortierung: SLA-Dringlichkeit",
-    "emptyTitle": "Noch keine Anfragen",
-    "companyAnonymized": "🔒 Anonymisierte Anfrage"
+    "closeNote": "Sie können dieses Fenster schließen oder Ihr Anbieter-Dashboard öffnen.",
+    "fields": {
+      "country": "Land",
+      "markets": "Märkte",
+      "categories": "Bereiche",
+      "businessType": "Unternehmensart",
+      "businessTypeNote": "Angaben zum Unternehmen",
+      "marketScope": "Marktumfang",
+      "riskSignals": "Risikosignale",
+      "revenueBand": "Umsatzklasse",
+      "intent": "Anliegen",
+      "urgency": "Dringlichkeit",
+      "note": "Notiz",
+      "existingProvider": "Bisheriger Anbieter",
+      "domain": "Bereich",
+      "timeline": "Zeitrahmen"
+    }
   },
   "settings": {
     "title": "Einstellungen",
@@ -567,7 +523,7 @@
   },
   "termine": {
     "title": "Termine & <accent>Leads</accent>.",
-    "sub": "Gebuchte Erstgespräche. Das Dossier mit Identität und Anliegen gehört Ihnen ab der Buchung. Jede Buchung ist ein abgerechneter Lead.",
+    "sub": "Gebuchte Termine. Das Dossier mit Identität und Anliegen gehört Ihnen ab der Buchung. Jede Buchung ist ein abgerechneter Lead.",
     "upcoming": "KOMMEND",
     "past": "VERGANGEN",
     "leadCharged": "Lead berechnet",
@@ -658,14 +614,15 @@
         "reason": "Die Buchung wurde storniert, bevor die Kontaktdaten freigegeben waren.",
         "context": "Nicht freigegeben."
       }
-    }
+    },
+    "attChoiceRequired": "Bitte wählen Sie, wie der Termin gelaufen ist."
   },
   "intake": {
     "inviteOnlyTitle": "Anbieter-Intake nur mit Einladung.",
     "inviteOnlyBody": "CompliHub360-Anbieter werden direkt von unserem Team angeworben und über einen persönlichen Intake-Link aufgenommen. Es gibt keine öffentliche Selbstregistrierung — jeder Anbieter durchläuft vor der Freischaltung eine manuelle Prüfung gegen unsere Richtlinien und Statuten.",
-    "inviteOnlyContact": "Du berätst Unternehmen zu Compliance und möchtest Anbieter werden? Melde dich: partners@complihub360.com",
+    "inviteOnlyContact": "Sie beraten Unternehmen zu Compliance und möchten Anbieter werden? Schreiben Sie uns: partners@complihub360.com",
     "title": "Anbieter-Intake",
-    "sub": "Reiche dein Kanzlei-Paket ein — wir prüfen es manuell und schalten deinen Workspace nach dem Vetting frei.",
+    "sub": "Reichen Sie Ihr Kanzlei-Paket ein — wir prüfen es manuell und schalten Ihren Workspace nach der Prüfung frei.",
     "secFirm": "Kanzlei & Abdeckung",
     "name": "Kanzleiname *",
     "website": "Website",
@@ -679,13 +636,19 @@
     "statutes": "Ich bestätige, dass unsere Kanzlei die CompliHub360-Anbieterrichtlinien und -Statuten erfüllt, und stimme der manuellen Prüfung der eingereichten Angaben zu.",
     "submit": "Paket zur Prüfung einreichen",
     "sending": "Wird eingereicht…",
-    "vettingNote": "Nach der Prüfung erhältst du deinen Workspace-Zugang — in der Regel innerhalb von 2 Werktagen.",
+    "vettingNote": "Nach der Prüfung erhalten Sie Ihren Workspace-Zugang — in der Regel innerhalb von 3 Werktagen.",
     "doneTitle": "Paket eingegangen — in Prüfung.",
-    "doneBody": "Danke! Unser Team prüft deine Angaben jetzt gegen die Anbieterrichtlinien. Du hörst von uns — in der Regel innerhalb von 2 Werktagen. Dein Workspace bleibt bis zur Freischaltung inaktiv.",
+    "doneBody": "Danke! Unser Team prüft Ihre Angaben jetzt gegen die Anbieterrichtlinien. Sie hören von uns — in der Regel innerhalb von 3 Werktagen. Ihr Workspace bleibt bis zur Freischaltung inaktiv.",
     "doneNote": "Fragen? partners@complihub360.com",
     "errorTitle": "Einreichen fehlgeschlagen",
-    "errorBody": "Das Paket konnte nicht übermittelt werden. Prüfe deinen Intake-Link oder versuche es erneut — oder kontaktiere partners@complihub360.com.",
-    "titleNote": "Vor der Buchung sehen Nutzer Sie als „Verified Provider A/B/C“ mit Ihren freigegebenen Bereichen und Ihrer Region — diesen Titel bildet CompliHub360, Sie müssen ihn nicht schreiben."
+    "errorBody": "Das Paket konnte nicht übermittelt werden. Prüfen Sie Ihren Intake-Link oder versuchen Sie es erneut — oder schreiben Sie an partners@complihub360.com.",
+    "titleNote": "Vor der Buchung sehen Nutzer Sie als „Verified Provider A/B/C“ mit Ihren freigegebenen Bereichen und Ihrer Region — diesen Titel bildet CompliHub360, Sie müssen ihn nicht schreiben.",
+    "nameShort": "Kanzleiname",
+    "statutesShort": "Anbieterrichtlinien und Statuten",
+    "errors": {
+      "name": "Bitte geben Sie den Namen Ihrer Kanzlei ein (mindestens 2 Zeichen).",
+      "statutes": "Bitte bestätigen Sie die Anbieterrichtlinien und Statuten, um Ihr Paket einzureichen."
+    }
   },
   "application": {
     "title": "Bewerbung",
@@ -709,7 +672,8 @@
       "complete": "Vollständig",
       "open": "Offen",
       "ready": "Bereit",
-      "notReady": "Noch nicht möglich"
+      "notReady": "Noch nicht möglich",
+      "inReview": "Eingereicht · in Prüfung"
     },
     "account": {
       "name": "Firmenname",
@@ -735,15 +699,18 @@
       "representative": "Vertretungsberechtigte Person",
       "representativeTitle": "Funktion",
       "insuranceProvider": "Versicherer",
-      "insuranceValidUntil": "Versicherung gültig bis"
+      "insuranceValidUntil": "Versicherung gültig bis",
+      "taxIdHint": "Wird unter „Nachweise“ eingegeben und geprüft. Sie geben sie nicht doppelt ein.",
+      "taxIdGo": "Zu den Nachweisen",
+      "taxIdEmpty": "Noch nicht eingegeben"
     },
     "services": {
       "intro": "Jede Leistung ist ein Stamm; die Länder darunter sind die Märkte, für die Sie eine Freigabe beantragen. Neue Länder starten als „beantragt“ und werden je Land geprüft.",
       "add": "Leistung hinzufügen",
       "addCountry": "Land hinzufügen",
       "countryPlaceholder": "ISO-2, z. B. AT",
-      "codePlaceholder": "Leistungscode, z. B. tax-vat.returns",
-      "namePlaceholder": "Name der Leistung",
+      "codePlaceholder": "Leistung",
+      "namePlaceholder": "Ihr eigener Name dafür (optional)",
       "licenceHint": "Für Steuer- und Rechtsberatung verlangt die Prüfung eine Zulassung je Land.",
       "allowanceHint": "Kontingent: Ihr Plan ist noch nicht gewählt. Die Zahl der Hauptkategorien wird beim Aktivieren gegen den Plan geprüft, nicht jetzt.",
       "allowanceError": "Ihr Plan deckt weniger Hauptkategorien ab, als dafür nötig wären.",
@@ -769,7 +736,13 @@
         "paused": "Pausiert",
         "retired": "Stillgelegt"
       },
-      "addFailed": "Wir konnten die Leistung nicht hinzufügen"
+      "addFailed": "Wir konnten die Leistung nicht hinzufügen",
+      "searchPlaceholder": "Nach Namen suchen, z. B. Umsatzsteuer, EPR, DSGVO",
+      "searchHint": "Tippen Sie ein paar Buchstaben und wählen Sie eine Leistung aus der Liste. Die Länder kommen danach je Leistung dazu.",
+      "searchEmpty": "Keine Leistung passt. Versuchen Sie ein anderes Wort, oder schreiben Sie uns, wenn Ihre fehlt.",
+      "alreadyListed": "bereits eingetragen",
+      "catalogLoading": "Die Leistungsliste wird geladen…",
+      "catalogFailed": "Die Leistungsliste konnte nicht geladen werden, deshalb lässt sich gerade nichts hinzufügen."
     },
     "coverageStatus": {
       "pending": "Beantragt",
@@ -811,7 +784,8 @@
       "registryUnavailable": "Das Register ist gerade nicht erreichbar. Das Prüfteam entscheidet am Dokument.",
       "reviewerHint": "Wird vom Prüfteam am Registerauszug geprüft — kein Upload nötig.",
       "licenceHint": "Vor dem Aktivieren nötig, nicht vor dem Einreichen.",
-      "uploadedOn": "hochgeladen {{date}}"
+      "uploadedOn": "hochgeladen {{date}}",
+      "vatTooShort": "Bitte geben Sie Ihre vollständige USt-IdNr. ein, zum Beispiel DE123456789."
     },
     "agreements": {
       "intro": "Jede Annahme wird mit Fassung, Sprache, Name und Funktion festgehalten. Eine neue Fassung ersetzt die alte, löscht sie aber nicht — der Stand zum Zeitpunkt einer Buchung bleibt belegbar.",
@@ -920,7 +894,16 @@
         "services": "{{services}} Leistungen in {{countries}} Ländern",
         "evidence": "Registerauszug, Versicherung, USt-IdNr.",
         "agreements": "{{done}} von {{total}} Annahmen"
-      }
+      },
+      "lockedHint": "Einreichen ist möglich, sobald alles unter „Das fehlt noch“ erledigt ist. Wählen Sie einen Punkt, um dorthin zu springen.",
+      "inReviewTitle": "Ihr Dossier ist eingereicht",
+      "inReviewBody": "Eingereicht am {{date}}. Ein Mensch bei CompliHub360 prüft es. Im Moment müssen Sie nichts weiter tun. Den Stand sehen Sie im Verification Center; brauchen wir noch etwas, schreiben wir Ihnen per E-Mail.",
+      "inReviewBodyNoDate": "Ein Mensch bei CompliHub360 prüft es. Im Moment müssen Sie nichts weiter tun. Den Stand sehen Sie im Verification Center; brauchen wir noch etwas, schreiben wir Ihnen per E-Mail.",
+      "receiptSent": "Eine Bestätigung ist unterwegs an {{email}}.",
+      "receiptNotSent": "Die Bestätigungsmail konnte nicht verschickt werden. Ihr Dossier ist trotzdem eingereicht; bitte warten Sie nicht auf die E-Mail.",
+      "failedTitle": "Ihr Dossier wurde nicht eingereicht",
+      "failedBody": "Beim Prüfteam ist nichts angekommen. Ihre Eingaben sind gespeichert. Bitte versuchen Sie es erneut; bleibt es dabei, nehmen Sie Kontakt mit uns auf.",
+      "retry": "Erneut versuchen"
     },
     "missing": {
       "account": {
@@ -1020,12 +1003,18 @@
       "approvedFrom": "freigegeben, ab {{date}}",
       "plannedFrom": "geplant ab {{date}}",
       "plannedShort": "Änderung geplant",
-      "withdrawFields": "Zurückziehen: {{fields}}"
+      "withdrawFields": "Zurückziehen: {{fields}}",
+      "numberInvalid": "Bitte geben Sie eine Zahl ab 0 ein oder lassen Sie das Feld leer."
     },
     "errors": {
       "serviceExists": "Diese Leistung steht bereits in Ihrer Liste.",
       "serviceCodeFixed": "Die Kategorie einer Leistung lässt sich nicht ändern. Beenden Sie diese Leistung und legen Sie stattdessen eine neue an.",
-      "serviceRetired": "Diese Leistung ist beendet und kann nicht mehr bearbeitet werden."
+      "serviceRetired": "Diese Leistung ist beendet und kann nicht mehr bearbeitet werden.",
+      "serviceCode": "Bitte wählen Sie eine Leistung aus der Liste.",
+      "serviceCodeUnknown": "Diese Leistung steht nicht mehr in unserer Liste. Bitte wählen Sie eine andere.",
+      "countryCode": "Bitte geben Sie einen zweistelligen Ländercode ein, zum Beispiel AT.",
+      "countryListed": "{{country}} steht für diese Leistung schon in der Liste. Bitte geben Sie ein anderes Land ein.",
+      "agreementName": "Bitte geben Sie zur Annahme Ihren Namen ein."
     },
     "saveFailed": {
       "heading": "Wir konnten Ihre Änderungen nicht speichern",
@@ -1042,6 +1031,7 @@
       "cta": "Zum Dossier · Nachweise"
     },
     "requestFor": "Für {{country}}",
+    "requests": {"title_one": "{{count}} offene Anfrage", "title_other": "{{count}} offene Anfragen", "title_zero": "Keine offenen Anfragen", "intro": "Jede Anfrage nennt das Land, die Leistung und den Nachweis, den unser Prüfteam angefordert hat. Laden Sie das Dokument direkt an der Anfrage hoch. Sie müssen Ihre Bewerbung nicht erneut einreichen.", "forService": "Für die Leistung: {{service}}", "forAccount": "Für Ihr Konto", "requestedOn": "angefordert am {{date}}", "upload": "Dokument hochladen", "uploadFor": "Dokument für {{country}} hochladen", "formats": "PDF, PNG oder JPEG, bis 20 MB", "uploadError": "Der Upload ist nicht durchgegangen. Es wurde nichts gespeichert. Bitte versuchen Sie es erneut.", "answeredTitle": "Hochgeladen, wartet auf Prüfung", "waiting": "Wartet auf Prüfung"},
     "stat": {
       "status": "Kontostatus",
       "approvals": "Freigaben",
@@ -1164,7 +1154,8 @@
       "sendFailed": {
         "heading": "Wir konnten die Änderung nicht melden",
         "message": "Ihre Angaben sind noch da. Bitte versuchen Sie es erneut. Wenn das Problem bleibt, wenden Sie sich an den Support."
-      }
+      },
+      "dateInvalid": "Bitte wählen Sie das Datum, an dem es geschah — heute oder früher."
     }
   },
   "identity": {
@@ -1281,7 +1272,8 @@
       "errAllowance": "Dieser Tarif trägt {{allowance}} Hauptkategorien, für Ihr Konto sind {{used}} freigegeben.",
       "errAlready": "Es ist bereits etwas vorgemerkt. Nehmen Sie das zuerst zurück.",
       "errSame": "Das ist bereits Ihr laufender Tarif.",
-      "errFailed": "Das hat gerade nicht geklappt. Bitte noch einmal versuchen."
+      "errFailed": "Das hat gerade nicht geklappt. Bitte noch einmal versuchen.",
+      "pickTargetRequired": "Bitte wählen Sie den Plan, zu dem Sie wechseln möchten."
     }
   },
   "partnerNotif": {
@@ -1300,19 +1292,19 @@
     "goTo": "Öffnen",
     "booking_created": {
       "title": "Neue Buchung",
-      "body": "Ein Mandant hat ein Erstgespräch am {{slot}} gebucht. Das Dossier liegt bereit."
+      "body": "Ein Mandant hat einen Termin am {{slot}} gebucht. Das Dossier liegt bereit."
     },
     "booking_cancelled": {
       "title": "Buchung abgesagt",
-      "body": "Der Mandant hat das Erstgespräch am {{slot}} abgesagt."
+      "body": "Der Mandant hat den Termin am {{slot}} abgesagt."
     },
     "booking_rescheduled": {
       "title": "Buchung verschoben",
-      "body": "Der Mandant hat das Erstgespräch vom {{from}} auf {{slot}} verschoben."
+      "body": "Der Mandant hat den Termin vom {{from}} auf {{slot}} verschoben."
     },
     "appointment_reminder": {
       "title": "Termin in {{offset}}",
-      "body": "Erstgespräch am {{slot}}."
+      "body": "Termin am {{slot}}."
     },
     "dispute_opened": {
       "title": "Ein Mandant widerspricht Ihrer Meldung",
@@ -1521,6 +1513,74 @@
     "eventsNote": "Ereignisse werden abgeholt, nicht zugestellt; wir halten sie 90 Tage vor.",
     "calls": "Letzte Aufrufe",
     "noCalls": "Noch keine Aufrufe.",
-    "callsNote": "Heute: {{count}} Aufrufe · {{limited}} × 429 · {{failed}} × 5xx. Das Protokoll hält 90 Tage, ohne Inhalte und ohne Schlüssel."
+    "callsNote": "Heute: {{count}} Aufrufe · {{limited}} × 429 · {{failed}} × 5xx. Das Protokoll hält 90 Tage, ohne Inhalte und ohne Schlüssel.",
+    "errors": {
+      "name": "Bitte geben Sie einen Namen für die Integration ein.",
+      "useCase": "Bitte beschreiben Sie, wofür Sie die Integration brauchen.",
+      "scopes": "Bitte wählen Sie mindestens einen Datenbereich.",
+      "termsLabel": "API- und Integrationsbedingungen",
+      "terms": "Bitte akzeptieren Sie die API- und Integrationsbedingungen, um die Anfrage zu senden."
+    }
+  },
+  "invite": {
+    "eyebrow": "Anbieter-Onboarding",
+    "titlePre": "Ihre Einladung zum ",
+    "titleGold": "Onboarding",
+    "titlePost": ".",
+    "steps": {
+      "account": {
+        "title": "Konto einrichten",
+        "desc": "Wählen Sie ein Passwort. Ihr Konto nutzt die E-Mail-Adresse aus Ihrer Bewerbung."
+      },
+      "profile": {
+        "title": "Unternehmensprofil und Nachweise",
+        "desc": "Vervollständigen Sie Ihre Unternehmensdaten, sehen Sie, welche Nachweise benötigt werden, und laden Sie sie hoch."
+      },
+      "verification": {
+        "title": "Verifizierung",
+        "desc": "Die Verifizierung beginnt, sobald Sie Angaben und Nachweise einreichen. Wir prüfen sie von Hand."
+      }
+    },
+    "notVerified": "Eingeladen heißt noch nicht verifiziert. Als verifiziert wird Ihr Unternehmen erst nach dieser Prüfung geführt.",
+    "hello": "Willkommen",
+    "helloName": "Guten Tag {{name}}",
+    "lead": "Wählen Sie ein Passwort, um das Konto für {{firm}} einzurichten. Ein bestehendes Passwort gibt es noch nicht.",
+    "email": "E-Mail",
+    "emailHint": "Das ist die Adresse aus Ihrer Bewerbung. Mit ihr melden Sie sich künftig an.",
+    "password": "Passwort wählen",
+    "passwordHint": "Sie richten Ihr Konto jetzt ein. Mindestens {{min}} Zeichen.",
+    "passwordShort": "Bitte wählen Sie ein Passwort mit mindestens {{min}} Zeichen.",
+    "passwordWeak": "Dieses Passwort wurde als zu leicht zu erraten abgelehnt. Bitte wählen Sie ein anderes.",
+    "show": "Anzeigen",
+    "hide": "Verbergen",
+    "submit": "Konto einrichten",
+    "sending": "Wird eingerichtet…",
+    "validUntil": "Diese Einladung gilt bis {{date}}.",
+    "loading": "Ihre Einladung wird geprüft…",
+    "signIn": "Anmelden",
+    "contact": "Kontakt aufnehmen",
+    "failure": {
+      "exists": "Zu dieser E-Mail-Adresse gibt es bereits ein Konto, deshalb können wir hier kein neues anlegen. Bitte antworten Sie auf Ihre Einladungsmail, wir verknüpfen Ihre Bewerbung mit diesem Konto.",
+      "failed": "Das Konto konnte nicht eingerichtet werden. Es ist nichts verloren gegangen; bitte versuchen Sie es erneut. Bleibt es dabei, antworten Sie auf Ihre Einladungsmail.",
+      "signin": "Ihr Konto ist eingerichtet, die Anmeldung hat aber gerade nicht geklappt. Bitte melden Sie sich mit Ihrer E-Mail-Adresse und dem gewählten Passwort an."
+    },
+    "problem": {
+      "invalid": {
+        "title": "Dieser Einladungslink ist nicht gültig",
+        "body": "Der Link ist vielleicht unvollständig, oder eine neuere Einladung hat ihn ersetzt. Bitte nutzen Sie den Link aus unserer letzten E-Mail oder nehmen Sie Kontakt auf."
+      },
+      "expired": {
+        "title": "Diese Einladung ist abgelaufen",
+        "body": "Einladungslinks gelten 14 Tage. Antworten Sie auf Ihre Einladungsmail oder nehmen Sie Kontakt auf, dann senden wir Ihnen einen neuen."
+      },
+      "used": {
+        "title": "Diese Einladung wurde bereits verwendet",
+        "body": "Mit diesem Link wurde ein Konto eingerichtet. Sie können sich mit der E-Mail-Adresse aus Ihrer Bewerbung anmelden."
+      },
+      "unreachable": {
+        "title": "Wir konnten Ihre Einladung nicht prüfen",
+        "body": "Der Link wurde nicht geprüft, es hat sich nichts geändert. Bitte laden Sie die Seite gleich noch einmal."
+      }
+    }
   }
 }

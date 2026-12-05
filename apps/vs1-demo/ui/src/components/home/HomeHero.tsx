@@ -71,7 +71,7 @@ function WizardPreview({ className = '' }: { className?: string }) {
             <span
               className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-body-3xs font-semibold ${
                 s.state === 'done'
-                  ? 'bg-brand text-fg-on-brand'
+                  ? 'bg-selected text-fg-on-selected'
                   : s.state === 'active'
                   ? 'bg-accent-500 text-fg-on-accent'
                   : 'border border-stroke text-fg-tertiary'
@@ -89,14 +89,14 @@ function WizardPreview({ className = '' }: { className?: string }) {
       {/* Body */}
       <div className="px-5 pb-5">
         <p className="text-body-4xs font-semibold uppercase tracking-wide text-fg-tertiary">{t('hero.preview.stepLabel')}</p>
-        <p className="mt-1 font-serif text-[19px] font-bold leading-snug text-fg">{t('hero.preview.title')}</p>
+        <p className="mt-1 font-copy text-[19px] font-bold leading-snug text-fg">{t('hero.preview.title')}</p>
         <p className="mt-1.5 text-body-sm text-fg-secondary">{t('hero.preview.subtitle')}</p>
         <div className="mt-4 grid grid-cols-2 gap-2.5">
           {DOMAINS.map((dm) => (
             <span
               key={dm.index}
               className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-body-xs font-medium ${
-                dm.on ? 'border-transparent bg-brand text-fg-on-brand' : 'border-stroke text-fg-secondary'
+                dm.on ? 'border-transparent bg-selected text-fg-on-selected' : 'border-stroke text-fg-secondary'
               }`}
             >
               {dm.on ? <Check size={15} strokeWidth={2.5} /> : <dm.icon size={15} />}
@@ -110,7 +110,7 @@ function WizardPreview({ className = '' }: { className?: string }) {
         <span className="text-body-2xs text-fg-tertiary">{t('hero.preview.selectedCount')}</span>
         <span className="flex items-center gap-3">
           <span className="text-body-xs font-medium text-fg-secondary">{t('hero.preview.back')}</span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-1.5 text-body-xs font-semibold text-fg-on-brand">
+          <span className="inline-flex items-center gap-1.5 rounded-xl btn-action-edge bg-action px-3.5 py-1.5 text-body-xs font-semibold text-fg-on-action">
             {t('hero.preview.continue')} <ArrowRight size={14} />
           </span>
         </span>
@@ -256,7 +256,7 @@ export function HomeHero({ wizard = 'desktop', entry = 'wizard' }: { wizard?: Wi
             className="flex flex-col"
           >
             <SectionEyebrow tone="brand">{t('hero.eyebrow')}</SectionEyebrow>
-            <h1 className="mt-5 font-serif text-[3.25rem] font-semibold leading-[1.1] tracking-tight text-fg">
+            <h1 className="mt-5 font-title text-[3.25rem] leading-[1.1] tracking-tight text-fg">
               {t('hero.title.pre')}<GoldWord>{t('hero.title.gold')}</GoldWord>{t('hero.title.post')}
             </h1>
             <p className="mt-5 max-w-[560px] text-body-lg leading-relaxed text-fg-secondary">
@@ -315,7 +315,7 @@ export function HomeHero({ wizard = 'desktop', entry = 'wizard' }: { wizard?: Wi
             <HeroWizardMobile className="mx-auto mb-9" />
           )}
           <SectionEyebrow tone="brand">{t('hero.eyebrow')}</SectionEyebrow>
-          <h1 className="mt-4 font-serif text-[2.1rem] font-semibold leading-[1.12] tracking-tight text-fg">
+          <h1 className="mt-4 font-title text-[2.1rem] leading-[1.12] tracking-tight text-fg">
             {t('hero.title.pre')}<GoldWord>{t('hero.title.gold')}</GoldWord>{t('hero.title.post')}
           </h1>
           <p className="mt-4 text-body leading-relaxed text-fg-secondary">

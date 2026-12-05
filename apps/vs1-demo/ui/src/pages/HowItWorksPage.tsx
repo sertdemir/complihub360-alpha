@@ -48,7 +48,7 @@ function InfoCard({ base, icon }: { base: 'cost' | 'privacy'; icon: React.ReactN
           {t(`howItWorks.${base}.kicker`)}
         </span>
       </span>
-      <p className="mt-3.5 font-serif text-[1.375rem] font-bold leading-snug text-fg">
+      <p className="mt-3.5 font-copy text-[1.375rem] font-bold leading-snug text-fg">
         {t(`howItWorks.${base}.title`)}
       </p>
       <p className="mt-2.5 text-body-xs leading-relaxed text-fg-secondary">
@@ -59,14 +59,17 @@ function InfoCard({ base, icon }: { base: 'cost' | 'privacy'; icon: React.ReactN
 }
 
 export function HowItWorksPage() {
-  const { t } = useTranslation('common');
+  // 'home' carries the shared "Assess My Needs" label and the ask link.
+  const { t } = useTranslation(['common', 'home']);
   const navigate = useNavigate();
   const { locale } = useParams();
 
 
-  // Single CTA on purpose: the report's secondary entry ("Ask a Compliance
-  // Question") belongs to the search page, which is not on this branch yet.
+  // Handover 1.0 §6: two equal entries, "Ask a Question" and "Assess My
+  // Needs" (same variant, same size) — as on the homepage route. The hero
+  // keeps its primary button and names the second way as a quiet link.
   const startAssessment = () => navigate(`/${locale ?? 'en'}/wizard`);
+  const askQuestion = () => navigate(`/${locale ?? 'en'}/search`);
 
   return (
     <main className="bg-surface">
@@ -85,7 +88,7 @@ export function HowItWorksPage() {
         <div className="mx-auto flex max-w-container-xl flex-col gap-12 lg:flex-row lg:items-center lg:gap-[76px]">
           <Reveal className="min-w-0 flex-1">
             <SectionEyebrow tone="brand">{t('howItWorks.eyebrow')}</SectionEyebrow>
-            <h1 className="mt-3.5 font-serif text-[2.25rem] font-semibold leading-[1.14] tracking-tight text-fg lg:text-[3rem]">
+            <h1 className="mt-3.5 font-title text-[2.25rem] leading-[1.14] tracking-tight text-fg lg:text-[3rem]">
               {t('howItWorks.title.pre')}
               <GoldWord>{t('howItWorks.title.gold')}</GoldWord>
               {t('howItWorks.title.post')}
@@ -98,6 +101,14 @@ export function HowItWorksPage() {
               </Button>
               <span className="text-body-xs font-medium text-fg-tertiary">{t('howItWorks.cta.lead')}</span>
             </div>
+            <button
+              type="button"
+              onClick={askQuestion}
+              className="mt-4 inline-flex items-center gap-1.5 text-body-sm font-semibold text-fg-brand underline-offset-4 transition-colors hover:text-brand hover:underline"
+            >
+              {t('heroWorld.ask.lead', { ns: 'home' })}
+              <ArrowRight size={15} aria-hidden />
+            </button>
           </Reveal>
 
           <motion.div
@@ -123,7 +134,7 @@ export function HowItWorksPage() {
                   <span className="block text-body-4xs font-semibold uppercase tracking-[0.13em] text-fg-tertiary">
                     {t(`howItWorks.stages.${i}.kicker`)}
                   </span>
-                  <span className="mt-0.5 block font-serif text-[1.03rem] font-bold leading-snug text-fg">
+                  <span className="mt-0.5 block font-copy text-[1.03rem] font-bold leading-snug text-fg">
                     {t(`howItWorks.stages.${i}.title`)}
                   </span>
                 </span>
@@ -150,11 +161,11 @@ export function HowItWorksPage() {
         <div className="mx-auto max-w-container-xl">
           <Reveal className="max-w-[720px]">
             <SectionEyebrow tone="brand">{t('howItWorks.closing.eyebrow')}</SectionEyebrow>
-            <h2 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight tracking-tight text-fg lg:text-[2rem]">
+            <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
               {t('howItWorks.closing.title')}
             </h2>
           </Reveal>
-          <Stagger stagger={0.16} className="mt-8 grid gap-4 md:grid-cols-2">
+          <Stagger stagger={0.16} className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
             <InfoCard base="cost" icon={<Wallet size={44} strokeWidth={1.6} className="shrink-0 text-fg-brand" aria-hidden />} />
             <InfoCard base="privacy" icon={<Lock size={44} strokeWidth={1.6} className="shrink-0 text-fg-brand" aria-hidden />} />
           </Stagger>
@@ -163,15 +174,19 @@ export function HowItWorksPage() {
             className="mt-10 flex flex-col gap-6 border-t border-stroke-subtle pt-8 md:flex-row md:items-center md:justify-between md:gap-10"
           >
             <div>
-              <h3 className="font-serif text-[1.375rem] font-bold leading-snug text-fg">
+              <h3 className="font-copy text-[1.375rem] font-bold leading-snug text-fg">
                 {t('howItWorks.cta.title')}
               </h3>
               <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">{t('howItWorks.cta.lead')}</p>
             </div>
-            <Button size="lg" variant="primary" className="shrink-0" onClick={startAssessment}>
-              {t('hero.cta.start', { ns: 'home', defaultValue: 'Assess My Needs' })}
-              <ArrowRight size={17} className="ml-1.5" />
-            </Button>
+            <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+              <Button size="lg" variant="outline" onClick={askQuestion}>
+                {t('howItWorks.ctaAsk')}
+              </Button>
+              <Button size="lg" variant="outline" onClick={startAssessment}>
+                {t('howItWorks.ctaAssess')}
+              </Button>
+            </div>
           </Reveal>
         </div>
       </section>

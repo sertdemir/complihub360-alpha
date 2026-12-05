@@ -145,7 +145,7 @@ export function BillingPage() {
     <ProviderShell>
       <div className="mx-auto max-w-[1140px] space-y-6">
         <div>
-          <h1 className="font-serif text-[30px] font-bold leading-tight text-fg">{t('billing.title')}</h1>
+          <h1 className="font-copy text-[30px] font-bold leading-tight text-fg">{t('billing.title')}</h1>
           <p className="mt-1 max-w-3xl text-body-sm leading-relaxed text-fg-secondary">
             {t('billing.subtitle')}
           </p>
@@ -219,7 +219,7 @@ export function BillingPage() {
                 <p role="status" className="mt-3 text-[12px] font-medium text-fg">{t('billing.recheck.clearedStillBlocked')}</p>
               )}
               {readiness.reasons.includes('payment_failed') ? (
-                <div className="mt-3 grid gap-3 md:grid-cols-2">
+                <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
                   <div className="flex flex-col gap-2 rounded-lg border border-stroke bg-surface px-4 py-3">
                     <p className="text-[13px] font-semibold text-fg">{t('billing.recheck.sameTitle')}</p>
                     <p className="text-[12px] leading-relaxed text-fg-secondary">{t('billing.recheck.sameBody')}</p>
@@ -272,8 +272,12 @@ export function BillingPage() {
           <p className="rounded-lg border border-elevate/10 bg-elevate/[0.04] px-4 py-3 text-[12px] text-fg-secondary">{portalNote}</p>
         )}
 
+        {/* Eine Spalte unter sm: in zwei Spalten bleiben einer Kachel auf dem
+            Telefon rund 130 px, und ein Betrag wie „$2,318.10" war
+            abgeschnitten — bei einer Abrechnung die eine Zahl, die stimmen
+            muss. */}
         {kpis.length > 0 && (
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {kpis.map((k) => (
               <KPICard key={k.label} label={k.label} value={k.value} trend={k.trend} />
             ))}

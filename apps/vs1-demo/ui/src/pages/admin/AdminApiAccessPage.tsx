@@ -65,7 +65,7 @@ export function AdminApiAccessPage() {
     <AdminShell>
       <div className="mx-auto flex max-w-[1160px] flex-col gap-6">
         <div>
-          <h1 className="font-serif text-[32px] font-semibold text-fg">API <span className="text-fg-accent-emphasis">access</span></h1>
+          <h1 className="font-title text-[32px] text-fg">API <span className="text-fg-accent-emphasis">access</span></h1>
           <p className="mt-1 max-w-3xl text-[13px] text-fg-secondary">Enterprise-API requests from Global providers: purpose, scopes, rate limit, fee note. Every decision is an event; a suspension or rejection always carries a reason the provider reads.</p>
         </div>
         {error && <Banner status="warning" title={error} />}
@@ -107,7 +107,7 @@ function RequestCard({ row, locale, onDecide }: { row: AdminApiClientRow; locale
         <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-fg-tertiary">Purpose as stated</p>
         <p className="mt-1 text-[13px] text-fg">„{row.use_case ?? '—'}"</p>
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="space-y-1.5">
           <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-fg-tertiary">Scopes — the team grants</p>
           {ALL_SCOPES.map((s) => (

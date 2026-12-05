@@ -72,7 +72,7 @@ export function OverviewPage() {
   return (
     <ProviderShell>
       <div className="mx-auto max-w-[1140px]">
-        <h1 className="font-serif text-[22px] font-bold leading-tight text-fg">
+        <h1 className="font-copy text-[22px] font-bold leading-tight text-fg">
           {name
             ? <Trans t={tRaw} i18nKey="overview.greeting" values={{ name }} components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
             : t('overview.greetingNoName')}
@@ -100,7 +100,7 @@ export function OverviewPage() {
               </div>
             </section>
 
-            <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
               <UpcomingCard data={data} t={t} locale={locale} allTo={`${base}/termine`} />
               <AccountCard data={data} t={t} locale={locale} />
             </div>

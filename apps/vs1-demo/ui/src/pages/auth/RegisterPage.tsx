@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trans, useTranslation } from "react-i18next";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Info } from "lucide-react";
 import { Logo } from "../../components/ui/Logo";
 import { Segment } from "../../components/compliance-areas";
 import { SystemFooter } from "../../components/auth/SystemFooter";
@@ -48,12 +48,12 @@ const GoogleIcon = () => (
 );
 
 interface FormData {
-    name: string; email: string; password: string; consent: boolean;
+    name: string; email: string; password: string;
     companyName: string; industry: string; companySize: string; country: string; targetMarkets: string[];
     complianceAreas: string[]; intent: string;
 }
 const DEFAULT_DATA: FormData = {
-    name: "", email: "", password: "", consent: false,
+    name: "", email: "", password: "",
     companyName: "", industry: "", companySize: "", country: "", targetMarkets: [],
     complianceAreas: [], intent: "",
 };
@@ -83,7 +83,7 @@ const INTENT_DEFS = [
 ] as const;
 
 const FIELD =
-    "mt-2 w-full rounded-lg border border-stroke bg-surface px-3.5 py-3 text-body-md text-fg outline-none transition-colors placeholder:text-fg-tertiary focus:border-stroke-focus focus:ring-2 focus:ring-inset focus:ring-primary-500/35";
+    "mt-2 w-full rounded-lg border border-stroke bg-surface px-3.5 py-3 text-body-md text-fg outline-none transition-colors placeholder:text-fg-tertiary focus:border-stroke-focus focus:ring-2 focus:ring-inset focus:ring-stroke-focus/35";
 const LABEL = "block text-body-3xs font-bold uppercase tracking-[0.1em] text-fg-secondary";
 
 function Field({ id, label, type = "text", value, onChange, placeholder, minLength, autoComplete, error }: {
@@ -165,9 +165,9 @@ function StepDots({ current }: { current: number }) {
                         className={
                             "grid h-6 w-6 shrink-0 place-items-center rounded-full text-body-3xs font-bold " +
                             (i < current
-                                ? "bg-brand text-fg-on-brand"
+                                ? "bg-selected text-fg-on-selected"
                                 : i === current
-                                  ? "bg-brand text-fg-on-brand"
+                                  ? "bg-selected text-fg-on-selected"
                                   : "border border-stroke text-fg-tertiary")
                         }
                         aria-hidden
@@ -216,7 +216,6 @@ export function RegisterPage() {
         if (!data.name.trim()) errs.push({ id: "reg-name", label: t("register.nameLabel"), message: t("common:contactSend.field.name") });
         if (!/.+@.+\..+/.test(data.email.trim())) errs.push({ id: "reg-email", label: t("register.emailLabel"), message: t("login.validation.invalidEmail") });
         if (data.password.length < 8) errs.push({ id: "reg-password", label: t("register.passwordLabel"), message: t("reset.errors.tooShort") });
-        if (!data.consent) errs.push({ id: "reg-consent", label: t("register.validation.consentLabel"), message: t("register.validation.consent") });
         return errs;
     };
     const errors = tried && step === 0 ? accountErrors() : [];
@@ -286,6 +285,12 @@ export function RegisterPage() {
     // Schritt 1 traegt das breite Narrativ mit den drei Zusagen; die Schritte
     // 2 und 3 ruecken die Spalte schmaler, weil ihre Formulare mehr Platz
     // brauchen — beides wie im Canvas gewaehlt.
+    //
+    // Copy der Spalte seit 28.11.2026 (Wahl 1C · 2B · 3B): Sie sagt, dass dies
+    // eine Beta auf Einladung ist, und verspricht nur, was die Beta-Vereinbarung
+    // haelt — nichts wird berechnet (Punkt 2), Anbieter sind Testkonten (Punkt 5),
+    // „wir speichern" statt „bleibt gespeichert" (Punkt 3 nennt Datenverlust).
+    // Zum Regelbetrieb muss die Spalte neu gefasst werden.
     const promises = [0, 1, 2] as const;
 
     return (
@@ -303,7 +308,7 @@ export function RegisterPage() {
                     <p className="text-body-3xs font-bold uppercase tracking-[0.14em] text-brand">
                         {t("register.left.eyebrow")}
                     </p>
-                    <h1 className="mt-4 font-serif text-[1.75rem] font-bold leading-[1.16] tracking-tight text-fg lg:text-[2.25rem]">
+                    <h1 className="mt-4 font-title text-[1.75rem] leading-[1.16] tracking-tight text-fg lg:text-[2.25rem]">
                         <Trans
                             t={t}
                             i18nKey={`register.left.title${step === 0 ? "" : step + 1}`}
@@ -311,14 +316,37 @@ export function RegisterPage() {
                         />
                     </h1>
                     {step === 0 && (
-                        <div className="mt-7 divide-y divide-[rgba(2,22,17,0.08)] border-y border-[rgba(2,22,17,0.08)]">
-                            {promises.map((i) => (
-                                <p key={i} className="flex items-start gap-3 py-3 text-body-sm leading-relaxed text-fg-secondary">
-                                    <Check size={16} strokeWidth={2.4} className="mt-0.5 shrink-0 text-brand" aria-hidden />
-                                    {t(`register.left.promises.${i}`)}
-                                </p>
-                            ))}
-                        </div>
+                        <>
+                            <div className="mt-7 divide-y divide-[rgba(2,22,17,0.08)] border-y border-[rgba(2,22,17,0.08)]">
+                                {promises.map((i) => (
+                                    <p key={i} className="flex items-start gap-3 py-3 text-body-sm leading-relaxed text-fg-secondary">
+                                        <Check size={16} strokeWidth={2.4} className="mt-0.5 shrink-0 text-brand" aria-hidden />
+                                        {t(`register.left.promises.${i}`)}
+                                    </p>
+                                ))}
+                            </div>
+                            {/* Wahl 2B (28.11.2026): Die Zusagen tragen einen Haken, weil sie
+                                ohne Einschraenkung gelten. Was in der Beta noch nicht echt ist,
+                                steht darunter als Hinweis — ohne Haken, aber dort, wo man sich
+                                anmeldet, nicht erst in der Vereinbarung danach. */}
+                            <p className="mt-4 flex items-start gap-3 text-body-xs leading-relaxed text-fg-secondary">
+                                <Info size={16} className="mt-0.5 shrink-0 text-fg-tertiary" aria-hidden />
+                                <span>
+                                    <Trans
+                                        t={t}
+                                        i18nKey="register.left.goodToKnow"
+                                        components={{ strong: <strong className="font-semibold text-fg" /> }}
+                                    />
+                                </span>
+                            </p>
+                        </>
+                    )}
+                    {/* Wahl 3B: Schritt 2 und 3 haben keine Pflichtfelder — das sagt jetzt
+                        die Spalte. Der Knopfname kommt aus derselben Quelle wie der Knopf. */}
+                    {step > 0 && (
+                        <p className="mt-4 max-w-[400px] text-body-sm leading-relaxed text-fg-secondary">
+                            {t(`register.left.optional${step + 1}`, { button: t("register.createAccount") })}
+                        </p>
                     )}
                 </div>
 
@@ -347,7 +375,7 @@ export function RegisterPage() {
                             <p className="text-body-3xs font-bold uppercase tracking-[0.14em] text-brand">
                                 {t("register.partnerGate.kicker")}
                             </p>
-                            <h2 className="mt-2.5 font-serif text-[1.5rem] font-bold leading-tight text-fg">
+                            <h2 className="mt-2.5 font-copy text-[1.5rem] font-bold leading-tight text-fg">
                                 {t("register.partnerGate.title")}
                             </h2>
                             <p className="mt-3 text-body-sm leading-relaxed text-fg-secondary">
@@ -356,7 +384,7 @@ export function RegisterPage() {
                             <button
                                 type="button"
                                 onClick={() => navigate(`/${lang}/provider-apply`)}
-                                className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3.5 text-body-md font-semibold text-fg-on-brand transition-transform duration-200 hover:-translate-y-0.5"
+                                className="mt-6 flex w-full items-center justify-center gap-2 rounded-cta btn-action-edge bg-action px-5 py-3.5 text-body-md font-semibold text-fg-on-action transition-transform duration-200 hover:-translate-y-0.5"
                             >
                                 {t("register.partnerGate.cta")} <ArrowRight size={16} />
                             </button>
@@ -390,7 +418,7 @@ export function RegisterPage() {
                         >
                             {step === 0 && (
                                 <>
-                                    <h2 className="font-serif text-[1.5rem] font-bold leading-tight text-fg">
+                                    <h2 className="font-copy text-[1.5rem] font-bold leading-tight text-fg">
                                         {t("register.stepTitles.account")}
                                     </h2>
                                     {/* Google nur mit VITE_AUTH_GOOGLE=1 (lib/supabase). Der Knopf hat
@@ -411,33 +439,26 @@ export function RegisterPage() {
                                     <Field id="reg-name" label={t("register.nameLabel")} value={data.name} onChange={(v) => patch({ name: v })} placeholder={t("register.namePlaceholder")} autoComplete="name" error={errFor("reg-name")} />
                                     <Field id="reg-email" label={t("register.emailLabel")} type="email" value={data.email} onChange={(v) => patch({ email: v })} placeholder="name@unternehmen.de" autoComplete="email" error={errFor("reg-email")} />
                                     <Field id="reg-password" label={t("register.passwordLabel")} type="password" value={data.password} onChange={(v) => { patch({ password: v }); setWeakPassword(false); }} placeholder={t("register.passwordPlaceholder")} minLength={8} autoComplete="new-password" error={errFor("reg-password")} />
-                                    <label htmlFor="reg-consent" className="mt-5 flex cursor-pointer items-start gap-3">
-                                        <input
-                                            id="reg-consent"
-                                            type="checkbox"
-                                            checked={data.consent}
-                                            onChange={(e) => patch({ consent: e.target.checked })}
-                                            className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--brand,#004D40)]"
-                                            {...errorAria("reg-consent", !!errFor("reg-consent"))}
+                                    {/* Keine Checkbox (Entscheidung 23.11.2026): sie speicherte nichts.
+                                        Zugestimmt wird einmal und nachweisbar, im Schritt nach dem
+                                        ersten Anmelden (BetaAgreementStepPage). Hier steht nur, dass
+                                        er kommt. */}
+                                    <p className="mt-5 text-body-2xs leading-relaxed text-fg-tertiary">
+                                        <Trans
+                                            t={t}
+                                            i18nKey="register.betaNote"
+                                            components={{
+                                                terms: <a href={`/${lang}/terms`} className="font-semibold text-brand" />,
+                                                privacy: <a href={`/${lang}/privacy`} className="font-semibold text-brand" />,
+                                            }}
                                         />
-                                        <span className="text-body-2xs leading-relaxed text-fg-tertiary">
-                                            <Trans
-                                                t={t}
-                                                i18nKey="register.consent"
-                                                components={{
-                                                    terms: <a href={`/${lang}/terms`} className="font-semibold text-brand" />,
-                                                    privacy: <a href={`/${lang}/privacy`} className="font-semibold text-brand" />,
-                                                }}
-                                            />
-                                        </span>
-                                    </label>
-                                    <FieldError id="reg-consent" message={errFor("reg-consent")} />
+                                    </p>
                                 </>
                             )}
 
                             {step === 1 && (
                                 <>
-                                    <h2 className="font-serif text-[1.5rem] font-bold leading-tight text-fg">
+                                    <h2 className="font-copy text-[1.5rem] font-bold leading-tight text-fg">
                                         {t("register.stepTitles.company")}
                                     </h2>
                                     <Field id="reg-company" label={t("register.companyLabel")} value={data.companyName} onChange={(v) => patch({ companyName: v })} placeholder={t("register.companyPlaceholder")} />
@@ -453,7 +474,7 @@ export function RegisterPage() {
 
                             {step === 2 && (
                                 <>
-                                    <h2 className="font-serif text-[1.5rem] font-bold leading-tight text-fg">
+                                    <h2 className="font-copy text-[1.5rem] font-bold leading-tight text-fg">
                                         {t("register.stepTitles.needs")}
                                     </h2>
                                     <SegmentGroup
@@ -474,7 +495,7 @@ export function RegisterPage() {
                                                     onClick={() => patch({ intent: opt.value })}
                                                     className={
                                                         "flex items-start gap-3 rounded-lg border px-4 py-3 text-left transition-colors " +
-                                                        (active ? "border-brand bg-brand/5" : "border-stroke bg-surface hover:border-stroke-strong")
+                                                        (active ? "border-selected bg-selected/5" : "border-stroke bg-surface hover:border-stroke-strong")
                                                     }
                                                 >
                                                     <span
@@ -518,7 +539,7 @@ export function RegisterPage() {
                             type="button"
                             disabled={loading}
                             onClick={next}
-                            className="flex items-center gap-2 rounded-lg bg-brand px-5 py-3 text-body-md font-semibold text-fg-on-brand transition-transform duration-200 enabled:hover:-translate-y-0.5 disabled:opacity-50"
+                            className="flex items-center gap-2 rounded-cta btn-action-edge bg-action px-5 py-3 text-body-md font-semibold text-fg-on-action transition-transform duration-200 enabled:hover:-translate-y-0.5 disabled:opacity-50"
                         >
                             {loading ? t("register.creating") : isLast ? t("register.createAccount") : t("register.next")}
                             {!loading && <ArrowRight size={16} />}

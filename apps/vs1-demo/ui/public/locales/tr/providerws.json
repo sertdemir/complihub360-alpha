@@ -50,7 +50,8 @@
     "cancel": "İptal",
     "confirm": "Onayla",
     "typePrefix": "Onaylamak için ",
-    "typeSuffix": " yazın:"
+    "typeSuffix": " yazın:",
+    "keywordHint": "Devam etmek için yukarıya {{keyword}} yazın."
   },
   "changeEmail": {
     "eyebrow": "AYARLAR",
@@ -72,25 +73,6 @@
       "heading": "Doğrulama bağlantısını gönderemedik",
       "message": "İletişim adresiniz değişmedi. Lütfen tekrar deneyin. Sorun devam ederse destek ekibiyle iletişime geçin."
     }
-  },
-  "addMarket": {
-    "eyebrow": "KAPSAM",
-    "title": "Pazar ekle",
-    "addButton": "Pazar ekle",
-    "addSelected": "{{code}} ekle",
-    "footerNote": "Yeni pazarlar sıralamaya girmeden önce yeniden doğrulanır — genellikle yaklaşık 2 iş günü.",
-    "coverageToday": "Bugünkü kapsamınız: {{markets}}. Genişlemek istediğiniz pazarı seçin — talep rakamları son 30 güne aittir.",
-    "addedTitle": "{{code}} eklendi",
-    "addedBody": " — doğrulama bekleniyor (≈ 2 iş günü). Doğrulandıktan sonra sıralamada görünecektir.",
-    "candidateNote": "{{requests}} açık talep / 30 g · {{partners}} sağlayıcı",
-    "allCovered": "Listelenen tüm pazarlar zaten kapsanıyor.",
-    "errorFallback": "Pazar eklenemedi.",
-    "countryNl": "Hollanda",
-    "countryCh": "İsviçre",
-    "countryFr": "Fransa",
-    "countryIt": "İtalya",
-    "countryEs": "İspanya",
-    "countryPl": "Polonya"
   },
   "invoiceDetail": {
     "eyebrow": "FATURA",
@@ -169,7 +151,8 @@
       "network": "Bağlantı yok. Hesabınızda hiçbir şey değişmedi; lütfen tekrar deneyin.",
       "rateLimit": "Kısa sürede çok fazla mesaj. Lütfen biraz bekleyin."
     },
-    "scope": "Desteğin kapsamı dışında: müşterilerle ücret pazarlığınız ve mesleki danışmanlık — uzman sizsiniz, biz platformuz. Bir lead ücreti, bant veya alacak hakkındaki sorular ise buraya ait, Faturalama altında."
+    "scope": "Desteğin kapsamı dışında: müşterilerle ücret pazarlığınız ve mesleki danışmanlık — uzman sizsiniz, biz platformuz. Bir lead ücreti, bant veya alacak hakkındaki sorular ise buraya ait, Faturalama altında.",
+    "messageTooShort": "Lütfen ne olduğunu en az 10 karakterle açıklayın."
   },
   "billing": {
     "title": "Faturalama",
@@ -181,7 +164,6 @@
     "portalNotConfigured": "Stripe bağlantısı kuruluyor — Billing Portal yayına girer girmez ödeme yöntemleri yönetilebilecek.",
     "portalUnavailable": "Billing Portal şu anda erişilemiyor — lütfen daha sonra tekrar deneyin.",
     "kpiThisMonth": "BU AY (DEVAM EDEN)",
-    "kpiThisMonthTrend": "14 onay + 17 tıklama",
     "kpiLastInvoice": "SON FATURA",
     "kpiPaymentFailed": "tahsil edilmedi",
     "kpiNextInvoice": "SONRAKİ FATURA",
@@ -273,32 +255,13 @@
   },
   "notifications": {
     "title": "Bildirimler",
-    "subtitle": "Size gönderdiğimiz her şey tek yerde: yeni talepler, SLA hatırlatmaları, plan ve ödeme bildirimleri, değerlendirme etkinliği. E-posta veya uygulama içi teslimatı Ayarlar → Bildirimler bölümünden seçin.",
     "markAllRead": "Tümünü okundu işaretle",
-    "preferences": "Tercihler",
     "chipAll": "Tümü",
     "chipUnread": "Okunmamış",
-    "chipRequests": "Talepler",
-    "chipSla": "SLA",
     "chipBilling": "Faturalama",
-    "chipReviews": "Değerlendirmeler",
-    "chipSystem": "Sistem",
     "emptyFilter": "Burada bir şey yok — başka bir filtre deneyin.",
     "dayToday": "Bugün",
-    "dayYesterday": "Dün",
-    "itemNewRequest": "Yeni talep",
-    "itemSlaReminder": "SLA hatırlatması",
-    "itemEngagementClosed": "Görev kapatıldı",
-    "itemNewReview": "Yeni 5 yıldızlı değerlendirme",
-    "timeMinAgo_one": "{{count}} dk önce",
-    "timeMinAgo_other": "{{count}} dk önce",
-    "timeHoursAgo_one": "{{count}} sa önce",
-    "timeHoursAgo_other": "{{count}} sa önce",
-    "descRq0234": "DE pazar yeri lansmanı için EPR kurulumu · 4,2 M € ciro · %91 eşleşme puanı · SLA şu andan itibaren 24 sa",
-    "descRq0233": "DE+AT için KDV incelemesi · 1,8 M € ciro · OSS genişlemesi · %84 eşleşme puanı",
-    "descRq0232": "1. hatırlatma (T+24 sa) gönderildi · yeniden yönlendirmeye 14 sa 12 dk kaldı · SaaS şirketi için DPIA atölyesi",
-    "descEngagementClosed": "Müşteri görevi tamamlandı olarak işaretledi · 5 yıldızlı değerlendirme · 3.600 € faturalandı · performans puanı güncellendi",
-    "actionOpenRq": "{{id}} aç →"
+    "dayYesterday": "Dün"
   },
   "performance": {
     "title": "<accent>Performansınız</accent>.",
@@ -390,7 +353,8 @@
       "cancelled": "iptal"
     },
     "trendsNote": "Aylık seyir Growth’tan itibaren; alan ve ülke de öyle. Essential yukarıdaki verileri seyir olmadan gösterir; CSV dışa aktarma Global’den itibaren. Her planda aynı veriler.",
-    "bySelf": "sizin tarafınızdan"
+    "bySelf": "sizin tarafınızdan",
+    "appealTooShort": "Lütfen itirazınızı en az 10 karakterle gerekçelendirin."
   },
   "magicAction": {
     "partnerBadge": "Sağlayıcı",
@@ -420,31 +384,23 @@
     "doneTitle": "Tamamlandı ✓",
     "dossierUnlocked": "🔓 Dosya kilidi açıldı",
     "contactInDashboard": "Talep sahibinin iletişim bilgileri sağlayıcı panonuzdaki mesaj dizisinde görünecektir.",
-    "closeNote": "Bu pencereyi kapatabilir veya sağlayıcı panonuzu açabilirsiniz."
-  },
-  "requests": {
-    "title": "Talepler",
-    "subtitle": "Size yönlendirilen her talep. Yeni talepler tek kullanımlık bağlantıyla e-posta olarak gelir ve onaylayana kadar burada vurgulanır. Varsayılan filtre sizi bekleyenleri gösterir.",
-    "outOfOffice": "Ofis dışında",
-    "oooBannerTitle": "Ofis dışı modu etkin",
-    "oooBannerBody": "Yeni talepler duraklatıldı ve yeniden yönlendiriliyor · yokluğunuz sırasında sıralamanız dondurulur · SLA sayaçları dönüşünüzde devam eder.",
-    "oooEndEarly": "Erken bitir",
-    "newBannerTitle_one": "Son ziyaretinizden bu yana {{count}} yeni talep",
-    "newBannerTitle_other": "Son ziyaretinizden bu yana {{count}} yeni talep",
-    "newBannerBody": "Magic-Link e-postaları gönderildi · burada da görünecekler",
-    "markAllSeen": "Tümünü görüldü işaretle",
-    "filterAwaitingConfirmation": "Onay bekleyen",
-    "filterAwaitingReply": "Yanıt bekleyen",
-    "filterActive": "Aktif",
-    "statusAwaitingConfirm": "Onay bekliyor",
-    "statusAwaitingReply": "Yanıt bekliyor",
-    "statusActive": "Aktif",
-    "actionOpenConfirm": "Aç · onayla",
-    "actionReply": "Yanıtla",
-    "actionView": "Görüntüle",
-    "sortSla": "Sıralama: SLA aciliyeti",
-    "emptyTitle": "Henüz talep yok",
-    "companyAnonymized": "🔒 Anonim talep"
+    "closeNote": "Bu pencereyi kapatabilir veya sağlayıcı panonuzu açabilirsiniz.",
+    "fields": {
+      "country": "Ülke",
+      "markets": "Pazarlar",
+      "categories": "Alanlar",
+      "businessType": "İşletme türü",
+      "businessTypeNote": "İşletme bilgileri",
+      "marketScope": "Pazar kapsamı",
+      "riskSignals": "Risk sinyalleri",
+      "revenueBand": "Ciro aralığı",
+      "intent": "Amaç",
+      "urgency": "Aciliyet",
+      "note": "Not",
+      "existingProvider": "Mevcut sağlayıcı",
+      "domain": "Alan",
+      "timeline": "Zaman çizelgesi"
+    }
   },
   "settings": {
     "title": "Ayarlar",
@@ -567,7 +523,7 @@
   },
   "termine": {
     "title": "Randevular ve <accent>lead'ler</accent>.",
-    "sub": "Planlanmış ilk görüşmeler. Kimlik ve talep bilgilerini içeren dosya rezervasyondan itibaren sizindir. Her rezervasyon faturalanmış bir lead’dir.",
+    "sub": "Planlanan görüşmeler. Kimlik ve talep bilgilerini içeren dosya, randevu anından itibaren sizindir. Her randevu faturalandırılan bir lead'dir.",
     "upcoming": "YAKLAŞAN",
     "past": "GEÇMİŞ",
     "leadCharged": "Lead faturalandı",
@@ -658,14 +614,15 @@
         "reason": "Rezervasyon, iletişim bilgileri paylaşılmadan önce iptal edildi.",
         "context": "Paylaşılmadı."
       }
-    }
+    },
+    "attChoiceRequired": "Lütfen randevunun nasıl geçtiğini seçin."
   },
   "intake": {
     "inviteOnlyTitle": "Sağlayıcı kaydı yalnızca davetle.",
     "inviteOnlyBody": "CompliHub360 sağlayıcıları doğrudan ekibimiz tarafından bulunur ve kişisel bir kayıt bağlantısıyla alınır. Herkese açık kayıt yoktur — her sağlayıcı, aktivasyondan önce yönergelerimize ve tüzüğümüze göre manuel incelemeden geçer.",
-    "inviteOnlyContact": "Şirketlere uyum danışmanlığı veriyor ve sağlayıcı olmak mı istiyorsun? Bize yaz: partners@complihub360.com",
+    "inviteOnlyContact": "Şirketlere uyum danışmanlığı veriyor ve sağlayıcı olmak mı istiyorsunuz? Bize yazın: partners@complihub360.com",
     "title": "Sağlayıcı kaydı",
-    "sub": "Firma paketini gönder — manuel olarak inceleyip doğrulamadan sonra çalışma alanını aktive ederiz.",
+    "sub": "Büro paketinizi gönderin — manuel olarak inceler ve doğrulamadan sonra çalışma alanınızı etkinleştiririz.",
     "secFirm": "Firma ve kapsam",
     "name": "Firma adı *",
     "website": "Web sitesi",
@@ -679,13 +636,19 @@
     "statutes": "Firmamızın CompliHub360 sağlayıcı yönergelerine ve tüzüğüne uyduğunu onaylıyor, gönderilen bilgilerin manuel incelenmesini kabul ediyorum.",
     "submit": "Paketi incelemeye gönder",
     "sending": "Gönderiliyor…",
-    "vettingNote": "İncelemeden sonra çalışma alanı erişimini alırsın — genellikle 2 iş günü içinde.",
+    "vettingNote": "İncelemeden sonra çalışma alanı erişiminizi alırsınız — genellikle 3 iş günü içinde.",
     "doneTitle": "Paket alındı — incelemede.",
-    "doneBody": "Teşekkürler! Ekibimiz bilgilerini sağlayıcı yönergelerine göre inceliyor. Genellikle 2 iş günü içinde haber alırsın. Çalışma alanın aktivasyona kadar pasif kalır.",
+    "doneBody": "Teşekkürler! Ekibimiz bilgilerinizi sağlayıcı yönergelerine göre inceliyor. Genellikle 3 iş günü içinde bizden haber alırsınız. Çalışma alanınız etkinleştirilene kadar pasif kalır.",
     "doneNote": "Sorular? partners@complihub360.com",
     "errorTitle": "Gönderim başarısız",
-    "errorBody": "Paket gönderilemedi. Kayıt bağlantını kontrol et veya tekrar dene — ya da partners@complihub360.com ile iletişime geç.",
-    "titleNote": "Rezervasyondan önce kullanıcılar sizi onaylı alanlarınız ve bölgenizle „Verified Provider A/B/C“ olarak görür; bu başlığı CompliHub360 oluşturur, sizin yazmanız gerekmez."
+    "errorBody": "Paket gönderilemedi. Kayıt bağlantınızı kontrol edin veya tekrar deneyin — ya da partners@complihub360.com adresine yazın.",
+    "titleNote": "Rezervasyondan önce kullanıcılar sizi onaylı alanlarınız ve bölgenizle „Verified Provider A/B/C“ olarak görür; bu başlığı CompliHub360 oluşturur, sizin yazmanız gerekmez.",
+    "nameShort": "Büro adı",
+    "statutesShort": "Sağlayıcı yönergeleri ve tüzüğü",
+    "errors": {
+      "name": "Lütfen büronuzun adını girin (en az 2 karakter).",
+      "statutes": "Paketinizi göndermek için lütfen sağlayıcı yönergelerini ve tüzüğü onaylayın."
+    }
   },
   "application": {
     "title": "Başvuru",
@@ -709,7 +672,8 @@
       "complete": "Tamam",
       "open": "Açık",
       "ready": "Hazır",
-      "notReady": "Henüz mümkün değil"
+      "notReady": "Henüz mümkün değil",
+      "inReview": "Gönderildi · incelemede"
     },
     "account": {
       "name": "Şirket adı",
@@ -735,15 +699,18 @@
       "representative": "Temsile yetkili kişi",
       "representativeTitle": "Görev",
       "insuranceProvider": "Sigorta şirketi",
-      "insuranceValidUntil": "Sigorta geçerlilik tarihi"
+      "insuranceValidUntil": "Sigorta geçerlilik tarihi",
+      "taxIdHint": "“Belgeler” bölümünde girilir ve kontrol edilir. İki kez girmezsiniz.",
+      "taxIdGo": "Belgelere git",
+      "taxIdEmpty": "Henüz girilmedi"
     },
     "services": {
       "intro": "Her hizmet bir gövdedir; altındaki ülkeler onay istediğiniz pazarlardır. Yeni ülkeler «talep edildi» olarak başlar ve ülke bazında incelenir.",
       "add": "Hizmet ekle",
       "addCountry": "Ülke ekle",
       "countryPlaceholder": "ISO-2, örn. AT",
-      "codePlaceholder": "Hizmet kodu, örn. tax-vat.returns",
-      "namePlaceholder": "Hizmet adı",
+      "codePlaceholder": "Hizmet",
+      "namePlaceholder": "Sizin verdiğiniz ad (isteğe bağlı)",
       "licenceHint": "Vergi ve hukuk danışmanlığı için inceleme, ülke bazında bir ruhsat ister.",
       "allowanceHint": "Kota: planınız henüz seçilmedi. Ana kategori sayısı şimdi değil, aktivasyon sırasında plana göre kontrol edilir.",
       "allowanceError": "Planınız bunun için gerekenden daha az ana kategori kapsıyor.",
@@ -769,7 +736,13 @@
         "paused": "Duraklatıldı",
         "retired": "Devre dışı"
       },
-      "addFailed": "Hizmeti ekleyemedik"
+      "addFailed": "Hizmeti ekleyemedik",
+      "searchPlaceholder": "Ada göre arayın, örn. KDV, EPR, KVKK",
+      "searchHint": "Birkaç harf yazın ve listeden bir hizmet seçin. Ülkeler daha sonra hizmet başına eklenir.",
+      "searchEmpty": "Eşleşen hizmet yok. Başka bir kelime deneyin veya sizinki eksikse bize yazın.",
+      "alreadyListed": "zaten eklendi",
+      "catalogLoading": "Hizmet listesi yükleniyor…",
+      "catalogFailed": "Hizmet listesi yüklenemedi, bu yüzden şu anda hiçbir şey eklenemiyor."
     },
     "coverageStatus": {
       "pending": "Talep edildi",
@@ -811,7 +784,8 @@
       "registryUnavailable": "Sicile şu anda ulaşılamıyor. İnceleme ekibi belge üzerinden karar verecek.",
       "reviewerHint": "İnceleme ekibi sicil kaydı üzerinden karar verir — yükleme gerekmez.",
       "licenceHint": "Göndermeden önce değil, aktivasyondan önce gerekli.",
-      "uploadedOn": "{{date}} tarihinde yüklendi"
+      "uploadedOn": "{{date}} tarihinde yüklendi",
+      "vatTooShort": "Lütfen KDV numaranızın tamamını girin, örneğin DE123456789."
     },
     "agreements": {
       "intro": "Her onay sürüm, dil, ad ve görevle kaydedilir. Yeni bir sürüm eskisinin yerini alır ama onu silmez — bir rezervasyon anındaki durum kanıtlanabilir kalır.",
@@ -920,7 +894,16 @@
         "services": "{{countries}} ülkede {{services}} hizmet",
         "evidence": "Sicil kaydı, sigorta, KDV numarası",
         "agreements": "{{total}} onaydan {{done}} tanesi"
-      }
+      },
+      "lockedHint": "“Hâlâ eksik” altındaki her şey tamamlandığında gönderebilirsiniz. Oraya gitmek için bir maddeyi seçin.",
+      "inReviewTitle": "Dosyanız gönderildi",
+      "inReviewBody": "{{date}} tarihinde gönderildi. CompliHub360’tan bir kişi dosyanızı inceliyor. Şimdilik bir şey yapmanız gerekmiyor. Durumu Verification Center’da izleyebilirsiniz; başka bir şeye ihtiyaç duyarsak size e-posta göndeririz.",
+      "inReviewBodyNoDate": "CompliHub360’tan bir kişi dosyanızı inceliyor. Şimdilik bir şey yapmanız gerekmiyor. Durumu Verification Center’da izleyebilirsiniz; başka bir şeye ihtiyaç duyarsak size e-posta göndeririz.",
+      "receiptSent": "{{email}} adresine bir onay gönderiliyor.",
+      "receiptNotSent": "Onay e-postası gönderilemedi. Dosyanız yine de gönderildi; lütfen e-postayı beklemeyin.",
+      "failedTitle": "Dosyanız gönderilmedi",
+      "failedBody": "İnceleme ekibine hiçbir şey ulaşmadı. Girdileriniz kaydedildi. Lütfen tekrar deneyin; sorun sürerse bize ulaşın.",
+      "retry": "Tekrar dene"
     },
     "missing": {
       "account": {
@@ -1020,12 +1003,18 @@
       "approvedFrom": "onaylandı, {{date}} tarihinden itibaren",
       "plannedFrom": "{{date}} tarihinden itibaren planlandı",
       "plannedShort": "Değişiklik planlandı",
-      "withdrawFields": "Geri çek: {{fields}}"
+      "withdrawFields": "Geri çek: {{fields}}",
+      "numberInvalid": "Lütfen 0 veya daha büyük bir sayı girin ya da alanı boş bırakın."
     },
     "errors": {
       "serviceExists": "Bu hizmet zaten listenizde.",
       "serviceCodeFixed": "Bir hizmetin kategorisi değiştirilemez. Bu hizmeti sonlandırın ve yerine yeni bir hizmet ekleyin.",
-      "serviceRetired": "Bu hizmet sonlandırıldı ve artık düzenlenemez."
+      "serviceRetired": "Bu hizmet sonlandırıldı ve artık düzenlenemez.",
+      "serviceCode": "Lütfen listeden bir hizmet seçin.",
+      "serviceCodeUnknown": "Bu hizmet artık listemizde yok. Lütfen başka bir hizmet seçin.",
+      "countryCode": "Lütfen iki harfli bir ülke kodu girin, örneğin AT.",
+      "countryListed": "{{country}} bu hizmet için zaten listede. Lütfen başka bir ülke girin.",
+      "agreementName": "Kabul etmek için lütfen adınızı girin."
     },
     "saveFailed": {
       "heading": "Değişikliklerinizi kaydedemedik",
@@ -1042,6 +1031,7 @@
       "cta": "Dosyaya git · Belgeler"
     },
     "requestFor": "{{country}} için",
+    "requests": {"title_one": "{{count}} açık talep", "title_other": "{{count}} açık talep", "title_zero": "Açık talep yok", "intro": "Her talep, inceleme ekibimizin istediği ülkeyi, hizmeti ve belgeyi belirtir. Belgeyi doğrudan talebin yanından yükleyin. Başvurunuzu yeniden göndermeniz gerekmez.", "forService": "Hizmet: {{service}}", "forAccount": "Hesabınız için", "requestedOn": "{{date}} tarihinde talep edildi", "upload": "Belge yükle", "uploadFor": "{{country}} için belge yükle", "formats": "PDF, PNG veya JPEG, en fazla 20 MB", "uploadError": "Yükleme tamamlanamadı. Hiçbir şey kaydedilmedi. Lütfen tekrar deneyin.", "answeredTitle": "Yüklendi, inceleme bekliyor", "waiting": "İnceleme bekliyor"},
     "stat": {
       "status": "Hesap durumu",
       "approvals": "Onaylar",
@@ -1164,7 +1154,8 @@
       "sendFailed": {
         "heading": "Değişikliği bildiremedik",
         "message": "Girdiğiniz bilgiler hâlâ burada. Lütfen tekrar deneyin. Sorun devam ederse destek ekibiyle iletişime geçin."
-      }
+      },
+      "dateInvalid": "Lütfen olayın gerçekleştiği tarihi seçin — bugün veya daha önce."
     }
   },
   "identity": {
@@ -1281,7 +1272,8 @@
       "errAllowance": "Bu plan {{allowance}} ana kategori kapsar, hesabınızda ise {{used}} kategori yayına alınmış.",
       "errAlready": "Hâlihazırda planlanmış bir işlem var. Önce onu geri alın.",
       "errSame": "Bu zaten mevcut planınız.",
-      "errFailed": "Bu şu anda işe yaramadı. Lütfen tekrar deneyin."
+      "errFailed": "Bu şu anda işe yaramadı. Lütfen tekrar deneyin.",
+      "pickTargetRequired": "Lütfen geçmek istediğiniz planı seçin."
     }
   },
   "overview": {
@@ -1365,19 +1357,19 @@
     "goTo": "Aç",
     "booking_created": {
       "title": "Yeni randevu",
-      "body": "Bir müşteri {{slot}} için ön görüşme randevusu aldı. Dosya hazır."
+      "body": "Bir müşteri {{slot}} için görüşme planladı. Dosya hazır."
     },
     "booking_cancelled": {
       "title": "Randevu iptal edildi",
-      "body": "Müşteri {{slot}} tarihindeki ön görüşmeyi iptal etti."
+      "body": "Müşteri {{slot}} tarihindeki görüşmeyi iptal etti."
     },
     "booking_rescheduled": {
       "title": "Randevu ertelendi",
-      "body": "Müşteri ön görüşmeyi {{from}} tarihinden {{slot}} tarihine aldı."
+      "body": "Müşteri görüşmeyi {{from}} tarihinden {{slot}} tarihine taşıdı."
     },
     "appointment_reminder": {
       "title": "{{offset}} sonra randevu",
-      "body": "Ön görüşme: {{slot}}."
+      "body": "{{slot}} tarihinde görüşme."
     },
     "dispute_opened": {
       "title": "Bir müşteri bildiriminize itiraz ediyor",
@@ -1521,6 +1513,74 @@
     "eventsNote": "Olaylar gönderilmez, çekilir; 90 gün saklarız.",
     "calls": "Son çağrılar",
     "noCalls": "Henüz çağrı yok.",
-    "callsNote": "Bugün: {{count}} çağrı · {{limited}} × 429 · {{failed}} × 5xx. Günlük 90 gün tutulur; içerik ve anahtar içermez."
+    "callsNote": "Bugün: {{count}} çağrı · {{limited}} × 429 · {{failed}} × 5xx. Günlük 90 gün tutulur; içerik ve anahtar içermez.",
+    "errors": {
+      "name": "Lütfen entegrasyon için bir ad girin.",
+      "useCase": "Lütfen entegrasyona ne için ihtiyaç duyduğunuzu açıklayın.",
+      "scopes": "Lütfen en az bir veri alanı seçin.",
+      "termsLabel": "API ve entegrasyon koşulları",
+      "terms": "Talebi göndermek için lütfen API ve entegrasyon koşullarını kabul edin."
+    }
+  },
+  "invite": {
+    "eyebrow": "Sağlayıcı onboarding",
+    "titlePre": "",
+    "titleGold": "Onboarding",
+    "titlePost": " davetiniz.",
+    "steps": {
+      "account": {
+        "title": "Hesabınızı oluşturun",
+        "desc": "Bir şifre seçin. Hesabınız başvurunuzdaki e-posta adresini kullanır."
+      },
+      "profile": {
+        "title": "Şirket profili ve belgeler",
+        "desc": "Şirket bilgilerinizi tamamlayın, hangi belgelerin gerektiğini görün ve yükleyin."
+      },
+      "verification": {
+        "title": "Doğrulama",
+        "desc": "Doğrulama, bilgilerinizi ve belgelerinizi gönderdiğinizde başlar. Bunları elle inceleriz."
+      }
+    },
+    "notVerified": "Davet edilmiş olmak, şirketinizin doğrulandığı anlamına gelmez. Şirketiniz ancak bu incelemeden sonra doğrulanmış olarak gösterilir.",
+    "hello": "Hoş geldiniz",
+    "helloName": "Merhaba {{name}}",
+    "lead": "{{firm}} hesabını oluşturmak için bir şifre seçin. Girilecek mevcut bir şifre yok.",
+    "email": "E-posta",
+    "emailHint": "Bu, başvurunuzdaki adrestir. Bundan sonra onunla oturum açacaksınız.",
+    "password": "Bir şifre seçin",
+    "passwordHint": "Hesabınızı şimdi oluşturuyorsunuz. En az {{min}} karakter.",
+    "passwordShort": "Lütfen en az {{min}} karakterli bir şifre seçin.",
+    "passwordWeak": "Bu şifre tahmin edilmesi çok kolay olduğu için reddedildi. Lütfen başka bir şifre seçin.",
+    "show": "Göster",
+    "hide": "Gizle",
+    "submit": "Hesabı oluştur",
+    "sending": "Oluşturuluyor…",
+    "validUntil": "Bu davet {{date}} tarihine kadar geçerlidir.",
+    "loading": "Davetiniz kontrol ediliyor…",
+    "signIn": "Oturum aç",
+    "contact": "Bize ulaşın",
+    "failure": {
+      "exists": "Bu e-posta adresiyle zaten bir hesap var, bu yüzden burada yeni bir hesap oluşturamıyoruz. Lütfen davet e-postanızı yanıtlayın; başvurunuzu o hesaba bağlarız.",
+      "failed": "Hesap oluşturulamadı. Hiçbir şey kaybolmadı; lütfen tekrar deneyin. Sorun sürerse davet e-postanızı yanıtlayın.",
+      "signin": "Hesabınız oluşturuldu, ancak oturum açma şu anda başarısız oldu. Lütfen e-posta adresiniz ve seçtiğiniz şifreyle oturum açın."
+    },
+    "problem": {
+      "invalid": {
+        "title": "Bu davet bağlantısı geçerli değil",
+        "body": "Bağlantı eksik olabilir veya daha yeni bir davet onun yerini almış olabilir. Lütfen son e-postamızdaki bağlantıyı kullanın veya bize ulaşın."
+      },
+      "expired": {
+        "title": "Bu davetin süresi doldu",
+        "body": "Davet bağlantıları 14 gün geçerlidir. Davet e-postanızı yanıtlayın veya bize ulaşın; size yenisini göndeririz."
+      },
+      "used": {
+        "title": "Bu davet zaten kullanıldı",
+        "body": "Bu bağlantıyla bir hesap oluşturuldu. Başvurunuzdaki e-posta adresiyle oturum açabilirsiniz."
+      },
+      "unreachable": {
+        "title": "Davetinizi kontrol edemedik",
+        "body": "Bağlantı kontrol edilmedi, bu yüzden hiçbir şey değişmedi. Lütfen sayfayı birazdan yeniden yükleyin."
+      }
+    }
   }
 }

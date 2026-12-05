@@ -176,7 +176,7 @@ export function SubscriptionPage() {
         <div className="mx-auto max-w-[1140px] space-y-6">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-fg-brand">{t('subscription.eyebrow')}</p>
-            <h1 className="mt-1 max-w-3xl font-serif text-[30px] font-bold leading-tight text-fg">
+            <h1 className="mt-1 max-w-3xl font-copy text-[30px] font-bold leading-tight text-fg">
               {t(`subscription.blocked.${reason}.title`)}
             </h1>
             <p className="mt-2 max-w-2xl text-body-sm leading-relaxed text-fg-secondary">
@@ -243,7 +243,7 @@ export function SubscriptionPage() {
         <div className="mx-auto max-w-[1140px] space-y-6">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-fg-brand">{t('subscription.eyebrow')}</p>
-            <h1 className="mt-1 font-serif text-[30px] font-bold leading-tight text-fg">{t('subscription.running.title')}</h1>
+            <h1 className="mt-1 font-copy text-[30px] font-bold leading-tight text-fg">{t('subscription.running.title')}</h1>
           </div>
 
           {/* 3·V1 — das Band. `info`, nicht Gold: Accent-Gold ist in Compass
@@ -479,7 +479,7 @@ export function SubscriptionPage() {
         {/* A3 — Passungsfrage statt Kaufaufforderung. */}
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-fg-brand">{t('subscription.eyebrow')}</p>
-          <h1 className="mt-1 font-serif text-[30px] font-bold leading-tight text-fg">{t('subscription.title')}</h1>
+          <h1 className="mt-1 font-copy text-[30px] font-bold leading-tight text-fg">{t('subscription.title')}</h1>
           <p className="mt-2 max-w-[760px] text-body-sm leading-relaxed text-fg-secondary">{t('subscription.subtitle')}</p>
           {released.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -500,7 +500,7 @@ export function SubscriptionPage() {
                 onClick={() => setCadence(c)}
                 className={[
                   'rounded-md px-4 py-1.5 text-[13px] font-semibold transition-colors',
-                  cadence === c ? 'bg-brand text-fg-on-brand' : 'text-fg-secondary hover:text-fg',
+                  cadence === c ? 'bg-selected text-fg-on-selected' : 'text-fg-secondary hover:text-fg',
                 ].join(' ')}
               >
                 {t(c === 'annual' ? 'subscription.cadenceAnnual' : 'subscription.cadenceMonthly')}
@@ -511,13 +511,13 @@ export function SubscriptionPage() {
         </div>
 
         {/* C1 — drei Karten, gleiches Gewicht, kein Siegel. */}
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {plans.map((p) => (
             <section key={p.code} className="flex flex-col rounded-xl border border-stroke bg-surface px-5 py-5">
               <div className="flex-1 space-y-3">
                 <h2 className="text-[16px] font-semibold text-fg">{p.label}</h2>
                 <p className="flex items-baseline gap-1.5">
-                  <span className="font-serif text-[32px] font-bold leading-none tabular-nums text-fg">{money(priceOf(p), p.currency)}</span>
+                  <span className="font-ui text-[32px] font-bold leading-none tabular-nums text-fg">{money(priceOf(p), p.currency)}</span>
                   <span className="text-[13px] text-fg-tertiary">{t(cadence === 'annual' ? 'subscription.perYear' : 'subscription.perMonth')}</span>
                 </p>
                 <p className="text-[12px] text-fg-tertiary">{altOf(p)}</p>

@@ -154,7 +154,9 @@ export const DomainTemplateLibrary: Record<ComplianceDomain, ComplianceSubdomain
             label: 'Health & Medical Claims',
             description: 'Strict regulations surrounding advertising claims for health products.',
             triggerTags: ['health', 'supplements', 'medical'],
-            applicableBusinessModels: ['DTC'],
+            // Werbeaussagen haengen nicht am Vertriebsweg: sie gelten im eigenen
+            // Shop wie im Marktplatz-Angebot (Beta-QA 29.11.2026, S2/S3).
+            applicableBusinessModels: ['DTC', 'MARKETPLACE_SELLER'],
             riskWeight: 10,
             celex: '32006R1924',
         }

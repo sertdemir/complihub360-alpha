@@ -1,5 +1,5 @@
 import { apiFetch } from './client';
-import type { Agreement, ChecklistItem, CoverageStatus, Evidence, EvidenceRequest, HistoryEntry, LifecycleStatus, MatrixRow, Service } from './application';
+import type { Agreement, AnsweredRequest, ChecklistItem, CoverageStatus, Evidence, EvidenceRequest, HistoryEntry, LifecycleStatus, MatrixRow, Service } from './application';
 
 // ─── Review-Arbeitsplatz (Phase 2 Onboarding, Adminseite) ────────────────────
 // Gegenstueck zu services/compliance-api/src/providerReview.ts. Alle Routen
@@ -59,6 +59,7 @@ export interface ReviewDossier {
   agreements: Agreement[];
   required_agreements: string[];
   open_requests: EvidenceRequest[];
+  answered_requests?: AnsweredRequest[];
   gate: Gate;
   history: Array<HistoryEntry & { from_value?: string | null; to_value?: string | null; actor_id?: string | null }>;
 }

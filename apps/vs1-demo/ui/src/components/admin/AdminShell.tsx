@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LayoutGrid, Users, Search, ScrollText, Gauge, KeyRound } from 'lucide-react';
+import { LayoutGrid, Users, ScrollText, Gauge, KeyRound, Inbox } from 'lucide-react';
 import { Sidebar, SidebarGroup, NavItem } from '../ui/AppShell';
 import { WorkspaceMobileBar, type WorkspaceNavGroup } from '../ui/WorkspaceMobileBar';
 import { Logo } from '../ui/Logo';
@@ -11,8 +11,19 @@ import { Avatar } from '../ui/Avatar';
 
 // ─── AdminShell ───────────────────────────────────────────────────────────────
 // The internal Control-Center frame (Figma page "Admin", 2966:4): always-dark
-// AppShell with MONITOR / PLATFORM / COMPLIANCE nav and an "All systems up"
-// pill instead of the provider badges. Admin-only surface — never public nav.
+// AppShell with MONITOR / PLATFORM / COMPLIANCE nav. Admin-only surface — never
+// public nav.
+//
+// Until 2026-11-29 the header carried a green "All systems up" pill. It was a
+// fixed string: nothing measured it, and the status page it stood for is not
+// wired yet (Uptime Kuma, /admin/status "wiring scheduled"). An all-clear that
+// nobody checked is exactly the false reassurance the DNA rules out — it would
+// have said "up" through an outage. Removed on the owner's decision; it comes
+// back when a real signal feeds it, and then with a red and an unknown state.
+//
+// The search button next to it went the same day, in the mobile bar as well:
+// it had no handler. A control that does nothing teaches people not to trust
+// the ones that do.
 
 const NAV: { group: string; items: { to: string; label: string; icon: typeof LayoutGrid; count?: string }[] }[] = [
   {
@@ -26,6 +37,7 @@ const NAV: { group: string; items: { to: string; label: string; icon: typeof Lay
   {
     group: 'Platform',
     items: [
+      { to: 'applications', label: 'Applications', icon: Inbox },
       { to: 'providers', label: 'Providers', icon: Users },
       { to: 'api-access', label: 'API access', icon: KeyRound },
     ],
@@ -131,20 +143,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Below lg the rail is gone, so the bar carries the navigation: the page
-            title IS the switcher. Search stays in it; the language pair, the
-            theme and the account block sit under the open panel, where there is
-            room for them. */}
+            title IS the switcher. The language pair, the theme and the account
+            block sit under the open panel, where there is room for them. */}
         <WorkspaceMobileBar
           groups={mobileGroups}
           homeHref={base}
           fallbackTitle="Control Center"
           switchLabel="Go to"
           logo={<Logo lockup="symbol" href={null} />}
-          actions={
-            <button type="button" aria-label="Search" className="grid h-11 w-11 place-items-center rounded-lg text-fg-secondary transition-colors hover:text-fg">
-              <Search size={19} />
-            </button>
-          }
           footer={
             <div className="flex items-center gap-2.5 px-4 py-3">
               <Avatar size="md" initials="AD" tone="accent" className="shrink-0" />
@@ -158,19 +164,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           }
         />
         <header className="hidden h-15 min-h-[60px] shrink-0 items-center justify-end gap-3 border-b border-stroke px-6 lg:flex">
-          <button type="button" aria-label="Search" className="mr-1 text-fg-tertiary transition-colors hover:text-fg">
-            <Search size={18} />
-          </button>
           {langSwitch}
           <ThemeToggle size={34} />
-          {/* emerald-400 is a fill stop, not a text stop: on its own 10% tint it
-              reads 1.80 in light. The DS success ramp carries the readable one
-              (5.84), and the dot takes success-500 for the 3:1 a graphic owes
-              (3.76). Dark keeps emerald-400 throughout - it measures 6.26 there. */}
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-3 py-1 text-[12px] font-medium text-success-700 ring-1 ring-inset ring-emerald-400/30 dark:text-emerald-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-success-500 dark:bg-emerald-400" />
-            All systems up
-          </span>
         </header>
         <main className={cn('flex-1 overflow-y-auto px-4 py-5 lg:px-8 lg:py-6')}>{children}</main>
       </div>

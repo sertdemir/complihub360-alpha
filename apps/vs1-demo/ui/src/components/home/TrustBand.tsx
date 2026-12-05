@@ -50,7 +50,7 @@ export function TrustBand() {
       <div className="px-4 py-16 md:px-10 lg:py-24 lg:pl-[4.5rem] lg:pr-[max(5rem,calc((100vw-75rem)/2+5rem))]">
         <Reveal className="mx-auto flex max-w-[780px] flex-col items-center gap-3.5 text-center lg:mx-0 lg:items-start lg:text-left">
           <SectionEyebrow tone="brand">{t('trustBand.eyebrow')}</SectionEyebrow>
-          <h2 className="font-serif text-[1.75rem] font-semibold leading-[1.3] tracking-tight text-fg lg:text-[1.875rem]">
+          <h2 className="font-copy text-[1.75rem] font-semibold leading-[1.3] tracking-tight text-fg lg:text-[1.875rem]">
             {t('trustBand.title.line1')}
             <br className="hidden sm:block" />{' '}
             {t('trustBand.title.pre')}
@@ -63,7 +63,7 @@ export function TrustBand() {
           )}
         </Reveal>
 
-        <Stagger stagger={0.08} className="mx-auto mt-9 grid sm:grid-cols-2">
+        <Stagger stagger={0.08} className="mx-auto mt-9 grid grid-cols-1 sm:grid-cols-2">
           {POINT_KEYS.map((key, i) => (
             <StaggerItem
               key={key}

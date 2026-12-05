@@ -79,7 +79,7 @@ Sie gehört zum **Website Implementation Handover V1.1**. V1.0 des Handovers ist
 ## Umsetzungsstand (gemessen 2026-10-23 auf `main`)
 
 - **Wortgleich vorhanden:** alle 17 State-Texte (Heading, Message, Actions) und die Sharing-Bestätigung stehen in den englischen Sprachdateien bzw. im UI-Code (maschineller Abgleich gegen die Extraktion).
-- **Eingebaut oder bewusst zurückgestellt:** 16 von 17. „More information needed" und „Alternative available" warten auf ihre Funktionen.
+- **Eingebaut:** 17 von 17. „More information needed" steht seit 28.11.2026 je Bereich auf der Risk Map (5A), „Alternative available" im Überfällig-Hinweis der Anfrage nach „See Another Match" (11A); Privacy-Test #5 in `api.test.ts`.
 - **Erledigt:** Launch-Scope-Audit (#276), Zustände (#291), Terminologie (#297), Privacy-Tests zugeordnet (#300).
 - **Availability, Schritt 5:**
   - Audit am 11.10.2026. Danach:

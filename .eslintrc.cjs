@@ -40,8 +40,6 @@ module.exports = {
   },
   ignorePatterns: [
     'node_modules/',
-    // Alter, kaputt umbenannter Abhängigkeitsbaum im Repo-Wurzelverzeichnis.
-    'node_modules.broken/',
     // Build-Artefakte. apps/vs1-demo/ui/dist enthält vollständige Kopien der
     // Quellen und würde sonst jeden Befund doppelt melden.
     'dist/', '**/dist/',

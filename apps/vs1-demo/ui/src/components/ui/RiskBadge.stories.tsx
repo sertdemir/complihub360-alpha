@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { RiskBadge, RiskDot, type RiskLevel, type RiskStyle, type RiskSize } from './RiskBadge';
 
 const DESCRIPTION = `

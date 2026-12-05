@@ -6,7 +6,7 @@ import { Stepper, type StepperStep } from './Stepper';
 // ─── Wizard Surface ───────────────────────────────────────────────────────────
 // Compass "Wizard Surface" (744:2 / 751:903). Implements the brand-defining
 // THREE-LAYER PETROL doctrine: a dark petrol outer shell (topbar + stepper rail,
-// forced-dark chrome) wrapping a light inner content card (Plex-Serif headline +
+// forced-dark chrome) wrapping a light inner content card (Young-Serif headline +
 // body + footer). Composes the Stepper primitive.
 //
 // Responsive: ≥lg → petrol shell with the stepper rail (vertical or horizontal).
@@ -119,7 +119,7 @@ export function WizardSurface({
             {eyebrow && (
               <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-fg-brand">{eyebrow}</p>
             )}
-            <h2 className="font-serif text-[26px] font-bold leading-tight tracking-tight text-fg lg:text-[30px]">{title}</h2>
+            <h2 className="font-copy text-[26px] font-bold leading-tight tracking-tight text-fg lg:text-[30px]">{title}</h2>
             {description && (
               <p className="mt-2 max-w-prose text-body-sm leading-relaxed text-fg-secondary">{description}</p>
             )}

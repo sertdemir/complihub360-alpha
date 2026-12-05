@@ -59,7 +59,7 @@ export function EmptyState({ icon: Icon, title, body, cta, hint, steps }: EmptyS
           <Icon size={20} strokeWidth={1.9} />
         </span>
         <div className="min-w-0">
-          <h2 className="font-serif text-[20px] font-bold leading-tight text-fg">{title}</h2>
+          <h2 className="font-copy text-[20px] font-bold leading-tight text-fg">{title}</h2>
           {hint && <p className="mt-0.5 text-body-2xs text-fg-tertiary">{hint}</p>}
         </div>
       </div>
@@ -67,7 +67,7 @@ export function EmptyState({ icon: Icon, title, body, cta, hint, steps }: EmptyS
       <p className="mt-[18px] text-body-xs leading-relaxed text-fg-secondary [text-wrap:pretty]">{body}</p>
 
       {steps && (
-        <div className="mt-[22px] grid gap-5 border-t border-stroke-subtle pt-[22px] sm:grid-cols-3">
+        <div className="mt-[22px] grid grid-cols-1 gap-5 border-t border-stroke-subtle pt-[22px] sm:grid-cols-3">
           {steps.map((s, i) => (
             <div key={s.title} className="flex items-start gap-3">
               <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border-[1.5px] border-brand text-[11px] font-extrabold text-fg-brand">

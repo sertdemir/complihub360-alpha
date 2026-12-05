@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 // Foundations/Grid — the responsive column grid + breakpoint scale. Content
 // centers up to the container max; the 12-col grid with fluid gutters drives

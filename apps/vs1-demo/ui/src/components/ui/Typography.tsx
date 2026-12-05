@@ -17,11 +17,11 @@ export interface TypographyProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 const variantMapping: Record<TypographyVariant, string> = {
-  display: 'text-display font-serif',
-  h1: 'text-h1 font-serif',
-  h2: 'text-h2 font-serif',
-  h3: 'text-h3 font-serif',
-  body: 'text-body font-sans',
+  display: 'text-display font-title',
+  h1: 'text-h1 font-title',
+  h2: 'text-h2 font-copy',
+  h3: 'text-h3 font-copy',
+  body: 'text-body font-copy',
   'ui-small': 'text-ui-small font-sans',
   caption: 'text-caption font-sans uppercase tracking-wider',
 };

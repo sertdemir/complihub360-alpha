@@ -117,7 +117,7 @@ function AskDemo({ inView }: { inView: boolean }) {
           <motion.span
             animate={phase === 'click' ? { scale: [1, 0.9, 1] } : {}}
             transition={{ duration: 0.35 }}
-            className="inline-flex shrink-0 items-center rounded-lg bg-brand px-3.5 py-1.5 text-body-2xs font-semibold text-fg-on-brand"
+            className="inline-flex shrink-0 items-center rounded-xl btn-action-edge bg-action px-3.5 py-1.5 text-body-2xs font-semibold text-fg-on-action"
           >
             {t('howItWorks.demos.ask.cta')}
           </motion.span>
@@ -157,7 +157,7 @@ function MapDemo({ inView }: { inView: boolean }) {
         <motion.div variants={item} className="flex gap-6 border-b border-stroke-subtle pb-2.5">
           {[0, 1].map((i) => (
             <span key={i} className="flex items-baseline gap-1.5">
-              <span className="font-serif text-[19px] font-bold text-fg-accent-emphasis">
+              <span className="font-copy text-[19px] font-bold text-fg-accent-emphasis">
                 <CountUp to={Number(t(`howItWorks.demos.map.stats.${i}.value`))} run={inView} />
               </span>
               <span className="text-body-4xs font-semibold uppercase tracking-[0.06em] text-fg-tertiary">
@@ -282,7 +282,7 @@ function BookDemo({ inView }: { inView: boolean }) {
               key={i}
               variants={item}
               className={`grid h-8 place-items-center rounded-lg text-body-3xs font-semibold transition-colors duration-300 ${
-                i === 1 && picked ? 'bg-brand text-fg-on-brand' : 'border border-stroke text-fg-secondary'
+                i === 1 && picked ? 'bg-selected text-fg-on-selected' : 'border border-stroke text-fg-secondary'
               }`}
             >
               {t(`howItWorks.demos.book.slots.${i}`)}
@@ -319,7 +319,7 @@ function StageNode({ n, active, className = '' }: { n: number; active: boolean; 
       transition={{ duration: 0.45, ease: 'easeOut', delay: 0.15 }}
       className={`grid shrink-0 place-items-center rounded-full border font-bold tabular-nums transition-colors duration-300 ${
         active
-          ? 'border-brand bg-brand text-fg-on-brand'
+          ? 'border-selected bg-selected text-fg-on-selected'
           : 'border-stroke-brand bg-surface text-fg-brand dark:bg-surface-secondary'
       } ${className}`}
     >
@@ -344,7 +344,7 @@ function StageRow({ index }: { index: number }) {
             {t(`howItWorks.stages.${index}.kicker`)}
           </span>
         </span>
-        <h3 className="mt-2 font-serif text-[1.625rem] font-bold leading-snug text-fg">
+        <h3 className="mt-2 font-copy text-[1.625rem] font-bold leading-snug text-fg">
           {t(`howItWorks.stages.${index}.title`)}
         </h3>
         <p className={`mt-3 max-w-[46ch] text-body-sm leading-relaxed text-fg-secondary ${copyLeft ? 'lg:ml-auto' : ''}`}>

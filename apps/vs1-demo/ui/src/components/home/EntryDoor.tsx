@@ -34,7 +34,7 @@ function JourneyStepper() {
                 // primary-500, not bg-brand: the backdrop below is fixed-light in both
                 // themes, so a flipping token turns this dot into bright teal on a pale
                 // gold ground (1.78:1). Every sibling here is already a fixed primitive.
-                (s.done ? 'bg-primary-500' : 'border-2 border-primary-950/35 bg-transparent')
+                (s.done ? 'bg-selected' : 'border-2 border-primary-950/35 bg-transparent')
               }
             />
             {i < JOURNEY.length - 1 && <span className="h-px flex-1 bg-primary-950/25" />}
@@ -104,7 +104,7 @@ export function EntryDoor() {
                     über weiß bleibt weiß. */}
                 <div className="flex max-w-xl flex-col items-center text-center">
                   <span className="text-body-2xs font-semibold uppercase tracking-[0.18em] text-primary-500">{t('entryDoor.eyebrow')}</span>
-                  <h2 className="mt-4 font-serif text-[2rem] font-bold leading-[1.1] tracking-tight text-neutral-900 sm:text-[2.75rem] lg:text-[3rem]">
+                  <h2 className="mt-4 font-title text-[2rem] leading-[1.1] tracking-tight text-neutral-900 sm:text-[2.75rem] lg:text-[3rem]">
                     {t('entryDoor.title.pre')}<span className="text-fg-accent-emphasis">{t('entryDoor.title.highlight')}</span>{t('entryDoor.title.post')}
                   </h2>
                   <p className="mt-5 max-w-md text-body-md leading-relaxed text-neutral-700 sm:text-[17px]">

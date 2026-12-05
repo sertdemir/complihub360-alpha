@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ShieldCheck, Bell, FileText, Star, CheckCircle, AlertTriangle, XCircle, Info, Ban } from 'lucide-react';
 import { Icon } from './Icon';
 

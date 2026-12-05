@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Building2 } from 'lucide-react';
 import { Avatar } from './Avatar';
 

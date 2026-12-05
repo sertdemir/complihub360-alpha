@@ -475,7 +475,12 @@ export interface ReadinessSync {
  * Setzt providers.billing_ready und billing_block_reasons. Laeuft beim Rueckweg
  * aus dem Portal und im Watcher — nie im Buchungspfad, der liest nur.
  */
-export async function syncBillingReadiness(providerKey: string): Promise<ReadinessSync | null> {
+export async function syncBillingReadiness(
+    providerKey: string,
+    // Der Watcher prueft viele Anbieter hintereinander und reicht die
+    // Kulanzfrist herein, statt die Preistabellen je Anbieter neu zu laden.
+    opts: { curePeriodDays?: number } = {},
+): Promise<ReadinessSync | null> {
     const rows = (await supabaseApi.select('providers', { provider_key: providerKey }, { limit: 1 })) as any[];
     const p = rows[0];
     if (!p) return null;
@@ -512,7 +517,7 @@ export async function syncBillingReadiness(providerKey: string): Promise<Readine
         getActiveSubscription(providerKey),
         supabaseApi.select('provider_agreement_acceptance', { provider_key: providerKey, agreement_type: 'billing_authorization' }, { limit: 20 }) as Promise<any[]>,
         supabaseApi.select('invoices', { provider_key: providerKey, status: 'open' }, { limit: 50 }) as Promise<any[]>,
-        loadPricingConfig(),
+        opts.curePeriodDays !== undefined ? { curePeriodDays: opts.curePeriodDays } : loadPricingConfig(),
     ]);
     // Seit ADR-0006 (A2) sperrt eine faellige Rechnung erst nach der
     // Kulanzfrist. Vorher zaehlte hier jede Rechnung mit `due_at < now`, und
@@ -644,7 +649,67 @@ export async function recheckPaymentMethod(providerKey: string, actorId: string 
 }
 
 /** Ein Durchlauf des Watchers: die aeltesten Pruefungen zuerst. */
-export async function runBillingReadinessTick(shadow: boolean, batch = 25): Promise<{ synced: number; changed: number; errors: number }> {
+// ─── Takt des Abgleichs ──────────────────────────────────────────────────────
+//
+// Bis 28.11.2026 pruefte jeder Tick (alle 5 Minuten) die 25 aeltesten Anbieter
+// komplett neu — bei 25 Anbietern also jeden, jedes Mal: elf Datenbankaufrufe
+// und ein Stripe-Abruf je Anbieter, fuenf davon fuer Preistabellen, die fuer
+// alle gleich sind. Gemessen auf der Beta: 275 von rund 300 Aufrufen je Tick.
+//
+// Jetzt: Die Preistabellen laedt der Tick einmal, und ein Anbieter kommt erst
+// wieder dran, wenn seine letzte Pruefung BILLING_SYNC_MIN_AGE_MIN alt ist
+// (Standard 15 Minuten). Das betrifft nur den Auffang-Lauf hier:
+//
+//   - Eigener Anstoss, sofort: Portal-Rueckweg und „Jetzt pruefen", Abo-Start,
+//     -Wechsel und -Kuendigung, Rechnungseinzug, Abgleich einer offenen
+//     Belastung, gescheiterte Belastung. Dazu seit 28.11.2026: Zustimmung zur
+//     Abrechnung (providerApplication.acceptAgreement), jeder Lifecycle-Wechsel
+//     von oder nach `paused`/`suspended` (providerReview.lifecycle) und eine
+//     Rechnung, deren Zahlung die Rechnungsliste bei Stripe abholt (Route
+//     GET /provider/:key/invoices, nur wenn sich eine Zeile geaendert hat).
+//   - Nur ueber diesen Lauf, also bis zu 15 Minuten spaeter: der Ablauf der
+//     Kulanzfrist und eine ausserhalb des Portals entfernte Karte — beides
+//     aendert sich, ohne dass eine Stelle im Code davon erfaehrt. Dazu jeder
+//     eigene Anstoss, dessen Abgleich gescheitert ist: Die Stellen fangen den
+//     Fehler ab, damit ihre eigentliche Aktion steht. Wer hier schneller sein
+//     muss, gibt der Stelle ihren eigenen Anstoss — nicht diesem Lauf einen
+//     kuerzeren Takt.
+//   - Gar nicht ueber diesen Lauf: pausierte und gesperrte Anbieter (Filter
+//     unten). `account_paused` kommt allein ueber den Anstoss beim
+//     Lifecycle-Wechsel in die Spalten oder wenn der Anbieter selbst prueft.
+//     Scheitert dieser Anstoss, holt ihn deshalb niemand nach: Er schreibt
+//     den Fehler ins Protokoll (`billing_readiness_sync_failed`, Fehlercode
+//     ERR_BILLING_SYNC_AFTER_LIFECYCLE). Entscheidung 28.11.2026:
+//     protokollieren, diesen Lauf nicht auf pausierte Konten erweitern.
+//
+// Die Buchung selbst fragt die Karte live bei Stripe ab; ein veraltetes
+// „bereit" fuehrt nie zu einer Buchung ohne Zahlungsmittel.
+//
+// `batch` begrenzt weiter, wie viele Anbieter ein Tick prueft. Mit 25 je Tick
+// und 15 Minuten haelt der Takt bis 75 Anbieter; darueber wird das Alter je
+// Anbieter laenger, wie vorher auch (1.000 Anbieter: gut drei Stunden).
+
+/** Fruehestens so lange nach der letzten Pruefung nimmt der Watcher einen Anbieter wieder auf. */
+export function billingSyncMinAgeMs(): number {
+    const raw = process.env.BILLING_SYNC_MIN_AGE_MIN;
+    const n = raw === undefined || raw.trim() === '' ? NaN : Number(raw);
+    return (Number.isFinite(n) && n >= 0 ? n : 15) * 60_000;
+}
+
+// Ein Tick braucht ein paar Sekunden. Ohne Spielraum waere eine Pruefung von
+// 12:00:08 um 12:15:00 „erst 14:52 alt" und kaeme erst um 12:20 dran — aus 15
+// Minuten wuerden 20.
+const SYNC_AGE_SLACK_MS = 60_000;
+
+/** Faellig: nie geprueft, Zeitstempel unlesbar oder aelter als die Mindestzeit. */
+export function billingSyncDue(syncedAt: unknown, nowMs: number, minAgeMs: number): boolean {
+    if (!syncedAt) return true;
+    const t = Date.parse(String(syncedAt));
+    if (!Number.isFinite(t)) return true;
+    return nowMs - t >= minAgeMs - Math.min(SYNC_AGE_SLACK_MS, minAgeMs / 2);
+}
+
+export async function runBillingReadinessTick(shadow: boolean, batch = 25, nowMs = Date.now()): Promise<{ synced: number; changed: number; errors: number }> {
     const out = { synced: 0, changed: 0, errors: 0 };
     if (!isStripeConfigured()) return out;
     let providers: any[];
@@ -654,10 +719,20 @@ export async function runBillingReadinessTick(shadow: boolean, batch = 25): Prom
         out.errors++;
         return out;
     }
+    const minAgeMs = billingSyncMinAgeMs();
     const due = providers
         .filter((p) => p.stripe_customer_id && ['active', 'limited', 'approved_pending_activation'].includes(String(p.lifecycle_status)))
+        .filter((p) => billingSyncDue(p.billing_synced_at, nowMs, minAgeMs))
         .sort((a, b) => String(a.billing_synced_at ?? '').localeCompare(String(b.billing_synced_at ?? '')))
         .slice(0, batch);
+    if (!due.length) return out;
+
+    // Einmal je Tick statt einmal je Anbieter. Scheitert das Laden, laedt jeder
+    // Abgleich selbst wie bisher — und meldet seinen Fehler dort.
+    let curePeriodDays: number | undefined;
+    if (!shadow) {
+        try { curePeriodDays = (await loadPricingConfig()).curePeriodDays; } catch { curePeriodDays = undefined; }
+    }
     for (const p of due) {
         try {
             if (shadow) {
@@ -665,7 +740,7 @@ export async function runBillingReadinessTick(shadow: boolean, batch = 25): Prom
                 out.synced++;
                 continue;
             }
-            const r = await syncBillingReadiness(p.provider_key);
+            const r = await syncBillingReadiness(p.provider_key, { curePeriodDays });
             out.synced++;
             if (r?.changed) out.changed++;
         } catch (err) {

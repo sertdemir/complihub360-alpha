@@ -2,15 +2,16 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import type { PenaltyCeiling } from '@complihub/compliance-engine';
+import type { PenaltyCeiling, AssessmentRecord } from '@complihub/compliance-engine';
 import { describeCeiling, penaltyText } from '../lib/penaltyCeiling';
 import { cadenceLabel, obligationLabel } from '../lib/obligationText';
 import { saveWizardSession, fetchSessions, type SessionRowData } from '../api/sessions';
+import { StorageLocations } from '../components/results/StorageLocations';
 import { lawsOf, runSearch, type AnonProvider, type SearchCoverage, type SearchLaw } from '../api/search';
 import { coverageGaps, isLimitedCoverage } from '../lib/matchState';
 import { LimitedCoverageCard, OneMatchGuest, ProviderStateHead } from '../components/results/ProviderStates';
 import { useApiData } from '../lib/useApiData';
-import { referenceOf } from '../api/client';
+import { ApiError, referenceOf } from '../api/client';
 import { useAuthStore } from '../store/useAuthStore';
 import { Lock, ArrowRight, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { Logo } from '../components/ui/Logo';
@@ -19,9 +20,10 @@ import type { SearchProfile } from '../components/wizard/WizardContext';
 import { Button } from '../components/ui/Button';
 import { Banner } from '../components/ui/Banner';
 import { SessionSnapshot, type SnapshotRow } from '../components/user/SessionSnapshot';
-import { ObligationClusters, settledByWizard, type ClusterRow } from '../components/results/ObligationClusters';
+import { ObligationClusters, bestWizardQuestion, areaHints, type ClusterRow } from '../components/results/ObligationClusters';
 import { OutsideFitProviders, type OutsideProvider } from '../components/results/OutsideFitProviders';
 import { AnswersDrawer } from '../components/user/AnswersDrawer';
+import { AreaInfoNeeded } from '../components/results/AreaInfoNeeded';
 import { MatchBasis } from '../components/user/PartnerCard';
 import { PartnerDrawer } from '../components/user/PartnerDrawer';
 import { loadBookingsByKey, type BookingByKey } from '../components/user/DomainProviders';
@@ -54,6 +56,7 @@ import {
 } from '../components/results/MarketRequest';
 import { topMatches } from '../lib/topMatches';
 import { priorityOf, type Priority } from '../lib/priority';
+import { fetchSavedProviders, saveProvider, forgetProvider } from '../api/savedProviders';
 import { slugForSubdomain } from '../lib/areaProfiles';
 import { DOMAIN_BY_SLUG } from '../lib/domains';
 import { ComplianceDomain } from '@complihub/compliance-engine';
@@ -75,9 +78,19 @@ type State =
   | { kind: 'answer'; count: number };
 
 type Obligation = {
+  /** Aus einem Bereich, den der Nutzer NICHT gewaehlt hat (Engine-Auffuellung). */
+  outside?: boolean;
+  /** Engine-Bereich (TAX, DATA, …) — zaehlt die zusaetzlich geprueften Bereiche. */
+  domain?: string;
+  /** Bereich als Wizard-Slug — 5A nennt ihn im Hinweis je Bereich. */
+  area?: string;
   /** Engine-Template-ID ('tax-vat-registration', …). Nur auf Live-Zeilen —
    *  die Design-Fixture hat keine, ist also nicht abhakbar. */
   id?: string;
+  /** Eindeutig je Zeile (`id` wiederholt sich je Rechtsgrundlage und Phase). */
+  rowKey?: string;
+  /** Geplante Taetigkeit: keine Frist, und die Begruendung sagt "geplant". */
+  phase?: 'current' | 'planned';
   severity: Severity;
   title: string;
   detail: string;
@@ -104,6 +117,8 @@ type Obligation = {
    *  `law` traegt dann "Noch keine benannte Quelle", gedaempft und kursiv
    *  wie auf den Bereichsseiten — nie den zitatfoermigen Platzhalter. */
   noSource?: boolean;
+  /** Geprueft, weil das Unternehmen dort seinen Sitz hat — kein Absatzmarkt. */
+  seat?: boolean;
   /** Die Bussgeld-Zeile allein. Mobil steht sie unter der Quelle (Canvas
    *  N1); `detail` bleibt fuer das PDF die zusammengesetzte Zeile. */
   penalty?: string;
@@ -182,17 +197,28 @@ export function prioritiesCoveredBy(
 
 /** Engine-Pflichten → Tabellenzeilen. Nur Pflichten mit `severity` zaehlen;
  *  die uebrigen sind Knowledge-Treffer ohne Bewertung. */
-export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, locale: string): Obligation[] {
+export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, locale: string, phases?: Record<string, 'current' | 'planned' | 'both'>): Obligation[] {
   // Fruehere API-Staende lieferten den Platzhalter noch als `source`; die
   // Pruefung haengt deshalb am Scope, nicht daran, dass `source` leer ist.
   const keineNorm = t('common:compliance.area.fact.noNamedSource', { defaultValue: 'No named source yet' });
   return laws.filter((l) => l.severity).map((l) => ({
     id: l.id,
+    // Nur ein ausdrueckliches false: aeltere API-Staende kennen `focus` nicht.
+    outside: l.focus === false || undefined,
+    domain: l.domain,
+    area: areaSlugOfLaw(l) ?? undefined,
     noSource: l.source_scope === 'placeholder' || undefined,
+    seat: l.basis === 'establishment' || undefined,
     severity: l.severity as Severity,
     // Der Engine-Titel ist englisch; die Sprachdateien fuehren ihn fuer alle
     // Pflichten (markets.obligations.<id>, Waechter: obligationText.test.ts).
-    title: obligationLabel(t, l.id, l.title),
+    // Wo die Pflicht in einem Land anders heisst (CW-F04: in den USA gibt es
+    // keine Mehrwertsteuer), fuehrt die Engine einen eigenen Schluessel.
+    title: l.title_key
+      ? t(`common:markets.obligationsByMarket.${l.title_key}`, { defaultValue: l.title })
+      : obligationLabel(t, l.id, l.title),
+    rowKey: l.key ?? l.id,
+    phase: l.phase ?? undefined,
     // Rechtsgrundlage zuerst, Bußgeld danach. Das DNA-Addendum V2 verlangt,
     // dass Strafhöhen nicht der primäre Untertitel jeder Pflicht sind —
     // zugänglich bleiben sie, führend sind sie nicht mehr. Der Präfix war
@@ -202,15 +228,24 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
     // etwas sie zusammenhielt: hier stand "up to EUR 30,000 per year",
     // waehrend die Obergrenze zu derselben Pflicht 7.500 EUR JE EINHEIT
     // lautete und keinen Deckel hat. Eine Quelle, ein Satz.
-    detail: [l.source_url ? null : l.source_scope === 'placeholder' ? keineNorm : l.source, bussgeldZeile(l, t, lang)]
+    detail: [l.source_url && !l.source_url_label ? null : l.source_scope === 'placeholder' ? keineNorm : l.source, bussgeldZeile(l, t, lang)]
       .filter(Boolean)
       .join(' · '),
-    sourceLabel: l.source_url ? (l.source ?? l.celex ?? undefined) : undefined,
+    // Beschriftung und Linkziel gehoeren zusammen (CW-F04): oeffnet der Link
+    // den EU-Rechtsakt hinter einer nationalen Fundstelle, heisst er auch so,
+    // und die nationale Fundstelle steht als Text daneben.
+    sourceLabel: l.source_url
+      ? (l.source_url_label ? t('euBasis', { act: l.source_url_label, defaultValue: `EU basis: ${l.source_url_label}` }) : (l.source ?? l.celex ?? undefined))
+      : undefined,
     sourceUrl: l.source_url ?? undefined,
-    market: l.markets && l.markets.length ? l.markets.join(' · ') : t('euWide'),
+    // Geplante Laender tragen den Zusatz "(planned)": die Pflicht betrifft dort
+    // eine geplante, keine heutige Taetigkeit (Core Wizard Handover v1.1).
+    market: l.markets && l.markets.length
+      ? l.markets.map((m) => (phases?.[m] === 'planned' ? `${m} (${t('plannedTag')})` : m)).join(' · ')
+      : t('euWide'),
     // Die Norm im Klartext, wenn es keine verlinkbare Fundstelle gibt —
     // sonst stuende unter dem Titel nur der Markt (Befund 2026-09-05).
-    law: l.source_url ? undefined : l.source_scope === 'placeholder' ? keineNorm : (l.source ?? undefined),
+    law: l.source_url && !l.source_url_label ? undefined : l.source_scope === 'placeholder' ? keineNorm : (l.source ?? undefined),
     penalty: bussgeldZeile(l, t, lang) ?? undefined,
     // A duty that has not started yet must not read "Ongoing · Live" — that
     // would tell the user they are already in breach. Until its start date
@@ -223,7 +258,9 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
     dueSub: withinHorizon(l.applies_from) != null
       ? t('appliesIn', { count: withinHorizon(l.applies_from) as number, defaultValue: `applies in ${withinHorizon(l.applies_from)} days` })
       : daysUntil(l.applies_from) != null ? ''   // far future: the date says enough
-      : l.due_days != null ? t('days', { count: l.due_days }) : l.due === 'Ongoing' ? t('dueLive', { defaultValue: 'Live' }) : '',
+      // Ein Plan ist nicht faellig (CW-F04): keine Tage, kein "gilt jetzt".
+      : l.phase === 'planned' ? t('duePlanned', { defaultValue: 'once you start there' })
+      : l.due_days != null ? t('days', { count: l.due_days }) : l.due === 'Ongoing' ? t('dueLive', { defaultValue: 'No fixed date' }) : '',
     dueDays: l.due_days ?? undefined,
     // Seit F1 (23.10.2026) beruht die Stufe auf den Antworten. Aeltere
     // Antworten ohne 'open' kennen nur confirmed/likely.
@@ -322,16 +359,23 @@ export function ResultsRiskMap() {
   // Termine des Nutzers je Anbieter: wo einer liegt, traegt die Karte den
   // Klarnamen statt des Pseudonyms (Stufe 3).
   const [booked, setBooked] = useState<BookingByKey>({});
+  const [reloadKey, setReloadKey] = useState(0);
+  // "Also review my existing business" (Entscheidung 30.11.2026): Das
+  // bestehende Geschaeft kommt erst nach diesem Klick in die Pruefung.
+  const [reviewExisting, setReviewExisting] = useState(false);
+  const { isLoggedIn, user } = useAuthStore();
 
+  // Nur angemeldet: ein Gast hat keine Termine, und die Anfrage endete fuer
+  // ihn in einem 401 (abgefangen, aber im Log und im Netzwerk). Meldet sich
+  // jemand auf der Seite an, laedt es nach.
   useEffect(() => {
+    if (!isLoggedIn) { setBooked({}); return; }
     let alive = true;
     loadBookingsByKey()
       .then((b) => { if (alive) setBooked(b); })
       .catch(() => { if (alive) setBooked({}); });
     return () => { alive = false; };
-  }, []);
-  const [reloadKey, setReloadKey] = useState(0);
-  const { isLoggedIn, user } = useAuthStore();
+  }, [isLoggedIn]);
   const navigate = useNavigate();
   const { i18n } = useTranslation();
   const locale = i18n.resolvedLanguage || 'en';
@@ -339,10 +383,49 @@ export function ResultsRiskMap() {
   // ?session=<id> re-queries /search with that session's stored profile.
   const [searchParams] = useSearchParams();
   const sessionId = searchParams.get('session');
+
+  // Handover 1.0 §5 "Add to Selection": die Merkliste des Nutzers. Laedt sie
+  // nicht, gibt es keinen Knopf — ein "Add" fuer etwas schon Gemerktes waere
+  // eine falsche Auskunft.
+  const [savedRefs, setSavedRefs] = useState<Set<string> | null>(null);
+  const [saveFailed, setSaveFailed] = useState<{ ref: string; full: boolean } | null>(null);
+  // Je Anbieter hoechstens eine Anfrage unterwegs: ein Doppelklick schickte
+  // sonst PUT und DELETE parallel, und der Server haette in beliebiger
+  // Reihenfolge entschieden — der Knopf zeigte dann etwas anderes als die Liste.
+  const savePending = useRef(new Set<string>());
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    let alive = true;
+    fetchSavedProviders()
+      .then((list) => { if (alive) setSavedRefs(new Set(list.flatMap((s) => (s.available ? [s.public_ref] : [])))); })
+      .catch(() => { if (alive) setSavedRefs(null); });
+    return () => { alive = false; };
+  }, [isLoggedIn]);
+  // Optimistisch umschalten, bei Fehler zurueck und sagen, dass es nicht ging.
+  const toggleSave = async (ref: string) => {
+    if (!savedRefs || savePending.current.has(ref)) return;
+    const was = savedRefs.has(ref);
+    const flip = (on: boolean) => setSavedRefs((prev) => {
+      const next = new Set(prev ?? []);
+      if (on) next.add(ref); else next.delete(ref);
+      return next;
+    });
+    savePending.current.add(ref);
+    setSaveFailed(null);
+    flip(!was);
+    try {
+      if (was) await forgetProvider(ref); else await saveProvider(ref, sessionId);
+    } catch (err) {
+      flip(was);
+      setSaveFailed({ ref, full: err instanceof ApiError && err.status === 409 });
+    } finally {
+      savePending.current.delete(ref);
+    }
+  };
   // `query` haelt fest, womit tatsaechlich gesucht wurde — der Umfang der
   // leeren Zustaende (welche Maerkte geprueft wurden) muss dieselbe Frage
   // beschreiben, nicht das lokale Profil, wenn eine Sitzung es ersetzt hat.
-  const { data: searchData, source: searchSource, loading: searchLoading, error: searchError } = useApiData<{ providers: AnonProvider[]; providersOutside: OutsideProvider[]; laws: SearchLaw[]; coverage?: SearchCoverage; session: SessionRowData | null; query: Parameters<typeof runSearch>[0] | null }>(async () => {
+  const { data: searchData, source: searchSource, loading: searchLoading, error: searchError } = useApiData<{ providers: AnonProvider[]; providersOutside: OutsideProvider[]; laws: SearchLaw[]; coverage?: SearchCoverage; phases?: Record<string, 'current' | 'planned' | 'both'>; assessment?: AssessmentRecord; session: SessionRowData | null; query: Parameters<typeof runSearch>[0] | null }>(async () => {
     let query: Parameters<typeof runSearch>[0] = profile ?? {};
     let session: SessionRowData | null = null;
     if (sessionId) {
@@ -357,7 +440,7 @@ export function ResultsRiskMap() {
         // Ohne sie stand eine Pflicht, die der Gast als "confirmed" sah,
         // beim Wiederoeffnen wieder als "likely" da. Maerkte und Bereiche
         // kommen weiter aus den Spalten — die sind massgeblich.
-        if (s) { session = s; query = { ...(s.answers ?? {}), country: s.country ?? 'DE', markets: s.markets ?? [], categories: s.categories as SearchProfile['categories'] }; }
+        if (s) { session = s; query = { ...(s.answers ?? {}), country: s.country ?? '', markets: s.markets ?? [], categories: s.categories as SearchProfile['categories'] }; }
       } catch { /* handled below */ }
       // Keine Sitzung geladen → Fehlerzustand, nicht das zuletzt lokal
       // gespeicherte Profil. Das gehoerte zu einer anderen Auswertung und
@@ -365,12 +448,13 @@ export function ResultsRiskMap() {
       // (Wizard-Audit F4).
       if (!session) throw new Error('session unavailable');
     }
+    if (reviewExisting) query = { ...query, details: { ...(query.details ?? {}), reviewExisting: true } as SearchProfile['details'] };
     const res = await runSearch(query);
     // Engine nicht gerechnet → riskMapFailed mit Referenz, nicht "keine
     // Pflichten" und auch keine Anbieter ohne die Pflichten dazu.
     const laws = lawsOf(res);
-    return { providers: res.providers, providersOutside: res.providers_outside ?? [], laws, coverage: res.coverage, session, query };
-  }, { providers: [], providersOutside: [], laws: [], session: null, query: null }, [sessionId, reloadKey]);
+    return { providers: res.providers, providersOutside: res.providers_outside ?? [], laws, coverage: res.coverage, phases: res.market_phase, assessment: res.assessment, session, query };
+  }, { providers: [], providersOutside: [], laws: [], session: null, query: null }, [sessionId, reloadKey, reviewExisting]);
   // Anbieter zaehlen nur, wenn die Engine sie geliefert hat. Bis 2026-09-22
   // stand hier beim Laden und bei einem API-Fehler eine Design-Fixture mit drei
   // erfundenen Anbietern (100/87/73 %); sie haette einem Nutzer ohne einen
@@ -422,6 +506,7 @@ export function ResultsRiskMap() {
   // darf nur stehen, wenn es stimmt. Die Seite rendert weiter sofort.
   const savedRef = useRef(false);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
+  const [savedId, setSavedId] = useState<string | null>(null);
   useEffect(() => {
     // Eine geoeffnete Sitzung ist schon gespeichert. Ohne diese Sperre legte
     // jedes Oeffnen aus dem Workspace das alte lokale Profil als neue Sitzung
@@ -431,10 +516,27 @@ export function ResultsRiskMap() {
     localStorage.setItem('ch360_last_profile', JSON.stringify(profile));
     setSaveState('saving');
     saveWizardSession(profile)
-      .then(() => setSaveState('saved'))
+      .then((id) => { setSavedId(id); setSaveState('saved'); })
       .catch(() => setSaveState('failed')); /* offline/demo — kein Anker, kein "saved" */
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Angemeldet gehoert die Seite unter die Adresse ihrer Sitzung. Ohne
+  // `?session=` oeffnete "Edit answers" einen leeren Wizard, und jedes
+  // Neuladen legte dieselben Antworten als weitere Sitzung an (Beta-QA
+  // 02.12.2026). Erst wechseln, wenn die Sitzung dem Konto wirklich gehoert —
+  // direkt nach dem Signup kann die Uebernahme noch laufen; dann bliebe unter
+  // der neuen Adresse nur "session unavailable".
+  useEffect(() => {
+    if (!isLoggedIn || !savedId || sessionId) return;
+    let alive = true;
+    fetchSessions()
+      .then((list) => {
+        if (alive && list.some((x) => x.id === savedId)) navigate(`/${locale}/results?session=${savedId}`, { replace: true });
+      })
+      .catch(() => { /* die Seite bleibt, wie sie ist */ });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoggedIn, savedId, sessionId]);
   // Antworten gelten als gespeichert, wenn das Speichern bestaetigt ist oder
   // die Suche aus einer gespeicherten Sitzung kommt.
   const answersSaved = saveState === 'saved' || !!sessionId;
@@ -495,7 +597,49 @@ export function ResultsRiskMap() {
   // Die Engine hat geantwortet — mit oder ohne Pflichten. Nur dann gibt es
   // eine Map, die man speichern kann, und eine Aussage "what applies to you".
   const hasResult = pageState === 'live' || pageState === 'none';
-  const rows: Obligation[] = isLive ? liveObligations(liveLaws, t, i18n.language, locale) : [];
+  const rows: Obligation[] = isLive ? liveObligations(liveLaws, t, i18n.language, locale, searchData.phases) : [];
+  // Was ausgewertet wurde, nach Rolle getrennt — so wie gefragt (Handover
+  // v1.1, Feedback CW-F03/F05). "Nicht bekannt" ist nicht "noch keine
+  // Verkaeufe", und ein geplantes Gruendungsland ist kein geplanter Markt.
+  const phaseLine = (() => {
+    const q = searchData.query as { markets?: string[]; details?: { marketsStatus?: string; plannedMarkets?: string[]; establishment?: string[]; plannedEstablishment?: string[] } } | null;
+    const d = q?.details;
+    if (!d) return '';
+    const codes = (xs?: string[]) => (xs ?? []).filter((x) => /^[A-Z]{2}$/.test(x));
+    const current = codes(q?.markets);
+    const planned = codes(d.plannedMarkets);
+    const plannedEst = codes(d.plannedEstablishment);
+    const undecided = (d.plannedMarkets ?? []).includes('undecided');
+    // Ohne Plan und ohne offene Angabe sagt die Zeile nichts Neues.
+    if (!planned.length && !plannedEst.length && !undecided && current.length) return '';
+    const parts = [
+      current.length ? t('header.line.sellingToday', { countries: current.join(', ') })
+        : d.marketsStatus === 'not-yet' ? t('header.line.noSalesYet')
+        : d.marketsStatus === 'not-sure' ? t('header.line.marketsUnknown')
+        : '',
+      !current.length && codes(d.establishment).length ? t('header.line.establishedIn', { countries: codes(d.establishment).join(', ') }) : '',
+      plannedEst.length ? t('header.line.plannedEstablishment', { countries: plannedEst.join(', ') }) : '',
+      planned.length ? t('header.line.plannedMarkets', { countries: planned.join(', ') })
+        : undecided ? t('header.line.plannedUndecided')
+        : '',
+    ].filter(Boolean);
+    return parts.join(' · ');
+  })();
+  // Pruefumfang und Lager (Feedback CW-F01/F02), aus der Antwort des Servers:
+  // was fuer heute geprueft wurde, was der gewaehlte Umfang auslaesst, und
+  // was zum Lager erfasst, aber nicht ausgewertet ist.
+  const scopeLines = (() => {
+    const a = searchData.assessment;
+    if (!a) return { check: '' };
+    const names = (xs: string[]) => xs.join(', ');
+    const check = a.check.mode === 'countries'
+      ? [t('header.scope.checked', { countries: names(a.check.countries) }), a.check.outside.length ? t('header.scope.outside', { countries: names(a.check.outside) }) : ''].filter(Boolean).join(' ')
+      : a.check.mode === 'all-current' && !a.check.current_markets_known ? t('header.scope.allButUnknown')
+      : a.check.mode === 'all-current' && a.assessed.current.length ? t('header.scope.all', { countries: names(a.assessed.current) })
+      : a.check.mode === 'unknown' ? t(a.check.current_markets_known ? 'header.scope.undecided' : 'header.scope.undecidedUnknown')
+      : '';
+    return { check };
+  })();
   const prioritiesCovered = (p: AnonProvider, settled: ReadonlySet<string>) => prioritiesCoveredBy(liveLaws, rows, p, settled);
   // F1: Stufe je Pflicht aus den Antworten. Aeltere Zustaende ('answer')
   // zaehlen als offen — sie sind ebenfalls noch keine Aussage.
@@ -503,9 +647,80 @@ export function ResultsRiskMap() {
     o.state.kind === 'confirmed' ? 'confirmed' : o.state.kind === 'likely' ? 'likely' : 'open';
   const clusterRows: ClusterRow[] = rows.map((o) => ({
     title: o.title, severity: o.severity, market: o.market, due: o.due, dueSub: o.dueSub,
-    sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, penalty: o.penalty,
+    sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, seat: o.seat, penalty: o.penalty,
     radar: o.radar, evidence: evidenceOf(o), supports: o.supports ?? [], decides: o.decides ?? [],
+    rowKey: o.rowKey, phase: o.phase,
+    outside: o.outside, area: o.area,
   }));
+  // Variante 1 (25.10.2026): Die Engine fuellt auf mindestens vier Bereiche
+  // auf. Die Unterzeile nennt diese Bereiche, statt nur die gewaehlten zu
+  // zaehlen und fremde Pflichten still darunter zu mischen.
+  const extraAreas = new Set(rows.filter((o) => o.outside && o.domain).map((o) => o.domain)).size;
+  // Lagerbezogene Checks aus freigegebenen Lagerregeln (Folgeauftrag Lagerung
+  // v1.3): eigene Zeilen in denselben Gruppen, mit Land, Phase und dem, was
+  // noch offen ist. Ohne freigegebene Regel entsteht hier keine Zeile — das
+  // Register der Engine ist heute leer.
+  const storageRows: ClusterRow[] = (searchData.assessment?.storage.locations ?? []).flatMap((l) => (l.checks ?? []).map((c): ClusterRow => ({
+    title: c.title,
+    severity: c.priority,
+    market: `${c.country} · ${t(`storage.phase.${c.phase}`)}`,
+    due: '—',
+    // Ein Plan ist nicht faellig, und ein Lagercheck fuehrt keine Frist.
+    dueSub: c.phase === 'planned' ? t('duePlanned', { defaultValue: 'once you start there' }) : '',
+    sourceLabel: `${c.source.authority} — ${c.source.provision}`,
+    sourceUrl: c.source.url,
+    evidence: c.state,
+    supports: [],
+    decides: [],
+    rowKey: `storage:${c.rule_id}@${c.country}:${c.phase}`,
+    phase: c.phase,
+    storage: {
+      explanation: c.explanation,
+      // Bestimmt die Ausnahme das Ergebnis, ist ihr Satz schon die Erklaerung.
+      exception: c.exception?.text && c.exception.text !== c.explanation ? c.exception.text : undefined,
+      note: c.note?.text,
+      guidance: c.source.kind === 'official_guidance',
+      open: c.open.map((o) => (o.kind === 'location' ? t(`storage.openItem.location.${c.phase}`)
+        : o.kind === 'input' ? (o.text ?? o.key)
+        : t(`storage.openItem.answer.${o.key}`, { defaultValue: o.key }))),
+    },
+  })));
+  // VAT-Regeln (Einfuhr und IOSS, deutscher Lieferort, Union OSS): eine Zeile
+  // je Regel und Folgepunkt, mit ihren Maerkten. Sie laufen mit den
+  // Lagerzeilen durch dieselben Flaechen (Risk Map, Snapshot, PDF). Eine Zeile
+  // aus einem Entwurf sagt das auf jeder Flaeche dazu.
+  storageRows.push(...(searchData.assessment?.vat?.checks ?? []).map((c): ClusterRow => ({
+    title: c.title,
+    severity: c.priority,
+    market: `${c.countries.join(', ')} · ${t(`storage.phase.${c.phase}`)}`,
+    due: '—',
+    dueSub: c.phase === 'planned' ? t('duePlanned', { defaultValue: 'once you start there' }) : '',
+    sourceLabel: c.sources[0] ? `${c.sources[0].authority} — ${c.sources[0].provision}` : undefined,
+    sourceUrl: c.sources[0]?.url,
+    evidence: c.state,
+    supports: [],
+    decides: [],
+    rowKey: `vat:${c.key}`,
+    phase: c.phase,
+    area: 'tax-vat',
+    storage: {
+      explanation: c.explanation,
+      note: c.notes.join(' ') || undefined,
+      open: c.open.map((o) => o.replace(/\.$/, '')),
+      sources: c.sources.map((s) => ({ label: `${s.authority} — ${s.provision}`, url: s.url })),
+      preview: c.draft ? t('vat.preview', { version: c.rule_version }) : undefined,
+    },
+  })));
+  clusterRows.push(...storageRows);
+  // Ausloeser und offene Punkte einer Lagerzeile in einem Text — fuer die
+  // Flaechen ohne "Why is this here?" (Snapshot, PDF). Dieselben Bausteine wie
+  // in der Gastansicht, in derselben Reihenfolge.
+  const storageText = (r: ClusterRow): string => [
+    r.storage?.preview,
+    r.storage?.exception ?? r.storage?.explanation,
+    r.storage?.note,
+    r.storage?.open.length ? `${t('why.decides')} ${r.storage.open.join('; ')}.` : '',
+  ].filter(Boolean).join(' ');
   const evidenceCounts = {
     confirmed: clusterRows.filter((r) => r.evidence === 'confirmed').length,
     likely: clusterRows.filter((r) => r.evidence === 'likely').length,
@@ -559,7 +774,11 @@ export function ResultsRiskMap() {
   // 5B: Gezaehlt wird nur, was der Knopf auch erreicht. Seit 24.10.2026
   // kennt auch die Antworten-Schublade (gespeicherte Sitzung) alle
   // Wizard-v1a-Fragen — beide Wege erreichen dieselben Fragen.
-  const settles = settledByWizard(clusterRows, { fullWizard: true, profile: searchData.query });
+  // Welche eine Frage am meisten klaert — der Hinweis nennt sie, und der Knopf
+  // oeffnet genau sie statt der Uebersicht (Feedback CW-F06).
+  const bestQuestion = bestWizardQuestion(clusterRows, { fullWizard: true, profile: searchData.query });
+  // 5A: derselbe Massstab je Bereich.
+  const areaInfo = areaHints(clusterRows, { fullWizard: true, profile: searchData.query });
 
   // Zurueck zur Marktwahl: mit gespeicherter Sitzung die Antworten-Schublade,
   // sonst der Wizard (wie "Edit answers" im Snapshot).
@@ -641,6 +860,25 @@ export function ResultsRiskMap() {
     sourceUrl: o.sourceUrl,
     sourceText: o.sourceUrl ? undefined : o.law,
   }));
+  // Lagerpruefungen gehoeren auch in die angemeldete Ansicht. Bis 03.12.2026
+  // standen sie nur in der Gastansicht: der Snapshot las allein die
+  // Pflichtenliste, die Lagerzeilen kommen aber aus `assessment.storage`.
+  // Dieselben Antworten zeigten vor dem Signup 23 Zeilen und danach 22
+  // (Beta-QA 02.12.2026, Build 48717c32). Ohne `obligationId`: eine
+  // Lagerpruefung laesst sich nicht abhaken.
+  snapshotRows.push(...storageRows.map((r): SnapshotRow => ({
+    severity: r.severity,
+    title: r.title,
+    market: r.market,
+    due: r.due,
+    dueSub: r.dueSub,
+    state: r.evidence === 'open' ? { kind: 'answer', count: Math.max(1, r.storage?.open.length ?? 0) } : { kind: r.evidence },
+    sourceLabel: r.sourceLabel,
+    sourceUrl: r.sourceUrl,
+    sourceText: r.sourceUrl ? undefined : r.sourceLabel,
+    note: storageText(r),
+    rowKey: r.rowKey,
+  })));
 
   const exportPdf = async () => {
     if (!stats) return;
@@ -648,7 +886,17 @@ export function ResultsRiskMap() {
       profile: profile ?? null,
       t,
       stats: stats.map((s2, i) => ({ value: s2.value, label: statLabel(i, s2) })),
-      obligations: pdfObligations(rows, t),
+      // Mit den Lagerpruefungen: das PDF zeigt dieselben Zeilen wie die Risk Map.
+      obligations: [...pdfObligations(rows, t), ...storageRows.map((r): PdfObligation => ({
+        severity: r.severity,
+        title: r.title,
+        // Mehrere Quellen (VAT-Regeln) stehen alle im PDF, nicht nur die erste.
+        detail: [storageText(r), r.storage?.sources && r.storage.sources.length > 1 ? r.storage.sources.map((s2) => s2.label).join('; ') : r.sourceLabel].filter(Boolean).join(' '),
+        market: r.market,
+        due: r.due,
+        dueSub: r.dueSub,
+        stateLabel: t(`state.${r.evidence}`, { defaultValue: r.evidence }),
+      }))],
     });
   };
 
@@ -728,10 +976,13 @@ export function ResultsRiskMap() {
         emptyState={stateNode || undefined}
         // Mit gespeicherter Sitzung oeffnet sich die Schublade; ohne (Fixture,
         // Gast-Profil) bleibt der Weg zum Erst-Wizard.
-        onEditAnswers={() => (sessionId && session ? setAnswersOpen(true) : navigate(`/${locale}/wizard`))}
+        onEditAnswers={() => (sessionId && session ? setAnswersOpen(true) : navigate(`/${locale}/wizard?refine=1`))}
         onProviderDetails={(ref) => { setPartnerStart('profil'); setPartnerOpen(anonProviders.find((p) => p.public_ref === ref) ?? null); }}
         onProviderBook={(ref) => { setPartnerStart('termin'); setPartnerOpen(anonProviders.find((p) => p.public_ref === ref) ?? null); }}
         providerPriorities={prioritiesCovered}
+        savedRefs={savedRefs ?? undefined}
+        saveFailed={saveFailed}
+        onToggleSave={savedRefs ? toggleSave : undefined}
         partnerDrawer={
           <PartnerDrawer
             startAt={partnerStart}
@@ -753,6 +1004,7 @@ export function ResultsRiskMap() {
             onClose={() => setAnswersOpen(false)}
             sessionId={sessionId}
             sessionLabel={session.label || t('snapshot.fallbackTitle')}
+            focusStep={bestQuestion.step}
             profile={{
               country: session.country ?? '',
               markets: session.markets ?? [],
@@ -904,7 +1156,7 @@ export function ResultsRiskMap() {
         <div className="mx-auto mt-14 max-w-3xl text-center">
           <span className="text-body-2xs font-semibold uppercase tracking-[0.16em] text-fg-brand">{t('header.eyebrow')}</span>
           {/* 3C: die Ueberschrift sagt nur, was die Antworten tragen. */}
-          <h1 className="mt-3 font-serif text-[2.75rem] font-bold leading-[1.05] tracking-tight text-fg sm:text-[3.25rem]">
+          <h1 className="mt-3 font-title text-[2.75rem] leading-[1.05] tracking-tight text-fg sm:text-[3.25rem]">
             {evidenceCounts.confirmed > 0
               ? [t('header.titleConfirmed', { count: evidenceCounts.confirmed }),
                  evidenceCounts.likely + evidenceCounts.open > 0 ? t('header.titleMore', { count: evidenceCounts.likely + evidenceCounts.open }) : null]
@@ -919,8 +1171,18 @@ export function ResultsRiskMap() {
             <p className="mt-4 text-body-md leading-relaxed text-fg-secondary">
               {/* `count`, nicht `total`: nur so waehlt i18next die Einzahl
                   ("1 Bereich im Fokus" statt "1 Bereiche"). */}
-              {t('header.subtitleProfile', { count: profile.categories?.length ?? 0 })}
+              {extraAreas > 0
+                ? t('header.subtitleChosen', { count: profile.categories?.length ?? 0, extra: extraAreas })
+                : t('header.subtitleProfile', { count: profile.categories?.length ?? 0 })}
             </p>
+          )}
+          {/* Heute und geplant getrennt, so wie gefragt (Handover v1.1). Ein
+              geplantes Land ersetzt kein heutiges und umgekehrt. */}
+          {phaseLine && (
+            <p className="mt-1 text-body-md leading-relaxed text-fg-secondary" data-testid="market-phases">{phaseLine}</p>
+          )}
+          {scopeLines.check && (
+            <p className="mt-1 text-body-md leading-relaxed text-fg-secondary" data-testid="check-scope">{scopeLines.check}</p>
           )}
           {rows.length > 0 && evidenceCounts.likely + evidenceCounts.open > 0 && (
             <p className="mt-1 text-body-md leading-relaxed text-fg-secondary">
@@ -961,30 +1223,42 @@ export function ResultsRiskMap() {
           </div>
         )}
 
-        {/* 5B (Canvas 23.10.2026): ein ruhiger Hinweis, nur wenn eine Antwort
-            im heutigen Wizard wirklich etwas klaert. Fragen, die der Wizard
-            noch nicht stellt, verspricht er nicht. */}
-        {settles > 0 && (
-          <div className="mt-10 flex flex-col gap-4 rounded-md bg-brand-light px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-body-md font-semibold text-fg">{t('hint.title')}</p>
-              <p className="mt-0.5 text-body-sm text-fg-secondary">{t('hint.message', { count: settles })}</p>
-            </div>
-            <Button
-              size="md"
-              className="shrink-0"
-              onClick={() => (canReviewAnswers ? setAnswersOpen(true) : navigate(`/${locale}/wizard?refine=1`))}
-            >
-              {t('hint.cta')}
-            </Button>
+        {/* 5A (Canvas-Wahl 28.11.2026, Figma 4416:7109) ersetzt 5B: der
+            abgenommene Zustand "More information needed" je Bereich, nur wo
+            eine Frage des heutigen Wizards dort etwas klaert. Der Knopf
+            oeffnet genau diese Frage. */}
+        {areaInfo.length > 0 && (
+          <div className="mt-10">
+            <AreaInfoNeeded
+              hints={areaInfo}
+              mapKey={sessionId ?? 'guest'}
+              onAnswer={(step) => (canReviewAnswers
+                ? setAnswersOpen(true)
+                : navigate(`/${locale}/wizard?refine=1&step=${step}`))}
+            />
           </div>
         )}
 
         {/* 4A · 1C · 2B (Canvas 23.10.2026, Figma 3881:6782): die Pflichten
             nach Beleg in drei auf- und zuklappbaren Cards. Die Stufe steht im
             Kartenkopf, nicht mehr als Spalte. */}
-        <div className={`${partial.length > 0 || settles > 0 ? 'mt-5' : 'mt-12'}`}>
+        <div className={`${partial.length > 0 || areaInfo.length > 0 ? 'mt-5' : 'mt-12'}`}>
+          {/* Lagerorte stehen am Ergebnis, nicht nur im Kopf (Folgeauftrag Lagerung). */}
+          <StorageLocations storage={searchData.assessment?.storage} />
           <ObligationClusters rows={clusterRows} />
+          {/* Am Ende der Risk Map: das bestehende Geschaeft ist ein Angebot, keine
+              stille Zugabe. Erst nach dem Klick kommt seine Pruefung dazu. */}
+          {!reviewExisting && (searchData.assessment?.existing_not_assessed?.length ?? 0) > 0 && (
+            <div data-testid="existing-business-offer" className="mt-4 flex flex-col gap-3 rounded-lg border border-stroke-subtle bg-surface-primary px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-body-md font-semibold text-fg">{t('existingBusiness.title')}</p>
+                <p className="mt-0.5 text-body-sm text-fg-secondary">
+                  {t('existingBusiness.text', { countries: (searchData.assessment?.existing_not_assessed ?? []).join(', ') })}
+                </p>
+              </div>
+              <Button variant="secondary" size="sm" onClick={() => setReviewExisting(true)}>{t('existingBusiness.action')}</Button>
+            </div>
+          )}
         </div>
 
         {/* Partners matched — echte Treffer der Engine, sonst nichts.
@@ -1037,7 +1311,7 @@ export function ResultsRiskMap() {
                     {/* A1 fuer Gaeste: der abgenommene Kopf ueber den gesperrten
                         Karten. Der Knopf rechts bleibt "… with a free account" —
                         er sagt ehrlich, dass ein Konto noetig ist. */}
-                    <h2 className="mt-2 font-serif text-[1.75rem] font-bold leading-tight text-fg">
+                    <h2 className="mt-2 font-copy text-[1.75rem] font-bold leading-tight text-fg">
                       {t('common:states.multipleProviderMatches.heading')}
                     </h2>
                     <p className="mt-1.5 text-body-sm leading-relaxed text-fg-secondary">
@@ -1055,8 +1329,8 @@ export function ResultsRiskMap() {
 
                 {/* S1 (Figma 3693:4204): begrenzte Abdeckung auch fuer Gaeste —
                     dieselbe Matrix-Karte wie mit Konto (C2), neben den Teasern. */}
-                <div className={guestLimited ? 'mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]' : 'mt-6'}>
-                <div className="grid gap-5 sm:grid-cols-3">
+                <div className={guestLimited ? 'mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]' : 'mt-6'}>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
                   {anonProviders.slice(0, 3).map((p) => (
                     <div
                       key={p.public_ref}
@@ -1088,7 +1362,7 @@ export function ResultsRiskMap() {
         <section className="border-t border-stroke-subtle bg-surface-secondary py-16">
           <div className="mx-auto max-w-2xl px-4 text-center">
             <ShieldCheck size={26} className="mx-auto text-fg-brand" />
-            <h2 className="mt-4 font-serif text-[2rem] font-bold leading-tight tracking-tight text-fg">
+            <h2 className="mt-4 font-title text-[2rem] leading-tight tracking-tight text-fg">
               {t('cta.title')}
             </h2>
             <p className="mx-auto mt-3 max-w-md text-body-md leading-relaxed text-fg-secondary">

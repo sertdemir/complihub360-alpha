@@ -52,6 +52,12 @@ export type SnapshotRow = {
   sourceUrl?: string;
   /** Rechtsgrundlage im Klartext, wenn es keine verlinkbare Fundstelle gibt. */
   sourceText?: string;
+  /** Der Ausloeser in einem Satz — bei einer Lagerpruefung der Sachverhalt,
+   *  aus dem sie folgt. Ohne ihn stuende dort nur ein Titel. */
+  note?: string;
+  /** Eindeutiger Schluessel, wenn der Titel es nicht ist: dieselbe
+   *  Lagerpruefung kann heute und geplant je eine Zeile haben. */
+  rowKey?: string;
 };
 
 const SOFT = [0.22, 1, 0.36, 1] as const;
@@ -231,7 +237,8 @@ function GroupCard({ label, sub, dot, rows, entered, offset, taskOf, statusRowOf
             "Antworten bearbeiten". */}
         {rows.map((r, i) => (
           <div
-            key={r.title}
+            key={r.rowKey ?? r.title}
+            data-testid={r.rowKey ? 'snapshot-storage-row' : undefined}
             className={'grid grid-cols-[minmax(0,1fr)_124px] items-center gap-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_128px_116px_130px] '
               + (i < rows.length - 1 ? 'border-b border-stroke-subtle' : '')}
           >
@@ -255,6 +262,7 @@ function GroupCard({ label, sub, dot, rows, entered, offset, taskOf, statusRowOf
                   r.sourceText
                 )}
               </p>
+              {r.note && <p className="mt-1 text-body-2xs text-fg-secondary">{r.note}</p>}
             </div>
             <GeltungCell state={r.state} entered={entered} index={offset + i} />
             <div className="hidden justify-center sm:flex">
@@ -277,7 +285,7 @@ function GroupCard({ label, sub, dot, rows, entered, offset, taskOf, statusRowOf
 }
 
 export function SessionSnapshot({
-  rows, providers, sessionId, title, meta, kpis, matchBasis, providerPriorities, onExportPdf, onEditAnswers, onProviderDetails, onProviderBook, answersDrawer, partnerDrawer, bookings, emptyState, providersEmptyState, providersTop,
+  rows, providers, sessionId, title, meta, kpis, matchBasis, providerPriorities, savedRefs, saveFailed, onToggleSave, onExportPdf, onEditAnswers, onProviderDetails, onProviderBook, answersDrawer, partnerDrawer, bookings, emptyState, providersEmptyState, providersTop,
 }: {
   rows: SnapshotRow[];
   providers: AnonProvider[];
@@ -295,6 +303,11 @@ export function SessionSnapshot({
   onExportPdf?: () => void;
   onEditAnswers: () => void;
   onProviderDetails: (publicRef: string) => void;
+  /** Handover 1.0 §5 "Add to Selection": gemerkte Refs und das Umschalten. */
+  savedRefs?: ReadonlySet<string>;
+  /** Der letzte Versuch ist gescheitert; `full`: die Merkliste ist voll (409). */
+  saveFailed?: { ref: string; full: boolean } | null;
+  onToggleSave?: (publicRef: string) => void;
   /** Handover 1.0 §5: "Book a Consultation" auf der Karte. */
   onProviderBook?: (publicRef: string) => void;
   /** Handover 1.0 §5: abgedeckte Pflichten der Karte je Stufe. `settled`:
@@ -425,7 +438,7 @@ export function SessionSnapshot({
                   </Link>
                   {' › '}{title}
                 </p>
-                <h1 className="mt-1.5 font-serif text-[26px] font-bold leading-tight text-fg">{title}</h1>
+                <h1 className="mt-1.5 font-copy text-[26px] font-bold leading-tight text-fg">{title}</h1>
                 <p className="mt-1 text-body-2xs text-fg-tertiary">{meta}</p>
               </div>
               {/* Beide als Textlinks — auf dieser Seite gibt es keinen einzelnen
@@ -458,7 +471,7 @@ export function SessionSnapshot({
             {/* Kennzahl-Ringe wie auf dem Dashboard (Nutzer-Vorgabe
                 2026-09-05): ohne Karte, Zahl nur im Kreis. */}
             {kpis && (
-              <motion.div variants={ITEM} className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-3">
+              <motion.div variants={ITEM} className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-3">
                 <KpiRing
                   on={entered}
                   title={t('snapshot.kpiTotal')}
@@ -505,7 +518,7 @@ export function SessionSnapshot({
                     einen neuen Ort. */}
                 {taskable && (
                   <div className={CARD + ' px-5 py-4'}>
-                    <p className="font-serif text-[20px] font-bold leading-none text-fg">
+                    <p className="font-copy text-[20px] font-bold leading-none text-fg">
                       {t('snapshot.progress', { done: nDone, total: nRel })}
                     </p>
                     <div className="mt-2.5 flex h-2 overflow-hidden rounded-full bg-stroke-subtle">
@@ -532,6 +545,9 @@ export function SessionSnapshot({
                     onDetails={() => onProviderDetails(p.public_ref)}
                     onBook={onProviderBook ? () => onProviderBook(p.public_ref) : undefined}
                     priorities={providerPriorities?.(p, settled)}
+                    saved={savedRefs?.has(p.public_ref)}
+                    onToggleSave={onToggleSave ? () => onToggleSave(p.public_ref) : undefined}
+                    saveFailed={saveFailed?.ref === p.public_ref ? (saveFailed.full ? 'full' : true) : false}
                   />
                 ))}
               </motion.aside>

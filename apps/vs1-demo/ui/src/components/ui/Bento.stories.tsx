@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TrendingUp } from 'lucide-react';
 import { BentoGrid, BentoTile } from './Bento';
 import { Stat } from './Stat';

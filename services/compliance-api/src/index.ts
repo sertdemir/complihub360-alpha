@@ -1,5 +1,6 @@
 import { searchCoverage, priceRangeOf, timelineRangeOf } from './searchCoverage.js';
 import { buildSharedSnapshot, providerSharedView, sharedPreview } from './sharedSnapshot.js';
+import { findSameSession } from './sessionReuse.js';
 import { logAccessDenied } from './accessDenied.js';
 import { createServer, IncomingMessage, ServerResponse } from "http";
 import * as crypto from "node:crypto";
@@ -7,19 +8,22 @@ import { Orchestrator } from "@complihub/task-orchestrator";
 import { createDefaultRegistry } from "@complihub/agent-registry";
 import { DefaultPolicyEngine } from "@complihub/policy-engine";
 import { createTaskContext, ComplianceCheckRequest, type TaskContext, normalizeCorrelationId, structuredLog, type AnalyticsEvent } from "@complihub360/types";
-import { generateRelevantSubdomains, factsFromAnswers, isKnownCountry, type CountryCode, type IndustryType, type BusinessModel, type EnrichedSubdomain } from "@complihub/compliance-engine";
+import { generateRelevantSubdomains, factsFromAnswers, answeredQuestions, countryPhases, assessmentOf, vatChecksFor, genericVatRowOpenByDirectImport, VAT_BASIS_BEYOND_DESTINATION, isKnownCountry, type CountryCode, type IndustryType, businessModelFromAnswers, type EnrichedSubdomain } from "@complihub/compliance-engine";
 
 import { nylasConfigured, fetchBusy, createEvent, cancelEvent, updateEventTime, calendarRefFor, subtractBusy } from './nylas.js';
 import { supabaseApi } from "./supabase.js";
 import { checkSupabaseJwt } from "./supabaseJwt.js";
 import { schemaStatus, startSchemaCheck } from "./schemaCheck.js";
+import { dependencyReport, startDependencyMonitor } from "./dependencyCheck.js";
 import { sendEmailChangeMail, sendRescheduleMail, sendCancellationMail, sendBookingMail } from "./mailer.js";
 import { handleAssistantChat, handleAssistantCheckout, handleAssistantVerify } from "./assistant.js";
 import { handleDomain } from "./domain.js";
 import { handleAuthAdopt } from "./adoption.js";
-import { handleDashboard, SLUG_TO_ENGINE } from "./dashboard.js";
+import { handleDashboard, focusDomainsFor } from "./dashboard.js";
 import { checkMarketRequest, mergeMarketRequest } from "./marketRequests.js";
 import { handleContact, resendSender, contactRateLimited } from "./contact.js";
+import { handleServiceCatalog } from "./serviceCatalog.js";
+import { handleProviderInvites, applicationRowOf, supabaseUserCreator, INVITE_PUBLIC_ROUTES } from "./providerInvites.js";
 import { hostedAuthConfigured, signState, verifyState, authUrl, exchangeCode, revokeGrant, settingsUrl } from "./nylasAuth.js";
 import { notify, notifyProviderMembers, handleNotificationsList, handleNotificationsRead } from "./notifications.js";
 import { handleBillingRun, handleBillingPreview, syncOpenInvoices, loadPricingConfig, getActiveSubscription, getDiscountCounter, cycleStartFor, quoteLeadFee, resolveLedgerStatus } from "./billing.js";
@@ -36,7 +40,8 @@ import { startSlaWatchers, runWatcherTick, issueReminder } from "./watchers.js";
 import { buildCockpit } from "./cockpit.js";
 import { ownProviderRouteKey, canAccessProvider, handleMeProvider, handleAdminLinkMember } from "./providerAuth.js";
 import { handleProviderApplication } from "./providerApplication.js";
-import { handleAgreementsRoute } from "./agreements.js";
+import { betaAgreementState, handleAgreementsRoute } from "./agreements.js";
+import { handleSavedProvidersRoute } from "./savedProviders.js";
 import { handleSubscriptionGet, handleSubscriptionSelect, handleSubscriptionSchedule, handleAdminSubscription } from "./subscriptions.js";
 import { handleProviderReview } from "./providerReview.js";
 import { bookingAffected, pausedAreasByProvider, requestOf } from "./changeImpact.js";
@@ -126,6 +131,41 @@ async function matchableRows(providerKey: string): Promise<any[]> {
 }
 
 const identityCtx = (p: any): IdentityContext => ({ providerName: p?.name ?? null, website: p?.website_url ?? null });
+
+/** Der angefragte Anbieter, wie ihn das UNTERNEHMEN vor der Buchung sehen
+ *  darf (Checklist v1.0 "Browser payload", ADR-0004): opaker public_ref,
+ *  freigegebene Bereiche, Region maskiert — nie der provider_key, der den
+ *  Namen traegt (`schmidt-partner`). Dasselbe Muster wie GET /bookings. */
+type AnonProviderView = { provider_ref: string | null; provider_descriptor: string; provider_area_codes: string[]; provider_region: string | null };
+async function anonProviderViews(keys: string[]): Promise<Map<string, AnonProviderView>> {
+    const out = new Map<string, AnonProviderView>();
+    const unique = [...new Set(keys.filter(Boolean))];
+    if (!unique.length) return out;
+    const perKey = await Promise.all(unique.map(async (k) => {
+        const p = ((await supabaseApi.select('providers', { provider_key: k }, { limit: 1 })) as any[])[0];
+        const areas = [...new Set((await matchableRows(k)).map((r: any) => r.area_code as string).filter(Boolean))].sort();
+        return { k, p, areas };
+    }));
+    const labels = await areaLabels([...new Set(perKey.flatMap((x) => x.areas))]);
+    for (const { k, p, areas } of perKey) {
+        const region = p && typeof p.region === 'string' ? maskIdentity(p.region, identityCtx(p)) : null;
+        out.set(k, {
+            provider_ref: p?.public_ref ?? null,
+            provider_descriptor: publicTitle(0, areas.map((a) => labels.get(a) ?? a), region).descriptor,
+            provider_area_codes: areas,
+            provider_region: region,
+        });
+    }
+    return out;
+}
+
+/** Eine Anfrage in der Sicht des Unternehmens: ohne provider_key, mit der
+ *  anonymen Anbieter-Sicht. Unbekannter Anbieter: alles leer, nie der Schluessel. */
+function engagementForUser(row: Record<string, unknown>, views: Map<string, AnonProviderView>): Record<string, unknown> {
+    const { provider_key: key, ...rest } = row;
+    const view = typeof key === 'string' ? views.get(key) : undefined;
+    return { ...rest, ...(view ?? { provider_ref: null, provider_descriptor: '', provider_area_codes: [], provider_region: null }) };
+}
 
 /** Freitexte eines Dossiers maskiert — das Netz beim Lesen; Schreiben wird
  *  blockiert. Laeuft durch verschachtelte Strukturen (services als
@@ -296,8 +336,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
     let authCompany: string | null = null;
     // True only for the server-to-server API key — gates admin-only routes.
     let authViaApiKey = false;
-    // True when the verified JWT carries the app-level admin role (app_metadata
-    // wins over user_metadata, mirroring the frontend's roleFromUser()).
+    // True when the verified JWT carries the app-level admin role in
+    // app_metadata. NUR app_metadata: user_metadata schreibt der Nutzer selbst
+    // (supabase.auth.updateUser), eine Rolle von dort waere selbst verliehen.
     let authIsAdmin = false;
 
     // Public routes (audit P1 #4): guest-usable by DESIGN — the funnel runs
@@ -319,6 +360,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
         ['GET', /^\/api\/v1\/provider\/magic\//],          // single-use token IS the credential
         ['POST', /^\/api\/v1\/provider\/confirm$/],
         ['POST', /^\/api\/v1\/provider\/confirm-email$/],
+        ...INVITE_PUBLIC_ROUTES,                           // Einladung: der Link ist der Ausweis
     ];
     const isPublicRoute = PUBLIC_ROUTES.some(([m, rx]) => req.method === m && rx.test(req.url || ''));
 
@@ -349,10 +391,11 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     if (typeof payload.sub === 'string') authUserId = payload.sub;
                     if (typeof payload.email === 'string') authEmail = payload.email;
                     if (payload.user_metadata && typeof payload.user_metadata.company_name === 'string') authCompany = payload.user_metadata.company_name;
-                    // App-level role lives in app_metadata.role (authoritative),
-                    // user_metadata.role as fallback — same precedence as the FE.
-                    const appRole = (payload.app_metadata && typeof payload.app_metadata.role === 'string' ? payload.app_metadata.role : undefined)
-                        ?? (payload.user_metadata && typeof payload.user_metadata.role === 'string' ? payload.user_metadata.role : undefined);
+                    // Die Rolle steht in app_metadata.role und nur dort. Bis
+                    // 2026-11-28 galt user_metadata.role als Rueckfall — damit
+                    // konnte sich jedes angemeldete Konto selbst zum Admin
+                    // machen. user_metadata ist Profil, keine Berechtigung.
+                    const appRole = payload.app_metadata && typeof payload.app_metadata.role === 'string' ? payload.app_metadata.role : undefined;
                     if (appRole === 'admin') authIsAdmin = true;
                 } else {
                     rejected = !notExpired ? 'expired' : !active ? 'not_yet_valid' : 'role';
@@ -484,6 +527,12 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
         if (await handleAgreementsRoute(req, res, { correlationId, authUserId })) return;
     }
 
+    // Gemerkte Anbieter (Handover 1.0 §5 "Add to Selection"): anonym, nicht
+    // abrechnend, der Anbieter erfaehrt nichts davon.
+    if (/^\/api\/v1\/me\/saved-providers(\/|$|\?)/.test(req.url || '')) {
+        if (await handleSavedProvidersRoute(req, res, { correlationId, authUserId }, { matchableRows, areaLabels })) return;
+    }
+
     const linkMatch = /^\/api\/v1\/admin\/provider\/([a-z0-9-]+)\/member$/.exec(req.url || '');
     if (req.method === 'POST' && linkMatch) {
         await handleAdminLinkMember(req, res, correlationId,
@@ -498,6 +547,20 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
     const forwardedIp = typeof req.headers['x-forwarded-for'] === 'string'
         ? (req.headers['x-forwarded-for'] as string).split(',')[0].trim() : (req.socket.remoteAddress || 'unknown');
     if (await handleProviderApplication(req, res, correlationId, caller, forwardedIp)) return;
+    // Leistungskatalog fuer die Auswahl im Dossier (serviceCatalog.ts).
+    if (await handleServiceCatalog(req, res, correlationId, supabaseApi)) return;
+    // Bewerbung sichten, einladen, einloesen (providerInvites.ts).
+    if (/^\/api\/v1\/(?:admin\/provider-applications|provider-invite)(?:[/?]|$)/.test(req.url || '')) {
+        if (await handleProviderInvites(req, res, correlationId, caller, {
+            db: supabaseApi,
+            send: resendSender(process.env.RESEND_API_KEY),
+            mailFrom: process.env.MAIL_FROM || 'CompliHub360 <onboarding@resend.dev>',
+            inbox: process.env.CONTACT_INBOX?.trim() || null,
+            appUrl: process.env.PUBLIC_APP_URL || 'https://staging.complihub360.com',
+            createUser: supabaseUserCreator(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY),
+            now: () => new Date(),
+        }, forwardedIp)) return;
+    }
     // Phase 7 (ADR-0010): Enterprise-API — Antrag und Schluessel des Anbieters
     // (hinter dem Ownership-Guard), Entscheidung des Teams (Admin-Gate).
     {
@@ -703,10 +766,22 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 'engagement_requests',
                 authViaApiKey ? {} : { user_id: authUserId as string },
                 { order: 'created_at.desc', limit: 50 },
-            );
+            ) as Array<Record<string, unknown> & { provider_key?: string }>;
+            // 11A "Alternative available" (Canvas-Wahl 28.11.2026): die Oberflaeche
+            // sucht nach einer verpassten Antwortfrist eine Alternative im selben
+            // Bereich und muss den angefragten Anbieter dabei ausschliessen. Die
+            // Suche kennt nur den anonymen public_ref — deshalb steht er hier an
+            // jeder Anfrage. Ein Lookup je Anbieter, nicht je Zeile.
+            // Der Server-Schluessel (Betriebssicht) sieht die Zeile wie bisher,
+            // plus Ref. Das Unternehmen bekommt den provider_key NIE: er traegt
+            // den Namen des Anbieters (Privacy-Befund 28.11.2026).
+            const views = await anonProviderViews(rows.map((r) => r.provider_key ?? ''));
+            const withRefs = authViaApiKey
+                ? rows.map((r) => ({ ...r, provider_ref: r.provider_key ? views.get(r.provider_key)?.provider_ref ?? null : null }))
+                : rows.map((r) => engagementForUser(r, views));
             res.setHeader('x-correlation-id', correlationId);
             res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ ok: true, requests: rows }));
+            res.end(JSON.stringify({ ok: true, requests: withRefs }));
         } catch {
             structuredLog('error', 'Requests list failed', { correlationId, errorCode: 'ERR_REQUESTS_LIST', severity: 'error', route: req.url });
             res.setHeader('x-correlation-id', correlationId);
@@ -1156,6 +1231,10 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
             // Belegung — der Generator oben liefert nur noch die Kandidaten.
             // Faellt Nylas aus, bleiben die Kandidaten stehen: lieber ein Slot
             // zu viel (der Anbieter sagt ab) als eine leere Buchungsseite.
+            // `calendar_checked` sagt dann aber die Wahrheit: true nur, wenn
+            // der Kalender geantwortet hat. Dem Anbieter sagen wir "Mandanten
+            // sehen nur Zeiten, an denen Sie frei sind" — gilt das gerade
+            // nicht, steht es als Fehler im Log statt als Zusicherung im JSON.
             let out = slots;
             let calendarChecked = false;
             const grant = (prov as any).nylas_grant_id as string | undefined;
@@ -1163,8 +1242,12 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 const from = Math.floor(Date.now() / 1000);
                 const to = from + 21 * 24 * 3600;
                 const busy = await fetchBusy(grant, ((prov as any).nylas_calendar_id as string) || '', from, to);
-                out = subtractBusy(slots, busy);
-                calendarChecked = true;
+                if (busy) {
+                    out = subtractBusy(slots, busy);
+                    calendarChecked = true;
+                } else {
+                    structuredLog('error', 'Calendar busy lookup failed — slots shown without the provider calendar', { correlationId, errorCode: 'ERR_CALENDAR_BUSY', severity: 'error', route: '/api/v1/p/:ref/slots', providerKey } as any);
+                }
             }
             res.writeHead(200, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ ok: true, public_ref: ref, slots: out, calendar_checked: calendarChecked, booking_open: true, reason: null, correlationId }));
@@ -1919,6 +2002,18 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         }
                     }
 
+                    // Geschlossene Beta: keine Buchung ohne die geltende Beta-Vereinbarung
+                    // (Entscheidungen 15.10. und 23.11.2026). Die Oberflaeche fragt vor dem
+                    // Workspace und vor /results; diese Pruefung ist das Netz fuer alte
+                    // Tabs und fuer den Fall, dass das Gate dort offen ausfaellt. Sie steht
+                    // nach der Wiederholungs-Pruefung, damit eine schon angelegte Buchung
+                    // weiter zurueckkommt. Ein Lesefehler landet im catch unten: lieber
+                    // keine Buchung als eine ohne Blatt.
+                    const beta = await betaAgreementState(authUserId as string, lang);
+                    if (beta.required) {
+                        fail(409, 'AGREEMENT_REQUIRED', 'The beta agreement must be accepted before booking', { agreement: 'beta', current_version: beta.current_version }); return;
+                    }
+
                     // Die Fassung, die der Nutzer gesehen hat, muss die gueltige sein.
                     const ackRows = (await supabaseApi.select('booking_acknowledgements', {}, { limit: 100 })) as any[];
                     const ack = currentAcknowledgement(ackRows, lang);
@@ -2497,7 +2592,13 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
         // polling stays until one is; the wall was never the reason.
         const providerKey = (req.url || '').split('/')[4];
         try {
-            await syncOpenInvoices(providerKey).catch(() => { /* list still renders */ });
+            const settled = await syncOpenInvoices(providerKey).catch(() => 0 /* list still renders */);
+            // Eine Rechnung, die eben auf paid/void/failed gewechselt ist, zaehlt
+            // nicht mehr als ueberfaellig. Ohne diesen Anstoss bliebe
+            // `overdue_invoice` stehen, bis der Auffang-Lauf des Watchers den
+            // Anbieter wieder aufnimmt. Nur bei einer echten Aenderung — die
+            // Liste oeffnet der Anbieter oft, der Abgleich fragt Stripe.
+            if (settled > 0) await syncBillingReadiness(providerKey).catch(() => null);
             const all = (await supabaseApi.select('invoices', { provider_key: providerKey }, { order: 'period.desc', limit: 24 })) as any[];
             // B7: ein `draft` ist bei Stripe angelegt, aber noch keine Rechnung an
             // den Anbieter — der naechste Monatslauf nimmt ihn auf. Nicht zeigen.
@@ -2815,7 +2916,8 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
         }
     } else if (req.method === 'POST' && req.url === '/api/v1/contact') {
         // Kontaktseite und /provider-apply (contact.ts). Ein Postfach, die
-        // Nachricht geht dorthin und nicht in die Datenbank.
+        // Nachricht geht dorthin und nicht in die Datenbank. Ausnahme seit
+        // 24.11.2026: die Bewerbung wird zusaetzlich abgelegt (Admin-Bereich).
         res.setHeader('x-correlation-id', correlationId);
         if (contactRateLimited(ip)) {
             res.writeHead(429, { 'Content-Type': 'application/json' });
@@ -2847,6 +2949,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 mailFrom: process.env.MAIL_FROM || 'CompliHub360 <onboarding@resend.dev>',
                 send: resendSender(process.env.RESEND_API_KEY),
                 log: async (type, payload) => { await supabaseApi.insert('event_log', { type, payload: { ...payload, correlationId } }); },
+                storeApplication: async (r, reference) => { await supabaseApi.insert('provider_applications', applicationRowOf(r, reference)); },
             }, correlationId);
             res.writeHead(outcome.status, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ ...outcome.body, correlationId }));
@@ -2913,13 +3016,35 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     res.end(JSON.stringify({ errorCode: 'VALIDATION_ERROR', message: 'guest_key or user_id required', correlationId }));
                     return;
                 }
-                const inserted = (await supabaseApi.insert('sessions', {
-                    user_id: ownerId,
-                    guest_key: d.guest_key || null,
+                const row = {
                     country: d.country || null,
                     markets: d.markets || [],
                     categories: d.categories || [],
                     answers: d.answers || {},
+                };
+                // Dieselben Antworten sind dieselbe Bewertung. Die Ergebnisseite
+                // speichert bei jedem Aufruf ohne `?session=` — nach dem Signup,
+                // nach der Einwilligung, nach "Zurueck". Bis 04.12.2026 legte
+                // jeder dieser Aufrufe eine weitere, gleiche Sitzung an: ein
+                // neues Konto hatte nach einer einzigen Gastbewertung zwei bis
+                // drei Risk Maps (Beta-Nachtest 03.12.2026, Build f3a32afe).
+                // Wiederverwendet wird nur, was dem Aufrufer gehoert: seine
+                // eigene Sitzung oder eine noch herrenlose unter seinem
+                // guest_key. Ein guest_key allein reicht nicht — derselbe
+                // Browser kann nacheinander mehreren Konten gehoert haben.
+                const existing = await findSameSession(row, ownerId, typeof d.guest_key === 'string' ? d.guest_key : null);
+                if (existing) {
+                    // Die Gastsitzung gehoert ab jetzt dem Konto (wie adoption.ts).
+                    if (ownerId && !existing.user_id) await supabaseApi.update('sessions', { id: existing.id }, { user_id: ownerId });
+                    res.setHeader('x-correlation-id', correlationId);
+                    res.writeHead(200, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ ok: true, id: existing.id, existing: true }));
+                    return;
+                }
+                const inserted = (await supabaseApi.insert('sessions', {
+                    user_id: ownerId,
+                    guest_key: d.guest_key || null,
+                    ...row,
                     risk_summary: d.risk_summary || null,
                 })) as Array<{ id: string }>;
                 await supabaseApi.insert('event_log', { type: 'session_saved', payload: { sessionId: inserted?.[0]?.id, guest: !ownerId } });
@@ -2979,7 +3104,10 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
             // Offenlegung gehoert zur Buchung (Spec B Schritt 5), nicht zur
             // Anfrage. Der Anbieter liest die Anfrage ohne Identitaet des Nutzers;
             // Ersteller und Server-Key sehen weiter alles.
-            const engagement = seite === 'provider' ? engagementForProvider(eng[0]) : eng[0];
+            // Das Unternehmen liest seine Anfrage ohne provider_key (wie /requests).
+            const engagement = seite === 'provider' ? engagementForProvider(eng[0])
+                : seite === 'user' ? engagementForUser(eng[0], await anonProviderViews([String(eng[0].provider_key ?? '')]))
+                : eng[0];
             res.setHeader('x-correlation-id', correlationId);
             res.writeHead(200, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ ok: true, engagement, messages }));
@@ -3396,29 +3524,75 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 let engineFailed = false;
                 // All requested markets the engine knows a profile for; unknown
                 // codes are dropped rather than killing the whole search.
-                const requestedMarkets: string[] = Array.isArray(requestData.structured_answers?.markets)
-                    ? requestData.structured_answers.markets
-                    : [];
-                const engineCountries = [...new Set([requestData.country || 'DE', ...requestedMarkets])]
+                //
+                // Heutige und geplante Maerkte bleiben getrennt (Core Wizard
+                // Handover v1.1): ein US-Haendler mit Plaenen fuer DE/FR bekommt
+                // US als heute und DE/FR als geplant — nicht nur US. Kein
+                // stilles 'DE' mehr, wenn gar kein Land genannt ist: dann gibt
+                // es keine Gesetze statt deutscher.
+                // Dazu das geplante Gruendungsland (CW-F05): ein Gruender ohne
+                // Verkaeufe bekommt eine Auswertung fuer sein Gruendungsland.
+                // Der Sitz wird getrennt geprueft und ist nie Absatzmarkt
+                // (Beta-QA 29.11.2026, T02): `seatCountries` bekommt nur die
+                // Pruefungen, die am Sitz haengen, und steht weder in
+                // `market_phase` noch in der Anbieter-Abdeckung.
+                //
+                // Der Pruefumfang grenzt die heutigen Laender ein (CW-F02):
+                // "nur US" wertet DE nicht still mit aus. Lagerlaender sind
+                // weder Markt noch Fakt (CW-F01); sie stehen in `assessment`
+                // als offener Punkt.
+                const scopeInput = {
+                    markets: requestData.structured_answers?.markets,
+                    country: requestData.country,
+                    details: requestData.structured_answers?.details,
+                };
+                const phases = countryPhases(scopeInput);
+                const assessment = assessmentOf(scopeInput);
+                // VAT-Regeln (Einfuhr und IOSS, deutscher Lieferort, Union OSS):
+                // im Betrieb nur freigegebene. Entwuerfe wertet die API allein
+                // in einem Test-Build aus (RULE_DRAFT_PREVIEW=1, gesetzt von den
+                // Workflows fuer Staging und Beta) und nur, wenn die Anfrage
+                // die Testansicht ausdruecklich verlangt.
+                const previewRules = process.env.RULE_DRAFT_PREVIEW === '1' && requestData.preview_rules === true;
+                assessment.vat = { preview: previewRules, checks: vatChecksFor(scopeInput, { includeDrafts: previewRules }) };
+                const engineCountries = [...new Set([...phases.current, ...phases.planned])]
                     .filter((c): c is CountryCode => isKnownCountry(String(c)));
+                const seatCountries = phases.seat.filter((c): c is CountryCode => isKnownCountry(String(c)));
+                // Je ausgewertetem Land: heute, geplant oder beides. Die Risk Map
+                // zeigt damit, ob eine Pflicht eine heutige oder eine geplante
+                // Taetigkeit betrifft.
+                const marketPhase: Record<string, 'current' | 'planned' | 'both'> = {};
+                for (const c of engineCountries) {
+                    const cur = phases.current.includes(c), pl = phases.planned.includes(c);
+                    marketPhase[c] = cur && pl ? 'both' : pl ? 'planned' : 'current';
+                }
                 // Wizard domain slugs → engine domains (focus = user-selected;
                 // always included and sorted first — interest, not proof).
                 const requestedSlugs: string[] = requestData.structured_answers?.domains
                     || requestData.structured_answers?.categories
                     || requestData.domains || [];
-                const focusDomains = [...new Set(requestedSlugs.map((s) => SLUG_TO_ENGINE[s]).filter(Boolean))];
+                const focusDomains = focusDomainsFor(requestedSlugs);
                 try {
                     // No known market at all → no laws rather than a silent DE
                     // fallback (foreign users must not see German statutes).
-                    if (engineCountries.length) {
+                    if (engineCountries.length || seatCountries.length) {
                         engineResults = generateRelevantSubdomains({
-                            countries: engineCountries,
+                            countries: [...engineCountries, ...seatCountries],
                             industry: requestData.structured_answers?.industry as IndustryType,
-                            businessModel: requestData.structured_answers?.businessModel as BusinessModel,
+                            businessModel: businessModelFromAnswers(requestData.structured_answers),
                             focusDomains,
                             // Ob eine Pflicht gilt, sagen die Antworten, nicht
                             // der Klick auf den Bereich (Wizard-Audit F1).
                             facts: factsFromAnswers(requestData.structured_answers),
+                            // Eine Zeile je Rechtsgrundlage und Phase (CW-F04):
+                            // jede Zeile traegt die Quelle, die Frist und die
+                            // Fakten IHRER Laender, nicht die des ersten Landes.
+                            perCountry: {
+                                phase: { ...marketPhase, ...Object.fromEntries(seatCountries.map((c) => [c, 'current' as const])) },
+                                seat: seatCountries,
+                                factsFor: (cs) => factsFromAnswers(requestData.structured_answers, cs),
+                                row: answeredQuestions(requestData.structured_answers?.details),
+                            },
                         });
                     }
                 } catch (engineErr) {
@@ -3453,7 +3627,17 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 //    Ranking = 0.6·Relevance + 0.3·Quality + 0.1·Priority (spec §6).
                 //    Output is ANONYMOUS: no name/website/contact — only attributes,
                 //    billing_model and a match score. Identity is revealed post-booking.
-                const country = requestData.country as string | undefined;
+                // Der Markt der Anbietersuche ist der GEPRUEFTE Markt, nicht der
+                // Firmensitz und nicht der bestehende Absatzmarkt. Bis 02.12.2026
+                // stand hier `requestData.country` — das Heimatland des Profils.
+                // Seit die Risk Map bei reiner Expansion nur die Zielmaerkte
+                // prueft (#498), suchte sie fuer "DE (planned)" weiter Anbieter
+                // fuer die USA, und die Karte sagte "Covers your market (US)"
+                // (Befund der Mitgruenderin auf Beta-Build 11e8fbf1). Reihenfolge:
+                // erster heutiger Markt der Pruefung, sonst erster geplanter,
+                // sonst das Sitzland der Pruefung. Das Heimatland nur, wenn die
+                // Pruefung gar kein bekanntes Land hat.
+                const country = (engineCountries[0] ?? seatCountries[0] ?? requestData.country) as string | undefined;
                 const rawCats: string[] = requestedSlugs;
 
                 // Sichtbarkeit kommt aus `matchable_provider_services` (§3 × §4 × §19):
@@ -3690,12 +3874,28 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     // Bereich × Markt: deckt ein freigegebener Anbieter das ab?
                     // Nur Booleans je Zelle — kein Anbieter, keine Anzahl.
                     coverage: coverage.public,
+                    // Land → 'current' | 'planned' | 'both' (Handover v1.1).
+                    market_phase: marketPhase,
+                    // Was geprueft wurde und was offen bleibt (CW-F01/F02):
+                    // Pruefumfang, Laender ausserhalb davon, Lager mit eigenem
+                    // Status. Nur Laendercodes und Statuswerte.
+                    assessment,
                     // Enriched obligations payload: severity + statute + penalty +
                     // cadence from the engine's editorial map. `state` mirrors the
                     // wizard: explicitly selected domains are 'confirmed', the
                     // score-ranked top-up domains are 'likely'.
                     laws: engineResults.map((r) => ({
                         id: r.id,
+                        // Eindeutig je Zeile; `id` ist die Vorlage und kommt
+                        // seit CW-F04 je Rechtsgrundlage und Phase einmal vor.
+                        key: r.key ?? r.id,
+                        phase: r.phase ?? null,
+                        // 'establishment' = die Zeile steht da, weil das
+                        // Unternehmen dort seinen Sitz hat, nicht weil es dort
+                        // verkauft. Die Risk Map sagt das dazu.
+                        basis: r.basis ?? null,
+                        // `<id>.<Land>`, wo die Pflicht in dem Land anders heisst.
+                        title_key: r.labelKey ?? null,
                         title: r.label,
                         description: r.description,
                         domain: r.domain,
@@ -3712,6 +3912,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         // paragraph string (EUR-Lex, work package B).
                         celex: r.celex ?? null,
                         source_url: r.sourceUrl ?? null,
+                        // Was der Link oeffnet, wenn es nicht `source` ist: der
+                        // EU-Rechtsakt hinter einer nationalen Fundstelle.
+                        source_url_label: r.sourceUrlLabel ?? null,
                         penalty: r.penalty ?? null,
                         // Der Schluessel, unter dem die UI `penalty` in der
                         // Sprache des Lesers zeigt (compliance.penaltyText.*).
@@ -3734,8 +3937,22 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         // Bis 23.10.2026: r.focus ? 'confirmed' : 'likely' —
                         // ein angeklickter Bereich galt als bestaetigt. Jetzt
                         // traegt nur eine Angabe "confirmed"; ohne Beleg "open".
-                        state: r.evidence.state,
-                        evidence: { supports: r.evidence.supports, decides: r.evidence.decides },
+                        // Die allgemeine VAT-Zeile ist nicht allein wegen des
+                        // Ziellands "likely": Bei reinem Direktversand aus einem
+                        // Drittland, den die Einfuhrregel bewertet, bleibt sie
+                        // offen und nennt genau das. Wirkt nur, wo die
+                        // Einfuhrregel wirkt (freigegeben oder Testansicht).
+                        ...(genericVatRowOpenByDirectImport(scopeInput, { id: r.id, basis: r.basis, markets: r.markets, state: r.evidence.state }, { includeDrafts: previewRules })
+                            ? { state: 'open' as const, evidence: { supports: r.evidence.supports, decides: [...r.evidence.decides.filter((d) => d !== 'establishment' && d !== 'establishment_assessment'), VAT_BASIS_BEYOND_DESTINATION] } }
+                            : { state: r.evidence.state, evidence: { supports: r.evidence.supports, decides: r.evidence.decides } }),
+                        // Ob die Pflicht aus einem gewaehlten Bereich stammt oder
+                        // aus dem Auffuellen der Engine (mind. vier Bereiche).
+                        // Die Risk Map sagt das dazu (Variante 1, 25.10.2026),
+                        // statt fremde Bereiche still unter "deine" zu mischen.
+                        // Hat der Nutzer gar keinen Bereich gewaehlt ("I'm not
+                        // sure what I need"), gibt es kein "nicht gewaehlt":
+                        // keine Zeile traegt dann den Hinweis darauf.
+                        focus: focusDomains.length ? r.focus : true,
                     })),
                 }));
             } catch (err) {
@@ -3816,6 +4033,25 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 res.end(JSON.stringify({ errorCode: 'INTERNAL', message: 'Cockpit build failed', correlationId }));
             }
         }
+    } else if (req.method === 'GET' && (req.url === '/api/v1/admin/readiness' || req.url === '/api/v1/admin/readiness?fresh=1')) {
+        // Anbindungen mit ihren Schluesseln lesend pruefen (dependencyCheck.ts).
+        // Nur Server-Key oder Admin: die Antwort nennt, was konfiguriert ist.
+        res.setHeader('x-correlation-id', correlationId);
+        if (!authViaApiKey && !authIsAdmin) {
+            res.writeHead(403, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ errorCode: 'FORBIDDEN', message: 'The readiness report is admin-only', correlationId }));
+        } else {
+            try {
+                const report = await dependencyReport(connectedCalendarGrants, { fresh: req.url.endsWith('?fresh=1') });
+                // 503 statt 200, damit ein Lauf von aussen ohne JSON-Kenntnis rot wird.
+                res.writeHead(report.ok ? 200 : 503, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ ...report, correlationId }));
+            } catch (err) {
+                structuredLog('error', 'Readiness report failed', { correlationId, errorCode: 'ERR_DEPENDENCY_CHECK', severity: 'error', route: req.url, detail: String(err).slice(0, 200) });
+                res.writeHead(500, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ errorCode: 'INTERNAL', message: 'Readiness report failed', correlationId }));
+            }
+        }
     } else if (req.method === 'POST' && req.url === '/api/v1/admin/watchers/tick') {
         // Force one SLA-watcher tick now (Beta verification) — server-to-server
         // key only. Runs the same pass the scheduler runs every WATCHERS_TICK_MS.
@@ -3861,6 +4097,12 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
     }
 });
 
+/** Die Kalenderfreigaben, an denen Buchungen haengen (eine je verbundenem Anbieter). */
+async function connectedCalendarGrants(): Promise<string[]> {
+    const rows = (await supabaseApi.selectWhere('providers', { select: 'nylas_grant_id', nylas_grant_id: 'not.is.null' }, { order: 'provider_key.asc', limit: 1000 })) as Array<{ nylas_grant_id?: unknown }>;
+    return rows.map((r) => r.nylas_grant_id).filter((g): g is string => typeof g === 'string' && g.length > 0);
+}
+
 const PORT = process.env.PORT || 3005;
 server.listen(PORT, () => {
     console.log(`Compliance API running on port ${PORT}`);
@@ -3869,4 +4111,6 @@ server.listen(PORT, () => {
     // sending mail or mutating state until explicitly switched live.
     startSlaWatchers();
     startSchemaCheck();
+    // Stuendlich: antworten Stripe, Resend, Nylas, das LLM und Supabase noch?
+    startDependencyMonitor(connectedCalendarGrants);
 });

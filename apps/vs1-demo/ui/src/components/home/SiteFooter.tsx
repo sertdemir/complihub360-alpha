@@ -136,7 +136,7 @@ export function SiteFooter() {
       <footer className="border-t border-stroke-subtle bg-surface">
       <div className="mx-auto w-full max-w-container-3xl px-4 md:px-6 lg:px-6">
         {/* Brand + link columns */}
-        <div className="grid gap-10 py-16 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-10 py-16 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Logo lockup="horizontal" href="/" className="h-[36px]" />
             <p className="mt-5 max-w-xs text-body-sm leading-relaxed text-fg-secondary">
@@ -174,7 +174,14 @@ export function SiteFooter() {
           <nav className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
             {COLUMNS.map((col) => (
               <div key={col.key}>
-                <h3 className="text-body-3xs font-semibold uppercase tracking-[0.1em] text-fg-tertiary">
+                {/* Umbrechen duerfen: die Spalten sind unter sm je eine halbe
+                    Bildschirmbreite, und „UNTERSTÜTZUNGSBEREICHE" ist ein Wort
+                    von 188 px — auf dem Telefon ragte es aus der Spalte und
+                    schob jede deutsche Seite seitlich aus dem Bild. Die
+                    Trennstelle steht als weiches Trennzeichen im deutschen Text
+                    (hyphens: auto trennte „…BE-REICHE"); break-words ist der
+                    Rueckfall fuer ein langes Wort ohne Trennstelle. */}
+                <h3 className="break-words text-body-3xs font-semibold uppercase tracking-[0.1em] text-fg-tertiary">
                   {t(`footer.columns.${col.key}.title`)}
                 </h3>
                 <ul className="mt-4 space-y-3">
@@ -211,9 +218,16 @@ export function SiteFooter() {
         {/* Markets + legal disclaimer */}
         <div className="border-t border-stroke-subtle py-10 text-center">
           <p className="mx-auto max-w-2xl text-body-sm text-fg-secondary">
-            {t('footer.markets.pre')}
-            <span className="font-semibold text-fg">{marketNames((c) => t(`common:markets.countries.${c}`, { defaultValue: c })).join(' · ')}</span>
-            {t('footer.markets.post')}
+            {/* Eine Sprache kann die Abdeckung als ganzen Satz nach Regionen
+                fassen (`footer.markets.regions`, Tuerkisch seit 05.12.2026).
+                Leer: Laenderliste aus der Marktliste wie bisher. */}
+            {t('footer.markets.regions', { defaultValue: '' }) || (
+              <>
+                {t('footer.markets.pre')}
+                <span className="font-semibold text-fg">{marketNames((c) => t(`common:markets.countries.${c}`, { defaultValue: c })).join(' · ')}</span>
+                {t('footer.markets.post')}
+              </>
+            )}
           </p>
           {/* Handover 1.0 §12B, Coverage Note: nur der zweite Satz. Der erste
               ("supports businesses across global markets") und die Liste der

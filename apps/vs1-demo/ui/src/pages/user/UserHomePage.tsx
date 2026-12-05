@@ -12,7 +12,7 @@ import { Segment } from '../../components/compliance-areas';
 import { UnitGrid, unitsPer, useCountUp, useEntered, EASE } from '../../components/ui/Stats';
 import { EmptyState } from '../../components/user/EmptyState';
 import { fetchDashboard, EMPTY_DASHBOARD, type DashboardData, type DashboardSession } from '../../api/dashboard';
-import { anonProviderLabel, fetchUserRequests, type UserRequestRow } from '../../api/requests';
+import { fetchUserRequests, type UserRequestRow } from '../../api/requests';
 import { fetchUserBookings, markOutcome, type UserBooking } from '../../api/bookings';
 import { SLUG_TO_I18N, relZeit } from './AnfragenTab';
 import { useRequestContext } from '../../lib/requestContext';
@@ -165,7 +165,7 @@ export function UserHomePage() {
   // ueber den Anbieter-Schluessel aus den Anfragen — den traegt eine Buchung
   // nicht mehr (ADR-0004); die Beschreibung sagt dasselbe direkt.
   // 3 V3: uebersetzt aus den Bereichscodes, nicht die englische Server-Zeile.
-  const { beschreibung } = useRequestContext();
+  const { beschreibung, anbieter } = useRequestContext();
   const themaVon = (b: { providerAreaCodes: string[]; providerRegion: string | null; providerDescriptor: string }) =>
     beschreibung({ areaCodes: b.providerAreaCodes, region: b.providerRegion, fallback: b.providerDescriptor });
 
@@ -231,7 +231,7 @@ export function UserHomePage() {
   // die Kennzahlen und Karten darunter ohnehin zeigen. Die Hauptaktion sitzt
   // links in der Topbar.
   const kopf = (
-    <h1 className="font-serif text-[22px] font-bold leading-tight text-fg">
+    <h1 className="font-copy text-[22px] font-bold leading-tight text-fg">
       {firstName
         ? <Trans t={t} i18nKey="home.title" values={{ name: firstName }} components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
         : t('home.titleNoName')}
@@ -347,11 +347,11 @@ export function UserHomePage() {
               Die vier Ringe sind weg: ihre Farben erklaerte nichts, und "Hohes
               Risiko" war eine Teilmenge von "Offene Pflichten". Jetzt: jedes
               Kaestchen ein Ding, jede Farbe mit ihrem Wort daneben. */}
-          <div className="mt-6 grid gap-x-12 gap-y-7 md:grid-cols-2 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="mt-6 grid grid-cols-1 gap-x-12 gap-y-7 md:grid-cols-2 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
             <div>
               <div className="flex items-baseline gap-3">
                 <p className="text-[10px] font-extrabold uppercase tracking-[0.09em] text-fg-brand">{t('home.kpiDuties')}</p>
-                <CountUp value={offen} on={entered} className="font-serif text-[30px] font-bold leading-none text-fg" />
+                <CountUp value={offen} on={entered} className="font-copy text-[30px] font-bold leading-none text-fg" />
               </div>
               {offen > 0 ? (
                 <>
@@ -380,7 +380,7 @@ export function UserHomePage() {
             <div>
                 <div className="flex items-baseline gap-3">
                   <p className="text-[10px] font-extrabold uppercase tracking-[0.09em] text-fg-brand">{t('home.kpiRequests')}</p>
-                  <CountUp value={offeneAnfragen.length} on={entered} className="font-serif text-[30px] font-bold leading-none text-fg" />
+                  <CountUp value={offeneAnfragen.length} on={entered} className="font-copy text-[30px] font-bold leading-none text-fg" />
                 </div>
                 {offeneAnfragen.length > 0 && (
                   <>
@@ -401,7 +401,7 @@ export function UserHomePage() {
             <div>
                 <div className="flex items-baseline gap-3">
                   <p className="text-[10px] font-extrabold uppercase tracking-[0.09em] text-fg-brand">{t('home.kpiRiskMaps')}</p>
-                  <CountUp value={dash.sessions.total} on={entered} className="font-serif text-[30px] font-bold leading-none text-fg" />
+                  <CountUp value={dash.sessions.total} on={entered} className="font-copy text-[30px] font-bold leading-none text-fg" />
                 </div>
                 {maerkte.length > 0 && (
                   <p className="mt-2 flex flex-wrap items-center gap-1.5 text-body-2xs text-fg-secondary">
@@ -500,7 +500,7 @@ export function UserHomePage() {
                       return (
                         <div key={r.uuid} className={'grid grid-cols-1 items-center gap-x-3 gap-y-2 py-3 sm:grid-cols-[34%_1fr_150px] ' + (i < arr.length - 1 ? 'border-b border-stroke-subtle' : '')}>
                           <div className="min-w-0">
-                            <button type="button" title={anonProviderLabel(t, r)} onClick={() => oeffneVerlauf(r.uuid)} className="block max-w-full truncate text-left text-body-xs font-bold text-fg hover:underline">{anonProviderLabel(t, r)}</button>
+                            <button type="button" title={anbieter(r)} onClick={() => oeffneVerlauf(r.uuid)} className="block max-w-full truncate text-left text-body-xs font-bold text-fg hover:underline">{anbieter(r)}</button>
                             <p className="mt-0.5 truncate text-[10.5px] text-fg-tertiary">
                               {[bereich(r.category), markt(r.country), relZeit(r.createdAt, locale)].filter(Boolean).join(' · ')}
                             </p>

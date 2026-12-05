@@ -29,7 +29,7 @@ export function ProblemRecognition() {
       <Container size="xl">
         <Reveal className="mx-auto flex max-w-[720px] flex-col items-center gap-4 text-center">
           <SectionEyebrow tone="brand">{t('problemRecognition.eyebrow')}</SectionEyebrow>
-          <h2 className="font-serif text-[2rem] font-semibold leading-tight tracking-tight text-fg lg:text-[2.5rem]">
+          <h2 className="font-title text-[2rem] leading-tight tracking-tight text-fg lg:text-[2.5rem]">
             {t('problemRecognition.title.pre')}
             <GoldWord>{t('problemRecognition.title.gold')}</GoldWord>
             {t('problemRecognition.title.post')}
@@ -56,7 +56,7 @@ export function ProblemRecognition() {
         </Reveal>
         {/* User spec 2026-08-25: the cards appear one after another, smooth —
             0.18s apart so the sequence is clearly readable, not one wave. */}
-        <Stagger stagger={0.18} className="grid gap-5 sm:grid-cols-2">
+        <Stagger stagger={0.18} className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           {Array.from({ length: CARD_COUNT }, (_, i) => (
             <StaggerItem
               key={i}
@@ -64,10 +64,10 @@ export function ProblemRecognition() {
             >
               {/* Gold serif indices — a set, not a sequence: these happen all
                   at once, not in order. */}
-              <span className="font-serif text-[1.375rem] font-bold tabular-nums text-fg-accent-emphasis">
+              <span className="font-ui text-[1.375rem] font-bold tabular-nums text-fg-accent-emphasis">
                 {String(i + 1).padStart(2, '0')}
               </span>
-              <p className="mt-3 font-serif text-[1.25rem] font-bold leading-snug text-fg">
+              <p className="mt-3 font-copy text-[1.25rem] font-bold leading-snug text-fg">
                 {t(`problemRecognition.items.${i}.title`)}
               </p>
               {/* Seit dem Handover 1.0 (§2) ist ein Schmerzpunkt im Englischen ein
@@ -84,7 +84,7 @@ export function ProblemRecognition() {
         </div>
 
         <Reveal delay={0.15}>
-          <p className="mx-auto mt-12 max-w-2xl text-center font-serif text-[1.375rem] font-semibold leading-snug text-fg-brand">
+          <p className="mx-auto mt-12 max-w-2xl text-center font-copy text-[1.375rem] font-semibold leading-snug text-fg-brand">
             {t('problemRecognition.note')}
           </p>
         </Reveal>

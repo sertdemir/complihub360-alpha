@@ -190,7 +190,7 @@ export function ApiAccessPanel({ onConfirm, onEligibility }: { onConfirm: (spec:
             </div>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-1.5">
               <Label>{t('apiAccess.scopes')}</Label>
               <div className="flex flex-wrap gap-1.5">{client.scopes.map((s) => <Badge key={s} tone="neutral" size="sm"><Mono>{s}</Mono></Badge>)}</div>
@@ -307,7 +307,7 @@ function EventsAndLog({ log, fmt }: { log: ApiAccessLog; fmt: (iso: string | nul
   const { t } = useTranslation('providerws');
   const tone = (s: number): BadgeTone => (s < 300 ? 'success' : s === 429 ? 'warning' : s >= 500 ? 'error' : 'neutral');
   return (
-    <div className="grid gap-5 border-t border-stroke-subtle pt-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 border-t border-stroke-subtle pt-4 lg:grid-cols-2">
       <div className="space-y-2">
         <div className="flex items-baseline gap-2"><Label>{t('apiAccess.events')}</Label><Mono className="text-fg-tertiary">GET /api/v1/ext/events?since=…</Mono></div>
         {log.events.length === 0 ? <p className="text-body-sm text-fg-tertiary">{t('apiAccess.noEvents')}</p> : (

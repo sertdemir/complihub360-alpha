@@ -9,7 +9,11 @@ import { RequestCard, type RequestStatus } from '../../components/ui/RequestCard
 import { ThreadDrawer } from '../../components/shared/ThreadDrawer';
 import { RequestActionsDrawer, type RequestActionsTarget } from '../../components/user/RequestActionsDrawer';
 import { useRequestContext } from '../../lib/requestContext';
-import { anonProviderLabel, type UserRequestRow } from '../../api/requests';
+import type { UserRequestRow } from '../../api/requests';
+import { runSearch, type AnonProvider } from '../../api/search';
+import type { SearchProfile } from '../../components/wizard/WizardContext';
+import { AlternativeMatchPanel, pickAlternative } from '../../components/user/AlternativeMatchPanel';
+import { PartnerDrawer } from '../../components/user/PartnerDrawer';
 
 // ─── Anfragen — der Reiter in der Termine-Seite ──────────────────────────────
 // Canvas "Anfragen · Varianten" (Nutzer-Wahl 2026-09-01): 1C — Anfragen ist
@@ -58,6 +62,30 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
     return next;
   });
 
+  // 11A (Canvas-Wahl 28.11.2026): "See Another Match" sucht im Bereich und
+  // Markt der Anfrage einen anderen Anbieter und zeigt ihn hier, anonym.
+  // Findet die Suche keinen (oder kennt die Anfrage den Ref nicht), bleibt es
+  // beim bisherigen Weg zur Bereichsseite — die Copy "Another provider may be
+  // available" erscheint nur, wenn es wirklich einen gibt.
+  const [alternatives, setAlternatives] = useState<Record<string, AnonProvider | 'loading'>>({});
+  const [review, setReview] = useState<{ provider: AnonProvider; area: string; country: string } | null>(null);
+  const seeAnotherMatch = async (r: UserRequestRow) => {
+    const toArea = () => navigate(`/${locale}/dashboard/workbench/${r.category ?? ''}`);
+    if (!r.category || !r.country || !r.providerRef) { toArea(); return; }
+    setAlternatives((prev) => ({ ...prev, [r.uuid]: 'loading' }));
+    let alt: AnonProvider | null = null;
+    try {
+      const res = await runSearch({ country: r.country, categories: [r.category] as SearchProfile['categories'] });
+      alt = pickAlternative(res.providers ?? [], r.providerRef);
+    } catch { alt = null; }
+    setAlternatives((prev) => { const next = { ...prev }; if (alt) next[r.uuid] = alt; else delete next[r.uuid]; return next; });
+    if (!alt) toArea();
+  };
+  const keepCurrent = (uuid: string) => {
+    setAlternatives((prev) => { const next = { ...prev }; delete next[uuid]; return next; });
+    keepWaiting(uuid);
+  };
+
   const effective = (rows ?? []).map((r) => {
     if (withdrawnIds.has(r.uuid)) {
       return { ...r, status: 'closed' as RequestStatus, statusLabel: 'Withdrawn', bucket: 'closed' as const, rawStatus: 'withdrawn', slaDeadline: null };
@@ -76,7 +104,7 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
   const aufAnbieter = effective.filter((r) => r.bucket === 'confirm' || r.bucket === 'confirmed');
   const abgeschlossen = effective.filter((r) => r.bucket === 'closed' || r.bucket === 'active');
 
-  const { kontext } = useRequestContext();
+  const { kontext, anbieter } = useRequestContext();
 
   // 4B: die gerade laufende Frist als Restzeit + Balkenanteil.
   const frist = (r: UserRequestRow) => {
@@ -103,7 +131,8 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
   const knopf = (r: UserRequestRow) => {
     const label = r.bucket === 'replied' ? t('requests.actionRead') : t('requests.actionOpen');
     const variant = r.bucket === 'replied' ? 'primary' as const : 'secondary' as const;
-    return <Button size="sm" variant={variant} onClick={() => oeffnen(r)}>{label}</Button>;
+    // Unter 600 px (Compass Request Card, Layout=Mobile): volle Breite, 44 px hoch.
+    return <Button size="sm" variant={variant} className="max-sm:h-[44px] max-sm:flex-1" onClick={() => oeffnen(r)}>{label}</Button>;
   };
 
   // warn in der Status-Skala, nicht im Gold: Gold traegt Verified Provider (Compass).
@@ -113,43 +142,52 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
   const karte = (r: UserRequestRow & { replyOverdue?: boolean }) => {
     const f = frist(r);
     const overduePanel = r.replyOverdue && !waiting.has(r.uuid);
+    const alt = alternatives[r.uuid];
     return (
       <div key={r.uuid}>
       <RequestCard
-        className="rounded-none border-0 border-t border-stroke-subtle bg-transparent px-5"
+        className="rounded-none border-0 border-t border-stroke-subtle bg-transparent px-5 sm:px-5"
         context={kontext({ category: r.category, country: r.country, createdAt: r.createdAt, ref: r.id }) || r.meta}
         status={r.status}
         statusLabel={r.statusLabel ? t(`status.${STATUS_KEY[r.statusLabel] ?? ''}`, r.statusLabel) : r.statusLabel}
-        company={anonProviderLabel(t, r)}
-        tag={r.partner ? 'PARTNER' : undefined}
+        company={anbieter(r)}
         slaLabel={t('requests.slaLabelProvider')}
         slaValue={f ? (
           <span className="block">
-            <span className={`text-[15px] font-medium ${FRIST_TONE[f.tone]}`}>{f.label}</span>
-            <span className="mt-1 block h-1 overflow-hidden rounded-full bg-surface-tertiary">
+            <span className={`text-[12px] font-medium sm:text-[15px] ${FRIST_TONE[f.tone]}`}>{f.label}</span>
+            <span aria-hidden="true" className="mt-0.5 block h-1 overflow-hidden rounded-full bg-surface-tertiary sm:mt-1">
               <span className={`block h-full rounded-full ${BALKEN_TONE[f.tone]}`} style={{ width: `${f.pct}%` }} />
             </span>
           </span>
         ) : undefined}
         action={
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2 sm:gap-1.5">
             {knopf(r)}
             <button
               type="button"
               aria-label={t('requests.requestActionsAria')}
-              onClick={() => setActionsFor({ uuid: r.uuid, idLine: r.id, company: anonProviderLabel(t, r), statusLabel: String(r.statusLabel), rawStatus: r.rawStatus })}
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-elevate/10 text-fg-tertiary transition-colors hover:border-elevate/25 hover:text-fg"
+              onClick={() => setActionsFor({ uuid: r.uuid, idLine: r.id, company: anbieter(r), statusLabel: String(r.statusLabel), rawStatus: r.rawStatus })}
+              className="grid h-[44px] w-[44px] shrink-0 place-items-center rounded-xl border border-stroke bg-surface text-fg-tertiary transition-colors hover:border-elevate/25 hover:text-fg sm:h-8 sm:w-8 sm:rounded-lg sm:border-elevate/10 sm:bg-transparent"
             >
-              <MoreHorizontal size={15} />
+              <MoreHorizontal aria-hidden="true" className="h-6 w-6 sm:h-[15px] sm:w-[15px]" />
             </button>
           </div>
         }
       />
       {/* D1 (Figma 3634:3053): der abgenommene Zustand unter der Anfrage.
-          "See Another Match" zeigt die Anbieter des Bereichs — geteilt wird
-          dabei nichts; das passiert erst bei einer neuen Buchung mit der
-          Pruefung davor (I2). */}
-      {overduePanel && (
+          "See Another Match" zeigt eine Alternative an Ort und Stelle (11A,
+          Figma 4416:6844) — geteilt wird dabei nichts; das passiert erst bei
+          einer neuen Buchung mit der Pruefung davor (I2). */}
+      {overduePanel && alt && alt !== 'loading' && (
+        <div className="px-5 pb-4">
+          <AlternativeMatchPanel
+            provider={alt}
+            onReview={() => setReview({ provider: alt, area: r.category ?? '', country: r.country ?? '' })}
+            onKeep={() => keepCurrent(r.uuid)}
+          />
+        </div>
+      )}
+      {overduePanel && (!alt || alt === 'loading') && (
         <div className="px-5 pb-4">
           <div role="status" className="flex items-start gap-3.5 rounded-xl border border-stroke-subtle bg-surface-secondary px-[18px] py-4">
             <Clock size={18} className="mt-0.5 shrink-0 text-warning-text dark:text-warning-300" aria-hidden />
@@ -158,7 +196,7 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
               <p className="mt-1 text-body-xs leading-relaxed text-fg-secondary">{t('common:states.providerResponseOverdue.message')}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" className={outlineBrandClass} onClick={() => keepWaiting(r.uuid)}>{t('common:states.actions.keepWaiting')}</Button>
-                <Button size="sm" variant="ghost" className="text-fg-brand" onClick={() => navigate(`/${locale}/dashboard/workbench/${r.category ?? ''}`)}>
+                <Button size="sm" variant="ghost" className="text-fg-brand" disabled={alt === 'loading'} onClick={() => { void seeAnotherMatch(r); }}>
                   {t('common:states.actions.seeAnotherMatch')}
                 </Button>
               </div>
@@ -209,7 +247,7 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
       <div className="overflow-hidden rounded-xl border border-stroke bg-surface">
         <div className="flex items-start justify-between gap-4 border-b border-stroke-subtle bg-surface-secondary px-5 py-4">
           <div className="min-w-0">
-            <h2 className="font-serif text-[20px] font-bold leading-tight text-fg">{t('requests.inboxTitle')}</h2>
+            <h2 className="font-copy text-[20px] font-bold leading-tight text-fg">{t('requests.inboxTitle')}</h2>
             <p className={`mt-0.5 text-[12px] ${aufSie.length > 0 ? 'font-semibold text-fg' : 'text-fg-secondary'}`}>
               {rows === null ? '…' : t('requests.inboxCounts', counts)}
             </p>
@@ -226,6 +264,12 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
       </div>
       )}
 
+      <PartnerDrawer
+        open={review !== null}
+        onClose={() => setReview(null)}
+        provider={review?.provider ?? null}
+        opportunity={review ? { areaCode: review.area, countries: [review.country] } : null}
+      />
       <ThreadDrawer open={!!threadFor} engagementId={threadFor} viewer="user" onClose={() => { setThreadFor(null); if (deepThread) { searchParams.delete('thread'); setSearchParams(searchParams, { replace: true }); } }} />
       <RequestActionsDrawer
         target={actionsFor}

@@ -21,7 +21,12 @@ export function LegalShell({ title, updated, children }: { title: string; update
     <>
       <main className="bg-surface">
         <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-28 md:px-6">
-          <h1 className="font-serif text-4xl font-semibold text-fg">{title}</h1>
+          {/* 28 px unter sm und Silbentrennung: „Datenschutzerklärung" ist in
+              36 px rund 400 px breit und stand auf dem Telefon abgeschnitten da
+              („Datenschutzerklärun", UI-Check 2026-11-29). break-words ist der
+              Rueckfall fuer Browser ohne Trennwoerterbuch — lieber hart
+              umbrochen als abgeschnitten. */}
+          <h1 className="hyphens-auto break-words font-title text-[28px] leading-tight text-fg sm:text-4xl">{title}</h1>
           <p className="mt-3 text-[13px] text-fg-tertiary">{updated}</p>
           <div className="mt-10 space-y-10">{children}</div>
         </div>
@@ -502,8 +507,15 @@ const STORAGE_KEYS: { name: string; scope: 'local' | 'session'; en: string; de: 
   { name: 'ch360_session_expired', scope: 'session',
     en: 'A note that your session has expired, with your e-mail address, so the sign-in page can say so and fill in the address. Cleared when you close the tab.',
     de: 'Ein Hinweis, dass Ihre Sitzung abgelaufen ist, mit Ihrer E-Mail-Adresse, damit die Anmeldeseite das sagen und die Adresse vorbelegen kann. Wird beim Schließen des Tabs verworfen.' },
+  // components/user/SetPasswordPrompt.tsx (Canvas-Wahl L3-A, 28.11.2026).
+  { name: 'ch360_pw_prompt_later', scope: 'local',
+    en: 'A note that you chose “Later” when asked to set a password, with your account ID and the time of that sign-in, so the window stays closed until your next sign-in.',
+    de: 'Ein Hinweis, dass Sie beim Festlegen eines Passworts „Später“ gewählt haben, mit Ihrer Kontokennung und dem Zeitpunkt dieser Anmeldung, damit das Fenster bis zur nächsten Anmeldung geschlossen bleibt.' },
+  { name: 'ch360_beta_declined', scope: 'session',
+    en: 'A note that you declined the beta agreement, so the Risk Map can explain what works without it. Cleared when you dismiss the notice or close the tab.',
+    de: 'Ein Hinweis, dass Sie die Beta-Vereinbarung abgelehnt haben, damit die Risk Map sagen kann, was ohne sie geht. Wird verworfen, wenn Sie den Hinweis oder den Tab schließen.' },
   { name: 'ch360_last_profile', scope: 'local',
-    en: 'Your most recent wizard answers, so the risk map can be restored when you come back.',
+    en: 'Your most recent wizard answers, so the Risk Map can be restored when you come back.',
     de: 'Ihre zuletzt im Assistenten gemachten Angaben, damit die Risk Map beim Wiederkommen erhalten bleibt.' },
   { name: 'ch360_guest_key', scope: 'local',
     en: 'A random identifier that lets sessions be saved before you register. Not linked to a name or e-mail.',
@@ -514,6 +526,10 @@ const STORAGE_KEYS: { name: string; scope: 'local' | 'session'; en: string; de: 
   { name: 'ch360_keep_waiting', scope: 'local',
     en: 'Requests for which you chose “Keep Waiting”, so that reminder stays hidden. Only in this browser.',
     de: 'Anfragen, bei denen Sie „Weiter warten“ gewählt haben, damit dieser Hinweis ausgeblendet bleibt. Nur in diesem Browser.' },
+  // components/results/AreaInfoNeeded.tsx (Canvas-Wahl 5A, 28.11.2026).
+  { name: 'ch360_info_later', scope: 'local',
+    en: 'Areas of a Risk Map for which you chose “Do This Later”, so that note stays folded into one line. Only in this browser.',
+    de: 'Bereiche einer Risk Map, bei denen Sie „Später erledigen“ gewählt haben, damit dieser Hinweis auf eine Zeile eingeklappt bleibt. Nur in diesem Browser.' },
   { name: 'ch360_booking_confirmed_<id>', scope: 'session',
     en: 'The confirmation of a booking you have just made, including your message, so the page survives a reload. Cleared when you close the tab.',
     de: 'Die Bestätigung einer gerade getätigten Buchung samt Ihrer Nachricht, damit die Seite ein Neuladen übersteht. Wird beim Schließen des Tabs verworfen.' },
@@ -526,6 +542,9 @@ const STORAGE_KEYS: { name: string; scope: 'local' | 'session'; en: string; de: 
   { name: 'ch360_assistant', scope: 'local',
     en: 'Switch for the VAT assistant, set only if you open a link carrying that parameter.',
     de: 'Schalter für den USt-Assistenten, wird nur gesetzt, wenn Sie einen Link mit diesem Parameter öffnen.' },
+  { name: 'ch360_rule_preview', scope: 'local',
+    en: 'Switch for a test view of checks that are not released yet. Set only on our test sites, and only if you open a link carrying that parameter.',
+    de: 'Schalter für eine Testansicht noch nicht freigegebener Prüfpunkte. Wird nur auf unseren Testseiten gesetzt und nur, wenn Sie einen Link mit diesem Parameter öffnen.' },
   { name: 'c360_nav_domains_open', scope: 'local',
     en: 'Whether the compliance areas in the side menu are expanded.',
     de: 'Ob die Compliance-Bereiche im Seitenmenü aufgeklappt sind.' },
@@ -540,25 +559,31 @@ const STORAGE_KEYS: { name: string; scope: 'local' | 'session'; en: string; de: 
     de: 'Zustand des Demo-Logins. Wird nur im Demo-Modus geschrieben, nie im Produktivstand. Dort wird die Rolle bei Anfragen mitgeschickt.' },
 ];
 
+// Unter sm steht jeder Eintrag als Block: Schluessel, Ablage, Zweck untereinander.
+// Als dreispaltige Tabelle blieb der Zweck-Spalte auf dem Telefon die Breite
+// eines Buchstabens — der Text, um den es auf dieser Seite geht, lief als
+// senkrechte Zeichenkette aus dem Bild (UI-Check 2026-11-29). Es bleibt EINE
+// Tabelle: die Zellen werden per CSS umgestellt, die Kopfzeile ist unter sm
+// nur fuer Screenreader da, und ab sm sieht alles aus wie vorher.
 function StorageTable({ de }: { de: boolean }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-left text-[13px]">
-        <thead>
+    <div className="sm:overflow-x-auto">
+      <table className="block w-full border-collapse text-left text-[13px] sm:table">
+        <thead className="max-sm:sr-only">
           <tr className="border-b border-stroke-subtle text-fg-tertiary">
             <th className="py-2 pr-4 font-medium">{de ? 'Schlüssel' : 'Key'}</th>
             <th className="py-2 pr-4 font-medium">{de ? 'Ablage' : 'Storage'}</th>
             <th className="py-2 font-medium">{de ? 'Zweck' : 'Purpose'}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="block sm:table-row-group">
           {STORAGE_KEYS.map((k) => (
-            <tr key={k.name} className="border-b border-stroke-subtle/60 align-top">
-              <td className="py-2.5 pr-4 font-mono text-[12px] text-fg">{k.name}</td>
-              <td className="py-2.5 pr-4 whitespace-nowrap text-fg-tertiary">
+            <tr key={k.name} className="block border-b border-stroke-subtle/60 py-3 align-top sm:table-row sm:py-0">
+              <td className="block break-words font-mono text-[12px] text-fg sm:table-cell sm:py-2.5 sm:pr-4">{k.name}</td>
+              <td className="block whitespace-nowrap text-[12px] text-fg-tertiary sm:table-cell sm:py-2.5 sm:pr-4 sm:text-[13px]">
                 {k.scope === 'local' ? 'localStorage' : 'sessionStorage'}
               </td>
-              <td className="py-2.5 text-fg-secondary">{de ? k.de : k.en}</td>
+              <td className="mt-1.5 block text-fg-secondary sm:mt-0 sm:table-cell sm:py-2.5">{de ? k.de : k.en}</td>
             </tr>
           ))}
         </tbody>

@@ -44,7 +44,7 @@ export function StateCell({ kind }: { kind: StateKind }) {
   const label = t(`risk.state.${kind}`);
   if (kind === 'action') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-md bg-brand px-3 py-1.5 text-body-2xs font-semibold text-fg-on-brand">
+      <span className="inline-flex items-center gap-1.5 rounded-xl btn-action-edge bg-action px-3 py-1.5 text-body-2xs font-semibold text-fg-on-action">
         {label} <ArrowRight size={13} />
       </span>
     );
@@ -80,7 +80,7 @@ export function RiskMapSection() {
         {/* Heading */}
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
           <SectionEyebrow tone="brand">{t('riskMap.eyebrow')}</SectionEyebrow>
-          <h2 className="font-serif text-[2rem] font-semibold leading-tight tracking-tight text-fg sm:text-[2.5rem]">
+          <h2 className="font-title text-[2rem] leading-tight tracking-tight text-fg sm:text-[2.5rem]">
             {t('riskMap.title.pre')}<GoldWord>{t('riskMap.title.gold')}</GoldWord>{t('riskMap.title.post')}
           </h2>
           <p className="text-body text-fg-secondary">
@@ -140,12 +140,12 @@ export function RiskMapSection() {
         <div className="mt-14">
           <p className="text-eyebrow font-semibold uppercase tracking-[0.14em] text-fg-brand">{t('riskMap.partnersEyebrow')}</p>
           <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
-            <h3 className="font-serif text-[24px] font-bold tracking-tight text-fg">{t('riskMap.partnersTitle')}</h3>
+            <h3 className="font-copy text-[24px] font-bold tracking-tight text-fg">{t('riskMap.partnersTitle')}</h3>
             <a className="inline-flex cursor-pointer items-center gap-1.5 text-body-xs font-semibold text-fg-brand">
               <Lock size={13} /> {t('riskMap.unlock')}
             </a>
           </div>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {MATCH_PCTS.map((pct) => (
               <div
                 key={pct}
@@ -163,7 +163,7 @@ export function RiskMapSection() {
 
       {/* Save CTA band — full width */}
       <div className="mt-16 bg-surface-secondary px-6 py-14 text-center lg:py-16">
-        <h3 className="font-serif text-[26px] font-bold tracking-tight text-fg">{t('riskMap.save.title')}</h3>
+        <h3 className="font-copy text-[26px] font-bold tracking-tight text-fg">{t('riskMap.save.title')}</h3>
         <p className="mx-auto mt-2 text-body-sm text-fg-secondary">
           {t('riskMap.save.subtitle')}
         </p>

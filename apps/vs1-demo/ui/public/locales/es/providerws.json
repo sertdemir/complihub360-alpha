@@ -50,7 +50,8 @@
     "cancel": "Cancelar",
     "confirm": "Confirmar",
     "typePrefix": "Escriba ",
-    "typeSuffix": " para confirmar:"
+    "typeSuffix": " para confirmar:",
+    "keywordHint": "Escriba {{keyword}} arriba para continuar."
   },
   "changeEmail": {
     "eyebrow": "CONFIGURACIÓN",
@@ -72,25 +73,6 @@
       "heading": "No pudimos enviar el enlace de verificación",
       "message": "Su dirección de contacto no ha cambiado. Inténtelo de nuevo. Si el problema persiste, contacte con soporte."
     }
-  },
-  "addMarket": {
-    "eyebrow": "COBERTURA",
-    "title": "Añadir mercado",
-    "addButton": "Añadir mercado",
-    "addSelected": "Añadir {{code}}",
-    "footerNote": "Los mercados nuevos se reverifican antes de posicionarse — normalmente unos 2 días laborables.",
-    "coverageToday": "Su cobertura actual: {{markets}}. Elija el mercado al que expandirse — las cifras de demanda corresponden a los últimos 30 días.",
-    "addedTitle": "{{code}} añadido",
-    "addedBody": " — verificación pendiente (≈ 2 días laborables). Aparecerá en el ranking una vez verificado.",
-    "candidateNote": "{{requests}} solicitudes abiertas / 30 d · {{partners}} proveedores",
-    "allCovered": "Todos los mercados listados ya están cubiertos.",
-    "errorFallback": "No se pudo añadir el mercado.",
-    "countryNl": "Países Bajos",
-    "countryCh": "Suiza",
-    "countryFr": "Francia",
-    "countryIt": "Italia",
-    "countryEs": "España",
-    "countryPl": "Polonia"
   },
   "invoiceDetail": {
     "eyebrow": "FACTURA",
@@ -169,7 +151,8 @@
       "network": "Sin conexión. Nada ha cambiado en su cuenta; inténtelo de nuevo.",
       "rateLimit": "Demasiados mensajes en poco tiempo. Espere un momento."
     },
-    "scope": "No forma parte del soporte: sus negociaciones de honorarios con clientes y el asesoramiento profesional; usted es el profesional, nosotros la plataforma. Las preguntas sobre una tarifa de lead, una banda o un abono sí van aquí, en Facturación."
+    "scope": "No forma parte del soporte: sus negociaciones de honorarios con clientes y el asesoramiento profesional; usted es el profesional, nosotros la plataforma. Las preguntas sobre una tarifa de lead, una banda o un abono sí van aquí, en Facturación.",
+    "messageTooShort": "Describa lo ocurrido en al menos 10 caracteres."
   },
   "billing": {
     "title": "Facturación",
@@ -181,7 +164,6 @@
     "portalNotConfigured": "Stripe se está conectando — podrá gestionar los métodos de pago en cuanto el Billing Portal esté activo.",
     "portalUnavailable": "El Billing Portal no está disponible en este momento — inténtelo de nuevo más tarde.",
     "kpiThisMonth": "ESTE MES (EN CURSO)",
-    "kpiThisMonthTrend": "14 confirmaciones + 17 clics",
     "kpiLastInvoice": "ÚLTIMA FACTURA",
     "kpiPaymentFailed": "no cobrada",
     "kpiNextInvoice": "PRÓXIMA FACTURA",
@@ -273,32 +255,13 @@
   },
   "notifications": {
     "title": "Notificaciones",
-    "subtitle": "Todo lo que le hemos enviado, en un solo lugar: nuevas solicitudes, recordatorios de SLA, avisos de plan y pago, actividad de valoraciones. Elija la entrega por correo o en la app en Configuración → Notificaciones.",
     "markAllRead": "Marcar todo como leído",
-    "preferences": "Preferencias",
     "chipAll": "Todas",
     "chipUnread": "No leídas",
-    "chipRequests": "Solicitudes",
-    "chipSla": "SLA",
     "chipBilling": "Facturación",
-    "chipReviews": "Reseñas",
-    "chipSystem": "Sistema",
     "emptyFilter": "Nada por aquí — pruebe otro filtro.",
     "dayToday": "Hoy",
-    "dayYesterday": "Ayer",
-    "itemNewRequest": "Nueva solicitud",
-    "itemSlaReminder": "Recordatorio de SLA",
-    "itemEngagementClosed": "Encargo cerrado",
-    "itemNewReview": "Nueva reseña de 5 estrellas",
-    "timeMinAgo_one": "hace {{count}} min",
-    "timeMinAgo_other": "hace {{count}} min",
-    "timeHoursAgo_one": "hace {{count}} h",
-    "timeHoursAgo_other": "hace {{count}} h",
-    "descRq0234": "Configuración de EPR para lanzamiento en marketplace DE · 4,2 M € de facturación · 91 % de match score · SLA 24 h desde ahora",
-    "descRq0233": "Revisión de IVA para DE+AT · 1,8 M € de facturación · expansión OSS · 84 % de match score",
-    "descRq0232": "Recordatorio n.º 1 (T+24 h) enviado · quedan 14 h 12 m antes de la redirección · taller de DPIA para empresa SaaS",
-    "descEngagementClosed": "El cliente marcó el encargo como completado · valoración de 5 estrellas · 3.600 € facturados · puntuación de rendimiento actualizada",
-    "actionOpenRq": "Abrir {{id}} →"
+    "dayYesterday": "Ayer"
   },
   "performance": {
     "title": "Su <accent>rendimiento</accent>.",
@@ -390,7 +353,8 @@
       "cancelled": "canceladas"
     },
     "trendsNote": "Evolución mensual a partir de Growth; área y país también. Essential muestra los hechos de arriba sin evolución; exportación CSV a partir de Global. Los mismos hechos en todos los planes.",
-    "bySelf": "por usted"
+    "bySelf": "por usted",
+    "appealTooShort": "Explique su recurso en al menos 10 caracteres."
   },
   "magicAction": {
     "partnerBadge": "Proveedor",
@@ -420,31 +384,23 @@
     "doneTitle": "Hecho ✓",
     "dossierUnlocked": "🔓 Dosier desbloqueado",
     "contactInDashboard": "El contacto del solicitante aparecerá en el hilo de su dashboard de proveedor.",
-    "closeNote": "Puede cerrar esta ventana o abrir su dashboard de proveedor."
-  },
-  "requests": {
-    "title": "Solicitudes",
-    "subtitle": "Todas las solicitudes dirigidas a usted. Las nuevas llegan por correo con un enlace de un solo uso y permanecen destacadas aquí hasta que confirme. El filtro predeterminado muestra lo que le espera.",
-    "outOfOffice": "Ausente",
-    "oooBannerTitle": "Ausencia activa",
-    "oooBannerBody": "Las nuevas solicitudes están en pausa y se redirigen · su ranking queda congelado durante la ausencia · los temporizadores de SLA se reanudan a su regreso.",
-    "oooEndEarly": "Finalizar antes",
-    "newBannerTitle_one": "{{count}} solicitud nueva desde su última visita",
-    "newBannerTitle_other": "{{count}} solicitudes nuevas desde su última visita",
-    "newBannerBody": "Correos con Magic-Link enviados · también aparecerán aquí",
-    "markAllSeen": "Marcar todo como visto",
-    "filterAwaitingConfirmation": "Pendiente de confirmación",
-    "filterAwaitingReply": "Pendiente de respuesta",
-    "filterActive": "Activas",
-    "statusAwaitingConfirm": "Pendiente de confirmación",
-    "statusAwaitingReply": "Pendiente de respuesta",
-    "statusActive": "Activa",
-    "actionOpenConfirm": "Abrir · confirmar",
-    "actionReply": "Responder",
-    "actionView": "Ver",
-    "sortSla": "Orden: urgencia de SLA",
-    "emptyTitle": "Aún no hay solicitudes",
-    "companyAnonymized": "🔒 Solicitud anonimizada"
+    "closeNote": "Puede cerrar esta ventana o abrir su dashboard de proveedor.",
+    "fields": {
+      "country": "País",
+      "markets": "Mercados",
+      "categories": "Áreas",
+      "businessType": "Tipo de empresa",
+      "businessTypeNote": "Datos de la empresa",
+      "marketScope": "Alcance de mercado",
+      "riskSignals": "Señales de riesgo",
+      "revenueBand": "Tramo de facturación",
+      "intent": "Intención",
+      "urgency": "Urgencia",
+      "note": "Nota",
+      "existingProvider": "Proveedor actual",
+      "domain": "Área",
+      "timeline": "Plazo"
+    }
   },
   "settings": {
     "title": "Configuración",
@@ -567,7 +523,7 @@
   },
   "termine": {
     "title": "Citas y <accent>leads</accent>.",
-    "sub": "Llamadas iniciales reservadas. El dossier con identidad y solicitud es suyo desde la reserva. Cada reserva es un lead facturado.",
+    "sub": "Citas reservadas. El dossier con la identidad y la solicitud es suyo desde el momento de la reserva. Cada reserva es un lead facturado.",
     "upcoming": "PRÓXIMAS",
     "past": "PASADAS",
     "leadCharged": "Lead facturado",
@@ -658,14 +614,15 @@
         "reason": "La reserva se canceló antes de que se liberaran los datos de contacto.",
         "context": "No liberado."
       }
-    }
+    },
+    "attChoiceRequired": "Indique cómo fue la cita."
   },
   "intake": {
     "inviteOnlyTitle": "El alta de proveedores es solo por invitación.",
     "inviteOnlyBody": "Los proveedores de CompliHub360 son captados directamente por nuestro equipo e incorporados mediante un enlace personal de alta. No hay autorregistro público: cada proveedor pasa una verificación manual según nuestras directrices y estatutos antes de la activación.",
-    "inviteOnlyContact": "¿Asesoras a empresas en compliance y quieres ser proveedor? Escríbenos: partners@complihub360.com",
+    "inviteOnlyContact": "¿Asesora a empresas en compliance y quiere ser proveedor? Escríbanos: partners@complihub360.com",
     "title": "Alta de proveedor",
-    "sub": "Envía el paquete de tu despacho — lo revisamos manualmente y activamos tu workspace tras la verificación.",
+    "sub": "Envíe el paquete de su despacho — lo revisamos manualmente y activamos su workspace tras la verificación.",
     "secFirm": "Despacho y cobertura",
     "name": "Nombre del despacho *",
     "website": "Sitio web",
@@ -679,13 +636,19 @@
     "statutes": "Confirmo que nuestro despacho cumple las directrices y estatutos de proveedor de CompliHub360 y acepto la verificación manual de la información enviada.",
     "submit": "Enviar paquete para revisión",
     "sending": "Enviando…",
-    "vettingNote": "Tras la revisión recibirás el acceso a tu workspace — normalmente en 2 días laborables.",
+    "vettingNote": "Tras la revisión recibirá el acceso a su workspace — normalmente en 3 días laborables.",
     "doneTitle": "Paquete recibido — en revisión.",
-    "doneBody": "¡Gracias! Nuestro equipo verifica ahora tu información según las directrices de proveedor. Tendrás noticias — normalmente en 2 días laborables. Tu workspace permanece inactivo hasta la activación.",
+    "doneBody": "¡Gracias! Nuestro equipo verifica ahora su información según las directrices de proveedor. Tendrá noticias nuestras — normalmente en 3 días laborables. Su workspace permanece inactivo hasta la activación.",
     "doneNote": "¿Preguntas? partners@complihub360.com",
     "errorTitle": "Error al enviar",
-    "errorBody": "No se pudo enviar el paquete. Comprueba tu enlace de alta o inténtalo de nuevo — o contacta con partners@complihub360.com.",
-    "titleNote": "Antes de la reserva, los usuarios le ven como «Verified Provider A/B/C» con sus áreas aprobadas y su región; ese título lo forma CompliHub360, no tiene que escribirlo."
+    "errorBody": "No se pudo enviar el paquete. Compruebe su enlace de alta o inténtelo de nuevo — o escriba a partners@complihub360.com.",
+    "titleNote": "Antes de la reserva, los usuarios le ven como «Verified Provider A/B/C» con sus áreas aprobadas y su región; ese título lo forma CompliHub360, no tiene que escribirlo.",
+    "nameShort": "Nombre del despacho",
+    "statutesShort": "Directrices y estatutos para proveedores",
+    "errors": {
+      "name": "Introduzca el nombre de su despacho (al menos 2 caracteres).",
+      "statutes": "Confirme las directrices y estatutos para proveedores para enviar su paquete."
+    }
   },
   "application": {
     "title": "Solicitud",
@@ -709,7 +672,8 @@
       "complete": "Completo",
       "open": "Abierto",
       "ready": "Listo",
-      "notReady": "Aún no es posible"
+      "notReady": "Aún no es posible",
+      "inReview": "Enviado · en revisión"
     },
     "account": {
       "name": "Nombre de la empresa",
@@ -735,15 +699,18 @@
       "representative": "Persona con poder de representación",
       "representativeTitle": "Cargo",
       "insuranceProvider": "Aseguradora",
-      "insuranceValidUntil": "Seguro válido hasta"
+      "insuranceValidUntil": "Seguro válido hasta",
+      "taxIdHint": "Se introduce y se comprueba en «Justificantes». No la introduce dos veces.",
+      "taxIdGo": "Ir a Justificantes",
+      "taxIdEmpty": "Aún no introducida"
     },
     "services": {
       "intro": "Cada servicio es un tronco; los países debajo son los mercados para los que solicita aprobación. Los países nuevos empiezan como «solicitados» y se revisan por país.",
       "add": "Añadir servicio",
       "addCountry": "Añadir país",
       "countryPlaceholder": "ISO-2, p. ej. AT",
-      "codePlaceholder": "Código de servicio, p. ej. tax-vat.returns",
-      "namePlaceholder": "Nombre del servicio",
+      "codePlaceholder": "Servicio",
+      "namePlaceholder": "Su propio nombre para él (opcional)",
       "licenceHint": "Para asesoría fiscal y legal la revisión exige una licencia por país.",
       "allowanceHint": "Cupo: aún no ha elegido plan. El número de categorías principales se comprueba contra el plan al activar, no ahora.",
       "allowanceError": "Su plan cubre menos categorías principales de las necesarias.",
@@ -769,7 +736,13 @@
         "paused": "En pausa",
         "retired": "Retirado"
       },
-      "addFailed": "No pudimos añadir el servicio"
+      "addFailed": "No pudimos añadir el servicio",
+      "searchPlaceholder": "Busque por nombre, p. ej. IVA, EPR, RGPD",
+      "searchHint": "Escriba unas letras y elija un servicio de la lista. Los países se añaden después por servicio.",
+      "searchEmpty": "Ningún servicio coincide. Pruebe otra palabra o escríbanos si falta el suyo.",
+      "alreadyListed": "ya añadido",
+      "catalogLoading": "Cargando la lista de servicios…",
+      "catalogFailed": "No se pudo cargar la lista de servicios, por lo que ahora no se puede añadir nada."
     },
     "coverageStatus": {
       "pending": "Solicitado",
@@ -811,7 +784,8 @@
       "registryUnavailable": "El registro no está disponible ahora. El equipo de revisión decidirá con el documento.",
       "reviewerHint": "El equipo de revisión lo decide con el extracto del registro — no hace falta subir nada.",
       "licenceHint": "Necesario antes de la activación, no antes del envío.",
-      "uploadedOn": "subido el {{date}}"
+      "uploadedOn": "subido el {{date}}",
+      "vatTooShort": "Introduzca su NIF-IVA completo, por ejemplo DE123456789."
     },
     "agreements": {
       "intro": "Cada aceptación se registra con versión, idioma, nombre y cargo. Una versión nueva sustituye a la anterior pero no la borra — el estado en el momento de una reserva sigue siendo verificable.",
@@ -920,7 +894,16 @@
         "services": "{{services}} servicios en {{countries}} países",
         "evidence": "Extracto del registro, seguro, NIF-IVA",
         "agreements": "{{done}} de {{total}} aceptaciones"
-      }
+      },
+      "lockedHint": "Podrá enviar en cuanto esté completo todo lo que figura en «Aún falta». Seleccione un punto para ir a él.",
+      "inReviewTitle": "Su expediente está enviado",
+      "inReviewBody": "Enviado el {{date}}. Una persona de CompliHub360 lo está revisando. Por ahora no tiene que hacer nada. Puede seguir el estado en el Verification Center; si necesitamos algo más, le escribiremos por correo.",
+      "inReviewBodyNoDate": "Una persona de CompliHub360 lo está revisando. Por ahora no tiene que hacer nada. Puede seguir el estado en el Verification Center; si necesitamos algo más, le escribiremos por correo.",
+      "receiptSent": "Hay una confirmación en camino a {{email}}.",
+      "receiptNotSent": "No se pudo enviar el correo de confirmación. Su expediente está enviado igualmente; no espere el correo.",
+      "failedTitle": "Su expediente no se ha enviado",
+      "failedBody": "No ha llegado nada al equipo de revisión. Sus datos están guardados. Inténtelo de nuevo; si sigue fallando, contáctenos.",
+      "retry": "Reintentar"
     },
     "missing": {
       "account": {
@@ -1020,12 +1003,18 @@
       "approvedFrom": "aprobado, a partir del {{date}}",
       "plannedFrom": "programado a partir del {{date}}",
       "plannedShort": "Cambio programado",
-      "withdrawFields": "Retirar: {{fields}}"
+      "withdrawFields": "Retirar: {{fields}}",
+      "numberInvalid": "Introduzca un número de 0 o más, o deje el campo vacío."
     },
     "errors": {
       "serviceExists": "Este servicio ya está en su lista.",
       "serviceCodeFixed": "La categoría de un servicio no se puede cambiar. Retire este servicio y añada uno nuevo.",
-      "serviceRetired": "Este servicio se ha retirado y ya no se puede editar."
+      "serviceRetired": "Este servicio se ha retirado y ya no se puede editar.",
+      "serviceCode": "Elija un servicio de la lista, por favor.",
+      "serviceCodeUnknown": "Este servicio ya no está en nuestra lista. Elija otro, por favor.",
+      "countryCode": "Introduzca un código de país de dos letras, por ejemplo AT.",
+      "countryListed": "{{country}} ya figura para este servicio. Introduzca otro país.",
+      "agreementName": "Introduzca su nombre para aceptar."
     },
     "saveFailed": {
       "heading": "No pudimos guardar sus cambios",
@@ -1042,6 +1031,7 @@
       "cta": "Al expediente · Justificantes"
     },
     "requestFor": "Para {{country}}",
+    "requests": {"title_one": "{{count}} solicitud abierta", "title_other": "{{count}} solicitudes abiertas", "title_zero": "No hay solicitudes abiertas", "intro": "Cada solicitud indica el país, el servicio y el justificante que ha pedido nuestro equipo de revisión. Suba el documento en la propia solicitud. No necesita volver a enviar su solicitud de alta.", "forService": "Para el servicio: {{service}}", "forAccount": "Para su cuenta", "requestedOn": "solicitado el {{date}}", "upload": "Subir documento", "uploadFor": "Subir documento para {{country}}", "formats": "PDF, PNG o JPEG, hasta 20 MB", "uploadError": "La subida no se ha completado. No se ha guardado nada. Inténtelo de nuevo.", "answeredTitle": "Subido, pendiente de revisión", "waiting": "Pendiente de revisión"},
     "stat": {
       "status": "Estado de la cuenta",
       "approvals": "Aprobaciones",
@@ -1164,7 +1154,8 @@
       "sendFailed": {
         "heading": "No pudimos notificar el cambio",
         "message": "Sus datos siguen aquí. Inténtelo de nuevo. Si el problema persiste, contacte con soporte."
-      }
+      },
+      "dateInvalid": "Elija la fecha en que ocurrió — hoy o antes."
     }
   },
   "identity": {
@@ -1281,7 +1272,8 @@
       "errAllowance": "Este plan cubre {{allowance}} categorías principales, pero su cuenta tiene {{used}} liberadas.",
       "errAlready": "Ya hay algo programado. Retírelo primero.",
       "errSame": "Ese ya es su plan actual.",
-      "errFailed": "Esto no ha funcionado ahora mismo. Inténtelo de nuevo."
+      "errFailed": "Esto no ha funcionado ahora mismo. Inténtelo de nuevo.",
+      "pickTargetRequired": "Elija el plan al que quiere cambiar."
     }
   },
   "overview": {
@@ -1365,19 +1357,19 @@
     "goTo": "Abrir",
     "booking_created": {
       "title": "Nueva reserva",
-      "body": "Un cliente ha reservado una primera consulta para el {{slot}}. El expediente está listo."
+      "body": "Un cliente ha reservado una cita para el {{slot}}. El dossier está listo."
     },
     "booking_cancelled": {
       "title": "Reserva cancelada",
-      "body": "El cliente ha cancelado la primera consulta del {{slot}}."
+      "body": "El cliente canceló la cita del {{slot}}."
     },
     "booking_rescheduled": {
       "title": "Reserva aplazada",
-      "body": "El cliente ha movido la primera consulta del {{from}} al {{slot}}."
+      "body": "El cliente movió la cita del {{from}} al {{slot}}."
     },
     "appointment_reminder": {
       "title": "Cita en {{offset}}",
-      "body": "Primera consulta el {{slot}}."
+      "body": "Cita el {{slot}}."
     },
     "dispute_opened": {
       "title": "Un cliente discrepa de su informe",
@@ -1521,6 +1513,74 @@
     "eventsNote": "Los eventos se recogen, no se envían; los conservamos 90 días.",
     "calls": "Últimas llamadas",
     "noCalls": "Todavía no hay llamadas.",
-    "callsNote": "Hoy: {{count}} llamadas · {{limited}} × 429 · {{failed}} × 5xx. El registro conserva 90 días, sin contenidos y sin claves."
+    "callsNote": "Hoy: {{count}} llamadas · {{limited}} × 429 · {{failed}} × 5xx. El registro conserva 90 días, sin contenidos y sin claves.",
+    "errors": {
+      "name": "Introduzca un nombre para la integración.",
+      "useCase": "Describa para qué necesita la integración.",
+      "scopes": "Elija al menos un área de datos.",
+      "termsLabel": "Condiciones de API e integración",
+      "terms": "Acepte las condiciones de API e integración para enviar la solicitud."
+    }
+  },
+  "invite": {
+    "eyebrow": "Onboarding de proveedores",
+    "titlePre": "Su invitación al ",
+    "titleGold": "onboarding",
+    "titlePost": ".",
+    "steps": {
+      "account": {
+        "title": "Cree su cuenta",
+        "desc": "Elija una contraseña. Su cuenta usa la dirección de correo de su solicitud."
+      },
+      "profile": {
+        "title": "Perfil de empresa y documentos",
+        "desc": "Complete los datos de su empresa, vea qué documentos se necesitan y súbalos."
+      },
+      "verification": {
+        "title": "Verificación",
+        "desc": "La verificación comienza cuando envía sus datos y documentos. Los revisamos a mano."
+      }
+    },
+    "notVerified": "Estar invitado no significa que su empresa ya esté verificada. Figura como verificada solo después de esa revisión.",
+    "hello": "Bienvenido",
+    "helloName": "Hola, {{name}}",
+    "lead": "Elija una contraseña para crear la cuenta de {{firm}}. Todavía no existe ninguna contraseña que introducir.",
+    "email": "Correo electrónico",
+    "emailHint": "Es la dirección de su solicitud. Con ella iniciará sesión a partir de ahora.",
+    "password": "Elija una contraseña",
+    "passwordHint": "Está creando su cuenta ahora. Al menos {{min}} caracteres.",
+    "passwordShort": "Elija una contraseña de al menos {{min}} caracteres, por favor.",
+    "passwordWeak": "Esta contraseña se rechazó por ser demasiado fácil de adivinar. Elija otra, por favor.",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "submit": "Crear cuenta",
+    "sending": "Creando…",
+    "validUntil": "Esta invitación es válida hasta el {{date}}.",
+    "loading": "Comprobando su invitación…",
+    "signIn": "Iniciar sesión",
+    "contact": "Contactar",
+    "failure": {
+      "exists": "Ya existe una cuenta con esta dirección de correo, por lo que no podemos crear una nueva aquí. Responda a su correo de invitación y vincularemos su solicitud con esa cuenta.",
+      "failed": "No se pudo crear la cuenta. No se ha perdido nada; inténtelo de nuevo. Si sigue fallando, responda a su correo de invitación.",
+      "signin": "Su cuenta está creada, pero el inicio de sesión no ha funcionado ahora. Inicie sesión con su dirección de correo y la contraseña elegida."
+    },
+    "problem": {
+      "invalid": {
+        "title": "Este enlace de invitación no es válido",
+        "body": "Puede que el enlace esté incompleto o que una invitación más reciente lo haya sustituido. Use el enlace de nuestro último correo o contáctenos."
+      },
+      "expired": {
+        "title": "Esta invitación ha caducado",
+        "body": "Los enlaces de invitación son válidos durante 14 días. Responda a su correo de invitación o contáctenos y le enviaremos uno nuevo."
+      },
+      "used": {
+        "title": "Esta invitación ya se ha utilizado",
+        "body": "Con este enlace se creó una cuenta. Puede iniciar sesión con la dirección de correo de su solicitud."
+      },
+      "unreachable": {
+        "title": "No pudimos comprobar su invitación",
+        "body": "El enlace no se comprobó, así que nada ha cambiado. Vuelva a cargar la página en un momento."
+      }
+    }
   }
 }

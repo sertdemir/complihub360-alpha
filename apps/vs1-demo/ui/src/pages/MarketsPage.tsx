@@ -144,7 +144,7 @@ function MarketsKpiCard({ markets }: { markets: ReturnType<typeof listMarkets> }
             <div key={c.key} className="flex min-w-0 items-start gap-4 sm:px-8 sm:first:pl-0 sm:last:pr-0">
               <Icon size={34} strokeWidth={1.7} className="mt-0.5 shrink-0 text-fg-accent-emphasis" aria-hidden />
               <span className="min-w-0">
-                <p className="font-serif text-[1.625rem] font-bold leading-none tabular-nums text-fg">
+                <p className="font-ui text-[1.625rem] font-bold leading-none tabular-nums text-fg">
                   {c.value}
                   {c.suffix}
                 </p>
@@ -179,7 +179,7 @@ export function MarketsIndexPage() {
         <Container size="xl">
           <Reveal className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <SectionEyebrow tone="brand">{t('markets.index.eyebrow')}</SectionEyebrow>
-            <h1 className="font-serif text-[2.25rem] font-semibold leading-tight tracking-tight text-fg lg:text-[3rem]">
+            <h1 className="font-title text-[2.25rem] leading-tight tracking-tight text-fg lg:text-[3rem]">
               {t('markets.index.title.pre')}
               <GoldWord>{t('markets.index.title.gold')}</GoldWord>
               {t('markets.index.title.post')}
@@ -225,7 +225,7 @@ export function MarketsIndexPage() {
           two figures the sentence carries so a scanner needs neither. */}
       <section className="pb-16 pt-14 lg:pb-20 desktop-s:pt-16">
         <Container size="xl">
-          <Stagger className="mx-auto grid gap-4 desktop-s:grid-cols-2">
+          <Stagger className="mx-auto grid grid-cols-1 gap-4 desktop-s:grid-cols-2">
             {markets.map((m) => {
               // The same instrument as everywhere else: severity derives from
               // the enforcement score, and the pill carries the real number.
@@ -244,7 +244,7 @@ export function MarketsIndexPage() {
                           "Großbritannien" neben "Vollzug 8/10" schob die Karte
                           auf 376 px. */}
                       <span className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
-                        <span className="min-w-0 break-words font-serif text-[1.25rem] font-bold leading-snug text-fg">
+                        <span className="min-w-0 break-words font-copy text-[1.25rem] font-bold leading-snug text-fg">
                           {t(`markets.countries.${m.code}`)}
                         </span>
                         <RiskBadge level={severity} size="sm" className="shrink-0 rounded-full tabular-nums">
@@ -325,7 +325,7 @@ export function MarketsIndexPage() {
                       className="flex flex-col gap-2 py-4 tablet:flex-row tablet:items-baseline tablet:gap-5"
                     >
                       <span className="shrink-0 tablet:w-[11.5rem]">
-                        <span className="block font-serif text-body font-bold leading-snug text-fg">
+                        <span className="block font-copy text-body font-bold leading-snug text-fg">
                           {t(`markets.regions.items.${key}.name`)}
                         </span>
                         <span className="mt-1 block text-[0.5625rem] font-extrabold uppercase tracking-[0.1em] text-fg-brand">
@@ -361,13 +361,13 @@ export function MarketsIndexPage() {
           cta={
             <div className="flex flex-col gap-6 desktop-s:flex-row desktop-s:items-center desktop-s:justify-between desktop-s:gap-10">
               <div className="max-w-[560px]">
-                <h3 className="font-serif text-[1.375rem] font-bold leading-snug text-fg">
+                <h3 className="font-copy text-[1.375rem] font-bold leading-snug text-fg">
                   {t('compliance.howItWorks.hubCta.title', 'Ready to see what applies to you?')}
                 </h3>
                 <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">
                   {t('compliance.howItWorks.hubCta.lead', {
                     ...COVERAGE_COUNTS,
-                    defaultValue: 'The assessment narrows the {{areas}} areas down to your business, your markets and your product — in under five minutes.',
+                    defaultValue: 'The assessment narrows the {{areas}} areas down to your business, your markets and your product — in about two minutes.',
                   })}
                 </p>
               </div>
@@ -562,7 +562,7 @@ export function MarketPage() {
             <div className="grid grid-cols-1 gap-y-7 sm:grid-cols-2 sm:gap-x-8 desktop-s:grid-cols-4 desktop-s:gap-x-0 desktop-s:divide-x desktop-s:divide-stroke-subtle">
               {facts.map((f) => (
                 <div key={f.key} className="min-w-0 desktop-s:px-8 desktop-s:first:pl-0 desktop-s:last:pr-0">
-                  <p className={`font-serif text-[1.625rem] font-bold leading-none tabular-nums ${f.tone}`}>
+                  <p className={`font-ui text-[1.625rem] font-bold leading-none tabular-nums ${f.tone}`}>
                     {f.value}
                   </p>
                   <p className="mt-2 text-body-sm font-bold text-fg">{f.label}</p>
@@ -609,13 +609,13 @@ export function MarketPage() {
           cta={
             <div className="flex flex-col gap-6 desktop-s:flex-row desktop-s:items-center desktop-s:justify-between desktop-s:gap-10">
               <div className="max-w-[560px]">
-                <h3 className="font-serif text-[1.375rem] font-bold leading-snug text-fg">
+                <h3 className="font-copy text-[1.375rem] font-bold leading-snug text-fg">
                   {t('compliance.area.ctaTitle', 'Ready to see what applies to you?')}
                 </h3>
                 <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">
                   {t('markets.country.ctaBody', {
                     defaultValue:
-                      'The assessment narrows this market to your business, your product and your areas — in under five minutes.',
+                      'The assessment narrows this market to your business, your product and your areas — in about two minutes.',
                   })}
                 </p>
               </div>

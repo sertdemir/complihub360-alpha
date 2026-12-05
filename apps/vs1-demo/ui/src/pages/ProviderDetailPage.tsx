@@ -168,7 +168,7 @@ export function ProviderDetailPage() {
 
           {(state.kind === 'missing' || state.kind === 'error') && (
             <section className={`${CARD} p-8`}>
-              <h1 className="font-serif text-[22px] font-bold leading-tight text-fg">
+              <h1 className="font-copy text-[22px] font-bold leading-tight text-fg">
                 {state.kind === 'missing' ? t('detail.notFoundTitle') : t('detail.errorTitle')}
               </h1>
               <p className="mt-2 max-w-[560px] text-body-sm text-fg-secondary">
@@ -318,7 +318,7 @@ function Detail({ p, ctx, areaLabel, reviews, slots, booking, entered, locale, o
           )}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="font-serif text-[23px] font-bold leading-tight text-fg">
+              <h1 className="font-copy text-[23px] font-bold leading-tight text-fg">
                 {title}{descriptorFallback && <> · <span className="text-fg-accent-emphasis">{descriptorFallback}</span></>}
               </h1>
               {p.is_verified && (
@@ -367,7 +367,7 @@ function Detail({ p, ctx, areaLabel, reviews, slots, booking, entered, locale, o
 
       {/* 1B · Drei Ringe. Jeder nur, wenn seine Zahl existiert. */}
       {reviews !== null && (match !== null || rating !== null || confirm !== null) && (
-        <div className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-3">
           {match !== null && (
             <KpiRing
               on={entered}
@@ -416,7 +416,7 @@ function Detail({ p, ctx, areaLabel, reviews, slots, booking, entered, locale, o
       )}
 
       {/* 6B · zweispaltig, rechts klebt die Buchung */}
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-8">
           <Matrix ctx={ctx} covered={covered} />
           <Dossier p={p} ctx={ctx} covered={covered} />
@@ -519,7 +519,7 @@ function Dossier({ p, ctx, covered }: { p: ProviderDetail; ctx: ProviderContext 
   return (
     <section>
       <h2 className="mb-3 text-body-md font-bold text-fg">{t('detail.dossierTitle')}</h2>
-      <div className="grid items-start gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
         {/* Leistungen */}
         <div className={`${CARD} p-5`}>
           <h3 className="text-body-sm font-bold text-fg">{t('detail.servicesTitle')}</h3>
@@ -648,11 +648,11 @@ function Packages({ p }: { p: ProviderDetail }) {
           <p className="text-body-xs text-fg-tertiary">{t('detail.pricingOnRequest')}</p>
         </div>
       ) : (
-        <div className="grid items-stretch gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
           {rows.map((r) => (
             <div key={r.service} className={`${CARD} flex flex-col p-5`}>
               <p className="text-body-xs font-extrabold text-fg">{r.service}</p>
-              <p className="mt-1.5 font-serif text-[20px] font-bold leading-tight text-fg-brand">{r.price}</p>
+              <p className="mt-1.5 font-copy text-[20px] font-bold leading-tight text-fg-brand">{r.price}</p>
             </div>
           ))}
         </div>
@@ -699,7 +699,7 @@ function Reviews({ data, p, confirm, locale }: {
           <div className="-mx-[18px] mb-2 flex flex-wrap">
             {figures.map((f) => (
               <div key={f.label} className="flex-1 border-l border-stroke-subtle px-[18px] py-1">
-                <p className="font-serif text-[20px] font-bold leading-tight text-fg">{f.value}</p>
+                <p className="font-copy text-[20px] font-bold leading-tight text-fg">{f.value}</p>
                 <p className="mt-0.5 text-body-3xs text-fg-tertiary">{f.label}</p>
               </div>
             ))}

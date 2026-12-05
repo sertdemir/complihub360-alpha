@@ -11,11 +11,11 @@
     },
     "state": {
       "confirmed": "Confirmado",
-      "likely": "Probable",
+      "likely": "Probablemente aplica",
       "action": "Responda 2 preguntas"
     },
     "table": {
-      "priority": "Severidad",
+      "priority": "Prioridad",
       "obligation": "Obligación",
       "market": "Mercado",
       "due": "Vence",
@@ -25,9 +25,9 @@
   },
   "drawer": {
     "close": "Cerrar",
-    "whatWeCover": "Qué cubrimos",
-    "whenThisMatters": "Cuándo es relevante",
-    "continues": "Continúa en la evaluación de 6 minutos.",
+    "whatWeCover": "Apoyo disponible",
+    "whenThisMatters": "Puede necesitarlo cuando",
+    "continues": "Continúa en la evaluación de 2 minutos.",
     "seeIfApplies": "Compruebe si esto le aplica"
   },
   "hero": {
@@ -37,8 +37,8 @@
       "gold": "no debería",
       "post": " hacer usted solo."
     },
-    "subtitleDesktop": "CompliHub360 mapea las normas que aplican a sus operaciones en los mercados europeos y le conecta con un especialista verificado cuando algo requiere ejecución. Unos cinco minutos hasta su primera Risk Map. Sin necesidad de cuenta.",
-    "subtitleMobile": "CompliHub360 mapea las normas en los mercados europeos y le conecta con un especialista verificado cuando algo requiere ejecución. Seis minutos hasta su primera Risk Map. Sin necesidad de cuenta.",
+    "subtitleDesktop": "CompliHub360 mapea las normas que aplican a sus operaciones en los mercados europeos y le conecta con un especialista verificado cuando algo requiere ejecución. Unos dos minutos hasta su primera Risk Map. Sin necesidad de cuenta.",
+    "subtitleMobile": "CompliHub360 mapea las normas en los mercados europeos y le conecta con un especialista verificado cuando algo requiere ejecución. Unos dos minutos hasta su primera Risk Map. Sin necesidad de cuenta.",
     "cta": {
       "start": "Evaluar mis necesidades",
       "showMap": "Ver una Risk Map de ejemplo",
@@ -49,7 +49,7 @@
       "Sin tarjeta de crédito",
       "Resultados en su navegador"
     ],
-    "visualCaption": "Unos cinco minutos · 4 preguntas · Sin necesidad de cuenta",
+    "visualCaption": "Unos dos minutos · Unas pocas preguntas · Sin necesidad de cuenta",
     "preview": {
       "context": "Lanzamiento transfronterizo — DE → UK + NL",
       "steps": [
@@ -75,7 +75,7 @@
       "placeholder": "Describa su situación con sus propias palabras…",
       "answer": "Hacer una pregunta de compliance",
       "guided": "Evaluar mis necesidades",
-      "trust": "Gratis · anónimo · unos cinco minutos"
+      "trust": "Gratis · anónimo · unos dos minutos"
     }
   },
   "heroWorld": {
@@ -83,80 +83,82 @@
       "line2": "Sepa qué hacer a continuación.",
       "line1": "Entienda qué aplica a su empresa."
     },
-    "lead": "Sus obligaciones en {{markets}} mercados, cada una con su fuente. El especialista adecuado cuando lo necesite.",
+    "lead": "Cuéntenos dónde y cómo opera. Le ayudamos a entender qué se aplica, a decidir qué hacer a continuación y a encontrar profesionales verificados que encajen con sus necesidades.",
     "ctaRiskMap": "Evaluar mis necesidades",
     "ask": {
-      "placeholder": "Describa su caso",
-      "send": "Enviar",
-      "note": "En la beta, su pregunta lleva al área adecuada y a la evaluación — todavía no a una respuesta directa."
+      "placeholder": "¿En qué necesita ayuda?",
+      "send": "Preguntar a CompliHub360",
+      "note": "En la beta, su pregunta lleva al área adecuada y a la evaluación — todavía no a una respuesta directa.",
+      "lead": "O haga una pregunta con sus propias palabras."
     },
     "promises": [
       {
-        "title": "Conozca sus obligaciones",
-        "desc": "Vea con claridad qué aplica a su negocio."
+        "title": "Entienda qué se aplica",
+        "desc": "Vea qué requisitos pueden afectar a su empresa."
       },
       {
-        "title": "Los especialistas adecuados",
-        "desc": "Hacemos match entre usted y Verified Providers que encajan con su caso."
+        "title": "Encuentre a los profesionales adecuados",
+        "desc": "Conecte con proveedores verificados que encajan con sus necesidades."
       },
       {
-        "title": "Pase a la acción",
-        "desc": "Conectar, colaborar, completar."
+        "title": "Avance con confianza",
+        "desc": "Contacte con el proveedor adecuado y gestione el trabajo en un solo lugar."
       },
       {
-        "title": "Always on your side"
+        "title": "Always on your side",
+        "desc": "Tecnología inteligente para ir rápido, y personas reales cuando las necesite."
       }
     ],
     "proofs": [
       {
         "title": "Cobertura 360°",
-        "desc": "Países, temas y regulaciones."
+        "desc": "En distintos países, áreas de cumplimiento y servicios empresariales."
       },
       {
-        "title": "Red de expertos",
-        "desc": "Especialistas verificados con pruebas por servicio y mercado."
+        "title": "Red de proveedores verificados",
+        "desc": "Profesionales revisados por su experiencia, calidad de servicio y fiabilidad."
       },
       {
-        "title": "Tecnología inteligente",
-        "desc": "Guía de IA con experiencia humana."
+        "title": "Tecnología y experiencia humana",
+        "desc": "Orientación inteligente respaldada por profesionales con experiencia."
       },
       {
-        "title": "Human first",
-        "desc": "Personas reales. Soporte real."
+        "title": "Apoyo humano",
+        "desc": "Personas reales cuando hace falta."
       },
       {
         "title": "Sus datos, protegidos",
-        "desc": "Evaluación anónima. Los identificadores se enmascaran antes de que una IA vea su texto."
+        "desc": "Seguridad y privacidad sólidas desde el diseño."
       }
     ]
   },
   "problemRecognition": {
-    "eyebrow": "Por qué esto cuesta",
+    "eyebrow": "Por qué el cumplimiento parece complicado",
     "title": {
-      "pre": "Obtener una respuesta ",
-      "gold": "clara",
-      "post": " es la parte difícil."
+      "pre": "El cumplimiento es complejo. Encontrar la respuesta adecuada ",
+      "gold": "no debería serlo",
+      "post": "."
     },
-    "lead": "La mayoría de las personas con las que hablamos ya lo han intentado. El problema rara vez es el esfuerzo: es que las respuestas no coinciden y no hay forma de saber cuál corresponde a su situación.",
+    "lead": "Puede que haya buscado en internet, hablado con distintos proveedores y recibido respuestas diferentes. El verdadero reto es saber qué se aplica a su empresa y qué hacer a continuación.",
     "items": [
       {
-        "title": "Dos asesores, dos respuestas.",
-        "desc": "Haga la misma pregunta dos veces y obtendrá dos respuestas defendibles. Sin la fuente detrás de cada una, no se puede saber cuál se aplica a usted."
+        "title": "Respuestas distintas pueden sonar todas correctas.",
+        "desc": ""
       },
       {
-        "title": "Le venden más de lo que necesita.",
-        "desc": "El incentivo suele premiar el alcance más amplio. A pocos les pagan por decirle que una tarea es pequeña, o que ya está resuelta."
+        "title": "Puede ser difícil saber qué necesita realmente.",
+        "desc": ""
       },
       {
-        "title": "Semanas que se van en definir el alcance.",
-        "desc": "Antes de que empiece el trabajo real ya ha explicado su negocio cinco veces y comparado presupuestos que miden cosas distintas."
+        "title": "Encontrar la ayuda adecuada lleva tiempo.",
+        "desc": ""
       },
       {
-        "title": "Sin base de comparación.",
-        "desc": "Cada propuesta está estructurada de otra manera. Compararlas significa adivinar qué omitió cada una."
+        "title": "Los proveedores pueden ser difíciles de comparar.",
+        "desc": ""
       }
     ],
-    "note": "Nada de esto significa que tenga un problema. Significa que aún no tiene una imagen clara, y eso sí tiene solución."
+    "note": "El problema no es que no lo haya intentado. Simplemente necesita una visión clara de qué se aplica, qué importa primero y dónde encontrar el apoyo adecuado."
   },
   "heroWizard": {
     "mobileAlt": "Asistente de compliance de CompliHub360 — paso «Áreas» (móvil)"
@@ -164,28 +166,28 @@
   "wizard": {
     "rail": {
       "markets": "Mercados",
-      "operations": "Actividad",
-      "domains": "Áreas",
+      "operations": "Modelo de negocio",
+      "domains": "Áreas de apoyo",
       "review": "Revisión",
       "business": "Empresa"
     },
     "saveProgress": "Guardar progreso",
     "steps": {
       "markets": {
-        "title": "¿Dónde opera?",
-        "subtitle": "Selección múltiple. Contrastamos la normativa con los mercados en los que vende."
+        "title": "¿Dónde vende o presta servicios actualmente?",
+        "subtitle": "Solo la situación actual: los planes para nuevos mercados tienen su propia pregunta."
       },
       "operations": {
         "title": "¿Cómo son sus operaciones?",
         "subtitle": "Delimitamos la normativa que aplica a su actividad, no solo a su mercado."
       },
       "domains": {
-        "title": "¿Qué áreas de compliance le preocupan?",
-        "subtitle": "Selección múltiple. Priorizamos las obligaciones de estas áreas."
+        "title": "¿Con qué necesita ayuda?",
+        "subtitle": "Selección múltiple."
       },
       "situation": {
         "title": "¿Qué describe mejor su situación?",
-        "subtitle": "Elija una opción. De ella dependen las preguntas siguientes."
+        "subtitle": "Elija una opción."
       },
       "offering": {
         "title": "¿Qué vende u ofrece?",
@@ -193,11 +195,11 @@
       },
       "establishment": {
         "title": "¿Dónde está establecida su empresa?",
-        "subtitle": "Vende en {{markets}}. ¿Está su empresa registrada en alguno de estos países?"
+        "subtitle": "Los países en los que su empresa está registrada o legalmente establecida."
       },
       "stock": {
-        "title": "¿Dónde tiene existencias?",
-        "subtitle": "Selección múltiple, incluidos almacenes de fulfillment y de marketplaces. Solo se pregunta porque vende productos físicos."
+        "title": "¿Dónde almacena actualmente sus productos?",
+        "subtitle": "Incluya las existencias en proveedores de logística y almacenes de marketplaces."
       },
       "eprProducts": {
         "title": "¿Qué productos vende o planea vender?",
@@ -206,6 +208,34 @@
       "packaging": {
         "title": "¿Qué actividades de envasado aplican?",
         "subtitle": "EPR y envases · pregunta 2 de 2. Selección múltiple."
+      },
+      "reason": {
+        "title": "¿Con qué le gustaría recibir ayuda?",
+        "subtitle": "Selección múltiple."
+      },
+      "customers": {
+        "title": "¿A quién vende?",
+        "subtitle": "Elija una opción."
+      },
+      "channels": {
+        "title": "¿Cómo vende u ofrece su oferta?",
+        "subtitle": "Selección múltiple."
+      },
+      "planned": {
+        "title": "¿Dónde tiene previsto establecerla?",
+        "subtitle": "Elija los países que está considerando."
+      },
+      "check": {
+        "title": "¿Qué países quiere que revisemos?",
+        "subtitle": "Para la revisión de su cumplimiento actual."
+      },
+      "expand": {
+        "title": "¿A qué países tiene previsto expandirse?",
+        "subtitle": "Selección múltiple. Se mantienen separados de donde vende hoy."
+      },
+      "plannedStock": {
+        "title": "¿Dónde tiene previsto almacenar sus productos?",
+        "subtitle": "Incluya el almacenamiento en proveedores de logística."
       }
     },
     "cards": {
@@ -246,23 +276,23 @@
         "desc": "Abrir lista de países →"
       },
       "d2cEcommerce": {
-        "title": "E-commerce D2C",
+        "title": "Venta online a consumidores (D2C)",
         "desc": "Venta online directa al consumidor"
       },
       "b2bWholesale": {
-        "title": "B2B / mayorista",
+        "title": "Ventas a empresas (B2B o mayorista)",
         "desc": "Venta a empresas o distribuidores"
       },
       "marketplace": {
-        "title": "Marketplace",
+        "title": "Operador de marketplace",
         "desc": "Usted conecta compradores + vendedores"
       },
       "saasDigital": {
-        "title": "SaaS / digital",
+        "title": "Software o servicios digitales",
         "desc": "Software, sin envío físico"
       },
       "hybrid": {
-        "title": "Híbrido",
+        "title": "Varios canales",
         "desc": "Mezcla de canales B2B y B2C"
       },
       "other": {
@@ -302,20 +332,17 @@
         "desc": "Contratos, condiciones, derecho del consumidor"
       },
       "environment": {
-        "title": "Medio ambiente",
+        "title": "Cumplimiento ambiental y químico",
         "desc": "RAEE, baterías, sustancias"
       },
       "sitExisting": {
-        "title": "Empresa existente / autónomo",
-        "desc": "Ya vende o presta servicios"
+        "title": "Tengo una empresa existente o represento a una"
       },
       "sitStarting": {
-        "title": "Creando una empresa",
-        "desc": "Está planificando o poniéndola en marcha"
+        "title": "Tengo previsto crear una empresa"
       },
       "sitNotSure": {
-        "title": "No estoy seguro",
-        "desc": "Seguimos sin suponer ninguna de las dos"
+        "title": "No estoy seguro"
       },
       "offPhysical": {
         "title": "Productos físicos",
@@ -341,15 +368,14 @@
         "desc": "Uno de sus mercados"
       },
       "estNotYet": {
-        "title": "Aún no establecida",
+        "title": "Mi empresa aún no está establecida",
         "desc": "En proceso de creación"
       },
       "stockMarket": {
         "desc": "Vende aquí"
       },
       "stockNone": {
-        "title": "Sin existencias propias",
-        "desc": "Dropshipping o fabricación bajo pedido"
+        "title": "Actualmente no almaceno productos"
       },
       "eprElectronics": {
         "title": "Productos eléctricos o electrónicos",
@@ -386,19 +412,88 @@
       "pkgNone": {
         "title": "Sin envases",
         "desc": "No se envasa ni se envía nada"
+      },
+      "rsnExpansion": {
+        "title": "Expandirme a nuevos mercados"
+      },
+      "rsnCheck": {
+        "title": "Revisar mi cumplimiento actual"
+      },
+      "rsnOngoing": {
+        "title": "Gestionar requisitos continuos"
+      },
+      "rsnProvider": {
+        "title": "Cambiar un proveedor existente"
+      },
+      "cuConsumers": {
+        "title": "Consumidores para uso personal"
+      },
+      "cuBusinesses": {
+        "title": "Empresas u organizaciones"
+      },
+      "cuBoth": {
+        "title": "Ambos"
+      },
+      "chOwnSite": {
+        "title": "Sitio web / app propios"
+      },
+      "chMarketplaces": {
+        "title": "Venta en marketplaces"
+      },
+      "chOperating": {
+        "title": "Operar un marketplace"
+      },
+      "chDirect": {
+        "title": "Venta directa / mayorista"
+      },
+      "chStores": {
+        "title": "Tiendas físicas"
+      },
+      "helpIdentify": {
+        "title": "No estoy seguro de lo que necesito"
+      },
+      "sitSelf": {
+        "title": "Trabajo por cuenta propia"
+      },
+      "rsnStarting": {
+        "title": "Crear una empresa"
+      },
+      "rsnOther": {
+        "title": "Otra cosa o no estoy seguro"
+      },
+      "mkNotYet": {
+        "title": "Todavía no vendo ni presto servicios"
+      },
+      "chkAll": {
+        "title": "Todos los países en los que vendo o presto servicios actualmente"
+      },
+      "expUndecided": {
+        "title": "Todavía no lo he decidido"
+      },
+      "expNotPlanned": {
+        "title": "No tengo previsto expandirme"
+      },
+      "stockNA": {
+        "title": "Esto no me aplica"
+      },
+      "pstockNoOther": {
+        "title": "No tengo previsto almacenar productos en otro país"
+      },
+      "pstockUndecided": {
+        "title": "Aún no lo he decidido: no tengo ninguna ubicación en mente"
       }
     },
     "footer": {
-      "next": "Siguiente"
+      "next": "Continuar"
     },
     "review": {
       "title": "Su situación, resumida.",
-      "subtitle": "Esto es lo que usaremos. Edite lo que necesite y genere después su Risk Map.",
+      "subtitle": "Revise sus respuestas. Cambie lo que haga falta antes de crear su Risk Map.",
       "markets": "Mercados",
       "operations": "Actividad",
-      "domains": "Áreas de compliance",
+      "domains": "Áreas de apoyo",
       "edit": "Editar",
-      "trust": "Anónimo · No se requiere cuenta para ver su Risk Map · Procesado en ~4 segundos",
+      "trust": "Anónimo · Sin cuenta · Su Risk Map estará lista en segundos",
       "business": "Su empresa",
       "offering": "Usted vende",
       "marketsStock": "Mercados · existencias",
@@ -407,21 +502,73 @@
       "establishedIn": "establecida en",
       "establishmentOpen": "sede:",
       "stockIn": "existencias en",
-      "stockOpen": "existencias:"
+      "stockOpen": "existencias:",
+      "plannedIn": "prevista en",
+      "establishment": "Establecida en",
+      "currentMarkets": "Mercados actuales",
+      "checkScope": "Revisión de cumplimiento para",
+      "plannedMarkets": "Expansión prevista",
+      "currentStock": "Existencias actuales",
+      "plannedStock": "Existencias previstas",
+      "help": "Solicitud de ayuda",
+      "helpValue": "Ayuda para identificar qué más puedo necesitar",
+      "unanswered": "Sin responder",
+      "notAssessedTitle": "Aún sin evaluar: {{countries}}",
+      "notAssessedText": "Estos países permanecen en su solicitud. Su Risk Map los marca como no cubiertos; eso no significa que allí no se aplique nada.",
+      "checkNoMarkets": "aún no se conocen los mercados actuales, por lo que hoy no se revisa nada",
+      "checkOutside": "no forma parte de esta revisión: {{countries}}",
+      "storageTitle": "Las ubicaciones de almacenamiento están registradas, pero aún no se evalúan",
+      "storageText": "Su Risk Map las indica como punto abierto. No afirma nada sobre el almacenamiento allí.",
+      "toConfirm": "(por confirmar)"
     },
     "skipHint": "¿No está seguro? Elija lo que mejor encaje: puede cambiar cada respuesta antes de crear su mapa.",
-    "needsMarket": "Elija al menos un mercado para continuar.",
+    "needsMarket": "Elija dónde vende hoy, o indique que todavía no vende.",
     "back": "Atrás",
     "generate": "Crear mi Risk Map",
     "removeMarket": "Quitar {{market}}",
     "aboutMarket": "Acerca de {{market}}",
-    "situationHint": "¿Un asunto personal? Por ahora, CompliHub360 está pensado para empresas — un servicio de asesoramiento local es el mejor primer paso."
+    "situationHint": "¿Un asunto personal? Por ahora, CompliHub360 está pensado para empresas — un servicio de asesoramiento local es el mejor primer paso.",
+    "suggest": {
+      "title": "Áreas que pueden encajar con sus respuestas",
+      "note": "Estas son las áreas que podemos identificar a partir de sus respuestas hasta ahora. Algunas necesidades pueden requerir una aclaración o la evaluación de un proveedor.",
+      "none": "No podemos identificar más áreas a partir de sus respuestas hasta ahora. Eso no significa que no se aplique nada más: la evaluación de un proveedor puede aclararlo.",
+      "add": "Añadir estas áreas a mi selección",
+      "reasons": {
+        "market": "Vende en o prevé expandirse a {{markets}}",
+        "physical": "Vende productos físicos",
+        "multiMarket": "Vende productos físicos en más de un país",
+        "online": "Vende en línea u ofrece productos digitales",
+        "consumersOnline": "Vende a consumidores a través de su propio sitio web",
+        "starting": "Su empresa aún se está constituyendo"
+      }
+    },
+    "needsCountry": "Añada al menos un país —donde vende hoy, donde prevé expandirse o donde su empresa está o estará establecida— para que haya algo que evaluar.",
+    "expandConflict": {
+      "text": "Ha elegido «Expandirme a nuevos mercados» como objetivo. Si no prevé expandirse, puede quitar ese objetivo; los demás se mantienen.",
+      "action": "Quitar el objetivo de expansión"
+    },
+    "storage": {
+      "stockTitle": "¿Está decidida cada ubicación de almacenamiento?",
+      "plannedStockTitle": "¿Está decidida cada ubicación prevista?",
+      "note": "Indicar un país no confirma que almacene allí. Díganos dónde está decidida la ubicación; el resto queda marcado como pendiente de confirmar.",
+      "settled": "decidida",
+      "toConfirm": "pendiente de confirmar",
+      "toggle": "La ubicación está decidida",
+      "toggleFor": "La ubicación en {{country}} está decidida",
+      "questionsNote": "Estas respuestas solo nos ayudan a redactar la comprobación de almacenamiento. Si deja una sin responder, la comprobación queda abierta e indica qué falta."
+    },
+    "vat": {
+      "title": "Ruta de envío e IVA",
+      "preview": "Vista de prueba: estas preguntas pertenecen a reglas que aún no están aprobadas.",
+      "forCountry": "Pedidos a {{country}}",
+      "note": "Estas respuestas solo nos ayudan a formular las comprobaciones de IVA. Si deja una sin responder, la comprobación queda abierta e indica qué falta."
+    }
   },
   "marketsDrawer": {
     "header": "Mercados",
     "title": "Otros mercados",
     "count": "{{selected}} seleccionados · {{total}} disponibles",
-    "desc": "Fuera de la selección principal. Elija los mercados en los que opera: mapeamos su normativa y le derivamos al Verified Provider adecuado.",
+    "desc": "Todavía no evaluamos estos mercados. Añada aquellos en los que opera: su Risk Map los marca como aún no cubiertos y desde ahí puede solicitar la cobertura.",
     "searchPlaceholder": "Buscar por nombre o código de país",
     "european": "Mercados europeos",
     "expanding": "Cobertura en expansión",
@@ -487,7 +634,9 @@
       "footNote": "Solo se usa para esta respuesta: sus mercados no cambian.",
       "header": "Países",
       "count": "{{selected}} seleccionados · {{total}} países"
-    }
+    },
+    "allOthers": "Todos los demás países",
+    "allOthersNote": "Aún no los evaluamos. Puede añadirlos igualmente: permanecen en su solicitud y su Risk Map los marca como no cubiertos."
   },
   "countryInfo": {
     "header": "Mercado",
@@ -663,7 +812,9 @@
         "Avisos regulatorios — en preparación"
       ],
       "confirm": "Haga clic en el enlace para terminar de configurar su cuenta gratuita.",
-      "cta": "Crear cuenta gratuita"
+      "cta": "Crear cuenta gratuita",
+      "footNote": "Sin contraseña · Sin tarjeta de crédito.",
+      "betaNote": "Beta cerrada: tras el primer inicio de sesión le mostramos una hoja. Dice qué es esta prueba y qué no."
     },
     "workEmail": "Correo de trabajo",
     "emailPlaceholder": "usted@empresa.com",
@@ -752,29 +903,29 @@
     ]
   },
   "riskMap": {
-    "eyebrow": "Así es una Risk Map · ejemplo anonimizado",
+    "eyebrow": "Vea una Risk Map de ejemplo",
     "title": {
-      "pre": "Esto es lo que le ",
-      "gold": "aplica",
-      "post": " a usted."
+      "pre": "Vea qué ",
+      "gold": "puede aplicarse",
+      "post": " y qué hacer primero."
     },
     "subtitle": "Basado en Alemania · Reino Unido · Países Bajos. E-commerce D2C, ingresos de €2M—€5M. IVA · RAP · Privacidad en el alcance.",
     "stats": [
       {
         "value": "8",
-        "label": "Obligaciones identificadas"
+        "label": "Posibles requisitos identificados"
       },
       {
         "value": "4",
-        "label": "Con plazo en 30 días"
+        "label": "Acciones con vencimiento en 30 días"
       },
       {
         "value": "14 días",
-        "label": "Plazo mediano"
+        "label": "Hasta su próximo plazo clave"
       },
       {
         "value": "3",
-        "label": "Verified Providers listos"
+        "label": "Verified Providers que encajan"
       }
     ],
     "rows": [
@@ -837,7 +988,7 @@
     ],
     "partnersEyebrow": "3 Verified Providers con match",
     "partnersTitle": "Hemos encontrado quién puede actuar sobre esto.",
-    "unlock": "Vea sus mejores matches con una cuenta gratuita",
+    "unlock": "Cree una cuenta gratuita para ver sus mejores coincidencias",
     "save": {
       "title": "Guarde este mapa. Conserve sus coincidencias.",
       "subtitle": "Cuenta gratuita. Sin tarjeta de crédito. Su mapa y sus coincidencias quedan guardados.",
@@ -846,29 +997,29 @@
     "statsCompact": [
       {
         "value": "8",
-        "label": "Obligaciones identificadas"
+        "label": "Posibles requisitos identificados"
       },
       {
         "value": "4",
-        "label": "Con plazo en 30 días"
+        "label": "Acciones con vencimiento en 30 días"
       },
       {
         "value": "14",
-        "label": "Días de plazo mediano"
+        "label": "Días hasta su próximo plazo clave"
       },
       {
         "value": "3",
-        "label": "Verified Providers"
+        "label": "Verified Providers que encajan"
       }
     ]
   },
   "matchmaking": {
-    "eyebrow": "La diferencia",
+    "eyebrow": "De entender a actuar",
     "title": {
-      "line1": "Una lista de normas no es un plan.",
-      "pre": "Nosotros le ",
-      "gold": "conectamos",
-      "post": " con quien lo resuelve."
+      "line1": "Entender lo que necesita es solo el principio.",
+      "pre": "Encuentre al ",
+      "gold": "profesional",
+      "post": " para resolverlo."
     },
     "matches": [
       {
@@ -878,7 +1029,7 @@
           "UStG §18i (OSS)",
           "DE · NL · FR"
         ],
-        "covers": "cubre sus 2 prioridades críticas",
+        "covers": "cubre sus 2 prioridades inmediatas",
         "response": "respuesta en 24h",
         "engagements": "142 encargos previos"
       },
@@ -912,7 +1063,7 @@
     "steps": [
       {
         "title": "Inicie su evaluación",
-        "desc": "Cuatro preguntas. Unos cinco minutos. Sin necesidad de cuenta."
+        "desc": "Unas pocas preguntas. Unos dos minutos. Sin necesidad de cuenta."
       },
       {
         "title": "Vea su Risk Map",
@@ -926,7 +1077,11 @@
         "title": "Reciba traspasos estructurados",
         "desc": "El proveedor responde vía Magic-Link en 24–48h. Sin discovery call."
       }
-    ]
+    ],
+    "subtitle": "Sus mejores coincidencias se basan en experiencia relevante, cobertura de mercado, calidad de servicio, tiempo de respuesta, disponibilidad y encaje. Los nombres de los proveedores permanecen ocultos en la primera comparación para que pueda centrarse en lo importante, no en la notoriedad de una marca.",
+    "exampleLabel": "Coincidencias de ejemplo · anonimizadas",
+    "identityLabel": "La identidad se muestra después de que usted elija.",
+    "supporting": "Elija uno o varios proveedores. Sus nombres y perfiles completos se muestran cuando reserva citas."
   },
   "twoReflexes": {
     "eyebrow": "Por qué persiste esta brecha",
@@ -946,8 +1101,8 @@
     },
     "row1": [
       {
-        "title": "Priorizado por riesgo, no exhaustivo",
-        "desc": "De crítico a bajo. Entre cuatro y doce elementos en cada momento. Sin checklists de 200 páginas."
+        "title": "Primero lo que más importa",
+        "desc": "Vea prioridades y próximos pasos sin una lista abrumadora."
       },
       {
         "title": "Con origen en los propios reguladores",
@@ -958,180 +1113,340 @@
         "desc": "Las normas cambian. Revisamos nuestras entradas y fechamos cada fuente para que usted vea lo actualizada que está."
       },
       {
-        "title": "Lenguaje claro por defecto",
-        "desc": "Si una cláusula necesita un párrafo para explicarse, usted ve el párrafo — no la cláusula."
+        "title": "Lenguaje claro, términos precisos",
+        "desc": "Entienda el asunto sin perder la terminología que usan las autoridades."
       }
     ],
     "row2": [
       {
-        "title": "Verificados por nosotros, no autoinscritos",
+        "title": "Proveedores revisados antes de incorporarse",
         "desc": "Cada Verified Provider se revisa para cada servicio y cada mercado con evidencia documentada antes de poder recibir derivaciones."
       },
       {
         "title": "Profesionales independientes",
         "desc": "Los Verified Providers prestan sus servicios de forma independiente y bajo su propia responsabilidad profesional."
       }
-    ]
+    ],
+    "row1Lead": "La mayoría de los resúmenes le dicen qué dicen las normas. La Risk Map muestra lo que está en juego para su operación, por orden de prioridad y siempre con la fuente.",
+    "row2Lead": "Los directorios incluyen a todo el mundo. Nosotros comprobamos cada Verified Provider con pruebas documentadas antes de que pueda aparecer en una coincidencia."
   },
   "domains": {
-    "eyebrow": "Lo que sabemos",
+    "eyebrow": "Áreas que cubrimos",
     "title": {
-      "pre": "Sus áreas, ",
-      "gold": "un",
-      "post": " mapa."
+      "pre": "Requisitos distintos. ",
+      "gold": "Una visión clara",
+      "post": "."
     },
-    "subtitle": "Elija un área para ver los mercados en los que tenemos sus normas y las obligaciones que se derivan de ellas.",
+    "subtitle": "De los requisitos fiscales y de producto a la privacidad, las aduanas, los trámites societarios y el apoyo jurídico: CompliHub360 reúne sus necesidades y le conecta con los profesionales adecuados en cada mercado.",
     "cardCta": "Haga clic para ver más",
     "drawerEyebrow": "Área",
     "drawerAria": "Detalle de {{domain}}",
-    "activeIn": "Activo en:",
+    "activeIn": "Disponible en:",
     "items": [
       {
         "title": "Impuestos e IVA",
         "desc": "Saber qué régimen de IVA se aplica en cada mercado al que vende y cuándo toca registrarse.",
-        "intro": "IVA transfronterizo, OSS/IOSS, entregas intracomunitarias, umbrales de venta a distancia. Seis mercados significan seis regímenes de IVA, seis umbrales de registro, seis calendarios de presentación. Seguimos cada uno.",
+        "intro": "Entienda qué registros, declaraciones y obligaciones de información pueden aplicarse según dónde esté establecida su empresa, dónde se almacenen las mercancías, qué venda y quiénes sean sus clientes.",
         "cover": [
-          "Declaraciones trimestrales OSS / IOSS",
-          "Seguimiento de umbrales de venta a distancia",
-          "IVA de entregas intracomunitarias",
-          "Mecanismo de inversión del sujeto pasivo",
-          "Registros de IVA por mercado",
-          "Implicaciones de convenios bilaterales (CDI)"
+          "Registros de IVA por país",
+          "Declaraciones e informes de IVA",
+          "Registro y declaraciones de OSS e IOSS",
+          "Seguimiento de umbrales",
+          "Operaciones intracomunitarias",
+          "Requisitos de inversión del sujeto pasivo"
         ],
         "matters": [
-          "Vende B2C en otro mercado de la UE por primera vez",
-          "Supera €10,000 en ventas B2C transfronterizas",
-          "Cambia su modelo de fulfilment (p. ej., añade un almacén en UK)"
+          "Vende bienes o servicios en otro país.",
+          "Almacena existencias fuera de su país de origen.",
+          "Está entrando en un nuevo mercado."
         ]
       },
       {
         "title": "EPR y envases",
         "desc": "Saber si cuenta como productor en un mercado y qué debe registrar antes del primer envío.",
-        "intro": "Responsabilidad ampliada del productor para envases, pilas y electrónica. Cada mercado tiene su propio registro, tarifas y calendario de informes. Mapeamos con quién debe registrarse y cuándo.",
+        "intro": "¿Vende productos físicos en línea? Pueden aplicarse requisitos de RAP y de envases, aunque usted no haya fabricado los productos. Descubra qué registros y otros pasos pueden ser necesarios en cada mercado.\n\nLa responsabilidad ampliada del productor (RAP, en inglés EPR) y las normas de envases pueden aplicarse cuando vende o envía productos físicos a un país, también a través de un marketplace o de su propia web. Según el mercado y la categoría de producto, puede tener que registrarse, declarar cantidades, contribuir a los costes de reciclaje, cumplir obligaciones de recogida o designar un representante autorizado.",
         "cover": [
-          "LUCID / registros nacionales de envases",
-          "Obligaciones de devolución y reciclaje",
-          "Tramos de tarifas de ecomodulación",
-          "Registro WEEE y de pilas",
-          "Volúmenes de informe anuales",
-          "Requisitos de representante autorizado"
+          "RAP de envases, incluido LUCID",
+          "Requisitos de RAEE y pilas",
+          "Declaración de cantidades",
+          "Obligaciones de recogida y reciclaje",
+          "Tasas con ecomodulación",
+          "Servicios de representante autorizado"
         ],
         "matters": [
-          "Envía mercancías físicas a un nuevo mercado de la UE",
+          "Vende o envía productos físicos a través de un marketplace, su propia web u otro canal de venta.",
           "Vende productos envasados a consumidores de la UE",
           "Añade una categoría de producto (p. ej., electrónica)"
+        ],
+        "terms": [
+          {
+            "term": "RAP (EPR)",
+            "tip": "Responsabilidad ampliada del productor: normas que atribuyen a determinadas empresas la responsabilidad por el impacto ambiental de un producto al final de su vida útil."
+          },
+          {
+            "term": "RAEE",
+            "tip": "Normas sobre residuos de aparatos eléctricos y electrónicos (en inglés, WEEE)."
+          },
+          {
+            "term": "Ecomodulación de tarifas",
+            "tip": "Tarifas que se ajustan según características ambientales como la reciclabilidad o el uso de materiales."
+          }
         ]
       },
       {
         "title": "Datos y privacidad",
         "desc": "Saber qué puede recoger, con qué base y qué tiene que poder demostrar.",
-        "intro": "Protección de datos en la UE y en el Reino Unido tras el Brexit. Del registro de actividades a las transferencias internacionales, mostramos las obligaciones que siguen a sus datos — no solo a su sede.",
+        "intro": "Entienda qué datos personales recoge su empresa, por qué puede utilizarlos y qué documentación o garantías pueden ser necesarias. Los requisitos de privacidad varían entre países, estados de EE. UU., sectores y actividades. Pueden afectar a cómo recoge, utiliza, almacena, comparte, transfiere y protege datos personales.",
         "cover": [
-          "EIPD para tratamientos de alto riesgo",
+          "Evaluaciones de privacidad para países y estados de EE. UU.",
+          "EIPD y evaluaciones de riesgo similares",
           "Registro de actividades de tratamiento (RAT)",
-          "Contratos de encargo / subencargo",
-          "Mecanismos de transferencia internacional",
-          "Gestión de acceso y supresión",
-          "Plazos de notificación de brechas"
+          "Avisos de privacidad y contratos de encargo de tratamiento",
+          "Garantías para transferencias internacionales",
+          "Solicitudes de derechos de los interesados",
+          "Evaluación y notificación de brechas de datos"
         ],
         "matters": [
-          "Trata datos personales de residentes en la UE/UK",
+          "Trata información relacionada con clientes, empleados, visitantes de su web, usuarios de apps u otras personas en uno o varios mercados.",
           "Incorpora una nueva herramienta de tracking o analítica",
           "Transfiere datos fuera de la UE/UK"
+        ],
+        "terms": [
+          {
+            "term": "Datos personales",
+            "tip": "Información sobre una persona física identificada o identificable."
+          },
+          {
+            "term": "RGPD",
+            "tip": "El Reglamento General de Protección de Datos de la Unión Europea (en inglés, GDPR)."
+          },
+          {
+            "term": "UK GDPR",
+            "tip": "El marco de protección de datos del Reino Unido, basado en el RGPD conservado tras su salida de la UE."
+          },
+          {
+            "term": "EIPD",
+            "tip": "Evaluación de impacto relativa a la protección de datos (en inglés, DPIA), para tratamientos de mayor riesgo."
+          },
+          {
+            "term": "RAT",
+            "tip": "Registro de actividades de tratamiento (en inglés, RoPA), que documenta cómo una organización trata los datos personales."
+          }
         ]
       },
       {
         "title": "Compliance de marketing",
         "desc": "Saber qué puede afirmar, cómo puede dirigirse a las personas y cómo debe ser el consentimiento.",
-        "intro": "Reglas de consentimiento y marketing leal bajo ePrivacy y el derecho del consumidor. Los cookie walls, los opt-ins y el escrutinio de dark patterns varían por mercado — seguimos lo que cada regulador realmente hace cumplir.",
+        "intro": "Entienda las normas que pueden afectar a cómo llega a sus clientes, usa cookies y tecnologías de seguimiento, recoge el consentimiento y hace afirmaciones publicitarias.",
         "cover": [
-          "Validez del banner de consentimiento de cookies",
-          "Registros y pruebas de consentimiento",
-          "Reglas de opt-in para e-mail / SMS",
-          "Auditorías de dark patterns",
-          "Divulgación de influencers y publicidad",
-          "Gestión de bajas y listas de supresión"
+          "Banners de cookies y revisión del seguimiento",
+          "Gestión del consentimiento y de preferencias",
+          "Marketing por correo electrónico, SMS, teléfono y mensaje directo",
+          "Afirmaciones publicitarias e información promocional obligatoria",
+          "Identificación de publicidad con influencers y afiliados",
+          "Revisión de la elección del usuario y de dark patterns",
+          "Procesos de baja y listas de supresión"
         ],
         "matters": [
-          "Ejecuta adquisición de pago en la UE",
+          "Usa herramientas de analítica o cookies, envía mensajes de marketing, anuncia productos o servicios o trabaja con influencers y afiliados.",
           "Lanza un programa de e-mail o SMS",
           "Rediseña su flujo de consentimiento"
+        ],
+        "terms": [
+          {
+            "term": "Consentimiento",
+            "tip": "Una manifestación de voluntad válida, informada y libre, cuando la exige la ley aplicable."
+          },
+          {
+            "term": "Lista de exclusión",
+            "tip": "Un registro que evita que se envíen mensajes de marketing a personas que se han dado de baja."
+          },
+          {
+            "term": "Patrón oscuro",
+            "tip": "Un diseño que manipula u obstaculiza las decisiones del usuario."
+          },
+          {
+            "term": "Tecnología de seguimiento",
+            "tip": "Tecnología como cookies, píxeles o kits de desarrollo de software (SDK) que se usa para observar la actividad del usuario."
+          }
         ]
       },
       {
         "title": "Constitución y presentaciones",
         "desc": "Saber dónde su estructura genera obligaciones: establecimiento permanente, presentaciones, titulares reales.",
-        "intro": "Obligaciones a nivel de entidad en cada mercado que evaluamos. Las cuentas anuales, la transparencia de titulares reales y los contratos intragrupo tienen sus propios plazos y sanciones.",
+        "intro": "Entienda qué puede hacer falta para constituir, registrar y mantener una empresa. Los requisitos dependen del país o la jurisdicción local, la forma jurídica, la titularidad y la actividad.",
         "cover": [
-          "Cuentas anuales",
-          "Declaraciones al registro de transparencia / UBO",
-          "Actualizaciones de titulares reales",
-          "Documentación de contratos intragrupo",
-          "Requisitos de representación local",
-          "Seguimiento de plazos de presentación"
+          "Constitución y estructura de sociedades",
+          "Registro en el extranjero e inscripción local",
+          "Informes y cuentas anuales",
+          "Titularidad real y declaraciones de transparencia",
+          "Cambios de administradores y directivos",
+          "Agente registrado, domicilio social y representación local",
+          "Sucursales, filiales y estructuras de grupo",
+          "Reestructuración y cierre",
+          "Plazos recurrentes y mantenimiento societario"
         ],
         "matters": [
-          "Opera una entidad o sucursal local",
+          "Está creando una empresa, entrando en un nuevo mercado, abriendo una sucursal, cambiando la titularidad o gestionando las obligaciones societarias recurrentes.",
           "Cambia su estructura de propiedad",
           "Supera un umbral local de auditoría"
+        ],
+        "terms": [
+          {
+            "term": "Titular real",
+            "tip": "La persona física que en último término posee o controla una sociedad."
+          },
+          {
+            "term": "Registro como sociedad extranjera",
+            "tip": "La inscripción de una sociedad existente para operar en otra jurisdicción."
+          },
+          {
+            "term": "Agente registrado o representante local",
+            "tip": "Una persona u organización designada oficialmente para determinadas funciones locales."
+          },
+          {
+            "term": "Sucursal o filial",
+            "tip": "Dos formas de operar en otro mercado, con consecuencias jurídicas y fiscales distintas."
+          }
         ]
       },
       {
         "title": "Conformidad de producto",
         "desc": "Saber si su producto puede comercializarse y qué pruebas debe conservar.",
-        "intro": "Si un producto puede comercializarse siquiera y qué prueba lo respalda. Separado del envase: aquí se trata del producto en sí — seguridad, conformidad, documentación y quién responde por él dentro de la UE.",
+        "intro": "Entienda qué puede necesitar su producto antes de venderse de forma legal y segura. Puede incluir ensayos, certificación, etiquetado, documentación y representación local. Depende del producto, del destino, del uso previsto, del grupo de clientes y de su papel en la cadena de suministro.",
         "cover": [
-          "Reglamento de seguridad general de los productos (UE) 2023/988",
-          "Marcado CE y declaración de conformidad",
-          "Documentación técnica y su conservación",
-          "Persona responsable establecida en la UE",
-          "Notificación de incidentes y retiradas",
-          "Marcado UKCA para Gran Bretaña"
+          "Clasificación del producto y normas aplicables",
+          "Reglamento general de seguridad de los productos (GPSR)",
+          "Ensayos, certificación y evaluación de la conformidad",
+          "CE, UKCA y otros marcados de mercado",
+          "Etiquetas, advertencias e instrucciones",
+          "Documentación técnica y conservación",
+          "Servicios de persona responsable, representante autorizado o representante local",
+          "Notificación de incidentes, medidas correctivas y retiradas"
         ],
         "matters": [
-          "Comercializa por primera vez un producto físico en la UE",
+          "Fabrica, importa, distribuye o vende un producto físico.",
           "Añade una categoría de producto con sus propias reglas de conformidad",
           "Vende a la UE sin estar establecido allí"
+        ],
+        "terms": [
+          {
+            "term": "Introducción en el mercado",
+            "tip": "La primera vez que un producto se pone a disposición en un mercado determinado."
+          },
+          {
+            "term": "Evaluación de la conformidad",
+            "tip": "El procedimiento que demuestra que un producto cumple los requisitos aplicables."
+          },
+          {
+            "term": "Marcado CE",
+            "tip": "Un marcado para determinados productos sujetos a requisitos armonizados de la UE."
+          },
+          {
+            "term": "Documentación técnica",
+            "tip": "Documentos que demuestran cómo un producto cumple los requisitos aplicables."
+          },
+          {
+            "term": "Persona responsable o representante autorizado",
+            "tip": "Una parte establecida en el mercado que asume determinadas responsabilidades regulatorias cuando se exige."
+          }
         ]
       },
       {
         "title": "Logística y aduanas",
         "desc": "Saber qué necesita su mercancía para cruzar una frontera y quién responde cuando lo hace.",
-        "intro": "Qué necesita la mercancía para cruzar una frontera y quién responde una vez que lo hace. Identidad aduanera, declaraciones, estadística y las condiciones de entrega que deciden quién paga y quién responde.",
+        "intro": "Entienda qué puede exigirse en la frontera, cuánto puede costar un envío y quién es responsable en cada fase. El movimiento transfronterizo de mercancías puede implicar registros, clasificación, declaraciones, aranceles e impuestos, licencias, documentación e informes comerciales.",
         "cover": [
-          "Registro EORI",
-          "Declaraciones de importación y exportación",
-          "Declaración Intrastat al superar el umbral",
-          "Incoterms y dónde recae la responsabilidad",
-          "IVA de importación y su aplazamiento",
-          "Movimientos GB ↔ UE tras el Brexit"
+          "Búsqueda de agentes de aduanas y transitarios",
+          "Requisitos de importador, exportador y EORI",
+          "Clasificación SA y arancelaria",
+          "Valor en aduana y origen",
+          "Declaraciones y documentos de envío",
+          "Aranceles e impuestos de importación",
+          "Licencias de importación y exportación",
+          "Incoterms y responsabilidades de entrega",
+          "Declaraciones Intrastat",
+          "Almacenaje, fulfillment y servicios 3PL",
+          "Apoyo para rutas concretas"
         ],
         "matters": [
-          "Envía por primera vez a través de una frontera aduanera",
+          "Importa, exporta, almacena o entrega mercancías físicas a través de fronteras.",
           "Su volumen supera un umbral Intrastat",
           "Cambia los Incoterms o su socio logístico"
+        ],
+        "terms": [
+          {
+            "term": "EORI",
+            "tip": "Número de registro e identificación de operadores económicos (Economic Operators Registration and Identification) que se usa para trámites aduaneros en los mercados correspondientes."
+          },
+          {
+            "term": "Clasificación arancelaria (SA)",
+            "tip": "La clasificación arancelaria que se asigna a las mercancías a efectos aduaneros."
+          },
+          {
+            "term": "Valor en aduana",
+            "tip": "El valor sobre el que se calculan los derechos de aduana y determinados impuestos."
+          },
+          {
+            "term": "Origen",
+            "tip": "El país que se considera origen de las mercancías según las normas de origen aplicables."
+          },
+          {
+            "term": "Incoterms",
+            "tip": "Condiciones comerciales estándar que reparten determinadas tareas de entrega, costes y riesgos. No determinan la propiedad ni toda forma de responsabilidad."
+          },
+          {
+            "term": "3PL",
+            "tip": "Un proveedor logístico externo (third-party logistics) que presta servicios como almacenamiento, fulfillment o transporte."
+          }
         ]
       },
       {
         "title": "Apoyo jurídico",
         "desc": "Saber cuándo una cuestión necesita de verdad a un abogado, y llegar a uno que ya conoce su caso.",
-        "intro": "Las cuestiones que necesitan una respuesta cualificada y no una lista de comprobación: contratos, condiciones, derechos del consumidor, litigios. CompliHub360 no es un despacho — los Verified Providers asesoran bajo su propia responsabilidad profesional, y nos ocupamos de que quien le atienda ya conozca su caso.",
+        "intro": "Entienda cuándo puede necesitar apoyo jurídico cualificado y encuentre un profesional adecuado para el asunto. CompliHub360 identifica el tipo de apoyo y le conecta con proveedores; no es un despacho de abogados ni presta asesoramiento jurídico.",
         "cover": [
-          "Condiciones y deberes de información al consumidor",
-          "Contratos con proveedores y plataformas",
-          "Desistimiento, devoluciones y garantía",
-          "Responsabilidad y sus límites",
-          "Litigios que cruzan fronteras",
-          "Qué jurisdicción se aplica realmente"
+          "Contratos mercantiles",
+          "Condiciones de la web y políticas para consumidores",
+          "Devoluciones, garantías y derechos del consumidor",
+          "Cuestiones de responsabilidad",
+          "Derecho societario y mercantil",
+          "Cuestiones laborales y de autónomos",
+          "Propiedad intelectual y marcas",
+          "Litigios",
+          "Ley aplicable y jurisdicción",
+          "Dictámenes jurídicos locales y asesoramiento regulatorio"
         ],
         "matters": [
-          "Firma un tipo de contrato que no ha usado antes",
+          "Un contrato, una decisión empresarial, un asunto de consumo, un trámite legal, un litigio o una cuestión propia de una jurisdicción requiere apoyo jurídico cualificado.",
           "Un litigio afecta a un cliente de otro país",
           "Recibe una reclamación formal o una consulta de una autoridad"
+        ],
+        "terms": [
+          {
+            "term": "Información jurídica",
+            "tip": "Información general sobre requisitos o procedimientos legales. No es asesoramiento para un caso concreto."
+          },
+          {
+            "term": "Asesoramiento jurídico",
+            "tip": "La recomendación de un profesional cualificado basada en los hechos y en la ley aplicable."
+          },
+          {
+            "term": "Ley aplicable",
+            "tip": "El conjunto de normas que rige un asunto o un contrato."
+          },
+          {
+            "term": "Jurisdicción",
+            "tip": "El país, estado o autoridad jurídica cuyos tribunales o normas se aplican."
+          },
+          {
+            "term": "Verified Legal Provider",
+            "tip": "Un profesional o despacho jurídico independiente, revisado según los criterios aplicables de CompliHub360 para proveedores."
+          }
         ]
       },
       {
-        "title": "Cumplimiento ambiental",
+        "title": "Cumplimiento ambiental y químico",
         "desc": "Registros para aparatos y baterías, recogida al final de la vida útil y qué debe informar sobre las sustancias.",
         "intro": "Obligaciones ambientales más allá del envase: registros nacionales para aparatos eléctricos y baterías, recogida al final de la vida útil, y los deberes de información sobre sustancias en los artículos que vende.",
         "cover": [
@@ -1149,52 +1464,74 @@
         ]
       }
     ],
-    "learnMore": "Más información"
+    "learnMore": "Más información",
+    "euWide": "En toda la UE"
   },
   "howItActs": {
-    "eyebrow": "Dentro de un encargo",
+    "eyebrow": "Después de elegir",
     "title": {
-      "pre": "Lo que ocurre ",
-      "gold": "entre",
-      "post": " el match y la resolución."
+      "pre": "De la elección del proveedor al trabajo terminado: todo ",
+      "gold": "claro",
+      "post": " en cada paso."
     },
     "cards": [
-      {},
       {
-        "title": "La respuesta, con el reloj en marcha."
+        "title": "Vea el precio antes de comprometerse",
+        "desc": "Antes de elegir se muestra un rango de precio esperado. Tras la cita, el proveedor confirma el alcance final y el presupuesto. Ningún trabajo profesional empieza hasta que usted lo aprueba."
       },
       {
-        "title": "Un historial que usted conserva."
+        "title": "Plazos claros desde el principio",
+        "desc": "Si un proveedor no cumple el tiempo de respuesta acordado, se lo decimos y podemos mostrarle otra coincidencia. No se comparte nada con un nuevo proveedor hasta que usted lo elige y lo reserva."
+      },
+      {
+        "title": "El registro completo de su encargo",
+        "desc": "Cada paso queda en un historial privado — solicitud, respuesta, alcance acordado, entregables. Es suyo."
       }
     ],
     "panel1": {
-      "scope": "Alcance",
-      "scopeValue": "Declaraciones trimestrales OSS · DE + NL + FR",
-      "approval": "Aprobación"
+      "scope": "Servicios incluidos",
+      "scopeValue": "Declaraciones trimestrales OSS · Alemania · Países Bajos · Francia",
+      "approval": "Su aprobación",
+      "estCost": "Rango de precio esperado",
+      "estValue": "2.400–3.800 €",
+      "timeline": "Plazo estimado del servicio",
+      "timelineValue": "De media 10–15 días laborables una vez recibida toda la información y documentación necesaria",
+      "approvalValue": "Necesaria antes de que empiece el trabajo profesional"
     },
     "panel2": {
-      "label": "SLA de primera respuesta"
+      "label": "Tiempo de respuesta esperado",
+      "note": "Si no se cumple, se lo decimos y podemos mostrarle otra coincidencia."
     },
     "panel3": {
       "timeline": [
         {
           "date": "24 abr",
-          "label": "Solicitud enviada"
+          "label": "Cita reservada"
         },
         {
-          "date": "25 abr"
+          "date": "25 abr",
+          "label": "Confirmación del proveedor"
         },
         {
           "date": "28 abr",
-          "label": "Propuesta recibida"
+          "label": "Alcance y presupuesto"
         },
         {
-          "date": "02 may",
-          "label": "Alcance acordado"
+          "date": "29 abr",
+          "label": "Aprobación del usuario"
+        },
+        {
+          "date": "06 may",
+          "label": "Trabajo y documentos"
+        },
+        {
+          "date": "12 may",
+          "label": "Finalización"
         }
       ],
       "export": "Exportaciones previstas"
-    }
+    },
+    "subtitle": "Elija y reserve una cita. Se muestra la identidad del proveedor y se comparte la información que usted aprueba. Precio, plazos, alcance, comunicación y avance siguen visibles durante todo el encargo."
   },
   "brandCode": {
     "eyebrow": "Cómo nos comunicamos",
@@ -1228,16 +1565,16 @@
     }
   },
   "beyond": {
-    "eyebrow": "Más allá de la evaluación",
+    "eyebrow": "Su espacio de trabajo en CompliHub360",
     "title": {
-      "pre": "De una comprobación puntual a la ",
-      "gold": "base",
-      "post": " de todo su compliance."
+      "pre": "Su trabajo de cumplimiento, ",
+      "gold": "organizado",
+      "post": " en un solo lugar."
     },
-    "subtitle": "La evaluación es gratuita. Lo que viene después — su espacio de trabajo, noticias en vivo, contenido experto, sus proveedores — es lo que convierte a CompliHub360 en el lugar al que usted vuelve.",
+    "subtitle": "Guarde sus Risk Maps, coincidencias, citas, plazos, documentos y el historial de sus encargos.",
     "pills": {
-      "live": "Disponible hoy",
-      "beta": "Llega con la Beta"
+      "live": "Disponible ahora",
+      "beta": "Llega con la beta"
     },
     "stats": [
       {
@@ -1268,17 +1605,18 @@
       }
     ],
     "workspace": {
-      "title": "Su mapa. Sus proveedores. Su historial. Permanente.",
-      "desc": "La evaluación se convierte en un dossier guardado. Su cronología de encargos vive en su dashboard. Relaciones con proveedores, historial de compliance, Risk Map — todo en un solo lugar, todo suyo."
+      "title": "Todo queda ordenado y a mano",
+      "desc": "Inicie una nueva evaluación, continúe donde lo dejó, siga sus citas y encargos activos y vuelva a sus Risk Maps guardadas."
     },
     "newsCard": {
-      "title": "Novedades que le afectan.",
-      "desc": "Avisos cuando los reguladores se mueven en sus mercados — curado por área, ajustado a su operación."
+      "title": "Novedades regulatorias relevantes para su empresa",
+      "desc": "Cada actualización indica la autoridad, el mercado, el requisito, la fecha de entrada en vigor y la fuente oficial, y por qué importa para el perfil de su empresa."
     },
     "learn": {
       "meta": "Webinar · 24 min",
       "video": "IVA transfronterizo para D2C",
-      "title": "Aprenda de los profesionales."
+      "title": "Aprenda de profesionales de confianza",
+      "desc": "Guías prácticas, webinars y tutoriales de profesionales cualificados."
     },
     "mock": {
       "vatItaly": "Registro de IVA · Italia",
@@ -1307,34 +1645,59 @@
       "libOssSource": "CompliHub360 Live · 90 min",
       "libItVat": "Registro de IVA en Italia: paso a paso",
       "libItVatSource": "CompliHub360 Redacción · 8 min"
+    },
+    "tile1": {
+      "start": "Iniciar nueva evaluación",
+      "resume": "Continuar donde lo dejó",
+      "active": "Citas y encargos activos",
+      "saved": "Risk Maps guardadas"
     }
   },
   "faq": {
     "title": {
-      "pre": "Lo que ",
-      "gold": "probablemente",
-      "post": " se está preguntando."
+      "pre": "Preguntas ",
+      "gold": "frecuentes",
+      "post": ""
     },
     "groups": [
       {
         "label": "Evaluación y Risk Map",
         "items": [
           {
-            "q": "¿La evaluación es realmente gratuita?",
-            "a": "Sí. Sin cuenta y sin tarjeta de crédito. Al final obtiene una Risk Map estructurada. Registrarse después — para conservarla, hacer match con proveedores y recibir avisos — es el siguiente paso opcional."
+            "q": "¿La evaluación es gratuita?",
+            "a": "Sí. Puede completar la evaluación y ver su Risk Map sin cuenta y sin pagar. Con una cuenta gratuita puede guardar y actualizar su Risk Map, ver sus mejores matches, reservar consultas y recibir las alertas disponibles."
           },
           {
-            "q": "¿De dónde provienen los datos de la Risk Map?"
+            "q": "¿Hasta qué punto está personalizada mi Risk Map?",
+            "a": "Su Risk Map se basa en los mercados, el modelo de negocio, los productos o servicios, las actividades y las áreas de apoyo que usted seleccione. Cuanto más completas sean sus respuestas, más relevantes pueden ser los resultados. Le indicaremos cuándo se necesita más información."
           },
           {
-            "q": "¿Puedo exportar mi Risk Map?"
+            "q": "¿Y si no estoy seguro de una respuesta?",
+            "a": "Puede omitir las preguntas sobre las que tenga dudas, volver a ellas más tarde o solicitar apoyo profesional cuando se necesite una confirmación."
           },
           {
-            "q": "¿Puedo comprobar varios mercados y áreas a la vez?",
-            "a": "Sí. La evaluación cubre todos los mercados y áreas en los que opera y reúne las obligaciones en un mapa coherente — priorizado en conjunto."
+            "q": "¿Qué significan los estados de la Risk Map?",
+            "a": "«Confirmado» significa que el requisito aplica según sus respuestas. «Probablemente aplica» significa que es probable que aplique, pero puede necesitarse más información o una confirmación profesional. «Se necesita más información» significa que hacen falta respuestas adicionales para una evaluación más precisa."
           },
           {
-            "q": "¿Y si mi mercado aún no está cubierto?"
+            "q": "¿De dónde procede la información?",
+            "a": "La información regulatoria se basa en fuentes oficiales de las autoridades. Cuando está disponible, mostramos la autoridad, el enlace a la fuente, la fecha pertinente y cuándo se revisó la información por última vez."
+          },
+          {
+            "q": "¿Puedo evaluar varios mercados o áreas a la vez?",
+            "a": "Sí. Puede incluir varios mercados y áreas de apoyo en una única Risk Map organizada."
+          },
+          {
+            "q": "¿Puedo cambiar mis respuestas o actualizar mi Risk Map?",
+            "a": "Sí. Actualice sus respuestas cuando cambien sus actividades, mercados, productos o la estructura de su empresa."
+          },
+          {
+            "q": "¿Puedo exportar mi información?",
+            "a": "Puede exportar su Risk Map en PDF. Según la disponibilidad y las funciones de su cuenta, los registros de sus encargos también pueden estar disponibles en PDF, en CSV o mediante una API."
+          },
+          {
+            "q": "¿Y si mi mercado no está disponible?",
+            "a": "Puede solicitar un mercado adicional y, cuando esta opción esté disponible, elegir recibir una alerta cuando haya cobertura."
           }
         ]
       },
@@ -1342,50 +1705,109 @@
         "label": "Proveedores y encargos",
         "items": [
           {
-            "q": "¿Me están dando asesoramiento jurídico?",
-            "a": "No. CompliHub360 mapea obligaciones y muestra lo que probablemente aplica a su operación — no es asesoramiento jurídico. Cuando un asunto requiere una opinión vinculante, le conectamos con un Verified Provider que puede darla."
+            "q": "¿CompliHub360 presta asesoramiento jurídico, fiscal, contable u otro asesoramiento profesional?",
+            "a": "No. CompliHub360 ofrece información sobre cumplimiento normativo y servicios de matching. No somos un despacho de abogados, una firma de contabilidad, un asesor fiscal, un agente de aduanas ni una autoridad reguladora. El asesoramiento y los servicios profesionales los presta de forma independiente el proveedor seleccionado."
           },
           {
-            "q": "¿Cómo se verifica a los Verified Providers?"
+            "q": "¿Cómo se revisa a los proveedores?",
+            "a": "Los proveedores se revisan según los criterios aplicables, como cualificaciones, conocimientos especializados, cobertura de mercados, información empresarial, experiencia y estándares de servicio. Cuando está disponible, también podemos verificar licencias, certificaciones, historial de respuesta, valoraciones y encargos completados."
           },
           {
-            "q": "¿Cuánto cuesta un encargo?"
+            "q": "¿Por qué no se muestran al principio los nombres de los proveedores?",
+            "a": "Los nombres de los proveedores permanecen ocultos durante la comparación inicial para que pueda centrarse en los conocimientos y la adecuación, y no en el reconocimiento de marca. Así, proveedores de distintos tamaños también tienen una oportunidad justa de ser elegidos."
           },
-          {},
           {
-            "a": "No. Cada encargo se contrata individualmente. Puede solicitar más matches o cambiar en cualquier momento — su historial y su Risk Map siguen siendo suyos."
+            "q": "¿Cuándo veré el nombre y el perfil completo del proveedor?",
+            "a": "La identidad y el perfil completo del proveedor se muestran después de que usted lo elija y reserve una consulta. Entonces podrá revisar sus credenciales verificadas, valoraciones, información de verificación empresarial y datos de contacto."
+          },
+          {
+            "q": "¿Pueden los proveedores pagar para aparecer más arriba en mis matches?",
+            "a": "No. El matching y la clasificación se basan en criterios relevantes y no se pueden comprar. Los presupuestos publicitarios, el tamaño de la marca y los acuerdos comerciales no determinan sus mejores matches."
+          },
+          {
+            "q": "¿Cuánto costará el servicio?",
+            "a": "Antes de elegir un proveedor, verá un rango de precios estimado. Después de la consulta, el proveedor confirma los servicios, el precio final, el plazo previsto y las condiciones. El trabajo profesional comienza solo después de que usted los apruebe."
+          },
+          {
+            "q": "¿Con qué rapidez responderá un proveedor?",
+            "a": "El tiempo de respuesta previsto del proveedor se muestra antes de que usted elija. Si el proveedor no responde en ese plazo, CompliHub360 puede proponerle otro match. Su información no se compartirá con otro proveedor sin su aprobación."
+          },
+          {
+            "q": "¿Puedo elegir más de un proveedor?",
+            "a": "Sí. Puede seleccionar a más de un proveedor y reservar consultas con cada uno. Cada reserva y cada encargo profesional se mantienen por separado."
+          },
+          {
+            "q": "¿Qué ocurre después de reservar?",
+            "a": "Se muestran la identidad y el perfil completo del proveedor, y solo se comparte la información necesaria para tramitar su solicitud. A continuación, el proveedor confirma el servicio, el precio, el plazo y las condiciones. Ningún trabajo profesional comienza hasta que usted lo apruebe."
+          },
+          {
+            "q": "¿Estoy obligado a continuar con el proveedor después de la consulta?",
+            "a": "No. Reservar una consulta no le obliga a iniciar un encargo profesional."
+          },
+          {
+            "q": "¿Cómo mantiene CompliHub360 el acceso gratuito para los usuarios?",
+            "a": "CompliHub360 es gratuito para las empresas que buscan apoyo. Obtenemos ingresos a través de nuestras relaciones comerciales con los proveedores participantes. Estos acuerdos nunca influyen en qué proveedores aparecen en sus matches ni en cómo se clasifican."
           }
         ]
       },
       {
-        "label": "Cuenta y datos",
+        "label": "Cuenta, datos y privacidad",
         "items": [
           {
             "q": "¿Necesito una cuenta?",
-            "a": "Para la evaluación no — funciona en su navegador sin cuenta. Solo necesita una cuenta gratuita para conservar su Risk Map, ver sus mejores matches o recibir avisos."
+            "a": "No necesita una cuenta para hacer una pregunta, completar la evaluación o ver su Risk Map inicial. Necesita una cuenta gratuita para guardar y actualizar los resultados, ver sus mejores matches, reservar consultas y usar las funciones disponibles del Workspace."
           },
           {
-            "q": "¿Cómo se tratan mis datos?",
-            "a": "La evaluación se ejecuta en su navegador y no necesita cuenta. Si se registra, su dossier se almacena conforme a las normas de protección de datos de la UE, cifrado, y nunca se vende ni se comparte sin su instrucción."
+            "q": "¿Cómo se utiliza mi información?",
+            "a": "Utilizamos su información para prestar los servicios que solicita, personalizar los resultados relevantes, gestionar su cuenta y apoyar el proceso de matching y reserva, tal como se explica en nuestra Política de privacidad."
+          },
+          {
+            "q": "¿Qué información se comparte con un proveedor?",
+            "a": "Si decide contactar o reservar, solo compartimos la información necesaria para tramitar su solicitud. Antes de que se complete la conexión, se le muestra qué se va a compartir."
+          },
+          {
+            "q": "¿Cuándo se comparte mi información?",
+            "a": "Su información se comparte después de que decida contactar o reservar con un proveedor y complete el paso de confirmación correspondiente. No se comparte automáticamente con todos los proveedores que aparecen en sus matches."
+          },
+          {
+            "q": "¿CompliHub360 vende mi información personal o empresarial?",
+            "a": "No. CompliHub360 no vende su información personal o empresarial a terceros no vinculados.\n\nSi decide contactar o reservar con un proveedor de servicios, solo compartimos la información necesaria para tramitar su solicitud, tal como se explica en nuestra Política de privacidad."
+          },
+          {
+            "q": "¿Cómo se protege mi información?",
+            "a": "Aplicamos medidas técnicas y organizativas adecuadas, diseñadas para proteger la información personal y empresarial. Encontrará más detalles en nuestra Política de privacidad y en nuestra información de seguridad."
+          },
+          {
+            "q": "¿Puedo controlar las notificaciones?",
+            "a": "Sí. Cuando las funciones de notificación estén disponibles, puede gestionar sus preferencias de correo electrónico y de alertas regulatorias desde su cuenta o usar la opción para darse de baja incluida en el mensaje."
+          },
+          {
+            "q": "¿Puedo eliminar mi cuenta o solicitar que se borre mi información?",
+            "a": "Puede solicitar la eliminación de su cuenta y ejercer los derechos de privacidad aplicables, tal como se explica en nuestra Política de privacidad. Es posible que parte de la información deba conservarse cuando lo exija la ley o con fines legítimos de registro."
+          },
+          {
+            "q": "¿Dónde se almacena mi información?",
+            "a": "La información se almacena y se trata a través de los prestadores de servicios y en las ubicaciones que se describen en nuestra Política de privacidad. Cuando la información se transfiere entre países, se aplican las garantías correspondientes."
           }
         ]
       }
-    ]
+    ],
+    "subtitle": "¿Preguntas? Empiece aquí."
   },
   "entryDoor": {
     "journey": [
-      "6 min",
+      "2 min",
       "Risk Map",
       "Registro",
       "Workspace"
     ],
-    "eyebrow": "Empiece aquí",
+    "eyebrow": "Empiece con una evaluación gratuita",
     "title": {
-      "pre": "Una evaluación. Un resultado. El camino se vuelve ",
-      "highlight": "legible",
+      "pre": "Cuéntenos sobre su empresa. Vea qué ",
+      "highlight": "se aplica a usted",
       "post": "."
     },
-    "subtitle": "Seis minutos. Sin necesidad de cuenta. Contrastamos sus operaciones con la normativa que realmente aplica y le mostramos qué hacer a continuación.",
+    "subtitle": "Responda unas pocas preguntas sobre dónde y cómo opera su empresa. En unos dos minutos recibirá una Risk Map personalizada. No necesita cuenta.",
     "cta": "Evaluar mis necesidades",
     "demo": {
       "pause": "Pausar la demo",
@@ -1393,20 +1815,20 @@
     }
   },
   "newsletter": {
-    "eyebrow": "Manténgase al día",
-    "title": "Cuando una norma se mueva, usted lo sabrá.",
-    "desc": "Un briefing al mes. Nuevos umbrales, plazos y enlaces a fuentes oficiales — para los mercados en los que opera. Sin contenido promocional.",
+    "eyebrow": "Manténgase informado",
+    "title": "Cuando cambian los requisitos, sabrá qué importa.",
+    "desc": "Reciba una actualización clara cada mes con los cambios regulatorios importantes, los próximos plazos y enlaces a las fuentes oficiales de los mercados y áreas de cumplimiento que sigue. Sin correos promocionales.",
     "placeholder": "usted@suempresa.com",
     "emailAria": "Dirección de correo electrónico",
     "subscribe": "Suscribirse",
-    "privacy": "Usamos su correo solo para el briefing. Baja con un clic. Consulte nuestra política de privacidad.",
-    "accountLink": "O cree una cuenta gratuita para conservar su Risk Map",
-    "cardTitle": "El briefing mensual",
+    "privacy": "Solo usamos su correo electrónico para enviarle el informe mensual. Puede darse de baja en cualquier momento. Lea nuestra <policy>Política de privacidad</policy>.",
+    "accountLink": "Cree una cuenta gratuita para recibir alertas regulatorias personalizadas",
+    "cardTitle": "Su informe mensual de cumplimiento",
     "betaNote": "La suscripción al boletín mensual aún no está abierta."
   },
   "footer": {
-    "tagline": "Le ayudamos a entender qué aplica a su empresa — y a llegar a la persona adecuada cuando hace falta.",
-    "notLawFirm": "No somos un despacho de abogados. Orquestamos especialistas verificados.",
+    "tagline": "Entienda qué se aplica. Encuentre el apoyo adecuado.",
+    "notLawFirm": "Información de cumplimiento clara y matching justo con proveedores independientes verificados.",
     "beta": "Beta",
     "columns": {
       "platform": {
@@ -1414,11 +1836,13 @@
         "links": {
           "howItWorks": "Cómo funciona",
           "forWhom": "Para quién",
-          "startAssessment": "Iniciar evaluación"
+          "startAssessment": "Evaluar mis necesidades",
+          "askQuestion": "Hacer una pregunta",
+          "signIn": "Iniciar sesión"
         }
       },
       "areas": {
-        "title": "Áreas de cumplimiento",
+        "title": "Áreas de apoyo",
         "links": {
           "areasOverview": "Todas las áreas",
           "taxVat": "Impuestos e IVA",
@@ -1428,40 +1852,73 @@
           "corporateStructure": "Constitución y presentaciones",
           "productCompliance": "Conformidad de producto",
           "logisticsCustoms": "Logística y aduanas",
-          "legalAdvisory": "Apoyo jurídico"
+          "legalAdvisory": "Apoyo jurídico",
+          "environment": "Cumplimiento ambiental y químico"
         }
       },
       "company": {
         "title": "Empresa",
         "links": {
-          "about": "Sobre nosotros",
+          "about": "Sobre CompliHub360",
           "trustSecurity": "Confianza y seguridad",
           "contact": "Contacto",
           "support": "Soporte"
+        }
+      },
+      "providers": {
+        "title": "Para proveedores",
+        "links": {
+          "join": "Unirse a nuestra red de proveedores",
+          "matching": "Cómo funciona el matching de proveedores",
+          "providerSignIn": "Acceso para proveedores"
         }
       }
     },
     "markets": {
       "pre": "Mercados que cubrimos hoy: ",
+      "regions": "",
       "post": ". Más países se incorporarán a lo largo de 2026."
     },
-    "disclaimer": "CompliHub360 es una plataforma de orquestación — no un despacho de abogados. El asesoramiento jurídico, fiscal y regulatorio lo prestan Verified Providers bajo su propia responsabilidad profesional. No prestamos Rechtsberatung en el sentido de los §§ RDG / StBerG.",
-    "copyright": "© 2026 CompliHub360.",
+    "disclaimer": "CompliHub360 ofrece información de cumplimiento y servicios de matching basados en tecnología. No somos un despacho de abogados, una firma de contabilidad, un asesor fiscal, un agente de aduanas ni una autoridad reguladora, y no prestamos asesoramiento jurídico, fiscal, contable, aduanero ni otro asesoramiento profesional regulado. Los servicios profesionales los prestan proveedores independientes bajo su propia responsabilidad y condiciones.",
+    "copyright": "© 2026 CompliHub360. Todos los derechos reservados.",
     "legal": {
       "privacy": "Política de privacidad",
       "terms": "Acuerdo de la beta",
-      "imprint": "Aviso legal (Impressum)",
+      "imprint": "Aviso legal",
       "cookies": "Política de cookies",
-      "subProcessors": "Subencargados"
-    }
+      "subProcessors": "Lista de subencargados"
+    },
+    "coverageNote": "La disponibilidad del servicio depende del país, del requisito de cumplimiento y de la cobertura de nuestra red de proveedores verificados.",
+    "coverageLink": "Ver mercados y cobertura"
   },
   "trustBand": {
-    "eyebrow": "Por qué ambas van juntas",
+    "eyebrow": "Por qué CompliHub360 reúne ambas cosas",
     "title": {
-      "line1": "Las plataformas conocen las reglas; los directorios, a las personas.",
-      "pre": "CompliHub360 cierra ",
-      "gold": "ambas mitades",
-      "post": " a la vez."
+      "line1": "La información clara y el profesional adecuado",
+      "pre": "",
+      "gold": "van de la mano",
+      "post": "."
+    },
+    "body": "La información fiable le ayuda a entender lo que importa. Un matching justo le ayuda a encontrar al profesional adecuado cuando necesita apoyo."
+  },
+  "tips": {
+    "label": "Términos clave",
+    "verifiedProvider": "Un proveedor revisado por CompliHub360 según los criterios aplicables de empresa, experiencia, cobertura y calidad.",
+    "matchScore": "Muestra en qué medida las capacidades verificadas del proveedor se ajustan a las necesidades identificadas en su evaluación.",
+    "responseTime": "El tiempo habitual o previsto en que el proveedor responde a una solicitud de consulta.",
+    "completedEngagements": "Encargos profesionales registrados como completados a través de CompliHub360.",
+    "identity": "El nombre y el perfil completo del proveedor se muestran cuando usted lo selecciona y reserva una consulta.",
+    "officialSource": "La publicación de la propia autoridad, como una ley, un reglamento o una guía oficial, enlazada cuando está disponible en línea.",
+    "priority": "Cuándo necesita su atención un requisito, de «Inmediata» a «Baja», según su plazo y sus consecuencias.",
+    "terms": {
+      "officialSource": "Fuente oficial",
+      "verifiedProvider": "Verified Provider",
+      "priority": "Prioridad"
+    },
+    "status": {
+      "confirmed": "Este requisito se aplica según la información que usted ha facilitado.",
+      "likely": "Este requisito probablemente se aplica, pero puede ser necesaria información adicional o la confirmación de un profesional.",
+      "moreInfo": "Responda a algunas preguntas más para que podamos evaluar este requisito con mayor precisión."
     }
   }
 }

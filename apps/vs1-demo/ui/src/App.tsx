@@ -1,12 +1,13 @@
 import { SessionExpiryWatcher } from "./components/auth/SessionExpiryWatcher";
 import { LegacyPartnerRedirect } from "./components/routing/LegacyPartnerRedirect";
-import { lazy, useEffect } from "react";
-import { trackScrollDepth } from "./lib/analytics";
+import { lazy, Suspense, useEffect } from "react";
+import { trackPageview, trackScrollDepth } from "./lib/analytics";
 import { useSeo } from "./hooks/useSeo";
 import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate, useParams, Navigate, Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { supportedLngs } from "./i18n/config";
 import { SiteHeader } from "./components/layout/SiteHeader";
+import { BuildTag } from './components/layout/BuildTag';
 import { AccountSwitcher } from "./components/shared/AccountSwitcher";
 import { HomePage } from "./pages/HomePage";
 import { PlatformPage } from "./pages/PlatformPage";
@@ -53,7 +54,13 @@ const ApplicationPage = lazy(() => import("./pages/provider/ApplicationPage").th
 const VerificationPage = lazy(() => import("./pages/provider/VerificationPage").then((m) => ({ default: m.VerificationPage })));
 const AdminProvidersPage = lazy(() => import("./pages/admin/AdminProvidersPage").then((m) => ({ default: m.AdminProvidersPage })));
 const AdminProviderReviewPage = lazy(() => import("./pages/admin/AdminProviderReviewPage").then((m) => ({ default: m.AdminProviderReviewPage })));
+const AdminApplicationsPage = lazy(() => import("./pages/admin/AdminApplicationsPage").then((m) => ({ default: m.AdminApplicationsPage })));
+const ProviderInvitePage = lazy(() => import("./pages/onboarding/ProviderInvitePage").then((m) => ({ default: m.ProviderInvitePage })));
 const AdminApiAccessPage = lazy(() => import("./pages/admin/AdminApiAccessPage").then((m) => ({ default: m.AdminApiAccessPage })));
+// Canvas-Wahl L3-A (28.11.2026): Konten ohne Passwort bekommen im
+// Unternehmens-Bereich das Angebot, eins festzulegen. Lazy, weil es fuer
+// fast alle Besuche nichts zeigt.
+const SetPasswordPrompt = lazy(() => import("./components/user/SetPasswordPrompt").then((m) => ({ default: m.SetPasswordPrompt })));
 const UserHomePage = lazy(() => import("./pages/user/UserHomePage").then((m) => ({ default: m.UserHomePage })));
 const SessionsPage = lazy(() => import("./pages/user/SessionsPage").then((m) => ({ default: m.SessionsPage })));
 const TerminePage = lazy(() => import("./pages/user/TerminePage").then((m) => ({ default: m.TerminePage })));
@@ -63,6 +70,7 @@ import { ProviderSchedulePage } from "./pages/ProviderSchedulePage";
 const DomainPage = lazy(() => import("./pages/user/DomainPage").then((m) => ({ default: m.DomainPage })));
 const UserNotificationsPage = lazy(() => import("./pages/user/UserNotificationsPage").then((m) => ({ default: m.UserNotificationsPage })));
 const ComingSoonPage = lazy(() => import("./pages/user/ComingSoonPage").then((m) => ({ default: m.ComingSoonPage })));
+const SavedProvidersPage = lazy(() => import("./pages/user/SavedProvidersPage").then((m) => ({ default: m.SavedProvidersPage })));
 // Wizard Shell Steps
 // Individualized Category Wizards
 // Auth
@@ -74,6 +82,7 @@ const EmailVerificationPage = lazy(() => import("./pages/auth/EmailVerificationP
 const AuthCallbackPage = lazy(() => import("./pages/auth/AuthCallbackPage").then((m) => ({ default: m.AuthCallbackPage })));
 const ResetPasswordPage = lazy(() => import("./pages/auth/ResetPasswordPage").then((m) => ({ default: m.ResetPasswordPage })));
 import { AuthGuard } from "./components/auth/AuthGuard";
+import { ResultsBetaGate } from "./components/auth/ResultsBetaGate";
 import { AnimatedWizard } from "./components/home/AnimatedWizard";
 import { WizardDrawerProvider } from "./components/user/WizardDrawer";
 
@@ -105,6 +114,7 @@ function WizardRoutes() {
             interactive
             initialProfile={initialProfile}
             initialMarkets={market ? market.split(',') : undefined}
+            initialStep={params.get('step') ?? undefined}
             onComplete={(profile) => navigate(`/${locale}/results`, { state: { searchProfile: profile } })}
             className="min-h-screen !rounded-none !border-0"
         />
@@ -162,7 +172,7 @@ function SkipToContent() {
     return (
         <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-[15px] focus:font-semibold focus:text-fg-on-brand focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-stroke-focus"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-action focus:px-4 focus:py-2 focus:text-[15px] focus:font-semibold focus:text-fg-on-action focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-stroke-focus"
         >
             {t('a11y.skipToContent', { defaultValue: 'Skip to content' })}
         </a>
@@ -175,6 +185,16 @@ function AppContent() {
     // Titel, Description, Canonical, hreflang und Open Graph — zentral statt je
     // Seite, damit eine neue Route ihren Kopf aus lib/publicRoutes.ts bekommt.
     useSeo();
+
+    // Page view per route change. We send it ourselves (index.html loads
+    // script.manual.js) so the address never carries an identifier, a query or
+    // a hash — see lib/analytics.ts. Deferred by a tick: a route that redirects
+    // at once (<Navigate replace />) is cleaned up before the timer fires and
+    // is not counted as a page.
+    useEffect(() => {
+        const timer = window.setTimeout(() => trackPageview(location.pathname), 0);
+        return () => window.clearTimeout(timer);
+    }, [location.pathname]);
 
     // Scroll depth per page view. Re-armed on every navigation so the milestones
     // are per page, not per session; a no-op unless Plausible is configured.
@@ -191,6 +211,7 @@ function AppContent() {
                 fokussierbar, ohne ihn in die Tab-Reihenfolge zu haengen. */}
             <SkipToContent />
             <SiteHeader />
+            <BuildTag />
             <SessionExpiryWatcher />
             <div id="main-content" tabIndex={-1} className="outline-none">
             <Routes location={location}>
@@ -213,7 +234,8 @@ function AppContent() {
                     {/* Kontakt UND Support: beide Footer-Eintraege zeigen hierher,
                         die Seite sortiert nach Anliegen statt nach Abteilung. */}
                     <Route path="contact" element={<ContactPage />} />
-                    <Route path="results" element={<ResultsRiskMap />} />
+                    {/* Eingeloggt und ohne geltende Beta-Vereinbarung: erst der Schritt (1A, 23.11.2026). */}
+                    <Route path="results" element={<ResultsBetaGate><ResultsRiskMap /></ResultsBetaGate>} />
                     {/* Station 1A: prose-search answers page (no risk map, no gating). */}
                     <Route path="search" element={<SearchResultPage />} />
                     <Route path="wizard/*" element={<WizardRoutes />} />
@@ -232,7 +254,7 @@ function AppContent() {
                     {/* Wizard-Schublade fuer den ganzen Arbeitsbereich (2026-09-05):
                         die Seiten rendern die Shell selbst, deshalb sitzt der
                         Kontext hier, eine Ebene ueber ihnen. */}
-                    <Route element={<WizardDrawerProvider><AuthGuard requiredRole="user" /></WizardDrawerProvider>}>
+                    <Route element={<WizardDrawerProvider><AuthGuard requiredRole="user" /><Suspense fallback={null}><SetPasswordPrompt /></Suspense></WizardDrawerProvider>}>
                         <Route path="dashboard" element={<UserHomePage />} />
                         <Route path="dashboard/sessions" element={<SessionsPage />} />
                         {/* Anfragen ist seit 2026-09-01 ein Reiter der Termine-Seite
@@ -250,7 +272,7 @@ function AppContent() {
                         <Route path="dashboard/workbench/:domain" element={<DomainPage />} />
                         <Route path="dashboard/notifications" element={<UserNotificationsPage />} />
                         <Route path="dashboard/account" element={<AccountPage />} />
-                        <Route path="dashboard/saved-providers" element={<ComingSoonPage page="savedProviders" />} />
+                        <Route path="dashboard/saved-providers" element={<SavedProvidersPage />} />
                         <Route path="dashboard/alerts" element={<ComingSoonPage page="alerts" />} />
                         <Route path="dashboard/calendar" element={<ComingSoonPage page="calendar" />} />
                         <Route path="dashboard/library" element={<ComingSoonPage page="library" />} />
@@ -286,6 +308,7 @@ function AppContent() {
                         {/* Phase 2: Pruef-Queue + Reviewer-Pruefung */}
                         <Route path="admin/providers" element={<AdminProvidersPage />} />
                         <Route path="admin/providers/:key" element={<AdminProviderReviewPage />} />
+                        <Route path="admin/applications" element={<AdminApplicationsPage />} />
                         <Route path="admin/api-access" element={<AdminApiAccessPage />} />
                         <Route path="admin/security" element={<AdminComingSoonPage />} />
                         <Route path="admin/privacy" element={<AdminComingSoonPage />} />
@@ -298,6 +321,7 @@ function AppContent() {
                     {/* v2 (D7): providers onboard via the token-gated intake link —
                         the old self-registration wizard is retired. */}
                     <Route path="provider-intake" element={<ProviderIntakePage />} />
+                    <Route path="provider-invite" element={<ProviderInvitePage />} />
                     <Route path="partner-onboarding" element={<LegacyPartnerRedirect from="partner-onboarding" to="provider-intake" />} />
                     <Route path="register" element={<RegisterPage />} />
                     {/* Oeffentliche Partner-Bewerbung — fuehrt in die manuelle

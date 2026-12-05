@@ -64,8 +64,8 @@
       "card1Problem": "Information on advertising restrictions, EPR, and tax laws is fragmented across unstructured government sites.",
       "card1Solution": "The Markets and Compliance Areas pages hold the duties we check against, each with its statute. Guides and tutorials follow once they are worth reading.",
       "card2Title": "Loss of Continuity",
-      "card2Problem": "Tracking provider requests, saved risk maps, and legal updates is chaotic without a unified system.",
-      "card2Solution": "The Dashboard Control Center lets you save risk maps, track engagement statuses in real-time, and monitor tasks.",
+      "card2Problem": "Tracking provider requests, saved Risk Maps, and legal updates is chaotic without a unified system.",
+      "card2Solution": "The Dashboard Control Center lets you save Risk Maps, track engagement statuses in real-time, and monitor tasks.",
       "card3Title": "Reporting Friction",
       "card3Problem": "Summarizing regulatory exposure for stakeholders is manual, time-consuming work.",
       "card3Solution": "One-click PDF export: Risk Snapshot, Action Plan, and Source Index — ready for internal circulation.",
@@ -83,8 +83,8 @@
       "item3": "Source Index",
       "stat1Label": "Engagement lifecycle visibility",
       "stat2Label": "PDF report export",
-      "stat3Label": "Saved risk maps",
-      "railSub": "One control centre instead of email threads"
+      "stat3Label": "Saved Risk Maps",
+      "railSub": "One control center instead of email threads"
     },
     "counsel": {
       "overline": "For In-House Counsel",
@@ -94,7 +94,7 @@
       "benefit1Title": "Source-bound output",
       "benefit1Desc": "Every summary, risk label and tip links to the official source it rests on. Where we hold no source, we say so instead of filling the gap.",
       "benefit2Title": "Privacy-First Architecture",
-      "benefit2Desc": "Documents pass through a local redaction pipeline. E-mail addresses, phone numbers and known identifier patterns are masked before any AI processing. Pattern rules do not catch every name — the Trust Center says what they cover.",
+      "benefit2Desc": "Documents pass through a local redaction pipeline. Email addresses, phone numbers and known identifier patterns are masked before any AI processing. Pattern rules do not catch every name — the Trust Center says what they cover.",
       "benefit3Title": "Structured Engagement Dossiers",
       "benefit3Desc": "Replace vague emails with structured compliance dossiers sent to verified local counsel — accelerating the mandate process.",
       "privacyGateTitle": "The Privacy-First AI Gate",
@@ -147,7 +147,7 @@
       "titlePre": "Mandates that arrive ",
       "titleGold": "already sorted",
       "titlePost": ".",
-      "lead": "No cold contact, no reconstruction. What reaches you is an anonymised dossier with the market, the context and the risk profile — and the question of whether you take it on.",
+      "lead": "No cold contact, no reconstruction. What reaches you is an anonymized dossier with the market, the context and the risk profile — and the question of whether you take it on.",
       "facts": {
         "confirm": {
           "value": "24h",
@@ -194,10 +194,10 @@
     "step": {
       "dossier": {
         "title": "Structured dossier",
-        "desc": "A pre-qualified case arrives — anonymised, with its market and risk profile."
+        "desc": "A pre-qualified case arrives — anonymized, with its market and risk profile."
       },
       "mail": {
-        "title": "Magic link e-mail",
+        "title": "Magic link email",
         "desc": "Secure, time-bound access, straight to your inbox."
       },
       "view": {
@@ -243,7 +243,7 @@
     "intakeStep": {
       "apply": {
         "title": "Application",
-        "desc": "You describe your practice areas, markets and admission to practise."
+        "desc": "You describe your practice areas, markets and admission to practice."
       },
       "vetting": {
         "title": "Vetting",
@@ -259,7 +259,7 @@
     "heroOverline": "Compliance Areas",
     "heroTitlePre": "Find Your Regulatory Challenge.",
     "heroTitleGold": "Start Here.",
-    "heroBody": "Each compliance area is a gateway to your specific assessment. Identify your topic, understand your risks in under five minutes, then see your matched specialists.",
+    "heroBody": "Each compliance area is a gateway to your specific assessment. Identify your topic, understand your risks in about two minutes, then see your matched specialists.",
     "whoAffected": "Who is affected",
     "startAssessment": "Start {{title}} Assessment",
     "riskPanel": {
@@ -327,7 +327,7 @@
       },
       "hubCta": {
         "title": "Ready to see what applies to you?",
-        "lead": "The assessment narrows the {{areas}} areas down to your business, your markets and your product — in under five minutes.",
+        "lead": "The assessment narrows the {{areas}} areas down to your business, your markets and your product — in about two minutes.",
         "btn": "Start an assessment"
       }
     },
@@ -641,7 +641,7 @@
       "askPlaceholder": "E.g.: Does my German withdrawal policy also hold in France?"
     },
     "environment": {
-      "title": "Environmental Compliance",
+      "title": "Environmental & Chemical Compliance",
       "headline": "Producer responsibility for devices and batteries, and substances in your goods",
       "description": "Environmental duties beyond packaging: national registers for electrical equipment and batteries, take-back at end of life, and the information duties that attach to substances in the articles you sell.",
       "affected": "Anyone placing electrical devices, battery-powered goods or chemically treated articles on a European market — whether manufactured, imported or sold under their own brand.",
@@ -717,7 +717,7 @@
       "relatedTitle": "Areas that travel with this one",
       "relatedLead": "These share triggers with the area you are reading — the same fact about your business pulls them in too.",
       "ctaTitle": "Ready to see what applies to you?",
-      "ctaBody": "The assessment narrows this area to your business, your markets and your product — in under five minutes.",
+      "ctaBody": "The assessment narrows this area to your business, your markets and your product — in about two minutes.",
       "metrics": {
         "obligations": "Duties in this area",
         "obligationsNote": "{{count}} with a source specific to this market",
@@ -843,7 +843,7 @@
       "checkFoot": "If one applies, this area carries duties for you — the assessment narrows them to your case.",
       "ceiling": {
         "unproven": "Not proven yet",
-        "unprovenNote": "The figure the risk map counts with is carried stock — we have not read it off the statute.",
+        "unprovenNote": "The figure the Risk Map counts with is carried stock — we have not read it off the statute.",
         "perUnit": "{{amount}} per {{per}}",
         "proportional": "{{percent}}% {{of}}",
         "turnover": "{{percent}}% of annual worldwide turnover",
@@ -932,7 +932,7 @@
         "FR": "10–40% surcharge + late-payment interest",
         "IT": "120% for an omitted return, 70% for an inaccurate one",
         "ES": "50–150% of the tax due + surcharges",
-        "NL": "default or offence penalty up to 100%",
+        "NL": "default or offense penalty up to 100%",
         "US": "5%/month of unpaid tax, max 25%",
         "default": "late surcharges + interest"
       },
@@ -1088,7 +1088,7 @@
     },
     "cta": {
       "title": "Or start with your own situation.",
-      "lead": "Four questions, about five minutes, no account needed."
+      "lead": "A few questions, about two minutes, no account needed."
     }
   },
   "aiGov": {
@@ -1109,7 +1109,7 @@
     "featTitle": "Active AI Features on CompliHub360",
     "featDesc": "How we leverage AI today, wrapped in our strict governance framework.",
     "featPrivacyTitle": "Privacy Redaction Pipeline",
-    "featPrivacyDesc": "Before any business context reaches an AI model, fixed pattern rules mask e-mail addresses, phone numbers and other identifiers. They don’t catch every name, so please leave personal details out of free text.",
+    "featPrivacyDesc": "Before any business context reaches an AI model, fixed pattern rules mask email addresses, phone numbers and other identifiers. They don’t catch every name, so please leave personal details out of free text.",
     "featIntentTitle": "Intent Analysis Engine",
     "featIntentDesc": "Transforms unstructured client input into a structured risk profile. The AI is restricted to analyzing compliance context and cannot make binding legal decisions on its own.",
     "featGateTitle": "Triple AI Gate Validator",
@@ -1124,7 +1124,7 @@
         "When the legal position is clear, it says so and explains why.",
         "When it is uncertain, it says that too instead of guessing, and points you to qualified confirmation.",
         "It never uses fear or urgency to move you towards a booking, and never invents an obligation.",
-        "It hands over to a person the moment professional judgement matters."
+        "It hands over to a person the moment professional judgment matters."
       ],
       "principle": "Technology should be the shortest path to the right human — not a barrier between them."
     },
@@ -1140,7 +1140,7 @@
         },
         "gates": {
           "label": "Gates before every AI action",
-          "note": "sanitisation, consent, domain"
+          "note": "sanitization, consent, domain"
         },
         "pii": {
           "label": "PII in the model",
@@ -1151,7 +1151,7 @@
     "dimEyebrow": "Governance",
     "dimCounter": "Dimension {{num}} of {{total}}",
     "featEyebrow": "In use",
-    "ctaBody": "The same rules, the same AI: the assessment narrows down what applies to you in under five minutes — every statement with its source."
+    "ctaBody": "The same rules, the same AI: the assessment narrows down what applies to you in about two minutes — every statement with its source."
   },
   "header": {
     "nav": {
@@ -1208,25 +1208,25 @@
       {
         "kicker": "Assess",
         "title": "See what actually applies to you.",
-        "body": "Four questions about your markets, your business model and your volume produce a risk map: the obligations that apply to your operation, each with its legal basis and its deadline. They come from our own compliance engine and link to the EU legal database — they are not generated by a chatbot.",
+        "body": "Tell us about your markets, your business model and the areas you need support in. Your Risk Map then shows the obligations that apply to your business, each with its priority and, where available, its official source and deadline. They come from our compliance engine, not from a chatbot.",
         "short": "Tell us about your markets, business model, and areas of support. We organize the results in your Risk Map."
       },
       {
         "kicker": "Decide",
         "title": "Decide what needs outside help.",
-        "body": "The map separates what you can handle in-house from what genuinely needs a specialist, and in what order. If it turns out you already have everything covered, we say so — there is nothing for us to sell you in that case.",
+        "body": "See your priorities, deadlines and sources, and which matters you may handle internally or with professional support. If it turns out you already have everything covered, we say so — there is nothing for us to sell you in that case.",
         "short": "See your priorities, deadlines, sources, and which matters you may handle internally or with professional support."
       },
       {
         "kicker": "Match",
-        "title": "Quality before names.",
-        "body": "You first see the matched specialists without their identities: coverage, verified credentials, response time, fit with your markets. Judging the fit before the letterhead is deliberate — a familiar name is not evidence of the right fit. Ranking is never for sale.",
+        "title": "Compare by fit first.",
+        "body": "With a free account you see your best provider matches without their identities: areas and markets covered, verified proofs, response time and price range. You judge the fit before you see a name — a familiar name is not evidence of the right fit. Ranking is never for sale.",
         "short": "Compare your best anonymous provider matches based on genuine fit."
       },
       {
         "kicker": "Act",
-        "title": "Book, then hand over.",
-        "body": "Pick a time in the specialist’s calendar. Their identity is revealed at booking, along with a dossier of everything you have already told us, so you do not explain your business a sixth time. Afterwards you can review how it went, and the obligations stay on your map with their deadlines.",
+        "title": "Book a consultation.",
+        "body": "Choose a provider and pick a time in their calendar. Before you book, you see exactly what will be shared. The provider’s identity is revealed at booking, and only the information needed to process your request is shared. Afterwards you can rate the appointment, and your obligations stay in your Risk Map with their deadlines.",
         "short": "Choose and book a consultation. The provider’s identity is revealed, and only the information needed to process your request is shared."
       }
     ],
@@ -1270,18 +1270,18 @@
           {
             "level": "medium",
             "title": "DPIA for tracking pixels",
-            "meta": "EU-wide · Due —"
+            "meta": "EU-wide · No fixed date"
           },
           {
             "level": "high",
             "title": "Cookie banner + consent records",
-            "meta": "EU-wide · Due Ongoing"
+            "meta": "EU-wide · Ongoing"
           }
         ]
       },
       "decide": {
-        "selfTitle": "Handle yourself",
-        "proTitle": "Specialist needed",
+        "selfTitle": "May handle internally",
+        "proTitle": "Professional support",
         "self": [
           "Update the cookie banner",
           "Extend the FR imprint"
@@ -1296,10 +1296,10 @@
       "match": {
         "rows": [
           {
-            "meta": "Replies in 24h · 4.8 ★ · Verified"
+            "meta": "Replies in ~24 h · Verified"
           },
           {
-            "meta": "Replies in 21h · 4.9 ★ · Verified"
+            "meta": "Replies in ~21 h · Verified"
           }
         ],
         "note": "Identity becomes visible only at booking. Ranking is never for sale."
@@ -1313,20 +1313,20 @@
           "Thu 11:30"
         ],
         "points": [
-          "Your dossier travels along — you don't explain your business a sixth time.",
+          "Before you book, you see what will be shared — only what your request needs.",
           "Obligations stay on your map with their deadlines."
         ]
       }
     },
     "cost": {
       "kicker": "What this costs you",
-      "title": "Nothing.",
-      "body": "The platform, the risk map and the matching are free for you. We are paid by the specialists when a booking actually happens. That is also why the ranking is not for sale: a paid position would make the match worthless to both sides."
+      "title": "Free to find and book a provider.",
+      "body": "The assessment, your Risk Map, the matching and booking are free for you. Providers pay us when a booking actually happens. That is also why the ranking is not for sale: a paid position would make the match worthless to both sides. Only the AI assistant in your workspace has an optional paid plan for more questions per day."
     },
     "privacy": {
       "kicker": "What happens to your data",
       "title": "Your data stays yours.",
-      "body": "You stay anonymous until you decide to create an account — the assessment needs neither name nor company nor e-mail address. A specialist sees your details only once you book, and your dossier is never shared without your instruction."
+      "body": "You stay anonymous until you decide to create an account — the assessment needs no name, company or email address. A provider sees your details only after you book, and only the information needed to process your request is shared."
     },
     "closing": {
       "eyebrow": "No fine print",
@@ -1334,7 +1334,7 @@
     },
     "cta": {
       "title": "Start wherever makes sense.",
-      "lead": "Four questions, about five minutes, no account needed."
+      "lead": "A few questions, about two minutes, no account needed."
     },
     "seeAll": "See how each step works",
     "ctaAsk": "Ask a Question",
@@ -1395,7 +1395,7 @@
       "leadDays_one": "{{count}} day lead time",
       "leadDays_other": "{{count}} days lead time",
       "exposureNote": "Highest single penalty in this market: {{max}} on {{duty}}. The stated upper bounds add up to {{total}} — a ceiling if everything went wrong at once, not a forecast.",
-      "ctaBody": "The assessment narrows this market to your business, your product and your areas — in under five minutes.",
+      "ctaBody": "The assessment narrows this market to your business, your product and your areas — in about two minutes.",
       "allAreas": "All areas",
       "facts": {
         "duties": "Duties in this market",
@@ -1547,6 +1547,11 @@
         "us": "Federal + CA, TX, NY, FL",
         "tr": "National law"
       }
+    },
+    "obligationsByMarket": {
+      "tax-vat-registration": {
+        "US": "US Sales Tax (state level)"
+      }
     }
   },
   "pricing": {
@@ -1559,18 +1564,18 @@
       "gold": "nothing",
       "post": "."
     },
-    "lead": "The assessment, the risk map and the matching are free. We are paid by the specialists, and only when a booking actually happens.",
+    "lead": "The assessment, the Risk Map and the matching are free. We are paid by the specialists, and only when a booking actually happens.",
     "free": {
       "kicker": "What is free",
       "title": "Everything up to the booking.",
       "items": [
         {
           "title": "The assessment",
-          "desc": "Four questions about your markets, your business model and your volume. No account, no sales call, no obligation to continue.",
-          "price": "€0 · under 5 minutes"
+          "desc": "A few questions about your business, your markets and the areas you need support in. No account, no sales call, no obligation to continue.",
+          "price": "€0 · about 2 minutes"
         },
         {
-          "title": "Your risk map",
+          "title": "Your Risk Map",
           "desc": "The duties that apply to your operation, each with its legal basis and its deadline. A free account opens the full map.",
           "price": "€0 · with legal bases"
         },
@@ -1598,7 +1603,7 @@
     },
     "cta": {
       "title": "Start where it makes sense for you.",
-      "lead": "Four questions, about five minutes, no account needed."
+      "lead": "A few questions, about two minutes, no account needed."
     },
     "vignette": {
       "confirmed": "Appointment confirmed",
@@ -1626,7 +1631,7 @@
       "items": [
         {
           "q": "Is the assessment really free?",
-          "a": "Yes — the four questions, the risk map and the specialist comparison cost nothing and need no account. What costs money is the advice itself, paid directly to the specialist at the estimate they publish up front."
+          "a": "Yes — the assessment and the Risk Map cost nothing and need no account; comparing providers needs a free account. What costs money is the advice itself, paid directly to the provider at the estimate they publish up front."
         },
         {
           "q": "Do I need an account?",
@@ -1691,27 +1696,29 @@
         "Ask before assuming.",
         "Professional first. Human always.",
         "We do not create needs. We identify them.",
-        "Same respect. Personalised depth.",
+        "Same respect. Personalized depth.",
         "Experience is how trust is delivered."
       ]
     },
     "close": "The complexity belongs to us. The simplicity belongs to you.",
     "cta": {
       "title": "See what applies to your business.",
-      "lead": "The assessment is free, needs no account and takes a few minutes."
+      "lead": "The assessment is free, needs no account and takes about two minutes."
     }
   },
   "a11y": {
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "close": "Close",
+    "dismissNotice": "Dismiss notice"
   },
   "seo": {
     "home": {
       "title": "CompliHub360 · Understand and act on compliance",
-      "description": "The rules for your markets on one risk map, with the source behind every obligation — and the way to vetted specialists. Free, no account."
+      "description": "The rules for your markets on one Risk Map, with the source behind every obligation — and the way to vetted specialists. Free, no account."
     },
     "howItWorks": {
       "title": "How it works · CompliHub360",
-      "description": "From a question to a risk map to the right professional. Five steps, no sales call, no obligation."
+      "description": "From a question to a Risk Map to the right professional. Five steps, no sales call, no obligation."
     },
     "compliance": {
       "title": "Compliance areas · CompliHub360",
@@ -1723,7 +1730,7 @@
     },
     "pricing": {
       "title": "Pricing · CompliHub360",
-      "description": "The assessment, the risk map and the matching cost you nothing. Specialists pay, and only once an appointment is confirmed."
+      "description": "The assessment, the Risk Map and the matching cost you nothing. Specialists pay, and only once an appointment is confirmed."
     },
     "resources": {
       "title": "Resources · CompliHub360",
@@ -1735,7 +1742,7 @@
     },
     "platform": {
       "title": "The platform · CompliHub360",
-      "description": "How your business context becomes a structured risk map: the privacy gate, source-bound analysis and the matching behind it."
+      "description": "How your business context becomes a structured Risk Map: the privacy gate, source-bound analysis and the matching behind it."
     },
     "solutions": {
       "title": "By role · CompliHub360",
@@ -1750,8 +1757,8 @@
       "description": "How CompliHub360 processes personal data, on what legal basis, and the rights you have."
     },
     "terms": {
-      "title": "Terms · CompliHub360",
-      "description": "The terms and conditions for using CompliHub360."
+      "title": "Beta agreement · CompliHub360",
+      "description": "What the closed beta of CompliHub360 is and what it is not: the beta agreement in full."
     },
     "imprint": {
       "title": "Imprint · CompliHub360",
@@ -1781,12 +1788,12 @@
         "desc": "We review every application by hand: credentials, website, coverage. You get a confirmation of receipt, then a reasoned reply."
       },
       "access": {
-        "title": "Your personal access link",
-        "desc": "If it is a fit, you receive a magic link by email — no password, the link takes you straight to your provider workspace."
+        "title": "Your invitation link",
+        "desc": "If your application moves forward, you receive an invitation link by email. With it you set up your account and reach your provider workspace."
       },
       "listing": {
         "title": "Onboarding and listing",
-        "desc": "On first open you complete your profile in a few steps. Once the required fields are in, you are listed for matching requests."
+        "desc": "You complete your company profile and upload the documents we need. Verification begins once you submit them; after it, you are listed for matching requests."
       }
     },
     "facts": {
@@ -1806,11 +1813,12 @@
     "formTitle": "Your application",
     "formLead": "The minimum we need to start the review. Everything else we clarify in conversation.",
     "firm": "Firm / company",
-    "contact": "Contact person",
+    "firstName": "First name",
+    "lastName": "Last name",
     "email": "Email",
     "emailPh": "you@firm.com",
     "website": "Website (optional)",
-    "credentials": "Licence / qualification",
+    "credentials": "License / qualification",
     "credentialsPh": "e.g. tax advisor (DE), attorney, ISO auditor",
     "areas": "Your areas",
     "markets": "Your markets",
@@ -1822,7 +1830,7 @@
     "questionsLink": "Contact for providers",
     "sent": {
       "title": "Your application has arrived.",
-      "body": "A confirmation is on its way to {{email}}. We review your details by hand and get back to you within 3 business days.",
+      "body": "A confirmation is on its way to {{email}}. Our team reviews the information you shared and emails you within three business days. If your application moves forward, you receive an invitation link to complete your company profile and upload your documents.",
       "progress": "in progress · feedback within 3 business days",
       "home": "Back to the homepage"
     }
@@ -1888,7 +1896,7 @@
       "lane": "Your topic",
       "name": "Name",
       "namePlaceholder": "Your name",
-      "email": "E-mail",
+      "email": "Email",
       "emailPlaceholder": "name@company.com",
       "message": "What is it about?",
       "messagePlaceholder": "The more specific, the faster the answer.",
@@ -1985,10 +1993,11 @@
       "email": "Please check the email address.",
       "message": "Please tell us briefly what it is about.",
       "firm": "Please enter your firm.",
-      "credentials": "Please enter your licence or qualification.",
+      "credentials": "Please enter your license or qualification.",
       "areas": "Please choose at least one area.",
       "markets": "Please choose at least one market.",
-      "website": "Please check the website address."
+      "website": "Please check the website address.",
+      "first_name": "Please enter your first name, letters only."
     }
   },
   "states": {
@@ -2198,5 +2207,38 @@
     "areasIn_other": "{{count}} areas",
     "areasFrom_one": "{{count}} area",
     "areasFrom_other": "{{count}} areas"
+  },
+  "pageTitles": {
+    "contact": "Contact",
+    "search": "Search",
+    "wizard": "Assessment",
+    "results": "Risk Map",
+    "login": "Sign in",
+    "register": "Create your account",
+    "verifyEmail": "Confirm your email",
+    "resetPassword": "Set a new password",
+    "betaAgreement": "Beta agreement",
+    "providerApply": "Become a provider",
+    "providerOnboarding": "Provider onboarding",
+    "forProviders": "For providers",
+    "providerProfile": "Provider profile",
+    "bookAppointment": "Book an appointment",
+    "dashboard": "Dashboard",
+    "riskMaps": "Risk Maps",
+    "appointments": "Appointments",
+    "notifications": "Notifications",
+    "account": "Account",
+    "savedProviders": "Saved Providers",
+    "alerts": "Alerts",
+    "calendar": "Calendar",
+    "library": "Library",
+    "providerOverview": "Overview",
+    "providerPerformance": "Performance",
+    "providerCoverage": "Coverage",
+    "providerBilling": "Billing",
+    "providerPlan": "Plan",
+    "providerSettings": "Settings",
+    "providerApplication": "Application",
+    "providerVerification": "Verification"
   }
 }

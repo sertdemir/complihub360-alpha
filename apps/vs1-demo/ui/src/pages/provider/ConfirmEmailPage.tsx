@@ -44,13 +44,13 @@ export function ConfirmEmailPage() {
         {state === 'done' && (
           <>
             <CheckCircle2 size={36} className="mx-auto text-fg-brand" />
-            <h1 className="mt-4 font-serif text-[24px] font-bold text-fg">
+            <h1 className="mt-4 font-copy text-[24px] font-bold text-fg">
               {t('confirmEmail.doneTitlePre')}<span className="text-fg-accent">{t('confirmEmail.doneTitleGold')}</span>{t('confirmEmail.doneTitlePost')}
             </h1>
             <p className="mt-2 text-[13px] leading-relaxed text-fg-secondary">
               {t('confirmEmail.doneBody', { email })}
             </p>
-            <Link to={`/${locale}/provider-dashboard/settings`} className="mt-6 inline-block rounded-xl bg-brand px-6 py-3 text-[14px] font-bold text-fg-on-brand">
+            <Link to={`/${locale}/provider-dashboard/settings`} className="mt-6 inline-block rounded-cta btn-action-edge bg-action px-6 py-3 text-[14px] font-bold text-fg-on-action">
               {t('confirmEmail.backToSettings')}
             </Link>
           </>
@@ -58,7 +58,7 @@ export function ConfirmEmailPage() {
         {state === 'failed' && (
           <>
             <XCircle size={36} className="mx-auto text-error-500" />
-            <h1 className="mt-4 font-serif text-[24px] font-bold text-fg">{t('confirmEmail.failedTitle')}</h1>
+            <h1 className="mt-4 font-copy text-[24px] font-bold text-fg">{t('confirmEmail.failedTitle')}</h1>
             <p className="mt-2 text-[13px] leading-relaxed text-fg-secondary">
               {t('confirmEmail.failedBody')}
             </p>

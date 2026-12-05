@@ -27,7 +27,7 @@
     "close": "Close",
     "whatWeCover": "Support available",
     "whenThisMatters": "You may need this when",
-    "continues": "Continues in the 6-minute assessment.",
+    "continues": "Continues in the 2-minute assessment.",
     "seeIfApplies": "See if this applies to you"
   },
   "hero": {
@@ -37,19 +37,19 @@
       "gold": "shouldn't",
       "post": " be doing alone."
     },
-    "subtitleDesktop": "CompliHub360 maps the rules that apply to your operations across European markets, then connects you to a verified specialist when something needs hands. About five minutes to your first risk map. No account required.",
-    "subtitleMobile": "CompliHub360 maps the rules across European markets, then connects you to a verified specialist when something needs hands. Six minutes to your first risk map. No account required.",
+    "subtitleDesktop": "CompliHub360 maps the rules that apply to your operations across European markets, then connects you to a verified specialist when something needs hands. About two minutes to your first Risk Map. No account required.",
+    "subtitleMobile": "CompliHub360 maps the rules across European markets, then connects you to a verified specialist when something needs hands. About two minutes to your first Risk Map. No account required.",
     "cta": {
       "start": "Assess My Needs",
-      "showMap": "See an example risk map",
-      "closeMap": "Close risk map"
+      "showMap": "See an example Risk Map",
+      "closeMap": "Close Risk Map"
     },
     "trust": [
       "Anonymous",
       "No credit card",
       "Results in your browser"
     ],
-    "visualCaption": "About five minutes · 4 questions · No account required",
+    "visualCaption": "About two minutes · A few questions · No account required",
     "preview": {
       "context": "Cross-border launch — DE → UK + NL",
       "steps": [
@@ -75,7 +75,7 @@
       "placeholder": "Describe your situation in your own words…",
       "answer": "Ask a Compliance Question",
       "guided": "Assess My Needs",
-      "trust": "Free · anonymous · about five minutes"
+      "trust": "Free · anonymous · about two minutes"
     }
   },
   "heroWorld": {
@@ -174,20 +174,20 @@
     "saveProgress": "Save progress",
     "steps": {
       "markets": {
-        "title": "Where does your business operate?",
-        "subtitle": "Include countries where you sell, store goods, have a company, or otherwise conduct business."
+        "title": "Where do you currently sell or provide services?",
+        "subtitle": "Today only — plans for new markets have their own question."
       },
       "operations": {
         "title": "What do your operations look like?",
         "subtitle": "We scope the regulations that apply to your operation, not just your market."
       },
       "domains": {
-        "title": "Which compliance areas concern you?",
-        "subtitle": "Multi-select. We prioritize the obligations in these areas."
+        "title": "What do you need help with?",
+        "subtitle": "Choose all that apply."
       },
       "situation": {
         "title": "Which best describes your situation?",
-        "subtitle": "Choose one. It decides which questions follow."
+        "subtitle": "Choose one."
       },
       "offering": {
         "title": "What do you sell or provide?",
@@ -195,11 +195,11 @@
       },
       "establishment": {
         "title": "Where is your business established?",
-        "subtitle": "You sell to {{markets}}. Is your business registered in one of these countries?"
+        "subtitle": "The countries where your business is registered or legally established."
       },
       "stock": {
-        "title": "Where do you hold stock?",
-        "subtitle": "Multi-select, including fulfilment and marketplace warehouses. Asked only because you sell physical products."
+        "title": "Where do you currently store your products?",
+        "subtitle": "Include stock at fulfilment providers and marketplace warehouses."
       },
       "eprProducts": {
         "title": "Which products do you sell or plan to sell?",
@@ -208,6 +208,34 @@
       "packaging": {
         "title": "Which packaging activities apply?",
         "subtitle": "EPR & Packaging · question 2 of 2. Multi-select."
+      },
+      "reason": {
+        "title": "What would you like help with?",
+        "subtitle": "Choose all that apply."
+      },
+      "customers": {
+        "title": "Who do you sell to?",
+        "subtitle": "Choose one."
+      },
+      "channels": {
+        "title": "How do you sell or provide your offering?",
+        "subtitle": "Choose all that apply."
+      },
+      "planned": {
+        "title": "Where do you plan to establish it?",
+        "subtitle": "Choose the countries you are considering."
+      },
+      "check": {
+        "title": "Which countries would you like us to check?",
+        "subtitle": "For your current compliance check."
+      },
+      "expand": {
+        "title": "Which countries are you planning to expand into?",
+        "subtitle": "Choose all that apply. They stay separate from where you sell today."
+      },
+      "plannedStock": {
+        "title": "Where do you plan to store your products?",
+        "subtitle": "Include storage at fulfilment providers."
       }
     },
     "cards": {
@@ -304,20 +332,17 @@
         "desc": "Contracts, T&Cs, consumer law"
       },
       "environment": {
-        "title": "Environmental",
+        "title": "Environmental & Chemical Compliance",
         "desc": "WEEE, batteries, substances"
       },
       "sitExisting": {
-        "title": "Existing business / self-employed",
-        "desc": "You already sell or provide services"
+        "title": "I have an existing business or represent one"
       },
       "sitStarting": {
-        "title": "Starting a business",
-        "desc": "You are planning or setting up"
+        "title": "I’m planning to start a business"
       },
       "sitNotSure": {
-        "title": "Not sure",
-        "desc": "We continue without assuming either"
+        "title": "I’m not sure"
       },
       "offPhysical": {
         "title": "Physical products",
@@ -336,22 +361,21 @@
         "desc": "Not settled yet"
       },
       "notSure": {
-        "title": "Not sure",
+        "title": "I’m not sure",
         "desc": "No problem — you can change it on the review step"
       },
       "estMarket": {
         "desc": "One of your markets"
       },
       "estNotYet": {
-        "title": "Not established yet",
+        "title": "My business is not established yet",
         "desc": "Still being set up"
       },
       "stockMarket": {
         "desc": "You sell here"
       },
       "stockNone": {
-        "title": "No stock held",
-        "desc": "Drop shipping or made to order"
+        "title": "I don’t currently store products"
       },
       "eprElectronics": {
         "title": "Electrical or electronic products",
@@ -388,6 +412,75 @@
       "pkgNone": {
         "title": "No packaging",
         "desc": "Nothing is packed or shipped"
+      },
+      "rsnExpansion": {
+        "title": "Expanding into new markets"
+      },
+      "rsnCheck": {
+        "title": "Checking my current compliance"
+      },
+      "rsnOngoing": {
+        "title": "Managing ongoing requirements"
+      },
+      "rsnProvider": {
+        "title": "Changing an existing Provider"
+      },
+      "cuConsumers": {
+        "title": "Consumers for personal use"
+      },
+      "cuBusinesses": {
+        "title": "Businesses or organizations"
+      },
+      "cuBoth": {
+        "title": "Both"
+      },
+      "chOwnSite": {
+        "title": "Own website / app"
+      },
+      "chMarketplaces": {
+        "title": "Selling on marketplaces"
+      },
+      "chOperating": {
+        "title": "Operating a marketplace"
+      },
+      "chDirect": {
+        "title": "Direct / wholesale"
+      },
+      "chStores": {
+        "title": "Physical stores"
+      },
+      "helpIdentify": {
+        "title": "I am not sure what I need"
+      },
+      "sitSelf": {
+        "title": "I work for myself"
+      },
+      "rsnStarting": {
+        "title": "Starting a business"
+      },
+      "rsnOther": {
+        "title": "Something else or I’m not sure"
+      },
+      "mkNotYet": {
+        "title": "I don’t sell or provide services yet"
+      },
+      "chkAll": {
+        "title": "All the countries where I currently sell or provide services"
+      },
+      "expUndecided": {
+        "title": "I haven’t decided yet"
+      },
+      "expNotPlanned": {
+        "title": "I’m not planning to expand"
+      },
+      "stockNA": {
+        "title": "This doesn’t apply to me"
+      },
+      "pstockNoOther": {
+        "title": "I don’t plan to store products in another country"
+      },
+      "pstockUndecided": {
+        "title": "I haven’t decided yet — no location in mind"
       }
     },
     "footer": {
@@ -409,26 +502,78 @@
       "establishedIn": "established in",
       "establishmentOpen": "established:",
       "stockIn": "stock in",
-      "stockOpen": "stock:"
+      "stockOpen": "stock:",
+      "plannedIn": "planned in",
+      "establishment": "Established in",
+      "currentMarkets": "Current markets",
+      "checkScope": "Compliance check for",
+      "plannedMarkets": "Planned expansion",
+      "currentStock": "Current stock",
+      "plannedStock": "Planned stock",
+      "help": "Help request",
+      "helpValue": "Help identifying what else I may need",
+      "unanswered": "Not answered",
+      "notAssessedTitle": "Not assessed yet: {{countries}}",
+      "notAssessedText": "These countries stay in your request. Your Risk Map marks them as not covered — that is not a finding that nothing applies there.",
+      "checkNoMarkets": "current markets not known yet, so nothing is checked for today",
+      "checkOutside": "not part of this check: {{countries}}",
+      "storageTitle": "Storage locations are recorded, not assessed yet",
+      "storageText": "Your Risk Map names them as an open point. It makes no statement about storage there.",
+      "toConfirm": "(to confirm)"
     },
     "skipHint": "Not sure? Choose what fits best — you can change every answer before you create your map.",
-    "needsMarket": "Choose at least one market to continue.",
+    "needsMarket": "Choose where you sell today — or say that you don’t sell yet.",
     "back": "Back",
     "generate": "Create My Risk Map",
     "removeMarket": "Remove {{market}}",
     "aboutMarket": "About {{market}}",
-    "situationHint": "A personal matter? CompliHub360 is built for businesses for now — a local advice centre is the better first step."
+    "situationHint": "A personal matter? CompliHub360 is built for businesses for now — a local advice center is the better first step.",
+    "suggest": {
+      "title": "Areas that may fit your answers",
+      "note": "These are the areas we can identify from your answers so far. Some needs may require clarification or a Provider’s assessment.",
+      "none": "We cannot identify further areas from your answers so far. That does not mean nothing else applies — a Provider’s assessment can clarify it.",
+      "add": "Add these areas to my selection",
+      "reasons": {
+        "market": "You sell in or plan to expand into {{markets}}",
+        "physical": "You sell physical products",
+        "multiMarket": "You sell physical products in more than one country",
+        "online": "You sell online or offer digital products",
+        "consumersOnline": "You sell to consumers through your own website",
+        "starting": "Your business is still being set up"
+      }
+    },
+    "needsCountry": "Add at least one country — where you sell today, plan to expand, or where your business is or will be established — so there is something to assess.",
+    "expandConflict": {
+      "text": "You chose “Expanding into new markets” as a goal. If you are not planning to expand, you can remove that goal — your other goals stay.",
+      "action": "Remove the expansion goal"
+    },
+    "storage": {
+      "stockTitle": "Is each storage location settled?",
+      "plannedStockTitle": "Is each planned location settled?",
+      "note": "Naming a country does not confirm storage there. Tell us where the location is settled; the rest stays marked as still to confirm.",
+      "settled": "settled",
+      "toConfirm": "still to confirm",
+      "toggle": "Location is settled",
+      "toggleFor": "Location in {{country}} is settled",
+      "questionsNote": "These answers only help us word the storage check. If you leave one open, the check stays open and says what is missing."
+    },
+    "vat": {
+      "title": "Shipping route and VAT",
+      "preview": "Test view: these questions belong to rules that are not released yet.",
+      "forCountry": "Orders to {{country}}",
+      "note": "These answers only help us word the VAT checks. If you leave one open, the check stays open and says what is missing."
+    }
   },
   "marketsDrawer": {
     "header": "Markets",
     "title": "Other markets",
     "count": "{{selected}} selected · {{total}} markets",
-    "desc": "We don't assess these markets yet. Add the ones you operate in: your risk map marks them as not covered yet, and you can request coverage there.",
+    "desc": "We don't assess these markets yet. Add the ones you operate in: your Risk Map marks them as not covered yet, and you can request coverage there.",
     "searchPlaceholder": "Search by name or country code",
     "european": "European markets",
     "expanding": "More markets",
     "noMatch": "No markets match “{{query}}”.",
-    "footNote": "Selections add to your risk map. Edit anytime in Step 4.",
+    "footNote": "Selections add to your Risk Map. Edit anytime in Step 4.",
     "add_one": "Add {{count}} Market",
     "add_other": "Add {{count}} Markets",
     "done": "Done",
@@ -489,7 +634,9 @@
       "footNote": "Used only for this answer — your markets stay as they are.",
       "header": "Countries",
       "count": "{{selected}} selected · {{total}} countries"
-    }
+    },
+    "allOthers": "All other countries",
+    "allOthersNote": "We don’t assess these yet. You can still add them: they stay in your request and your Risk Map marks them as not covered."
   },
   "countryInfo": {
     "header": "Market",
@@ -559,7 +706,7 @@
           "EPR registration & unique IDs (IDU)",
           "AGEC ecomodulation contributions",
           "WEEE & battery schemes",
-          "Triman & sorting-info labelling",
+          "Triman & sorting-info labeling",
           "Repairability / durability index"
         ],
         "matters": [
@@ -571,12 +718,12 @@
       "italy": {
         "name": "Italy",
         "regime": "EU-VAT · OSS · CONAI · REACH",
-        "intro": "Italy applies EU VAT with OSS and mandatory e-invoicing (SdI) for many flows. Packaging EPR runs through CONAI with environmental-labelling obligations, while REACH applies to chemical content in goods.",
+        "intro": "Italy applies EU VAT with OSS and mandatory e-invoicing (SdI) for many flows. Packaging EPR runs through CONAI with environmental-labeling obligations, while REACH applies to chemical content in goods.",
         "cover": [
           "EU-VAT registration · OSS returns",
           "SdI e-invoicing where required",
           "CONAI packaging contributions",
-          "Environmental labelling (CONAI)",
+          "Environmental labeling (CONAI)",
           "WEEE & battery registration",
           "REACH substance obligations"
         ],
@@ -646,7 +793,7 @@
     "saveProgress": {
       "eyebrow": "Free account",
       "title": "Save your progress",
-      "desc": "Keep your risk map and match with Verified Providers — free, no credit card. Alerts for when the rules change are in preparation. We'll email you a magic link, so there's no password to remember.",
+      "desc": "Keep your Risk Map and match with Verified Providers — free, no credit card. Alerts for when the rules change are in preparation. We'll email you a magic link, so there's no password to remember.",
       "benefits": [
         "Your saved risk-map dossier",
         "Verified-Provider matching",
@@ -658,14 +805,16 @@
     "freeAccount": {
       "eyebrow": "Free account",
       "title": "Your map and your matches, free",
-      "desc": "Keep your risk map and match with Verified Providers in your markets. Free, no credit card. Regulatory alerts are in preparation and arrive in your account when they ship. We'll email you a magic link, so there's no password.",
+      "desc": "Keep your Risk Map and match with Verified Providers in your markets. Free, no credit card. Regulatory alerts are in preparation and arrive in your account when they ship. We'll email you a magic link, so there's no password.",
       "benefits": [
         "Your saved risk-map dossier",
         "Verified-Provider matching",
         "Regulatory alerts — in preparation"
       ],
       "confirm": "Click the link to finish setting up your free account.",
-      "cta": "Create free account"
+      "cta": "Create free account",
+      "footNote": "No password · No credit card.",
+      "betaNote": "Closed beta: after your first sign-in we show you one sheet. It says what this test is and what it is not."
     },
     "workEmail": "Work email",
     "emailPlaceholder": "you@company.com",
@@ -681,7 +830,7 @@
   },
   "riskMapPreview": {
     "guestNote": "Guest map · kept for 30 min — save it to keep it",
-    "eyebrow": "Your risk map",
+    "eyebrow": "Your Risk Map",
     "title": "Here's what applies to you.",
     "stats": [
       {
@@ -916,10 +1065,10 @@
     "steps": [
       {
         "title": "Start your assessment",
-        "desc": "Four questions. About five minutes. No account needed."
+        "desc": "A few questions. About two minutes. No account needed."
       },
       {
-        "title": "See your risk map",
+        "title": "See your Risk Map",
         "desc": "Anonymous preview, structured, source-cited."
       },
       {
@@ -1284,7 +1433,7 @@
         ]
       },
       {
-        "title": "Environmental Compliance",
+        "title": "Environmental & Chemical Compliance",
         "desc": "Registers for devices and batteries, take-back at end of life, and what you must disclose about substances.",
         "intro": "Environmental duties beyond packaging: national registers for electrical equipment and batteries, take-back at end of life, and the information duties that attach to substances in the articles you sell.",
         "cover": [
@@ -1600,7 +1749,7 @@
           },
           {
             "q": "What information is shared with a provider?",
-            "a": "If you choose to connect or book, we share only the information needed to process your request. You should be shown what will be shared before the connection is completed."
+            "a": "If you choose to connect or book, we share only the information needed to process your request. You are shown what will be shared before the connection is completed."
           },
           {
             "q": "When is my information shared?",
@@ -1633,7 +1782,7 @@
   },
   "entryDoor": {
     "journey": [
-      "6 min",
+      "2 min",
       "Risk Map",
       "Register",
       "Workspace"
@@ -1644,7 +1793,7 @@
       "highlight": "applies to you",
       "post": "."
     },
-    "subtitle": "Answer a few questions about where and how your business operates. In around six minutes, you will receive a personalized Risk Map. No account is required.",
+    "subtitle": "Answer a few questions about where and how your business operates. In around two minutes, you will receive a personalized Risk Map. No account is required.",
     "cta": "Assess My Needs",
     "demo": {
       "pause": "Pause demo",
@@ -1689,7 +1838,8 @@
           "corporateStructure": "Company Setup & Filings",
           "productCompliance": "Product Compliance",
           "logisticsCustoms": "Logistics & Customs",
-          "legalAdvisory": "Legal Support"
+          "legalAdvisory": "Legal Support",
+          "environment": "Environmental & Chemical Compliance"
         }
       },
       "company": {
@@ -1712,6 +1862,7 @@
     },
     "markets": {
       "pre": "Markets we assess today: ",
+      "regions": "",
       "post": ". Other markets on request."
     },
     "disclaimer": "CompliHub360 provides compliance information and technology-based matching services. We are not a law firm, accounting firm, tax adviser, customs broker, or regulatory authority, and we do not provide legal, tax, accounting, customs, or other regulated professional advice. Any professional services are provided by independent service providers under their own responsibility and terms.",

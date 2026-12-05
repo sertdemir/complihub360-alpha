@@ -89,7 +89,7 @@ export function DomainsAtlas() {
       <Container size="2xl" bleed className="px-4 md:px-6 lg:px-10">
         <Reveal className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
           <SectionEyebrow tone="brand">{t('domains.eyebrow')}</SectionEyebrow>
-          <h2 className="font-serif text-[2rem] font-semibold leading-tight tracking-tight text-fg sm:text-[2.5rem]">
+          <h2 className="font-title text-[2rem] leading-tight tracking-tight text-fg sm:text-[2.5rem]">
             {t('domains.title.pre')}<GoldWord>{t('domains.title.gold')}</GoldWord>{t('domains.title.post')}
           </h2>
           <p className="max-w-xl text-body leading-relaxed text-fg-secondary">{t('domains.subtitle')}</p>
@@ -167,7 +167,7 @@ export function DomainsAtlas() {
                 <div className="flex items-start justify-between gap-6">
                   <div>
                     <p className="text-body-3xs font-semibold uppercase tracking-[0.14em] text-fg-tertiary">{t('domains.drawerEyebrow')}</p>
-                    <h3 className="mt-2.5 font-serif text-[1.75rem] font-bold leading-tight text-fg">{t(`${base}.title`)}</h3>
+                    <h3 className="mt-2.5 font-copy text-[1.75rem] font-bold leading-tight text-fg">{t(`${base}.title`)}</h3>
                     <p className="mt-2 text-body-xs font-semibold text-fg-brand">
                       {t('domains.activeIn')} <span className="font-medium text-fg-secondary">{areaReachLine(DOMAINS[active].slug, t('domains.euWide'))}</span>
                     </p>
@@ -190,7 +190,7 @@ export function DomainsAtlas() {
                 </div>
                 <hr className="my-6 border-stroke-subtle" />
                 <p className="text-body-4xs font-semibold uppercase tracking-[0.12em] text-fg-tertiary">{t('drawer.whatWeCover')}</p>
-                <ul className="mt-3.5 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                <ul className="mt-3.5 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
                   {/* Laenge aus der Sprachdatei: das Handover fuehrt je Bereich sechs bis
                       elf Leistungen, die anderen Sprachen bis zur Lokalisierung sechs. */}
                   {listOf(t(`${base}.cover`, { returnObjects: true })).map((c, i) => (

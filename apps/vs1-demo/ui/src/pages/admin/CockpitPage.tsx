@@ -158,7 +158,7 @@ export function CockpitPage() {
       <div className="mx-auto flex max-w-[1200px] flex-col gap-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="font-serif text-[32px] font-semibold text-fg">
+            <h1 className="font-title text-[32px] text-fg">
               <span className="text-fg-accent-emphasis">Founder</span> Cockpit
             </h1>
             <p className="mt-1 text-[13px] text-fg-secondary">

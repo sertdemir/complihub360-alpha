@@ -2,13 +2,12 @@ import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { UserShell } from '../../components/user/UserShell';
 import { Banner } from '../../components/ui/Banner';
-import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 
 // ─── User Dashboard · Coming Soon (Alerts / Calendar / Library / Anbieter) ────
 // Mirrors the "COMING IN WK3" pages (Alerts 2675:1020 / Calendar 2675:1359):
-// accent banner + centered feature panel with gold CTA. Copy lives in the
-// 'userws' namespace under comingSoon.{alerts,calendar,library,savedProviders}.*.
+// accent banner + centered feature panel. Copy lives in the
+// 'userws' namespace under comingSoon.{alerts,calendar,library}.*.
 //
 // Die Bibliothek kam am 2026-09-20 dazu. Vorher stand dort eine Seite, die
 // "212 Eintraege · 84 Videos" behauptete, waehrend zwoelf Fixtures im Code
@@ -25,10 +24,14 @@ import { Card } from '../../components/ui/Card';
 // Geplant sind drei Zustaende: hier (nichts existiert) -> ehrlicher
 // Leerzustand (Lesezeichen existiert, nichts gemerkt) -> gefuellte Liste.
 // Die beiden spaeteren brauchen erst das Lesezeichen selbst, eine Tabelle
-// und zwei Endpunkte.
+// und zwei Endpunkte. (Saved Providers ist seit 2026-10-25 echt, PR #419.)
+//
+// Bis 2026-11-14 trug jede Flaeche zweimal "Join early access" — Knoepfe ohne
+// onClick, hinter denen keine Liste stand. Ein Knopf, der nichts tut, ist eine
+// leere Zusage; sie sind fort, bis es eine echte Anmeldung gibt.
 
 
-export function ComingSoonPage({ page }: { page: 'alerts' | 'calendar' | 'library' | 'savedProviders' }) {
+export function ComingSoonPage({ page }: { page: 'alerts' | 'calendar' | 'library' }) {
   const { t } = useTranslation('userws');
   const k = `comingSoon.${page}`;
   const features = [1, 2, 3, 4].map((n) => t(`${k}.feature${n}`));
@@ -36,7 +39,7 @@ export function ComingSoonPage({ page }: { page: 'alerts' | 'calendar' | 'librar
     <UserShell>
       <div className="mx-auto max-w-[1140px] space-y-6">
         <div>
-          <h1 className="font-serif text-[32px] font-bold leading-tight text-fg">
+          <h1 className="font-title text-[32px] leading-tight text-fg">
             <span className="text-fg-accent">{t(`${k}.title`)}</span>
           </h1>
           <p className="mt-1 text-body-sm text-fg-secondary">{t(`${k}.sub`)}</p>
@@ -45,7 +48,6 @@ export function ComingSoonPage({ page }: { page: 'alerts' | 'calendar' | 'librar
         <Banner
           status="accent"
           title={t('comingSoon.bannerTitle', { title: t(`${k}.panelTitle`) })}
-          action={<Button size="sm" variant="primary">{t('comingSoon.joinEarlyAccess')}</Button>}
         >
           {t(`${k}.panelSub`)}
         </Banner>
@@ -56,9 +58,6 @@ export function ComingSoonPage({ page }: { page: 'alerts' | 'calendar' | 'librar
             <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.1em] text-fg-brand">{t('comingSoon.eyebrow')}</p>
             <h2 className="mt-1 text-[18px] font-semibold text-fg">{t(`${k}.panelTitle`)}</h2>
             <p className="mt-1.5 text-[12px] leading-relaxed text-fg-secondary">{t(`${k}.panelSub`)}</p>
-            <div className="mt-4 flex justify-center">
-              <Button size="sm" variant="primary">{t('comingSoon.joinEarlyAccess')}</Button>
-            </div>
             <ul className="mx-auto mt-5 max-w-[280px] space-y-1.5 text-left">
               {features.map((f) => (
                 <li key={f} className="flex items-center gap-2 text-[12px] text-fg-secondary">
