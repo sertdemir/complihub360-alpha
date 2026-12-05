@@ -116,6 +116,16 @@
     --color-text-on-action: 255 255 255;        /* 14,44:1 */
     --color-action-edge: var(--gold-brand);     /* #C5913B */
     --color-action-edge-glint: 255 241 201;     /* #FFF1C9 — Lichtreflex */
+    /* Inverse-Knopf auf dunklen Baendern (Compass color/action/inverse*,
+       05.12.2026). Nur hier definiert, .dark erbt: das Band ist in beiden
+       Themes dunkel, der Knopf sieht in beiden gleich aus. */
+    --color-bg-action-inverse: 255 255 255;
+    --color-bg-action-inverse-hover: var(--neutral-100);         /* #F4F4F5 */
+    --color-bg-action-inverse-active: var(--neutral-200);        /* #E5E7EB */
+    --color-text-on-action-inverse: var(--petrol-900);           /* #000B09 */
+    --color-action-inverse-outline-edge: var(--petrol-400);      /* #427B72 */
+    --color-bg-action-inverse-outline-hover: var(--petrol-800);  /* #001612 */
+    --color-text-on-action-inverse-outline: 255 255 255;
     /* Auswahlzustand (gewaehlter Chip, aktiver Schritt, aktive Navigation,
        Checkbox/Toggle an, gewaehlte Option) — seit 2026-11-28 in der
        Aktionsfarbe statt Petrol. Volle Flaeche: bg-selected + text-fg-on-selected;

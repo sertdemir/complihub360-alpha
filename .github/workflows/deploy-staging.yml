@@ -81,8 +81,11 @@ jobs:
                    services/redaction; do
             npm run build --workspace "$p" --if-present
           done
+          # RULE_DRAFT_PREVIEW=1 nur in diesem Test-Build: Die API wertet
+          # Regelentwuerfe aus, wenn eine Anfrage die Testansicht verlangt.
           npx esbuild services/compliance-api/src/index.ts --bundle --platform=node \
-            --format=cjs --outfile=out/index.cjs
+            --format=cjs --outfile=out/index.cjs \
+            '--define:process.env.RULE_DRAFT_PREVIEW="1"'
           echo "{\"sha\":\"$GITHUB_SHA\",\"builtAt\":\"$(date -u +%FT%TZ)\"}" > out/api-build-info.json
           # Welche Migrationen dieser Stand erwartet (schemaCheck.ts, wie Beta).
           # Die API vergleicht sie mit der Datenbank und meldet es im Health-Check.
@@ -131,6 +134,9 @@ jobs:
           VITE_SUPABASE_URL: https://kqylqwogxbiwpnomkzsn.supabase.co
           VITE_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtxeWxxd29neGJpd3Bub21renNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM1NDI1MjgsImV4cCI6MjA5OTExODUyOH0.sReK_846Tx-fawVO71Ojy5zJ3uF7Y4xvxGH0Md45Ptk
           VITE_DEMO_LOGIN: '1'
+          # Testansicht fuer Regelentwuerfe (VAT-Regeln vor der Freigabe). Sie
+          # zeigt sich erst, wenn ein Browser sie mit ?rulepreview=1 einschaltet.
+          VITE_RULE_PREVIEW: '1'
           # Leer, solange die Repository-Variablen nicht gesetzt sind — dann
           # injiziert index.html kein Analytics-Skript. Setzen aktiviert es.
           VITE_PLAUSIBLE_DOMAIN: ${{ vars.PLAUSIBLE_DOMAIN }}

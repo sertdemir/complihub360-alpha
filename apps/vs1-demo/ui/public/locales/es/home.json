@@ -556,6 +556,12 @@
       "toggle": "La ubicación está decidida",
       "toggleFor": "La ubicación en {{country}} está decidida",
       "questionsNote": "Estas respuestas solo nos ayudan a redactar la comprobación de almacenamiento. Si deja una sin responder, la comprobación queda abierta e indica qué falta."
+    },
+    "vat": {
+      "title": "Ruta de envío e IVA",
+      "preview": "Vista de prueba: estas preguntas pertenecen a reglas que aún no están aprobadas.",
+      "forCountry": "Pedidos a {{country}}",
+      "note": "Estas respuestas solo nos ayudan a formular las comprobaciones de IVA. Si deja una sin responder, la comprobación queda abierta e indica qué falta."
     }
   },
   "marketsDrawer": {

@@ -182,8 +182,12 @@ export async function generateRiskMapPdf(opts: {
       dueSub: pdfSafe(raw.dueSub),
       stateLabel: pdfSafe(raw.stateLabel),
     };
+    // The title wraps inside its own column: a long one otherwise runs into
+    // the market column and makes both unreadable.
+    const titleLines = doc.setFont('helvetica', 'bold').setFontSize(9).splitTextToSize(o.title, cols.market - cols.title - 12) as string[];
+    const titleExtra = (titleLines.length - 1) * 11;
     const detailLines = doc.setFont('helvetica', 'normal').setFontSize(7.5).splitTextToSize(o.detail, 226) as string[];
-    const rowH = Math.max(30, 14 + detailLines.length * 9);
+    const rowH = Math.max(30, 14 + titleExtra + detailLines.length * 9);
     ensureRoom(rowH + 8);
 
     // severity chip (traffic light — fill carries the level, label is white)
@@ -193,9 +197,9 @@ export async function generateRiskMapPdf(opts: {
     doc.text(L(`priority.${priorityOf(o.severity)}`, PRIORITY_EN[priorityOf(o.severity)]).toUpperCase(), cols.sev + 29, y + 1.5, { align: 'center' });
 
     doc.setFont('helvetica', 'bold').setFontSize(9).setTextColor(INK);
-    doc.text(o.title, cols.title, y);
+    doc.text(titleLines, cols.title, y, { lineHeightFactor: 11 / 9 });
     doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(MUTED);
-    doc.text(detailLines, cols.title, y + 11);
+    doc.text(detailLines, cols.title, y + 11 + titleExtra);
 
     doc.setFontSize(8).setTextColor(INK);
     doc.text(o.market, cols.market, y);

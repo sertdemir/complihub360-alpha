@@ -45,7 +45,13 @@ export type ClusterRow = {
   /** Ein lagerbezogener Check aus einer freigegebenen Lagerregel. Seine
    *  Begruendung kommt fertig aus der Regel: Erklaerung, was noch offen ist,
    *  und die Ausnahme, die das Ergebnis bestimmt hat. */
-  storage?: { explanation: string; open: string[]; exception?: string; note?: string; guidance?: boolean };
+  storage?: {
+    explanation: string; open: string[]; exception?: string; note?: string; guidance?: boolean;
+    /** Alle Quellen der Regel, wenn es mehr als eine gibt (VAT-Regeln). */
+    sources?: Array<{ label: string; url: string }>;
+    /** Die Zeile stammt aus einer nicht freigegebenen Regel (Testansicht). */
+    preview?: string;
+  };
 };
 
 const ORDER: EvidenceState[] = ['confirmed', 'likely', 'open'];
@@ -62,6 +68,7 @@ function WhyPanel({ row, id }: { row: ClusterRow; id: string }) {
   if (row.storage) {
     return (
       <div id={id} className="mt-2 rounded-md bg-surface-secondary px-3.5 py-3 text-body-2xs leading-relaxed text-fg" data-testid="storage-why">
+        {row.storage.preview && <p className="mb-1 font-semibold" data-testid="rule-preview">{row.storage.preview}</p>}
         <p>{row.storage.explanation}</p>
         {row.storage.exception && <p className="mt-1">{row.storage.exception}</p>}
         {row.storage.open.length > 0 && (
@@ -72,6 +79,16 @@ function WhyPanel({ row, id }: { row: ClusterRow; id: string }) {
         {/* Ein Hinweis neben dem Ergebnis (z. B. Marktplatz): aendert den Status nicht. */}
         {row.storage.note && <p className="mt-1" data-testid="storage-note">{row.storage.note}</p>}
         {row.storage.guidance && <p className="mt-1 text-fg-secondary">{t('storage.guidance')}</p>}
+        {row.storage.sources && row.storage.sources.length > 1 && (
+          <div className="mt-2" data-testid="rule-sources">
+            <p className="font-semibold">{t('vat.sources')}</p>
+            <ul className="mt-0.5 list-disc pl-4">
+              {row.storage.sources.map((s) => (
+                <li key={s.label + s.url}><a href={s.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{s.label}</a></li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     );
   }
