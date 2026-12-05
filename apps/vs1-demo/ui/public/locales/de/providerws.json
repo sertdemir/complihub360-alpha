@@ -700,7 +700,7 @@
       "representativeTitle": "Funktion",
       "insuranceProvider": "Versicherer",
       "insuranceValidUntil": "Versicherung gültig bis",
-      "taxIdHint": "Wird unter „Nachweise“ eingegeben und geprüft. Sie geben sie nicht doppelt ein.",
+      "taxIdHint": "Wird unter Nachweise angegeben und von unserem Prüfteam geprüft. Sie geben sie nicht doppelt ein.",
       "taxIdGo": "Zu den Nachweisen",
       "taxIdEmpty": "Noch nicht eingegeben"
     },
@@ -753,10 +753,10 @@
       "expired": "Abgelaufen"
     },
     "evidence": {
-      "intro": "Die Liste ergibt sich aus Ihren Leistungen und Ländern — für jeden Anbieter mit denselben Leistungen ist sie gleich. Dokumente laden Sie direkt in unseren geschützten Speicher; eine USt-IdNr. prüfen wir im Register, ohne Dokument.",
+      "intro": "Die Liste ergibt sich aus Ihren Leistungen und Ländern — sie ist für jeden Anbieter mit denselben Leistungen gleich. Dokumente gehen direkt in unseren geschützten Speicher. Ihre Steuer-ID geben Sie als Nummer an; ein Dokument dazu ist freiwillig.",
       "type": {
         "incorporation": "Handelsregisterauszug",
-        "vat_id": "USt-IdNr. (Registerabfrage)",
+        "vat_id": "Steuer-ID",
         "insurance": "Berufshaftpflicht",
         "representative_identity": "Vertretungsberechtigung",
         "professional_licence": "Berufliche Zulassung"
@@ -776,16 +776,9 @@
       "replace": "Ersetzen",
       "uploadHint": "PDF, PNG oder JPEG bis 20 MB.",
       "uploadError": "Der Upload hat nicht geklappt. Es wurde nichts gespeichert — bitte noch einmal versuchen.",
-      "checkRegistry": "Im Register prüfen",
-      "vatPlaceholder": "z. B. DE123456789",
-      "registryHint": "Gespeichert wird das Ergebnis, kein Dokument.",
-      "registryValid": "Im Register bestätigt",
-      "registryInvalid": "Im Register nicht gefunden — bitte die Nummer prüfen.",
-      "registryUnavailable": "Das Register ist gerade nicht erreichbar. Das Prüfteam entscheidet am Dokument.",
       "reviewerHint": "Wird vom Prüfteam am Registerauszug geprüft — kein Upload nötig.",
       "licenceHint": "Vor dem Aktivieren nötig, nicht vor dem Einreichen.",
-      "uploadedOn": "hochgeladen {{date}}",
-      "vatTooShort": "Bitte geben Sie Ihre vollständige USt-IdNr. ein, zum Beispiel DE123456789."
+      "uploadedOn": "hochgeladen {{date}}"
     },
     "agreements": {
       "intro": "Jede Annahme wird mit Fassung, Sprache, Name und Funktion festgehalten. Eine neue Fassung ersetzt die alte, löscht sie aber nicht — der Stand zum Zeitpunkt einer Buchung bleibt belegbar.",
@@ -922,7 +915,7 @@
       },
       "evidence": {
         "incorporation": "Nachweis: Handelsregisterauszug",
-        "vat_id": "Nachweis: USt-IdNr. im Register",
+        "vat_id": "Nachweis: Steuer-ID",
         "insurance": "Nachweis: Berufshaftpflicht",
         "representative_identity": "Nachweis: Vertretungsberechtigung",
         "professional_licence": "Nachweis: berufliche Zulassung"
@@ -1019,6 +1012,26 @@
     "saveFailed": {
       "heading": "Wir konnten Ihre Änderungen nicht speichern",
       "message": "Ihre Angaben sind noch da. Bitte versuchen Sie es erneut. Wenn das Problem bleibt, wenden Sie sich an den Support."
+    },
+    "taxId": {
+      "hint": "Geben Sie das Ausstellungsland, die Art der Kennung und die Nummer an. Unser Prüfteam prüft sie von Hand.",
+      "country": "Ausstellungsland",
+      "countryPlaceholder": "z. B. DE",
+      "type": "Art der Kennung",
+      "types": {
+        "vat": "USt-IdNr.",
+        "tax_number": "Nationale Steuernummer",
+        "other": "Andere Steuer-ID"
+      },
+      "number": "Nummer",
+      "submit": "Zur Prüfung einreichen",
+      "resubmit": "Erneut einreichen",
+      "addProof": "Dokument hinzufügen (freiwillig)",
+      "sent": "Eingegangen. Unser Prüfteam prüft Ihre Steuer-ID von Hand; das Ergebnis sehen Sie hier.",
+      "proofAdded": "{{name}} wurde Ihrer Steuer-ID hinzugefügt.",
+      "countryError": "Bitte geben Sie das zweistellige Kürzel des Ausstellungslands an, zum Beispiel DE, TR oder US.",
+      "numberError": "Bitte geben Sie die vollständige Nummer an.",
+      "sendError": "Das hat nicht geklappt. Es wurde nichts gespeichert. Bitte versuchen Sie es erneut."
     }
   },
   "verification": {
@@ -1031,7 +1044,21 @@
       "cta": "Zum Dossier · Nachweise"
     },
     "requestFor": "Für {{country}}",
-    "requests": {"title_one": "{{count}} offene Anfrage", "title_other": "{{count}} offene Anfragen", "title_zero": "Keine offenen Anfragen", "intro": "Jede Anfrage nennt das Land, die Leistung und den Nachweis, den unser Prüfteam angefordert hat. Laden Sie das Dokument direkt an der Anfrage hoch. Sie müssen Ihre Bewerbung nicht erneut einreichen.", "forService": "Für die Leistung: {{service}}", "forAccount": "Für Ihr Konto", "requestedOn": "angefordert am {{date}}", "upload": "Dokument hochladen", "uploadFor": "Dokument für {{country}} hochladen", "formats": "PDF, PNG oder JPEG, bis 20 MB", "uploadError": "Der Upload ist nicht durchgegangen. Es wurde nichts gespeichert. Bitte versuchen Sie es erneut.", "answeredTitle": "Hochgeladen, wartet auf Prüfung", "waiting": "Wartet auf Prüfung"},
+    "requests": {
+      "title_one": "{{count}} offene Anfrage",
+      "title_other": "{{count}} offene Anfragen",
+      "title_zero": "Keine offenen Anfragen",
+      "intro": "Jede Anfrage nennt das Land, die Leistung und den Nachweis, den unser Prüfteam angefordert hat. Laden Sie das Dokument direkt an der Anfrage hoch. Sie müssen Ihre Bewerbung nicht erneut einreichen.",
+      "forService": "Für die Leistung: {{service}}",
+      "forAccount": "Für Ihr Konto",
+      "requestedOn": "angefordert am {{date}}",
+      "upload": "Dokument hochladen",
+      "uploadFor": "Dokument für {{country}} hochladen",
+      "formats": "PDF, PNG oder JPEG, bis 20 MB",
+      "uploadError": "Der Upload ist nicht durchgegangen. Es wurde nichts gespeichert. Bitte versuchen Sie es erneut.",
+      "answeredTitle": "Hochgeladen, wartet auf Prüfung",
+      "waiting": "Wartet auf Prüfung"
+    },
     "stat": {
       "status": "Kontostatus",
       "approvals": "Freigaben",

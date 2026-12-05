@@ -7,7 +7,7 @@ import { categoryAllowanceCheck, getActiveSubscription, loadPricingConfig } from
 import { checkVatId } from './vies.js';
 import { resendSender } from './contact.js';
 import { sendSubmissionReceipt, type ReceiptInput } from './submissionReceipt.js';
-import { sendServicePausedMail } from './mailer.js';
+import { sendAdminEvidenceMail, sendServicePausedMail } from './mailer.js';
 import { bookingAffected, localeFromCountry, pausedAreasByProvider, requestOf } from './changeImpact.js';
 import { scanFields, type IdentityContext } from './anonymity.js';
 import { readActiveSince } from './activeSince.js';
@@ -712,8 +712,15 @@ async function evidenceUploadUrl(req: IncomingMessage, res: ServerResponse, corr
     const name = str(d.original_name, 200);
     const mime = str(d.mime_type, 80);
     const size = typeof d.size_bytes === 'number' ? Math.floor(d.size_bytes) : NaN;
-    if (!type || !EVIDENCE_TYPES.has(type) || type === 'vat_id') {
-        json(res, 400, { errorCode: 'VALIDATION_ERROR', message: 'evidence_type must be one of incorporation, insurance, representative_identity, professional_licence', correlationId }); return;
+    if (!type || !EVIDENCE_TYPES.has(type)) {
+        json(res, 400, { errorCode: 'VALIDATION_ERROR', message: 'evidence_type must be one of incorporation, vat_id, insurance, representative_identity, professional_licence', correlationId }); return;
+    }
+    // Ein Beleg zur Steuer-ID ist freiwillig und ergaenzt die Angabe. Ohne die
+    // Angabe (Land, Art, Nummer) waere er ein Dokument ohne Bezug — und die
+    // Checkliste zaehlte ihn trotzdem als eingereichte Steuer-ID.
+    if (type === 'vat_id') {
+        const own = (await supabaseApi.select('providers', { provider_key: providerKey }, { limit: 1 })) as any[];
+        if (!own[0]?.vat_id) { json(res, 409, { errorCode: 'TAX_ID_REQUIRED_FIRST', message: 'Enter the tax ID before adding a document for it', correlationId }); return; }
     }
     if (!name) { json(res, 400, { errorCode: 'VALIDATION_ERROR', message: 'original_name required', correlationId }); return; }
     if (!mime || !(EVIDENCE_ALLOWED_MIME as readonly string[]).includes(mime)) {
@@ -757,28 +764,14 @@ async function evidenceUploadUrl(req: IncomingMessage, res: ServerResponse, corr
     });
 }
 
-async function evidenceConfirm(req: IncomingMessage, res: ServerResponse, correlationId: string, caller: Caller, providerKey: string, evidenceId: string) {
-    const body = await readJson(req).catch(() => ({} as Record<string, unknown>));
-    const requestId = isUuid(body?.request_id) ? body.request_id as string : null;
-    if (!isUuid(evidenceId)) { json(res, 404, { errorCode: 'NOT_FOUND', message: 'Evidence not found', correlationId }); return; }
-    const rows = (await supabaseApi.select('provider_evidence', { id: evidenceId, provider_key: providerKey }, { limit: 1 })) as any[];
-    const e = rows[0];
-    if (!e) { json(res, 404, { errorCode: 'NOT_FOUND', message: 'Evidence not found', correlationId }); return; }
-    if (e.source !== 'document' || !e.file_ref) { json(res, 409, { errorCode: 'NOT_A_DOCUMENT', message: 'This evidence has no file', correlationId }); return; }
-    if (e.upload_confirmed) { json(res, 200, { ok: true, already: true, evidence: evidenceView(e), correlationId }); return; }
-    let info;
-    try {
-        info = await objectInfo(EVIDENCE_BUCKET, e.file_ref);
-    } catch {
-        json(res, 503, { errorCode: 'STORAGE_UNAVAILABLE', message: 'Could not check the upload right now. Please try again.', correlationId }); return;
-    }
-    if (!info) { json(res, 409, { errorCode: 'UPLOAD_NOT_FOUND', message: 'No file has arrived for this evidence yet', correlationId }); return; }
-    const now = new Date().toISOString();
-    const patch: Record<string, unknown> = { upload_confirmed: true, uploaded_at: now, updated_at: now };
-    if (info.size !== null) patch.size_bytes = info.size;
-    if (info.mimeType) patch.mime_type = info.mimeType;
-    await supabaseApi.update('provider_evidence', { id: evidenceId }, patch);
-
+/**
+ * Was nach jedem eingereichten Nachweis geschieht — Datei wie Angabe:
+ * offene Nachfragen erfuellen, das Konto zurueck in die Pruefung geben und
+ * das Pruefteam benachrichtigen.
+ */
+async function settleSubmittedEvidence(p: { providerKey: string; evidence: any; requestId: string | null; caller: Caller; now: string; correlationId: string }): Promise<{ fulfilled: string[]; lifecycle: string | null }> {
+    const { providerKey, evidence: e, requestId, caller, now, correlationId } = p;
+    const evidenceId = e.id as string;
     // Welche offenen Nachfragen dieser Nachweis beantwortet (P01-Befund
     // 02.12.2026). Bis dahin erfuellte ein Upload ohne Laenderangabe ALLE
     // offenen Nachfragen desselben Typs auf einmal, und die Leistung zaehlte
@@ -810,49 +803,121 @@ async function evidenceConfirm(req: IncomingMessage, res: ServerResponse, correl
     // Waren das die letzten offenen Nachfragen, geht das Konto zurueck in die
     // Pruefung — der Reviewer sieht es wieder in der Queue.
     const providers = (await supabaseApi.select('providers', { provider_key: providerKey }, { limit: 1 })) as any[];
-    const p = providers[0];
-    let lifecycle = p?.lifecycle_status ?? null;
-    if (p?.lifecycle_status === 'more_info_required' && fulfilled.length && open.length === fulfilled.length) {
+    const p0 = providers[0];
+    let lifecycle: string | null = p0?.lifecycle_status ?? null;
+    if (p0?.lifecycle_status === 'more_info_required' && fulfilled.length && open.length === fulfilled.length) {
         await supabaseApi.update('providers', { provider_key: providerKey }, { lifecycle_status: 'under_verification', lifecycle_status_reason: 'Nachgeforderte Nachweise liegen vor', updated_at: now });
         await reviewLog({ providerKey, subject: 'lifecycle', action: 'requests_fulfilled', from: 'more_info_required', to: 'under_verification', actorId: caller.userId, actorKind: 'provider' });
         lifecycle = 'under_verification';
     }
+
+    // Befund P01 (05.12.2026): das Pruefteam erfuhr von einem neuen oder
+    // erneut eingereichten Nachweis nur, wenn jemand in die Queue sah.
+    // "Erneut" heisst: zu dieser Nachweisart lag schon etwas vor.
+    const earlier = (await supabaseApi.select('provider_evidence', { provider_key: providerKey, evidence_type: e.evidence_type }, { limit: 50 })) as any[];
+    const resubmitted = earlier.some((x) => x.id !== evidenceId && (x.source !== 'document' || x.upload_confirmed));
+    // Vor dem Einreichen des Antrags gibt es noch nichts zu pruefen: ein
+    // Entwurf meldet sich nicht mit jeder einzelnen Datei.
+    if (p0 && p0.lifecycle_status !== 'draft') {
+        await sendAdminEvidenceMail({ providerKey, providerName: p0.name ?? null, evidenceType: e.evidence_type, resubmitted, correlationId });
+    }
+    return { fulfilled, lifecycle };
+}
+
+async function evidenceConfirm(req: IncomingMessage, res: ServerResponse, correlationId: string, caller: Caller, providerKey: string, evidenceId: string) {
+    const body = await readJson(req).catch(() => ({} as Record<string, unknown>));
+    const requestId = isUuid(body?.request_id) ? body.request_id as string : null;
+    if (!isUuid(evidenceId)) { json(res, 404, { errorCode: 'NOT_FOUND', message: 'Evidence not found', correlationId }); return; }
+    const rows = (await supabaseApi.select('provider_evidence', { id: evidenceId, provider_key: providerKey }, { limit: 1 })) as any[];
+    const e = rows[0];
+    if (!e) { json(res, 404, { errorCode: 'NOT_FOUND', message: 'Evidence not found', correlationId }); return; }
+    if (e.source !== 'document' || !e.file_ref) { json(res, 409, { errorCode: 'NOT_A_DOCUMENT', message: 'This evidence has no file', correlationId }); return; }
+    if (e.upload_confirmed) { json(res, 200, { ok: true, already: true, evidence: evidenceView(e), correlationId }); return; }
+    let info;
+    try {
+        info = await objectInfo(EVIDENCE_BUCKET, e.file_ref);
+    } catch {
+        json(res, 503, { errorCode: 'STORAGE_UNAVAILABLE', message: 'Could not check the upload right now. Please try again.', correlationId }); return;
+    }
+    if (!info) { json(res, 409, { errorCode: 'UPLOAD_NOT_FOUND', message: 'No file has arrived for this evidence yet', correlationId }); return; }
+    const now = new Date().toISOString();
+    const patch: Record<string, unknown> = { upload_confirmed: true, uploaded_at: now, updated_at: now };
+    if (info.size !== null) patch.size_bytes = info.size;
+    if (info.mimeType) patch.mime_type = info.mimeType;
+    await supabaseApi.update('provider_evidence', { id: evidenceId }, patch);
+
+    const { fulfilled, lifecycle } = await settleSubmittedEvidence({ providerKey, evidence: e, requestId, caller, now, correlationId });
     json(res, 200, { ok: true, evidence: evidenceView({ ...e, ...patch }), fulfilled_requests: fulfilled, lifecycle_status: lifecycle, correlationId });
 }
 
+const TAX_ID_TYPES = new Set(['vat', 'tax_number', 'other']);
+
+/**
+ * Die Steuer-ID als Angabe des Anbieters: Ausstellungsland, Art, Nummer.
+ *
+ * Beta-Befund P01 (05.12.2026), Regel des Pruefteams: die Pruefung bleibt
+ * beim Menschen. VIES wird bei einer USt-IdNr. eines EU-Landes weiter gefragt,
+ * aber die Auskunft ist ein Hinweis fuer den Pruefer — sie bestaetigt nichts
+ * und lehnt nichts ab. Jede Angabe steht deshalb auf `received`, bis ein
+ * Pruefer entscheidet. (Bis hierher bestaetigte eine gueltige VIES-Auskunft
+ * die Kennung selbst, und eine Nummer mit falschem Aufbau war sofort abgelehnt.)
+ */
 async function evidenceRegistry(req: IncomingMessage, res: ServerResponse, correlationId: string, caller: Caller, providerKey: string) {
     const d = await readJson(req);
     const type = str(d.evidence_type, 40) ?? 'vat_id';
     if (type !== 'vat_id') {
-        json(res, 422, { errorCode: 'REGISTRY_UNSUPPORTED', message: 'Only vat_id can be checked against a registry today', correlationId }); return;
+        json(res, 422, { errorCode: 'REGISTRY_UNSUPPORTED', message: 'Only the tax ID is entered here', correlationId }); return;
     }
-    const raw = str(d.vat_id, 40);
-    if (!raw) { json(res, 400, { errorCode: 'VALIDATION_ERROR', message: 'vat_id required', correlationId }); return; }
-    const vat = await checkVatId(raw);
-    // valid → unabhaengig bestaetigt; invalid → abgelehnt; unavailable und
-    // unsupported → received, der Reviewer entscheidet am Dokument. Nie wird
-    // ein Ausfall von VIES als Ablehnung gespeichert.
-    const result = vat.status === 'valid' ? 'independently_verified' : vat.status === 'invalid' ? 'rejected' : 'received';
-    const checkNote = vat.checkedBy === 'format' ? 'Format check: not the pattern of a VAT ID; VIES was not queried'
-        : vat.checkedBy === 'vies' ? `VIES ${vat.status}`
-        : vat.status === 'unsupported' ? 'No registry check: country is outside VIES' : 'No registry check: VIES did not answer';
+    const raw = (str(d.vat_id, 40) ?? '').replace(/\s+/g, '').toUpperCase();
+    if (raw.length < 4) { json(res, 400, { errorCode: 'VALIDATION_ERROR', field: 'vat_id', message: 'vat_id required', correlationId }); return; }
+    const idType = str(d.id_type, 20) ?? 'vat';
+    if (!TAX_ID_TYPES.has(idType)) { json(res, 400, { errorCode: 'VALIDATION_ERROR', field: 'id_type', message: 'id_type must be vat, tax_number or other', correlationId }); return; }
+    const givenCountry = (str(d.issuing_country, 2) ?? '').toUpperCase();
+    if (givenCountry && !isCountry(givenCountry)) { json(res, 400, { errorCode: 'VALIDATION_ERROR', field: 'issuing_country', message: 'issuing_country must be ISO-2', correlationId }); return; }
+    // Aeltere Aufrufe nennen kein Land: bei einer USt-IdNr. steht es vorn in der Nummer.
+    if (!givenCountry && idType !== 'vat') { json(res, 400, { errorCode: 'VALIDATION_ERROR', field: 'issuing_country', message: 'issuing_country required', correlationId }); return; }
+    const requestId = isUuid(d.request_id) ? d.request_id as string : null;
+
     const now = new Date().toISOString();
+    let identifier = raw;
+    let issuingCountry = givenCountry;
+    let vatStatus: 'valid' | 'invalid' | 'unsupported' | 'unavailable' = 'unsupported';
+    let checkedBy: 'vies' | 'format' | 'none' = 'none';
+    let registryName: string | null = null;
+    let checkNote = 'No registry check: this kind of tax ID is not in VIES';
+    if (idType === 'vat') {
+        // Eine USt-IdNr. ohne Laenderkuerzel bekommt das des Ausstellungslands.
+        const prefix = givenCountry === 'GR' ? 'EL' : givenCountry;
+        const vat = await checkVatId(givenCountry && !/^[A-Z]{2}/.test(raw) ? prefix + raw : raw);
+        identifier = vat.vatId; vatStatus = vat.status; checkedBy = vat.checkedBy; registryName = vat.name ?? null;
+        if (!issuingCountry) issuingCountry = vat.countryCode === 'EL' ? 'GR' : vat.countryCode;
+        checkNote = vat.checkedBy === 'format' ? 'Format check: not the pattern of a VAT ID; VIES was not queried'
+            : vat.checkedBy === 'vies' ? `VIES ${vat.status} (a hint for the review, not a decision)`
+            : vat.status === 'unsupported' ? 'No registry check: country is outside VIES' : 'No registry check: VIES did not answer';
+    }
+    if (!isCountry(issuingCountry)) { json(res, 400, { errorCode: 'VALIDATION_ERROR', field: 'issuing_country', message: 'issuing_country required', correlationId }); return; }
+
     const inserted = (await supabaseApi.insert('provider_evidence', {
-        provider_key: providerKey, evidence_type: 'vat_id', source: 'registry_check', result,
-        // Befund P01 (28.11.2026): eine Nummer mit falschem Aufbau wird abgelehnt,
-        // bevor VIES gefragt wird. Die Aufzeichnung nannte trotzdem VIES als
-        // Quelle. Sie nennt jetzt, wer wirklich geantwortet hat.
-        identifier: vat.vatId, issuing_authority: vat.checkedBy === 'vies' ? 'VIES' : null, covered_entity: vat.name ?? null,
-        registry_reference: vat.checkedBy === 'vies' ? `vies:${vat.countryCode}:${vat.checkedAt}` : null,
-        reviewed_at: result === 'received' ? null : now, reviewer_notes: checkNote,
+        provider_key: providerKey, evidence_type: 'vat_id', source: 'registry_check', result: 'received',
+        // Befund P01 (28.11.2026): die Aufzeichnung nennt, wer wirklich geantwortet hat.
+        identifier, issuing_country: issuingCountry, identifier_type: idType,
+        issuing_authority: checkedBy === 'vies' ? 'VIES' : null, covered_entity: registryName,
+        registry_reference: checkedBy === 'vies' ? `vies:${identifier.slice(0, 2)}:${now}` : null,
+        reviewed_at: null, reviewer_notes: checkNote,
         upload_confirmed: true,
     })) as any[];
     await supabaseApi.update('providers', { provider_key: providerKey }, {
-        vat_id: vat.vatId, vat_id_status: vat.status, vat_id_checked_at: vat.checkedAt, updated_at: now,
-        ...(vat.status === 'valid' || vat.status === 'unsupported' ? { billing_country: vat.countryCode } : {}),
+        vat_id: identifier, vat_id_status: vatStatus, vat_id_checked_at: now, updated_at: now,
+        ...(idType === 'vat' && (vatStatus === 'valid' || vatStatus === 'unsupported') ? { billing_country: identifier.slice(0, 2) } : {}),
     });
-    await reviewLog({ providerKey, subject: 'evidence', subjectId: inserted[0]?.id, action: 'registry_check', to: result, reason: checkNote, actorId: caller.userId, actorKind: 'provider' });
-    json(res, 201, { ok: true, evidence: evidenceView(inserted[0]), vat: { status: vat.status, checked_by: vat.checkedBy, vat_id: vat.vatId, country_code: vat.countryCode, name: vat.name ?? null, checked_at: vat.checkedAt }, correlationId });
+    await reviewLog({ providerKey, subject: 'evidence', subjectId: inserted[0]?.id, action: 'registry_check', to: 'received', reason: checkNote, actorId: caller.userId, actorKind: 'provider' });
+    await supabaseApi.insert('event_log', { type: 'provider_tax_id_submitted', payload: { providerKey, evidenceId: inserted[0]?.id, idType, issuingCountry } });
+    const { fulfilled, lifecycle } = await settleSubmittedEvidence({ providerKey, evidence: inserted[0], requestId, caller, now, correlationId });
+    json(res, 201, {
+        ok: true, evidence: evidenceView(inserted[0]),
+        vat: { status: vatStatus, checked_by: checkedBy, vat_id: identifier, country_code: issuingCountry, id_type: idType, name: registryName, checked_at: now },
+        fulfilled_requests: fulfilled, lifecycle_status: lifecycle, correlationId,
+    });
 }
 
 // ─── Annahmen (4A) ───────────────────────────────────────────────────────────

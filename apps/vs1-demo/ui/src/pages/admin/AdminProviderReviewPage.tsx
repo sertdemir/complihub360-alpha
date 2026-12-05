@@ -39,10 +39,14 @@ const CELL: Record<CellState, { tone: BadgeTone; icon: typeof CheckCircle2; colo
   suspended: { tone: 'neutral', icon: Clock, color: 'text-fg-tertiary', label: 'Suspended' },
   expired: { tone: 'neutral', icon: Clock, color: 'text-fg-tertiary', label: 'Expired' },
 };
-const EVIDENCE_LABEL: Record<string, string> = { incorporation: 'Commercial register extract', vat_id: 'VAT ID (VIES)', insurance: 'Professional liability insurance', representative_identity: 'Authorized representative', professional_licence: 'Professional license' };
-const RESULT: Record<ReviewEvidence['result'], { label: string; tone: BadgeTone }> = { received: { label: 'Uploaded · not reviewed', tone: 'info' }, reviewed: { label: 'Verified', tone: 'success' }, independently_verified: { label: 'Registry-verified', tone: 'success' }, rejected: { label: 'Rejected', tone: 'error' }, expired: { label: 'Expired', tone: 'error' } };
+const EVIDENCE_LABEL: Record<string, string> = { incorporation: 'Commercial register extract', vat_id: 'Tax ID', insurance: 'Professional liability insurance', representative_identity: 'Authorized representative', professional_licence: 'Professional license' };
+const RESULT: Record<ReviewEvidence['result'], { label: string; tone: BadgeTone }> = { received: { label: 'Received · to review', tone: 'info' }, reviewed: { label: 'Verified', tone: 'success' }, independently_verified: { label: 'Registry-verified', tone: 'success' }, rejected: { label: 'Rejected', tone: 'error' }, expired: { label: 'Expired', tone: 'error' } };
+const TAX_ID_TYPE: Record<string, string> = { vat: 'VAT ID', tax_number: 'National tax number', other: 'Other tax ID' };
+/** Die Angabe zur Steuer-ID in einer Zeile: Land · Art · Nummer. */
+const taxIdLine = (e: { issuing_country?: string | null; identifier_type?: string | null; identifier?: string | null }) =>
+  [e.issuing_country, e.identifier_type ? TAX_ID_TYPE[e.identifier_type] ?? e.identifier_type : null, e.identifier].filter(Boolean).join(' · ') || 'Tax ID';
 const GATE_LABEL: Record<string, string> = {
-  'evidence.incorporation': 'Register extract verified', 'evidence.vat_id': 'VAT ID confirmed (VIES)', 'evidence.insurance': 'Insurance verified', 'evidence.representative_identity': 'Representative verified',
+  'evidence.incorporation': 'Register extract verified', 'evidence.vat_id': 'Tax ID reviewed', 'evidence.insurance': 'Insurance verified', 'evidence.representative_identity': 'Representative verified',
   'coverage.none_approved': '≥ 1 cell approved', 'agreements.provider_agreement': 'Provider agreement accepted', 'agreements.privacy_notice': 'Privacy notice accepted', 'agreements.billing_authorization': 'Billing authorization accepted',
   'billing.not_ready': 'not ready', 'billing.no_payment_method': 'no payment method', 'billing.incomplete_billing_info': 'billing details incomplete', 'billing.inactive_subscription': 'no active subscription', 'billing.withdrawn_authorization': 'authorization withdrawn', 'billing.overdue_invoice': 'overdue invoice', 'billing.account_paused': 'account paused',
   'plan.category_allowance': 'Plan category allowance', 'lifecycle.terminated': 'Account closed',
@@ -236,7 +240,7 @@ export function AdminProviderReviewPage() {
                           <td className="px-3 py-2.5"><button type="button" onClick={() => setSelected(e.id)} className="flex items-center gap-2 text-left font-medium text-fg underline-offset-2 hover:underline"><FileText size={14} className="shrink-0 text-fg-tertiary" aria-hidden />{EVIDENCE_LABEL[e.evidence_type] ?? e.evidence_type}</button></td>
                           <td className="px-3 py-2.5 text-fg-secondary">{e.supports_countries?.length ? e.supports_countries.join(', ') : 'All'}</td>
                           <td className="px-3 py-2.5 text-fg-secondary">{e.supports_service_codes?.length ? e.supports_service_codes.map(serviceName).join(', ') : 'All'}</td>
-                          <td className="max-w-[170px] truncate px-3 py-2.5 text-fg-secondary" title={e.original_name ?? undefined}>{e.original_name ?? (e.source === 'registry_check' ? 'Registry check' : '—')}{e.uploaded_at ? <span className="block text-[12px] text-fg-tertiary">{fmt(e.uploaded_at, locale, true)}</span> : null}</td>
+                          <td className="max-w-[170px] truncate px-3 py-2.5 text-fg-secondary" title={e.original_name ?? undefined}>{e.original_name ?? (e.source === 'registry_check' ? taxIdLine(e) : '—')}{e.uploaded_at ? <span className="block text-[12px] text-fg-tertiary">{fmt(e.uploaded_at, locale, true)}</span> : null}</td>
                           <td className="px-3 py-2.5"><Badge tone={RESULT[e.result].tone} size="sm">{RESULT[e.result].label}</Badge></td>
                         </tr>
                       ))}
@@ -338,10 +342,12 @@ export function AdminProviderReviewPage() {
               {/* Rechts: Register + Dokument */}
               <div className="space-y-4">
                 <Card styleVariant="outlined" className="space-y-2.5 p-5">
-                  <div className="flex items-center justify-between"><h2 className="text-[15px] font-semibold text-fg">Registry</h2><Badge tone={d.registry.vat.status === 'valid' ? 'success' : d.registry.vat.status === 'invalid' ? 'error' : 'neutral'} size="sm">VIES · {d.registry.vat.status ?? 'not checked'}</Badge></div>
-                  <KV k="VAT ID" v={d.registry.vat.vat_id} ok={d.registry.vat.status === 'valid'} />
-                  <KV k="Checked" v={fmt(d.registry.vat.checked_at, locale, true)} />
-                  <p className="text-[12px] text-fg-tertiary">Registry check instead of a document: the result is stored, not an ID card.</p>
+                  <div className="flex items-center justify-between"><h2 className="text-[15px] font-semibold text-fg">Tax ID</h2><Badge tone="neutral" size="sm">VIES · {d.registry.vat.status === 'unsupported' ? 'not applicable' : d.registry.vat.status ?? 'not checked'}</Badge></div>
+                  <KV k="Number" v={d.registry.vat.vat_id} />
+                  <KV k="Issuing country" v={d.registry.vat.issuing_country ?? null} />
+                  <KV k="Kind of ID" v={d.registry.vat.id_type ? TAX_ID_TYPE[d.registry.vat.id_type] ?? d.registry.vat.id_type : null} />
+                  <KV k="Submitted" v={fmt(d.registry.vat.checked_at, locale, true)} />
+                  <p className="text-[12px] text-fg-tertiary">The provider enters the tax ID; you decide on it in the document list. A VIES answer is a hint for your review, not a decision.</p>
                 </Card>
 
               </div>
@@ -379,7 +385,7 @@ function EvidenceDecision({ providerKey, ev, locale, onDone, onRequest }: { prov
     <div className="space-y-3">
       <div className="rounded-md bg-surface-tertiary p-3">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px] text-fg-secondary">
-          <span>{ev.original_name ?? (ev.source === 'registry_check' ? `Registry · ${ev.registry_reference ?? ''}` : '—')}{ev.size_bytes ? ` · ${Math.round(ev.size_bytes / 1000)} KB` : ''}{ev.uploaded_at ? ` · ${fmt(ev.uploaded_at, locale)}` : ''}</span>
+          <span>{ev.original_name ?? (ev.source === 'registry_check' ? taxIdLine(ev) : '—')}{ev.size_bytes ? ` · ${Math.round(ev.size_bytes / 1000)} KB` : ''}{ev.uploaded_at ? ` · ${fmt(ev.uploaded_at, locale)}` : ''}</span>
           {ev.download_url && <a href={ev.download_url} target="_blank" rel="noreferrer" data-testid="document-open" className="flex items-center gap-1 font-semibold text-fg-brand underline underline-offset-2 hover:no-underline">Open file in a new tab · link valid {Math.round((ev.download_expires_in_sec ?? 600) / 60)} min <ExternalLink size={12} /></a>}
         </div>
         {ev.source === 'document' && (
@@ -417,7 +423,7 @@ function ReasonDialog({ dialog, onClose, onSubmit }: { dialog: { kind: 'cell'; c
         {needsType && (
           <label className="block text-[12px] text-fg-tertiary">Evidence type
             <select value={type} onChange={(e) => setType(e.target.value)} className="mt-1 w-full rounded-md border border-stroke bg-surface px-3 py-2 text-[13px] text-fg">
-              {Object.entries(EVIDENCE_LABEL).filter(([k]) => k !== 'vat_id').map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              {Object.entries(EVIDENCE_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
           </label>
         )}

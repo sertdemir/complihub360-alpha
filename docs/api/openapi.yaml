@@ -1537,17 +1537,26 @@ paths:
 
   /provider/{key}/evidence/registry:
     post:
-      summary: Registerabfrage statt Dokument (USt-IdNr. via VIES)
-      description: Speichert das Ergebnis als Nachweis mit source registry_check — valid → independently_verified, invalid → rejected, VIES nicht erreichbar → received (der Reviewer entscheidet). Nie wird ein Ausfall als Ablehnung gespeichert.
+      summary: Steuer-ID als Angabe des Anbieters (Ausstellungsland, Art, Nummer)
+      description: Speichert die Angabe als Nachweis mit source registry_check und result received — die Pruefung bleibt beim Pruefteam. Bei id_type vat wird VIES gefragt; die Auskunft steht als Hinweis in reviewer_notes und entscheidet nichts. Erfuellt offene Nachfragen der Art vat_id (mit request_id genau diese), gibt das Konto zurueck in die Pruefung und benachrichtigt das Pruefteam per Mail (ohne Kennung).
       security: [ { bearerAuth: [] } ]
       parameters: [ { name: key, in: path, required: true, schema: { type: string } } ]
       requestBody:
         required: true
         content:
           application/json:
-            schema: { type: object, required: [vat_id], properties: { evidence_type: { type: string, enum: [vat_id] }, vat_id: { type: string } } }
+            schema:
+              type: object
+              required: [vat_id]
+              properties:
+                evidence_type: { type: string, enum: [vat_id] }
+                vat_id: { type: string, description: Die Nummer, mindestens vier Zeichen }
+                id_type: { type: string, enum: [vat, tax_number, other], default: vat }
+                issuing_country: { type: string, description: "ISO-2; Pflicht ausser bei id_type vat mit Laenderkuerzel in der Nummer" }
+                request_id: { type: string, format: uuid }
       responses:
-        '201': { description: "evidence, vat {status, vat_id, country_code, name, checked_at}" }
+        '201': { description: "evidence, vat {status, checked_by, vat_id, country_code, id_type, name, checked_at}, fulfilled_requests, lifecycle_status" }
+        '400': { description: VALIDATION_ERROR }
         '422': { description: REGISTRY_UNSUPPORTED }
 
   /provider/{key}/agreements:

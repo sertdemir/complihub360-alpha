@@ -23,10 +23,11 @@ import { EMAIL_RE } from '../../api/contact';
 import { FormErrorSummary, focusField, type FormError } from '../../components/ui/FormErrorSummary';
 import { FieldError, errorAria } from '../../components/ui/FieldError';
 import {
-  acceptAgreement, checkVatRegistry, createService, fetchApplication, fetchServiceCatalog, fetchChanges, isPendingChange, patchApplication, previewService, putCoverage, removeService, saveService, submitApplication, uploadEvidence, withdrawChange,
-  type AgreementType, type Application, type ApplicationPatch, type ChangePreview, type ChecklistItem, type Evidence, type EvidenceType, type ProviderChange, type Service, type ServiceCatalog, type ServiceInput,
+  acceptAgreement, createService, fetchApplication, fetchServiceCatalog, fetchChanges, isPendingChange, patchApplication, previewService, putCoverage, removeService, saveService, submitApplication, uploadEvidence, withdrawChange,
+  type AgreementType, type Application, type ApplicationPatch, type ChangePreview, type ChecklistItem, type Evidence, type ProviderChange, type Service, type ServiceCatalog, type ServiceInput,
 } from '../../api/application';
 import { cn } from '../../lib/utils';
+import { TaxIdForm } from '../../components/provider/TaxIdForm';
 import { activeSinceMax, parseActiveSince } from '../../lib/activeSince';
 
 // Speicherfehler ohne Server-Text (Punkt 2, Wahl L1 · C3): Zuordnung in
@@ -881,11 +882,6 @@ function TermsEditor({ service: s, pendingRows, onDone, onCancel }: { service: S
 
 function EvidencePanel({ app, locale, onChanged }: { app: Application; locale: string; onChanged: () => Promise<void> | void }) {
   const { t } = useTranslation('providerws');
-  const [vat, setVat] = useState(app.provider.vat_id ?? '');
-  const [vatNote, setVatNote] = useState<string | null>(null);
-  // V2 (11.10.2026): ein Feld — „Im Register pruefen" bleibt aktiv; unter
-  // vier Zeichen steht ein Satz am Feld und der Fokus geht hinein.
-  const [vatShort, setVatShort] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -899,22 +895,10 @@ function EvidencePanel({ app, locale, onChanged }: { app: Application; locale: s
     if (!file || !item) return;
     setBusy(item.type + (item.country_code ?? '')); setErr(null);
     try {
-      await uploadEvidence(file, { evidence_type: item.type as Exclude<EvidenceType, 'vat_id'>, supports_service_codes: item.service_code ? [item.service_code] : [], supports_countries: item.country_code ? [item.country_code] : [] });
+      await uploadEvidence(file, { evidence_type: item.type, supports_service_codes: item.service_code ? [item.service_code] : [], supports_countries: item.country_code ? [item.country_code] : [] });
       await onChanged();
     } catch { setErr(t('application.evidence.uploadError')); } finally { setBusy(null); }
   };
-  const registry = async () => {
-    if (busy === 'vat') return;
-    if (vat.trim().length < 4) { setVatShort(true); focusField('app-vat'); return; }
-    setVatShort(false);
-    setBusy('vat'); setVatNote(null);
-    try {
-      const r = await checkVatRegistry(vat);
-      setVatNote(r.vat.status === 'valid' ? t('application.evidence.registryValid') : r.vat.status === 'invalid' ? t('application.evidence.registryInvalid') : t('application.evidence.registryUnavailable'));
-      await onChanged();
-    } catch { setVatNote(t('application.evidence.registryUnavailable')); } finally { setBusy(null); }
-  };
-
   return (
     <Card styleVariant="outlined" className="space-y-4 p-5">
       <PanelHeader n={4} title={t('application.chapter.evidence')} badge={<Badge tone={reviewed === app.checklist.length ? 'success' : 'warning'} size="sm">{reviewed} / {app.checklist.length}</Badge>} />
@@ -938,18 +922,13 @@ function EvidencePanel({ app, locale, onChanged }: { app: Application; locale: s
                   <span className="ml-2 text-[11px] font-normal text-fg-tertiary">{item.service_code ?? t('application.evidence.scopeAccount')} · {item.source === 'document' ? t('application.evidence.scopeDocument') : t('application.evidence.scopeRegistry')}</span>
                 </p>
                 <p className="text-[12px] text-fg-tertiary">
-                  {isVat && (ev ? `${ev.identifier ?? ''} · ${t('application.evidence.registryHint')}` : t('application.evidence.registryHint'))}
+                  {isVat && (ev?.identifier ? `${[ev.issuing_country, ev.identifier_type ? t(`application.taxId.types.${ev.identifier_type}`) : null, ev.identifier].filter(Boolean).join(' · ')} · ${t('application.taxId.hint')}` : t('application.taxId.hint'))}
                   {isRep && t('application.evidence.reviewerHint')}
                   {!isVat && !isRep && (ev?.original_name ? `${ev.original_name} · ${fmtSize(ev.size_bytes)} · ${t('application.evidence.uploadedOn', { date: fmtDate(ev.uploaded_at, locale) })}` : item.type === 'professional_licence' ? `${t('application.evidence.licenceHint')} ${t('application.evidence.uploadHint')}` : t('application.evidence.uploadHint'))}
                 </p>
                 {isVat && item.state !== 'reviewed' && (
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <Input id="app-vat" inputSize="sm" value={vat} onChange={(e) => { setVat(e.target.value); setVatShort(false); }} placeholder={t('application.evidence.vatPlaceholder')}
-                      aria-label={t('application.evidence.type.vat_id')} className="w-[200px]" error={vatShort} {...errorAria('app-vat', vatShort)} />
-                    <Button size="sm" variant="secondary" disabled={busy === 'vat'} onClick={registry}>{t('application.evidence.checkRegistry')}</Button>
-                    {vatNote && <span className="text-[12px] text-fg-secondary">{vatNote}</span>}
-                    <FieldError id="app-vat" alert message={vatShort ? t('application.evidence.vatTooShort') : null} className="basis-full" />
-                  </div>
+                  <TaxIdForm idPrefix="app-vat" submitted={!!ev?.identifier && item.state === 'received'} onDone={onChanged}
+                    initial={{ country: ev?.issuing_country ?? null, type: ev?.identifier_type ?? null, number: ev?.identifier ?? app.provider.vat_id ?? null }} />
                 )}
               </div>
               <Badge tone={STATE_TONE[item.state]} size="sm" className="mt-0.5">{t(`application.evidence.state.${item.state}`)}</Badge>

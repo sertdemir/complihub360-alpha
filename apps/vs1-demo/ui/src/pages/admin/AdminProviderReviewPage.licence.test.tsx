@@ -104,7 +104,7 @@ describe('admin dossier · documents', () => {
     expect(within(es).getByText('ES')).toBeInTheDocument();
     expect(within(es).getByText('VAT returns')).toBeInTheDocument();
     expect(within(es).getByText('licence-es.pdf')).toBeInTheDocument();
-    expect(within(es).getByText('Uploaded · not reviewed')).toBeInTheDocument();
+    expect(within(es).getByText('Received · to review')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Documents / Evidence' })).toBeInTheDocument();
   });
 

@@ -700,7 +700,7 @@
       "representativeTitle": "Cargo",
       "insuranceProvider": "Aseguradora",
       "insuranceValidUntil": "Seguro válido hasta",
-      "taxIdHint": "Se introduce y se comprueba en «Justificantes». No la introduce dos veces.",
+      "taxIdHint": "Se indica en Evidencias y la revisa nuestro equipo. No la introduce dos veces.",
       "taxIdGo": "Ir a Justificantes",
       "taxIdEmpty": "Aún no introducida"
     },
@@ -753,10 +753,10 @@
       "expired": "Caducado"
     },
     "evidence": {
-      "intro": "La lista se deriva de sus servicios y países — es la misma para cualquier proveedor con los mismos servicios. Los documentos van directamente a nuestro almacenamiento protegido; un NIF-IVA se comprueba en el registro, sin documento.",
+      "intro": "La lista se deriva de sus servicios y países: es la misma para todos los proveedores con los mismos servicios. Los documentos van directamente a nuestro almacenamiento protegido. Su identificación fiscal se indica como número; un documento al respecto es opcional.",
       "type": {
         "incorporation": "Extracto del registro mercantil",
-        "vat_id": "NIF-IVA (consulta al registro)",
+        "vat_id": "Identificación fiscal",
         "insurance": "Seguro de responsabilidad profesional",
         "representative_identity": "Poder de representación",
         "professional_licence": "Licencia profesional"
@@ -776,16 +776,9 @@
       "replace": "Sustituir",
       "uploadHint": "PDF, PNG o JPEG hasta 20 MB.",
       "uploadError": "La subida no funcionó. No se guardó nada — inténtelo de nuevo.",
-      "checkRegistry": "Comprobar en el registro",
-      "vatPlaceholder": "p. ej. ESB12345678",
-      "registryHint": "Guardamos el resultado, no un documento.",
-      "registryValid": "Confirmado en el registro",
-      "registryInvalid": "No encontrado en el registro — revise el número.",
-      "registryUnavailable": "El registro no está disponible ahora. El equipo de revisión decidirá con el documento.",
       "reviewerHint": "El equipo de revisión lo decide con el extracto del registro — no hace falta subir nada.",
       "licenceHint": "Necesario antes de la activación, no antes del envío.",
-      "uploadedOn": "subido el {{date}}",
-      "vatTooShort": "Introduzca su NIF-IVA completo, por ejemplo DE123456789."
+      "uploadedOn": "subido el {{date}}"
     },
     "agreements": {
       "intro": "Cada aceptación se registra con versión, idioma, nombre y cargo. Una versión nueva sustituye a la anterior pero no la borra — el estado en el momento de una reserva sigue siendo verificable.",
@@ -922,7 +915,7 @@
       },
       "evidence": {
         "incorporation": "Justificante: extracto del registro mercantil",
-        "vat_id": "Justificante: NIF-IVA en el registro",
+        "vat_id": "Justificante: identificación fiscal",
         "insurance": "Justificante: seguro de responsabilidad profesional",
         "representative_identity": "Justificante: poder de representación",
         "professional_licence": "Justificante: licencia profesional"
@@ -1019,6 +1012,26 @@
     "saveFailed": {
       "heading": "No pudimos guardar sus cambios",
       "message": "Sus datos siguen aquí. Inténtelo de nuevo. Si el problema persiste, contacte con soporte."
+    },
+    "taxId": {
+      "hint": "Indique el país emisor, el tipo de identificación y el número. Nuestro equipo de revisión lo comprueba manualmente.",
+      "country": "País emisor",
+      "countryPlaceholder": "p. ej. ES",
+      "type": "Tipo de identificación",
+      "types": {
+        "vat": "NIF-IVA",
+        "tax_number": "Número fiscal nacional",
+        "other": "Otra identificación fiscal"
+      },
+      "number": "Número",
+      "submit": "Enviar para revisión",
+      "resubmit": "Enviar de nuevo",
+      "addProof": "Añadir un documento (opcional)",
+      "sent": "Recibido. Nuestro equipo de revisión comprueba su identificación fiscal manualmente; verá el resultado aquí.",
+      "proofAdded": "{{name}} se añadió a su identificación fiscal.",
+      "countryError": "Indique el código de dos letras del país emisor, por ejemplo ES, TR o US.",
+      "numberError": "Indique el número completo.",
+      "sendError": "No se ha podido enviar. No se guardó nada. Inténtelo de nuevo."
     }
   },
   "verification": {
@@ -1031,7 +1044,21 @@
       "cta": "Al expediente · Justificantes"
     },
     "requestFor": "Para {{country}}",
-    "requests": {"title_one": "{{count}} solicitud abierta", "title_other": "{{count}} solicitudes abiertas", "title_zero": "No hay solicitudes abiertas", "intro": "Cada solicitud indica el país, el servicio y el justificante que ha pedido nuestro equipo de revisión. Suba el documento en la propia solicitud. No necesita volver a enviar su solicitud de alta.", "forService": "Para el servicio: {{service}}", "forAccount": "Para su cuenta", "requestedOn": "solicitado el {{date}}", "upload": "Subir documento", "uploadFor": "Subir documento para {{country}}", "formats": "PDF, PNG o JPEG, hasta 20 MB", "uploadError": "La subida no se ha completado. No se ha guardado nada. Inténtelo de nuevo.", "answeredTitle": "Subido, pendiente de revisión", "waiting": "Pendiente de revisión"},
+    "requests": {
+      "title_one": "{{count}} solicitud abierta",
+      "title_other": "{{count}} solicitudes abiertas",
+      "title_zero": "No hay solicitudes abiertas",
+      "intro": "Cada solicitud indica el país, el servicio y el justificante que ha pedido nuestro equipo de revisión. Suba el documento en la propia solicitud. No necesita volver a enviar su solicitud de alta.",
+      "forService": "Para el servicio: {{service}}",
+      "forAccount": "Para su cuenta",
+      "requestedOn": "solicitado el {{date}}",
+      "upload": "Subir documento",
+      "uploadFor": "Subir documento para {{country}}",
+      "formats": "PDF, PNG o JPEG, hasta 20 MB",
+      "uploadError": "La subida no se ha completado. No se ha guardado nada. Inténtelo de nuevo.",
+      "answeredTitle": "Subido, pendiente de revisión",
+      "waiting": "Pendiente de revisión"
+    },
     "stat": {
       "status": "Estado de la cuenta",
       "approvals": "Aprobaciones",

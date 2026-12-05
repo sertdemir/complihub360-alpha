@@ -700,7 +700,7 @@
       "representativeTitle": "Role",
       "insuranceProvider": "Insurance provider",
       "insuranceValidUntil": "Insurance valid until",
-      "taxIdHint": "Entered and checked under Evidence. You do not enter it twice.",
+      "taxIdHint": "Entered under Evidence and checked by our review team. You do not enter it twice.",
       "taxIdGo": "Go to Evidence",
       "taxIdEmpty": "Not entered yet"
     },
@@ -753,10 +753,10 @@
       "expired": "Expired"
     },
     "evidence": {
-      "intro": "The list follows from your services and countries — it is the same for every provider with the same services. Documents go straight into our protected storage; a VAT ID is checked in the registry, without a document.",
+      "intro": "The list follows from your services and countries — it is the same for every provider with the same services. Documents go straight into our protected storage. You enter your tax ID as a number; a document for it is optional.",
       "type": {
         "incorporation": "Commercial register extract",
-        "vat_id": "VAT ID (registry check)",
+        "vat_id": "Tax ID",
         "insurance": "Professional liability insurance",
         "representative_identity": "Authorized representative",
         "professional_licence": "Professional license"
@@ -776,16 +776,9 @@
       "replace": "Replace",
       "uploadHint": "PDF, PNG or JPEG up to 20 MB.",
       "uploadError": "The upload did not work. Nothing was saved — please try again.",
-      "checkRegistry": "Check in registry",
-      "vatPlaceholder": "e.g. DE123456789",
-      "registryHint": "We store the result, not a document.",
-      "registryValid": "Confirmed in the registry",
-      "registryInvalid": "Not found in the registry — please check the number.",
-      "registryUnavailable": "The registry is not reachable right now. The review team will decide on the document.",
       "reviewerHint": "Decided by the review team on the register extract — no upload needed.",
       "licenceHint": "Needed before activation, not before submitting.",
-      "uploadedOn": "uploaded {{date}}",
-      "vatTooShort": "Please enter your full VAT ID, for example DE123456789."
+      "uploadedOn": "uploaded {{date}}"
     },
     "agreements": {
       "intro": "Every acceptance is recorded with version, language, name and role. A new version replaces the old one but does not delete it — the state at the time of a booking remains verifiable.",
@@ -922,7 +915,7 @@
       },
       "evidence": {
         "incorporation": "Evidence: commercial register extract",
-        "vat_id": "Evidence: VAT ID registry check",
+        "vat_id": "Evidence: tax ID",
         "insurance": "Evidence: professional liability insurance",
         "representative_identity": "Evidence: authorized representative",
         "professional_licence": "Evidence: professional license"
@@ -1019,6 +1012,26 @@
     "saveFailed": {
       "heading": "We couldn’t save your changes",
       "message": "Your entries are still here. Please try again. If the problem continues, contact support."
+    },
+    "taxId": {
+      "hint": "Enter the issuing country, the kind of ID and the number. Our review team checks it by hand.",
+      "country": "Issuing country",
+      "countryPlaceholder": "e.g. DE",
+      "type": "Kind of ID",
+      "types": {
+        "vat": "VAT ID",
+        "tax_number": "National tax number",
+        "other": "Other tax ID"
+      },
+      "number": "Number",
+      "submit": "Submit for review",
+      "resubmit": "Submit again",
+      "addProof": "Add a document (optional)",
+      "sent": "Received. Our review team checks your tax ID by hand; you will see the result here.",
+      "proofAdded": "{{name}} was added to your tax ID.",
+      "countryError": "Please enter the two-letter code of the issuing country, for example DE, TR or US.",
+      "numberError": "Please enter the full number.",
+      "sendError": "That did not go through. Nothing was saved. Please try again."
     }
   },
   "verification": {
@@ -1031,7 +1044,21 @@
       "cta": "To the dossier · Evidence"
     },
     "requestFor": "For {{country}}",
-    "requests": {"title_one": "{{count}} open request", "title_other": "{{count}} open requests", "title_zero": "No open requests", "intro": "Each request names the country, the service and the evidence our review team asked for. Upload the document at the request. You do not need to submit your application again.", "forService": "For the service: {{service}}", "forAccount": "For your account", "requestedOn": "requested on {{date}}", "upload": "Upload document", "uploadFor": "Upload document for {{country}}", "formats": "PDF, PNG or JPEG, up to 20 MB", "uploadError": "The upload did not go through. Nothing was saved. Please try again.", "answeredTitle": "Uploaded, waiting for review", "waiting": "Waiting for review"},
+    "requests": {
+      "title_one": "{{count}} open request",
+      "title_other": "{{count}} open requests",
+      "title_zero": "No open requests",
+      "intro": "Each request names the country, the service and the evidence our review team asked for. Upload the document at the request. You do not need to submit your application again.",
+      "forService": "For the service: {{service}}",
+      "forAccount": "For your account",
+      "requestedOn": "requested on {{date}}",
+      "upload": "Upload document",
+      "uploadFor": "Upload document for {{country}}",
+      "formats": "PDF, PNG or JPEG, up to 20 MB",
+      "uploadError": "The upload did not go through. Nothing was saved. Please try again.",
+      "answeredTitle": "Uploaded, waiting for review",
+      "waiting": "Waiting for review"
+    },
     "stat": {
       "status": "Account status",
       "approvals": "Approvals",

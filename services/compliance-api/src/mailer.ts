@@ -1041,6 +1041,42 @@ async function deliverProviderMail(p: { to: string | null; kind: string; ref: Re
     }
 }
 
+// ─── Hinweis an das Pruefteam: Nachweis eingereicht ──────────────────────────
+// Beta-Befund P01 (05.12.2026). Empfaenger ist ein Funktionspostfach, keine
+// Person. Die Mail nennt Anbieter und Nachweisart und fuehrt ins Dossier
+// hinter dem Admin-Login — sie traegt bewusst weder Dokument noch Kennung:
+// ein Postfach ist kein Ort fuer Nachweise.
+const PROVIDER_REVIEW_MAIL_TO = process.env.PROVIDER_REVIEW_MAIL_TO || 'provider-review@complihub360.com';
+
+const ADMIN_EVIDENCE_LABEL: Record<string, string> = {
+    incorporation: 'Commercial register extract', vat_id: 'Tax ID', insurance: 'Professional liability insurance',
+    representative_identity: 'Authorized representative', professional_licence: 'Professional license',
+};
+
+export function renderAdminEvidenceMail(p: { providerKey: string; providerName: string | null; evidenceType: string; resubmitted: boolean }): { subject: string; text: string } {
+    const who = p.providerName || p.providerKey;
+    const what = ADMIN_EVIDENCE_LABEL[p.evidenceType] ?? p.evidenceType;
+    return {
+        subject: `${p.resubmitted ? 'Evidence resubmitted' : 'New evidence'} · ${who} · ${what}`,
+        text: [
+            p.resubmitted ? 'A provider has submitted evidence again.' : 'A provider has submitted new evidence.',
+            '',
+            `Provider: ${who}`,
+            `Evidence: ${what}`,
+            '',
+            'Review it in the admin dossier (admin sign-in required):',
+            `${PUBLIC_APP_URL}/admin/providers/${p.providerKey}`,
+            '',
+            'This message contains no documents and no identification numbers.',
+        ].join('\n'),
+    };
+}
+
+export async function sendAdminEvidenceMail(p: { providerKey: string; providerName: string | null; evidenceType: string; resubmitted: boolean; correlationId?: string }): Promise<void> {
+    const { subject, text } = renderAdminEvidenceMail(p);
+    await deliverProviderMail({ to: PROVIDER_REVIEW_MAIL_TO, kind: p.resubmitted ? 'admin_evidence_resubmitted' : 'admin_evidence_new', ref: { providerKey: p.providerKey, evidenceType: p.evidenceType }, subject, text, correlationId: p.correlationId });
+}
+
 /** Neue Buchung an den Anbieter. Ohne Nutzeridentitaet im Text — die steht im Dashboard, nicht in einer Mail. */
 export async function sendBookingMail(p: { to: string | null; bookingId: string; providerKey: string; slotIso: string; locale?: string; correlationId?: string }): Promise<void> {
     const loc = resolveLocale(p.locale);

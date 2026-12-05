@@ -3977,22 +3977,62 @@ describe('Bewerbungsstrecke: Dossier, Leistungen, Nachweise (Phase 2)', () => {
         expect(db.provider_evidence[0]).toMatchObject({ upload_confirmed: true, size_bytes: 4321 });
     });
 
-    it('speichert die Registerabfrage statt eines Dokuments', async () => {
+    it('nimmt die Steuer-ID als Angabe und laesst die Pruefung beim Menschen (P01, 05.12.2026)', async () => {
         seedApplicant();
         const r = await own('/evidence/registry', { method: 'POST', body: JSON.stringify({ evidence_type: 'vat_id', vat_id: 'de-123456789' }) });
         expect(r.status).toBe(201);
-        expect(r.body.evidence).toMatchObject({ source: 'registry_check', result: 'independently_verified', identifier: 'DE123456789' });
+        // VIES sagt "valid" — das ist ein Hinweis, keine Entscheidung.
+        expect(r.body.evidence).toMatchObject({ source: 'registry_check', result: 'received', identifier: 'DE123456789', issuing_country: 'DE', identifier_type: 'vat' });
         expect(db.providers[0]).toMatchObject({ vat_id: 'DE123456789', vat_id_status: 'valid' });
-        const schlecht = await own('/evidence/registry', { method: 'POST', body: JSON.stringify({ vat_id: 'XX1' }) });
-        expect(schlecht.body.evidence.result).toBe('rejected');
-        // Befund P01: 'XX1' hat nicht den Aufbau einer USt-IdNr. VIES wurde nie
-        // gefragt, also nennt die Aufzeichnung VIES auch nicht als Quelle.
-        expect(schlecht.body.vat.checked_by).toBe('format');
-        const zeile = db.provider_evidence.find((e: any) => e.identifier === 'XX1');
-        expect(zeile).toMatchObject({ issuing_authority: null, registry_reference: null });
-        expect(zeile.reviewer_notes).toContain('VIES was not queried');
         expect(r.body.vat.checked_by).toBe('vies');
-        expect(db.provider_evidence.find((e: any) => e.identifier === 'DE123456789')).toMatchObject({ issuing_authority: 'VIES', reviewer_notes: 'VIES valid' });
+        expect(db.provider_evidence.find((e: any) => e.identifier === 'DE123456789')).toMatchObject({ issuing_authority: 'VIES' });
+        expect(db.provider_evidence.find((e: any) => e.identifier === 'DE123456789').reviewer_notes).toContain('VIES valid');
+        // Zu kurz fuer eine Kennung, oder ohne erkennbares Land: abgewiesen,
+        // nichts gespeichert — statt wie frueher als "abgelehnt" abgelegt.
+        expect((await own('/evidence/registry', { method: 'POST', body: JSON.stringify({ vat_id: 'XX1' }) })).status).toBe(400);
+        expect((await own('/evidence/registry', { method: 'POST', body: JSON.stringify({ vat_id: '1X-99' }) })).status).toBe(400);
+        expect(db.provider_evidence.filter((e: any) => e.evidence_type === 'vat_id')).toHaveLength(1);
+        // Eine Nummer ohne Kuerzel bekommt das des Ausstellungslands.
+        const mitLand = await own('/evidence/registry', { method: 'POST', body: JSON.stringify({ vat_id: '123456789', id_type: 'vat', issuing_country: 'DE' }) });
+        expect(mitLand.body.evidence).toMatchObject({ identifier: 'DE123456789', issuing_country: 'DE', result: 'received' });
+    });
+
+    it('nimmt eine Steuernummer ausserhalb der EU mit Land und Art, ohne VIES zu fragen', async () => {
+        seedApplicant();
+        const ohneLand = await own('/evidence/registry', { method: 'POST', body: JSON.stringify({ vat_id: '1234567890', id_type: 'tax_number' }) });
+        expect(ohneLand.status).toBe(400);
+        const r = await own('/evidence/registry', { method: 'POST', body: JSON.stringify({ vat_id: '123 456 7890', id_type: 'tax_number', issuing_country: 'tr' }) });
+        expect(r.status).toBe(201);
+        expect(r.body.evidence).toMatchObject({ result: 'received', identifier: '1234567890', issuing_country: 'TR', identifier_type: 'tax_number', registry_reference: null });
+        expect(db.providers[0]).toMatchObject({ vat_id: '1234567890', vat_id_status: 'unsupported' });
+        expect((await own('/application')).body.checklist.find((c: any) => c.type === 'vat_id').state).toBe('received');
+    });
+
+    it('eine nachgeforderte Steuer-ID erfuellt die Nachfrage und meldet sich beim Pruefteam, ohne die Nummer zu nennen', async () => {
+        seedApplicant();
+        db.providers[0].lifecycle_status = 'more_info_required';
+        const anfrage = randomUUID();
+        (db.provider_evidence_requests ??= []).push({ id: anfrage, provider_key: 'neue-kanzlei', evidence_type: 'vat_id', status: 'open', message: 'Bitte Steuer-ID angeben', requested_at: new Date().toISOString() });
+        const r = await own('/evidence/registry', { method: 'POST', body: JSON.stringify({ vat_id: '9876543210', id_type: 'tax_number', issuing_country: 'TR', request_id: anfrage }) });
+        expect(r.status).toBe(201);
+        expect(r.body.fulfilled_requests).toEqual([anfrage]);
+        expect(r.body.lifecycle_status).toBe('under_verification');
+        const mails = db.event_log.filter((e: any) => e.type === 'email_outbox' && String(e.payload.kind).startsWith('admin_evidence'));
+        expect(mails).toHaveLength(1);
+        expect(mails[0].payload.to).toBe('provider-review@complihub360.com');
+        expect(mails[0].payload.text).toContain('/admin/providers/neue-kanzlei');
+        expect(JSON.stringify(mails[0].payload)).not.toContain('9876543210');
+        // Ein Beleg dazu ist freiwillig und geht erst nach der Angabe.
+        const beleg = await own('/evidence/upload-url', { method: 'POST', body: JSON.stringify({ evidence_type: 'vat_id', original_name: 'steuer.pdf', mime_type: 'application/pdf', size_bytes: 1000 }) });
+        expect(beleg.status).toBe(201);
+    });
+
+    it('ein Entwurf meldet sich nicht mit jeder Datei beim Pruefteam; ohne Angabe kein Beleg zur Steuer-ID', async () => {
+        seedApplicant();
+        const beleg = await own('/evidence/upload-url', { method: 'POST', body: JSON.stringify({ evidence_type: 'vat_id', original_name: 'steuer.pdf', mime_type: 'application/pdf', size_bytes: 1000 }) });
+        expect(beleg.status).toBe(409);
+        await own('/evidence/registry', { method: 'POST', body: JSON.stringify({ vat_id: 'DE123456789' }) });
+        expect(db.event_log.filter((e: any) => e.type === 'email_outbox' && String(e.payload.kind).startsWith('admin_evidence'))).toHaveLength(0);
     });
 
     it('haelt Annahmen versioniert und loest die alte Fassung ab, ohne sie zu loeschen', async () => {
@@ -4255,7 +4295,7 @@ describe('Review-Arbeitsplatz (6A/7A/8A): nur Admin, Zell-Aktionen, Gate', () =>
 
         // Reviewer prueft die Dokumente und gibt die Zelle frei. Billing bleibt
         // absichtlich unbereit — es darf das Aktivieren nicht sperren (§21.1).
-        for (const e of db.provider_evidence.filter((x: any) => x.source === 'document')) {
+        for (const e of db.provider_evidence.filter((x: any) => x.source === 'document' || x.evidence_type === 'vat_id')) {
             const r = await adminApi(`/api/v1/admin/review/neue-kanzlei/evidence/${e.id}`, { method: 'POST', body: JSON.stringify({ result: 'reviewed', notes: 'passt' }) });
             expect(r.status).toBe(200);
         }
@@ -4292,7 +4332,7 @@ describe('Review-Arbeitsplatz (6A/7A/8A): nur Admin, Zell-Aktionen, Gate', () =>
         await own(`/services/${serviceId}/coverage`, { method: 'PUT', body: JSON.stringify({ countries: ['DE', 'AT'] }) });
         await own('/submit', { method: 'POST', body: '{}' });
         await adminApi('/api/v1/admin/review/neue-kanzlei/lifecycle', { method: 'POST', body: JSON.stringify({ to: 'under_verification' }) });
-        for (const e of db.provider_evidence.filter((x: any) => x.source === 'document')) {
+        for (const e of db.provider_evidence.filter((x: any) => x.source === 'document' || x.evidence_type === 'vat_id')) {
             await adminApi(`/api/v1/admin/review/neue-kanzlei/evidence/${e.id}`, { method: 'POST', body: JSON.stringify({ result: 'reviewed' }) });
         }
         db.provider_evidence.push({ id: randomUUID(), provider_key: 'neue-kanzlei', evidence_type: 'representative_identity', source: 'registry_check', result: 'independently_verified', upload_confirmed: true });
@@ -7310,7 +7350,7 @@ describe('Zahlungsbereitschaft: Anstoss bei Zustimmung, Lifecycle-Wechsel und Re
             const serviceId = await fillDossier();
             await own('/submit', { method: 'POST', body: '{}' });
             await wechsel('under_verification');
-            for (const e of db.provider_evidence.filter((x: any) => x.source === 'document')) {
+            for (const e of db.provider_evidence.filter((x: any) => x.source === 'document' || x.evidence_type === 'vat_id')) {
                 await adminApi(`/api/v1/admin/review/neue-kanzlei/evidence/${e.id}`, { method: 'POST', body: JSON.stringify({ result: 'reviewed' }) });
             }
             db.provider_evidence.push({ id: randomUUID(), provider_key: 'neue-kanzlei', evidence_type: 'representative_identity', source: 'registry_check', result: 'independently_verified', upload_confirmed: true });

@@ -203,6 +203,7 @@ async function dossier(res: ServerResponse, correlationId: string, providerKey: 
         ...scanFields({ region: d.provider.region, work_mode: d.provider.work_mode, services: d.provider.services, credentials: d.provider.credentials, excluded_services: d.provider.excluded_services, pricing_table: d.provider.pricing_table }, ctx),
         ...d.services.flatMap((s) => scanFields({ [`service:${s.id}`]: { service_name: s.service_name, description: s.description, provider_keywords: s.provider_keywords, deliverables: s.deliverables, exclusions: s.exclusions, prerequisites: s.prerequisites, pricing_basis: s.pricing_basis } }, ctx)),
     ];
+    const taxIdRow = (d.evidence as any[]).find((e) => e.evidence_type === 'vat_id' && e.source === 'registry_check' && e.identifier === d.provider.vat_id) ?? null;
     json(res, 200, {
         ok: true,
         provider: d.provider,
@@ -217,7 +218,11 @@ async function dossier(res: ServerResponse, correlationId: string, providerKey: 
         checklist: d.checklist,
         evidence,
         registry: {
-            vat: { vat_id: d.provider.vat_id ?? null, status: d.provider.vat_id_status ?? null, checked_at: d.provider.vat_id_checked_at ?? null },
+            vat: {
+                vat_id: d.provider.vat_id ?? null, status: d.provider.vat_id_status ?? null, checked_at: d.provider.vat_id_checked_at ?? null,
+                // Land und Art stehen an der Angabe, die diese Nummer traegt.
+                issuing_country: taxIdRow?.issuing_country ?? null, id_type: taxIdRow?.identifier_type ?? null,
+            },
         },
         agreements: d.agreements,
         // Was das Gate verlangt, nicht was das Einreichen verlangte: der
