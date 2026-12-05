@@ -1448,7 +1448,7 @@
       {
         "title": "Çevresel ve Kimyasal Uyum",
         "desc": "Cihaz ve pil kayıtları, ömrün sonunda geri alma ve maddeler hakkında bildirmeniz gerekenler.",
-        "intro": "Ambalajın ötesindeki çevresel yükümlülükler: elektrikli cihazlar ve piller için ulusal kayıtlar, ömrünün sonunda geri alma ve sattığınız eşyalardaki maddelere ilişkin bilgilendirme yükümlülükleri.",
+        "intro": "Bu alan; elektrikli ve elektronik eşya, pil ve ürünlerdeki maddelere ilişkin kayıt, geri alma, bildirim ve bilgi yükümlülüklerini kapsar.",
         "cover": [
           "İlk cihaz piyasaya sürülmeden önce WEEE kaydı",
           "Piller için üretici sorumluluğu ve geri alma",
@@ -1458,9 +1458,9 @@
           "Otoriteler: stiftung ear, ADEME, ECHA"
         ],
         "matters": [
-          "Ürünleriniz elektronik, fiş veya pil içeriyor",
-          "AB'ye veya Birleşik Krallık'a malı kendiniz ithal ediyorsunuz",
-          "Kimyasal işlem görmüş veya kaplanmış eşya satıyorsunuz"
+          "Ürünleriniz elektrikli, elektronik veya pil içeriyor.",
+          "Ürünleri AB’ye veya Birleşik Krallık’a kendiniz ithal ediyorsunuz.",
+          "Kimyasal işlem görmüş veya kaplanmış ürünler satıyorsunuz."
         ]
       }
     ],
@@ -1574,7 +1574,7 @@
     "subtitle": "Risk Map'lerinizi, eşleşmelerinizi, görüşmelerinizi, son tarihlerinizi, belgelerinizi ve iş geçmişinizi kaydedin.",
     "pills": {
       "live": "Şimdi kullanılabilir",
-      "beta": "Beta ile geliyor"
+      "beta": "Beta sürümünde yakında"
     },
     "stats": [
       {
@@ -1817,25 +1817,25 @@
   "newsletter": {
     "eyebrow": "Haberdar olun",
     "title": "Gereklilikler değiştiğinde neyin önemli olduğunu bilirsiniz.",
-    "desc": "Her ay, takip ettiğiniz pazarlar ve uyum alanları için önemli mevzuat değişikliklerini, yaklaşan son tarihleri ve resmi kaynak bağlantılarını içeren net bir güncelleme alın. Tanıtım e-postası yok.",
+    "desc": "Her ay, takip ettiğiniz pazarlar ve uyum alanları için önemli mevzuat değişikliklerini, yaklaşan son tarihleri ve yetkili kaynak bağlantılarını içeren net bir güncelleme alın. Tanıtım e-postası gönderilmez.",
     "placeholder": "siz@sirketiniz.com",
-    "emailAria": "E-posta adresi",
+    "emailAria": "E-posta adresiniz",
     "subscribe": "Abone olun",
     "privacy": "E-posta adresinizi yalnızca aylık bülteni göndermek için kullanırız. İstediğiniz zaman abonelikten çıkabilirsiniz. <policy>Gizlilik Politikamızı</policy> okuyun.",
-    "accountLink": "Kişiselleştirilmiş mevzuat uyarıları için ücretsiz hesap oluşturun",
+    "accountLink": "Kişiselleştirilmiş mevzuat bildirimleri almak için ücretsiz hesabınızı oluşturun",
     "cardTitle": "Aylık uyum bülteniniz",
-    "betaNote": "Aylık bültene kayıt henüz açık değil."
+    "betaNote": "Aylık bülten kaydı henüz açık değil."
   },
   "footer": {
-    "tagline": "Neyin geçerli olduğunu anlayın. Doğru desteği bulun.",
-    "notLawFirm": "Net uyum bilgileri ve doğrulanmış bağımsız sağlayıcılarla adil eşleştirme.",
+    "tagline": "İşletmeniz için nelerin geçerli olduğunu anlayın. Doğru desteği bulun.",
+    "notLawFirm": "Anlaşılır uyum bilgileri ve doğrulanmış bağımsız sağlayıcılarla adil eşleştirme.",
     "beta": "Beta",
     "columns": {
       "platform": {
         "title": "Platform",
         "links": {
-          "howItWorks": "Nasıl çalışır",
-          "forWhom": "Kimler için",
+          "howItWorks": "Nasıl çalışır?",
+          "forWhom": "Sizin için",
           "startAssessment": "İhtiyaçlarımı değerlendir",
           "askQuestion": "Soru sor",
           "signIn": "Giriş yap"
@@ -1860,7 +1860,7 @@
         "title": "Şirket",
         "links": {
           "about": "CompliHub360 hakkında",
-          "trustSecurity": "Güven ve Güvenlik",
+          "trustSecurity": "Güven ve güvenlik",
           "contact": "İletişim",
           "support": "Destek"
         }
@@ -1887,8 +1887,8 @@
       "cookies": "Çerez Politikası",
       "subProcessors": "Alt işleyen listesi"
     },
-    "coverageNote": "Hizmetin sunulabilirliği ülkeye, uyum gereksinimine ve doğrulanmış sağlayıcı ağımızdaki kapsama bağlıdır.",
-    "coverageLink": "Pazarları ve kapsamı keşfedin"
+    "coverageNote": "Hangi hizmetlerin sunulabileceği; ülkeye, uyum gerekliliklerine ve doğrulanmış sağlayıcı ağımızdaki kapsama bağlıdır.",
+    "coverageLink": "Pazarları ve kapsamımızı keşfedin"
   },
   "trustBand": {
     "eyebrow": "CompliHub360 neden ikisini bir araya getiriyor",
