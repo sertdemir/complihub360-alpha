@@ -1752,6 +1752,10 @@
       "title": "Gobernanza de IA · CompliHub360",
       "description": "El marco en el que trabaja nuestra IA y cómo se comporta: seis dimensiones de gobernanza y compromisos claros en el trato."
     },
+    "contact": {
+      "title": "Contacto · CompliHub360",
+      "description": "Cuatro vías, ordenadas por asunto: evaluación, precios, alta como proveedor y privacidad. Responde una persona, y cada vía indica su plazo."
+    },
     "privacy": {
       "title": "Política de privacidad · CompliHub360",
       "description": "Cómo trata CompliHub360 los datos personales, sobre qué base jurídica y qué derechos le asisten."
@@ -2209,7 +2213,6 @@
     "areasFrom_other": "{{count}} áreas"
   },
   "pageTitles": {
-    "contact": "Contacto",
     "search": "Búsqueda",
     "wizard": "Evaluación",
     "results": "Risk Map",

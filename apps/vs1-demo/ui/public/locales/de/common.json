@@ -1752,6 +1752,10 @@
       "title": "KI-Governance · CompliHub360",
       "description": "In welchem Rahmen unsere KI arbeitet und wie sie sich verhält: sechs Dimensionen der Governance und klare Zusagen im Umgang mit Ihnen."
     },
+    "contact": {
+      "title": "Kontakt · CompliHub360",
+      "description": "Vier Wege, nach Anliegen sortiert: Assessment, Preise, Aufnahme als Anbieter, Datenschutz. Es antwortet ein Mensch, und bei jedem Weg steht die Frist dabei."
+    },
     "privacy": {
       "title": "Datenschutzerklärung · CompliHub360",
       "description": "Wie CompliHub360 personenbezogene Daten verarbeitet, auf welcher Rechtsgrundlage und welche Rechte Sie dabei haben."
@@ -2209,7 +2213,6 @@
     "areasFrom_other": "{{count}} Bereichen"
   },
   "pageTitles": {
-    "contact": "Kontakt",
     "search": "Suche",
     "wizard": "Assessment",
     "results": "Risk Map",

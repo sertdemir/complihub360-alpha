@@ -1752,6 +1752,10 @@
       "title": "AI governance · CompliHub360",
       "description": "The frame our AI works in and how it behaves: six governance dimensions and plain commitments about how it treats you."
     },
+    "contact": {
+      "title": "Contact · CompliHub360",
+      "description": "Four routes, sorted by topic: the assessment, pricing, getting listed as a provider, privacy. A person replies, and each route states its deadline."
+    },
     "privacy": {
       "title": "Privacy policy · CompliHub360",
       "description": "How CompliHub360 processes personal data, on what legal basis, and the rights you have."
@@ -2209,7 +2213,6 @@
     "areasFrom_other": "{{count}} areas"
   },
   "pageTitles": {
-    "contact": "Contact",
     "search": "Search",
     "wizard": "Assessment",
     "results": "Risk Map",

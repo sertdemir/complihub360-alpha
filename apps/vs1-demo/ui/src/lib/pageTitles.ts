@@ -22,7 +22,6 @@ export type PageTitle =
   | { literal: string };
 
 const RULES: Array<[RegExp, (m: RegExpMatchArray) => PageTitle]> = [
-  [/^contact$/, () => ({ key: 'contact' })],
   [/^search$/, () => ({ key: 'search' })],
   [/^wizard(\/.*)?$/, () => ({ key: 'wizard' })],
   [/^results$/, () => ({ key: 'results' })],
