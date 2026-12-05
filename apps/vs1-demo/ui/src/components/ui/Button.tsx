@@ -152,12 +152,13 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // Unterschied — und tsc haette keine einzige Aufrufstelle gemeldet.
       // So war der Compiler die Migrationsliste. Der Waechter in
       // lib/designSystem.guard.test.ts haelt das Ergebnis.
-        // Inverted CTA on a dark band: white plate, petrol label.
+        // Inverted CTA on a dark band: white plate, petrol label. Compass-Tokens
+        // color/action/inverse* (05.12.2026), in Light und Dark gleich.
         inverse:
-          'bg-white text-primary-900 shadow-lg hover:bg-surface-tertiary focus:ring-white',
+          'bg-action-inverse text-fg-on-action-inverse shadow-lg hover:bg-action-inverse-hover active:bg-action-inverse-active focus:ring-white',
         // Its quiet sibling on the same band.
         inverseOutline:
-          'border-2 border-primary-400 bg-transparent text-white hover:bg-primary-800 focus:ring-primary-400',
+          'border-2 border-stroke-action-inverse-outline bg-transparent text-fg-on-action-inverse-outline hover:bg-action-inverse-outline-hover active:bg-action-inverse-outline-hover focus:ring-primary-400',
     };
 
     const widthClass = fullWidth ? 'w-full' : '';

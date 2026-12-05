@@ -73,6 +73,11 @@ export default {
                     DEFAULT: 'rgb(var(--color-bg-action) / <alpha-value>)',
                     hover: 'rgb(var(--color-bg-action-hover) / <alpha-value>)',
                     active: 'rgb(var(--color-bg-action-active) / <alpha-value>)',
+                    /* Inverse-Knopf auf dunklen Baendern (05.12.2026). */
+                    inverse: 'rgb(var(--color-bg-action-inverse) / <alpha-value>)',
+                    'inverse-hover': 'rgb(var(--color-bg-action-inverse-hover) / <alpha-value>)',
+                    'inverse-active': 'rgb(var(--color-bg-action-inverse-active) / <alpha-value>)',
+                    'inverse-outline-hover': 'rgb(var(--color-bg-action-inverse-outline-hover) / <alpha-value>)',
                 },
                 brand: {
                     DEFAULT: 'rgb(var(--color-bg-brand) / <alpha-value>)',
@@ -113,6 +118,8 @@ export default {
                     'accent-strong': 'rgb(var(--color-text-accent-strong) / <alpha-value>)',
                     'on-brand': 'rgb(var(--color-text-on-brand) / <alpha-value>)',
                     'on-action': 'rgb(var(--color-text-on-action) / <alpha-value>)',
+                    'on-action-inverse': 'rgb(var(--color-text-on-action-inverse) / <alpha-value>)',
+                    'on-action-inverse-outline': 'rgb(var(--color-text-on-action-inverse-outline) / <alpha-value>)',
                     'on-selected': 'rgb(var(--color-on-selected) / <alpha-value>)',
                     'on-brand-fixed': 'rgb(var(--color-text-on-brand-fixed) / <alpha-value>)',
                     'on-brand-accent': 'rgb(var(--color-text-on-brand-accent) / <alpha-value>)',
@@ -129,6 +136,7 @@ export default {
                     'brand-soft': 'rgb(var(--color-border-brand-soft) / <alpha-value>)',
                     accent: 'rgb(var(--color-border-accent) / <alpha-value>)',
                     focus: 'rgb(var(--color-border-focus) / <alpha-value>)',
+                    'action-inverse-outline': 'rgb(var(--color-action-inverse-outline-edge) / <alpha-value>)',
                 },
                 risk: {
                     low: 'rgb(var(--color-risk-low) / <alpha-value>)',
