@@ -69,8 +69,11 @@ export function NotificationsPage() {
   return (
     <ProviderShell>
       <div className="mx-auto max-w-[1140px] space-y-5">
-        <div className="flex items-start justify-between gap-4">
-          <h1 className="font-copy text-[30px] font-bold leading-tight text-fg">{t('notifications.title')}</h1>
+        {/* flex-wrap: Titel und Knopf in einer Zeile sind auf dem Telefon in
+            Deutsch 523 px breit („Benachrichtigungen" + „Alle als gelesen
+            markieren") — der Knopf schob die Seite 175 px ueber den Rand. */}
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <h1 className="min-w-0 break-words font-copy text-[30px] font-bold leading-tight text-fg">{t('notifications.title')}</h1>
           <Button size="sm" variant="secondary" className="mt-1 shrink-0" onClick={markAllRead} disabled={marking || unreadCount === 0}>
             {marking ? '…' : t('notifications.markAllRead')}
           </Button>

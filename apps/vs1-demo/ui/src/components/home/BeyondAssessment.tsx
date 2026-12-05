@@ -123,7 +123,7 @@ function DashboardWindow() {
         <motion.p variants={winItem} className="mb-2 text-body-2xs font-bold text-[#f5f6f8]">
           {th('beyond.tile1.saved')} <span className="text-[#14a89a]">4</span>
         </motion.p>
-        <motion.div variants={winItem} className="grid gap-1.5 sm:grid-cols-2">
+        <motion.div variants={winItem} className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
           <div className="rounded-[9px] border border-white/10 bg-[#1f2937] px-3 py-2">
             <p className="text-body-4xs font-bold tracking-[0.07em] text-[#8c9aa1]">{th('beyond.mock.chipTaxIt')}</p>
             <p className="mt-0.5 text-body-3xs font-semibold text-[#f5f6f8]">{th('beyond.mock.vatItaly')}</p>

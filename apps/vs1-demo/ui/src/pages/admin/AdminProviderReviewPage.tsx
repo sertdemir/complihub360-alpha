@@ -180,7 +180,7 @@ export function AdminProviderReviewPage() {
                 <Badge tone={gate?.ok ? 'success' : 'warning'} size="sm">{GATE_ITEMS.length - (gate?.missing.filter((m) => GATE_ITEMS.includes(m)).length ?? 0)} of {GATE_ITEMS.length} conditions</Badge>
                 <span className="ml-auto text-[12px] text-fg-tertiary">Target on activation today: <strong className="text-fg">{gate?.target ?? '—'}</strong> ({gate?.approved_cells ?? 0} of {gate?.total_cells ?? 0} cells approved)</span>
               </div>
-              <div className="grid gap-2 md:grid-cols-4">
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
                 {GATE_ITEMS.map((g) => {
                   const missing = gate?.missing.includes(g) ?? true;
                   const reasons = g === 'plan.category_allowance' && gate?.allowance ? [gate.allowance.plan ? `over: ${gate.allowance.over.join(', ')}` : 'no plan chosen'] : [];
@@ -226,7 +226,7 @@ export function AdminProviderReviewPage() {
                 {waitingDocs > 0 && <Badge tone="info" size="sm">{waitingDocs} uploaded · not reviewed</Badge>}
                 {focus && <span className="ml-auto flex items-center gap-2 text-[12px] text-fg-secondary" data-testid="documents-focus">Showing {focus.label}<Button size="sm" variant="ghost" onClick={() => setFocus(null)}>Show all</Button></span>}
               </div>
-              <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
+              <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
                 <div className="overflow-x-auto rounded-md border border-stroke-subtle">
                   <table className="w-full text-[13px]">
                     <thead className="bg-surface-secondary text-[11px] font-semibold uppercase tracking-[0.08em] text-fg-tertiary"><tr>{['Document', 'Country', 'Service', 'File', 'Review status'].map((h) => <th key={h} className="px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
@@ -252,7 +252,7 @@ export function AdminProviderReviewPage() {
               <p className="text-[12px] text-fg-tertiary">Uploaded is not reviewed, and a reviewed document is not an approval: a service and country is approved in the table below, after its documents are verified.</p>
             </Card>
 
-            <div className="grid items-start gap-4 lg:grid-cols-[1fr_440px]">
+            <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_440px]">
               {/* Links: Angabe */}
               <div className="space-y-4">
                 <Card styleVariant="outlined" className="space-y-2.5 p-5">
@@ -387,7 +387,7 @@ function EvidenceDecision({ providerKey, ev, locale, onDone, onRequest }: { prov
         )}
       </div>
       <p className="text-[13px] font-medium text-fg">Decision on this evidence</p>
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <label className="text-[12px] text-fg-tertiary">Valid until<Input type="date" inputSize="sm" value={expires} onChange={(e) => setExpires(e.target.value)} className="mt-1" /></label>
         <label className="text-[12px] text-fg-tertiary">Next review<Input type="date" inputSize="sm" value={next} onChange={(e) => setNext(e.target.value)} className="mt-1" /></label>
       </div>

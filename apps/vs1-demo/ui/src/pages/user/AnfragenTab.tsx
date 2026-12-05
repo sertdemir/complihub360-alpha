@@ -131,7 +131,8 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
   const knopf = (r: UserRequestRow) => {
     const label = r.bucket === 'replied' ? t('requests.actionRead') : t('requests.actionOpen');
     const variant = r.bucket === 'replied' ? 'primary' as const : 'secondary' as const;
-    return <Button size="sm" variant={variant} onClick={() => oeffnen(r)}>{label}</Button>;
+    // Unter 600 px (Compass Request Card, Layout=Mobile): volle Breite, 44 px hoch.
+    return <Button size="sm" variant={variant} className="max-sm:h-[44px] max-sm:flex-1" onClick={() => oeffnen(r)}>{label}</Button>;
   };
 
   // warn in der Status-Skala, nicht im Gold: Gold traegt Verified Provider (Compass).
@@ -145,7 +146,7 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
     return (
       <div key={r.uuid}>
       <RequestCard
-        className="rounded-none border-0 border-t border-stroke-subtle bg-transparent px-5"
+        className="rounded-none border-0 border-t border-stroke-subtle bg-transparent px-5 sm:px-5"
         context={kontext({ category: r.category, country: r.country, createdAt: r.createdAt, ref: r.id }) || r.meta}
         status={r.status}
         statusLabel={r.statusLabel ? t(`status.${STATUS_KEY[r.statusLabel] ?? ''}`, r.statusLabel) : r.statusLabel}
@@ -153,22 +154,22 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
         slaLabel={t('requests.slaLabelProvider')}
         slaValue={f ? (
           <span className="block">
-            <span className={`text-[15px] font-medium ${FRIST_TONE[f.tone]}`}>{f.label}</span>
-            <span className="mt-1 block h-1 overflow-hidden rounded-full bg-surface-tertiary">
+            <span className={`text-[12px] font-medium sm:text-[15px] ${FRIST_TONE[f.tone]}`}>{f.label}</span>
+            <span aria-hidden="true" className="mt-0.5 block h-1 overflow-hidden rounded-full bg-surface-tertiary sm:mt-1">
               <span className={`block h-full rounded-full ${BALKEN_TONE[f.tone]}`} style={{ width: `${f.pct}%` }} />
             </span>
           </span>
         ) : undefined}
         action={
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2 sm:gap-1.5">
             {knopf(r)}
             <button
               type="button"
               aria-label={t('requests.requestActionsAria')}
               onClick={() => setActionsFor({ uuid: r.uuid, idLine: r.id, company: anbieter(r), statusLabel: String(r.statusLabel), rawStatus: r.rawStatus })}
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-elevate/10 text-fg-tertiary transition-colors hover:border-elevate/25 hover:text-fg"
+              className="grid h-[44px] w-[44px] shrink-0 place-items-center rounded-xl border border-stroke bg-surface text-fg-tertiary transition-colors hover:border-elevate/25 hover:text-fg sm:h-8 sm:w-8 sm:rounded-lg sm:border-elevate/10 sm:bg-transparent"
             >
-              <MoreHorizontal size={15} />
+              <MoreHorizontal aria-hidden="true" className="h-6 w-6 sm:h-[15px] sm:w-[15px]" />
             </button>
           </div>
         }

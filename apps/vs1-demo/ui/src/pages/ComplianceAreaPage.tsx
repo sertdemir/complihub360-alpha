@@ -172,7 +172,7 @@ export function ComplianceAreaPage() {
           hero ran 36px over it; the min-h floor holds the line downwards. */}
       <section className="flex flex-col justify-center bg-gradient-stage pb-24 pt-[7.2rem] desktop-s:min-h-[38.3125rem] desktop-s:pb-[4.75rem] desktop-s:pt-[9.6rem]">
         <Container size="xl">
-          <div className="grid gap-10 desktop-s:grid-cols-12 desktop-s:gap-14">
+          <div className="grid grid-cols-1 gap-10 desktop-s:grid-cols-12 desktop-s:gap-14">
             <div className="desktop-s:col-span-7">
               {/* No back link here: the sticky switcher above carries one, and
                   the canvas hero opens on the eyebrow. */}

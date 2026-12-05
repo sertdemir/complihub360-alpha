@@ -122,10 +122,10 @@ export function AdminApplicationsPage() {
         </div>
         {error && <Banner status="warning" title={error} />}
         {notice && <Banner status={notice.ok ? 'success' : 'warning'} title={notice.text} />}
-        {!list && !error && <div className="grid gap-4 md:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} variant="rect" height={100} />)}</div>}
+        {!list && !error && <div className="grid grid-cols-1 gap-4 md:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} variant="rect" height={100} />)}</div>}
         {list && (
           <>
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <KPICard label="New, not yet reviewed" value={list.counts.received} />
               <KPICard label="Invited, account pending" value={list.counts.invited} />
               <KPICard label="Account set up" value={list.counts.onboarding} />
@@ -133,7 +133,10 @@ export function AdminApplicationsPage() {
             <div className="flex flex-wrap items-center gap-2">
               {FILTERS.map((f) => <FilterChip key={f.key} selected={filter === f.key} onClick={() => setFilter(f.key)}>{f.label} · {count(f.key)}</FilterChip>)}
             </div>
-            <Card styleVariant="outlined" className="overflow-hidden p-0">
+            {/* overflow-x-auto statt overflow-hidden: die Tabelle ist breiter als ein
+                Telefon, und abgeschnitten waren die hinteren Spalten samt der
+                Aktionen nicht erreichbar. */}
+            <Card styleVariant="outlined" className="overflow-x-auto p-0">
               {rows.length === 0 ? <EmptyState size="compact" title="Nothing in this view" description="No application matches the filter." /> : (
                 <table className="w-full text-[13px]">
                   <thead className="bg-surface-secondary text-[11px] font-semibold uppercase tracking-[0.08em] text-fg-tertiary">
@@ -182,7 +185,7 @@ export function AdminApplicationsPage() {
                             <tr className="border-t border-stroke-subtle bg-surface-secondary/50">
                               <td />
                               <td colSpan={6} className="px-4 py-4">
-                                <dl className="grid gap-x-8 gap-y-3 md:grid-cols-2">
+                                <dl className="grid grid-cols-1 gap-x-8 gap-y-3 md:grid-cols-2">
                                   <Fact label="Contact person" value={a.contact_name} />
                                   <Fact label="Email" value={a.email} />
                                   <Fact label="Website" value={a.website} />

@@ -73,40 +73,107 @@ export function AuditCard({ title, description, risk, riskLabel, status, statusT
 }
 
 // Entity Card — provider / company row. Type Client/Activity/Person/Notification/
-// Mention × State Default/Unread (672:176). Type presets stay caller-driven via
-// avatar/badge/trailing; State is the `unread` flag (petrol accent + bold title).
+// Mention × State Default/Unread × Layout Desktop/Mobile (672:176). Type presets
+// stay caller-driven via avatar/badge/trailing; State is the `unread` flag
+// (petrol accent + bold title).
+//
+// Layout (Canvas-Wahl A, 2026-12-05): 'desktop' ist die bisherige Zeile, Titel
+// und Meta einzeilig gekuerzt. 'mobile' ist der Compass-Aufbau Layout=Mobile:
+// Titel und Meta brechen um, `footer` steht als letzte Zeile ("Art · Zeit"),
+// badge und trailing entfallen — nichts wird abgeschnitten, die Karte waechst.
+// 'responsive' schaltet bei 600 px (Tailwind `sm`) zwischen beiden um.
+export type EntityCardLayout = 'desktop' | 'mobile' | 'responsive';
+
+// Je Layout die Klassen der sechs Stellen, ausgeschrieben statt zusammengesetzt:
+// Tailwind findet nur Klassennamen, die woertlich im Quelltext stehen.
+const ENTITY_LAYOUT: Record<EntityCardLayout, {
+  row: string; content: string; title: string; titleDefault: string; titleUnread: string;
+  meta: string; aside: string; footer: string; unreadPad: string;
+}> = {
+  desktop: {
+    row: 'items-center',
+    content: '',
+    title: 'truncate',
+    titleDefault: 'font-semibold',
+    titleUnread: 'font-bold',
+    meta: 'truncate text-body-sm',
+    aside: '',
+    footer: 'hidden',
+    unreadPad: 'pl-5',
+  },
+  mobile: {
+    row: 'items-start',
+    content: 'flex flex-col gap-1',
+    title: 'break-words text-[14px] leading-[1.4]',
+    titleDefault: 'font-medium',
+    titleUnread: 'font-semibold',
+    meta: 'break-words text-[13px] leading-[1.45]',
+    aside: 'hidden',
+    footer: '',
+    unreadPad: '',
+  },
+  responsive: {
+    row: 'items-start sm:items-center',
+    content: 'flex flex-col gap-1 sm:block',
+    title: 'break-words text-[14px] leading-[1.4] sm:truncate sm:text-[length:inherit] sm:leading-[inherit]',
+    titleDefault: 'font-medium sm:font-semibold',
+    titleUnread: 'font-semibold sm:font-bold',
+    meta: 'break-words text-[13px] leading-[1.45] sm:truncate sm:text-body-sm',
+    aside: 'hidden sm:block',
+    footer: 'sm:hidden',
+    unreadPad: 'sm:pl-5',
+  },
+};
+
 export interface EntityCardProps {
   avatar?: React.ReactNode;
   name: React.ReactNode;
   meta?: React.ReactNode;
   badge?: React.ReactNode;
   trailing?: React.ReactNode;
+  /** Fusszeile im Mobile-Aufbau ("Art · Zeit"). Sagt dort, was badge und
+   *  trailing im Desktop-Aufbau sagen; im Desktop-Aufbau unsichtbar. */
+  footer?: React.ReactNode;
+  /** Siehe Kommentar oben. Standard 'desktop' — bestehende Aufrufer bleiben, wie sie sind. */
+  layout?: EntityCardLayout;
   interactive?: boolean;
   selected?: boolean;
   /** Unread state — petrol left-accent strip + bolder title. */
   unread?: boolean;
+  /** Text fuer Screenreader vor dem Titel, wenn `unread` gesetzt ist. Der
+   *  Zustand ist sonst nur Streifen und Schriftstaerke. */
+  unreadLabel?: string;
   onClick?: () => void;
   className?: string;
 }
-export function EntityCard({ avatar, name, meta, badge, trailing, interactive, selected, unread, onClick, className }: EntityCardProps) {
+export function EntityCard({
+  avatar, name, meta, badge, trailing, footer, layout = 'desktop',
+  interactive, selected, unread, unreadLabel, onClick, className,
+}: EntityCardProps) {
+  const l = ENTITY_LAYOUT[layout];
   return (
     <Card
       interactive={interactive}
       selected={selected}
       onClick={onClick}
-      className={cn('relative p-4', unread && 'pl-5', className)}
+      className={cn('relative p-4', unread && l.unreadPad, className)}
+      data-slot="entity-card"
     >
       {unread && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-brand" />}
-      <div className="flex items-center gap-3">
+      <div className={cn('flex gap-3', l.row)}>
         {avatar}
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <p className={cn('truncate text-fg', unread ? 'font-bold' : 'font-semibold')}>{name}</p>
-            {badge}
+        <div className={cn('min-w-0 flex-1', l.content)}>
+          <div className="flex min-w-0 items-center gap-2">
+            <p data-slot="title" className={cn('min-w-0 text-fg', l.title, unread ? l.titleUnread : l.titleDefault)}>
+              {unread && unreadLabel && <span className="sr-only">{unreadLabel}: </span>}
+              {name}
+            </p>
+            {badge && <span className={cn('shrink-0', l.aside)}>{badge}</span>}
           </div>
-          {meta && <p className="truncate text-body-sm text-fg-secondary">{meta}</p>}
+          {meta && <p data-slot="meta" className={cn('text-fg-secondary', l.meta)}>{meta}</p>}
+          {footer && <p data-slot="footer" className={cn('text-[12px] leading-[1.45] text-fg-tertiary', l.footer)}>{footer}</p>}
         </div>
-        {trailing && <div className="shrink-0">{trailing}</div>}
+        {trailing && <div className={cn('shrink-0', l.aside)}>{trailing}</div>}
       </div>
     </Card>
   );

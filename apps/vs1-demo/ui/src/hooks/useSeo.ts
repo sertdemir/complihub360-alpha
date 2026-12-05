@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { PUBLIC_ROUTES, SEO_LOCALES, DEFAULT_LOCALE, absoluteUrl } from '../lib/publicRoutes';
 import { DOMAIN_BY_SLUG } from '../lib/domains';
 import { coverageVars } from '../lib/coverage';
+import { pageTitleFor, SITE_NAME } from '../lib/pageTitles';
 
 // ─── useSeo ───────────────────────────────────────────────────────────────────
 // Head management for the public pages, in ONE place rather than per page.
@@ -16,6 +17,12 @@ import { coverageVars } from '../lib/coverage';
 // Called once from AppContent and driven off the pathname, so a new route gets
 // its head from lib/publicRoutes.ts instead of from a copied useEffect. Pages
 // therefore no longer set their own title — a second writer would race this one.
+//
+// Routes outside the manifest (wizard, results, auth, the three workspaces) get
+// a tab title from lib/pageTitles.ts and NOTHING else — and they must actively
+// drop what the last public page left behind. Until 2026-11-29 this hook simply
+// returned for them: a visitor who clicked "Log in" on /pricing sat on the login
+// page under the title "Pricing · CompliHub360", with /pricing as canonical.
 //
 // This is the RUNTIME half. Crawlers that do not execute JavaScript read the
 // static half, which the build injects into one HTML file per route
@@ -30,6 +37,15 @@ function upsert(selector: string, create: () => HTMLElement): HTMLElement {
     document.head.appendChild(el);
   }
   return el;
+}
+
+/** Everything this hook writes for a public page, removed again. */
+function clearPublicHead() {
+  document.head
+    .querySelectorAll(
+      'meta[name="description"], link[rel="canonical"], link[rel="alternate"][hreflang], meta[property^="og:"], meta[name="twitter:card"]',
+    )
+    .forEach((el) => el.remove());
 }
 
 function setMeta(attr: 'name' | 'property', key: string, content: string) {
@@ -54,7 +70,20 @@ export function useSeo() {
     // markets/de and markets/xx both match the manifest entry; an unknown code
     // is not a page we want to describe, so it falls through to no match.
     const route = PUBLIC_ROUTES.find((r) => r.path === path);
-    if (!route) return;                      // wizard, results, auth, dashboards
+    if (!route) {
+      // wizard, results, auth, dashboards: a name for the tab, no SEO head.
+      const pt = pageTitleFor(path);
+      const label = !pt
+        ? ''
+        : 'key' in pt
+          ? t(`pageTitles.${pt.key}`)
+          : 'area' in pt
+            ? t(`compliance.${pt.area}.title`, { defaultValue: DOMAIN_BY_SLUG[pt.area]?.label ?? '' })
+            : pt.literal;
+      document.title = label ? `${label} · ${SITE_NAME}` : SITE_NAME;
+      clearPublicHead();
+      return;
+    }
 
     const code = route.seoKey === 'marketCountry' ? path.split('/')[1]?.toUpperCase() : null;
     const country = code ? t(`markets.countries.${code}`, { defaultValue: code }) : '';

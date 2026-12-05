@@ -46,7 +46,7 @@ export function TrustBand() {
           )}
         </Reveal>
 
-        <Stagger stagger={0.08} className="mx-auto mt-11 grid sm:grid-cols-2 lg:grid-cols-3">
+        <Stagger stagger={0.08} className="mx-auto mt-11 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {POINT_KEYS.map((key, i) => (
             <StaggerItem
               key={key}

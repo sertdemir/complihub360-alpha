@@ -304,7 +304,7 @@ export function SessionsPage() {
 
           {/* Kennzahl-Ringe wie auf dem Dashboard (Nutzer-Vorgabe 2026-09-05):
               ohne Karte, Zahl nur im Kreis. */}
-          <div className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-3">
             <KpiRing
               on={entered}
               title={t('riskMaps.kpiSaved')}
@@ -361,13 +361,13 @@ export function SessionsPage() {
           {attention.length > 0 && (
             <section className="mt-7">
               <GroupHead label={t('riskMaps.groupAttention')} count={attention.length} tone="text-risk-high" />
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{attention.map(tile)}</div>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">{attention.map(tile)}</div>
             </section>
           )}
           {current.length > 0 && (
             <section className="mt-7">
               <GroupHead label={t('riskMaps.groupCurrent')} count={current.length} tone="text-fg-secondary" />
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{current.map((r, i) => tile(r, attention.length + i))}</div>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">{current.map((r, i) => tile(r, attention.length + i))}</div>
             </section>
           )}
           {archived.length > 0 && (
@@ -382,7 +382,7 @@ export function SessionsPage() {
                 {t('riskMaps.groupArchived')} · {archived.length}
               </button>
               {archivedOpen && (
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{[...archived].sort(byRecent).map((r, i) => tile(r, i))}</div>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">{[...archived].sort(byRecent).map((r, i) => tile(r, i))}</div>
               )}
             </section>
           )}

@@ -192,7 +192,7 @@ export function MarketsIndexPage() {
           two figures the sentence carries so a scanner needs neither. */}
       <section className="pb-16 pt-14 lg:pb-20 desktop-s:pt-16">
         <Container size="xl">
-          <Stagger className="mx-auto grid gap-4 desktop-s:grid-cols-2">
+          <Stagger className="mx-auto grid grid-cols-1 gap-4 desktop-s:grid-cols-2">
             {markets.map((m) => {
               // The same instrument as everywhere else: severity derives from
               // the enforcement score, and the pill carries the real number.

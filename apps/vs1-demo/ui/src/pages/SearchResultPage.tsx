@@ -130,7 +130,7 @@ export function SearchResultPage() {
         {/* Follow-up guides */}
         <section className="mt-10">
           <h2 className="text-body-md font-semibold text-fg">{t('search.guidesTitle')}</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             {ENTRIES.map((g) => (
               <a key={g.key} href={`/${locale}/${g.path}`} className="group rounded-xl border border-stroke bg-surface p-4 transition-colors hover:border-fg-brand">
                 <BookOpen size={18} className="text-fg-brand" />

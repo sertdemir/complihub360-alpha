@@ -4,6 +4,8 @@ import { Button } from './Button';
 
 // Compass "Request Card" (1444:605), Canvas-Wahl 1 V3 — Titel + Status-Pille,
 // Kontextzeile (Bereich · Markt · Eingang · ID), Anliegen, Frist, Aktion.
+// Unter 600 px Fensterbreite zeigt dieselbe Komponente den Aufbau Layout=Mobile
+// (Canvas-Wahl B, 2026-12-05) — zum Ansehen das Vorschaufenster schmal ziehen.
 const meta = {
   title: 'Organisms/Request Card',
   component: RequestCard,

@@ -189,7 +189,7 @@ export function ReadinessEmpty({
       </div>
       <p className="mt-[18px] text-body-xs leading-relaxed text-fg-secondary [text-wrap:pretty]">{how}</p>
       {items && (
-        <ul className="mt-[22px] grid gap-5 border-t border-stroke-subtle pt-[22px] sm:grid-cols-3">
+        <ul className="mt-[22px] grid grid-cols-1 gap-5 border-t border-stroke-subtle pt-[22px] sm:grid-cols-3">
           {items.map((it) => (
             <li key={it.key} className="flex items-start gap-3" data-readiness={it.key} data-done={it.done}>
               <span

@@ -456,7 +456,7 @@ export function PricingPage() {
             <h2 className="mt-3 font-title text-h1 text-fg">{t('pricing.free.title')}</h2>
           </Reveal>
           <Reveal delay={0.1} className="mt-9 rounded-xl bg-gradient-stage p-5 sm:p-7">
-            <Stagger className="grid gap-5 tablet:grid-cols-3" stagger={0.15}>
+            <Stagger className="grid grid-cols-1 gap-5 tablet:grid-cols-3" stagger={0.15}>
               {Array.from({ length: FREE_COUNT }, (_, i) => (
                 <StaggerItem key={i} className="h-full">
                   <div className="flex h-full flex-col rounded-xl bg-surface p-7 shadow-[0_34px_80px_-30px_rgba(2,22,17,0.35)] dark:bg-surface-secondary">
