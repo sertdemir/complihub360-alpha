@@ -43,7 +43,7 @@ export function ProblemRecognition() {
             2026-10-24): someone at their own table, boxes beside the laptop —
             the reader's situation, calm, before any card names a pain. Stacks
             above the cards below lg. */}
-        <div className="mx-auto mt-14 grid gap-5 rounded-xl bg-gradient-stage p-5 sm:p-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-7 lg:p-10">
+        <div className="mx-auto mt-14 grid grid-cols-1 gap-5 rounded-xl bg-gradient-stage p-5 sm:p-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-7 lg:p-10">
         <Reveal className="relative aspect-[3/2] overflow-hidden rounded-xl lg:aspect-auto lg:min-h-[22rem]">
           {/* On lg the slot is portrait and as tall as the cards (~620px), so
               object-cover renders the landscape photo ~930px wide — sizes says

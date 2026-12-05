@@ -201,7 +201,7 @@ export function MarketsIndexPage() {
           it touches. Below the KPI card rather than inside the hero, so the
           hero keeps the shared desktop height. Captions reuse the area titles. */}
       <Container size="xl" className="pt-14 desktop-s:pt-16">
-        <Stagger className="grid gap-6 sm:grid-cols-3">
+        <Stagger className="grid grid-cols-1 gap-6 sm:grid-cols-3">
           {MARKET_PHOTOS.map(({ slug, area }) => (
             <StaggerItem key={slug} className="flex flex-col gap-3">
               <div className="relative aspect-[3/2] overflow-hidden rounded-xl">
