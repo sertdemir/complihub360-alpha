@@ -1876,6 +1876,7 @@
     },
     "markets": {
       "pre": "Bugün kapsadığımız pazarlar: ",
+      "regions": "Şu anda kapsamımız Avrupa Birliği, Birleşik Krallık, Kuzey Amerika ve Türkiye’deki mevcut pazarları içeriyor. Yeni pazarlar ekleniyor.",
       "post": ". 2026 boyunca daha fazla ülke ekleniyor."
     },
     "disclaimer": "CompliHub360 uyum bilgileri ve teknoloji tabanlı eşleştirme hizmetleri sunar. Bir hukuk bürosu, muhasebe firması, vergi danışmanı, gümrük müşaviri veya düzenleyici otorite değiliz; hukuki, vergisel, muhasebe, gümrük veya diğer düzenlenmiş mesleki danışmanlık vermeyiz. Mesleki hizmetler, kendi sorumlulukları ve koşulları altında bağımsız hizmet sağlayıcılar tarafından sunulur.",
