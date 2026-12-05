@@ -64,3 +64,64 @@ test('Abrechnung: der Jahresbetrag steht ganz in seiner Kachel', async ({ page, 
   });
   expect(text).toBeLessThanOrEqual(karte);
 });
+
+// ─── Telefon-Zeilen (Canvas-Wahl B und A, 2026-12-05) ────────────────────────
+// Bis dahin lief die Anfragen-Zeile auf dem Telefon als Desktop-Zeile: Titel
+// mit „…" gekuerzt, Frist und Knopf in eine Zeile gedraengt, Ziele 32 und
+// 40 px. Die Benachrichtigung schnitt Titel und Beschreibung ab. Beides folgt
+// jetzt dem Compass-Aufbau Layout=Mobile.
+
+test('Anfragen bei 360 px: Titel ungekuerzt, Frist laeuft nicht in die Pille, Ziele 44 px', async ({ page, context }) => {
+  await blockForeignHosts(page);
+  await resetMock(page);
+  await demoLogin(context, 'user');
+  await page.goto('/de/dashboard/termine?tab=anfragen', { waitUntil: 'domcontentloaded' });
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('[data-slot="request-card"]').first()).toBeVisible();
+  const zeilen = await page.locator('[data-slot="request-card"]').evaluateAll((cards) => cards.map((card) => {
+    const rect = (sel: string) => card.querySelector(sel)?.getBoundingClientRect() ?? null;
+    const titel = card.querySelector('[data-slot="title"]') as HTMLElement;
+    const pille = rect('[data-slot="status"]');
+    const frist = rect('[data-slot="sla"]');
+    const ueberlappt = !!pille && !!frist
+      && pille.left < frist.right && frist.left < pille.right
+      && pille.top < frist.bottom && frist.top < pille.bottom;
+    return {
+      titel: titel.textContent,
+      gekuerzt: titel.scrollWidth > titel.clientWidth,
+      ueberlappt,
+      ziele: [...card.querySelectorAll('button')].map((b) => Math.round(b.getBoundingClientRect().height)),
+    };
+  }));
+  expect(zeilen.length).toBeGreaterThan(0);
+  for (const z of zeilen) {
+    expect(z.gekuerzt, `Titel gekuerzt: ${z.titel}`).toBe(false);
+    expect(z.ueberlappt, `Frist in der Pille: ${z.titel}`).toBe(false);
+    expect(z.ziele.length, `Knopf und Menue: ${z.titel}`).toBe(2);
+    for (const h of z.ziele) expect(h, `Zielhoehe: ${z.titel}`).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('Benachrichtigungen bei 360 px: nichts abgeschnitten, Art und Zeit als Fusszeile', async ({ page, context }) => {
+  await blockForeignHosts(page);
+  await resetMock(page);
+  await demoLogin(context, 'user');
+  await page.goto('/de/dashboard/notifications', { waitUntil: 'domcontentloaded' });
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('[data-slot="entity-card"]').first()).toBeVisible();
+  const karten = await page.locator('[data-slot="entity-card"]').evaluateAll((cards) => cards.map((card) => {
+    const el = (slot: string) => card.querySelector(`[data-slot="${slot}"]`) as HTMLElement | null;
+    const gekuerzt = (e: HTMLElement | null) => !!e && e.scrollWidth > e.clientWidth;
+    const fuss = el('footer');
+    return {
+      titel: el('title')?.textContent,
+      gekuerzt: gekuerzt(el('title')) || gekuerzt(el('meta')),
+      fuss: fuss && fuss.getBoundingClientRect().height > 0 ? fuss.textContent : null,
+    };
+  }));
+  expect(karten.length).toBeGreaterThan(0);
+  for (const k of karten) {
+    expect(k.gekuerzt, `abgeschnitten: ${k.titel}`).toBe(false);
+    expect(k.fuss, `Fusszeile fehlt: ${k.titel}`).toMatch(/^(Anfragen|Termine|Fristen) · /);
+  }
+});

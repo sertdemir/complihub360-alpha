@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ChevronRight } from 'lucide-react';
+import { CalendarClock, ChevronRight, MessageSquare } from 'lucide-react';
 import { KPICard, AuditCard, EntityCard } from './Cards';
 import { Avatar } from './Avatar';
 import { Badge } from './Badge';
@@ -67,6 +67,33 @@ const Demo = () => (
   </div>
 );
 
+// Compass Entity Card, Layout=Mobile (Canvas-Wahl A, 2026-12-05): Titel und
+// Beschreibung brechen um, "Art · Zeit" steht als Fusszeile. Hier fest auf
+// 'mobile' gestellt; die Seiten nutzen 'responsive' (Umschaltpunkt 600 px).
+const DemoMobile = () => (
+  <div className="w-[358px] space-y-3">
+    <EntityCard
+      layout="mobile"
+      interactive
+      unread
+      unreadLabel="Ungelesen"
+      avatar={<span className="grid h-[40px] w-[40px] shrink-0 place-items-center text-fg-tertiary"><MessageSquare className="h-[20px] w-[20px]" /></span>}
+      name="Verifizierter USt-Spezialist · Vereinigtes Königreich hat geantwortet"
+      meta="Die Antwort steht im Verlauf der Anfrage."
+      footer="Anfragen · vor 2 Std."
+    />
+    <EntityCard
+      layout="mobile"
+      interactive
+      avatar={<span className="grid h-[40px] w-[40px] shrink-0 place-items-center text-fg-tertiary"><CalendarClock className="h-[20px] w-[20px]" /></span>}
+      name="Ihr Termin wurde verschoben"
+      meta="6. Dez., 11:00 → 6. Dez., 09:00"
+      footer="Termine · vor 9 Std."
+    />
+  </div>
+);
+
+export const Mobile: Story = { render: () => <div className="bg-neutral-50 p-6">{DemoMobile()}</div> };
 export const Light: Story = { render: () => <div className="bg-neutral-50 p-6">{Demo()}</div> };
 export const Dark: Story = {
   parameters: { layout: 'fullscreen' },

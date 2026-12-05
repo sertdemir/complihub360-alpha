@@ -266,6 +266,7 @@
     "markAllRead": "Alle als gelesen markieren",
     "filterAll": "Alle · {{count}}",
     "filterUnread": "Ungelesen · {{count}}",
+    "unreadMark": "Ungelesen",
     "chip": {
       "request": "Anfragen",
       "termine": "Termine",
