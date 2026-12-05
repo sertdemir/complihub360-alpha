@@ -125,3 +125,22 @@ test('Benachrichtigungen bei 360 px: nichts abgeschnitten, Art und Zeit als Fuss
     expect(k.fuss, `Fusszeile fehlt: ${k.titel}`).toMatch(/^(Anfragen|Termine|Fristen) · /);
   }
 });
+
+test('Termine bei 360 px: im Arbeitsbereich wird kein Text mit „…" gekuerzt', async ({ page, context }) => {
+  // Bis 2026-12-05 standen dort „Studio Bianchi …", „LUCID Registrierun…" und
+  // eine Zeitzeile, deren Uhrzeit hinter dem „…" verschwand.
+  await blockForeignHosts(page);
+  await resetMock(page);
+  await demoLogin(context, 'user');
+  await page.goto('/de/dashboard/termine', { waitUntil: 'domcontentloaded' });
+  await page.waitForLoadState('networkidle');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  for (const reiter of ['upcoming', 'past'] as const) {
+    if (reiter === 'past') await page.getByRole('tab').nth(1).click();
+    const gekuerzt = await page.locator('main').evaluate((main) =>
+      [...main.querySelectorAll<HTMLElement>('*')]
+        .filter((el) => getComputedStyle(el).textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth)
+        .map((el) => el.textContent?.slice(0, 60)));
+    expect(gekuerzt, `Reiter ${reiter}`).toEqual([]);
+  }
+});
