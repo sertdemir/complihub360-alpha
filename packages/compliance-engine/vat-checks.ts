@@ -13,7 +13,7 @@ import { EU27 } from './eu.js';
 import type { RuleSource } from './storage-rules.js';
 import { storageOf, storageRuleAnswers } from './evidence.js';
 import {
-  IMPORT_RULES, IMPORT_FOLLOW_UPS, importChecks, importQuestions, released, shipsFromOfStock,
+  IMPORT_RULES, IMPORT_FOLLOW_UPS, importChecks, importQuestions, released, shipsFromOfStock, destinationAloneNoLongerLikely,
   type ImportRuleAnswers, type ShipsFrom,
 } from './import-rules.js';
 import { OSS_RULES, ossChecks, ossQuestions, dispatchFromEstablishmentOfStock, type OssRuleAnswers } from './oss-rules.js';
@@ -157,4 +157,28 @@ export function vatChecksFor(answers: Answers, opts: { includeDrafts?: boolean; 
     rows.push({ key: c.rule_id, rule_id: c.rule_id, rule_version: c.rule_version, countries: c.countries, phase: c.phase, state: c.state, priority: c.priority, title: c.title, explanation: c.explanation, notes: c.notes, open: c.open.map(openText), sources: c.sources, draft: draftOf(c.rule_id) });
   }
   return rows;
+}
+
+/** Der offene Punkt, den die allgemeine VAT-Zeile dann nennt (`why.ask.<key>`). */
+export const VAT_BASIS_BEYOND_DESTINATION = 'vat_basis_beyond_destination';
+
+/** Die allgemeine Zeile "VAT Registration & Filing" ist nicht allein wegen des
+ *  Ziellands "likely" (Rueckmeldung der Mitgruenderin, 05.12.2026): Wird ein
+ *  Land ausschliesslich direkt aus einem Drittland beliefert und bewertet die
+ *  Einfuhrregel genau diesen Fall, bleibt die Zeile sichtbar, aber offen.
+ *
+ *  Unberuehrt bleiben: eine Zeile, die wegen des Sitzes dasteht; ein Land, in
+ *  dem das Unternehmen niedergelassen ist; ein Land mit eigenem Lagerbestand;
+ *  jede Zeile, die schon "confirmed" oder "open" ist. Ergibt sich aus anderen
+ *  Angaben eine Registrierungspflicht, traegt die Zeile sie weiter. */
+export function genericVatRowOpenByDirectImport(
+  answers: Answers,
+  row: { id: string; basis?: string | null; markets: string[]; state: string },
+  opts: { includeDrafts?: boolean } = {},
+): boolean {
+  if (row.id !== 'tax-vat-registration' || row.state !== 'likely' || row.basis === 'establishment' || !row.markets.length) return false;
+  const { s, stock } = common(answers);
+  const ia = importRuleAnswersOf(answers);
+  const est = s.establishment ?? [];
+  return row.markets.every((c) => !est.includes(c) && !stock.includes(c) && destinationAloneNoLongerLikely(ia, IMPORT_RULES, c, opts));
 }

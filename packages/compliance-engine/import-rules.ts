@@ -508,7 +508,7 @@ export function importChecks(a: ImportRuleAnswers, rules: ImportRule[] = IMPORT_
  *  allgemeine Zeile "VAT Registration & Filing" nicht mehr auf "likely" —
  *  aber erst, wenn eine freigegebene Einfuhrregel an ihre Stelle tritt.
  *  Andere begruendete VAT-Pflichten bleiben davon unberuehrt. */
-export function destinationAloneNoLongerLikely(a: ImportRuleAnswers, rules: ImportRule[] = IMPORT_RULES, country?: string): boolean {
+export function destinationAloneNoLongerLikely(a: ImportRuleAnswers, rules: ImportRule[] = IMPORT_RULES, country?: string, opts: { includeDrafts?: boolean } = {}): boolean {
   const eu = country ? [country] : [...a.currentMarkets, ...a.plannedMarkets].filter((c) => EU27.has(c));
-  return eu.length > 0 && eu.every((c) => routeOf(a, c) === 'non_eu') && importChecks(a, rules, []).some((c) => eu.every((x) => c.countries.includes(x)));
+  return eu.length > 0 && eu.every((c) => routeOf(a, c) === 'non_eu') && importChecks(a, rules, [], opts).some((c) => eu.every((x) => c.countries.includes(x)));
 }
