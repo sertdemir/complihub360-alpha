@@ -489,74 +489,130 @@ export function TermsPage() {
 // counsel (per-key classification, third parties, contact) are in
 // docs/legal/speicher-seite-2026-10-pruefauftrag.md.
 
-const STORAGE_KEYS: { name: string; scope: 'local' | 'session'; en: string; de: string }[] = [
+// ES und TR kamen am 06.12.2026 dazu (UI-Check 29.11.: Tabelle nur DE/EN). Der
+// Fliesstext der Seite bleibt fuer ES und TR englisch wie auf den anderen
+// Rechtsseiten; uebersetzt ist nur diese Tabelle, weil sie Verhalten beschreibt
+// und keine Rechtsauffassung. Wortwahl nach den Sprachdateien (Knopftexte
+// woertlich: common:states.actions.*, auth:setPassword.later).
+type StorageLang = 'en' | 'de' | 'es' | 'tr';
+const STORAGE_LANGS: readonly StorageLang[] = ['en', 'de', 'es', 'tr'];
+const STORAGE_HEAD: Record<StorageLang, { key: string; storage: string; purpose: string }> = {
+  en: { key: 'Key', storage: 'Storage', purpose: 'Purpose' },
+  de: { key: 'Schlüssel', storage: 'Ablage', purpose: 'Zweck' },
+  es: { key: 'Clave', storage: 'Almacenamiento', purpose: 'Finalidad' },
+  tr: { key: 'Anahtar', storage: 'Depolama', purpose: 'Amaç' },
+};
+
+const STORAGE_KEYS: ({ name: string; scope: 'local' | 'session' } & Record<StorageLang, string>)[] = [
   // Anmeldung: schreibt das Supabase-SDK selbst (lib/supabase.ts, persistSession,
   // flowType 'pkce'); „…" steht fuer die Projektkennung im Namen.
   { name: 'sb-…-auth-token', scope: 'local',
     en: 'Your sign-in. Keeps you signed in and is sent with each request so we know it is you. Removed when you sign out.',
-    de: 'Ihre Anmeldung. Hält Sie angemeldet und wird bei jeder Anfrage mitgeschickt, damit wir wissen, dass Sie es sind. Wird beim Abmelden entfernt.' },
+    de: 'Ihre Anmeldung. Hält Sie angemeldet und wird bei jeder Anfrage mitgeschickt, damit wir wissen, dass Sie es sind. Wird beim Abmelden entfernt.',
+    es: 'Su inicio de sesión. Le mantiene con la sesión iniciada y se envía con cada petición para que sepamos que es usted. Se elimina al cerrar sesión.',
+    tr: 'Girişiniz. Oturumunuzu açık tutar ve siz olduğunuzu bilmemiz için her istekle birlikte gönderilir. Çıkış yaptığınızda silinir.' },
   { name: 'sb-…-auth-token-code-verifier', scope: 'local',
     en: 'A one-time check value while you sign in with an e-mail link. Used once to complete the sign-in.',
-    de: 'Ein einmaliger Prüfwert, während Sie sich per E-Mail-Link anmelden. Wird einmal verwendet, um die Anmeldung abzuschließen.' },
+    de: 'Ein einmaliger Prüfwert, während Sie sich per E-Mail-Link anmelden. Wird einmal verwendet, um die Anmeldung abzuschließen.',
+    es: 'Un valor de comprobación de un solo uso mientras inicia sesión con un enlace por correo electrónico. Se usa una vez para completar el inicio de sesión.',
+    tr: 'E-posta bağlantısıyla giriş yaparken kullanılan tek seferlik bir doğrulama değeri. Girişi tamamlamak için bir kez kullanılır.' },
   { name: 'ch360_logout_at', scope: 'local',
     en: 'When you last signed out, so other open tabs do not mistake it for an expired session. Only read for ten seconds.',
-    de: 'Zeitpunkt Ihrer letzten Abmeldung, damit andere offene Tabs sie nicht für eine abgelaufene Sitzung halten. Wird nur zehn Sekunden lang ausgewertet.' },
+    de: 'Zeitpunkt Ihrer letzten Abmeldung, damit andere offene Tabs sie nicht für eine abgelaufene Sitzung halten. Wird nur zehn Sekunden lang ausgewertet.',
+    es: 'El momento en que cerró sesión por última vez, para que otras pestañas abiertas no lo confundan con una sesión caducada. Solo se tiene en cuenta durante diez segundos.',
+    tr: 'En son ne zaman çıkış yaptığınız; böylece açık olan diğer sekmeler bunu süresi dolmuş bir oturum sanmaz. Yalnızca on saniye boyunca dikkate alınır.' },
   { name: 'ch360_return_to', scope: 'local',
     en: 'The page you were on when your session expired, so you return there after signing in. Deleted once used, ignored after one hour.',
-    de: 'Die Seite, auf der Ihre Sitzung abgelaufen ist, damit Sie nach der Anmeldung dorthin zurückkehren. Wird nach Gebrauch gelöscht und nach einer Stunde nicht mehr beachtet.' },
+    de: 'Die Seite, auf der Ihre Sitzung abgelaufen ist, damit Sie nach der Anmeldung dorthin zurückkehren. Wird nach Gebrauch gelöscht und nach einer Stunde nicht mehr beachtet.',
+    es: 'La página en la que estaba cuando caducó su sesión, para que vuelva a ella después de iniciar sesión. Se elimina una vez usada y se ignora pasada una hora.',
+    tr: 'Oturumunuzun süresi dolduğunda bulunduğunuz sayfa; giriş yaptıktan sonra oraya dönmeniz için. Kullanıldıktan sonra silinir, bir saat sonra dikkate alınmaz.' },
   { name: 'ch360_session_expired', scope: 'session',
     en: 'A note that your session has expired, with your e-mail address, so the sign-in page can say so and fill in the address. Cleared when you close the tab.',
-    de: 'Ein Hinweis, dass Ihre Sitzung abgelaufen ist, mit Ihrer E-Mail-Adresse, damit die Anmeldeseite das sagen und die Adresse vorbelegen kann. Wird beim Schließen des Tabs verworfen.' },
+    de: 'Ein Hinweis, dass Ihre Sitzung abgelaufen ist, mit Ihrer E-Mail-Adresse, damit die Anmeldeseite das sagen und die Adresse vorbelegen kann. Wird beim Schließen des Tabs verworfen.',
+    es: 'Un aviso de que su sesión ha caducado, con su dirección de correo electrónico, para que la página de inicio de sesión pueda indicarlo y rellenar la dirección. Se borra al cerrar la pestaña.',
+    tr: 'Oturumunuzun süresinin dolduğuna dair, e-posta adresinizi de içeren bir not; böylece giriş sayfası bunu belirtebilir ve adresi doldurabilir. Sekmeyi kapattığınızda silinir.' },
   // components/user/SetPasswordPrompt.tsx (Canvas-Wahl L3-A, 28.11.2026).
   { name: 'ch360_pw_prompt_later', scope: 'local',
     en: 'A note that you chose “Later” when asked to set a password, with your account ID and the time of that sign-in, so the window stays closed until your next sign-in.',
-    de: 'Ein Hinweis, dass Sie beim Festlegen eines Passworts „Später“ gewählt haben, mit Ihrer Kontokennung und dem Zeitpunkt dieser Anmeldung, damit das Fenster bis zur nächsten Anmeldung geschlossen bleibt.' },
+    de: 'Ein Hinweis, dass Sie beim Festlegen eines Passworts „Später“ gewählt haben, mit Ihrer Kontokennung und dem Zeitpunkt dieser Anmeldung, damit das Fenster bis zur nächsten Anmeldung geschlossen bleibt.',
+    es: 'Un aviso de que eligió «Más tarde» cuando se le pidió establecer una contraseña, con el identificador de su cuenta y el momento de ese inicio de sesión, para que la ventana permanezca cerrada hasta su próximo inicio de sesión.',
+    tr: 'Şifre belirlemeniz istendiğinde “Daha sonra” seçeneğini seçtiğinize dair, hesap kimliğinizi ve o girişin zamanını içeren bir not; böylece pencere bir sonraki girişinize kadar kapalı kalır.' },
   { name: 'ch360_beta_declined', scope: 'session',
     en: 'A note that you declined the beta agreement, so the Risk Map can explain what works without it. Cleared when you dismiss the notice or close the tab.',
-    de: 'Ein Hinweis, dass Sie die Beta-Vereinbarung abgelehnt haben, damit die Risk Map sagen kann, was ohne sie geht. Wird verworfen, wenn Sie den Hinweis oder den Tab schließen.' },
+    de: 'Ein Hinweis, dass Sie die Beta-Vereinbarung abgelehnt haben, damit die Risk Map sagen kann, was ohne sie geht. Wird verworfen, wenn Sie den Hinweis oder den Tab schließen.',
+    es: 'Un aviso de que rechazó el acuerdo de la beta, para que la Risk Map pueda explicar qué funciona sin él. Se borra cuando descarta el aviso o cierra la pestaña.',
+    tr: 'Beta sözleşmesini reddettiğinize dair bir not; böylece Risk Map onsuz nelerin çalıştığını açıklayabilir. Bildirimi ya da sekmeyi kapattığınızda silinir.' },
   { name: 'ch360_last_profile', scope: 'local',
     en: 'Your most recent wizard answers, so the Risk Map can be restored when you come back.',
-    de: 'Ihre zuletzt im Assistenten gemachten Angaben, damit die Risk Map beim Wiederkommen erhalten bleibt.' },
+    de: 'Ihre zuletzt im Assistenten gemachten Angaben, damit die Risk Map beim Wiederkommen erhalten bleibt.',
+    es: 'Sus respuestas más recientes en el asistente, para que la Risk Map pueda restaurarse cuando vuelva.',
+    tr: 'Sihirbazdaki en son yanıtlarınız; geri döndüğünüzde Risk Map yeniden yüklenebilsin diye.' },
   { name: 'ch360_guest_key', scope: 'local',
     en: 'A random identifier that lets sessions be saved before you register. Not linked to a name or e-mail.',
-    de: 'Eine Zufallskennung, mit der Sitzungen schon vor der Registrierung gespeichert werden. Ohne Bezug zu Name oder E-Mail.' },
+    de: 'Eine Zufallskennung, mit der Sitzungen schon vor der Registrierung gespeichert werden. Ohne Bezug zu Name oder E-Mail.',
+    es: 'Un identificador aleatorio que permite guardar sesiones antes de que se registre. No está vinculado a un nombre ni a un correo electrónico.',
+    tr: 'Kaydolmadan önce oturumların kaydedilmesini sağlayan rastgele bir tanımlayıcı. Bir ad ya da e-posta ile ilişkilendirilmez.' },
   { name: 'ch360_adopted_for', scope: 'local',
     en: 'Records that a guest session has already been transferred to your account, to avoid doing it twice.',
-    de: 'Hält fest, dass eine Gast-Sitzung bereits Ihrem Konto zugeordnet wurde, damit das nicht doppelt geschieht.' },
+    de: 'Hält fest, dass eine Gast-Sitzung bereits Ihrem Konto zugeordnet wurde, damit das nicht doppelt geschieht.',
+    es: 'Registra que una sesión de invitado ya se ha transferido a su cuenta, para no hacerlo dos veces.',
+    tr: 'Bir misafir oturumunun hesabınıza zaten aktarıldığını kaydeder; böylece bu iki kez yapılmaz.' },
   { name: 'ch360_keep_waiting', scope: 'local',
     en: 'Requests for which you chose “Keep Waiting”, so that reminder stays hidden. Only in this browser.',
-    de: 'Anfragen, bei denen Sie „Weiter warten“ gewählt haben, damit dieser Hinweis ausgeblendet bleibt. Nur in diesem Browser.' },
+    de: 'Anfragen, bei denen Sie „Weiter warten“ gewählt haben, damit dieser Hinweis ausgeblendet bleibt. Nur in diesem Browser.',
+    es: 'Solicitudes en las que eligió «Seguir esperando», para que ese aviso permanezca oculto. Solo en este navegador.',
+    tr: '“Beklemeye devam et” seçeneğini seçtiğiniz talepler; böylece o not gizli kalır. Yalnızca bu tarayıcıda.' },
   // components/results/AreaInfoNeeded.tsx (Canvas-Wahl 5A, 28.11.2026).
   { name: 'ch360_info_later', scope: 'local',
     en: 'Areas of a Risk Map for which you chose “Do This Later”, so that note stays folded into one line. Only in this browser.',
-    de: 'Bereiche einer Risk Map, bei denen Sie „Später erledigen“ gewählt haben, damit dieser Hinweis auf eine Zeile eingeklappt bleibt. Nur in diesem Browser.' },
+    de: 'Bereiche einer Risk Map, bei denen Sie „Später erledigen“ gewählt haben, damit dieser Hinweis auf eine Zeile eingeklappt bleibt. Nur in diesem Browser.',
+    es: 'Áreas de una Risk Map en las que eligió «Hacerlo más tarde», para que esa nota permanezca plegada en una línea. Solo en este navegador.',
+    tr: 'Bir Risk Map içinde “Daha sonra yap” seçeneğini seçtiğiniz alanlar; böylece o not tek satıra katlanmış kalır. Yalnızca bu tarayıcıda.' },
   { name: 'ch360_booking_confirmed_<id>', scope: 'session',
     en: 'The confirmation of a booking you have just made, including your message, so the page survives a reload. Cleared when you close the tab.',
-    de: 'Die Bestätigung einer gerade getätigten Buchung samt Ihrer Nachricht, damit die Seite ein Neuladen übersteht. Wird beim Schließen des Tabs verworfen.' },
+    de: 'Die Bestätigung einer gerade getätigten Buchung samt Ihrer Nachricht, damit die Seite ein Neuladen übersteht. Wird beim Schließen des Tabs verworfen.',
+    es: 'La confirmación de una reserva que acaba de hacer, incluido su mensaje, para que la página resista una recarga. Se borra al cerrar la pestaña.',
+    tr: 'Az önce aldığınız bir randevunun, mesajınızı da içeren onayı; böylece sayfa yeniden yüklendiğinde kaybolmaz. Sekmeyi kapattığınızda silinir.' },
   { name: 'ch360-theme', scope: 'local',
     en: 'Your light/dark mode choice.',
-    de: 'Ihre Auswahl zwischen hellem und dunklem Erscheinungsbild.' },
+    de: 'Ihre Auswahl zwischen hellem und dunklem Erscheinungsbild.',
+    es: 'Su elección entre modo claro y oscuro.',
+    tr: 'Açık ve koyu görünüm arasındaki seçiminiz.' },
   { name: 'i18nextLng', scope: 'local',
     en: 'Your language choice, so it survives a page reload.',
-    de: 'Ihre Sprachwahl, damit sie einen Seitenwechsel übersteht.' },
+    de: 'Ihre Sprachwahl, damit sie einen Seitenwechsel übersteht.',
+    es: 'Su elección de idioma, para que se conserve al recargar la página.',
+    tr: 'Dil seçiminiz; sayfa yeniden yüklendiğinde korunması için.' },
   { name: 'ch360_assistant', scope: 'local',
     en: 'Switch for the VAT assistant, set only if you open a link carrying that parameter.',
-    de: 'Schalter für den USt-Assistenten, wird nur gesetzt, wenn Sie einen Link mit diesem Parameter öffnen.' },
+    de: 'Schalter für den USt-Assistenten, wird nur gesetzt, wenn Sie einen Link mit diesem Parameter öffnen.',
+    es: 'Interruptor del Asistente de IVA; solo se establece si abre un enlace que lleva ese parámetro.',
+    tr: 'KDV Asistanı için açma kapama ayarı; yalnızca bu parametreyi taşıyan bir bağlantıyı açarsanız yazılır.' },
   { name: 'ch360_rule_preview', scope: 'local',
     en: 'Switch for a test view of checks that are not released yet. Set only on our test sites, and only if you open a link carrying that parameter.',
-    de: 'Schalter für eine Testansicht noch nicht freigegebener Prüfpunkte. Wird nur auf unseren Testseiten gesetzt und nur, wenn Sie einen Link mit diesem Parameter öffnen.' },
+    de: 'Schalter für eine Testansicht noch nicht freigegebener Prüfpunkte. Wird nur auf unseren Testseiten gesetzt und nur, wenn Sie einen Link mit diesem Parameter öffnen.',
+    es: 'Interruptor de una vista de prueba de comprobaciones que aún no están aprobadas. Solo se establece en nuestros sitios de prueba, y solo si abre un enlace que lleva ese parámetro.',
+    tr: 'Henüz onaylanmamış kontrollerin test görünümü için açma kapama ayarı. Yalnızca test sitelerimizde ve yalnızca bu parametreyi taşıyan bir bağlantıyı açarsanız yazılır.' },
   { name: 'c360_nav_domains_open', scope: 'local',
     en: 'Whether the compliance areas in the side menu are expanded.',
-    de: 'Ob die Compliance-Bereiche im Seitenmenü aufgeklappt sind.' },
+    de: 'Ob die Compliance-Bereiche im Seitenmenü aufgeklappt sind.',
+    es: 'Si las áreas de cumplimiento del menú lateral están desplegadas.',
+    tr: 'Yan menüdeki uyum alanlarının açık olup olmadığı.' },
   { name: 'c360_chunk_reload_at', scope: 'session',
     en: 'When the page last reloaded itself after an update, so it never does so in a loop. Cleared when you close the tab.',
-    de: 'Zeitpunkt, zu dem sich die Seite nach einem Update zuletzt selbst neu geladen hat, damit das nie in einer Schleife geschieht. Wird beim Schließen des Tabs verworfen.' },
+    de: 'Zeitpunkt, zu dem sich die Seite nach einem Update zuletzt selbst neu geladen hat, damit das nie in einer Schleife geschieht. Wird beim Schließen des Tabs verworfen.',
+    es: 'El momento en que la página se recargó por sí sola por última vez tras una actualización, para que nunca lo haga en bucle. Se borra al cerrar la pestaña.',
+    tr: 'Sayfanın bir güncellemeden sonra kendini en son ne zaman yeniden yüklediği; böylece bunu asla döngü halinde yapmaz. Sekmeyi kapattığınızda silinir.' },
   { name: 'complihub360.compliance.country', scope: 'session',
     en: 'The country you selected on the compliance areas page. Cleared when you close the tab.',
-    de: 'Das auf der Seite „Compliance-Bereiche" gewählte Land. Wird beim Schließen des Tabs verworfen.' },
+    de: 'Das auf der Seite „Compliance-Bereiche" gewählte Land. Wird beim Schließen des Tabs verworfen.',
+    es: 'El país que seleccionó en la página de áreas de cumplimiento. Se borra al cerrar la pestaña.',
+    tr: 'Uyum alanları sayfasında seçtiğiniz ülke. Sekmeyi kapattığınızda silinir.' },
   { name: 'demo_is_logged_in, demo_user_role, demo_user_name', scope: 'local',
     en: 'Demo login state. Only written in demo mode, never in the production build. There, the role is sent along with requests.',
-    de: 'Zustand des Demo-Logins. Wird nur im Demo-Modus geschrieben, nie im Produktivstand. Dort wird die Rolle bei Anfragen mitgeschickt.' },
+    de: 'Zustand des Demo-Logins. Wird nur im Demo-Modus geschrieben, nie im Produktivstand. Dort wird die Rolle bei Anfragen mitgeschickt.',
+    es: 'Estado del inicio de sesión de demostración. Solo se escribe en el modo demo, nunca en la versión de producción. Allí, el rol se envía junto con las peticiones.',
+    tr: 'Demo girişinin durumu. Yalnızca demo modunda yazılır, canlı sürümde asla yazılmaz. Orada rol, isteklerle birlikte gönderilir.' },
 ];
 
 // Unter sm steht jeder Eintrag als Block: Schluessel, Ablage, Zweck untereinander.
@@ -565,15 +621,16 @@ const STORAGE_KEYS: { name: string; scope: 'local' | 'session'; en: string; de: 
 // senkrechte Zeichenkette aus dem Bild (UI-Check 2026-11-29). Es bleibt EINE
 // Tabelle: die Zellen werden per CSS umgestellt, die Kopfzeile ist unter sm
 // nur fuer Screenreader da, und ab sm sieht alles aus wie vorher.
-function StorageTable({ de }: { de: boolean }) {
+function StorageTable({ lang }: { lang: StorageLang }) {
+  const head = STORAGE_HEAD[lang];
   return (
     <div className="sm:overflow-x-auto">
       <table className="block w-full border-collapse text-left text-[13px] sm:table">
         <thead className="max-sm:sr-only">
           <tr className="border-b border-stroke-subtle text-fg-tertiary">
-            <th className="py-2 pr-4 font-medium">{de ? 'Schlüssel' : 'Key'}</th>
-            <th className="py-2 pr-4 font-medium">{de ? 'Ablage' : 'Storage'}</th>
-            <th className="py-2 font-medium">{de ? 'Zweck' : 'Purpose'}</th>
+            <th className="py-2 pr-4 font-medium">{head.key}</th>
+            <th className="py-2 pr-4 font-medium">{head.storage}</th>
+            <th className="py-2 font-medium">{head.purpose}</th>
           </tr>
         </thead>
         <tbody className="block sm:table-row-group">
@@ -583,7 +640,7 @@ function StorageTable({ de }: { de: boolean }) {
               <td className="block whitespace-nowrap text-[12px] text-fg-tertiary sm:table-cell sm:py-2.5 sm:pr-4 sm:text-[13px]">
                 {k.scope === 'local' ? 'localStorage' : 'sessionStorage'}
               </td>
-              <td className="mt-1.5 block text-fg-secondary sm:mt-0 sm:table-cell sm:py-2.5">{de ? k.de : k.en}</td>
+              <td className="mt-1.5 block text-fg-secondary sm:mt-0 sm:table-cell sm:py-2.5">{k[lang]}</td>
             </tr>
           ))}
         </tbody>
@@ -621,7 +678,7 @@ export function CookiePage() {
             das ihre Aufgabe ist: Ihre Anmeldung und die Gast-Kennung. Alle anderen verlassen Ihr Gerät nicht — außer den
             Demo-Einträgen, die es nur im Demo-Modus gibt.
           </p>
-          <StorageTable de />
+          <StorageTable lang="de" />
         </Section>
         <Section heading={t('cookies.headings.purposes')}>
           <p>
@@ -692,7 +749,8 @@ export function CookiePage() {
           that is their job: your sign-in and the guest key. All others stay on your device, apart from the demo entries,
           which only exist in demo mode.
         </p>
-        <StorageTable de={false} />
+        {/* ES und TR: der Text drumherum bleibt englisch, die Tabelle steht in der Sprache der Seite. */}
+        <StorageTable lang={STORAGE_LANGS.find((l) => l === locale) ?? 'en'} />
       </Section>
       <Section heading={t('cookies.headings.purposes')}>
         <p>
