@@ -55,7 +55,7 @@ export interface ReviewDossier {
   matrix: MatrixRow[];
   checklist: ChecklistItem[];
   evidence: ReviewEvidence[];
-  registry: { vat: { vat_id: string | null; status: string | null; checked_at: string | null } };
+  registry: { vat: { vat_id: string | null; status: string | null; checked_at: string | null; issuing_country?: string | null; id_type?: string | null } };
   agreements: Agreement[];
   required_agreements: string[];
   open_requests: EvidenceRequest[];

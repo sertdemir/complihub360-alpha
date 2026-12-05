@@ -10,7 +10,8 @@ import { Tag } from '../../components/ui/Tag';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { MaterialEventCard } from '../../components/provider/MaterialEventCard';
-import { fetchVerification, uploadEvidence, type ChecklistItem, type CoverageStatus, type EvidenceRequest, type EvidenceType, type LifecycleStatus, type MatrixCell, type Verification } from '../../api/application';
+import { fetchVerification, uploadEvidence, type ChecklistItem, type CoverageStatus, type EvidenceRequest, type EvidenceType, type LifecycleStatus, type MatrixCell, type Verification } from '../../api/application';import { TaxIdForm } from '../../components/provider/TaxIdForm';
+
 
 // ─── Provider · Verification Center ──────────────────────────────────────────
 // Figma "Provider · Verification Center v2", Canvas-Wahl 5B: die Matrix
@@ -76,7 +77,7 @@ function RequestRow({ r, serviceName, locale, onDone }: { r: EvidenceRequest; se
     setBusy(true); setError(null);
     try {
       await uploadEvidence(file, {
-        evidence_type: r.evidence_type as Exclude<EvidenceType, 'vat_id'>,
+        evidence_type: r.evidence_type as EvidenceType,
         supports_countries: r.country_code ? [r.country_code] : [],
         supports_service_codes: r.service_code ? [r.service_code] : [],
         request_id: r.id,
@@ -103,6 +104,8 @@ function RequestRow({ r, serviceName, locale, onDone }: { r: EvidenceRequest; se
           </p>
           <p className="mt-2 text-[13px] leading-relaxed text-fg-secondary">{r.message}</p>
           {error && <p role="alert" className="mt-2 text-[12px] text-error-600">{error}</p>}
+          {/* Die Steuer-ID ist eine Angabe, kein Upload: Land, Art, Nummer. */}
+          {r.evidence_type === 'vat_id' && <TaxIdForm idPrefix={`request-${r.id}-tax`} requestId={r.id} onDone={onDone} />}
         </div>
         {uploadable && (
           <div className="shrink-0">

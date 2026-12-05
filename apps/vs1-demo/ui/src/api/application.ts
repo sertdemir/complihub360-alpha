@@ -18,6 +18,7 @@ export type LifecycleStatus =
 
 export type CoverageStatus = 'pending' | 'approved' | 'rejected' | 'limited' | 'suspended' | 'expired';
 export type ServiceStatus = 'draft' | 'pending_verification' | 'approved' | 'limited' | 'paused' | 'retired';
+export type TaxIdType = 'vat' | 'tax_number' | 'other';
 export type EvidenceType = 'incorporation' | 'vat_id' | 'insurance' | 'representative_identity' | 'professional_licence';
 export type ChecklistState = 'missing' | 'uploading' | 'received' | 'reviewed' | 'rejected' | 'expired';
 export type AgreementType = 'provider_agreement' | 'privacy_notice' | 'billing_authorization' | 'commercial_terms';
@@ -70,6 +71,9 @@ export interface Evidence {
   upload_confirmed: boolean;
   uploaded_at: string | null;
   identifier: string | null;
+  /** Nur bei der Angabe zur Steuer-ID: Ausstellungsland und Art der Kennung. */
+  issuing_country?: string | null;
+  identifier_type?: TaxIdType | null;
   expires_at: string | null;
   supports_countries: string[];
   supports_service_codes: string[];
@@ -178,7 +182,8 @@ export interface UploadTicket {
 }
 
 export interface EvidenceMeta {
-  evidence_type: Exclude<EvidenceType, 'vat_id'>;
+  /** `vat_id` ist hier der freiwillige Beleg zur Steuer-ID; die Angabe selbst geht ueber submitTaxId. */
+  evidence_type: EvidenceType;
   supports_service_codes?: string[];
   supports_countries?: string[];
   issuing_authority?: string;
@@ -210,8 +215,14 @@ export interface RegistryResult {
   vat: { status: 'valid' | 'invalid' | 'unsupported' | 'unavailable'; vat_id: string; country_code: string; name: string | null; checked_at: string };
 }
 
-export async function checkVatRegistry(vatId: string, providerKey?: string): Promise<RegistryResult> {
-  return apiFetch<RegistryResult>(`/api/v1/provider/${await key(providerKey)}/evidence/registry`, { method: 'POST', body: JSON.stringify({ evidence_type: 'vat_id', vat_id: vatId }) });
+/** Die Steuer-ID als Angabe: Ausstellungsland, Art, Nummer. Sie steht danach
+ *  auf "eingegangen", bis das Pruefteam entscheidet. Mit `request_id`
+ *  beantwortet sie genau diese Nachfrage. */
+export async function submitTaxId(input: { issuing_country: string; id_type: TaxIdType; number: string; request_id?: string }, providerKey?: string): Promise<RegistryResult> {
+  return apiFetch<RegistryResult>(`/api/v1/provider/${await key(providerKey)}/evidence/registry`, {
+    method: 'POST',
+    body: JSON.stringify({ evidence_type: 'vat_id', vat_id: input.number, id_type: input.id_type, issuing_country: input.issuing_country, ...(input.request_id ? { request_id: input.request_id } : {}) }),
+  });
 }
 
 export async function acceptAgreement(input: { agreement_type: AgreementType; version: string; language: string; accepted_by_name: string; accepted_by_title?: string }, providerKey?: string): Promise<void> {
