@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { vatQuestionsFor, vatChecksFor, importRuleAnswersOf, ossRuleAnswersOf, VAT_ROUTE } from '../vat-checks';
+import { vatQuestionsFor, vatChecksFor, importRuleAnswersOf, ossRuleAnswersOf, genericVatRowOpenByDirectImport, VAT_ROUTE } from '../vat-checks';
 import { EU_DIRECT_IMPORT_VAT_IOSS as A, DE_IMPORT_VAT_PLACE_OF_SUPPLY as B } from '../import-rules';
 import { EU_INTRA_DISTANCE_SALES_OSS as C } from '../oss-rules';
 
@@ -73,5 +73,38 @@ describe('rows for the Risk Map', () => {
     expect(rows.map((r) => r.key)).toEqual([A.id, `${B.id}:imported_elsewhere`]);
     expect(rows[1].countries).toEqual(['DE']);
     expect(rows[1].rule_version).toBe(B.version);
+  });
+});
+
+// Nachtest der Mitgruenderin (05.12.2026, Build a6299eb9): US-Onlinehaendler,
+// Direktversand aus den USA an deutsche Privatkunden, kein EU-Lager, der Kunde
+// schuldet die Einfuhrumsatzsteuer, der Einfuhrort ist offen.
+describe('the generic VAT row is not "likely" because of the destination alone', () => {
+  const us = (over: Record<string, unknown> = {}, country = 'US', markets = ['DE']) => ({
+    country, markets,
+    details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], stock: ['US'], ruleInputs: { [`${A.id}.import_vat_debtor`]: 'customer' }, ...over },
+  });
+  const row = { id: 'tax-vat-registration', basis: null, markets: ['DE'], state: 'likely' };
+  it('opens the row for direct shipments from outside the EU, where the import rule is in effect', () => {
+    expect(genericVatRowOpenByDirectImport(us(), row, preview)).toBe(true);
+    // Die Hinweise der Einfuhrregel bleiben daneben stehen, der Einfuhrort offen.
+    const a = vatChecksFor(us({ ruleInputs: { [`${A.id}.intrinsic_value`]: 'over_150', [`${A.id}.import_vat_debtor`]: 'customer' } }), preview)[0];
+    expect(a.rule_id).toBe(A.id);
+    expect(a.open.some((o) => o.includes('imported in Germany or in another EU country'))).toBe(true);
+  });
+  it('changes nothing while the import rule is a draft and the test view is off', () => {
+    expect(genericVatRowOpenByDirectImport(us(), row)).toBe(false);
+  });
+  it('leaves every other basis for a registration alone', () => {
+    expect(genericVatRowOpenByDirectImport(us(), { ...row, state: 'confirmed' }, preview)).toBe(false);
+    expect(genericVatRowOpenByDirectImport(us(), { ...row, basis: 'establishment' }, preview)).toBe(false);
+    expect(genericVatRowOpenByDirectImport(us({ establishment: ['US', 'DE'] }), row, preview)).toBe(false);
+    expect(genericVatRowOpenByDirectImport(us({ stock: ['US', 'DE'], ruleInputs: { [`${VAT_ROUTE}@DE`]: 'non_eu' } }), row, preview)).toBe(false);
+    expect(genericVatRowOpenByDirectImport(us({ stock: ['DE'] }), row, preview)).toBe(false);
+    expect(genericVatRowOpenByDirectImport(us({ channels: ['marketplaces'] }), row, preview)).toBe(false);
+    expect(genericVatRowOpenByDirectImport(us(), { ...row, id: 'tax-corporate' }, preview)).toBe(false);
+  });
+  it('a route that is both or not sure does not open the row', () => {
+    for (const r of ['both', 'not_sure']) expect(genericVatRowOpenByDirectImport(us({ stock: ['US', 'FR'], ruleInputs: { [`${VAT_ROUTE}@DE`]: r } }), row, preview)).toBe(false);
   });
 });
