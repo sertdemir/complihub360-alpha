@@ -100,7 +100,7 @@ export function OverviewPage() {
               </div>
             </section>
 
-            <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
               <UpcomingCard data={data} t={t} locale={locale} allTo={`${base}/termine`} />
               <AccountCard data={data} t={t} locale={locale} />
             </div>

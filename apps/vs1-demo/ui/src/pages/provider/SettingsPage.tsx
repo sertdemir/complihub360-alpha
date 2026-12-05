@@ -161,7 +161,7 @@ export function SettingsPage() {
           <p className="mt-1 max-w-3xl text-body-sm leading-relaxed text-fg-secondary">{t('settings.subtitle')}</p>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[200px,1fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[200px,1fr]">
           <nav aria-label={t('settings.navLabel')} className="lg:sticky lg:top-6 lg:self-start">
             <ul className="flex flex-wrap gap-1 lg:flex-col lg:gap-0.5">
               {SECTIONS.filter((s) => s.id !== 'integration' || apiEligible).map((s) => (
@@ -353,7 +353,7 @@ export function MatchmakingPanel() {
         <p className="text-[12px] text-fg-secondary">{[t('settings.previewAreas'), region.trim(), activeSince != null ? t('settings.previewActiveSince', { year: activeSince }) : ''].filter(Boolean).join(' · ')}</p>
         <p className="mt-1.5 text-[11px] text-fg-tertiary dark:text-fg-secondary">{t('settings.previewNote')}</p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label htmlFor="mm-region" className="mb-1 block text-[12px] font-medium text-fg-secondary">{t('settings.regionLabel')}</label>
           <Input id="mm-region" value={region} onChange={(e) => { setRegion(e.target.value); setRegionHint(null); }}

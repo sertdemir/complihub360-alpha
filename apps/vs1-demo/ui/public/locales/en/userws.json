@@ -266,6 +266,7 @@
     "markAllRead": "Mark all as read",
     "filterAll": "All · {{count}}",
     "filterUnread": "Unread · {{count}}",
+    "unreadMark": "Unread",
     "chip": {
       "request": "Requests",
       "termine": "Appointments",

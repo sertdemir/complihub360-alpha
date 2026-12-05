@@ -131,7 +131,7 @@ export function BrandCodePreview() {
 
         {/* Cards row — stagger reveal */}
         <motion.div
-          className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+          className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
           variants={{ show: { transition: { staggerChildren: 0.14 } } }}
           initial="hidden"
           whileInView="show"

@@ -471,7 +471,7 @@ export function SessionSnapshot({
             {/* Kennzahl-Ringe wie auf dem Dashboard (Nutzer-Vorgabe
                 2026-09-05): ohne Karte, Zahl nur im Kreis. */}
             {kpis && (
-              <motion.div variants={ITEM} className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-3">
+              <motion.div variants={ITEM} className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-3">
                 <KpiRing
                   on={entered}
                   title={t('snapshot.kpiTotal')}

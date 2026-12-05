@@ -165,7 +165,7 @@ export function HowItWorksPage() {
               {t('howItWorks.closing.title')}
             </h2>
           </Reveal>
-          <Stagger stagger={0.16} className="mt-8 grid gap-4 md:grid-cols-2">
+          <Stagger stagger={0.16} className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
             <InfoCard base="cost" icon={<Wallet size={44} strokeWidth={1.6} className="shrink-0 text-fg-brand" aria-hidden />} />
             <InfoCard base="privacy" icon={<Lock size={44} strokeWidth={1.6} className="shrink-0 text-fg-brand" aria-hidden />} />
           </Stagger>

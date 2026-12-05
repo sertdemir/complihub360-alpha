@@ -347,7 +347,7 @@ export function UserHomePage() {
               Die vier Ringe sind weg: ihre Farben erklaerte nichts, und "Hohes
               Risiko" war eine Teilmenge von "Offene Pflichten". Jetzt: jedes
               Kaestchen ein Ding, jede Farbe mit ihrem Wort daneben. */}
-          <div className="mt-6 grid gap-x-12 gap-y-7 md:grid-cols-2 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="mt-6 grid grid-cols-1 gap-x-12 gap-y-7 md:grid-cols-2 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
             <div>
               <div className="flex items-baseline gap-3">
                 <p className="text-[10px] font-extrabold uppercase tracking-[0.09em] text-fg-brand">{t('home.kpiDuties')}</p>

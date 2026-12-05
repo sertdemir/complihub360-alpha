@@ -50,10 +50,18 @@ figma.connect(
   EntityCard,
   "https://www.figma.com/design/a4BeKbsBGoHkcudhKXUJTl?node-id=672-176",
   {
+    // Figma "Meta" ist im Desktop-Aufbau die Randspalte (trailing), im
+    // Mobile-Aufbau die Fusszeile (footer). Der Code nimmt beides entgegen und
+    // zeigt je Layout das Passende.
     props: {
       name: figma.string("Title"),
       meta: figma.string("Subtitle"),
+      footer: figma.string("Meta"),
+      layout: figma.enum("Layout", { Desktop: "desktop", Mobile: "mobile" }),
+      unread: figma.enum("State", { Unread: true, Default: false }),
     },
-    example: ({ name, meta }) => <EntityCard name={name} meta={meta} interactive />,
+    example: ({ name, meta, footer, layout, unread }) => (
+      <EntityCard name={name} meta={meta} footer={footer} trailing={footer} layout={layout} unread={unread} interactive />
+    ),
   }
 );

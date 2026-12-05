@@ -116,7 +116,7 @@ export function AiGovernancePage() {
           </h2>
           <p className="mt-3 text-body leading-relaxed text-fg-secondary">{t('aiGov.behaviour.lead')}</p>
         </Reveal>
-        <div className="mt-8 grid gap-x-14 tablet:grid-cols-2">
+        <div className="mt-8 grid grid-cols-1 gap-x-14 tablet:grid-cols-2">
           {Array.from({ length: PROMISE_COUNT }, (_, i) => (
             <Reveal
               key={i}
