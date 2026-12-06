@@ -34,7 +34,7 @@ import { activeSinceMax, parseActiveSince } from '../../lib/activeSince';
 // lib/serverErrors.ts, hier nur die Anzeige.
 function SaveFailureView({ failure, heading, className = '' }: { failure: SaveFailure; heading: string; className?: string }) {
   const { t } = useTranslation('providerws');
-  if (failure.kind === 'text') return <p role="alert" className={`text-[12px] text-error-700 dark:text-red-300 ${className}`}>{failure.text}</p>;
+  if (failure.kind === 'text') return <p role="alert" className={`text-[12px] text-fg-error ${className}`}>{failure.text}</p>;
   return <FailureNote heading={heading} message={t('application.saveFailed.message')} reference={failure.reference} className={className} />;
 }
 
@@ -358,7 +358,7 @@ function AccountPanel({ app, settled, onSaved }: { app: Application; settled: bo
       {CONTROLLED.has(p.lifecycle_status) && <p className="text-[12px] leading-relaxed text-fg-tertiary">{t('application.account.reviewNote')}</p>}
       <div className="flex items-center gap-3">
         <Button size="sm" variant="secondary" disabled={state === 'saving'} onClick={onSave}>{label}</Button>
-        {state === 'error' && <span role="alert" className="text-[12px] text-error-700 dark:text-red-300">{t('application.saveError')}</span>}
+        {state === 'error' && <span role="alert" className="text-[12px] text-fg-error">{t('application.saveError')}</span>}
       </div>
       </>)}
       {sinceRemoved && (
@@ -434,7 +434,7 @@ function LegalPanel({ app, settled, onSaved, onGoToEvidence }: { app: Applicatio
       </div>
       <div className="flex items-center gap-3">
         <Button size="sm" variant="secondary" disabled={state === 'saving'} onClick={onSave}>{label}</Button>
-        {state === 'error' && <span role="alert" className="text-[12px] text-error-700 dark:text-red-300">{t('application.saveError')}</span>}
+        {state === 'error' && <span role="alert" className="text-[12px] text-fg-error">{t('application.saveError')}</span>}
       </div>
       </>)}
     </Card>
@@ -505,7 +505,7 @@ function ServicesPanel({ app, changes, onChanged }: { app: Application; changes:
           <FieldError id="app-service-code" alert message={codeError} className="basis-full" />
           {!codeError && <p id="app-service-code-hint" className="basis-full text-[12px] text-fg-tertiary">{t('application.services.searchHint')}</p>}
           {catalogFailed && (
-            <p role="alert" className="basis-full text-[12px] text-error-700 dark:text-red-300" data-catalog-failed>
+            <p role="alert" className="basis-full text-[12px] text-fg-error" data-catalog-failed>
               {t('application.services.catalogFailed')}{' '}
               <button type="button" onClick={loadCatalog} className="font-medium underline underline-offset-2 hover:no-underline">{t('application.submit.retry')}</button>
             </p>
@@ -703,7 +703,7 @@ function ServiceCard({ service: s, changes, expanded, onToggle, onChanged }: { s
                 <span className="text-fg-secondary">{c.jurisdiction_code ?? t('application.services.wholeCountry')}</span>
                 <span><Badge tone={COVERAGE_TONE[c.status]} size="sm">{t(`application.coverageStatus.${c.status}`)}</Badge></span>
                 <span className="text-fg-tertiary">{c.limitations ?? '—'}</span>
-                <button type="button" aria-label={t('application.services.remove')} disabled={busy} onClick={() => setCountries(codes.filter((x) => x !== c.country_code))} className="justify-self-end text-fg-tertiary hover:text-error-500"><Trash2 size={15} /></button>
+                <button type="button" aria-label={t('application.services.remove')} disabled={busy} onClick={() => setCountries(codes.filter((x) => x !== c.country_code))} className="justify-self-end text-fg-tertiary hover:text-icon-error"><Trash2 size={15} /></button>
               </div>
             ))}
             </div>
@@ -716,7 +716,7 @@ function ServiceCard({ service: s, changes, expanded, onToggle, onChanged }: { s
             <span className="ml-auto text-[12px] text-fg-tertiary">{t('application.services.licenceHint')}</span>
             <Button size="sm" variant="ghost" disabled={busy} onClick={remove}>{s.status === 'approved' || s.status === 'limited' ? t('application.services.retire') : t('application.services.remove')}</Button>
             <FieldError id={countryId} alert message={countryError} className="basis-full" />
-            {countryFailed && <p role="alert" className="basis-full text-[12px] text-error-700 dark:text-red-300">{t('application.saveError')}</p>}
+            {countryFailed && <p role="alert" className="basis-full text-[12px] text-fg-error">{t('application.saveError')}</p>}
           </div>
         </div>
       )}
@@ -912,7 +912,7 @@ function EvidencePanel({ app, locale, onChanged }: { app: Application; locale: s
           const isVat = item.type === 'vat_id';
           const isRep = item.type === 'representative_identity';
           const Icon = item.state === 'reviewed' ? CheckCircle2 : item.state === 'missing' ? Upload : item.state === 'rejected' ? AlertCircle : isRep ? Info : FileText;
-          const iconTone = item.state === 'reviewed' ? 'text-success-600' : item.state === 'rejected' ? 'text-error-500' : item.state === 'missing' ? 'text-warning-600' : 'text-fg-tertiary';
+          const iconTone = item.state === 'reviewed' ? 'text-icon-success' : item.state === 'rejected' ? 'text-icon-error' : item.state === 'missing' ? 'text-icon-warning' : 'text-fg-tertiary';
           return (
             <div key={key} className="flex flex-wrap items-start gap-3 px-4 py-3">
               <Icon size={18} className={cn('mt-0.5 shrink-0', iconTone)} />
@@ -979,7 +979,7 @@ function AgreementsPanel({ app, locale, onChanged }: { app: Application; locale:
     const acc = app.agreements.find((x) => x.agreement_type === a);
     const outdated = !!acc && acc.version !== versionOf(a);
     return (
-      <div key={a} className={cn('flex flex-wrap items-start gap-3 rounded-md border px-4 py-3', acc || !pflicht ? 'border-stroke-subtle' : 'border-warning-500/50')}>
+      <div key={a} className={cn('flex flex-wrap items-start gap-3 rounded-md border px-4 py-3', acc || !pflicht ? 'border-stroke-subtle' : 'border-stroke-warning')}>
         <Checkbox checked={!!acc} readOnly aria-label={t(`application.agreements.doc.${a}`)} className="mt-0.5" />
         {/* Mobil (19.10.2026): mit Basis 0 schrumpfte der Text neben dem Button
             auf ein Wort je Zeile. Ab 14rem bricht der Button unter den Text. */}
@@ -996,7 +996,7 @@ function AgreementsPanel({ app, locale, onChanged }: { app: Application; locale:
       <div className="flex flex-wrap items-baseline gap-2">
         <h3 className="text-[12px] font-semibold text-fg">{titel}</h3>
         <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em]',
-          pflicht ? 'bg-warning-50 text-warning-800' : 'bg-surface-secondary text-fg-tertiary')}>{marke}</span>
+          pflicht ? 'bg-warning-bg text-fg ring-1 ring-inset ring-stroke-warning' : 'bg-surface-secondary text-fg-tertiary')}>{marke}</span>
       </div>
       <p className="max-w-3xl text-[12px] leading-relaxed text-fg-tertiary">{hinweis}</p>
       {typen.map((a) => row(a, pflicht))}
@@ -1024,7 +1024,7 @@ function AgreementsPanel({ app, locale, onChanged }: { app: Application; locale:
             </FormField>
             <FormField label={t('application.agreements.titleLabel')}><Input value={title} onChange={(e) => setTitle(e.target.value)} /></FormField>
           </div>
-          {acceptFailed && <p role="alert" className="text-[12px] text-error-700 dark:text-red-300">{t('application.saveError')}</p>}
+          {acceptFailed && <p role="alert" className="text-[12px] text-fg-error">{t('application.saveError')}</p>}
         </div>
       </Modal>
     </Card>
@@ -1093,7 +1093,7 @@ function SubmitPanel({ app, onChanged, onGoTo }: { app: Application; onChanged: 
             <ul className="space-y-2">
               {missing.map((m) => (
                 <li key={m} className="flex items-center gap-2 text-[13px] text-fg">
-                  <AlertCircle size={15} className="shrink-0 text-warning-600" aria-hidden />
+                  <AlertCircle size={15} className="shrink-0 text-icon-warning" aria-hidden />
                   <button type="button" onClick={() => onGoTo(m)} className="text-left underline underline-offset-2 hover:no-underline">{t(`application.missing.${m}`)}</button>
                 </li>
               ))}
@@ -1103,10 +1103,10 @@ function SubmitPanel({ app, onChanged, onGoTo }: { app: Application; onChanged: 
         </div>
         <div className="space-y-2">
           <p className="text-[13px] font-medium text-fg">{t('application.submit.readyTitle')}</p>
-          {app.chapters.account.complete && app.chapters.legal.complete && <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className="text-success-600" />{t('application.submit.ready.accountLegal')}</p>}
-          {app.services.length > 0 && <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className="text-success-600" />{t('application.submit.ready.services', { services: app.services.filter((s) => s.status !== 'retired').length, countries: countries.size })}</p>}
-          {app.chapters.evidence.complete && <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className="text-success-600" />{t('application.submit.ready.evidence')}</p>}
-          <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className={agreementsDone === SUBMIT_AGREEMENTS.length ? 'text-success-600' : 'text-fg-tertiary'} />{t('application.submit.ready.agreements', { done: agreementsDone, total: SUBMIT_AGREEMENTS.length })}</p>
+          {app.chapters.account.complete && app.chapters.legal.complete && <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className="text-icon-success" />{t('application.submit.ready.accountLegal')}</p>}
+          {app.services.length > 0 && <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className="text-icon-success" />{t('application.submit.ready.services', { services: app.services.filter((s) => s.status !== 'retired').length, countries: countries.size })}</p>}
+          {app.chapters.evidence.complete && <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className="text-icon-success" />{t('application.submit.ready.evidence')}</p>}
+          <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className={agreementsDone === SUBMIT_AGREEMENTS.length ? 'text-icon-success' : 'text-fg-tertiary'} />{t('application.submit.ready.agreements', { done: agreementsDone, total: SUBMIT_AGREEMENTS.length })}</p>
         </div>
       </div>
       {/* Liegt das Dossier beim Pruefteam, gibt es keinen blassen Knopf mehr:

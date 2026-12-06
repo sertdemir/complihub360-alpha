@@ -140,7 +140,7 @@ export function LimitedCoverageCard({ coverage, asGuest, onReviewMatch }: {
           </Button>
         )}
         {status === 'failed' && (
-          <span role="alert" className="text-body-3xs text-error-500">{t('common:states.marketRequest.failed')}</span>
+          <span role="alert" className="text-body-3xs text-fg-error">{t('common:states.marketRequest.failed')}</span>
         )}
       </div>
     </section>

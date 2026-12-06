@@ -268,7 +268,7 @@ export function ThreadDrawer({ open, engagementId, viewer, onClose }: ThreadDraw
               placeholder={viewer === 'provider' ? t('thread.replyToClient') : t('thread.replyToProvider')}
               aria-label={viewer === 'provider' ? t('thread.replyToClient') : t('thread.replyToProvider')}
               className={'flex-1 resize-none rounded-lg border bg-elevate/5 px-3 py-2 text-[13px] text-fg placeholder:text-fg-tertiary focus:border-fg-brand focus:outline-none '
-                + (draftError ? 'border-error-500' : 'border-elevate/10')}
+                + (draftError ? 'border-stroke-error' : 'border-elevate/10')}
               {...errorAria('thread-draft', !!draftError)}
             />
             {viewer === 'provider' && !proposalOpen && (
@@ -284,7 +284,7 @@ export function ThreadDrawer({ open, engagementId, viewer, onClose }: ThreadDraw
     >
       {!detail && !loadFailed && <p className="text-[13px] text-fg-tertiary">{t('thread.loadingThread')}</p>}
       {loadFailed && (
-        <p className="rounded-lg border border-error-500/30 bg-error-500/10 px-3 py-2 text-[12px] text-error-500">
+        <p className="rounded-lg border border-stroke-error bg-error-bg px-3 py-2 text-[12px] text-fg">
           {t('thread.loadError')}
         </p>
       )}
@@ -318,8 +318,8 @@ export function ThreadDrawer({ open, engagementId, viewer, onClose }: ThreadDraw
       )}
       {failed && (
         <div className="mt-3 flex flex-col items-end gap-1.5">
-          <div className="max-w-[85%] rounded-xl border-[1.5px] border-dashed border-error-500/70 px-3.5 py-2.5 text-[13px] leading-relaxed text-fg">
-            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-error-700 dark:text-red-300">
+          <div className="max-w-[85%] rounded-xl border-[1.5px] border-dashed border-stroke-error px-3.5 py-2.5 text-[13px] leading-relaxed text-fg">
+            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-fg-error">
               {t('thread.you')} · {t('thread.notSent')}
             </p>
             {failed.body}
@@ -327,7 +327,7 @@ export function ThreadDrawer({ open, engagementId, viewer, onClose }: ThreadDraw
           </div>
           <div role="alert" className="flex flex-col items-end gap-1 text-right">
             <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-              <span className="flex items-center gap-1.5 text-[12px] font-semibold text-error-700 dark:text-red-300">
+              <span className="flex items-center gap-1.5 text-[12px] font-semibold text-fg-error">
                 <AlertCircle size={14} aria-hidden="true" />{t('thread.sendFailed.heading')}
               </span>
               <Button variant="ghost" size="sm" onClick={retry} disabled={sending}>{sending ? '…' : t('common:states.actions.tryAgain')}</Button>

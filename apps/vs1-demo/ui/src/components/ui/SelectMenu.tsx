@@ -154,7 +154,7 @@ export function SelectMenu({
           TRIGGER_SIZE[inputSize],
           variant === 'filled' ? 'bg-surface-secondary' : 'bg-surface',
           error
-            ? 'border-error-500 bg-error-bg focus:ring-2 focus:ring-inset focus:ring-error-500/40'
+            ? 'border-stroke-error bg-error-bg focus:ring-2 focus:ring-inset focus:ring-stroke-error/40'
             : 'border-stroke focus:border-stroke-focus focus:ring-2 focus:ring-inset focus:ring-stroke-focus/35',
           open && !error && 'border-stroke-focus ring-2 ring-inset ring-stroke-focus/35',
           disabled && 'cursor-not-allowed bg-neutral-100 opacity-60 dark:bg-white/[0.04]',
@@ -166,7 +166,7 @@ export function SelectMenu({
         </span>
         <ChevronDown
           size={18}
-          className={cn('shrink-0 text-fg-tertiary transition-transform', open && 'rotate-180', error && 'text-error-500')}
+          className={cn('shrink-0 text-fg-tertiary transition-transform', open && 'rotate-180', error && 'text-icon-error')}
         />
       </button>
 

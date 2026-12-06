@@ -57,7 +57,7 @@ export function ConfirmEmailPage() {
         )}
         {state === 'failed' && (
           <>
-            <XCircle size={36} className="mx-auto text-error-500" />
+            <XCircle size={36} className="mx-auto text-icon-error" />
             <h1 className="mt-4 font-copy text-[24px] font-bold text-fg">{t('confirmEmail.failedTitle')}</h1>
             <p className="mt-2 text-[13px] leading-relaxed text-fg-secondary">
               {t('confirmEmail.failedBody')}

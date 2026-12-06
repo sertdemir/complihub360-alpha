@@ -60,12 +60,13 @@ describe('Banner', () => {
 
   // Die Akzentfarbe ist fuer das Icon gemacht. Als Schrift der Aktion lag sie
   // auf den hellen Toenen unter 4.5:1 (nachgemessen 2026-11-28); die Aktion
-  // nimmt dort die naechstdunklere Stufe, das Icon behaelt seine Farbe.
+  // nimmt dort die naechstdunklere Stufe, das Icon behaelt seine Farbe. Seit
+  // 06.12.2026 kommt das Icon der vier Statusfarben aus icon-{status}.
   it.each([
-    ['info', 'text-sky-700', 'text-sky-600'],
-    ['success', 'text-emerald-700', 'text-emerald-600'],
-    ['warning', 'text-amber-700', 'text-amber-600'],
-    ['error', 'text-red-700', 'text-red-600'],
+    ['info', 'text-sky-700', 'text-icon-info'],
+    ['success', 'text-emerald-700', 'text-icon-success'],
+    ['warning', 'text-amber-700', 'text-icon-warning'],
+    ['error', 'text-red-700', 'text-icon-error'],
     ['brand', 'text-[#004d40]', 'text-[#258d78]'],
   ] as const)('%s hell: die Aktion traegt %s, das Icon bleibt bei %s', (status, actionClass, iconClass) => {
     const { container } = render(<Banner status={status} title="T" action={<a href="/x">Mehr</a>} />);

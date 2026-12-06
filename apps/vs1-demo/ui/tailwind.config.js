@@ -126,6 +126,12 @@ export default {
                     'on-brand-accent': 'rgb(var(--color-text-on-brand-accent) / <alpha-value>)',
                     'on-accent': 'rgb(var(--color-text-on-accent) / <alpha-value>)',
                     'on-announce': 'rgb(var(--color-text-on-announce) / <alpha-value>)',
+                    /* Statustext auf neutralem Grund (Compass color/text/{status}).
+                       Nie auf bg-{status}-bg: dort text-fg (Wahl 1A). */
+                    success: 'rgb(var(--color-text-success) / <alpha-value>)',
+                    warning: 'rgb(var(--color-text-warning) / <alpha-value>)',
+                    error: 'rgb(var(--color-text-error) / <alpha-value>)',
+                    info: 'rgb(var(--color-text-info) / <alpha-value>)',
                 },
                 /* Status-Icons (Compass color/icon/{status}): bg-icon-success fuer den
                    Punkt, text-icon-error fuer ein Icon. Kein Ersatz fuer Text. */

@@ -233,7 +233,7 @@ export function SettingsPage() {
             <SectionCard id="workspace" title={t('settings.deleteTitle')} body={t('settings.deleteBody')}>
               {deletion === 'sent' && <Banner status="success" title={t('settings.deleteSent')} />}
               {deletionFailed && (
-                <div role="alert" className="flex flex-col gap-2 rounded-xl border border-error-500/30 bg-error-bg px-[18px] py-[15px]">
+                <div role="alert" className="flex flex-col gap-2 rounded-xl border border-stroke-error bg-error-bg px-[18px] py-[15px]">
                   <p className="text-body-md font-bold text-fg">{t('settings.deleteFailedTitle')}</p>
                   <p className="text-body-sm leading-relaxed text-fg">
                     {t(`settings.deleteFailed.${deletion}`)}
@@ -401,7 +401,7 @@ export function MatchmakingPanel() {
       <div className="flex items-center gap-3">
         <Button size="sm" onClick={save} disabled={!loaded || saved === 'saving'}>{t('settings.matchmakingSave')}</Button>
         {saved === 'done' && <span className="text-[12px] text-fg-brand">{t('settings.matchmakingSaved')}</span>}
-        {saved === 'error' && <span role="alert" className="text-[12px] text-error-700 dark:text-red-300">{t('application.saveError')}</span>}
+        {saved === 'error' && <span role="alert" className="text-[12px] text-fg-error">{t('application.saveError')}</span>}
         {loadFailed && (
           <>
             <span className="min-w-0 flex-1 text-[12px] text-fg-secondary">{t('common:states.partner.profileUnavailable')}</span>

@@ -632,7 +632,7 @@ export function UserHomePage() {
                 {ohneErgebnis.length > 0 && (() => {
                   const o = ohneErgebnis[0];
                   return (
-                    <div className="mt-3.5 rounded-[10px] border border-warning-500/30 bg-warning-bg px-3.5 py-3">
+                    <div className="mt-3.5 rounded-[10px] border border-stroke-warning bg-warning-bg px-3.5 py-3">
                       <p className="text-body-xs font-bold text-fg">{t('termine.outcomeQuestion')}</p>
                       <p className="mt-1.5 truncate text-body-xs font-bold text-fg">{o.providerName}</p>
                       <p className="text-body-3xs text-fg">{wann(o.slotStart)}</p>

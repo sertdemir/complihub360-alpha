@@ -136,7 +136,7 @@ export function SavedProvidersPage() {
                     {s.public_ref && (
                       <div className="flex flex-col gap-2">
                         <Button variant="outline" onClick={() => remove(s as SavedProvider & { public_ref: string })}>{t('savedProviders.remove')}</Button>
-                        {removeFailed === s.public_ref && <p role="alert" className="text-center text-[10.5px] text-error-700 dark:text-red-300">{t('savedProviders.removeFailed')}</p>}
+                        {removeFailed === s.public_ref && <p role="alert" className="text-center text-[10.5px] text-fg-error">{t('savedProviders.removeFailed')}</p>}
                       </div>
                     )}
                   </div>
@@ -218,7 +218,7 @@ function SavedCard({ s, savedOn, removeFailed, onBook, onDetails, onRemove, book
             {t('savedProviders.remove')}
           </button>
         </div>
-        {removeFailed && <p role="alert" className="text-center text-[10.5px] text-error-700 dark:text-red-300">{t('savedProviders.removeFailed')}</p>}
+        {removeFailed && <p role="alert" className="text-center text-[10.5px] text-fg-error">{t('savedProviders.removeFailed')}</p>}
       </div>
     </div>
   );

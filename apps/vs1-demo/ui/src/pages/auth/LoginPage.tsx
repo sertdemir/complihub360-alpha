@@ -336,8 +336,8 @@ export function LoginPage() {
             <Mail size={15} className="mt-0.5 shrink-0 text-fg-brand" aria-hidden /> {t("authErrors.resent")}
         </div>
     ) : authError ? (
-        <div role="alert" className="mb-5 flex items-start gap-2 rounded-lg border border-error-500/30 bg-error-bg px-4 py-2.5 text-body-xs text-fg">
-            <AlertTriangle size={15} className="mt-0.5 shrink-0 text-error-700 dark:text-red-300" aria-hidden />
+        <div role="alert" className="mb-5 flex items-start gap-2 rounded-lg border border-stroke-error bg-error-bg px-4 py-2.5 text-body-xs text-fg">
+            <AlertTriangle size={15} className="mt-0.5 shrink-0 text-icon-error" aria-hidden />
             <span>
                 <strong className="font-semibold">{t(`authErrors.${authError}.heading`)}</strong>{" "}
                 {t(`authErrors.${authError}.message`)}
@@ -644,8 +644,8 @@ export function LoginPage() {
                                 </>
                             ) : (
                                 <>
-                                    <AlertTriangle size={30} strokeWidth={1.6} className="mx-auto text-warning-800" aria-hidden />
-                                    <p className="mt-5 text-body-3xs font-bold uppercase tracking-[0.14em] text-warning-800">
+                                    <AlertTriangle size={30} strokeWidth={1.6} className="mx-auto text-fg-warning" aria-hidden />
+                                    <p className="mt-5 text-body-3xs font-bold uppercase tracking-[0.14em] text-fg-warning">
                                         {t(`login.errors.kindLabels.${errKey(errKind)}`)}
                                     </p>
                                     <h1 className="mt-3 font-title text-[2.25rem] leading-tight tracking-tight text-fg">

@@ -63,8 +63,8 @@ export function PartnerStatusBadge({ status, label, styleVariant = 'soft', class
 // Availability Pill — a live status with a colored dot.
 export type Availability = 'available' | 'busy' | 'offline';
 const AVAIL: Record<Availability, { dot: string; label: string }> = {
-  available: { dot: 'bg-emerald-500', label: 'Available' },
-  busy: { dot: 'bg-amber-500', label: 'Busy' },
+  available: { dot: 'bg-icon-success', label: 'Available' },
+  busy: { dot: 'bg-icon-warning', label: 'Busy' },
   offline: { dot: 'bg-neutral-400 dark:bg-neutral-500', label: 'Offline' },
 };
 export interface AvailabilityPillProps extends React.HTMLAttributes<HTMLSpanElement> {

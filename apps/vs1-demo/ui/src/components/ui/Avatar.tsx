@@ -21,8 +21,8 @@ const SIZE: Record<AvatarSize, { d: number; t: number; dot: number }> = {
 };
 
 const STATUS_FILL: Record<Exclude<AvatarStatus, 'none'>, string> = {
-  online: 'bg-emerald-500',
-  away: 'bg-amber-500',
+  online: 'bg-icon-success',
+  away: 'bg-icon-warning',
   offline: 'bg-neutral-400',
 };
 

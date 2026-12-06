@@ -101,7 +101,7 @@ export function ReviewDrawer({ target, onClose, onSubmitted }: {
           <div className="space-y-3">
             {state === 'failed' && (
               <div role="alert" className="space-y-1">
-                <p className="flex items-center gap-1.5 text-[13px] font-semibold text-error-700 dark:text-red-300">
+                <p className="flex items-center gap-1.5 text-[13px] font-semibold text-fg-error">
                   <AlertCircle size={14} aria-hidden="true" />{t('review.sendFailed.heading')}
                 </p>
                 <p className="text-[12px] leading-relaxed text-fg-secondary">{t('review.sendFailed.message')}</p>

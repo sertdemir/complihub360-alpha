@@ -84,13 +84,13 @@ export function CalendarPanel({ onConfirm }: { onConfirm: (spec: ConfirmSpec) =>
       <h2 className="text-[15px] font-semibold text-fg">{t('settings.calendar.title')}</h2>
 
       {returned === 'connected' && status?.connected && (
-        <div role="status" className="rounded-lg border border-success-500/30 bg-success-bg px-4 py-3 text-[13px] text-fg">
+        <div role="status" className="rounded-lg border border-stroke-success bg-success-bg px-4 py-3 text-[13px] text-fg">
           <span className="font-semibold">{t('settings.calendar.returnedOkTitle')}</span>{' '}
           <span>{t('settings.calendar.returnedOkBody')}</span>
         </div>
       )}
       {returned === 'failed' && !status?.connected && (
-        <div role="alert" className="rounded-lg border border-error-500/30 bg-error-bg px-4 py-3 text-[13px]">
+        <div role="alert" className="rounded-lg border border-stroke-error bg-error-bg px-4 py-3 text-[13px]">
           <p className="font-semibold text-fg">{t('settings.calendar.returnedFailTitle')}</p>
           <p className="mt-0.5 text-fg">{t('settings.calendar.returnedFailBody')}</p>
         </div>
@@ -106,7 +106,7 @@ export function CalendarPanel({ onConfirm }: { onConfirm: (spec: ConfirmSpec) =>
       ) : status.connected ? (
         <div className="space-y-2" data-state="connected">
           <p className="flex items-center gap-2 text-[13px] font-medium text-fg">
-            <span aria-hidden className="h-2 w-2 rounded-full bg-success-500" />
+            <span aria-hidden className="h-2 w-2 rounded-full bg-icon-success" />
             {t('settings.calendar.connectedAs', { email: status.email ?? '' })}
           </p>
           <p className="max-w-[640px] text-[13px] leading-relaxed text-fg-secondary">{t('settings.calendar.connectedBody')}</p>

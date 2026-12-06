@@ -24,7 +24,7 @@ export function FormLabel({ size = 'md', required, optional, disabled, className
     >
       {children}
       {required && (
-        <span className="text-error-500" aria-hidden="true">
+        <span className="text-fg-error" aria-hidden="true">
           *
         </span>
       )}
@@ -71,7 +71,7 @@ export function FormField({
       )}
       {children}
       {message && (
-        <p id={msgId} className={cn('text-[12px] leading-snug', error ? 'text-error-700 dark:text-red-400' : 'text-fg-tertiary')}>
+        <p id={msgId} className={cn('text-[12px] leading-snug', error ? 'text-fg-error' : 'text-fg-tertiary')}>
           {message}
         </p>
       )}
