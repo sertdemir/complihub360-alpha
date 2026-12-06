@@ -7489,3 +7489,39 @@ describe('Zahlungsbereitschaft: Anstoss bei Zustimmung, Lifecycle-Wechsel und Re
         });
     });
 });
+
+describe('Admin-Cockpit (06.12.2026): Bereiche, Audit, Ausgaben', () => {
+    it('ist nur fuer Admins offen', async () => {
+        expect((await api('/api/v1/admin/areas/finance', { auth: 'jwt' })).status).toBe(403);
+        expect((await api('/api/v1/admin/audit', { auth: 'jwt' })).status).toBe(403);
+        expect((await api('/api/v1/admin/operating-costs', { auth: 'jwt', method: 'POST', body: '{}' })).status).toBe(403);
+    });
+
+    it('ein unbekannter Bereich ist 404, ein bekannter liefert Meta und Daten', async () => {
+        expect((await adminApi('/api/v1/admin/areas/geheim')).status).toBe(404);
+        const iso = (dh: number) => new Date(Date.now() + dh * 3_600_000).toISOString();
+        db.reviews = [{ provider_key: 'studio', from_role: 'user', rating: 4, created_at: iso(-1), body: 'Freitext' }];
+        db.scheduling = [{ id: 'b1', provider_key: 'studio', dispute_status: 'open', created_at: iso(-2), message: 'geheime Nachricht' }];
+        const r = await adminApi('/api/v1/admin/areas/quality');
+        expect(r.status).toBe(200);
+        expect(r.body).toMatchObject({ ok: true, area: 'quality' });
+        expect(r.body.data.cases.map((c: any) => c.kind)).toContain('dispute');
+        expect(r.body.data.reviews).toMatchObject({ count: 1, avgRating: 4 });
+        expect(JSON.stringify(r.body)).not.toMatch(/Freitext|geheime Nachricht/);
+    });
+
+    it('eine Ausgabe wird geprueft, gespeichert, auditiert und wieder geloescht', async () => {
+        const bad = await adminApi('/api/v1/admin/operating-costs', { method: 'POST', body: JSON.stringify({ booked_on: '2026-12-01', category: 'ai', vendor: 'Scaleway', amount_cents: 0 }) });
+        expect(bad.status).toBe(400);
+        expect(bad.body.field).toBe('amount_cents');
+        const ok = await adminApi('/api/v1/admin/operating-costs', { method: 'POST', body: JSON.stringify({ booked_on: '2026-12-01', category: 'ai', vendor: 'Scaleway', amount_cents: 4200, recurrence: 'monthly' }) });
+        expect(ok.status).toBe(201);
+        expect(db.operating_costs).toHaveLength(1);
+        expect(db.operating_costs[0]).toMatchObject({ currency: 'EUR', recurrence: 'monthly', amount_cents: 4200 });
+        expect(db.event_log.map((e: any) => e.type)).toContain('operating_cost_added');
+        const id = db.operating_costs[0].id;
+        expect((await adminApi(`/api/v1/admin/operating-costs/${id}`, { method: 'DELETE' })).status).toBe(200);
+        expect(db.operating_costs).toHaveLength(0);
+        expect((await adminApi(`/api/v1/admin/operating-costs/${id}`, { method: 'DELETE' })).status).toBe(404);
+    });
+});

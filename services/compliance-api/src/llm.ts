@@ -31,6 +31,20 @@ const HISTORY_CHARS = 2000;
 
 export type ChatTurn = { role: string; content: string };
 
+/**
+ * Token-Verbrauch eines Aufrufs — nur Zahlen, nie Inhalt (Admin-Cockpit,
+ * llm_usage). Der Aufrufer entscheidet, wohin es geht; dieses Modul schreibt
+ * nichts selbst.
+ */
+export interface LlmUsageEvent {
+    operation: 'chat' | 'embed';
+    model: string;
+    promptTokens: number | null;
+    completionTokens: number | null;
+    ms: number;
+    ok: boolean;
+}
+
 export interface LlmProvider {
     /** Für Audit und Logs: wer die Frage verarbeitet hat. */
     readonly id: 'openai-compatible';
@@ -43,10 +57,11 @@ export interface LlmProvider {
 type Env = Record<string, string | undefined>;
 
 /** Liefert den konfigurierten Anbieter oder null (→ 503 ASSISTANT_NOT_CONFIGURED). */
-export function resolveLlm(env: Env = process.env): LlmProvider | null {
+export function resolveLlm(env: Env = process.env, onUsage?: (u: LlmUsageEvent) => void): LlmProvider | null {
     const key = env.LLM_API_KEY?.trim();
     if (key) {
         return openAiCompatible({
+            onUsage,
             apiKey: key,
             baseUrl: (env.LLM_BASE_URL?.trim() || DEFAULT_BASE_URL).replace(/\/+$/, ''),
             chatModel: env.LLM_CHAT_MODEL?.trim() || DEFAULT_CHAT_MODEL,
@@ -114,7 +129,10 @@ type ApiBody = {
     error?: { message?: string }; message?: string; detail?: string;
     data?: Array<{ embedding?: unknown }>;
     choices?: Array<{ message?: { content?: unknown }; finish_reason?: string }>;
+    usage?: { prompt_tokens?: unknown; completion_tokens?: unknown };
 };
+
+const tokenCount = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : null);
 
 async function postJson(url: string, headers: Record<string, string>, payload: unknown): Promise<{ ok: boolean; status: number; body: ApiBody }> {
     const res = await fetch(url, {
@@ -131,14 +149,32 @@ function errorText(body: ApiBody, status: number): string {
     return String(body?.error?.message || body?.message || body?.detail || status);
 }
 
-export function openAiCompatible(cfg: { apiKey: string; baseUrl: string; chatModel: string; embedModel: string }): LlmProvider {
+export function openAiCompatible(cfg: { apiKey: string; baseUrl: string; chatModel: string; embedModel: string; onUsage?: (u: LlmUsageEvent) => void }): LlmProvider {
     const auth = { Authorization: `Bearer ${cfg.apiKey}` };
+    // Misst jeden Aufruf, auch den gescheiterten: ein Ausfall kostet oft Token.
+    // Ein Fehler im Melder darf die Antwort nie kippen.
+    const metered = async (operation: 'chat' | 'embed', model: string, url: string, payload: unknown) => {
+        const started = Date.now();
+        let result: { ok: boolean; status: number; body: ApiBody } | null = null;
+        try {
+            result = await postJson(url, auth, payload);
+            return result;
+        } finally {
+            try {
+                cfg.onUsage?.({
+                    operation, model, ms: Date.now() - started, ok: result?.ok ?? false,
+                    promptTokens: tokenCount(result?.body?.usage?.prompt_tokens),
+                    completionTokens: tokenCount(result?.body?.usage?.completion_tokens),
+                });
+            } catch { /* Melder darf nicht stören */ }
+        }
+    };
     return {
         id: 'openai-compatible',
         chatModel: cfg.chatModel,
         embedModel: cfg.embedModel,
         async embedQuery(text) {
-            const { ok, status, body } = await postJson(`${cfg.baseUrl}/embeddings`, auth, {
+            const { ok, status, body } = await metered('embed', cfg.embedModel, `${cfg.baseUrl}/embeddings`, {
                 model: cfg.embedModel,
                 input: queryInput(cfg.embedModel, text),
                 // Matryoshka: der Anbieter kürzt; fitEmbedding kürzt und normiert
@@ -149,7 +185,7 @@ export function openAiCompatible(cfg: { apiKey: string; baseUrl: string; chatMod
             return fitEmbedding(body?.data?.[0]?.embedding);
         },
         async generate(system, history, user) {
-            const { ok, status, body } = await postJson(`${cfg.baseUrl}/chat/completions`, auth, {
+            const { ok, status, body } = await metered('chat', cfg.chatModel, `${cfg.baseUrl}/chat/completions`, {
                 model: cfg.chatModel,
                 messages: [{ role: 'system', content: system }, ...trimHistory(history), { role: 'user', content: user }],
                 temperature: 0.2,
