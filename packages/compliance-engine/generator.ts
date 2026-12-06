@@ -42,6 +42,14 @@ const MARKET_LABELS: Record<string, Partial<Record<CountryCode, { label: string;
             description: 'Registering for and filing state sales tax once a state\'s economic-nexus threshold is crossed.',
         },
     },
+    // Deutschland: die Registrierung ist ein eigener Schritt neben
+    // Systembeteiligung, Mengenmeldung und Bevollmaechtigtem.
+    'prod-epr': {
+        DE: {
+            label: 'Registration in the LUCID packaging register',
+            description: 'Register as a producer in the LUCID packaging register before placing packaged goods on the German market.',
+        },
+    },
 };
 
 export interface EnrichedSubdomain {
@@ -199,6 +207,7 @@ export function generateRelevantSubdomains(context: GeneratorContext): EnrichedS
                 continue;
             }
             const enrichment = resolveEnrichment(template.id, context.countries);
+            if (!enrichment && NATIONAL_TEMPLATES.has(template.id)) continue;
             const enrichmentKey = resolveEnrichmentKey(template.id, context.countries);
             // Absent on a default entry is read as 'eu' (back-compatibility,
             // see ObligationEnrichment.scope); a country override has none.
@@ -253,6 +262,14 @@ function shownPenalty(entry: ObligationEnrichment | null | undefined, key: strin
  *  eigenen Eintrag entsteht daraus keine Zeile. */
 const EU_REGIME_TEMPLATES = new Set(['env-weee-registration', 'env-reach-substances', 'log-eori']);
 
+/** Vorlagen, die ein Schritt EINES nationalen Regimes sind (deutsche
+ *  Verpackungs-EPR). Eine Zeile entsteht nur fuer ein Land mit eigenem
+ *  Eintrag — nie als Platzhalter fuer andere Laender. */
+const NATIONAL_TEMPLATES = new Set(['prod-epr-system-participation', 'prod-epr-volume-reporting', 'prod-epr-authorized-representative']);
+/** Entfaellt, wenn das Unternehmen im Land niedergelassen ist: der
+ *  Bevollmaechtigte ist fuer Hersteller ohne Niederlassung dort. */
+const WITHOUT_ESTABLISHMENT_ONLY = new Set(['prod-epr-authorized-representative']);
+
 /** Eine Zeile ohne hinterlegte Rechtsquelle fuer ihr Land behauptet nichts:
  *  Sie ist hoechstens "open" — auch wenn die Antworten des Nutzers die
  *  EU-Vorlage tragen wuerden (Beta-QA 29.11.2026: "US batteries" unter
@@ -306,6 +323,8 @@ function rowsPerSource(
         // (Beta-QA 29.11.2026: "US WEEE", "US REACH", "US EORI"). Ohne eigenen
         // Landeseintrag waere die Zeile eine Spiegelregel, die es so nicht gibt.
         if (!own && !inEu && EU_REGIME_TEMPLATES.has(template.id)) continue;
+        if (!own && NATIONAL_TEMPLATES.has(template.id)) continue;
+        if (WITHOUT_ESTABLISHMENT_ONLY.has(template.id) && per.factsFor([c]).established_in_market === true) continue;
         const key: Group['key'] = own ? c : fallback && (fallbackScope === 'placeholder' || inEu) ? 'default' : null;
         const entry = own ?? (key === 'default' ? fallback ?? null : null);
         const phase = per.phase[c] === 'planned' ? 'planned' : 'current';

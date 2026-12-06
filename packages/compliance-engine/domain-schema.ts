@@ -70,6 +70,35 @@ export const DomainTemplateLibrary: Record<ComplianceDomain, ComplianceSubdomain
             riskWeight: 7,
             celex: '32025R0040',
         },
+        // Deutsche Verpackungs-EPR in ihren Schritten (Vorgabe der Mitgruenderin,
+        // 06.12.2026): Registrierung steht unter 'prod-epr' (in DE "LUCID"),
+        // die drei folgenden Schritte sind eigene Zeilen und entstehen nur fuer
+        // Deutschland (generator: NATIONAL_TEMPLATES). Die Fundstellen stammen
+        // aus ihrer Rueckmeldung; am Gesetzestext geprueft sind sie hier nicht.
+        {
+            id: 'prod-epr-system-participation',
+            label: 'System participation contract for packaging',
+            description: 'Conclude a contract with a system operator where the packaging is subject to system participation.',
+            triggerTags: ['physical_goods', 'packaging'],
+            applicableBusinessModels: ['DTC', 'MARKETPLACE_SELLER'],
+            riskWeight: 7,
+        },
+        {
+            id: 'prod-epr-volume-reporting',
+            label: 'Packaging volume reporting',
+            description: 'Report packaging volumes to the system operator and in the LUCID register, for packaging subject to system participation.',
+            triggerTags: ['physical_goods', 'packaging'],
+            applicableBusinessModels: ['DTC', 'MARKETPLACE_SELLER'],
+            riskWeight: 6,
+        },
+        {
+            id: 'prod-epr-authorized-representative',
+            label: 'Authorized representative for packaging EPR',
+            description: 'Where required, appoint an authorized representative for packaging EPR, for example when selling directly to end users in Germany without an establishment in Germany. The producer registers itself and names the representative in LUCID.',
+            triggerTags: ['physical_goods', 'packaging'],
+            applicableBusinessModels: ['DTC', 'MARKETPLACE_SELLER'],
+            riskWeight: 6,
+        },
         {
             id: 'prod-packaging-conformity',
             label: 'Packaging Conformity (PPWR)',

@@ -89,6 +89,10 @@ export const EVIDENCE_RULES: Record<string, Rule> = {
   'tax-vat-registration': { requires: ['online_sales'], question: 'establishment' },
   'tax-corporate': { requires: ['established_in_market'] },
   'prod-epr': { requires: ['physical_goods', 'consumer_sales'], question: 'packaging_role' },
+  'prod-epr-system-participation': { requires: ['physical_goods', 'consumer_sales'], question: 'packaging_role' },
+  'prod-epr-volume-reporting': { requires: ['physical_goods', 'consumer_sales'], question: 'packaging_role' },
+  // "Wenn erforderlich": haengt an der Niederlassung im Land, nie bestaetigt.
+  'prod-epr-authorized-representative': { requires: ['physical_goods'], question: 'establishment' },
   'prod-packaging-conformity': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
   'prod-packaging-recycled-content': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
   'prod-packaging-recyclability': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },

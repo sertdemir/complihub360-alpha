@@ -84,12 +84,18 @@
       "line2": "Know what to do next."
     },
     "lead": "Tell us where and how you operate. We help you understand what applies, decide what to do next, and find verified professionals who fit your needs.",
-    "ctaRiskMap": "Assess My Needs",
+    "ctaRiskMap": "Assess your needs and see what applies to you",
     "ask": {
       "placeholder": "What do you need help with?",
       "send": "Ask CompliHub360",
       "note": "In the beta, your question leads to the right area and into the assessment — not yet to a direct answer.",
-      "lead": "Or ask a question in your own words."
+      "lead": "Or ask a question in your own words.",
+      "examples": [
+        "What do you need help with?",
+        "What applies to our online shop in Austria?",
+        "What are our obligations for packaging?",
+        "What do we need to consider when exporting to Switzerland?"
+      ]
     },
     "promises": [
       {
@@ -130,7 +136,13 @@
         "title": "Your data, protected",
         "desc": "Strong security and privacy built in."
       }
-    ]
+    ],
+    "sources": {
+      "rules": "Rules",
+      "markets": "Markets",
+      "documents": "Documents",
+      "experts": "Professionals"
+    }
   },
   "problemRecognition": {
     "eyebrow": "Why compliance feels complicated",
