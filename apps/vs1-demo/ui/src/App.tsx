@@ -33,13 +33,18 @@ const AccountPage = lazy(() => import("./pages/user/AccountPage").then((m) => ({
 // Rollen-Bereiche werden nachgeladen, nicht mitgeliefert. Bis 20.08. steckte
 // der komplette Admin-, Provider-, User-, Auth- und Onboarding-Code im selben
 // Chunk wie die Marketing-Seiten: wer /de/imprint aufrief, lud die
-// Partner-Abrechnung und das Admin-Cockpit mit. recharts haengt ueber
-// MetricCard nur an zwei Admin-Seiten und verschwindet damit ebenfalls aus
+// Partner-Abrechnung und das Admin-Cockpit mit. Die Cockpit-Seiten liegen
+// je Bereich in eigenen Chunks und bleiben damit ebenfalls aus
 // dem Einstiegs-Chunk. Die Suspense-Grenze steht in main.tsx.
-const AdminOverviewPage = lazy(() => import("./pages/admin/AdminOverviewPage").then((m) => ({ default: m.AdminOverviewPage })));
-const CockpitPage = lazy(() => import("./pages/admin/CockpitPage").then((m) => ({ default: m.CockpitPage })));
-const AdminEventsPage = lazy(() => import("./pages/admin/AdminEventsPage").then((m) => ({ default: m.AdminEventsPage })));
-const AdminComingSoonPage = lazy(() => import("./pages/admin/AdminComingSoonPage").then((m) => ({ default: m.AdminComingSoonPage })));
+const AdminTodayPage = lazy(() => import("./pages/admin/cockpit/TodayPage").then((m) => ({ default: m.TodayPage })));
+const AdminFinancePage = lazy(() => import("./pages/admin/cockpit/FinancePage").then((m) => ({ default: m.FinancePage })));
+const AdminLeadsPage = lazy(() => import("./pages/admin/cockpit/LeadsPage").then((m) => ({ default: m.LeadsPage })));
+const AdminDemandPage = lazy(() => import("./pages/admin/cockpit/DemandPage").then((m) => ({ default: m.DemandPage })));
+const AdminSupplyPage = lazy(() => import("./pages/admin/cockpit/SupplyPage").then((m) => ({ default: m.SupplyPage })));
+const AdminQualityPage = lazy(() => import("./pages/admin/cockpit/QualityPage").then((m) => ({ default: m.QualityPage })));
+const AdminSystemPage = lazy(() => import("./pages/admin/cockpit/SystemPage").then((m) => ({ default: m.SystemPage })));
+const AdminPrivacyPage = lazy(() => import("./pages/admin/cockpit/PrivacyPage").then((m) => ({ default: m.PrivacyPage })));
+const AdminAuditPage = lazy(() => import("./pages/admin/cockpit/AuditPage").then((m) => ({ default: m.AuditPage })));
 const ProviderMagicActionPage = lazy(() => import("./pages/provider/ProviderMagicActionPage").then((m) => ({ default: m.ProviderMagicActionPage })));
 const ConfirmEmailPage = lazy(() => import("./pages/provider/ConfirmEmailPage").then((m) => ({ default: m.ConfirmEmailPage })));
 const OverviewPage = lazy(() => import("./pages/provider/OverviewPage").then((m) => ({ default: m.OverviewPage })));
@@ -302,18 +307,26 @@ function AppContent() {
 
                     {/* Admin Control Center (Auth Guarded · dev entry: /login?as=admin) */}
                     <Route element={<AuthGuard requiredRole="admin" />}>
-                        <Route path="admin" element={<AdminOverviewPage />} />
-                        <Route path="admin/cockpit" element={<CockpitPage />} />
-                        <Route path="admin/events" element={<AdminEventsPage />} />
+                        {/* Admin-Cockpit (06.12.2026): "Heute" ersetzt Overview und Founder Cockpit */}
+                        <Route path="admin" element={<AdminTodayPage />} />
+                        <Route path="admin/finance" element={<AdminFinancePage />} />
+                        <Route path="admin/leads" element={<AdminLeadsPage />} />
+                        <Route path="admin/demand" element={<AdminDemandPage />} />
+                        <Route path="admin/supply" element={<AdminSupplyPage />} />
+                        <Route path="admin/quality" element={<AdminQualityPage />} />
+                        <Route path="admin/system" element={<AdminSystemPage />} />
+                        <Route path="admin/privacy" element={<AdminPrivacyPage />} />
+                        <Route path="admin/audit" element={<AdminAuditPage />} />
+                        <Route path="admin/cockpit" element={<LocaleRedirect to="admin" />} />
+                        <Route path="admin/events" element={<LocaleRedirect to="admin/audit" />} />
+                        <Route path="admin/security" element={<LocaleRedirect to="admin/privacy" />} />
+                        <Route path="admin/alerts" element={<LocaleRedirect to="admin/system" />} />
+                        <Route path="admin/status" element={<LocaleRedirect to="admin/system" />} />
                         {/* Phase 2: Pruef-Queue + Reviewer-Pruefung */}
                         <Route path="admin/providers" element={<AdminProvidersPage />} />
                         <Route path="admin/providers/:key" element={<AdminProviderReviewPage />} />
                         <Route path="admin/applications" element={<AdminApplicationsPage />} />
                         <Route path="admin/api-access" element={<AdminApiAccessPage />} />
-                        <Route path="admin/security" element={<AdminComingSoonPage />} />
-                        <Route path="admin/privacy" element={<AdminComingSoonPage />} />
-                        <Route path="admin/alerts" element={<AdminComingSoonPage />} />
-                        <Route path="admin/status" element={<AdminComingSoonPage />} />
                     </Route>
 
                     {/* Auth */}

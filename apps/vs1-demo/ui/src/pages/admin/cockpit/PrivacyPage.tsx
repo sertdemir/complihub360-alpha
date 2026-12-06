@@ -1,0 +1,79 @@
+import { Table, THead, TBody, TR, TH, TD } from '../../../components/ui/Table';
+import { AreaPage, BarChart, Empty, Kpi, Legend, Meter, MissingNote, Panel, fmtInt, fmtMoney, fmtPct } from './kit';
+import { useCockpitStrings } from './strings';
+
+// ─── Privacy & AI (Mischung 7a + 7c) ─────────────────────────────────────────
+// Grenzübertritte aus dem Audit-Log (AI-Anfragen mit Schwärzung,
+// Kontaktfreigaben, Aufbewahrung, Einwilligungen) und der Token-Verbrauch aus
+// llm_usage. Die Kosten sind eine Schätzung aus konfigurierten Preisen und
+// heißen auch so. Das Upload-Gate schreibt noch in keine Tabelle → Quelle fehlt.
+
+export function PrivacyPage() {
+  const { t } = useCockpitStrings();
+  return (
+    <AreaPage area="privacy" title={t('privacyTitle')} subtitle={t('privacySub')}>
+      {(d, { lang }) => {
+        const u = d.usage;
+        const budgetUse = u && u.budgetCents && u.monthCostCents !== null ? u.monthCostCents / u.budgetCents : null;
+        return (
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <Kpi label={t('aiRequests')} value={fmtInt(d.ai30?.requests ?? null, lang)} sub={d.ai30 ? `${fmtInt(d.ai30.redacted, lang)} ${t('redacted')} (${fmtPct(d.ai30.requests ? d.ai30.redacted / d.ai30.requests : null, lang)})` : undefined} />
+              <Kpi label={t('reveals')} value={fmtInt(d.reveals30, lang)} sub={t('last30')} />
+              <Kpi label={t('retention')} value={fmtInt(d.retentionDeleted30, lang)} sub={t('last30')} />
+              <Kpi label={t('consents')} value={fmtInt(d.consents30, lang)} sub={t('last30')} />
+            </div>
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+              <Panel title={t('aiPerDay')} className="xl:col-span-2" aside={<Legend items={[{ label: t('aiRequests'), color: 'bg-petrol-500 dark:bg-petrol-300' }, { label: t('redacted'), color: 'bg-gold-500' }]} />}>
+                {!d.series ? <Empty>—</Empty> : (
+                  <BarChart labels={d.series.dates.map((x) => x.slice(8, 10))}
+                    stacks={d.series.requests.map((r, i) => [d.series!.redacted[i], Math.max(0, r - d.series!.redacted[i])])}
+                    colors={['bg-gold-500', 'bg-petrol-500 dark:bg-petrol-300']} height={150} />
+                )}
+              </Panel>
+              <div className="space-y-4">
+                {d.missing.map((m) => <MissingNote key={m.key} t={t} label={t('uploadGate')} reason={m.reason} />)}
+              </div>
+            </div>
+            <Panel title={t('tokenCost')}>
+              {!u ? <Empty>—</Empty> : u.calls30 === 0 ? <Empty>{t('noUsage')}</Empty> : (
+                <>
+                  <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div>
+                      <p className="text-[12px] text-fg-secondary">{t('monthCost')}</p>
+                      <p className="mt-1 text-[22px] font-semibold tabular-nums text-fg">
+                        {u.priced ? fmtMoney(u.monthCostCents, lang) : '—'}
+                        {u.budgetCents !== null && <span className="ml-1 text-[13px] font-normal text-fg-tertiary">/ {fmtMoney(u.budgetCents, lang)} {t('budget')}</span>}
+                      </p>
+                      {budgetUse !== null && <Meter value={budgetUse} tone={budgetUse >= 1 ? 'error' : budgetUse >= 0.8 ? 'warning' : 'brand'} className="mt-2" />}
+                      {!u.priced && <p className="mt-1 text-[12px] text-fg-tertiary">{t('notPriced')}</p>}
+                    </div>
+                    <div className="text-[12px] text-fg-secondary">
+                      <p>{t('calls')}: <strong className="text-fg">{fmtInt(u.calls30, lang)}</strong> · {fmtInt(u.failed30, lang)} {t('failed')}</p>
+                      <p>{t('tokensIn')}: {fmtInt(u.promptTokens30, lang)} · {t('tokensOut')}: {fmtInt(u.completionTokens30, lang)}</p>
+                      {u.unmetered30 > 0 && <p className="text-fg-tertiary">{t('unmetered', { n: u.unmetered30 })}</p>}
+                    </div>
+                  </div>
+                  <Table density="compact">
+                    <THead><TR><TH>{t('model')}</TH><TH numeric>{t('calls')}</TH><TH numeric>{t('tokensIn')}</TH><TH numeric>{t('tokensOut')}</TH><TH numeric>{t('cost')}</TH></TR></THead>
+                    <TBody>
+                      {u.byModel.map((m) => (
+                        <TR key={`${m.model}-${m.operation}`}>
+                          <TD><span className="font-mono text-[12px]">{m.model}</span> <span className="text-fg-tertiary">· {m.operation}</span></TD>
+                          <TD numeric>{fmtInt(m.calls, lang)}</TD>
+                          <TD numeric>{fmtInt(m.promptTokens, lang)}</TD>
+                          <TD numeric>{fmtInt(m.completionTokens, lang)}</TD>
+                          <TD numeric>{m.costCents === null ? '—' : fmtMoney(m.costCents, lang)}</TD>
+                        </TR>
+                      ))}
+                    </TBody>
+                  </Table>
+                </>
+              )}
+            </Panel>
+          </div>
+        );
+      }}
+    </AreaPage>
+  );
+}

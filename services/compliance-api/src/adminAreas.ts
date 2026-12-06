@@ -579,9 +579,11 @@ export interface TodayArea {
     incomplete: boolean;
     pulse: {
         revenueMonth: Amounts | null;
+        /** Kurse nach EUR (ADMIN_FX_TO_EUR), wie im Finanzbereich. */
+        fx: Record<string, number>;
         leads7: number | null;
         sessions7: number | null;
-        system: { ok: boolean | null; failing: string[]; checkedAt: string | null };
+        system: { ok: boolean | null; failing: string[]; checked: number; checkedAt: string | null };
     };
 }
 
@@ -614,11 +616,13 @@ export function computeToday(input: {
         incomplete: !cockpit || !finance.openInvoices || supply.applicationsWaiting === null || !demand.marketRequests || !system.current,
         pulse: {
             revenueMonth,
+            fx: finance.fx,
             leads7: input.leads7,
             sessions7: demand.sessions7,
             system: {
                 ok: system.current ? system.current.ok : null,
                 failing: system.current?.checks.filter((c) => c.state !== "ok" && c.state !== "not_configured").map((c) => c.name) ?? [],
+                checked: system.current?.checks.filter((c) => c.state !== "not_configured").length ?? 0,
                 checkedAt: system.current?.checkedAt ?? null,
             },
         },
