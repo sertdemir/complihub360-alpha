@@ -16,20 +16,18 @@ import { fileURLToPath } from 'node:url';
 //  1. die vier Tokens zeigen auf die CSS-Variablen,
 //  2. jede Variable ist fuer Hell UND Dunkel definiert,
 //  3. neben `bg-{status}-bg` steht kein `dark:bg-…` mehr.
-// Ausgenommen sind die Pills (Badge, Tag, ProviderBadges, Schritt-Chips): sie
-// gehoeren zur Badge-Familie und waren nicht Teil der Wahl.
+//
+// Die Badge-Familie (Badge, Tag, ProviderBadges, Schritt-Marken) war bis
+// 06.12.2026 ausgenommen und trug ein eigenes Dark-Rezept aus der
+// Tailwind-Palette (emerald|amber|red|sky-500/15). Mit der zweiten Wahl 1A
+// folgt sie derselben Regel; die Ausnahmeliste ist entfallen. Dazu kommt:
+//  4. ein Statuston der Familie = Flaeche + Kontur color/border/{status} +
+//     Text in text-fg.
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(here, '..');
 const UI = resolve(SRC, '..');
 const STATUSES = ['success', 'warning', 'error', 'info'] as const;
-
-const PILLS = new Set([
-  'components/ui/Badge.tsx',
-  'components/ui/Tag.tsx',
-  'components/ui/ProviderBadges.tsx',
-  'components/provider/WorkspaceStates.tsx',
-]);
 
 function tsxFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -64,11 +62,38 @@ describe('Statusflaechen sind themenfaehig', () => {
     const offenders: string[] = [];
     for (const file of tsxFiles(SRC)) {
       const rel = relative(SRC, file).replace(/\\/g, '/');
-      if (PILLS.has(rel)) continue;
       readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
         if (SURFACE.test(line) && /dark:!?bg-/.test(line)) offenders.push(`${rel}:${i + 1}`);
       });
     }
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('Badge-Familie: Flaeche, Kontur, normaler Text', () => {
+  const css = readFileSync(resolve(SRC, 'index.css'), 'utf8');
+  const tailwind = readFileSync(resolve(UI, 'tailwind.config.js'), 'utf8');
+  const badge = readFileSync(resolve(SRC, 'components/ui/Badge.tsx'), 'utf8');
+  const tag = readFileSync(resolve(SRC, 'components/ui/Tag.tsx'), 'utf8');
+
+  it.each(STATUSES)('%s: Kontur- und Icon-Token sind gebaut', (s) => {
+    expect(css).toMatch(new RegExp(`--color-border-${s}:\\s*\\d+ \\d+ \\d+;`));
+    expect(tailwind).toContain(`${s}: 'rgb(var(--color-border-${s}) / <alpha-value>)'`);
+    expect(tailwind).toContain(`${s}: 'rgb(var(--color-icon-${s}) / <alpha-value>)'`);
+    const dark = css.indexOf('\n  .dark {');
+    const defs = [...css.matchAll(new RegExp(`--color-icon-${s}:\\s*\\d+ \\d+ \\d+;`, 'g'))].map((m) => m.index ?? 0);
+    expect(defs.filter((i) => i < dark)).toHaveLength(1);
+    expect(defs.filter((i) => i > dark)).toHaveLength(1);
+  });
+
+  it.each(STATUSES)('%s: Badge soft und Tag tragen Flaeche, Kontur und text-fg', (s) => {
+    const recipe = `bg-${s}-bg text-fg ring-1 ring-inset ring-stroke-${s}`;
+    expect(badge).toContain(`soft: '${recipe}'`);
+    expect(badge).toContain(`outline: 'border border-stroke-${s} text-fg'`);
+    expect(tag).toContain(`${s}: '${recipe}'`);
+  });
+
+  it('Badge und Tag greifen fuer Statusfarben nicht in die Tailwind-Palette', () => {
+    for (const src of [badge, tag]) expect(src).not.toMatch(/(?:emerald|amber|red|sky)-\d/);
   });
 });

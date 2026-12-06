@@ -1,5 +1,5 @@
 import React from 'react';
-import { BadgeCheck, Check, Clock, Circle } from 'lucide-react';
+import { AlertCircle, BadgeCheck, Check, Clock } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 // ─── Provider badges ────────────────────────────────────────────────────────
@@ -21,8 +21,9 @@ const PARTNER: Record<PartnerStatus, { cls: string; icon: React.ReactNode; label
     label: 'Pending review',
   },
   suspended: {
-    cls: 'bg-error-bg text-error-700 ring-1 ring-inset ring-error-200 dark:bg-red-500/15 dark:text-red-300 dark:ring-red-500/30',
-    icon: <Circle size={13} strokeWidth={2.5} />,
+    // Wahl 1A (06.12.2026): Statusflaeche + Kontur, Text normal, Icon traegt den Ton.
+    cls: 'bg-error-bg text-fg ring-1 ring-inset ring-stroke-error',
+    icon: <AlertCircle size={13} strokeWidth={2.5} className="text-icon-error" />,
     label: 'Suspended',
   },
 };

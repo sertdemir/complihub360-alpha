@@ -224,6 +224,13 @@
     /* Fokus-Ring seit 2026-11-28 in Tinte (vorher petrol-500), passend zum
        Hauptknopf: 14,44:1 gegen Weiss. Global — ein Fokus-Signal fuer alles. */
     --color-border-focus: var(--ink-500);        /* mandatory, >=2px */
+    /* Status-Konturen (Compass color/border/{status}), gebaut 06.12.2026 fuer
+       die Badge-Familie (Wahl 1A): die Kontur traegt den Ton, der Text steht in
+       --color-text-primary. In beiden Themes derselbe Wert, wie in Figma. */
+    --color-border-success: 16 185 129;          /* #10B981 */
+    --color-border-warning: 245 158 11;          /* #F59E0B */
+    --color-border-error: 239 68 68;             /* #EF4444 */
+    --color-border-info: 19 127 236;             /* #137FEC */
 
     /* Icon */
     --color-icon-default: var(--neutral-600);
@@ -231,6 +238,12 @@
     --color-icon-accent: var(--gold-500);
     --color-icon-inverse: 255 255 255;
     --color-icon-disabled: var(--neutral-400);
+    /* Status-Icons (Compass color/icon/{status}): Punkt im Badge, Icon im
+       Provider-Badge. Dunkel eine Stufe heller, siehe .dark. */
+    --color-icon-success: 16 185 129;            /* #10B981 */
+    --color-icon-warning: 245 158 11;            /* #F59E0B */
+    --color-icon-error: 239 68 68;               /* #EF4444 */
+    --color-icon-info: 19 127 236;               /* #137FEC */
 
     /* Interactive */
     --color-interactive-primary: var(--petrol-500);
@@ -475,6 +488,10 @@
        Pergament haelt 11,54:1. */
     --color-border-focus: var(--parchment-100);
     --color-icon-default: 154 167 173;
+    --color-icon-success: 52 211 145;            /* #34D391 */
+    --color-icon-warning: 251 191 36;            /* #FBBF24 */
+    --color-icon-error: 248 113 113;             /* #F87171 */
+    --color-icon-info: 44 143 243;               /* #2C8FF3 */
     /* Risk on dark — same traffic light, different tones. The light values sit at
        L* 28-47 and would land at 1.2-2.5:1 on slate, so the scale moves up to the
        400/500 range. Ratios below are on --color-bg-primary (#1f2937); on the
