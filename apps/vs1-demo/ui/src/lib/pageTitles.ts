@@ -33,7 +33,6 @@ const RULES: Array<[RegExp, (m: RegExpMatchArray) => PageTitle]> = [
   [/^reset-password$/, () => ({ key: 'resetPassword' })],
   [/^beta-agreement$/, () => ({ key: 'betaAgreement' })],
 
-  [/^provider-apply$/, () => ({ key: 'providerApply' })],
   [/^provider-intake$/, () => ({ key: 'providerApply' })],
   [/^provider-invite$/, () => ({ key: 'providerOnboarding' })],
   [/^provider\/(action|confirm-email)$/, () => ({ key: 'forProviders' })],

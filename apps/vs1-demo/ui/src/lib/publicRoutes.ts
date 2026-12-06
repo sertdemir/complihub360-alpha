@@ -7,6 +7,7 @@
 // Only INDEXABLE pages belong here. Deliberately absent:
 //   /results, /search, /wizard  — per-visitor state, nothing stable to index
 //   /dashboard, /partner-*, /admin, /login, /register  — behind auth
+//   (/provider-apply is public and listed; /partner-apply only redirects there)
 //   /countries                  — retired 2026-08-18, redirects to /markets
 //
 // `seoKey` addresses common.json → seo.<key>.{title,description}.
@@ -64,6 +65,11 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
   // Footer jeder Seite verlinkt, stand aber in keiner Sitemap und trug weder
   // Beschreibung noch canonical noch hreflang.
   { path: 'contact', seoKey: 'contact', priority: 0.5 },
+  // Die Bewerbungsseite fuer Anbieter fehlte hier bis zum 06.12.2026 aus
+  // demselben Grund wie /contact: im Footer verlinkt, ohne Sitemap-Eintrag,
+  // Beschreibung, canonical und hreflang. Sie ist oeffentlich und legt kein
+  // Konto an (die Kontoeinrichtung laeuft ueber den Einladungslink).
+  { path: 'provider-apply', seoKey: 'providerApply', priority: 0.5 },
   { path: 'privacy', seoKey: 'privacy', priority: 0.3 },
   { path: 'terms', seoKey: 'terms', priority: 0.3 },
   { path: 'imprint', seoKey: 'imprint', priority: 0.3 },
