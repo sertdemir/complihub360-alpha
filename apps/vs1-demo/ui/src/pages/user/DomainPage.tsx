@@ -15,6 +15,7 @@ import { isAreaSlug } from '../../lib/areaProfiles';
 import { useObligationText } from '../../lib/obligationText';
 import { DOMAINS, type DomainSlug } from '../../lib/domains';
 import { SLUG_TO_I18N } from './AnfragenTab';
+import { USER_STAGE } from '../../components/user/stage';
 
 // ─── User Dashboard · Bereichsseite ──────────────────────────────────────────
 // Canvas "Bereichsseite", Nutzer-Wahl 2026-09-13 (1B · 2C · 3C · 4B · 5D · 6B).
@@ -129,7 +130,7 @@ function DomainView({ slug }: { slug: DomainSlug }) {
 
   return (
     <UserShell activeDomain={domainLabel}>
-      <div className="-mx-4 -my-5 min-h-[calc(100%+2.5rem)] bg-gradient-stage lg:-mx-8 lg:-my-6 lg:min-h-[calc(100%+3rem)] px-8 py-7">
+      <div className={USER_STAGE}>
         <div className="mx-auto max-w-[1240px]">
           {/* 1B · Kopf */}
           <div className="flex items-start justify-between gap-6">
