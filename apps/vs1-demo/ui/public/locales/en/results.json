@@ -106,8 +106,6 @@
       "domains": "Areas",
       "operations": "Operations"
     },
-    "questionsOpen_one": "{{total}} question open",
-    "questionsOpen_other": "{{total}} questions open",
     "sources": "Sources",
     "disclaimer": "CompliHub360 is an orchestration platform, not a law firm. Legal, tax and regulatory advice is delivered by Verified Providers under their own professional liability."
   },

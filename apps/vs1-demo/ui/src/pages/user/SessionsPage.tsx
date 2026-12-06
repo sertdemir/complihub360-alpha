@@ -16,7 +16,8 @@ import { fetchSessions, patchSession, type SessionRowData } from '../../api/sess
 import { fetchDashboard, type DashboardData } from '../../api/dashboard';
 import type { SearchProfile } from '../../components/wizard/WizardContext';
 import { generateRiskMapPdf } from '../../lib/riskMapPdf';
-import { liveObligations, riskMapStats, pdfObligations } from '../ResultsRiskMap';
+import { liveObligations, riskMapStats, riskMapRows, riskMapScopeLine } from '../ResultsRiskMap';
+import { fetchObligationStatus, type ObligationStatus } from '../../api/obligations';
 import { lawsOf, runSearch } from '../../api/search';
 import { Banner } from '../../components/ui/Banner';
 import { DOMAINS } from '../../lib/domains';
@@ -176,17 +177,37 @@ export function SessionsPage() {
   const exportPdf = async (r: Row) => {
     setExportNote({ kind: 'busy', row: r });
     try {
-      const res = await runSearch({ country: r.profile.country, categories: r.categories as SearchProfile['categories'] });
+      // Dieselbe Frage wie beim Oeffnen der Sitzung: mit Zielmaerkten und den
+      // gespeicherten Antworten. Bis 06.12.2026 fragte der Export nur mit
+      // Land und Bereichen — das PDF aus der Liste war dann eine andere Karte
+      // als die geoeffnete (andere Maerkte, andere Stufen).
+      const res = await runSearch(r.profile as SearchProfile);
       // Engine nicht gerechnet → 'failed', nicht 'none' (keine PDF als Entwarnung).
       const laws = lawsOf(res).filter((l) => l.severity);
-      if (!laws.length) { setExportNote({ kind: 'none', row: r }); return; }
       const rows = liveObligations(laws, tResults, i18n.language, locale);
+      // Dieselbe Abbildung wie die Risk-Map-Seite: Abschnitte, Lager- und
+      // VAT-Pruefzeilen, Einordnung und Arbeitsstand (Beta-Feedback EPR A4).
+      const map = riskMapRows(rows, res.assessment, tResults);
+      if (!map.clusterRows.length) { setExportNote({ kind: 'none', row: r }); return; }
+      // Der Arbeitsstand ist Zusatz: ohne ihn entsteht das PDF ohne die
+      // Statuszeile, statt jede Zeile als "Open" auszugeben.
+      let tasks: Record<string, ObligationStatus> | null = null;
+      try {
+        const saved = await fetchObligationStatus(r.id);
+        tasks = Object.fromEntries(Object.entries(saved).map(([id, row]) => [id, row.status as ObligationStatus]));
+      } catch { /* ohne Arbeitsstand: PDF ohne Statuszeile */ }
+      const soon = riskMapStats(laws, rows.length, null)[1].value;
       await generateRiskMapPdf({
         profile: r.profile as SearchProfile,
+        scope: riskMapScopeLine(res.assessment, r.profile.country ?? '', r.categories.length, tResults),
         t: tResults,
-        stats: riskMapStats(laws, rows.length, res.providers?.length ?? null)
-          .map((s, i) => ({ value: s.value, label: tResults(`stats.${i}.label`, { defaultValue: s.label }) })),
-        obligations: pdfObligations(rows, tResults),
+        stats: [
+          { value: String(map.clusterRows.length), label: tResults('snapshot.kpiTotal') },
+          { value: String(Number(soon) || 0), label: tResults('snapshot.kpiSoon') },
+          { value: String(map.clusterRows.filter((x) => x.evidence === 'open').length), label: tResults('snapshot.kpiOpen') },
+        ],
+        statusHeading: tasks ? tResults('snapshot.col.status') : undefined,
+        sections: map.pdfSections(tasks),
       });
       setExportNote(null);
     } catch {

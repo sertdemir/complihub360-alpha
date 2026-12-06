@@ -44,6 +44,10 @@ vi.mock('../../api/search', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../api/search')>()),
   runSearch: (...a: unknown[]) => runSearch(...a),
 }));
+// Der Arbeitsstand der Sitzung: eine Abweichung, alles andere ist 'open'.
+vi.mock('../../api/obligations', () => ({
+  fetchObligationStatus: vi.fn().mockResolvedValue({ 'gdpr-ropa': { obligation_id: 'gdpr-ropa', status: 'done' } }),
+}));
 vi.mock('../../lib/riskMapPdf', () => ({ generateRiskMapPdf: (...a: unknown[]) => generateRiskMapPdf(...a) }));
 vi.mock('../../components/user/UserShell', () => ({ UserShell: ({ children }: { children: ReactNode }) => <>{children}</> }));
 // t() gibt den Schluessel zurueck (oder den defaultValue): geprueft wird, WELCHE
@@ -86,20 +90,54 @@ describe('SessionsPage · PDF-Export', () => {
     await exportTile(0);
 
     await waitFor(() => expect(generateRiskMapPdf).toHaveBeenCalledTimes(1));
-    const query = runSearch.mock.calls[0][0] as { country: string; categories: string[] };
+    const query = runSearch.mock.calls[0][0] as { country: string; markets: string[]; categories: string[] };
     const pdf = generateRiskMapPdf.mock.calls[0][0] as {
       profile: { country: string; categories: string[] };
-      obligations: { title: string }[];
+      sections: { title: string; rows: { title: string; stateLabel: string; statusLabel?: string }[] }[];
+      obligations?: unknown;
+      statusHeading?: string;
       stats: { value: string }[];
     };
 
-    // Kopfzeile und Abfrage gehoeren zu DERSELBEN Sitzung.
+    // Kopfzeile und Abfrage gehoeren zu DERSELBEN Sitzung — und die Abfrage
+    // ist die der geoeffneten Sitzung, mit ihren Maerkten.
     expect(pdf.profile.country).toBe(query.country);
     expect(pdf.profile.categories).toEqual(query.categories);
-    // Inhalt: die Engine, nicht die Fixture.
-    expect(pdf.obligations.map((o) => o.title)).toEqual(['Records of processing activities']);
-    expect(pdf.obligations.map((o) => o.title)).not.toContain(FORMER_FIXTURE_TITLE);
+    expect(query.markets).toEqual([query.country]);
+    // Inhalt: die Engine, nicht die Fixture — in den Abschnitten der Risk Map,
+    // nicht mehr als flache Liste (Beta-Feedback EPR A4).
+    expect(pdf.obligations).toBeUndefined();
+    expect(pdf.sections.map((sec) => sec.title)).toEqual(['sections.current.title']);
+    const titles = pdf.sections.flatMap((sec) => sec.rows.map((o) => o.title));
+    expect(titles).toEqual(['Records of processing activities']);
+    expect(titles).not.toContain(FORMER_FIXTURE_TITLE);
     expect(pdf.stats[0].value).toBe('1');
+  });
+
+  it('ordnet wie die Risk Map: offene Relevanz im letzten Abschnitt, Arbeitsstand je Zeile', async () => {
+    runSearch.mockResolvedValue(result([
+      law({ id: 'weee', title: 'WEEE registration', state: 'open', severity: 'critical' }),
+      law({ id: 'gdpr-ropa', title: 'Records of processing activities' }),
+      law({ id: 'uk-vat', title: 'VAT registration', phase: 'planned' }),
+    ]));
+    renderPage();
+    await exportTile(0);
+
+    await waitFor(() => expect(generateRiskMapPdf).toHaveBeenCalledTimes(1));
+    const pdf = generateRiskMapPdf.mock.calls[0][0] as {
+      sections: { title: string; rows: { title: string; unclearLabel?: string; statusLabel?: string }[] }[];
+      statusHeading?: string;
+      stats: { value: string }[];
+    };
+    expect(pdf.sections.map((sec) => sec.title)).toEqual(['sections.current.title', 'sections.planned.title', 'sections.open.title']);
+    // Offen, ob die Pflicht greift: keine Warnstufe, auch wenn die Engine "critical" fuehrt.
+    expect(pdf.sections[2].rows[0].unclearLabel).toBe('priorityUnclear');
+    // Der gespeicherte Arbeitsstand der Sitzung, sonst "open".
+    expect(pdf.statusHeading).toBe('snapshot.col.status');
+    expect(pdf.sections[0].rows[0].statusLabel).toBe('snapshot.task.done');
+    expect(pdf.sections[1].rows[0].statusLabel).toBe('snapshot.task.open');
+    // Gesamtzahl und offene Fragen wie in der angemeldeten Ansicht.
+    expect(pdf.stats.map((x) => x.value)).toEqual(['3', '0', '1']);
   });
 
   it('fragt fuer jede Kachel mit deren eigenem Land und Bereich', async () => {

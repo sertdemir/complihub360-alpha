@@ -106,8 +106,6 @@
       "domains": "Bereiche",
       "operations": "Geschäftstätigkeit"
     },
-    "questionsOpen_one": "{{total}} Frage offen",
-    "questionsOpen_other": "{{total}} Fragen offen",
     "sources": "Quellen",
     "disclaimer": "CompliHub360 ist eine Orchestrierungsplattform und keine Rechtsanwaltskanzlei. Rechts-, Steuer- und Regulierungsberatung erbringen Verified Providers in eigener beruflicher Haftung."
   },

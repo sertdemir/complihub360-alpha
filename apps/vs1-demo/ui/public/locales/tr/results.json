@@ -106,8 +106,6 @@
       "domains": "Alanlar",
       "operations": "Faaliyet"
     },
-    "questionsOpen_one": "{{total}} soru açık",
-    "questionsOpen_other": "{{total}} soru açık",
     "sources": "Kaynaklar",
     "disclaimer": "CompliHub360 bir orkestrasyon platformudur, hukuk bürosu değildir. Hukuki, vergisel ve düzenleyici danışmanlık, Verified Providers tarafından kendi mesleki sorumlulukları altında sunulur."
   },
