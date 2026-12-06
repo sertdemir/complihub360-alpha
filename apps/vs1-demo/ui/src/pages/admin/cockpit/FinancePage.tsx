@@ -132,7 +132,7 @@ function Costs({ d, t, lang, reload }: { d: FinanceArea; t: T; lang: Lang; reloa
 
   return (
     <Panel title={t('costsTitle')} aside={!open && <Button size="sm" variant="secondary" onClick={() => setOpen(true)}><Plus size={14} aria-hidden="true" /><span className="ml-1">{t('addCost')}</span></Button>}>
-      {msg && <p role="status" className={msg.tone === 'ok' ? 'mb-3 text-[12px] text-success-text' : 'mb-3 text-[12px] text-error-700'}>{msg.text}</p>}
+      {msg && <p role="status" className={msg.tone === 'ok' ? 'mb-3 text-[12px] text-fg-success' : 'mb-3 text-[12px] text-fg-error'}>{msg.text}</p>}
       {open && (
         <form onSubmit={submit} className="mb-4 grid grid-cols-1 gap-3 rounded-[10px] border border-stroke bg-surface-secondary/50 p-3 sm:grid-cols-2">
           <label className="space-y-1 text-[12px] text-fg-secondary">{t('costDate')}

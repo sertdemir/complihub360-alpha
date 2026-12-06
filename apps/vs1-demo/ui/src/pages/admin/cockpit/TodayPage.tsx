@@ -39,7 +39,7 @@ export function TodayPage() {
                     return (
                       <li key={it.kind}>
                         <Link to={`/${locale}/admin/${it.to}`} className="group flex items-center gap-3 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus">
-                          <span className={URGENT.has(it.kind) ? 'flex h-9 w-9 items-center justify-center rounded-[10px] bg-error-bg text-error-700' : 'flex h-9 w-9 items-center justify-center rounded-[10px] bg-surface-secondary text-fg-secondary'}>
+                          <span className={URGENT.has(it.kind) ? 'flex h-9 w-9 items-center justify-center rounded-[10px] bg-error-bg text-icon-error' : 'flex h-9 w-9 items-center justify-center rounded-[10px] bg-surface-secondary text-fg-secondary'}>
                             <Icon size={16} aria-hidden="true" />
                           </span>
                           <span className="min-w-0 flex-1">
