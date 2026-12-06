@@ -78,6 +78,7 @@ export default {
                     'inverse-hover': 'rgb(var(--color-bg-action-inverse-hover) / <alpha-value>)',
                     'inverse-active': 'rgb(var(--color-bg-action-inverse-active) / <alpha-value>)',
                     'inverse-outline-hover': 'rgb(var(--color-bg-action-inverse-outline-hover) / <alpha-value>)',
+                    'inverse-focus': 'rgb(var(--color-action-inverse-focus) / <alpha-value>)',
                 },
                 brand: {
                     DEFAULT: 'rgb(var(--color-bg-brand) / <alpha-value>)',
@@ -327,6 +328,7 @@ export default {
                 'xl': 'var(--shadow-xl)',
                 '2xl': 'var(--shadow-2xl)',
                 'inner': 'var(--shadow-inner)',
+                'ring-brand': 'var(--shadow-ring-brand)',
             },
             ringColor: {
                 focus: 'rgb(var(--color-border-focus) / <alpha-value>)',

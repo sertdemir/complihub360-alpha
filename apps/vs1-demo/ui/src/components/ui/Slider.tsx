@@ -184,9 +184,11 @@ export const Slider: React.FC<SliderProps> = ({
   const thumbBase = cn(
     'absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full',
     'bg-surface border-2 transition-shadow',
+    // Wie Compass (Slider, 05.12.2026): Petrol-Kontur, shadow-sm in Ruhe,
+    // Statusring ring-brand bei Hover; deaktiviert ohne Schatten.
     disabled
       ? 'border-stroke cursor-not-allowed'
-      : 'border-stroke-strong cursor-grab active:cursor-grabbing',
+      : 'border-stroke-brand shadow-sm hover:shadow-ring-brand cursor-grab active:cursor-grabbing',
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-stroke-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
   );
 

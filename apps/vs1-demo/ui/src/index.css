@@ -126,6 +126,9 @@
     --color-action-inverse-outline-edge: var(--petrol-400);      /* #427B72 */
     --color-bg-action-inverse-outline-hover: var(--petrol-800);  /* #001612 */
     --color-text-on-action-inverse-outline: 255 255 255;
+    /* Fokusring beider Inverse-Knoepfe: Weiss, als outline mit 2 px Luecke.
+       Tinte waere auf dem dunklen Band unsichtbar. */
+    --color-action-inverse-focus: 255 255 255;
     /* Auswahlzustand (gewaehlter Chip, aktiver Schritt, aktive Navigation,
        Checkbox/Toggle an, gewaehlte Option) — seit 2026-11-28 in der
        Aktionsfarbe statt Petrol. Volle Flaeche: bg-selected + text-fg-on-selected;
@@ -310,6 +313,9 @@
     --shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -5px rgba(15, 23, 42, 0.06);
     --shadow-2xl: 0 25px 50px -12px rgba(15, 23, 42, 0.18);
     --shadow-inner: inset 0 2px 4px 0 rgba(15, 23, 42, 0.08);
+    /* Statusring 4 px in Petrol (Compass Effekt-Style ring/brand, 05.12.2026),
+       z. B. Slider-Griff bei Hover. */
+    --shadow-ring-brand: 0 0 0 4px rgb(var(--petrol-500) / 0.12);
 
     /* ============================================================
        COMPASS — CONTAINERS (5 max-widths) — see Grid foundation page
