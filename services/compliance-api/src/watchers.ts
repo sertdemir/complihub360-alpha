@@ -11,6 +11,7 @@ import { isKnownCountry } from "@complihub/compliance-engine";
 import { sendMagicLinkMail, sendReviewMail, sendMarketCoveredMail, sendProviderCoveredMail, type MagicLinkMailOutcome } from "./mailer.js";
 import { notify } from "./notifications.js";
 import { runDisclosureAuditTick } from "./disclosure.js";
+import { recordWatcherRun } from "./opsLog.js";
 
 // ─── SLA Watchers (Beta) ──────────────────────────────────────────────────────
 // An in-process scheduler that makes the SLA/Trust loop autonomous on Staging,
@@ -646,8 +647,11 @@ export function startSlaWatchers(): NodeJS.Timeout | null {
     // hier geloggt. Ohne catch waere es eine unbehandelte Ablehnung, und die
     // beendet einen Node-22-Prozess — die ganze API, nicht nur den Lauf.
     const handle = setInterval(() => {
-        runWatcherTick().catch((err) => {
+        // Jeder Takt landet in watcher_runs (Admin-Cockpit, System & Fehler):
+        // ohne Eintrag sieht man nicht, ob die Waechter ueberhaupt laufen.
+        runWatcherTick().then((s) => recordWatcherRun("sla", s, s.shadow)).catch((err) => {
             structuredLog("error", "Watcher tick failed", { correlationId: "watchers", errorCode: "ERR_WATCHER_TICK", severity: "error", route: "watchers/tick", detail: String(err).slice(0, 200) });
+            void recordWatcherRun("sla", null, watcherConfig.shadow);
         });
     }, watcherConfig.tickMs);
     if (typeof handle.unref === "function") handle.unref();

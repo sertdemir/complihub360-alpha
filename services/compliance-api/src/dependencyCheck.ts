@@ -312,10 +312,11 @@ export function logReport(report: DependencyReport, now: number = Date.now()): '
     return 'silent';
 }
 
-export function startDependencyMonitor(loadGrantIds: () => Promise<string[]>): { stop: () => void } {
+/** `onReport`: jeder Lauf geht dorthin (index.ts schreibt ihn nach dependency_checks, opsLog.ts). */
+export function startDependencyMonitor(loadGrantIds: () => Promise<string[]>, onReport?: (r: DependencyReport) => void): { stop: () => void } {
     const run = () => {
         dependencyReport(loadGrantIds, { fresh: true })
-            .then((r) => { logReport(r); })
+            .then((r) => { logReport(r); onReport?.(r); })
             .catch((err) => structuredLog('error', 'Dependency check crashed', { correlationId: 'dependency-check', errorCode: 'ERR_DEPENDENCY_CHECK', severity: 'error', route: 'admin/readiness', detail: String(err).slice(0, 200) }));
     };
     const first = setTimeout(run, FIRST_RUN_MS);

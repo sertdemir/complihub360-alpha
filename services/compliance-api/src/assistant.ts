@@ -5,6 +5,7 @@ import { stripeRequest } from "./stripe.js";
 import { DOMAIN_SLUGS, domainKnowledge, loadDomainSessions } from "./domain.js";
 import { jurisdictionChain, resolveFacts } from './jurisdiction.js';
 import { resolveLlm, sameEmbedModel, type LlmProvider } from './llm.js';
+import { recordLlmUsage } from './opsLog.js';
 import { CALM_REWRITE, SHARED_RULES, answerCheck, factLine, figureCheck, heldReply, leaksPrompt, leakReply, pressureInWorriedReply, ungroundedFigures } from './assistantGuard.js';
 import { redactText } from "@complihub360/redaction";
 
@@ -147,7 +148,7 @@ export function handleAssistantChat(req: IncomingMessage, res: ServerResponse, c
         // Warum neu geschrieben wird — auch im Fehlerfall des zweiten Aufrufs.
         let rewriteReason: { pressure: string | null; figures: number } | null = null;
         try {
-            llm = resolveLlm();
+            llm = resolveLlm(process.env, recordLlmUsage);
             if (!llm) {
                 res.writeHead(503, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ errorCode: 'ASSISTANT_NOT_CONFIGURED', message: 'The assistant is not connected yet', correlationId }));

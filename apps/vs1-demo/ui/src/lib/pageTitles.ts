@@ -65,16 +65,18 @@ const RULES: Array<[RegExp, (m: RegExpMatchArray) => PageTitle]> = [
   [/^provider-dashboard\/application$/, () => ({ key: 'providerApplication' })],
   [/^provider-dashboard\/verification$/, () => ({ key: 'providerVerification' })],
 
-  [/^admin$/, () => ({ literal: 'Overview · Admin' })],
-  [/^admin\/cockpit$/, () => ({ literal: 'Founder Cockpit · Admin' })],
-  [/^admin\/events$/, () => ({ literal: 'Events & Audit · Admin' })],
+  [/^admin$/, () => ({ literal: 'Today · Admin' })],
+  [/^admin\/finance$/, () => ({ literal: 'Finance · Admin' })],
+  [/^admin\/leads$/, () => ({ literal: 'Leads · Admin' })],
+  [/^admin\/demand$/, () => ({ literal: 'Demand · Admin' })],
+  [/^admin\/supply$/, () => ({ literal: 'Supply · Admin' })],
+  [/^admin\/quality$/, () => ({ literal: 'Quality & trust · Admin' })],
+  [/^admin\/system$/, () => ({ literal: 'System · Admin' })],
+  [/^admin\/privacy$/, () => ({ literal: 'Privacy & AI · Admin' })],
+  [/^admin\/audit$/, () => ({ literal: 'Audit · Admin' })],
   [/^admin\/providers(\/[^/]+)?$/, () => ({ literal: 'Providers · Admin' })],
   [/^admin\/applications$/, () => ({ literal: 'Applications · Admin' })],
   [/^admin\/api-access$/, () => ({ literal: 'API access · Admin' })],
-  [/^admin\/security$/, () => ({ literal: 'Security · Admin' })],
-  [/^admin\/privacy$/, () => ({ literal: 'Privacy · Admin' })],
-  [/^admin\/alerts$/, () => ({ literal: 'Alerts · Admin' })],
-  [/^admin\/status$/, () => ({ literal: 'Status · Admin' })],
 ];
 
 /** Der Titel einer nicht-oeffentlichen Route, oder null, wenn die Liste sie nicht kennt. */

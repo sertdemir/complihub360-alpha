@@ -1,54 +1,81 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LayoutGrid, Users, ScrollText, Gauge, KeyRound, Inbox } from 'lucide-react';
+import {
+  House, ReceiptEuro, Link2, TrendingUp, Building2, Star, Gauge, ShieldCheck, List, FileText, Briefcase, KeyRound,
+} from 'lucide-react';
 import { Sidebar, SidebarGroup, NavItem } from '../ui/AppShell';
 import { WorkspaceMobileBar, type WorkspaceNavGroup } from '../ui/WorkspaceMobileBar';
 import { Logo } from '../ui/Logo';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { cn } from '../../lib/utils';
 import { Avatar } from '../ui/Avatar';
+import { fetchArea, type InboxKind, type TodayArea } from '../../api/adminCockpit';
+import { useCockpitStrings, type CockpitStrings } from '../../pages/admin/cockpit/strings';
+import { relTime } from '../../pages/admin/cockpit/kit';
 
 // ─── AdminShell ───────────────────────────────────────────────────────────────
-// The internal Control-Center frame (Figma page "Admin", 2966:4): always-dark
-// AppShell with MONITOR / PLATFORM / COMPLIANCE nav. Admin-only surface — never
-// public nav.
+// Der Rahmen des Admin-Cockpits (Figma-Seite "🛠 Admin Cockpit", Navigation B,
+// abgenommen 06.12.2026): Heute oben, darunter Geschäft / Betrieb / Verwaltung.
+// "Heute" ersetzt Overview und Founder Cockpit.
 //
-// Until 2026-11-29 the header carried a green "All systems up" pill. It was a
-// fixed string: nothing measured it, and the status page it stood for is not
-// wired yet (Uptime Kuma, /admin/status "wiring scheduled"). An all-clear that
-// nobody checked is exactly the false reassurance the DNA rules out — it would
-// have said "up" through an outage. Removed on the owner's decision; it comes
-// back when a real signal feeds it, and then with a red and an unknown state.
-//
-// The search button next to it went the same day, in the mobile bar as well:
-// it had no handler. A control that does nothing teaches people not to trust
-// the ones that do.
+// Zähler und Systemzeile kommen aus GET /admin/areas/today — dieselbe Quelle
+// wie der Eingang auf "Heute". Bis 2026-11-29 stand im Kopf ein fest
+// verdrahtetes "All systems up"; das kam raus, weil nichts es maß. Die
+// Systemzeile im Footer ist sein Nachfolger mit echtem Signal: ok/gesamt aus
+// der Abhängigkeitsprüfung, und "nicht geprüft", wenn sie fehlt — nie grün
+// ohne Messung.
 
-const NAV: { group: string; items: { to: string; label: string; icon: typeof LayoutGrid; count?: string }[] }[] = [
+type NavKey = keyof CockpitStrings;
+interface NavDef { to: string; label: NavKey; icon: typeof House; counts?: InboxKind[] }
+
+const NAV: { group: NavKey | null; items: NavDef[] }[] = [
+  { group: null, items: [{ to: '', label: 'navToday', icon: House }] },
   {
-    group: 'Monitor',
+    group: 'navBusiness',
     items: [
-      { to: '', label: 'Overview', icon: LayoutGrid },
-      { to: 'cockpit', label: 'Founder Cockpit', icon: Gauge },
-      { to: 'events', label: 'Events & Audit', icon: ScrollText },
+      { to: 'finance', label: 'navFinance', icon: ReceiptEuro, counts: ['invoices_overdue'] },
+      { to: 'leads', label: 'navLeads', icon: Link2 },
+      { to: 'demand', label: 'navDemand', icon: TrendingUp },
+      { to: 'supply', label: 'navSupply', icon: Building2, counts: ['evidence_expiring'] },
     ],
   },
   {
-    group: 'Platform',
+    group: 'navOps',
     items: [
-      { to: 'applications', label: 'Applications', icon: Inbox },
-      { to: 'providers', label: 'Providers', icon: Users },
-      { to: 'api-access', label: 'API access', icon: KeyRound },
+      { to: 'quality', label: 'navQuality', icon: Star, counts: ['disputes'] },
+      { to: 'system', label: 'navSystem', icon: Gauge, counts: ['system_failing', 'watchers_silent'] },
+      { to: 'privacy', label: 'navPrivacy', icon: ShieldCheck },
+      { to: 'audit', label: 'navAudit', icon: List },
     ],
   },
-  // Security, Privacy & AI Gate, Alerts (mit festem Zaehler „1") und System
-  // status liefen auf AdminComingSoonPage — raus aus der Navigation der Beta
-  // (Beta-Plan Mi 14.10.). Die Routen bleiben.
+  {
+    group: 'navAdmin',
+    items: [
+      { to: 'applications', label: 'navApplications', icon: FileText, counts: ['applications'] },
+      { to: 'providers', label: 'navProviders', icon: Briefcase, counts: ['provider_attention'] },
+      { to: 'api-access', label: 'navApi', icon: KeyRound },
+    ],
+  },
 ];
+
+// Ein Abruf für alle Seiten der Sitzung, 60 s frisch: die Shell steht auf
+// jeder Admin-Seite, "Heute" liest viele Quellen.
+let todayCache: { at: number; p: Promise<TodayArea> } | null = null;
+function loadToday(): Promise<TodayArea> {
+  if (!todayCache || Date.now() - todayCache.at > 60_000) {
+    const p = fetchArea('today').then((r) => r.data);
+    todayCache = { at: Date.now(), p };
+    p.catch(() => { todayCache = null; });
+  }
+  return todayCache.p;
+}
+/** Nur für Tests. */
+export function resetAdminShellCache() { todayCache = null; }
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const { i18n } = useTranslation();
+  const { t } = useCockpitStrings();
   const locale = i18n.resolvedLanguage || 'en';
   const location = useLocation();
   const navigate = useNavigate();
@@ -61,22 +88,47 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     navigate(parts.join('/') + location.search + location.hash);
   };
 
-  // One source for both rails: the mobile panel below `lg` renders exactly what
-  // the sidebar renders above it.
+  const [today, setToday] = useState<TodayArea | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    loadToday().then((d) => { if (!cancelled) setToday(d); }).catch(() => { if (!cancelled) setToday(null); });
+    return () => { cancelled = true; };
+  }, [location.pathname]);
+
+  const countOf = (it: NavDef): string | undefined => {
+    if (!today) return undefined;
+    const n = it.to === ''
+      ? today.inbox.length
+      : (it.counts ?? []).reduce((sum, k) => sum + (today.inbox.find((i) => i.kind === k)?.count ?? 0), 0);
+    return n ? String(n) : undefined;
+  };
   const isActive = (to: string) =>
     to ? location.pathname.includes(`/admin/${to}`) : /\/admin\/?$/.test(location.pathname);
+
+  const sys = today?.pulse.system;
+  const systemLine = !sys || sys.ok === null
+    ? <span className="text-fg-tertiary">{t('systemUnknown')}</span>
+    : (
+      <span className="inline-flex items-center gap-1.5">
+        <span className={cn('h-2 w-2 rounded-full', sys.ok ? 'bg-success-500' : 'bg-error-500')} aria-hidden="true" />
+        <span className="text-fg-secondary">{t('systemFooter', { ok: sys.checked - sys.failing.length, all: sys.checked })}</span>
+        <span className="text-fg-tertiary">· {t('checkedAgo', { ago: relTime(sys.checkedAt, t) })}</span>
+      </span>
+    );
+
+  // Eine Quelle für beide Schienen: das Mobil-Panel zeigt, was die Sidebar zeigt.
   const mobileGroups: WorkspaceNavGroup[] = NAV.map((g) => ({
-    key: g.group,
-    label: g.group,
+    key: g.group ?? 'today',
+    label: g.group ? t(g.group) : t('navToday'),
     items: g.items.map((it) => {
       const Icon = it.icon;
       return {
         key: it.label,
         to: it.to ? `${base}/${it.to}` : base,
-        label: it.label,
-        title: it.label,
+        label: t(it.label),
+        title: t(it.label),
         icon: <Icon size={18} />,
-        count: it.count,
+        count: countOf(it),
         active: isActive(it.to),
       };
     }),
@@ -116,24 +168,26 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </NavLink>
         }
         footer={
-          <div className="flex items-center gap-2.5 px-1">
+          <div className="space-y-3 px-1">
+          <p className="text-[11px] leading-snug" aria-live="polite">{systemLine}</p>
+          <div className="flex items-center gap-2.5">
             <Avatar size="md" initials="AD" tone="accent" />
             <div className="leading-tight">
               <p className="text-[12px] font-semibold text-fg">Admin</p>
               <p className="text-[10px] text-fg-tertiary">CompliHub360 Ops</p>
             </div>
           </div>
+          </div>
         }
       >
         {NAV.map((g) => (
-          <SidebarGroup key={g.group} label={g.group}>
+          <SidebarGroup key={g.group ?? 'today'} label={g.group ? t(g.group) : undefined}>
             {g.items.map((it) => {
               const path = it.to ? `${base}/${it.to}` : base;
-              const active = it.to ? location.pathname.includes(`/admin/${it.to}`) : /\/admin\/?$/.test(location.pathname);
               const Icon = it.icon;
               return (
                 <NavLink key={it.label} to={path}>
-                  <NavItem icon={<Icon size={16} />} label={it.label} count={it.count} active={active} />
+                  <NavItem icon={<Icon size={16} />} label={t(it.label)} count={countOf(it)} active={isActive(it.to)} />
                 </NavLink>
               );
             })}
@@ -148,7 +202,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <WorkspaceMobileBar
           groups={mobileGroups}
           homeHref={base}
-          fallbackTitle="Control Center"
+          fallbackTitle={t('navToday')}
           switchLabel="Go to"
           logo={<Logo lockup="symbol" href={null} />}
           footer={
