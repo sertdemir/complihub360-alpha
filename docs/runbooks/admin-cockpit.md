@@ -9,7 +9,7 @@ Migration `20261206000000_admin_cockpit_ops.sql`: `operating_costs`, `llm_usage`
 | Umgebung | Stand |
 |---|---|
 | Staging (`kqylqwogxbiwpnomkzsn`) | eingespielt 06.12.2026 |
-| Beta (`complihub360-beta`) | offen — mit dem nächsten Release-Kandidaten |
+| Beta (`vwpcknwxtffybmagakxk`) | eingespielt 06.12.2026, ausgeliefert ab Beta-Lauf 77 (`03097d7b`) |
 
 Die Migration ist rein additiv. Ältere API-Stände ignorieren die Tabellen; der neue Stand ohne Migration zeigt die Quellen als „nicht lesbar“ statt Zahlen zu erfinden.
 

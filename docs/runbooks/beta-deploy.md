@@ -14,7 +14,7 @@ Datenbank und Auth: [beta-supabase.md](beta-supabase.md).
 | Adresse | `staging.complihub360.com` | `beta.complihub360.com` |
 | Site | `/docker/complihub` | `/docker/complihub-beta` (nginx, eigene Wand `complihub-beta-auth`) |
 | API | `/docker/complihub-api` | `/docker/complihub-beta-api` (eigene `.env`, Container `complihub-beta-api-api-1`) |
-| Supabase | `kqylqwogxbiwpnomkzsn` | eigenes Projekt (`complihub360-beta`) |
+| Supabase | `kqylqwogxbiwpnomkzsn` | `vwpcknwxtffybmagakxk`, eigenes Projekt (`complihub360-beta`) |
 | Demo-Login | an | **aus**, damit ist auch TEMP-DEMO-DATEN aus |
 | Deploy | automatisch bei jedem `main`-Push | **von Hand**: Actions → „Deploy Beta“ → Ref |
 | Zugang | `scripts/staging-auth.sh` | `scripts/beta-auth.sh` (getrennte Liste) |
