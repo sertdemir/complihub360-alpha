@@ -84,12 +84,18 @@
       "line1": "İşletmeniz için neyin geçerli olduğunu anlayın."
     },
     "lead": "Bize nerede ve nasıl faaliyet gösterdiğinizi anlatın. Neyin geçerli olduğunu anlamanıza, bir sonraki adıma karar vermenize ve ihtiyaçlarınıza uyan doğrulanmış uzmanları bulmanıza yardımcı oluruz.",
-    "ctaRiskMap": "İhtiyacımı değerlendir",
+    "ctaRiskMap": "İhtiyacınızı belirleyin ve sizin için neyin geçerli olduğunu görün",
     "ask": {
       "placeholder": "Neyle ilgili yardıma ihtiyacınız var?",
       "send": "CompliHub360'a sor",
       "note": "Betada sorunuz doğru alana ve değerlendirmeye yönlendirir — henüz doğrudan bir yanıta değil.",
-      "lead": "Ya da sorunuzu kendi kelimelerinizle sorun."
+      "lead": "Ya da sorunuzu kendi kelimelerinizle sorun.",
+      "examples": [
+        "Neyle ilgili yardıma ihtiyacınız var?",
+        "Avusturya'daki online mağazamız için ne geçerli?",
+        "Ambalajlar konusunda hangi yükümlülüklerimiz var?",
+        "İsviçre'ye ihracatta nelere dikkat etmemiz gerekiyor?"
+      ]
     },
     "promises": [
       {
@@ -130,7 +136,13 @@
         "title": "Verileriniz güvende",
         "desc": "Baştan yerleşik güçlü güvenlik ve gizlilik."
       }
-    ]
+    ],
+    "sources": {
+      "rules": "Kurallar",
+      "markets": "Pazarlar",
+      "documents": "Belgeler",
+      "experts": "Uzmanlar"
+    }
   },
   "problemRecognition": {
     "eyebrow": "Uyum neden karmaşık geliyor",
