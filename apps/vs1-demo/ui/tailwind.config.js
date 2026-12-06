@@ -274,6 +274,10 @@ export default {
                 copy: ['"Inclusive Sans Variable"', '"Inclusive Sans"', 'system-ui', 'sans-serif'],
                 ui: ['"Inter Variable"', '"Inter"', 'system-ui', 'sans-serif'],
                 sans: ['"Inter Variable"', '"Inter"', 'system-ui', 'sans-serif'],
+                /* Mono fuer technische Werte (Schluessel, IDs, Nummern):
+                   IBM Plex Mono wie font-family/mono in Compass, Wahl A
+                   vom 06.12.2026. */
+                mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
             },
             fontSize: {
                 /* Compass type scale (px → rem) */
