@@ -67,7 +67,10 @@ export type DecidingQuestion =
    *  nach dem ZSVR-Katalog, eine moegliche Vorbeteiligung. */
   | 'producer_role_third_party'
   | 'packaging_classification'
-  | 'own_brand_exception';
+  /** Versandverpackung unter eigener Marke: was nach "nicht sicher" offen bleibt. */
+  | 'shipping_same_packaging'
+  | 'micro_enterprise_status'
+  | 'supplier_member_state';
 
 /** Bekannt wahr (true), bekannt falsch (false), unbekannt (fehlt). */
 export type Facts = Partial<Record<Fact, boolean>>;
@@ -107,7 +110,7 @@ export interface Evidence {
 /** Was die Antworten auf die Rueckfragen ergeben haben — fuer die Begruendung. */
 export type EprSupport =
   | 'epr_producer_product' | 'epr_producer_shipping' | 'epr_not_producer' | 'epr_product_not_producer'
-  | 'epr_system_shipping' | 'epr_system_service' | 'epr_direct_sales' | 'epr_via_reseller';
+  | 'epr_micro_exception' | 'epr_system_shipping' | 'epr_system_service' | 'epr_direct_sales' | 'epr_via_reseller';
 
 interface Rule {
   /** Alle muessen bekannt und wahr sein, damit die Pflicht bestaetigt ist. */
@@ -231,12 +234,13 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
   let eprNo = false;
   const needs = { producer: spDecides.includes('producer_role'), system: spDecides.includes('system_participation'), direct: spDecides.includes('direct_end_user_sales') };
   if (sp && (needs.producer || needs.system || needs.direct)) {
-    const a = row.eprDe ?? { product: [], shipping: [], types: [], direct: null };
+    const a = row.eprDe ?? eprDeAnswersOf(null);
     const r = evaluateEprDe(a, hasSeparateShipping(row));
     ask = eprDeQuestionsFor(needs, a, r);
     given = eprDeAnsweredFor(needs, a, r);
     const drop = new Set<DecidingQuestion>();
     const add: DecidingQuestion[] = [];
+    if (r.ownBrand.exception && (needs.producer || needs.system)) supports.push('epr_micro_exception');
     if (needs.producer) {
       if (r.producer === 'yes') {
         drop.add('producer_role');
@@ -247,10 +251,10 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
         // Versandkarton.
         if (r.product === 'no') supports.push('epr_product_not_producer');
       } else if (r.producer === 'no') { eprNo = true; supports.push('epr_not_producer'); }
-      else if (r.thirdParty || r.ownBrandOpen) {
+      else if (r.thirdParty || r.ownBrand.open.length) {
         drop.add('producer_role');
         if (r.thirdParty) add.push('producer_role_third_party');
-        if (r.ownBrandOpen) add.push('own_brand_exception');
+        add.push(...r.ownBrand.open);
       }
     }
     if (needs.system) {
@@ -263,7 +267,7 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
         // genau diese Verpackung — auch wenn eine andere sie schon traegt.
         drop.add('system_participation');
         if (r.thirdParty) { if (!add.includes('producer_role_third_party')) add.push('producer_role_third_party'); }
-        else if (r.ownBrandOpen) { if (!add.includes('own_brand_exception')) add.push('own_brand_exception'); }
+        else if (r.ownBrand.open.length) { for (const o of r.ownBrand.open) if (!add.includes(o)) add.push(o); }
         else { drop.delete('producer_role'); if (!spDecides.includes('producer_role')) add.push('producer_role'); }
       } else if (r.classificationOpen) { drop.add('system_participation'); add.push('packaging_classification'); }
     }
@@ -297,7 +301,7 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
   // bzw. liefert nicht direkt an Endabnehmer. Die Zeile bleibt sichtbar und
   // offen, nennt den Grund und stellt keine weitere Frage: das Nein gilt nur
   // fuer die angegebene Verpackung und Rolle.
-  if (eprNo) return withAsk({ state: 'open', supports, decides: decides.filter((d) => !['producer_role', 'system_participation', 'direct_end_user_sales', 'packaging_classification', 'own_brand_exception'].includes(d)) });
+  if (eprNo) return withAsk({ state: 'open', supports, decides: decides.filter((d) => !['producer_role', 'system_participation', 'direct_end_user_sales', 'packaging_classification', 'shipping_same_packaging', 'micro_enterprise_status', 'supplier_member_state'].includes(d)) });
   // Ein bekannt falscher Fakt schliesst die Pflicht nicht aus der Karte aus —
   // ausblenden waere eine Rechtsaussage, die die Regel nicht treffen kann.
   // Sie bleibt "open", damit niemand sie fuer erledigt haelt.

@@ -452,7 +452,8 @@
       "epr_direct_sales": "suministra directamente a usuarios finales en Alemania",
       "epr_via_reseller": "según sus respuestas, suministra a través de una empresa que revende los productos, no directamente a usuarios finales en Alemania",
       "epr_product_not_producer": "para el envase del producto que un proveedor en Alemania ya puso a disposición, usted no es el productor",
-      "epr_system_service": "el envase de servicio está sujeto a participación en un sistema. Solo queda por aclarar si su proveedor ya ha registrado en un sistema los envases de servicio entregados"
+      "epr_system_service": "el envase de servicio está sujeto a participación en un sistema. Solo queda por aclarar si su proveedor ya ha registrado en un sistema los envases de servicio entregados",
+      "epr_micro_exception": "a su embalaje de envío de marca propia se le aplica la excepción limitada para microempresas, por lo que el papel corresponde al proveedor. No es una exención general de la RAP de envases"
     },
     "ask": {
       "consumer_sales": "si vende a consumidores",
@@ -483,7 +484,9 @@
       "sales_packaging_filling": "si usted llena el envase de venta o solo añade un embalaje de envío separado",
       "producer_role_third_party": "qué asume realmente el proveedor de fulfilment, el marketplace o el proveedor y quién pone por primera vez los productos envasados a disposición en Alemania",
       "packaging_classification": "cómo se clasifica este envase en el catálogo de la ZSVR de envases sujetos a participación en un sistema",
-      "own_brand_exception": "si a su embalaje de envío de marca propia se le aplica la excepción limitada para microempresas; en ese caso, el papel corresponde al proveedor"
+      "shipping_same_packaging": "si sus dos respuestas sobre el embalaje de envío describen el mismo embalaje",
+      "micro_enterprise_status": "si su empresa se considera microempresa según la definición de la UE",
+      "supplier_member_state": "si el proveedor de su embalaje de envío de marca propia tiene su sede en el mismo Estado miembro de la UE que su empresa"
     },
     "factPlanned": {
       "eu_market": "usted planea vender en la UE"
@@ -718,6 +721,36 @@
           "not_sure": "No estoy seguro"
         },
         "short": "Suministro"
+      },
+      "shipping_same": {
+        "title": "¿Estas dos respuestas describen el mismo embalaje de envío o embalajes distintos?",
+        "help": "Ha elegido tanto «completo y sin nuestra marca» como «con nuestra propia marca».",
+        "short": "El mismo o distintos",
+        "opt": {
+          "same": "El mismo embalaje",
+          "different": "Embalajes distintos",
+          "not_sure": "No estoy seguro"
+        }
+      },
+      "micro_enterprise": {
+        "title": "¿Su empresa se considera microempresa según la definición de la UE?",
+        "help": "Menos de 10 unidades de trabajo anual y un volumen de negocios anual o un balance general anual que no supere los 2 millones de euros. En su caso deben incluirse los datos de empresas asociadas o vinculadas.",
+        "short": "Microempresa",
+        "opt": {
+          "yes": "Sí",
+          "no": "No",
+          "not_sure": "No estoy seguro"
+        }
+      },
+      "supplier_same_state": {
+        "title": "¿El proveedor de este embalaje tiene su sede en el mismo Estado miembro de la UE que su empresa?",
+        "help": "Lo determinante es la sede del proveedor, no el lugar de almacenamiento o de envío. Dos empresas en el mismo país no perteneciente a la UE no cumplen esta condición.",
+        "short": "Sede del proveedor",
+        "opt": {
+          "yes": "Sí",
+          "no": "No",
+          "not_sure": "No estoy seguro"
+        }
       }
     },
     "change": "Cambiar"

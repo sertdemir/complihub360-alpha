@@ -452,7 +452,8 @@
       "epr_direct_sales": "Almanya’daki son kullanıcılara doğrudan teslim ediyorsunuz",
       "epr_via_reseller": "yanıtlarınıza göre ürünleri yeniden satan bir işletme üzerinden sunuyorsunuz, Almanya’daki son kullanıcılara doğrudan değil",
       "epr_product_not_producer": "Almanya’daki bir tedarikçinin zaten sunduğu ürün ambalajı için üretici siz değilsiniz",
-      "epr_system_service": "servis ambalajı sisteme katılım yükümlülüğüne tabidir. Açık olan yalnızca, tedarikçinizin teslim ettiği servis ambalajlarını bir sisteme zaten kaydettirip kaydettirmediğidir"
+      "epr_system_service": "servis ambalajı sisteme katılım yükümlülüğüne tabidir. Açık olan yalnızca, tedarikçinizin teslim ettiği servis ambalajlarını bir sisteme zaten kaydettirip kaydettirmediğidir",
+      "epr_micro_exception": "kendi markanızı taşıyan gönderim ambalajı için mikro işletmelere yönelik dar istisna geçerli; bu ambalaj için rol tedarikçidedir. Bu, ambalaj EPR’sinden genel bir muafiyet değildir"
     },
     "ask": {
       "consumer_sales": "tüketicilere satış yapıp yapmadığınız",
@@ -483,7 +484,9 @@
       "sales_packaging_filling": "satış ambalajını kendiniz mi doldurduğunuz, yoksa yalnızca ayrı bir gönderi ambalajı mı eklediğiniz",
       "producer_role_third_party": "fulfilment sağlayıcısının, pazaryerinin veya tedarikçinin gerçekte neyi üstlendiği ve ambalajlı ürünleri Almanya’da ilk kez kimin sunduğu",
       "packaging_classification": "bu ambalajın, sisteme katılım yükümlülüğü olan ambalajlara ilişkin ZSVR kataloğunda nasıl sınıflandırıldığı",
-      "own_brand_exception": "kendi markanızı taşıyan gönderim ambalajı için mikro işletmelere yönelik dar istisnanın geçerli olup olmadığı; geçerliyse rol tedarikçidedir"
+      "shipping_same_packaging": "gönderim ambalajına ilişkin iki yanıtınızın aynı ambalajı tarif edip etmediği",
+      "micro_enterprise_status": "işletmenizin AB tanımına göre mikro işletme sayılıp sayılmadığı",
+      "supplier_member_state": "kendi markanızı taşıyan gönderim ambalajının tedarikçisinin işletmenizle aynı AB üye devletinde yerleşik olup olmadığı"
     },
     "factPlanned": {
       "eu_market": "AB’ye satış yapmayı planlıyorsunuz"
@@ -718,6 +721,36 @@
           "not_sure": "Emin değilim"
         },
         "short": "Teslimat"
+      },
+      "shipping_same": {
+        "title": "Bu iki yanıt aynı gönderim ambalajını mı, yoksa farklı ambalajları mı tarif ediyor?",
+        "help": "Hem “hazır ve markasız” hem de “kendi markamızla” seçeneğini işaretlediniz.",
+        "short": "Aynı mı, farklı mı",
+        "opt": {
+          "same": "Aynı ambalaj",
+          "different": "Farklı ambalajlar",
+          "not_sure": "Emin değilim"
+        }
+      },
+      "micro_enterprise": {
+        "title": "İşletmeniz AB tanımına göre mikro işletme sayılıyor mu?",
+        "help": "10’dan az yıllık iş birimi ve en fazla 2 milyon € yıllık ciro veya yıllık bilanço toplamı. Ortak veya bağlı işletmelerin verilerinin de dahil edilmesi gerekebilir.",
+        "short": "Mikro işletme",
+        "opt": {
+          "yes": "Evet",
+          "no": "Hayır",
+          "not_sure": "Emin değilim"
+        }
+      },
+      "supplier_same_state": {
+        "title": "Bu ambalajın tedarikçisi, işletmenizle aynı AB üye devletinde mi yerleşik?",
+        "help": "Belirleyici olan tedarikçinin yerleşim yeridir, depo veya gönderim yeri değil. AB dışındaki aynı ülkede bulunan iki işletme bu koşulu karşılamaz.",
+        "short": "Tedarikçinin yeri",
+        "opt": {
+          "yes": "Evet",
+          "no": "Hayır",
+          "not_sure": "Emin değilim"
+        }
       }
     },
     "change": "Değiştir"

@@ -712,10 +712,37 @@ describe('German packaging EPR: the follow-up answers at the row (decision table
     expect(e.supports).not.toContain('epr_producer_product');
   });
 
-  it('own brand is not a blanket yes: the micro-enterprise exception stays open', () => {
-    const e = ev('prod-epr', { 'epr-de.product_packaging': 'german_supplier', 'epr-de.shipping_packaging': 'own_brand' });
-    expect(e.state).toBe('likely');
-    expect(e.decides).toEqual(['own_brand_exception']);
+  it('own brand: two follow-ups decide the micro-enterprise exception', () => {
+    const base = { 'epr-de.product_packaging': 'german_supplier', 'epr-de.shipping_packaging': 'own_brand' };
+    const first = ev('prod-epr', base);
+    expect(first.state).toBe('likely');
+    expect(first.ask).toEqual(['micro_enterprise']);
+    expect(ev('prod-epr', { ...base, 'epr-de.micro_enterprise': 'yes' }).ask).toEqual(['supplier_same_state']);
+    // Zweimal Ja: die Rolle liegt beim Lieferanten. Keine pauschale Befreiung — die Zeile bleibt.
+    const exception = ev('prod-epr', { ...base, 'epr-de.micro_enterprise': 'yes', 'epr-de.supplier_same_state': 'yes' });
+    expect(exception.state).toBe('open');
+    expect(exception.supports).toEqual(expect.arrayContaining(['epr_micro_exception', 'epr_not_producer']));
+    // Ein bestaetigtes Nein schliesst die Ausnahme aus: regulaere Zuordnung. Die zweite Frage entfaellt.
+    const regular = ev('prod-epr', { ...base, 'epr-de.micro_enterprise': 'no' });
+    expect(regular.state).toBe('confirmed');
+    expect(regular.supports).toContain('epr_producer_shipping');
+    expect(ev('prod-epr', { ...base, 'epr-de.micro_enterprise': 'yes', 'epr-de.supplier_same_state': 'no' }).state).toBe('confirmed');
+    // Nicht sicher: nur diese Angabe bleibt offen.
+    const unsure = ev('prod-epr', { ...base, 'epr-de.micro_enterprise': 'yes', 'epr-de.supplier_same_state': 'not_sure' });
+    expect(unsure.state).toBe('likely');
+    expect(unsure.decides).toEqual(['supplier_member_state']);
+    expect(unsure.ask).toBeUndefined();
+  });
+
+  it('two descriptions of the shipping packaging that cannot both fit one packaging: one question', () => {
+    const base = { 'epr-de.product_packaging': 'german_supplier', 'epr-de.shipping_packaging': 'own_brand,bought_complete_de' };
+    expect(ev('prod-epr', base).ask).toEqual(['shipping_same']);
+    // Unterschiedliche Verpackungen: getrennt bewerten, die Marken-Verpackung geht in die Ausnahmepruefung.
+    expect(ev('prod-epr', { ...base, 'epr-de.shipping_same': 'different' }).ask).toEqual(['micro_enterprise']);
+    const same = ev('prod-epr', { ...base, 'epr-de.shipping_same': 'not_sure' });
+    expect(same.decides).toEqual(['shipping_same_packaging']);
+    // Ein eigener Versandkarton neben Ware vom deutschen Lieferanten loest keine Rueckfrage aus.
+    expect(ev('prod-epr', { 'epr-de.product_packaging': 'german_supplier', 'epr-de.shipping_packaging': 'own_made' }).ask).toBeUndefined();
   });
 
   it('no separate shipping packaging: no question about it', () => {

@@ -488,7 +488,8 @@
       "epr_direct_sales": "you supply directly to end users in Germany",
       "epr_via_reseller": "according to your answers, you supply through a business that resells the goods, not directly to end users in Germany",
       "epr_product_not_producer": "for product packaging that a supplier in Germany already made available, you are not the producer",
-      "epr_system_service": "service packaging is subject to system participation. Still open is only whether your supplier has already registered the service packaging it delivered with a system"
+      "epr_system_service": "service packaging is subject to system participation. Still open is only whether your supplier has already registered the service packaging it delivered with a system",
+      "epr_micro_exception": "for your own-brand shipping packaging, the narrow exception for micro-enterprises applies, so the supplier holds the role for it. This is not a general exemption from packaging EPR"
     },
     "ask": {
       "consumer_sales": "whether you sell to consumers",
@@ -519,7 +520,9 @@
       "sales_packaging_filling": "whether you fill the sales packaging yourself or only add separate shipping packaging",
       "producer_role_third_party": "what the fulfillment provider, marketplace or supplier actually takes over, and who first makes the packaged goods available in Germany",
       "packaging_classification": "how this packaging is classified in the ZSVR catalog of packaging subject to system participation",
-      "own_brand_exception": "whether the narrow exception for micro-enterprises applies to your own-brand shipping packaging; if it does, the role lies with the supplier"
+      "shipping_same_packaging": "whether your two answers on the shipping packaging describe the same packaging",
+      "micro_enterprise_status": "whether your business counts as a micro-enterprise under the EU definition",
+      "supplier_member_state": "whether the supplier of your own-brand shipping packaging is based in the same EU member state as your business"
     },
     "factPlanned": {
       "eu_market": "you plan to sell into the EU"
@@ -718,6 +721,36 @@
           "not_sure": "Not sure"
         },
         "short": "Supply"
+      },
+      "shipping_same": {
+        "title": "Do these two answers describe the same shipping packaging or different ones?",
+        "help": "You chose both “complete and unbranded” and “under our own brand”.",
+        "short": "Same or different",
+        "opt": {
+          "same": "The same packaging",
+          "different": "Different packaging",
+          "not_sure": "Not sure"
+        }
+      },
+      "micro_enterprise": {
+        "title": "Does your business count as a micro-enterprise under the EU definition?",
+        "help": "Fewer than 10 annual work units and no more than €2 million in annual turnover or balance sheet total. Figures of associated or linked enterprises may have to be included.",
+        "short": "Micro-enterprise",
+        "opt": {
+          "yes": "Yes",
+          "no": "No",
+          "not_sure": "Not sure"
+        }
+      },
+      "supplier_same_state": {
+        "title": "Is the supplier of this packaging based in the same EU member state as your business?",
+        "help": "What counts is where the supplier is based, not where goods are stored or shipped from. Two businesses in the same non-EU country do not meet this condition.",
+        "short": "Supplier location",
+        "opt": {
+          "yes": "Yes",
+          "no": "No",
+          "not_sure": "Not sure"
+        }
       }
     },
     "change": "Change"

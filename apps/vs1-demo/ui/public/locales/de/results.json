@@ -452,7 +452,8 @@
       "epr_direct_sales": "Sie liefern direkt an Endabnehmer in Deutschland",
       "epr_via_reseller": "nach Ihren Antworten liefern Sie über ein Unternehmen, das die Ware weiterverkauft, nicht direkt an Endabnehmer in Deutschland",
       "epr_product_not_producer": "für Produktverpackung, die ein Lieferant in Deutschland bereits bereitgestellt hat, sind Sie nicht Hersteller",
-      "epr_system_service": "Serviceverpackung ist systembeteiligungspflichtig. Offen ist nur, ob Ihr Lieferant die gelieferten Serviceverpackungen bereits an einem System beteiligt hat"
+      "epr_system_service": "Serviceverpackung ist systembeteiligungspflichtig. Offen ist nur, ob Ihr Lieferant die gelieferten Serviceverpackungen bereits an einem System beteiligt hat",
+      "epr_micro_exception": "für Ihre Versandverpackung unter eigener Marke greift die enge Ausnahme für Kleinstunternehmen, die Rolle liegt dafür beim Lieferanten. Das ist keine pauschale Befreiung von der Verpackungs-EPR"
     },
     "ask": {
       "consumer_sales": "ob Sie an Verbraucher verkaufen",
@@ -483,7 +484,9 @@
       "sales_packaging_filling": "ob Sie die Verkaufsverpackung selbst befüllen oder nur eine separate Versandverpackung hinzufügen",
       "producer_role_third_party": "was der Fulfilment-Dienstleister, Marktplatz oder Lieferant tatsächlich übernimmt und wer die verpackte Ware erstmals in Deutschland bereitstellt",
       "packaging_classification": "wie diese Verpackung im ZSVR-Katalog systembeteiligungspflichtiger Verpackungen eingeordnet ist",
-      "own_brand_exception": "ob für Ihre Versandverpackung unter eigener Marke die enge Ausnahme für Kleinstunternehmen greift; dann liegt die Rolle beim Lieferanten"
+      "shipping_same_packaging": "ob Ihre beiden Angaben zur Versandverpackung dieselbe Verpackung beschreiben",
+      "micro_enterprise_status": "ob Ihr Unternehmen nach der EU-Definition als Kleinstunternehmen gilt",
+      "supplier_member_state": "ob der Lieferant Ihrer Versandverpackung unter eigener Marke im selben EU-Mitgliedstaat sitzt wie Ihr Unternehmen"
     },
     "factPlanned": {
       "eu_market": "Sie planen, in die EU zu verkaufen"
@@ -718,6 +721,36 @@
           "not_sure": "Nicht sicher"
         },
         "short": "Belieferung"
+      },
+      "shipping_same": {
+        "title": "Beziehen sich diese Angaben auf dieselbe Verpackung oder auf unterschiedliche Verpackungen?",
+        "help": "Sie haben sowohl „vollständig und ohne unser Branding\" als auch „unter eigener Marke\" gewählt.",
+        "short": "Dieselbe oder unterschiedliche",
+        "opt": {
+          "same": "Dieselbe Verpackung",
+          "different": "Unterschiedliche Verpackungen",
+          "not_sure": "Nicht sicher"
+        }
+      },
+      "micro_enterprise": {
+        "title": "Gilt Ihr Unternehmen nach der EU-Definition als Kleinstunternehmen?",
+        "help": "Weniger als 10 Jahresarbeitseinheiten und höchstens 2 Mio. € Jahresumsatz oder Jahresbilanzsumme. Daten beteiligter oder verbundener Unternehmen sind gegebenenfalls einzubeziehen.",
+        "short": "Kleinstunternehmen",
+        "opt": {
+          "yes": "Ja",
+          "no": "Nein",
+          "not_sure": "Nicht sicher"
+        }
+      },
+      "supplier_same_state": {
+        "title": "Sitzt der Lieferant dieser Verpackung im selben EU-Mitgliedstaat wie Ihr Unternehmen?",
+        "help": "Maßgeblich ist der Sitz des Lieferanten, nicht der Lager- oder Versandort. Zwei Unternehmen im selben Nicht-EU-Land erfüllen diese Bedingung nicht.",
+        "short": "Sitz des Lieferanten",
+        "opt": {
+          "yes": "Ja",
+          "no": "Nein",
+          "not_sure": "Nicht sicher"
+        }
       }
     },
     "change": "Ändern"

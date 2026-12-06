@@ -23,7 +23,10 @@ export type EprDeQuestionKey =
   | 'product_packaging'    // Woher kommt die Produkt-/Verkaufsverpackung
   | 'shipping_packaging'   // Woher kommt die separate Versandverpackung
   | 'packaging_types'      // Welche Verpackungsarten
-  | 'direct_sales';        // Direkt an Endabnehmer oder ueber Wiederverkaeufer
+  | 'direct_sales'         // Direkt an Endabnehmer oder ueber Wiederverkaeufer
+  | 'shipping_same'        // Beschreiben zwei Angaben dieselbe Versandverpackung
+  | 'micro_enterprise'     // Kleinstunternehmen nach EU-Definition
+  | 'supplier_same_state'; // Lieferant im selben EU-Mitgliedstaat
 
 export interface EprDeQuestion {
   /** Schluessel in `details.ruleInputs`. */
@@ -43,6 +46,9 @@ export const EPR_DE_QUESTIONS: Record<EprDeQuestionKey, EprDeQuestion> = {
   shipping_packaging: Q('shipping_packaging', true, ['own_made', 'own_brand', 'direct_from_abroad', 'bought_complete_de', 'third_party', 'not_sure']),
   packaging_types: Q('packaging_types', true, ['sales', 'outer', 'shipping_distance', 'transport_other', 'service', 'not_sure']),
   direct_sales: Q('direct_sales', false, ['direct', 'reseller', 'both', 'not_sure']),
+  shipping_same: Q('shipping_same', false, ['same', 'different', 'not_sure']),
+  micro_enterprise: Q('micro_enterprise', false, ['yes', 'no', 'not_sure']),
+  supplier_same_state: Q('supplier_same_state', false, ['yes', 'no', 'not_sure']),
 };
 
 export type Tri = 'yes' | 'no' | 'open';
@@ -52,6 +58,9 @@ export interface EprDeAnswers {
   shipping: string[];
   types: string[];
   direct: string | null;
+  shippingSame: string | null;
+  micro: string | null;
+  supplierSameState: string | null;
 }
 
 const split = (v: unknown, q: EprDeQuestion): string[] =>
@@ -64,6 +73,7 @@ export function eprDeAnswersOf(details: unknown): EprDeAnswers {
   return {
     product: of('product_packaging'), shipping: of('shipping_packaging'), types: of('packaging_types'),
     direct: of('direct_sales')[0] ?? null,
+    shippingSame: of('shipping_same')[0] ?? null, micro: of('micro_enterprise')[0] ?? null, supplierSameState: of('supplier_same_state')[0] ?? null,
   };
 }
 
@@ -90,9 +100,9 @@ export interface EprDeResult {
   producer: Tri;
   /** Ein Dritter uebernimmt einen Schritt: offen ist, was er tatsaechlich uebernimmt. */
   thirdParty: boolean;
-  /** Versandverpackung unter eigener Marke vollstaendig bezogen: offen ist,
-   *  ob die Kleinstunternehmens-Ausnahme die Rolle beim Lieferanten laesst. */
-  ownBrandOpen: boolean;
+  /** Versandverpackung unter eigener Marke vollstaendig bezogen: was dort
+   *  noch zu fragen ist und was nach einem "nicht sicher" offen bleibt. */
+  ownBrand: { ask: EprDeQuestionKey[]; open: Array<'shipping_same_packaging' | 'micro_enterprise_status' | 'supplier_member_state'>; exception: boolean };
   /** Die Systembeteiligung haengt noch an der offenen Rolle fuer genau die
    *  Verpackung, deren Art sie ausloesen wuerde. */
   systemAwaitsRole: boolean;
@@ -115,11 +125,32 @@ export function evaluateEprDe(a: EprDeAnswers, separateShippingAnswered: boolean
   // "Unter eigener Marke in Auftrag gegeben" ist kein pauschales Ja: die
   // enge Kleinstunternehmens-Ausnahme kann die Rolle beim Lieferanten lassen.
   // Die noetigen Angaben fragen wir nicht ab — also offen.
-  const shipping = separateShipping ? role(a.shipping, ['own_made', 'direct_from_abroad'], ['bought_complete_de']) : null;
+  const ownBrand: EprDeResult['ownBrand'] = { ask: [], open: [], exception: false };
+  let shipping = separateShipping ? role(a.shipping, ['own_made', 'direct_from_abroad'], ['bought_complete_de']) : null;
+  if (separateShipping && shipping !== 'yes' && a.shipping.includes('own_brand')) {
+    // Vorgabe vom 06.12.2026 (PPWR Art. 3 Abs. 1 Nr. 13 Buchst. b): Die
+    // Ausnahme greift nur bei zweimal Ja — Kleinstunternehmen UND Lieferant
+    // im selben EU-Mitgliedstaat. Dann liegt die Rolle beim Lieferanten. Ein
+    // bestaetigtes Nein schliesst sie aus: regulaere Zuordnung, also Ja.
+    // Fehlt eine Angabe, bleibt nur sie offen. Keine pauschale Befreiung.
+    // "Vollstaendig ohne eigene Marke" und "unter eigener Marke" zugleich:
+    // erst klaeren, ob beides dieselbe Verpackung beschreibt.
+    const clash = a.shipping.includes('bought_complete_de');
+    if (clash && a.shippingSame === null) { ownBrand.ask.push('shipping_same'); shipping = 'open'; }
+    else if (clash && a.shippingSame !== 'different') { ownBrand.open.push('shipping_same_packaging'); shipping = 'open'; }
+    else if (a.micro === 'no' || a.supplierSameState === 'no') shipping = 'yes';
+    else if (a.micro === 'yes' && a.supplierSameState === 'yes') { ownBrand.exception = true; shipping = a.shipping.includes('third_party') || a.shipping.includes('not_sure') ? 'open' : 'no'; }
+    else {
+      shipping = 'open';
+      if (a.micro === null) ownBrand.ask.push('micro_enterprise');
+      else if (a.micro === 'not_sure') ownBrand.open.push('micro_enterprise_status');
+      if (a.micro !== null && a.supplierSameState === null) ownBrand.ask.push('supplier_same_state');
+      else if (a.supplierSameState === 'not_sure') ownBrand.open.push('supplier_member_state');
+    }
+  }
   const parts = [product, ...(separateShipping ? [shipping] : [])];
   const producer: Tri = parts.includes('yes') ? 'yes' : parts.every((p) => p === 'no') ? 'no' : 'open';
   const thirdParty = a.product.includes('third_party') || (separateShipping && a.shipping.includes('third_party'));
-  const ownBrandOpen = separateShipping && shipping === 'open' && a.shipping.includes('own_brand');
   // Die Art macht eine Verpackung systembeteiligungspflichtig; "Applies" fuer
   // den Nutzer gibt es erst, wenn seine Verantwortung fuer genau diese
   // Verpackung feststeht (Klarstellung vom 06.12.2026). Versandverpackung im
@@ -134,7 +165,7 @@ export function evaluateEprDe(a: EprDeAnswers, separateShippingAnswered: boolean
   const system: Tri = shipYes || serviceYes ? 'yes' : 'open';
   const classified = ['sales', 'outer', 'transport_other'].some((t) => a.types.includes(t));
   return {
-    product, shipping, separateShipping, producer, thirdParty, ownBrandOpen, system,
+    product, shipping, separateShipping, producer, thirdParty, ownBrand, system,
     systemAwaitsRole: system !== 'yes' && ((ship && shipping !== 'no') || (service && product !== 'no')),
     classificationOpen: system !== 'yes' && classified,
     servicePriorNote: serviceYes,
@@ -150,6 +181,9 @@ export function eprDeQuestionsFor(needs: { producer: boolean; system: boolean; d
     if (!a.product.length) out.push('product_packaging');
     if (r.separateShipping && !a.shipping.length) out.push('shipping_packaging');
   }
+  // Die Folgefragen zur Versandverpackung unter eigener Marke, sobald die
+  // Rolle dafuer diese Zeile noch entscheidet.
+  if ((needs.producer && r.producer !== 'yes') || (needs.system && r.system !== 'yes' && a.types.includes('shipping_distance'))) out.push(...r.ownBrand.ask);
   if (needs.system && !a.types.length) out.push('packaging_types');
   // Die Systembeteiligung haengt an der Rolle fuer genau die Verpackung.
   if (needs.system && r.system !== 'yes') {
@@ -168,5 +202,10 @@ export function eprDeAnsweredFor(needs: { producer: boolean; system: boolean; di
   if (needs.producer && r.separateShipping && a.shipping.length) out.push('shipping_packaging');
   if (needs.system && a.types.length) out.push('packaging_types');
   if (needs.direct && a.direct !== null) out.push('direct_sales');
+  if (needs.producer && r.separateShipping && a.shipping.includes('own_brand')) {
+    if (a.shipping.includes('bought_complete_de') && a.shippingSame !== null) out.push('shipping_same');
+    if (a.micro !== null) out.push('micro_enterprise');
+    if (a.supplierSameState !== null) out.push('supplier_same_state');
+  }
   return out;
 }
