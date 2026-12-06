@@ -1043,7 +1043,12 @@
         ],
         "covers": "deckt Ihre 2 Sofort-Prioritäten ab",
         "response": "Antwort in 24h",
-        "engagements": "142 bisherige Mandate"
+        "engagements": "142 bisherige Mandate",
+        "checks": [
+          "OSS-Meldung für EU-Fernverkäufe",
+          "USt-Registrierung in den Niederlanden"
+        ],
+        "gap": "UK-Verpackungsregeln nicht abgedeckt"
       },
       {
         "place": "London, UK",
@@ -1054,7 +1059,11 @@
         ],
         "covers": "deckt Ihre 1 hohe Priorität ab",
         "response": "Antwort in 21h",
-        "engagements": "86 bisherige Mandate"
+        "engagements": "86 bisherige Mandate",
+        "checks": [
+          "UK-Verpackungsregeln (PackUK)"
+        ],
+        "gap": "OSS und USt nicht abgedeckt"
       },
       {
         "place": "Paris, FR",
@@ -1065,7 +1074,11 @@
         ],
         "covers": "deckt Ihre 1 mittlere Priorität ab",
         "response": "Antwort in 36h",
-        "engagements": "211 bisherige Mandate"
+        "engagements": "211 bisherige Mandate",
+        "checks": [
+          "Verpackungs-EPR in Frankreich"
+        ],
+        "gap": "Keine Abdeckung für UK"
       }
     ],
     "howItWorks": {
@@ -1093,7 +1106,29 @@
     "subtitle": "Ihre besten Matches beruhen auf passender Expertise, Marktabdeckung, Servicequalität, Antwortzeit, Verfügbarkeit und Passung. Die Namen der Anbieter bleiben beim ersten Vergleich verborgen, damit Sie auf das Wesentliche achten können — nicht auf Bekanntheit.",
     "exampleLabel": "Beispiel-Matches · anonymisiert",
     "identityLabel": "Die Identität wird sichtbar, nachdem Sie gewählt haben.",
-    "supporting": "Wählen Sie einen oder mehrere Anbieter. Namen und vollständige Profile werden sichtbar, wenn Sie Termine buchen."
+    "supporting": "Wählen Sie einen oder mehrere Anbieter. Name und vollständiges Profil sehen Sie, sobald Sie gewählt haben.",
+    "need": {
+      "label": "Ihr Bedarf",
+      "hint": "Beispiel aus einer Risk Map",
+      "items": [
+        "OSS-Meldung für EU-Fernverkäufe",
+        "USt-Registrierung in den Niederlanden",
+        "UK-Verpackungsregeln",
+        "Verpackungs-EPR in Frankreich"
+      ]
+    },
+    "priority": {
+      "high": "hoch",
+      "medium": "mittel"
+    },
+    "fit": "Übereinstimmung",
+    "covered": "Abgedeckt:",
+    "identityShort": "Identität nach Ihrer Auswahl",
+    "verifiedNote": "Alle gezeigten Anbieter hat CompliHub360 geprüft: Unternehmen, Erfahrung, Abdeckung und Qualität.",
+    "cta": {
+      "primary": "Bedarf ermitteln und passende Fachleute sehen",
+      "secondary": "Schon ermittelt? Kostenloses Konto anlegen"
+    }
   },
   "twoReflexes": {
     "eyebrow": "Warum diese Lücke bestehen bleibt",
@@ -1919,7 +1954,7 @@
     "matchScore": "Zeigt, wie gut die verifizierten Fähigkeiten des Anbieters zu dem Bedarf passen, der in Ihrem Assessment ermittelt wurde.",
     "responseTime": "Die übliche oder erwartete Zeit, in der der Anbieter auf eine Beratungsanfrage antwortet.",
     "completedEngagements": "Mandate, die über CompliHub360 als abgeschlossen erfasst wurden.",
-    "identity": "Name und vollständiges Profil des Anbieters sehen Sie, sobald Sie ihn auswählen und einen Beratungstermin buchen.",
+    "identity": "Name und vollständiges Profil des Anbieters sehen Sie, sobald Sie ihn ausgewählt haben.",
     "officialSource": "Die Veröffentlichung der Behörde selbst, etwa ein Gesetz, eine Verordnung oder ein offizieller Leitfaden — verlinkt, wo sie online verfügbar ist.",
     "priority": "Wie bald eine Anforderung Ihre Aufmerksamkeit braucht, von „Sofort“ bis „Niedrig“ — abhängig von ihrer Frist und ihren Folgen.",
     "terms": {

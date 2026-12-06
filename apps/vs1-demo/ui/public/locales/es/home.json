@@ -1043,7 +1043,12 @@
         ],
         "covers": "cubre sus 2 prioridades inmediatas",
         "response": "respuesta en 24h",
-        "engagements": "142 encargos previos"
+        "engagements": "142 encargos previos",
+        "checks": [
+          "Declaración OSS para ventas a distancia en la UE",
+          "Registro de IVA en los Países Bajos"
+        ],
+        "gap": "Normas de envases del Reino Unido no cubiertas"
       },
       {
         "place": "Londres, UK",
@@ -1054,7 +1059,11 @@
         ],
         "covers": "cubre su 1 prioridad alta",
         "response": "respuesta en 21h",
-        "engagements": "86 encargos previos"
+        "engagements": "86 encargos previos",
+        "checks": [
+          "Normas de envases del Reino Unido (PackUK)"
+        ],
+        "gap": "OSS e IVA no cubiertos"
       },
       {
         "place": "París, FR",
@@ -1065,7 +1074,11 @@
         ],
         "covers": "cubre su 1 prioridad media",
         "response": "respuesta en 36h",
-        "engagements": "211 encargos previos"
+        "engagements": "211 encargos previos",
+        "checks": [
+          "RAP de envases en Francia"
+        ],
+        "gap": "Sin cobertura para el Reino Unido"
       }
     ],
     "howItWorks": {
@@ -1093,7 +1106,29 @@
     "subtitle": "Sus mejores coincidencias se basan en experiencia relevante, cobertura de mercado, calidad de servicio, tiempo de respuesta, disponibilidad y encaje. Los nombres de los proveedores permanecen ocultos en la primera comparación para que pueda centrarse en lo importante, no en la notoriedad de una marca.",
     "exampleLabel": "Coincidencias de ejemplo · anonimizadas",
     "identityLabel": "La identidad se muestra después de que usted elija.",
-    "supporting": "Elija uno o varios proveedores. Sus nombres y perfiles completos se muestran cuando reserva citas."
+    "supporting": "Elija uno o varios proveedores. Verá el nombre y el perfil completo en cuanto haya elegido.",
+    "need": {
+      "label": "Su necesidad",
+      "hint": "Ejemplo de un Risk Map",
+      "items": [
+        "Declaración OSS para ventas a distancia en la UE",
+        "Registro de IVA en los Países Bajos",
+        "Normas de envases del Reino Unido",
+        "RAP de envases en Francia"
+      ]
+    },
+    "priority": {
+      "high": "alta",
+      "medium": "media"
+    },
+    "fit": "Coincidencia",
+    "covered": "Cubierto:",
+    "identityShort": "Identidad tras su elección",
+    "verifiedNote": "CompliHub360 ha revisado a todos los proveedores mostrados: empresa, experiencia, cobertura y calidad.",
+    "cta": {
+      "primary": "Determinar su necesidad y ver especialistas adecuados",
+      "secondary": "¿Ya la ha determinado? Crear una cuenta gratuita"
+    }
   },
   "twoReflexes": {
     "eyebrow": "Por qué persiste esta brecha",
@@ -1919,7 +1954,7 @@
     "matchScore": "Muestra en qué medida las capacidades verificadas del proveedor se ajustan a las necesidades identificadas en su evaluación.",
     "responseTime": "El tiempo habitual o previsto en que el proveedor responde a una solicitud de consulta.",
     "completedEngagements": "Encargos profesionales registrados como completados a través de CompliHub360.",
-    "identity": "El nombre y el perfil completo del proveedor se muestran cuando usted lo selecciona y reserva una consulta.",
+    "identity": "El nombre y el perfil completo del proveedor se muestran en cuanto usted lo selecciona.",
     "officialSource": "La publicación de la propia autoridad, como una ley, un reglamento o una guía oficial, enlazada cuando está disponible en línea.",
     "priority": "Cuándo necesita su atención un requisito, de «Inmediata» a «Baja», según su plazo y sus consecuencias.",
     "terms": {
