@@ -286,6 +286,10 @@ export interface StorageLocation {
   /** Das Land ist auch heutiger oder geplanter Verkaufsmarkt. Nur Auskunft:
    *  ein Lagerland wird nie zum Markt und ein Markt nie zum Lagerland. */
   also_market: boolean;
+  /** Der Nutzer verkauft dort (oder plant es), das Land liegt aber ausserhalb
+   *  dieser Pruefung. Ohne das Feld hiess ein solcher Markt "not one of your
+   *  sales markets" (Beta-Befund EPR, 05.12.2026). */
+  market_outside_check: boolean;
   /** Es gibt fuer Land und Phase eine freigegebene Regel. Das heisst NICHT,
    *  dass dieser Fall bewertet ist — dafuer steht `covered`. */
   assessed: boolean;
@@ -415,6 +419,8 @@ export function assessmentOf(
   const storage = storageOf(d);
   const all = [...new Set([...phases.current, ...phases.planned, ...phases.seat])];
   const unfiltered = marketPhases({ ...answers, details: { ...(d && typeof d === 'object' ? d : {}), checkScope: undefined } });
+  // Ueberall, wo verkauft wird oder werden soll — auch ausserhalb der Pruefung.
+  const sold = [...new Set([...unfiltered.current, ...unfiltered.planned, ...phases.existing, ...phases.outsideScope])];
   return {
     assessed: { current: phases.current.filter(isKnownCountry), planned: phases.planned.filter(isKnownCountry), seat: phases.seat.filter(isKnownCountry) },
     existing_not_assessed: phases.existing.filter(isKnownCountry),
@@ -431,6 +437,7 @@ export function assessmentOf(
         return {
           ...location,
           also_market: all.includes(country),
+          market_outside_check: !all.includes(country) && sold.includes(country),
           assessed,
           reason: !assessed ? 'no_rule' : checks.length ? 'rule' : 'not_covered',
           covered: checks.length > 0,

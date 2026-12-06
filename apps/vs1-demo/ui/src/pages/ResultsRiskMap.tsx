@@ -845,7 +845,7 @@ export function ResultsRiskMap() {
   // Dieselben Daten, andere Flaeche. Das Gast-Chrome darunter (30-Minuten-
   // Karte, "Karte speichern", das Schluss-Band) lief bis 2026-08-29 auch fuer
   // eingeloggte Nutzer — es haengt jetzt tatsaechlich am Login.
-  const snapshotRows: SnapshotRow[] = indexed.map(({ o, i }) => ({
+  const snapshotRows: SnapshotRow[] = indexed.map(({ o }) => ({
     obligationId: o.id,
     severity: o.severity,
     title: o.title,
@@ -858,7 +858,7 @@ export function ResultsRiskMap() {
     state: o.state.kind === 'open' ? { kind: 'answer', count: Math.max(1, o.decides?.length ?? 0) } : o.state,
     sourceLabel: o.sourceLabel,
     sourceUrl: o.sourceUrl,
-    sourceText: o.sourceUrl ? undefined : o.law,
+    sourceText: o.law,
   }));
   // Lagerpruefungen gehoeren auch in die angemeldete Ansicht. Bis 03.12.2026
   // standen sie nur in der Gastansicht: der Snapshot las allein die
@@ -915,14 +915,16 @@ export function ResultsRiskMap() {
     ) : <ProviderStateHead count={shownProviders.length} />;
 
   if (isLoggedIn) {
-    const notAnswer = (o: Obligation) => o.state.kind !== 'answer' && o.state.kind !== 'open';
-    const critical = rows.filter((o) => notAnswer(o) && o.severity === 'critical').length;
-    const high = rows.filter((o) => notAnswer(o) && o.severity === 'high').length;
-    const open = rows.filter((o) => o.state.kind === 'answer' || o.state.kind === 'open').length;
     const session = searchData.session;
     // Der Untertitel nennt nur, was wirklich bekannt ist: Markt und Bereiche.
     // Eine Versionsnummer stuende hier gern — die API fuehrt keine.
-    const markets = session?.country ?? profile?.country ?? '';
+    // Der Kopf nennt, was GEPRUEFT wurde — nicht den Sitz. Bis 06.12.2026
+    // stand bei einem US-Unternehmen mit geplantem Markt Deutschland nur
+    // "US" (Beta-Befund EPR).
+    const assessedNow = searchData.assessment?.assessed;
+    const nowMarkets = [...new Set([...(assessedNow?.current ?? []), ...(assessedNow?.seat ?? [])])];
+    const assessedMarkets = [...nowMarkets, ...(assessedNow?.planned ?? []).filter((m) => !nowMarkets.includes(m)).map((m) => `${m} (${t('plannedTag')})`)];
+    const markets = assessedMarkets.length ? assessedMarkets.join(' · ') : (session?.country ?? profile?.country ?? '');
     const areas = session?.categories?.length ?? profile?.categories?.length ?? 0;
     return (
       <SessionSnapshot
@@ -963,12 +965,14 @@ export function ResultsRiskMap() {
         title={session?.label || t('snapshot.fallbackTitle')}
         meta={[markets, areas ? t('snapshot.areas', { count: areas }) : null].filter(Boolean).join(' · ')}
         kpis={stats ? {
-          total: rows.length,
+          // Gezaehlt wird, was in der Liste steht — auch die Lagerpruefungen.
+          // Vorher: 23 Zeilen sichtbar, 22 im Kopf (Beta-Befund EPR).
+          total: snapshotRows.length,
           soon: Number(stats[1].value) || 0,
-          open,
-          critical,
-          high,
-          rest: Math.max(0, rows.length - critical - high),
+          open: snapshotRows.filter((r) => r.state.kind === 'answer').length,
+          critical: snapshotRows.filter((r) => r.state.kind !== 'answer' && r.severity === 'critical').length,
+          high: snapshotRows.filter((r) => r.state.kind !== 'answer' && r.severity === 'high').length,
+          rest: snapshotRows.filter((r) => r.state.kind !== 'answer' && (r.severity === 'medium' || r.severity === 'low')).length,
         } : undefined}
         matchBasis={(p) => (p.match_basis ? <MatchBasis basis={p.match_basis} /> : null)}
         bookings={booked}

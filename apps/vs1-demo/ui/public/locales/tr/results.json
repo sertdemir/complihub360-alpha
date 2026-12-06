@@ -330,15 +330,15 @@
     "kpiTotal": "Toplam yükümlülük",
     "kpiTotalSub": "{{now}} acil · {{high}} yüksek · {{rest}} diğer",
     "kpiSoon": "30 gün içinde süre",
-    "kpiSoonSub": "en yakın olanlar aşağıda",
+    "kpiSoonSub": "yalnızca belirli bir tarihi olan yükümlülükler sayılır",
     "kpiOpen": "Açık sorular",
     "kpiOpenSub_one": "{{count}} yükümlülük yanıtınızı bekliyor",
     "kpiOpenSub_other": "{{count}} yükümlülük yanıtlarınızı bekliyor",
     "group": {
-      "now": "Şimdi vadesi geliyor",
-      "month": "Bu ay",
+      "now": "Acil öncelik",
+      "month": "Yüksek öncelik",
       "open": "Önce netleştirin",
-      "later": "Daha sonra"
+      "later": "Orta ve düşük öncelik"
     },
     "groupSub": {
       "now_one": "{{count}} yükümlülük",
@@ -546,6 +546,7 @@
       "unstated": "doğrulama belirtilmedi"
     },
     "notAMarket": "satış pazarlarınızdan biri değil",
+    "marketOutsideCheck": "bu kontrolün dışında kalan bir satış pazarı",
     "assessed": "Buradaki depolama aşağıda değerlendirilir: {{checks}}.",
     "open": {
       "current": "Hâlâ açık: orada gerçekten mal depolanıp depolanmadığı.",

@@ -330,15 +330,15 @@
     "kpiTotal": "Pflichten gesamt",
     "kpiTotalSub": "{{now}} sofort · {{high}} hoch · {{rest}} übrige",
     "kpiSoon": "Frist in 30 Tagen",
-    "kpiSoonSub": "die nächsten stehen unten",
+    "kpiSoonSub": "gezählt werden nur Pflichten mit einem festen Datum",
     "kpiOpen": "Offene Fragen",
     "kpiOpenSub_one": "{{count}} Pflicht wartet auf Ihre Antwort",
     "kpiOpenSub_other": "{{count}} Pflichten warten auf Ihre Antworten",
     "group": {
-      "now": "Jetzt fällig",
-      "month": "Diesen Monat",
+      "now": "Priorität: sofort",
+      "month": "Priorität: hoch",
       "open": "Erst zu klären",
-      "later": "Später"
+      "later": "Priorität: mittel und niedrig"
     },
     "groupSub": {
       "now_one": "{{count}} Pflicht",
@@ -546,6 +546,7 @@
       "unstated": "Bestätigung nicht angegeben"
     },
     "notAMarket": "keiner Ihrer Verkaufsmärkte",
+    "marketOutsideCheck": "ein Verkaufsmarkt außerhalb dieser Prüfung",
     "assessed": "Die Lagerung hier wird unten bewertet: {{checks}}.",
     "open": {
       "current": "Noch offen: ob dort tatsächlich Waren lagern.",

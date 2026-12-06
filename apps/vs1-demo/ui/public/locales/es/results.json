@@ -330,15 +330,15 @@
     "kpiTotal": "Obligaciones en total",
     "kpiTotalSub": "{{now}} inmediatas · {{high}} altas · {{rest}} restantes",
     "kpiSoon": "Plazo en 30 días",
-    "kpiSoonSub": "los más próximos figuran abajo",
+    "kpiSoonSub": "solo se cuentan las obligaciones con una fecha fijada",
     "kpiOpen": "Preguntas abiertas",
     "kpiOpenSub_one": "{{count}} obligación espera su respuesta",
     "kpiOpenSub_other": "{{count}} obligaciones esperan sus respuestas",
     "group": {
-      "now": "Vence ahora",
-      "month": "Este mes",
+      "now": "Prioridad inmediata",
+      "month": "Prioridad alta",
       "open": "Primero aclarar",
-      "later": "Más adelante"
+      "later": "Prioridad media y baja"
     },
     "groupSub": {
       "now_one": "{{count}} obligación",
@@ -546,6 +546,7 @@
       "unstated": "confirmación no indicada"
     },
     "notAMarket": "no es uno de sus mercados de venta",
+    "marketOutsideCheck": "un mercado de venta fuera de esta comprobación",
     "assessed": "El almacenamiento aquí se evalúa más abajo: {{checks}}.",
     "open": {
       "current": "Queda abierto: si realmente se almacena mercancía allí.",

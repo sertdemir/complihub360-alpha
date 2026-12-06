@@ -41,7 +41,7 @@ export function StorageLocations({ storage }: { storage: Storage | undefined }) 
                 {countryName(l.country, lang)}
                 <span className="ml-2 font-normal text-fg-secondary">
                   {t(`storage.phase.${l.phase}`)} · {t(`storage.confirmation.${l.confirmation}`)}
-                  {!l.also_market && <> · {t('storage.notAMarket')}</>}
+                  {!l.also_market && <> · {t(l.market_outside_check ? 'storage.marketOutsideCheck' : 'storage.notAMarket')}</>}
                 </span>
               </p>
               <p className="mt-0.5 text-body-sm text-fg-secondary">

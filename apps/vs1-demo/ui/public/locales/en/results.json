@@ -330,15 +330,15 @@
     "kpiTotal": "Obligations in total",
     "kpiTotalSub": "{{now}} now · {{high}} high · {{rest}} other",
     "kpiSoon": "Deadline within 30 days",
-    "kpiSoonSub": "the nearest ones are listed below",
+    "kpiSoonSub": "only obligations with a dated deadline are counted",
     "kpiOpen": "Open questions",
     "kpiOpenSub_one": "{{count}} obligation is waiting on your answer",
     "kpiOpenSub_other": "{{count}} obligations are waiting on your answers",
     "group": {
-      "now": "Due now",
-      "month": "This month",
+      "now": "Immediate priority",
+      "month": "High priority",
       "open": "To clarify first",
-      "later": "Later"
+      "later": "Medium and low priority"
     },
     "groupSub": {
       "now_one": "{{count}} obligation",
@@ -596,6 +596,7 @@
       "unstated": "confirmation not stated"
     },
     "notAMarket": "not one of your sales markets",
+    "marketOutsideCheck": "a sales market outside this check",
     "assessed": "Storage here is assessed below: {{checks}}.",
     "open": {
       "current": "Still open: whether goods are actually stored there.",

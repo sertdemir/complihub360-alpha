@@ -247,6 +247,10 @@ function GroupCard({ label, sub, dot, rows, entered, offset, taskOf, statusRowOf
               <p className="mt-0.5 text-[10.5px] text-fg-tertiary">
                 {r.market}
                 {(r.sourceUrl || r.sourceText) && ' · '}
+                {/* Nationale Fundstelle als Text neben dem EU-Link — wie in der
+                    Gastansicht. Bis 06.12.2026 fiel sie hier weg, sobald es
+                    einen Link gab (Beta-Befund EPR). */}
+                {r.sourceUrl && r.sourceText && <>{r.sourceText} · </>}
                 {r.sourceUrl ? (
                   <a
                     href={r.sourceUrl}
