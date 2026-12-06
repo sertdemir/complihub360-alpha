@@ -1,131 +1,141 @@
-import { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { FileText, Scale, ShieldCheck, User, Users, type LucideIcon } from 'lucide-react';
-import { useInViewOnce } from '../../lib/useInViewOnce';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { BookOpen, FileText, Globe, Users, type LucideIcon } from 'lucide-react';
 
-// ─── Hero key-visual: dotted world map with an animated compliance route ──────
-// The dot map is the user's own world.svg asset, background stripped and its
-// 9,496 bezier dots reduced to 4,760 <circle> elements (public/img/
-// world-dots.svg, ~185 kB instead of 5 MB). It loads as a plain <img> so the
-// 4,760 nodes never enter the React tree; only the six pins and five arcs
-// below are live SVG.
+// ─── Hero backdrop: world map + four sources flowing into the ask card ───────
+// Canvas "Startseiten-Hero", Layout 1 mit Variante C (Abnahme 2026-12-06),
+// Figma 0tJtkBs5hsgswwBi9m1slJ / 4583:10521.
 //
-// The animation walks the chain once per cycle: a chip pops (spring), the arc
-// draws itself to the next station (pathLength 0→1), the next chip pops — until
-// the route ends at the destination pin. Then a pause, and the loop restarts.
-// prefers-reduced-motion renders the completed image with no motion at all.
+// Everything here is positioned RELATIVE TO THE ASK CARD (origin = its top-left
+// corner), not to the viewport: the card is the destination, so the map sits
+// with Europe behind it and the curves land at its left edge on the input row,
+// whatever width the grid gives the text column.
+//
+// The dot map is public/img/world-dots.svg (viewBox 640×420), loaded as a plain
+// <img> so its 4,760 circles never enter the React tree. Scaled ×2.5, Europe
+// (map 506,200) lands on the card's centre.
+//
+// Motion plays ONCE on load (no loop — a background that keeps moving pulls the
+// eye from the question): chips pop, curves draw, a light dot runs each curve
+// into the field, the merge dot lands. prefers-reduced-motion renders the end
+// state.
 
-const VIEW = { w: 640, h: 420 };
+export const MAP = { w: 1600, h: 1050, left: -995, top: -380 };
 
-const CHIPS: { x: number; y: number; r: number; Icon: LucideIcon; icon: number }[] = [
-  { x: 184, y: 332, r: 19, Icon: User, icon: 17 },
-  { x: 193, y: 211, r: 29, Icon: FileText, icon: 25 },
-  { x: 127, y: 106, r: 27, Icon: Scale, icon: 24 },
-  { x: 351, y: 117, r: 30, Icon: ShieldCheck, icon: 27 },
-  { x: 363, y: 286, r: 27, Icon: Users, icon: 24 },
+/** Input row centre in card coordinates (card padding + ask lead + half the field). */
+const MERGE = { x: 0, y: 86 };
+
+const SOURCES: { key: 'rules' | 'markets' | 'documents' | 'experts'; x: number; y: number; Icon: LucideIcon; top: boolean }[] = [
+  { key: 'rules', x: -240, y: -150, Icon: BookOpen, top: true },
+  { key: 'markets', x: -30, y: -112, Icon: Globe, top: true },
+  { key: 'documents', x: -260, y: 430, Icon: FileText, top: false },
+  { key: 'experts', x: -60, y: 370, Icon: Users, top: false },
 ];
 
-// The route ends just above the destination pin's orbit, not at the pin's
-// centre — the arc slips underneath the marker exactly like on the canvas.
-const DEST = { x: 506, y: 200 };
-
-// Quadratic arc between two stations: control point = midpoint pushed out along
-// the perpendicular, the bulge alternating sides so the route meanders instead
-// of swinging into a lens shape.
-function arc(a: { x: number; y: number }, b: { x: number; y: number }, k: number): string {
-  const mx = (a.x + b.x) / 2;
-  const my = (a.y + b.y) / 2;
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  return `M ${a.x} ${a.y} Q ${(mx - dy * k).toFixed(1)} ${(my + dx * k).toFixed(1)} ${b.x} ${b.y}`;
+function curve(x: number, y: number, top: boolean): string {
+  const { x: mx, y: my } = MERGE;
+  const c1 = top ? [x + (mx - x) * 0.6, y] : [x + (mx - x) * 0.2, y + (my - y) * 0.75];
+  const c2 = [mx - 80, my];
+  return `M ${x} ${y} C ${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${mx} ${my}`;
 }
 
-const STATIONS = [...CHIPS.map(({ x, y }) => ({ x, y })), DEST];
-const ARCS = STATIONS.slice(0, -1).map((from, i) => arc(from, STATIONS[i + 1], i % 2 === 0 ? 0.22 : -0.22));
+// Timeline (seconds from mount) — headline words run 0–0.9, marker 0.9–2.1.
+const T = { chip: 0.6, chipStep: 0.18, draw: 1.0, drawDur: 0.9, dot: 1.9, dotDur: 0.9, merge: 2.8 };
+const POP = { type: 'spring', stiffness: 320, damping: 16 } as const;
 
-// One station per STEP; its outgoing arc starts DRAW_LAG later and lands
-// exactly when the next station pops. Cycle = full route + a reading pause.
-const STEP = 0.75;
-const DRAW_LAG = 0.3;
-const DRAW = STEP - DRAW_LAG;
-const CYCLE_MS = 6500;
+// SVG frame around the card origin, wide enough for every chip and curve.
+const BOX = { x: -320, y: -260, w: 340, h: 740 };
 
-const POP = { type: 'spring', stiffness: 260, damping: 19 } as const;
-const chipStyle = { transformBox: 'fill-box', transformOrigin: 'center' } as const;
-
-export function HeroWorldMap({ className = '' }: { className?: string }) {
-  const [ref, inView] = useInViewOnce<HTMLDivElement>('-40px');
-  const reduced = useReducedMotion();
-  const animate = inView && !reduced;
-
-  // Remounting the overlay group replays every enter animation — that IS the loop.
-  const [cycle, setCycle] = useState(0);
-  useEffect(() => {
-    if (!animate) return;
-    const id = window.setInterval(() => setCycle((c) => c + 1), CYCLE_MS);
-    return () => window.clearInterval(id);
-  }, [animate]);
-
+export function HeroWorldBackdrop({ className = '' }: { className?: string }) {
   return (
-    <div ref={ref} aria-hidden className={`relative ${className}`} style={{ aspectRatio: `${VIEW.w} / ${VIEW.h}` }}>
-      <img src="/img/world-dots.svg" alt="" decoding="async" className="absolute inset-0 h-full w-full" />
-      <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} fill="none" className="absolute inset-0 h-full w-full">
-        <defs>
-          <filter id="hero-chip-shadow" x="-40%" y="-40%" width="180%" height="180%">
-            <feDropShadow dx="0" dy="5" stdDeviation="9" floodColor="#0f172a" floodOpacity="0.13" />
-          </filter>
-        </defs>
+    <img
+      src="/img/world-dots.svg"
+      alt=""
+      aria-hidden
+      decoding="async"
+      className={`pointer-events-none absolute max-w-none select-none ${className}`}
+      style={{ width: MAP.w, height: MAP.h, left: MAP.left, top: MAP.top }}
+    />
+  );
+}
 
-        <g key={reduced ? 'static' : cycle}>
-          {/* Route — drawn first so the chips mask the arc endpoints. */}
-          {ARCS.map((d, i) => (
-            <motion.path
-              key={d}
-              d={d}
-              stroke="#D4AF37"
-              strokeWidth={1.4}
-              strokeLinecap="round"
-              initial={reduced ? false : { pathLength: 0, opacity: 0 }}
-              animate={animate || reduced ? { pathLength: 1, opacity: 0.85 } : {}}
-              transition={{ delay: i * STEP + DRAW_LAG, duration: DRAW, ease: 'easeInOut' }}
-            />
-          ))}
-
-          {/* Stations */}
-          {CHIPS.map(({ x, y, r, Icon, icon }, i) => (
-            <motion.g
-              key={`${x}-${y}`}
-              style={chipStyle}
-              initial={reduced ? false : { scale: 0, opacity: 0 }}
-              animate={animate || reduced ? { scale: 1, opacity: 1 } : {}}
-              transition={{ delay: i * STEP, ...POP }}
-            >
-              <g filter="url(#hero-chip-shadow)">
-                <circle cx={x} cy={y} r={r} fill="#ffffff" />
-              </g>
-              <Icon x={x - icon / 2} y={y - icon / 2} width={icon} height={icon} strokeWidth={1.7} color="#004D40" />
-            </motion.g>
-          ))}
-
-          {/* Destination pin with its gold orbit — the route's arrival point. */}
-          <motion.g
-            style={chipStyle}
-            initial={reduced ? false : { scale: 0, opacity: 0 }}
-            animate={animate || reduced ? { scale: 1, opacity: 1 } : {}}
-            transition={{ delay: CHIPS.length * STEP, ...POP }}
-          >
-            <ellipse cx="506" cy="207" rx="38" ry="13" stroke="#D4AF37" strokeWidth={1.4} opacity="0.9" />
-            <ellipse cx="506" cy="207" rx="20" ry="7" fill="#D4AF37" opacity="0.25" />
-            <g filter="url(#hero-chip-shadow)">
-              <path
-                d="M506 152 C520 152 531 163 531 177 C531 194 506 215 506 215 C506 215 481 194 481 177 C481 163 492 152 506 152 Z"
-                fill="#004D40"
+export function HeroSourceFlow({ reduced, className = '' }: { reduced: boolean; className?: string }) {
+  const { t } = useTranslation('home');
+  return (
+    <div aria-hidden className={`pointer-events-none absolute left-0 top-0 ${className}`}>
+      <svg
+        className="absolute overflow-visible"
+        style={{ left: BOX.x, top: BOX.y, width: BOX.w, height: BOX.h }}
+        viewBox={`${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}`}
+        fill="none"
+      >
+        {SOURCES.map(({ key, x, y, top }, i) => {
+          const d = curve(x, y, top);
+          return (
+            <g key={key}>
+              <motion.path
+                d={d}
+                stroke="#D4AF37"
+                strokeWidth={1.4}
+                strokeLinecap="round"
+                initial={reduced ? false : { pathLength: 0, opacity: 0 }}
+                animate={{ pathLength: 1, opacity: 0.75 }}
+                transition={{ delay: T.draw + i * T.chipStep, duration: T.drawDur, ease: [0.65, 0, 0.35, 1] }}
               />
-              <circle cx="506" cy="176" r="9" fill="#ffffff" />
+              {!reduced && (
+                <circle r={3.5} fill="#D4AF37" opacity={0}>
+                  <animateMotion
+                    dur={`${T.dotDur}s`}
+                    begin={`${T.dot + i * 0.12}s`}
+                    fill="freeze"
+                    path={d}
+                    calcMode="spline"
+                    keyTimes="0;1"
+                    keySplines="0.45 0 0.55 1"
+                  />
+                  <animate
+                    attributeName="opacity"
+                    values="0;1;1;0"
+                    keyTimes="0;0.15;0.8;1"
+                    dur={`${T.dotDur}s`}
+                    begin={`${T.dot + i * 0.12}s`}
+                    fill="freeze"
+                  />
+                </circle>
+              )}
             </g>
-          </motion.g>
-        </g>
+          );
+        })}
+        {/* Merge point — where every source arrives: the question field. */}
+        <motion.circle
+          cx={MERGE.x}
+          cy={MERGE.y}
+          r={5}
+          fill="#D4AF37"
+          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+          initial={reduced ? false : { scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: T.merge, ...POP }}
+        />
       </svg>
+
+      {SOURCES.map(({ key, x, y, Icon }, i) => (
+        // Outer div centres the chip on its point; framer owns the inner transform.
+        <div key={key} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: x, top: y }}>
+          <motion.div
+            className="flex items-center gap-2 whitespace-nowrap rounded-full border border-stroke bg-surface py-2 pl-3 pr-4 text-body-sm font-medium text-fg shadow-md"
+            initial={reduced ? false : { scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: T.chip + i * T.chipStep, ...POP }}
+          >
+            <Icon size={16} strokeWidth={1.8} className="text-fg-brand" />
+            {t(`heroWorld.sources.${key}`)}
+          </motion.div>
+        </div>
+      ))}
     </div>
   );
 }
+
+/** When the merge dot lands, the card answers once with a soft gold glow. */
+export const CARD_GLOW_DELAY = T.merge + 0.1;

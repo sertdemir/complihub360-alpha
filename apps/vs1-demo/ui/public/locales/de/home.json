@@ -84,12 +84,18 @@
       "line1": "Verstehen Sie, was für Ihr Unternehmen gilt."
     },
     "lead": "Erzählen Sie uns, wo und wie Sie tätig sind. Wir helfen Ihnen zu verstehen, was gilt, zu entscheiden, was als Nächstes zu tun ist, und geprüfte Fachleute zu finden, die zu Ihrem Bedarf passen.",
-    "ctaRiskMap": "Bedarf ermitteln",
+    "ctaRiskMap": "Bedarf ermitteln und sehen, was für Sie gilt",
     "ask": {
       "placeholder": "Wobei brauchen Sie Hilfe?",
       "send": "CompliHub360 fragen",
       "note": "In der Beta führt Ihre Frage zum passenden Bereich und ins Assessment — noch nicht zu einer direkten Antwort.",
-      "lead": "Oder stellen Sie eine Frage in Ihren eigenen Worten."
+      "lead": "Oder stellen Sie eine Frage in Ihren eigenen Worten.",
+      "examples": [
+        "Wobei brauchen Sie Hilfe?",
+        "Was gilt für unseren Onlineshop in Österreich?",
+        "Welche Pflichten haben wir bei Verpackungen?",
+        "Was müssen wir beim Export in die Schweiz beachten?"
+      ]
     },
     "promises": [
       {
@@ -130,7 +136,13 @@
         "title": "Ihre Daten, geschützt",
         "desc": "Starke Sicherheit und Datenschutz von Grund auf."
       }
-    ]
+    ],
+    "sources": {
+      "rules": "Regeln",
+      "markets": "Märkte",
+      "documents": "Dokumente",
+      "experts": "Fachleute"
+    }
   },
   "problemRecognition": {
     "eyebrow": "Warum sich Compliance kompliziert anfühlt",
