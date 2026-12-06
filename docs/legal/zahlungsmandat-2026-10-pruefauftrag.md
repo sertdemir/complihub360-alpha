@@ -27,8 +27,8 @@ Korrektur oder einen Ersatztext.
    Korrekturen bitte im Text selbst; wir hinterlegen genau diese Fassung in
    vier Sprachen und lassen jeden Anbieter neu annehmen.
 3. **Eine Aussage zum Platzhalter `[Betreiber]`**: Welche Gesellschaft ist
-   Vertragspartner, solange die Struktur (US C-Corp plus deutsche DevCo)
-   nicht final ist? Im Produkt steht bis dahin „CompliHub360".
+   Vertragspartner, solange die US-Gesellschaft (C-Corp oder S-Corp,
+   offen; keine deutsche Gesellschaft, Stand 07.12.2026) nicht final ist? Im Produkt steht bis dahin „CompliHub360".
 4. **Eine Aussage zur Textform des Widerrufs** (Abschnitt 7): reicht der
    Klick unter „Einstellungen", oder braucht es E-Mail oder Brief?
 
@@ -51,6 +51,10 @@ ob der Einzug für die Beta überhaupt in Frage kommt.
 - Sonst keine Änderung am Verhalten, das der Text beschreibt. Der
   Rechnungsbeleg im Anbieterkonto sagt seit PR #351 dasselbe wie Abschnitt
   5 (Profil bleibt sichtbar, Buchungen pausieren 7 Tage nach Fälligkeit).
+
+## Stand 07.12.2026 · technische Sperre
+
+Staging und Beta laufen beide mit Stripe-Testschlüsseln (`rk_test_`, geprüft am 07.12.2026). Echte Karten wurden nie belastet. Seit 07.12.2026 lehnt die API außerdem jeden Schlüssel ab, der kein Testschlüssel ist (`services/compliance-api/src/stripeMode.ts`, `STRIPE_LIVE_APPROVED = false`). Mit einem Live-Schlüssel gilt Stripe als nicht verbunden, und kein Aufruf erreicht Stripe. Freischalten geht nur per Code-Änderung mit Review, und erst wenn Demet den Vertragspartner bestätigt und die Rechtsprüfung diesen Text freigegeben hat.
 
 ## Was wir nach der Antwort tun
 

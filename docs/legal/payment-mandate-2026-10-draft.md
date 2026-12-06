@@ -50,7 +50,7 @@ with name and role. Part B below is the proposed full text.
    (transparency, no surprising clause, amount and timing foreseeable)?
    Sections 3 (When) and 4 (How much) matter most.
 4. **Governing law and contracting party.** The operating entity is not yet
-   final (see `structure-addendum-2026-08.md`: US C-Corp plus German DevCo).
+   final (US entity, C-Corp or S-Corp still open; no German entity, as of 2026-12-07).
    The placeholder `[Operator]` must be filled before the text is stored.
    Jurisdiction and governing law belong in the provider agreement, not in
    this mandate.

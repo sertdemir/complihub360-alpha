@@ -1,4 +1,8 @@
 import { supabaseApi } from "./supabase.js";
+import { structuredLog } from "@complihub360/types";
+import { isStripeKeyAllowed } from "./stripeMode.js";
+
+export { STRIPE_LIVE_APPROVED, isStripeKeyAllowed } from "./stripeMode.js";
 
 // ─── Stripe: ein Modul statt drei Kopien ─────────────────────────────────────
 //
@@ -17,8 +21,19 @@ import { supabaseApi } from "./supabase.js";
 // zusaetzlich `payment_intents: write`, `customers: write`, `refunds: write`,
 // `payment_methods: read` (docs/stripe-setup.md).
 
+let liveBlockLogged = false;
+function logLiveBlockOnce(): void {
+    if (liveBlockLogged) return;
+    liveBlockLogged = true;
+    // Kein Teil des Schluessels im Log.
+    structuredLog('error', 'Stripe live key refused: STRIPE_LIVE_APPROVED is false, Stripe stays disconnected', { code: 'STRIPE_LIVE_NOT_APPROVED' });
+}
+
 export function isStripeConfigured(): boolean {
-    return !!process.env.STRIPE_SECRET_KEY;
+    const key = process.env.STRIPE_SECRET_KEY;
+    if (!key) return false;
+    if (!isStripeKeyAllowed(key)) { logLiveBlockOnce(); return false; }
+    return true;
 }
 
 /**
@@ -78,6 +93,13 @@ export async function stripeRequest(
 ): Promise<Record<string, any>> {
     const stripeKey = process.env.STRIPE_SECRET_KEY;
     if (!stripeKey) throw new StripeError(path, 503, { error: { message: 'STRIPE_NOT_CONFIGURED', type: 'config' } });
+    // 403, nicht 5xx: Der Aufruf hat Stripe nachweislich nie erreicht. Ein 5xx
+    // wuerde die Belastung als „Ausgang offen" verbuchen und eine Nachschau
+    // ausloesen, die ebenfalls hier haengen bliebe.
+    if (!isStripeKeyAllowed(stripeKey)) {
+        logLiveBlockOnce();
+        throw new StripeError(path, 403, { error: { message: 'STRIPE_LIVE_NOT_APPROVED', type: 'config' } });
+    }
     const url = `https://api.stripe.com/v1/${path}${method === 'GET' && params ? `?${new URLSearchParams(params)}` : ''}`;
     const headers: Record<string, string> = { 'Authorization': `Bearer ${stripeKey}` };
     if (method === 'POST') headers['Content-Type'] = 'application/x-www-form-urlencoded';
