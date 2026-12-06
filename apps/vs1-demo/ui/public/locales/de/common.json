@@ -1776,6 +1776,10 @@
       "title": "Kontakt · CompliHub360",
       "description": "Vier Wege, nach Anliegen sortiert: Assessment, Preise, Aufnahme als Anbieter, Datenschutz. Es antwortet ein Mensch, und bei jedem Weg steht die Frist dabei."
     },
+    "providerApply": {
+      "title": "Anbieter werden · CompliHub360",
+      "description": "Bewerbung für das Anbieter-Netzwerk von CompliHub360. Jede Bewerbung wird von Hand geprüft, sie ist kostenlos, und die Rückmeldung kommt in drei Werktagen."
+    },
     "privacy": {
       "title": "Datenschutzerklärung · CompliHub360",
       "description": "Wie CompliHub360 personenbezogene Daten verarbeitet, auf welcher Rechtsgrundlage und welche Rechte Sie dabei haben."
@@ -1790,7 +1794,7 @@
     },
     "cookies": {
       "title": "Cookie-Richtlinie · CompliHub360",
-      "description": "Welche Cookies CompliHub360 setzt, wozu sie dienen und wie Sie Ihre Auswahl jederzeit ändern."
+      "description": "CompliHub360 setzt keine Cookies. Was die Anwendung im lokalen Speicher Ihres Browsers ablegt, wozu, und wie Sie es entfernen."
     },
     "marketCountry": {
       "title": "{{country}} · Märkte · CompliHub360",

@@ -1776,6 +1776,10 @@
       "title": "İletişim · CompliHub360",
       "description": "Konuya göre ayrılmış dört yol: değerlendirme, fiyatlar, sağlayıcı olarak listelenmek ve veri koruma. Yanıtı bir insan yazar; her yolun süresi yanında yazar."
     },
+    "providerApply": {
+      "title": "Sağlayıcı olun · CompliHub360",
+      "description": "CompliHub360 sağlayıcı ağına başvurun. Her başvuruyu elle inceliyoruz, başvuru ücretsizdir ve üç iş günü içinde yanıt alırsınız."
+    },
     "privacy": {
       "title": "Gizlilik politikası · CompliHub360",
       "description": "CompliHub360 kişisel verileri nasıl işler, hangi hukuki dayanakla ve hangi haklara sahipsiniz."
@@ -1790,7 +1794,7 @@
     },
     "cookies": {
       "title": "Çerez politikası · CompliHub360",
-      "description": "CompliHub360'ın hangi çerezleri kullandığı, ne işe yaradıkları ve seçiminizi nasıl değiştirebileceğiniz."
+      "description": "CompliHub360 çerez kullanmaz. Uygulamanın tarayıcınızın yerel depolamasında ne tuttuğu, neden tuttuğu ve bunu nasıl silebileceğiniz."
     },
     "marketCountry": {
       "title": "{{country}} · Pazarlar · CompliHub360",

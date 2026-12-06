@@ -1776,6 +1776,10 @@
       "title": "Contact · CompliHub360",
       "description": "Four routes, sorted by topic: the assessment, pricing, getting listed as a provider, privacy. A person replies, and each route states its deadline."
     },
+    "providerApply": {
+      "title": "Become a provider · CompliHub360",
+      "description": "Apply to join the CompliHub360 provider network. Every application is reviewed by hand, applying is free, and you hear back within three working days."
+    },
     "privacy": {
       "title": "Privacy policy · CompliHub360",
       "description": "How CompliHub360 processes personal data, on what legal basis, and the rights you have."
@@ -1790,7 +1794,7 @@
     },
     "cookies": {
       "title": "Cookie policy · CompliHub360",
-      "description": "Which cookies CompliHub360 sets, what they are for, and how to change your choice at any time."
+      "description": "CompliHub360 sets no cookies. What the app keeps in your browser's local storage, why, and how to remove it."
     },
     "marketCountry": {
       "title": "{{country}} · Markets · CompliHub360",

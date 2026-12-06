@@ -1776,6 +1776,10 @@
       "title": "Contacto · CompliHub360",
       "description": "Cuatro vías, ordenadas por asunto: evaluación, precios, alta como proveedor y privacidad. Responde una persona, y cada vía indica su plazo."
     },
+    "providerApply": {
+      "title": "Conviértase en proveedor · CompliHub360",
+      "description": "Solicite su entrada en la red de proveedores de CompliHub360. Revisamos cada solicitud a mano, solicitar es gratuito y recibe una respuesta en tres días hábiles."
+    },
     "privacy": {
       "title": "Política de privacidad · CompliHub360",
       "description": "Cómo trata CompliHub360 los datos personales, sobre qué base jurídica y qué derechos le asisten."
@@ -1790,7 +1794,7 @@
     },
     "cookies": {
       "title": "Política de cookies · CompliHub360",
-      "description": "Qué cookies utiliza CompliHub360, para qué sirven y cómo cambiar su elección en cualquier momento."
+      "description": "CompliHub360 no utiliza cookies. Qué guarda la aplicación en el almacenamiento local de su navegador, para qué y cómo eliminarlo."
     },
     "marketCountry": {
       "title": "{{country}} · Mercados · CompliHub360",
