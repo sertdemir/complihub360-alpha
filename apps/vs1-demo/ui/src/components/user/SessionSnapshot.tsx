@@ -9,7 +9,9 @@ import { KpiRing, useEntered, EASE } from '../ui/Stats';
 import { duplicateSession } from '../../api/sessions';
 import { fetchObligationStatus, setObligationStatus, type ObligationStatus, type ObligationStatusRow } from '../../api/obligations';
 import type { AnonProvider } from '../../api/search';
-import type { Priority } from '../../lib/priority';
+import { PRIORITY_EN, priorityOf, type Priority } from '../../lib/priority';
+import { RiskBadge, type RiskLevel } from '../ui/RiskBadge';
+import { SECTION_ORDER, type SectionKey } from '../../lib/riskMapSections';
 
 // ─── Sitzungs-Snapshot · Canvas "Sitzungs-Snapshot", Gesamt · G8 ─────────────
 // Die Detailansicht EINER Sitzung fuer eingeloggte Nutzer. Aufbau nach der
@@ -17,9 +19,10 @@ import type { Priority } from '../../lib/priority';
 //   Kopf (Brotkrumen, Titel, Meta) · PDF exportieren, Als Variante kopieren
 //     und Antworten bearbeiten als Textlinks (Reihenfolge Nutzer 2026-09-05)
 //   Kennzahl-Ringe ohne Karte (wie Dashboard), volle Breite
-//   zweispaltig: Pflichten nach Dringlichkeit gruppiert, je Zeile Geltung und
-//     Bearbeitungs-Chip | rechts Fortschrittskarte und darunter die passenden
-//     Anbieter gestapelt (Canvas G9 + Wahl 2C; der Verlauf ist weg)
+//   zweispaltig: Pflichten nach Abschnitt (lib/riskMapSections — dieselbe
+//     Ordnung wie Gastansicht und PDF, Beta-Feedback EPR 05.12.2026), je Zeile
+//     Prioritaet, Einordnung und Bearbeitungs-Chip | rechts Fortschrittskarte
+//     und darunter die passenden Anbieter gestapelt (Canvas G9 + Wahl 2C)
 //
 // Was hier bewusst NICHT steht:
 // - Keine Reiterleiste. Rechtsgrundlagen, News und Gesetzesaenderungen wandern
@@ -58,6 +61,15 @@ export type SnapshotRow = {
   /** Eindeutiger Schluessel, wenn der Titel es nicht ist: dieselbe
    *  Lagerpruefung kann heute und geplant je eine Zeile haben. */
   rowKey?: string;
+  /** Abschnitt der Risk Map (lib/riskMapSections). Der Aufrufer ordnet ein
+   *  und sortiert; fehlt er (aeltere Fixtures), gilt 'current' bzw. 'open'. */
+  section?: SectionKey;
+  /** Geplante Taetigkeit: die Einordnung haengt am Start, nicht an heute. */
+  planned?: boolean;
+  /** Was noch zu klaeren ist, als fertiger Satz ("Still to clarify: …"). */
+  clarify?: string;
+  /** Laufende Pflicht (Turnus oder dauerhaft): "erledigt" beendet sie nicht. */
+  recurring?: boolean;
 };
 
 const SOFT = [0.22, 1, 0.36, 1] as const;
@@ -73,42 +85,30 @@ const ITEM: Variants = {
 const CARD = 'rounded-xl border border-stroke-subtle bg-surface shadow-[0_1px_2px_rgba(11,21,18,0.04),0_8px_24px_-18px_rgba(11,21,18,0.12)]';
 const TEXT_LINK = 'text-body-2xs font-bold text-brand underline underline-offset-[3px] transition-colors hover:text-brand-700';
 
-// Die Gruppen folgen der Dringlichkeit, nicht dem Bereich: "Was muss ich
-// zuerst tun" ist die Frage, mit der jemand diese Seite oeffnet.
-// Die Kopfleiste bleibt neutral grau (Nutzer 2026-08-29) — Farbe traegt allein
-// der Punkt. Vier getoente Baender untereinander lasen sich wie vier Alarme.
-const GROUPS = [
-  { key: 'now', dot: 'bg-risk-critical',
-    match: (r: SnapshotRow) => r.state.kind !== 'answer' && r.severity === 'critical' },
-  { key: 'month', dot: 'bg-risk-high',
-    match: (r: SnapshotRow) => r.state.kind !== 'answer' && r.severity === 'high' },
-  { key: 'open', dot: 'bg-risk-medium',
-    match: (r: SnapshotRow) => r.state.kind === 'answer' },
-  { key: 'later', dot: 'bg-risk-low',
-    match: (r: SnapshotRow) => r.state.kind !== 'answer' && (r.severity === 'medium' || r.severity === 'low') },
-] as const;
+const sectionOfRow = (r: SnapshotRow): SectionKey => r.section ?? (r.state.kind === 'answer' ? 'open' : 'current');
 
-// ─── Geltung ─────────────────────────────────────────────────────────────────
-// Was der bisherige Chip WIRKLICH sagte: ob die Pflicht zutrifft — nicht, ob
-// sie getan ist (services/compliance-api/src/index.ts:2175 setzt
-// state = focus ? 'confirmed' : 'likely'). Deshalb heisst er jetzt "Pflicht"
-// bzw. "Vermutlich Pflicht", und der Balken darunter zeigt die Abstufung.
+// ─── Einordnung ──────────────────────────────────────────────────────────────
+// Ob die Pflicht greift — nicht, ob sie getan ist. Die Spalte heisst
+// "Einordnung", der Chip daneben "Ihr Stand": beide kannten bis 06.12.2026
+// ein "Open", und niemand konnte sagen, welches die Rechtslage meint
+// (Beta-Feedback EPR A2). Die Worte sind dieselben wie in der Gastansicht
+// und im PDF (results:classification.*).
 //
 // MOBIL faellt der Balken weg (Nutzer-Festlegung 2026-08-29) — er ist eine
 // Desktop-Verstaerkung; auf schmalen Breiten braucht die Zeile den Platz.
 const GELTUNG = {
-  confirmed: { key: 'duty',       frac: 1,    bar: 'bg-risk-low' },
-  likely:    { key: 'likelyDuty', frac: 0.6,  bar: 'bg-risk-medium' },
-  answer:    { key: 'toClarify',  frac: 0.25, bar: 'bg-fg-tertiary' },
+  confirmed: { key: 'confirmed', frac: 1,    bar: 'bg-risk-low' },
+  likely:    { key: 'likely',    frac: 0.6,  bar: 'bg-risk-medium' },
+  answer:    { key: 'open',      frac: 0.25, bar: 'bg-fg-tertiary' },
 } as const;
 
-function GeltungCell({ state, entered, index }: { state: State; entered: boolean; index: number }) {
+function GeltungCell({ state, planned, entered, index }: { state: State; planned?: boolean; entered: boolean; index: number }) {
   const { t } = useTranslation('results');
   const g = GELTUNG[state.kind];
   return (
     <div className="min-w-0">
-      <p className="whitespace-nowrap text-[10.5px] font-semibold text-fg-secondary">
-        {t(`snapshot.geltung.${g.key}`)}
+      <p data-testid="snapshot-classification" className="text-[10.5px] font-semibold leading-snug text-fg-secondary">
+        {t(`classification.${planned ? 'planned' : 'current'}.${g.key}`)}
       </p>
       <div className="mt-1.5 hidden h-1 overflow-hidden rounded-full bg-stroke-subtle sm:block">
         <div
@@ -184,8 +184,8 @@ function TaskChip({ status, busy, onSet }: {
   );
 }
 
-function GroupCard({ label, sub, dot, rows, entered, offset, taskOf, statusRowOf, onSetTask, busyId }: {
-  label: string; sub: string; dot: string; rows: SnapshotRow[];
+function GroupCard({ testId, label, sub, count, rows, entered, offset, taskOf, statusRowOf, onSetTask, busyId }: {
+  testId: string; label: string; sub: string; count: string; rows: SnapshotRow[];
   entered: boolean; offset: number;
   /** null = Abhaken nicht moeglich (keine gespeicherte Sitzung). */
   taskOf: ((row: SnapshotRow) => ObligationStatus) | null;
@@ -202,11 +202,15 @@ function GroupCard({ label, sub, dot, rows, entered, offset, taskOf, statusRowOf
   // Frist zurueck statt etwas zu erfinden.
   const fristText = (r: SnapshotRow): string => {
     const st = statusRowOf(r);
-    const fallback = r.due && r.due !== '—' ? r.due : r.dueSub;
+    // Ein Plan fuehrt keine Frist: dort steht "sobald Sie dort starten",
+    // nicht der Turnus der Pflicht (Beta-Feedback EPR A3).
+    const fallback = r.planned && r.dueSub ? r.dueSub : r.due && r.due !== '—' ? r.due : r.dueSub;
     if (!st) return fallback;
     if (st.status === 'done' && st.done_at) {
       const d = new Date(st.done_at.length === 10 ? `${st.done_at}T00:00:00` : st.done_at);
-      if (!Number.isNaN(d.getTime())) return t('snapshot.doneOn', { date: new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short' }).format(d) });
+      // Eine laufende Pflicht endet nicht mit dem Haken: der Text sagt, dass
+      // sie weiterlaeuft (Beta-Feedback EPR A2).
+      if (!Number.isNaN(d.getTime())) return t(r.recurring ? 'snapshot.doneOnRecurring' : 'snapshot.doneOn', { date: new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short' }).format(d) });
     }
     if (st.status === 'in_progress' && st.updated_at) {
       const days = Math.max(0, Math.floor((Date.now() - new Date(st.updated_at).getTime()) / 86_400_000));
@@ -218,35 +222,55 @@ function GroupCard({ label, sub, dot, rows, entered, offset, taskOf, statusRowOf
     // Kein overflow-hidden auf der Karte: das Zustands-Menue des Chips ragt
     // ueber die Kartenkante hinaus und wuerde sonst abgeschnitten. Die
     // Kopfzeile rundet ihre Ecken deshalb selbst.
-    <div className={CARD}>
-      <div className="flex items-center gap-2.5 rounded-t-xl border-b border-stroke-subtle bg-surface-secondary px-5 py-3.5">
-        <span className={'h-2.5 w-2.5 shrink-0 rounded-full ' + dot} />
-        <span className="text-body-sm font-extrabold text-fg">{label}</span>
-        {/* Kein Kleingedrucktes: der Zusatz nennt Zahl und naechste Frist und
-            muss auf einen Blick lesbar sein (Nutzer 2026-08-29). */}
-        <span className="ml-auto text-body-2xs font-semibold text-fg-secondary">{sub}</span>
+    <section className={CARD} data-testid={testId}>
+      <div className="rounded-t-xl border-b border-stroke-subtle bg-surface-secondary px-5 py-3.5">
+        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+          <h2 className="m-0 whitespace-nowrap text-body-sm font-extrabold text-fg">{label}</h2>
+          {/* Kein Kleingedrucktes: der Zusatz nennt Zahl und naechste Frist und
+              muss auf einen Blick lesbar sein (Nutzer 2026-08-29). */}
+          <span className="w-full text-body-2xs font-semibold text-fg-secondary sm:ml-auto sm:w-auto">{count}</span>
+        </div>
+        <p className="mt-0.5 text-body-2xs text-fg-secondary">{sub}</p>
+      </div>
+      {/* Spaltenkoepfe: sie trennen "Einordnung" (greift die Pflicht?) von
+          "Ihr Stand" (wie weit sind Sie?) — zwei Fragen, zwei Spalten. */}
+      <div className="hidden grid-cols-[84px_minmax(0,1fr)_132px_116px_120px] gap-4 border-b border-stroke-subtle px-5 py-2 text-[9.5px] font-semibold uppercase tracking-[0.08em] text-fg-tertiary sm:grid">
+        <span>{t('table.priority')}</span>
+        <span>{t('table.obligation')}</span>
+        <span>{t('snapshot.col.classification')}</span>
+        <span className="text-center">{t('snapshot.col.status')}</span>
+        <span className="text-right">{t('table.due')}</span>
       </div>
       <div className="px-5">
-        {/* Festes Spaltenraster statt Flex (Nutzer 2026-09-05): Geltungs-
-            Balken, Chips und Fristen stehen in allen Zeilen auf derselben
-            Kante — mit flex:1 wanderte die Geltungsspalte je nach Titel-
-            laenge. Spalten wie im Canvas G9: Titel (Rest) · Geltung 128 ·
-            Chip 116 mittig · Frist 130 rechtsbuendig. Mobil bleiben nur
-            Titel und Geltung. Offene Fragen ("Erst zu klaeren") haben
-            dieselben Spalten; der Weg zu den Antworten ist der Kopf-Link
-            "Antworten bearbeiten". */}
-        {rows.map((r, i) => (
+        {/* Festes Spaltenraster statt Flex (Nutzer 2026-09-05): Einordnung,
+            Chips und Fristen stehen in allen Zeilen auf derselben Kante.
+            Prioritaet 84 · Titel (Rest) · Einordnung 132 · Chip 116 mittig ·
+            Frist 120 rechtsbuendig. Mobil bleiben Titel und Einordnung; die
+            Prioritaet rueckt dort ueber den Titel. */}
+        {rows.map((r, i) => {
+          const badge = (
+            <RiskBadge level={r.severity as RiskLevel} styleVariant="soft" size="sm">
+              {t(`priority.${priorityOf(r.severity)}`, { defaultValue: PRIORITY_EN[priorityOf(r.severity)] })}
+            </RiskBadge>
+          );
+          return (
           <div
             key={r.rowKey ?? r.title}
-            data-testid={r.rowKey ? 'snapshot-storage-row' : undefined}
-            className={'grid grid-cols-[minmax(0,1fr)_124px] items-center gap-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_128px_116px_130px] '
+            data-testid={r.rowKey?.startsWith('storage:') || r.rowKey?.startsWith('vat:') ? 'snapshot-storage-row' : 'snapshot-row'}
+            className={'grid grid-cols-[minmax(0,1fr)_124px] items-start gap-4 py-3.5 sm:grid-cols-[84px_minmax(0,1fr)_132px_116px_120px] '
               + (i < rows.length - 1 ? 'border-b border-stroke-subtle' : '')}
           >
+            <div className="hidden sm:block">{badge}</div>
             <div className="min-w-0">
+              <div className="mb-1.5 sm:hidden">{badge}</div>
               <p className="text-body-xs font-bold text-fg">{r.title}</p>
               <p className="mt-0.5 text-[10.5px] text-fg-tertiary">
                 {r.market}
                 {(r.sourceUrl || r.sourceText) && ' · '}
+                {/* Nationale Fundstelle als Text neben dem EU-Link — wie in der
+                    Gastansicht. Bis 06.12.2026 fiel sie hier weg, sobald es
+                    einen Link gab (Beta-Befund EPR). */}
+                {r.sourceUrl && r.sourceText && <>{r.sourceText} · </>}
                 {r.sourceUrl ? (
                   <a
                     href={r.sourceUrl}
@@ -262,9 +286,12 @@ function GroupCard({ label, sub, dot, rows, entered, offset, taskOf, statusRowOf
                   r.sourceText
                 )}
               </p>
+              {/* "Likely" allein erklaert nichts: daneben steht, was noch
+                  entscheidet (Beta-Feedback EPR A2). */}
+              {r.clarify && <p data-testid="snapshot-clarify" className="mt-1 text-body-2xs text-fg-secondary">{r.clarify}</p>}
               {r.note && <p className="mt-1 text-body-2xs text-fg-secondary">{r.note}</p>}
             </div>
-            <GeltungCell state={r.state} entered={entered} index={offset + i} />
+            <GeltungCell state={r.state} planned={r.planned} entered={entered} index={offset + i} />
             <div className="hidden justify-center sm:flex">
               {taskOf && r.obligationId && (
                 <TaskChip
@@ -278,9 +305,10 @@ function GroupCard({ label, sub, dot, rows, entered, offset, taskOf, statusRowOf
               <span className="text-[10.5px] text-fg-tertiary">{fristText(r)}</span>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -300,7 +328,9 @@ export function SessionSnapshot({
   kpis?: { total: number; soon: number; open: number; critical: number; high: number; rest: number };
   /** Fehlt er, fehlt der Export-Link — eine PDF ohne Pflichten laese sich
    *  als Entwarnung (siehe emptyState). */
-  onExportPdf?: () => void;
+  /** Bekommt den Bearbeitungs-Stand je Pflicht mit (null: nicht abhakbar),
+   *  damit das PDF dieselbe Spalte "Ihr Stand" fuehrt wie diese Ansicht. */
+  onExportPdf?: (tasks: Record<string, ObligationStatus> | null) => void;
   onEditAnswers: () => void;
   onProviderDetails: (publicRef: string) => void;
   /** Handover 1.0 §5 "Add to Selection": gemerkte Refs und das Umschalten. */
@@ -410,13 +440,16 @@ export function SessionSnapshot({
     }
   };
 
-  const groups = GROUPS
-    .map((g) => ({ ...g, items: rows.filter(g.match) }))
+  const groups = SECTION_ORDER
+    .map((key) => ({ key, items: rows.filter((r) => sectionOfRow(r) === key) }))
     .filter((g) => g.items.length > 0);
   // Kopfzeile: "3 Pflichten · naechste Frist in 8 Tagen" — nur, wenn die
-  // Engine Tage kennt, und nur fuer noch nicht erledigte Pflichten.
-  const groupSub = (g: (typeof groups)[number]) => {
-    const base = t(`snapshot.groupSub.${g.key}`, { count: g.items.length });
+  // Engine Tage kennt, nur fuer noch nicht erledigte Pflichten, und nur im
+  // Abschnitt der heutigen Massnahmen: ein Plan und ein spaeterer
+  // Geltungsbeginn fuehren keine Frist, die man zaehlen duerfte.
+  const groupCount = (g: (typeof groups)[number]) => {
+    const base = t('snapshot.sectionCount', { count: g.items.length });
+    if (g.key !== 'current') return base;
     const days = g.items
       .filter((r) => r.dueDays != null && taskOf(r) !== 'done' && taskOf(r) !== 'not_applicable')
       .map((r) => r.dueDays as number);
@@ -448,7 +481,7 @@ export function SessionSnapshot({
                   zerschnitten sie das Raster (Nutzer 2026-08-29). */}
               <div className="flex shrink-0 items-center gap-5 pb-0.5">
                 {onExportPdf && (
-                  <button type="button" onClick={onExportPdf} className={TEXT_LINK}>{t('snapshot.exportPdf')}</button>
+                  <button type="button" onClick={() => onExportPdf(taskable ? tasks : null)} className={TEXT_LINK}>{t('snapshot.exportPdf')}</button>
                 )}
                 {/* "Als Variante kopieren" steht seit 2026-09-05 hier zwischen
                     den beiden anderen Textlinks (Nutzer-Vorgabe) — nicht mehr
@@ -492,12 +525,21 @@ export function SessionSnapshot({
             <div className="mt-[18px] flex flex-col items-stretch gap-[18px] xl:flex-row">
               <motion.div variants={ITEM} className="flex min-w-0 flex-1 flex-col gap-3.5">
                 {groups.length === 0 && emptyState}
+                {/* Zwei Fragen, die bis 06.12.2026 ineinander liefen: greift
+                    die Pflicht, und wie weit ist der Nutzer mit ihr. */}
+                {groups.length > 0 && (
+                  <p data-testid="snapshot-legend" className="text-body-2xs leading-relaxed text-fg-secondary">
+                    <span className="font-semibold text-fg">{t('snapshot.col.classification')}:</span> {t('snapshot.legend.classification')}{' '}
+                    <span className="font-semibold text-fg">{t('snapshot.col.status')}:</span> {t('snapshot.legend.status')}
+                  </p>
+                )}
                 {groups.map((g, gi) => (
                   <GroupCard
                     key={g.key}
-                    label={t(`snapshot.group.${g.key}`)}
-                    sub={groupSub(g)}
-                    dot={g.dot}
+                    testId={`snapshot-section-${g.key}`}
+                    label={t(`sections.${g.key}.title`)}
+                    sub={t(`sections.${g.key}.sub`)}
+                    count={groupCount(g)}
                     rows={g.items}
                     entered={entered}
                     offset={groups.slice(0, gi).reduce((n, x) => n + x.items.length, 0)}

@@ -116,9 +116,9 @@ describe('evidence · current and planned markets (Core Wizard Handover v1.1)', 
     const r = assessmentOf(a, []);
     expect(r.assessed).toEqual({ current: ['US'], planned: ['DE', 'FR'], seat: [] });
     expect(r.storage.locations).toEqual([
-      { country: 'US', phase: 'current', confirmation: 'confirmed', also_market: true, assessed: false, reason: 'no_rule', covered: false, checks: [] },
-      { country: 'NL', phase: 'current', confirmation: 'confirmed', also_market: false, assessed: false, reason: 'no_rule', covered: false, checks: [] },
-      { country: 'DE', phase: 'planned', confirmation: 'unconfirmed', also_market: true, assessed: false, reason: 'no_rule', covered: false, checks: [] },
+      { country: 'US', phase: 'current', confirmation: 'confirmed', also_market: true, market_outside_check: false, assessed: false, reason: 'no_rule', covered: false, checks: [] },
+      { country: 'NL', phase: 'current', confirmation: 'confirmed', also_market: false, market_outside_check: false, assessed: false, reason: 'no_rule', covered: false, checks: [] },
+      { country: 'DE', phase: 'planned', confirmation: 'unconfirmed', also_market: true, market_outside_check: false, assessed: false, reason: 'no_rule', covered: false, checks: [] },
     ]);
     // Auch ohne erhobene Verkaufsexpansion: das Lagerland bleibt, kein Markt entsteht.
     const noExpansion = assessmentOf({ markets: ['US'], details: { stock: ['US'], plannedStock: ['NL'], plannedStockStatus: { NL: 'confirmed' } } });
@@ -414,5 +414,19 @@ describe('rows per legal source and phase (CW-F04)', () => {
     const old = generateRelevantSubdomains({ countries: ['DE', 'US'] as never, focusDomains: [ComplianceDomain.TAX] }).filter((r) => r.id === 'tax-vat-registration');
     expect(old).toHaveLength(1);
     expect(old[0].key).toBeUndefined();
+  });
+});
+
+describe('Lagerland: Absatzmarkt ausserhalb der Pruefung (Beta-Befund EPR, 05.12.2026)', () => {
+  it('nennt einen heutigen Markt, der nicht geprueft wird, nicht "kein Absatzmarkt"', () => {
+    // US-Unternehmen, verkauft heute in den USA, plant Deutschland, Ziel ist die Expansion.
+    const a = assessmentOf({ country: 'US', markets: ['US'], details: { goals: ['expanding'], plannedMarkets: ['DE'], stock: ['US'], establishment: ['US'] } });
+    const us = a.storage.locations.find((l) => l.country === 'US')!;
+    expect([us.also_market, us.market_outside_check]).toEqual([false, true]);
+    expect(a.assessed).toEqual({ current: [], planned: ['DE'], seat: [] });
+    // Ein Land, in dem gar nicht verkauft wird, bleibt "kein Absatzmarkt".
+    const b = assessmentOf({ country: 'US', markets: ['US'], details: { plannedMarkets: ['DE'], stock: ['NL'] } });
+    const nl = b.storage.locations.find((l) => l.country === 'NL')!;
+    expect([nl.also_market, nl.market_outside_check]).toEqual([false, false]);
   });
 });

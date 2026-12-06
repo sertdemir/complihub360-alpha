@@ -60,14 +60,11 @@
     "obligation": "Pflicht",
     "market": "Markt",
     "due": "Fällig",
-    "state": "Status"
+    "state": "Status",
+    "classification": "Einordnung"
   },
   "appliesIn_one": "gilt in {{count}} Tag",
   "appliesIn_other": "gilt in {{count}} Tagen",
-  "groups": {
-    "now": "Jetzt",
-    "radar": "Auf dem Radar"
-  },
   "priority": {
     "immediate": "Sofort",
     "high": "Hoch",
@@ -101,7 +98,7 @@
   },
   "pdf": {
     "title": "Ihre Compliance-Risk-Map.",
-    "generated": "Erstellt am {{date}} · Staging-Vorschau",
+    "generated": "Erstellt am {{date}}",
     "profile": {
       "anonymousScope": "Anonymes Assessment · Beispielumfang",
       "anonymous": "Anonymes Assessment",
@@ -330,26 +327,10 @@
     "kpiTotal": "Pflichten gesamt",
     "kpiTotalSub": "{{now}} sofort · {{high}} hoch · {{rest}} übrige",
     "kpiSoon": "Frist in 30 Tagen",
-    "kpiSoonSub": "die nächsten stehen unten",
+    "kpiSoonSub": "gezählt werden nur Pflichten mit einem festen Datum",
     "kpiOpen": "Offene Fragen",
     "kpiOpenSub_one": "{{count}} Pflicht wartet auf Ihre Antwort",
     "kpiOpenSub_other": "{{count}} Pflichten warten auf Ihre Antworten",
-    "group": {
-      "now": "Jetzt fällig",
-      "month": "Diesen Monat",
-      "open": "Erst zu klären",
-      "later": "Später"
-    },
-    "groupSub": {
-      "now_one": "{{count}} Pflicht",
-      "now_other": "{{count}} Pflichten",
-      "month_one": "{{count}} Pflicht",
-      "month_other": "{{count}} Pflichten",
-      "open_one": "{{count}} Pflicht hängt an Ihren Antworten",
-      "open_other": "{{count}} Pflichten hängen an Ihren Antworten",
-      "later_one": "{{count}} Pflicht",
-      "later_other": "{{count}} Pflichten"
-    },
     "historyTitle": "Verlauf dieser Risk Map",
     "historyCurrent": "Aktueller Stand",
     "historyStart": "Risk Map angelegt",
@@ -370,11 +351,6 @@
       "mixed": "Gemischt"
     },
     "providerDetails": "Details ansehen",
-    "geltung": {
-      "duty": "Pflicht",
-      "likelyDuty": "Vermutlich Pflicht",
-      "toClarify": "Erst zu klären"
-    },
     "task": {
       "open": "Offen",
       "in_progress": "In Arbeit",
@@ -393,7 +369,18 @@
     "bookedOn": "Termin {{when}}",
     "providerBooked": "Termin ansehen",
     "booked": "Gebucht",
-    "providersEyebrow": "Verified Provider"
+    "providersEyebrow": "Verified Provider",
+    "col": {
+      "classification": "Einordnung",
+      "status": "Ihr Stand"
+    },
+    "legend": {
+      "classification": "ob eine Pflicht für Sie gilt, nach Ihren Angaben. „Gilt wahrscheinlich“ heißt: Ihre Angaben sprechen dafür, ein Punkt ist noch zu klären.",
+      "status": "Ihre eigene Arbeitsnotiz. Sie ändert die Einordnung nicht."
+    },
+    "sectionCount_one": "{{count}} Pflicht",
+    "sectionCount_other": "{{count}} Pflichten",
+    "doneOnRecurring": "als erledigt markiert am {{date}} · die Pflicht läuft weiter"
   },
   "rankBasis": {
     "group": "Geprüft und gemessen",
@@ -430,18 +417,6 @@
   },
   "dueLive": "Kein fester Termin",
   "clusters": {
-    "confirmed": {
-      "title": "Gilt für Sie",
-      "sub": "Durch Ihre Angaben bestätigt"
-    },
-    "likely": {
-      "title": "Gilt wahrscheinlich",
-      "sub": "Eine Angabe entscheidet noch"
-    },
-    "open": {
-      "title": "Ob es gilt, ist offen",
-      "sub": "Prüfen lohnt sich. Noch zeigt nichts in Ihren Angaben, dass diese Pflichten greifen."
-    },
     "hide": "Ausblenden",
     "show_one": "{{count}} zeigen",
     "show_other": "{{count}} zeigen"
@@ -546,6 +521,7 @@
       "unstated": "Bestätigung nicht angegeben"
     },
     "notAMarket": "keiner Ihrer Verkaufsmärkte",
+    "marketOutsideCheck": "ein Verkaufsmarkt außerhalb dieser Prüfung",
     "assessed": "Die Lagerung hier wird unten bewertet: {{checks}}.",
     "open": {
       "current": "Noch offen: ob dort tatsächlich Waren lagern.",
@@ -630,5 +606,40 @@
   "vat": {
     "preview": "Testansicht: Dieser Prüfpunkt stammt aus einer Regel, die noch nicht freigegeben ist (Version {{version}}).",
     "sources": "Quellen"
+  },
+  "sections": {
+    "current": {
+      "title": "Aktuelle Maßnahmen",
+      "sub": "Was für Ihre heutige Tätigkeit gilt, in den Bereichen Ihrer Auswahl."
+    },
+    "planned": {
+      "title": "Geplante Maßnahmen",
+      "sub": "Sollte stehen, bevor Sie dort starten. Ein Plan hat keine Frist, deshalb wird keine gezählt."
+    },
+    "outside": {
+      "title": "Außerhalb Ihrer Auswahl",
+      "sub": "Bereiche, die Sie nicht gewählt haben. Wir haben sie für Ihre Märkte geprüft."
+    },
+    "radar": {
+      "title": "Auf dem Radar",
+      "sub": "Beschlossenes Recht, das erst später gilt. Jede Zeile nennt den Geltungsbeginn."
+    },
+    "open": {
+      "title": "Ob es gilt, ist offen",
+      "sub": "Prüfen lohnt sich. Noch zeigt nichts in Ihren Angaben, dass diese Pflichten greifen."
+    }
+  },
+  "classification": {
+    "current": {
+      "confirmed": "Gilt",
+      "likely": "Gilt wahrscheinlich",
+      "open": "Noch nicht geklärt"
+    },
+    "planned": {
+      "confirmed": "Gilt, sobald Sie dort starten",
+      "likely": "Gilt wahrscheinlich, sobald Sie dort starten",
+      "open": "Noch nicht geklärt"
+    },
+    "clarify": "Noch zu klären:"
   }
 }

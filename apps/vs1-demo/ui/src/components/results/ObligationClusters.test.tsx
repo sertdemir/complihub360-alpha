@@ -22,22 +22,50 @@ describe('ObligationClusters', () => {
     row({ title: 'WEEE', evidence: 'open', decides: ['electronics'] }),
   ];
 
-  it('orders the cards by evidence and keeps the open one collapsed', () => {
+  it('orders the cards by section and keeps the open one collapsed', () => {
     render(<ObligationClusters rows={rows} />);
-    const toggles = screen.getAllByRole('button', { expanded: true }).concat(screen.getAllByRole('button', { expanded: false }));
-    expect(toggles.length).toBeGreaterThan(0);
-    expect(screen.getByTestId('cluster-confirmed')).toBeInTheDocument();
-    expect(screen.getByText('Privacy')).toBeInTheDocument();
+    const current = screen.getByTestId('section-current');
+    expect(within(current).getByText('Privacy')).toBeInTheDocument();
+    expect(within(current).getByText('VAT')).toBeInTheDocument();
     expect(screen.queryByText('WEEE')).not.toBeInTheDocument();
-    const openCard = screen.getByTestId('cluster-open');
-    fireEvent.click(within(openCard).getByRole('button', { name: /clusters\.open\.title/ }));
+    const openCard = screen.getByTestId('section-open');
+    expect(current.compareDocumentPosition(openCard) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(within(openCard).getByRole('button', { name: /sections\.open\.title/ }));
     expect(screen.getByText('WEEE')).toBeInTheDocument();
   });
 
-  it('leaves out a stage without obligations', () => {
+  it('leaves out a section without obligations', () => {
     render(<ObligationClusters rows={[rows[1]]} />);
-    expect(screen.queryByTestId('cluster-confirmed')).not.toBeInTheDocument();
-    expect(screen.getByTestId('cluster-likely')).toBeInTheDocument();
+    expect(screen.getByTestId('section-current')).toBeInTheDocument();
+    expect(screen.queryByTestId('section-open')).not.toBeInTheDocument();
+  });
+
+  // Beta-Feedback EPR A1: gewaehlte Leistungen zuerst (heute, dann geplant),
+  // danach ausserhalb der Auswahl, Radar und zuletzt das Offene.
+  it('keeps the agreed order of the five sections', () => {
+    render(<ObligationClusters rows={[
+      row({ title: 'Open', evidence: 'open', phase: 'planned', outside: true }),
+      row({ title: 'Radar', evidence: 'likely', radar: true }),
+      row({ title: 'Outside', evidence: 'confirmed', outside: true }),
+      row({ title: 'Planned', evidence: 'likely', phase: 'planned' }),
+      row({ title: 'Current', evidence: 'confirmed' }),
+    ]} />);
+    expect(screen.getAllByTestId(/^section-/).map((el) => el.getAttribute('data-testid')))
+      .toEqual(['section-current', 'section-planned', 'section-outside', 'section-radar', 'section-open']);
+    // Offen stehen nur die gewaehlten Leistungen.
+    expect(screen.getAllByTestId('obligation-row').map((el) => within(el).getByText(/^(Current|Planned)$/).textContent)).toEqual(['Current', 'Planned']);
+  });
+
+  // A2: "Likely" steht nie allein — die Zeile sagt, was noch zu klaeren ist.
+  it('states the classification on the row, with what is still to clarify', () => {
+    render(<ObligationClusters rows={[
+      rows[0], rows[1],
+      row({ title: 'Planned VAT', evidence: 'likely', phase: 'planned', decides: ['establishment'] }),
+    ]} />);
+    const cls = (title: string) => within(screen.getByText(title).closest('[data-testid="obligation-row"]') as HTMLElement).getByTestId('row-classification');
+    expect(cls('Privacy')).toHaveTextContent(/^classification\.current\.confirmed$/);
+    expect(cls('VAT')).toHaveTextContent('classification.current.likely · classification.clarify why.ask.establishment.');
+    expect(cls('Planned VAT')).toHaveTextContent('classification.planned.likely · classification.clarify why.ask.establishment.');
   });
 
   it('explains what supports a duty and what still decides (2B)', () => {
@@ -48,7 +76,8 @@ describe('ObligationClusters', () => {
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(within(vat).getByText(/why\.fact\.online_sales/)).toBeInTheDocument();
-    expect(within(vat).getByText(/why\.ask\.establishment/)).toBeInTheDocument();
+    // Einmal an der Zeile (Einordnung), einmal in der Begruendung.
+    expect(within(vat).getAllByText(/why\.ask\.establishment/)).toHaveLength(2);
   });
 
   it('says plainly when only the chosen area put a duty on the map', () => {
@@ -110,9 +139,10 @@ describe('ObligationClusters · outside the chosen areas', () => {
       row({ title: 'Privacy', evidence: 'likely', outside: true }),
       row({ title: 'VAT', evidence: 'likely' }),
     ]} />);
-    // Die Zeile aus dem nicht gewaehlten Bereich steht hinter "See more checks".
+    // Die Zeile aus dem nicht gewaehlten Bereich steht in ihrem eigenen,
+    // anfangs geschlossenen Abschnitt.
     expect(screen.queryByText('Privacy')).toBeNull();
-    fireEvent.click(screen.getByTestId('more-checks'));
+    fireEvent.click(within(screen.getByTestId('section-outside')).getByRole('button', { name: /sections\.outside\.title/ }));
     const privacy = screen.getByText('Privacy').closest('[data-testid="obligation-row"]') as HTMLElement;
     const vat = screen.getByText('VAT').closest('[data-testid="obligation-row"]') as HTMLElement;
     expect(within(privacy).getByText('outsideTag')).toBeInTheDocument();
@@ -163,13 +193,13 @@ describe('ObligationClusters · See more checks', () => {
     expect(splitRows(many(6))).toMatchObject({ first: { length: 6 }, more: { length: 0 } });
   });
 
-  it('the button names how many more there are and shows them on click', () => {
-    render(<ObligationClusters rows={[...many(2), ...many(4, { outside: true })]} />);
-    expect(screen.getAllByTestId('obligation-row')).toHaveLength(2);
+  it('a long section shows its first rows; the button names how many more there are', () => {
+    render(<ObligationClusters rows={many(12)} />);
+    expect(screen.getAllByTestId('obligation-row')).toHaveLength(5);
     const more = screen.getByTestId('more-checks');
-    expect(more).toHaveTextContent('moreChecks.show#4');
+    expect(more).toHaveTextContent('moreChecks.show#7');
     fireEvent.click(more);
-    expect(screen.getAllByTestId('obligation-row')).toHaveLength(6);
+    expect(screen.getAllByTestId('obligation-row')).toHaveLength(12);
     expect(more).toHaveTextContent('moreChecks.hide');
   });
 });
