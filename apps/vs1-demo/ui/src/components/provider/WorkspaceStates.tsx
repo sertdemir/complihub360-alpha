@@ -195,7 +195,7 @@ export function ReadinessEmpty({
               <span
                 aria-hidden
                 className={'mt-0.5 grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border text-[12px] font-bold '
-                  + (it.done ? 'border-success-500/40 bg-success-bg text-success-700 dark:bg-emerald-500/15 dark:text-emerald-300' : 'border-warning-500/50 bg-warning-bg text-warning-800 dark:bg-amber-500/15 dark:text-amber-300')}
+                  + (it.done ? 'border-stroke-success bg-success-bg text-fg' : 'border-stroke-warning bg-warning-bg text-fg')}
               >
                 {it.done ? '✓' : '!'}
               </span>

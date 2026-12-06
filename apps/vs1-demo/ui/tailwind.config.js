@@ -127,6 +127,14 @@ export default {
                     'on-accent': 'rgb(var(--color-text-on-accent) / <alpha-value>)',
                     'on-announce': 'rgb(var(--color-text-on-announce) / <alpha-value>)',
                 },
+                /* Status-Icons (Compass color/icon/{status}): bg-icon-success fuer den
+                   Punkt, text-icon-error fuer ein Icon. Kein Ersatz fuer Text. */
+                icon: {
+                    success: 'rgb(var(--color-icon-success) / <alpha-value>)',
+                    warning: 'rgb(var(--color-icon-warning) / <alpha-value>)',
+                    error: 'rgb(var(--color-icon-error) / <alpha-value>)',
+                    info: 'rgb(var(--color-icon-info) / <alpha-value>)',
+                },
                 stroke: {
                     DEFAULT: 'rgb(var(--color-border-default) / <alpha-value>)',
                     subtle: 'rgb(var(--color-border-subtle) / <alpha-value>)',
@@ -137,6 +145,11 @@ export default {
                     'brand-soft': 'rgb(var(--color-border-brand-soft) / <alpha-value>)',
                     accent: 'rgb(var(--color-border-accent) / <alpha-value>)',
                     focus: 'rgb(var(--color-border-focus) / <alpha-value>)',
+                    /* Status-Konturen der Badge-Familie (Compass color/border/{status}). */
+                    success: 'rgb(var(--color-border-success) / <alpha-value>)',
+                    warning: 'rgb(var(--color-border-warning) / <alpha-value>)',
+                    error: 'rgb(var(--color-border-error) / <alpha-value>)',
+                    info: 'rgb(var(--color-border-info) / <alpha-value>)',
                     'action-inverse-outline': 'rgb(var(--color-action-inverse-outline-edge) / <alpha-value>)',
                 },
                 risk: {

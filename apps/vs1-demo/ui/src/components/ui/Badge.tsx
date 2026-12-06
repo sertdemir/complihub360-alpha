@@ -58,29 +58,35 @@ const TONE: Record<BadgeTone, { solid: string; soft: string; outline: string; do
     outline: 'border border-accent-500 text-fg-accent-strong dark:border-accent-400 dark:text-accent-200',
     dot: 'bg-accent-500',
   },
+  // Status-Toene, Wahl 1A (06.12.2026): dieselbe Regel wie die Hinweise. Die
+  // Flaeche kommt aus color/bg/{status}-light und folgt dem Theme, die Kontur
+  // aus color/border/{status}, der Text steht in der normalen Textfarbe. Der
+  // Ton liegt in Flaeche, Kontur und Punkt, nicht in der Schrift: getoenter
+  // Text fiel im Dark Mode auf jeder geprueften Flaeche durch (3,0 bis 5,4:1).
+  // Kein eigenes dark:-Rezept mehr, der Waechter statusSurfaces.guard haelt das.
   success: {
     solid: 'bg-success-500 text-white',
-    soft: 'bg-success-bg text-success-700 dark:bg-emerald-500/15 dark:text-emerald-300',
-    outline: 'border border-success-500 text-success-700 dark:border-emerald-500/50 dark:text-emerald-300',
-    dot: 'bg-success-500 dark:bg-emerald-400',
+    soft: 'bg-success-bg text-fg ring-1 ring-inset ring-stroke-success',
+    outline: 'border border-stroke-success text-fg',
+    dot: 'bg-icon-success',
   },
   warning: {
     solid: 'bg-warning-500 text-white',
-    soft: 'bg-warning-bg text-warning-800 dark:bg-amber-500/15 dark:text-amber-300',
-    outline: 'border border-warning-500 text-warning-800 dark:border-amber-500/50 dark:text-amber-300',
-    dot: 'bg-warning-500 dark:bg-amber-400',
+    soft: 'bg-warning-bg text-fg ring-1 ring-inset ring-stroke-warning',
+    outline: 'border border-stroke-warning text-fg',
+    dot: 'bg-icon-warning',
   },
   error: {
     solid: 'bg-error-500 text-white',
-    soft: 'bg-error-bg text-error-700 dark:bg-red-500/15 dark:text-red-300',
-    outline: 'border border-error-500 text-error-700 dark:border-red-500/50 dark:text-red-300',
-    dot: 'bg-error-500 dark:bg-red-400',
+    soft: 'bg-error-bg text-fg ring-1 ring-inset ring-stroke-error',
+    outline: 'border border-stroke-error text-fg',
+    dot: 'bg-icon-error',
   },
   info: {
     solid: 'bg-info-500 text-white',
-    soft: 'bg-info-bg text-info-700 dark:bg-sky-500/15 dark:text-sky-300',
-    outline: 'border border-info-500 text-info-700 dark:border-sky-500/50 dark:text-sky-300',
-    dot: 'bg-info-500 dark:bg-sky-400',
+    soft: 'bg-info-bg text-fg ring-1 ring-inset ring-stroke-info',
+    outline: 'border border-stroke-info text-fg',
+    dot: 'bg-icon-info',
   },
 };
 
