@@ -186,12 +186,12 @@ export function HomeHeroWorld() {
           className="pointer-events-none absolute inset-0 z-[1] hidden bg-gradient-to-r from-surface/[0.97] from-0% via-surface/90 via-36% to-transparent to-56% lg:block"
         />
         <Container size="2xl" bleed className="px-4 md:px-6 lg:px-12 xl:px-20">
-          <div className="grid grid-cols-1 items-start gap-10 pb-14 pt-28 lg:grid-cols-[minmax(0,1fr)_minmax(400px,520px)] lg:gap-10 lg:pb-28 lg:pt-36 xl:min-h-[760px] xl:pb-40">
+          <div className="grid grid-cols-1 items-start gap-10 pb-14 pt-28 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-10 desktop-m:grid-cols-[minmax(0,1fr)_minmax(400px,520px)] lg:pb-28 lg:pt-36 xl:min-h-[760px] xl:pb-40">
             <div className="relative z-[2] min-w-0 max-w-[700px]">
               <h1 className="font-title text-balance text-display-md tracking-[-0.02em] text-fg lg:text-[2.5rem] lg:leading-[1.14] xl:text-[2.75rem]">
                 <BlurWords text={line1} from={0} reduced={reduced} />
                 <br />
-                <span className="relative inline-block pb-2 text-fg-accent-emphasis lg:whitespace-nowrap">
+                <span className="relative inline-block pb-2 text-fg-accent-emphasis desktop-m:whitespace-nowrap">
                   <BlurWords text={line2} from={line1Words} reduced={reduced} />
                   {/* Gold marker under the whole sentence (Nutzerwunsch 2026-12-06). */}
                   <svg

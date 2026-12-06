@@ -46,10 +46,10 @@ function SlideIn({
 }) {
   const [ref, inView] = useInViewOnce<HTMLDivElement>('-80px');
   // Die 28 px sind ein transform, kein Layout: solange eine Zeile noch nicht
-  // in Sicht war, steht sie 28 px versetzt und treibt document.scrollWidth bei
-  // 390 auf 402. Waagerecht scrollen kann man deswegen nicht (body traegt
-  // overflow-x:hidden), und sobald die Animation laeuft, ist der Versatz weg.
-  // Ueberlauf-Messungen auf /pricing also erst nach einem Durchlauf glauben.
+  // in Sicht war, steht sie 28 px versetzt. Damit das document.scrollWidth
+  // nicht ueber die Fensterbreite treibt (bei 360 px waren es 12 px, auf iOS
+  // ein moegliches Seitenwackeln), schneidet die Teaser-Section waagerecht ab
+  // (overflow-x-clip, kein Scroll-Container, sticky bleibt intakt).
   return (
     <motion.div
       ref={ref}
@@ -322,7 +322,7 @@ function Teaser({
     </SlideIn>
   );
   return (
-    <section className="bg-surface">
+    <section className="overflow-x-clip bg-surface">
       <Container size="xl">
         <div className="flex flex-col gap-10 py-12 desktop-s:flex-row desktop-s:items-center desktop-s:gap-14 desktop-s:py-14">
           {imageLeft ? (
