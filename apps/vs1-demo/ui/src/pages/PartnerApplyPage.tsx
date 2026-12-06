@@ -112,7 +112,7 @@ export function PartnerApplyPage() {
         }
     };
 
-    const fieldClass = (id: string) => FIELD + (errFor(id) ? ' border-error-500 bg-error-bg dark:bg-red-500/10' : '');
+    const fieldClass = (id: string) => FIELD + (errFor(id) ? ' border-error-500 bg-error-bg placeholder:!text-fg/70' : '');
     const aria = (id: string) => (errFor(id) ? { 'aria-invalid': true as const, 'aria-describedby': `${id}-error` } : {});
 
     const toggle = (list: string[], set: (v: string[]) => void) => (v: string) =>
@@ -176,14 +176,14 @@ export function PartnerApplyPage() {
                     {sent ? (
                         <div className="flex flex-col gap-4" role="status">
                             {acknowledged ? (
-                                <div className="flex flex-col gap-2 rounded-xl border border-success-500/30 bg-success-bg p-[22px] dark:bg-emerald-500/10">
+                                <div className="flex flex-col gap-2 rounded-xl border border-success-500/30 bg-success-bg p-[22px]">
                                     <h2 className="font-copy text-[1.25rem] font-bold leading-snug text-fg">{t('partnerApply.sent.title')}</h2>
-                                    <p className="text-body-sm leading-relaxed text-fg-secondary">{t('partnerApply.sent.body', { email: email.trim() })}</p>
+                                    <p className="text-body-sm leading-relaxed text-fg">{t('partnerApply.sent.body', { email: email.trim() })}</p>
                                 </div>
                             ) : (
-                                <div className="flex flex-col gap-2 rounded-xl border border-warning-500/30 bg-warning-bg p-[22px] dark:bg-amber-500/10">
+                                <div className="flex flex-col gap-2 rounded-xl border border-warning-500/30 bg-warning-bg p-[22px]">
                                     <h2 className="font-copy text-[1.25rem] font-bold leading-snug text-fg">{t('partnerApply.sent.title')}</h2>
-                                    <p className="text-body-sm leading-relaxed text-warning-800 dark:text-amber-200">{t('contactSend.ackFailed', { email: email.trim() })}</p>
+                                    <p className="text-body-sm leading-relaxed text-fg">{t('contactSend.ackFailed', { email: email.trim() })}</p>
                                 </div>
                             )}
                             {/* Kein „Zurueck zum Formular": eine zweite Bewerbung waere ein Duplikat (D2). */}

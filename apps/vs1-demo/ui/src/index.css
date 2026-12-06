@@ -249,6 +249,20 @@
        High and Critical are therefore pushed down to L* 34.1 / 28.1, which lifts
        the worst CVD pair to ΔE 7.1 (deuteranopia) / 7.6 (protanopia). The badge
        label still carries the meaning; colour alone never does. */
+    /* Statusflaechen (Wahl 1A, 06.12.2026): deckend und themenfaehig, Werte
+       der Compass-Variablen color/bg/{status}-light und -medium. Vorher standen
+       die *-bg-Toene als feste Hex-Werte in tailwind.config.js und blieben im
+       Dark Mode hell; jede Stelle half sich mit einem eigenen dark:-Rezept.
+       Text auf diesen Flaechen steht in --color-text-primary (hell >= 15:1,
+       dunkel >= 9:1); den Ton tragen Flaeche, Rand und Icon. */
+    --color-bg-error-light: 254 242 242;        /* #FEF2F2 */
+    --color-bg-error-medium: 254 226 226;       /* #FEE2E2 */
+    --color-bg-warning-light: 255 251 235;      /* #FFFBEB */
+    --color-bg-warning-medium: 254 243 199;     /* #FEF3C7 */
+    --color-bg-success-light: 236 253 244;      /* #ECFDF4 */
+    --color-bg-success-medium: 209 250 226;     /* #D1FAE2 */
+    --color-bg-info-light: 232 244 254;         /* #E8F4FE */
+    --color-bg-info-medium: 194 225 252;        /* #C2E1FC */
     --color-risk-low: 21 128 61;                /* #15803D  5.02:1 on white */
     --color-risk-medium: 161 98 7;              /* #A16207  4.92:1 */
     --color-risk-high: 143 49 16;               /* #8F3110  8.03:1 */
@@ -471,6 +485,15 @@
        close. It survives because gold reads muted/metallic (L* 74, C* 40) against
        a highlighter yellow (L* 84, C* 89), but do not put a gold word-highlight
        and a Medium badge in the same headline. */
+    /* Statusflaechen (Wahl 1A, 06.12.2026) — siehe :root. */
+    --color-bg-error-light: 127 29 29;          /* #7F1D1D */
+    --color-bg-error-medium: 153 27 27;         /* #991B1B */
+    --color-bg-warning-light: 120 53 15;        /* #78350F */
+    --color-bg-warning-medium: 146 64 14;       /* #92400E */
+    --color-bg-success-light: 5 79 59;          /* #054F3B */
+    --color-bg-success-medium: 6 95 70;         /* #065F46 */
+    --color-bg-info-light: 4 40 82;             /* #042852 */
+    --color-bg-info-medium: 7 66 128;           /* #074280 */
     --color-risk-low: 110 231 165;              /* #6EE7A5  9.53:1 on slate */
     --color-risk-medium: 250 204 21;            /* #FACC15  9.59:1 */
     --color-risk-high: 251 146 60;              /* #FB923C  6.49:1 */

@@ -172,7 +172,14 @@ if (process.argv.includes('--write')) {
     if (parts[0] === 'color') doc.color.color[parts[1]][parts[2]][d.mode] = d.want;
     else doc.primitives[parts[1]][parts[2]] = d.want;
   }
-  const gaps = [...new Set([...seenGap, ...undeclared.map((u) => u.split('  ')[0])])].sort();
+  // Wer in der Liste steht und inzwischen gebaut ist, faellt heraus. Bis
+  // 06.12.2026 schrieb `--write` diese Eintraege wieder zurueck (sie stehen in
+  // `seenGap`, damit sie nicht als "gar nicht mehr im Export" gelten) — der
+  // Befund "Eintrag streichen" liess sich damit nur von Hand beheben.
+  const built = new Set(drift.filter((d) => d.mode === 'liste').map((d) => d.key));
+  const gaps = [...new Set([...seenGap, ...undeclared.map((u) => u.split('  ')[0])])]
+    .filter((k) => !built.has(k))
+    .sort();
   doc.$meta.codeGap = gaps;
   doc.$meta.generated = new Date().toISOString().slice(0, 10);
   writeFileSync(JSON_PATH, JSON.stringify(doc, null, 2) + '\n');

@@ -20,7 +20,7 @@ const menuItemClass = (active: boolean) =>
     active ? 'text-selected bg-selected/10' : 'text-fg-secondary hover:text-fg hover:bg-surface-secondary'
   }`;
 
-const HIDDEN_PATHS = ['/login', '/register', '/provider-apply', '/provider-invite', '/verify-email', '/beta-agreement'];
+const HIDDEN_PATHS = ['/login', '/register', '/provider-apply', '/provider-invite', '/verify-email', '/beta-agreement', '/reset-password'];
 
 export function GlobalNav() {
   const { t, i18n } = useTranslation('common');

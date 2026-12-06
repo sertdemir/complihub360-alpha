@@ -113,7 +113,7 @@ export function ChangeEmailDrawer({ open, currentEmail, onClose }: ChangeEmailDr
               placeholder="new-address@yourfirm.com"
               {...errorAria('change-email-new', !!emailError)}
               className={'w-full rounded-lg border px-3 py-2.5 text-[13px] text-fg outline-none placeholder:text-fg-tertiary focus:border-fg-brand '
-                + (emailError ? 'border-error-500 bg-error-bg dark:bg-red-500/10' : 'border-elevate/10 bg-elevate/5')}
+                + (emailError ? 'border-error-500 bg-error-bg placeholder:!text-fg/70' : 'border-elevate/10 bg-elevate/5')}
             />
             <FieldError id="change-email-new" alert message={emailError === 'same' ? t('changeEmail.sameAddress') : emailError ? t('common:contactSend.field.email') : null} className="mt-1.5" />
           </div>

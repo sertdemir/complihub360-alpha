@@ -33,23 +33,23 @@ export function FormErrorSummary({ errors, className = '' }: { errors: FormError
   const { t } = useTranslation(['common']);
   if (!errors.length) return null;
   return (
-    <div role="alert" className={`rounded-lg border border-error-500/60 bg-error-bg px-4 py-3 dark:bg-red-500/10 ${className}`}>
+    <div role="alert" className={`rounded-lg border border-error-500/60 bg-error-bg px-4 py-3 ${className}`}>
       <p className="flex items-center gap-2 text-body-sm font-bold text-fg">
         <AlertCircle size={16} className="shrink-0 text-error-700 dark:text-red-300" aria-hidden />
         {t('common:states.formErrorSummary.heading')}
       </p>
-      <p className="mt-1 text-body-3xs leading-relaxed text-fg-secondary">{t('common:states.formErrorSummary.message')}</p>
+      <p className="mt-1 text-body-3xs leading-relaxed text-fg">{t('common:states.formErrorSummary.message')}</p>
       <ul className="mt-2 flex flex-col gap-1">
         {errors.map((e) => (
           <li key={e.id} className="text-body-3xs leading-relaxed">
             <button
               type="button"
               onClick={() => focusField(e.id)}
-              className="font-semibold text-error-700 underline underline-offset-2 hover:no-underline dark:text-red-300"
+              className="font-semibold text-fg underline underline-offset-2 hover:no-underline"
             >
               {e.label}
             </button>
-            <span className="text-fg-secondary"> — {e.message}</span>
+            <span> — {e.message}</span>
           </li>
         ))}
       </ul>

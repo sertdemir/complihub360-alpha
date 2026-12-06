@@ -403,7 +403,7 @@ export function RegisterPage() {
                     <StepDots current={step} />
 
                     {authError && (
-                        <div role="alert" className="mb-5 rounded-lg border border-error-500/30 bg-error-bg px-4 py-2.5 text-body-xs text-error-700">
+                        <div role="alert" className="mb-5 rounded-lg border border-error-500/30 bg-error-bg px-4 py-2.5 text-body-xs text-fg">
                             <strong className="font-semibold">{t(`authErrors.${authError}.heading`)}</strong>{" "}{t(`authErrors.${authError}.message`)}
                         </div>
                     )}

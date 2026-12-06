@@ -49,7 +49,7 @@ export function SendFailed({
       <p className="text-body-md font-bold text-fg">
         {t(kind === 'application' ? 'contactSend.failedTitleApplication' : 'contactSend.failedTitle')}
       </p>
-      <p className="text-body-sm leading-relaxed text-error-700 dark:text-red-300">
+      <p className="text-body-sm leading-relaxed text-fg">
         {t(`contactSend.failed.${failure}`)}
         {CONTACT_INBOX && <> {t('contactSend.direct')}</>}
       </p>
