@@ -1,8 +1,9 @@
 {
   "draftBanner": "BETA — Bu sayfa sistemin gerçek veri işleme süreçlerini açıklar ve avukat incelemesi olmadan hazırlanmıştır. Hukuki danışmanlık yerine geçmez. Henüz açık olan noktalar metinde işaretlidir.",
+  "englishOnly": "Bu sayfanın metni şu anda yalnızca İngilizce ve Almanca olarak mevcuttur. Aşağıda İngilizce sürümü yer almaktadır.",
   "privacy": {
     "title": "Gizlilik Politikası",
-    "updated": "Son güncelleme: Ekim 2026 · Beta",
+    "updated": "Son güncelleme: Aralık 2026 · Beta",
     "headings": {
       "controller": "1. Veri sorumlusu",
       "data": "2. İşlediğimiz veriler",
@@ -23,7 +24,7 @@
       "contact": "İletişim",
       "register": "Sicil kaydı",
       "responsible": "§ 18 (2) MStV uyarınca sorumlu",
-      "dispute": "AB uyuşmazlık çözümü",
+      "dispute": "Tüketici uyuşmazlıklarının çözümü",
       "notice": "Not"
     }
   },

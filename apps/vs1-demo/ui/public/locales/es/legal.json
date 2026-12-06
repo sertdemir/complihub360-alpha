@@ -1,8 +1,9 @@
 {
   "draftBanner": "BETA — Esta página describe el tratamiento de datos real del sistema y se redactó sin revisión de un abogado. No constituye asesoramiento jurídico. Lo que sigue pendiente está marcado en el texto.",
+  "englishOnly": "Por ahora, el texto de esta página solo está disponible en inglés y alemán. A continuación se muestra la versión en inglés.",
   "privacy": {
     "title": "Política de Privacidad",
-    "updated": "Última actualización: octubre de 2026 · Beta",
+    "updated": "Última actualización: diciembre de 2026 · Beta",
     "headings": {
       "controller": "1. Responsable",
       "data": "2. Datos que tratamos",
@@ -23,7 +24,7 @@
       "contact": "Contacto",
       "register": "Inscripción registral",
       "responsible": "Responsable conforme al § 18 (2) MStV",
-      "dispute": "Resolución de litigios de la UE",
+      "dispute": "Resolución de litigios de consumo",
       "notice": "Aviso"
     }
   },

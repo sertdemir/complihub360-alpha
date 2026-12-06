@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SiteFooter } from '../../components/home/SiteFooter';
@@ -36,12 +37,37 @@ export function LegalShell({ title, updated, children }: { title: string; update
   );
 }
 
+// Sprache des Fliesstexts, wenn sie von der Seitensprache abweicht. Auf /es und
+// /tr stehen Datenschutz, Impressum und Cookies unter uebersetzten Ueberschriften
+// noch auf Englisch (Uebersetzung wartet auf die Rechtspruefung, Audit 2026-12
+// L6). Ohne lang="en" lesen Screenreader den englischen Text mit spanischer bzw.
+// tuerkischer Aussprache (WCAG 3.1.2).
+const BodyLangContext = createContext<string | undefined>(undefined);
+
 export function Section({ heading, children }: { heading: string; children: React.ReactNode }) {
+  const bodyLang = useContext(BodyLangContext);
   return (
     <section>
       <h2 className="text-[17px] font-semibold text-fg">{heading}</h2>
-      <div className="mt-3 space-y-3 text-[14px] leading-relaxed text-fg-secondary">{children}</div>
+      <div lang={bodyLang} className="mt-3 space-y-3 text-[14px] leading-relaxed text-fg-secondary">{children}</div>
     </section>
+  );
+}
+
+// Englischer Fliesstext fuer jede Sprache ausser DE: auf /en nichts zu tun, auf
+// /es und /tr ein Hinweis oben und lang="en" an jedem Abschnittstext.
+function EnglishBody({ locale, children }: { locale?: string; children: React.ReactNode }) {
+  const { t } = useTranslation('legal');
+  const foreign = !!locale && locale !== 'en';
+  return (
+    <BodyLangContext.Provider value={foreign ? 'en' : undefined}>
+      {foreign && (
+        <p className="rounded-lg border border-stroke bg-surface px-4 py-3 text-[13px] leading-relaxed text-fg-secondary">
+          {t('englishOnly')}
+        </p>
+      )}
+      {children}
+    </BodyLangContext.Provider>
   );
 }
 
@@ -81,7 +107,10 @@ export function PrivacyPage() {
         <Section heading={t('privacy.headings.data')}>
           <p>
             <strong className="text-fg">Kontodaten:</strong> E-Mail-Adresse, Rolle (Nutzer/Provider), Länderkontext,
-            Einwilligungs-Status. <strong className="text-fg">Anfragedaten:</strong> Ihre strukturierten Wizard-Antworten und
+            Einwilligungs-Status; wenn Sie ein Passwort festlegen, speichert unser Anmeldedienst davon nur einen nicht
+            umkehrbaren Hashwert. <strong className="text-fg">Gast-Sitzungen:</strong> Speichern Sie ein Ergebnis, bevor Sie
+            sich registrieren, legen wir Ihre Wizard-Antworten unter einer zufälligen Kennung ab, ohne Name oder E-Mail;
+            registrieren Sie sich später, ordnen wir sie Ihrem Konto zu. <strong className="text-fg">Anfragedaten:</strong> Ihre strukturierten Wizard-Antworten und
             Nachrichten an Provider. <strong className="text-fg">Dokumente:</strong> Von Ihnen hochgeladene Inhalte werden vor
             der Speicherung automatisiert um personenbezogene Angaben bereinigt (Redaktions-Pipeline); gespeichert wird nur die
             bereinigte Fassung samt Redaktionsbericht. <strong className="text-fg">Protokolldaten:</strong> Sicherheits- und
@@ -93,6 +122,16 @@ export function PrivacyPage() {
             Vertragserfüllung und Vermittlung an Verified Provider (Art. 6 Abs. 1 lit. b DSGVO) · KI-gestützte Analyse Ihrer
             Dokumente ausschließlich nach ausdrücklicher Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, jederzeit widerruflich) ·
             Sicherheits-Protokollierung und Missbrauchsabwehr (Art. 6 Abs. 1 lit. f DSGVO).
+          </p>
+          <p>
+            Sie sind weder gesetzlich noch vertraglich verpflichtet, uns Daten bereitzustellen. Den Assistenten und die
+            Risk Map können Sie ohne Konto nutzen; ohne E-Mail-Adresse können wir aber kein Konto anlegen und keine Anfrage
+            an einen Provider weiterleiten.
+          </p>
+          <p>
+            Risk Map und Provider-Vorschläge berechnen wir automatisiert aus Ihren Angaben. Es sind Vorschläge: Ob und an wen
+            Sie eine Anfrage richten, entscheiden Sie selbst. Eine ausschließlich automatisierte Entscheidung mit rechtlicher
+            oder ähnlich erheblicher Wirkung für Sie im Sinne von Art. 22 DSGVO treffen wir nicht.
           </p>
         </Section>
         <Section heading={t('privacy.headings.ai')}>
@@ -145,6 +184,7 @@ export function PrivacyPage() {
 
   return (
     <LegalShell title={t('privacy.title')} updated={t('privacy.updated')}>
+      <EnglishBody locale={locale}>
       <DraftBanner />
       <Section heading={t('privacy.headings.controller')}>
         <p>
@@ -162,7 +202,10 @@ export function PrivacyPage() {
       <Section heading={t('privacy.headings.data')}>
         <p>
           <strong className="text-fg">Account data:</strong> e-mail address, role (user/provider), country context, consent
-          status. <strong className="text-fg">Request data:</strong> your structured wizard answers and messages to providers.{' '}
+          status; if you set a password, our sign-in service stores only a one-way hash of it.{' '}
+          <strong className="text-fg">Guest sessions:</strong> if you save a result before you register, we store your
+          wizard answers under a random identifier, without a name or e-mail address; if you register later, we link them
+          to your account. <strong className="text-fg">Request data:</strong> your structured wizard answers and messages to providers.{' '}
           <strong className="text-fg">Documents:</strong> uploaded content is automatically stripped of personal identifiers
           before storage (redaction pipeline); only the sanitized version and its redaction report are stored.{' '}
           <strong className="text-fg">Log data:</strong> security and audit events (e.g. request created, provider confirmed,
@@ -174,6 +217,16 @@ export function PrivacyPage() {
           Contract performance and matching with Verified Providers (Art. 6(1)(b) GDPR) · AI-assisted analysis of your documents
           only after explicit consent (Art. 6(1)(a) GDPR, revocable at any time) · security logging and abuse prevention
           (Art. 6(1)(f) GDPR).
+        </p>
+        <p>
+          You are under no statutory or contractual obligation to provide data to us. You can use the wizard and the Risk
+          Map without an account; without an e-mail address, however, we cannot create an account or pass a request on to a
+          provider.
+        </p>
+        <p>
+          We calculate the Risk Map and the provider suggestions automatically from your input. They are suggestions: whether
+          and to whom you send a request is your decision. We make no decision based solely on automated processing that has
+          legal or similarly significant effects on you within the meaning of Art. 22 GDPR.
         </p>
       </Section>
       <Section heading={t('privacy.headings.ai')}>
@@ -217,6 +270,7 @@ export function PrivacyPage() {
           <a href="mailto:dataprivacy@complihub360.com" className="text-fg-brand underline">dataprivacy@complihub360.com</a>.
         </p>
       </Section>
+      </EnglishBody>
     </LegalShell>
   );
 }
@@ -262,12 +316,10 @@ export function ImprintPage() {
           <p>Demet Kale, Anschrift wie oben.</p>
         </Section>
         <Section heading={t('imprint.headings.dispute')}>
+          {/* Kein Link zur OS-Plattform mehr: Die EU hat sie am 20.07.2025 eingestellt
+              (VO (EU) 2024/3228). Audit 2026-12, L10. */}
           <p>
-            Plattform der EU-Kommission zur Online-Streitbeilegung:{' '}
-            <a href="https://ec.europa.eu/consumers/odr/" className="text-fg-brand underline" target="_blank" rel="noreferrer">
-              ec.europa.eu/consumers/odr
-            </a>
-            . Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer
+            Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer
             Verbraucherschlichtungsstelle teilzunehmen.
           </p>
         </Section>
@@ -283,6 +335,7 @@ export function ImprintPage() {
 
   return (
     <LegalShell title={t('imprint.title')} updated={t('imprint.updated')}>
+      <EnglishBody locale={locale}>
       <DraftBanner />
       <Section heading={t('imprint.headings.provider')}>
         <p>
@@ -310,13 +363,12 @@ export function ImprintPage() {
           number.
         </p>
       </Section>
+      <Section heading={t('imprint.headings.responsible')}>
+        <p>Demet Kale, address as above.</p>
+      </Section>
       <Section heading={t('imprint.headings.dispute')}>
         <p>
-          EU Commission platform for online dispute resolution:{' '}
-          <a href="https://ec.europa.eu/consumers/odr/" className="text-fg-brand underline" target="_blank" rel="noreferrer">
-            ec.europa.eu/consumers/odr
-          </a>
-          . We are neither obliged nor willing to participate in dispute resolution proceedings before a consumer arbitration
+          We are neither obliged nor willing to participate in dispute resolution proceedings before a consumer arbitration
           board.
         </p>
       </Section>
@@ -326,6 +378,7 @@ export function ImprintPage() {
           Verified Providers under their own professional liability.
         </p>
       </Section>
+      </EnglishBody>
     </LegalShell>
   );
 }
@@ -624,7 +677,8 @@ const STORAGE_KEYS: ({ name: string; scope: 'local' | 'session' } & Record<Stora
 function StorageTable({ lang }: { lang: StorageLang }) {
   const head = STORAGE_HEAD[lang];
   return (
-    <div className="sm:overflow-x-auto">
+    // lang: die Tabelle steht in der Sprache der Seite, auch wenn der Text drumherum englisch ist.
+    <div lang={lang} className="sm:overflow-x-auto">
       <table className="block w-full border-collapse text-left text-[13px] sm:table">
         <thead className="max-sm:sr-only">
           <tr className="border-b border-stroke-subtle text-fg-tertiary">
@@ -728,6 +782,7 @@ export function CookiePage() {
 
   return (
     <LegalShell title={t('cookies.title')} updated={t('cookies.updated')}>
+      <EnglishBody locale={locale}>
       <DraftBanner />
       <Section heading={t('cookies.headings.summary')}>
         <p>
@@ -791,6 +846,7 @@ export function CookiePage() {
           <a href="mailto:dataprivacy@complihub360.com" className="text-fg-brand underline">dataprivacy@complihub360.com</a>.
         </p>
       </Section>
+      </EnglishBody>
     </LegalShell>
   );
 }
