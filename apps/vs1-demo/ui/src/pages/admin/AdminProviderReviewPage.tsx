@@ -190,8 +190,8 @@ export function AdminProviderReviewPage() {
                   const reasons = g === 'plan.category_allowance' && gate?.allowance ? [gate.allowance.plan ? `over: ${gate.allowance.over.join(', ')}` : 'no plan chosen'] : [];
                   return (
                     <div key={g} className={cn('rounded-md px-3 py-2 text-[12px]', missing ? 'bg-warning-bg text-fg' : 'bg-surface-secondary text-fg-secondary')}>
-                      <span className="flex items-center gap-1.5">{missing ? <AlertCircle size={14} className="text-warning-600" /> : <CheckCircle2 size={14} className="text-success-600" />}{GATE_LABEL[g]}</span>
-                      {missing && reasons.length > 0 && <span className="block pl-5 text-warning-800">{reasons.join(' · ')}</span>}
+                      <span className="flex items-center gap-1.5">{missing ? <AlertCircle size={14} className="text-warning-700 dark:text-amber-300" /> : <CheckCircle2 size={14} className="text-success-600" />}{GATE_LABEL[g]}</span>
+                      {missing && reasons.length > 0 && <span className="block pl-5">{reasons.join(' · ')}</span>}
                     </div>
                   );
                 })}

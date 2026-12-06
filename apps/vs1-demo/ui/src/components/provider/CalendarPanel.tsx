@@ -84,15 +84,15 @@ export function CalendarPanel({ onConfirm }: { onConfirm: (spec: ConfirmSpec) =>
       <h2 className="text-[15px] font-semibold text-fg">{t('settings.calendar.title')}</h2>
 
       {returned === 'connected' && status?.connected && (
-        <div role="status" className="rounded-lg border border-success-500/30 bg-success-bg px-4 py-3 text-[13px] text-fg dark:bg-emerald-500/10">
+        <div role="status" className="rounded-lg border border-success-500/30 bg-success-bg px-4 py-3 text-[13px] text-fg">
           <span className="font-semibold">{t('settings.calendar.returnedOkTitle')}</span>{' '}
-          <span className="text-fg-secondary">{t('settings.calendar.returnedOkBody')}</span>
+          <span>{t('settings.calendar.returnedOkBody')}</span>
         </div>
       )}
       {returned === 'failed' && !status?.connected && (
-        <div role="alert" className="rounded-lg border border-error-500/30 bg-error-bg px-4 py-3 text-[13px] dark:bg-red-500/10">
+        <div role="alert" className="rounded-lg border border-error-500/30 bg-error-bg px-4 py-3 text-[13px]">
           <p className="font-semibold text-fg">{t('settings.calendar.returnedFailTitle')}</p>
-          <p className="mt-0.5 text-error-700 dark:text-red-300">{t('settings.calendar.returnedFailBody')}</p>
+          <p className="mt-0.5 text-fg">{t('settings.calendar.returnedFailBody')}</p>
         </div>
       )}
 

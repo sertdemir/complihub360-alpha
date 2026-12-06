@@ -6,10 +6,8 @@ import { cn } from '../../lib/utils';
 // ─── Banner / Alert ───────────────────────────────────────────────────────────
 // Derived from the SCREENS (not the light-only Compass Alert): the provider
 // dashboard sticky warning banner + inline alert card. Ships LIGHT and DARK
-// (the app/dashboards are dark slate #0F172A/#1F2937; marketing is light) — dark
-// uses a translucent status tint over the dark surface with white text, exactly
-// like the "response time has slipped" banner (amber #f59e0b @ ~40%, white title,
-// white@85% description). Toggle via the `dark` class on any ancestor.
+// (the app/dashboards are dark slate #0F172A/#1F2937; marketing is light).
+// Toggle via the `dark` class on any ancestor.
 //   status: info · success · warning · error · brand · accent
 //   (at-risk = warning amber, never red; brand = petrol ranking/identity banners,
 //    accent = gold upsell/expansion banners — mirrors Compass Alert Status=Brand/Accent)
@@ -23,8 +21,12 @@ export type BannerSurface = 'light' | 'medium' | 'strong' | 'solid';
 //   medium = stronger tint
 //   strong = solid-ish fill with a darker border
 //   solid  = filled status color, inverse (white) text
-// Note: opacity on CSS-var colors is broken in this DS, so we use STATIC tailwind
-// colors (emerald/amber/red/sky -500, dark -400) for everything below.
+// Statusflaechen (Wahl 1A, 06.12.2026): `light` und `medium` der vier
+// Statusfarben liegen auf den themenfaehigen Compass-Flaechen
+// (bg-{status}-bg = color/bg/{status}-light, bg-{status}-bg-medium = -medium),
+// deckend in Hell und Dunkel, der Text darauf in text-fg. Raender, Icons,
+// `strong`, `solid`, Brand und Accent bleiben bei STATISCHEN Tailwind-Farben
+// (emerald/amber/red/sky).
 // `action` = Schriftfarbe der einzelnen Aktion rechts, wo `accent` als TEXT auf
 // dem hellen Ton unter 4.5:1 liegt (nachgemessen 2026-11-28: info 3.84,
 // success 3.58, warning 3.07, error 4.41, brand 3.43 / 3.65, accent-medium
@@ -34,13 +36,14 @@ type SurfaceStyle = { surface: string; accent: string; action?: string };
 const SURFACES: Record<BannerStatus, Record<BannerSurface, SurfaceStyle>> = {
   info: {
     light: {
-      surface: 'bg-sky-50 border-sky-200 text-sky-900 dark:bg-sky-500/15 dark:border-sky-500/40 dark:text-white',
+      surface: 'bg-info-bg border-sky-200 text-fg dark:border-sky-500/40',
       accent: 'text-sky-600 dark:text-sky-300',
       action: 'text-sky-700 dark:text-sky-300',
     },
     medium: {
-      surface: 'bg-sky-100 border-sky-300 text-sky-900 dark:bg-sky-500/25 dark:border-sky-500/55 dark:text-white',
+      surface: 'bg-info-bg-medium border-sky-300 text-fg dark:border-sky-500/55',
       accent: 'text-sky-700 dark:text-sky-200',
+      action: 'text-sky-800 dark:text-sky-200',
     },
     strong: {
       surface: 'bg-sky-200 border-sky-500 text-sky-950 dark:bg-sky-500/35 dark:border-sky-400 dark:text-white',
@@ -53,12 +56,12 @@ const SURFACES: Record<BannerStatus, Record<BannerSurface, SurfaceStyle>> = {
   },
   success: {
     light: {
-      surface: 'bg-emerald-50 border-emerald-200 text-emerald-900 dark:bg-emerald-500/15 dark:border-emerald-500/40 dark:text-white',
+      surface: 'bg-success-bg border-emerald-200 text-fg dark:border-emerald-500/40',
       accent: 'text-emerald-600 dark:text-emerald-300',
       action: 'text-emerald-700 dark:text-emerald-300',
     },
     medium: {
-      surface: 'bg-emerald-100 border-emerald-300 text-emerald-900 dark:bg-emerald-500/25 dark:border-emerald-500/55 dark:text-white',
+      surface: 'bg-success-bg-medium border-emerald-300 text-fg dark:border-emerald-500/55',
       accent: 'text-emerald-700 dark:text-emerald-200',
     },
     strong: {
@@ -72,13 +75,14 @@ const SURFACES: Record<BannerStatus, Record<BannerSurface, SurfaceStyle>> = {
   },
   warning: {
     light: {
-      surface: 'bg-amber-50 border-amber-300 text-amber-900 dark:bg-amber-500/15 dark:border-amber-500/45 dark:text-white',
+      surface: 'bg-warning-bg border-amber-300 text-fg dark:border-amber-500/45',
       accent: 'text-amber-600 dark:text-amber-300',
       action: 'text-amber-700 dark:text-amber-300',
     },
     medium: {
-      surface: 'bg-amber-100 border-amber-400 text-amber-900 dark:bg-amber-500/25 dark:border-amber-500/55 dark:text-white',
+      surface: 'bg-warning-bg-medium border-amber-400 text-fg dark:border-amber-500/55',
       accent: 'text-amber-700 dark:text-amber-200',
+      action: 'text-amber-800 dark:text-amber-200',
     },
     strong: {
       surface: 'bg-amber-200 border-amber-500 text-amber-950 dark:bg-amber-500/35 dark:border-amber-400 dark:text-white',
@@ -91,12 +95,12 @@ const SURFACES: Record<BannerStatus, Record<BannerSurface, SurfaceStyle>> = {
   },
   error: {
     light: {
-      surface: 'bg-red-50 border-red-200 text-red-900 dark:bg-red-500/15 dark:border-red-500/40 dark:text-white',
+      surface: 'bg-error-bg border-red-200 text-fg dark:border-red-500/40',
       accent: 'text-red-600 dark:text-red-300',
       action: 'text-red-700 dark:text-red-300',
     },
     medium: {
-      surface: 'bg-red-100 border-red-300 text-red-900 dark:bg-red-500/25 dark:border-red-500/55 dark:text-white',
+      surface: 'bg-error-bg-medium border-red-300 text-fg dark:border-red-500/55',
       accent: 'text-red-700 dark:text-red-200',
     },
     strong: {

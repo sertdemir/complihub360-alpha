@@ -11,11 +11,11 @@ export function FailureNote({ heading, message, reference, className = '' }: {
   className?: string;
 }) {
   return (
-    <div role="alert" className={`space-y-1 rounded-[10px] border border-error-500/30 bg-error-bg px-3.5 py-3 dark:bg-red-500/10 ${className}`}>
-      <p className="flex items-center gap-1.5 text-[13px] font-semibold text-error-700 dark:text-red-300">
-        <AlertCircle size={14} aria-hidden="true" />{heading}
+    <div role="alert" className={`space-y-1 rounded-[10px] border border-error-500/30 bg-error-bg px-3.5 py-3 ${className}`}>
+      <p className="flex items-center gap-1.5 text-[13px] font-semibold text-fg">
+        <AlertCircle size={14} className="shrink-0 text-error-700 dark:text-red-300" aria-hidden="true" />{heading}
       </p>
-      <p className="text-[12px] leading-relaxed text-fg-secondary">{message}</p>
+      <p className="text-[12px] leading-relaxed text-fg">{message}</p>
       <TechnicalDetails reference={reference} />
     </div>
   );

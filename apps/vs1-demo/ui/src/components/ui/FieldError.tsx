@@ -37,4 +37,4 @@ export function errorAria(id: string, hasError: boolean) {
 /** Rahmen und Flaeche eines fehlerhaften Feldes — wie auf der Bewerbungsseite.
  *  Mit `!`: die Feld-Klassen der Seiten (border-stroke, bg-surface, focus:…)
  *  stehen im CSS spaeter und gewaennen sonst — der Rahmen bliebe grau. */
-export const FIELD_ERROR_CLASS = ' !border-error-500 !bg-error-bg focus:!ring-error-500/40 dark:!bg-red-500/10';
+export const FIELD_ERROR_CLASS = ' !border-error-500 !bg-error-bg focus:!ring-error-500/40 placeholder:!text-fg/70';

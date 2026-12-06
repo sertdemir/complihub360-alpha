@@ -235,7 +235,7 @@ export function SettingsPage() {
               {deletionFailed && (
                 <div role="alert" className="flex flex-col gap-2 rounded-xl border border-error-500/30 bg-error-bg px-[18px] py-[15px]">
                   <p className="text-body-md font-bold text-fg">{t('settings.deleteFailedTitle')}</p>
-                  <p className="text-body-sm leading-relaxed text-error-700 dark:text-red-300">
+                  <p className="text-body-sm leading-relaxed text-fg">
                     {t(`settings.deleteFailed.${deletion}`)}
                     {CONTACT_INBOX && <> {t('common:contactSend.direct')}</>}
                   </p>

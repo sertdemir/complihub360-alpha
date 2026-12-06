@@ -177,10 +177,10 @@ export function HelpDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         <div className="space-y-3 rounded-lg border border-elevate/10 p-4" data-section="ticket">
           <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-fg-tertiary">{t('helpDrawer.ticketTitle')}</p>
           {state === 'sent' ? (
-            <div role="status" className="space-y-1 rounded-lg border border-success-500/30 bg-success-bg px-4 py-3 text-[13px] dark:bg-emerald-500/10">
+            <div role="status" className="space-y-1 rounded-lg border border-success-500/30 bg-success-bg px-4 py-3 text-[13px]">
               <p className="font-semibold text-fg">{t('helpDrawer.sentTitle')}</p>
-              <p className="text-fg-secondary">{t('helpDrawer.sentBody', { reference: reference ?? '' })}</p>
-              <button type="button" className="text-[12px] font-medium text-fg-brand hover:underline" onClick={() => setState('idle')}>{t('helpDrawer.another')}</button>
+              <p className="text-fg">{t('helpDrawer.sentBody', { reference: reference ?? '' })}</p>
+              <button type="button" className="text-[12px] font-medium text-fg underline underline-offset-2 hover:no-underline" onClick={() => setState('idle')}>{t('helpDrawer.another')}</button>
             </div>
           ) : (
             <>

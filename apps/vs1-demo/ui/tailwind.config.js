@@ -155,24 +155,34 @@ export default {
                     'on-critical': 'rgb(var(--color-risk-text-on-critical) / <alpha-value>)',
                 },
 
-                /* ── Status (interim — refine vs Compass Color page) ── */
+                /* ── Status ── Die Flaechen `bg` und `bg-medium` sind seit 06.12.2026
+                   themenfaehig (Compass color/bg/{status}-light|-medium, index.css).
+                   `text` und die Skalen 50–950 sind weiter Zwischenstand. */
                 success: {
-                    bg: '#D1FAE5', text: '#2C6B5C',
+                    bg: 'rgb(var(--color-bg-success-light) / <alpha-value>)',
+                    'bg-medium': 'rgb(var(--color-bg-success-medium) / <alpha-value>)',
+                    text: '#2C6B5C',
                     50: '#F3F9F8', 100: '#D4EAE5', 200: '#A7D6CB', 300: '#76C1B0', 400: '#4DAF99',
                     500: '#3C8C7A', 600: '#347C6B', 700: '#2C6B5C', 800: '#205146', 900: '#153830', 950: '#0A1C18',
                 },
                 warning: {
-                    bg: '#FEF3C7', text: '#876B1F',
+                    bg: 'rgb(var(--color-bg-warning-light) / <alpha-value>)',
+                    'bg-medium': 'rgb(var(--color-bg-warning-medium) / <alpha-value>)',
+                    text: '#876B1F',
                     50: '#FAF8F2', 100: '#F0E9D6', 200: '#E3D4AE', 300: '#D7BF81', 400: '#CDAE5B',
                     500: '#C59E38', 600: '#AA8B2C', 700: '#8E7321', 800: '#695218', 900: '#463710', 950: '#201907',
                 },
                 error: {
-                    bg: '#FBE9E9', text: '#8A3B3B',
+                    bg: 'rgb(var(--color-bg-error-light) / <alpha-value>)',
+                    'bg-medium': 'rgb(var(--color-bg-error-medium) / <alpha-value>)',
+                    text: '#8A3B3B',
                     50: '#F9F3F3', 100: '#EDDADA', 200: '#DDB8B8', 300: '#CD9292', 400: '#C07171',
                     500: '#B55353', 600: '#A14545', 700: '#8A3B3B', 800: '#662929', 900: '#431919', 950: '#1C0A0A',
                 },
                 info: {
-                    bg: '#E5EDFD', text: '#1E4FB0',
+                    bg: 'rgb(var(--color-bg-info-light) / <alpha-value>)',
+                    'bg-medium': 'rgb(var(--color-bg-info-medium) / <alpha-value>)',
+                    text: '#1E4FB0',
                     50: '#F0F4FD', 100: '#D2DFF9', 200: '#A8C2F5', 300: '#7AA2F0', 400: '#5387ED',
                     500: '#2F6FEB', 600: '#1C5BD8', 700: '#1E4FB0', 800: '#103686', 900: '#062159', 950: '#010D26',
                 },

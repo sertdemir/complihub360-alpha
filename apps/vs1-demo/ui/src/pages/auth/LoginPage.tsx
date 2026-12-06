@@ -336,8 +336,8 @@ export function LoginPage() {
             <Mail size={15} className="mt-0.5 shrink-0 text-fg-brand" aria-hidden /> {t("authErrors.resent")}
         </div>
     ) : authError ? (
-        <div role="alert" className="mb-5 flex items-start gap-2 rounded-lg border border-error-500/30 bg-error-bg px-4 py-2.5 text-body-xs text-error-700">
-            <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden />
+        <div role="alert" className="mb-5 flex items-start gap-2 rounded-lg border border-error-500/30 bg-error-bg px-4 py-2.5 text-body-xs text-fg">
+            <AlertTriangle size={15} className="mt-0.5 shrink-0 text-error-700 dark:text-red-300" aria-hidden />
             <span>
                 <strong className="font-semibold">{t(`authErrors.${authError}.heading`)}</strong>{" "}
                 {t(`authErrors.${authError}.message`)}
@@ -480,7 +480,7 @@ export function LoginPage() {
                                 <button
                                     type="button"
                                     onClick={() => setShowPw((v) => !v)}
-                                    className="absolute right-4 top-1/2 mt-1 -translate-y-1/2 text-body-2xs font-semibold text-fg-tertiary transition-colors hover:text-fg"
+                                    className={"absolute right-4 top-1/2 mt-1 -translate-y-1/2 text-body-2xs font-semibold transition-colors hover:text-fg " + (passwordError ? "text-fg" : "text-fg-tertiary")}
                                 >
                                     {showPw ? t("login.hide") : t("login.show")}
                                 </button>
@@ -557,7 +557,7 @@ export function LoginPage() {
                                 <button
                                     type="button"
                                     onClick={() => setShowPw((v) => !v)}
-                                    className="absolute right-4 top-1/2 mt-1 -translate-y-1/2 text-body-2xs font-semibold text-fg-tertiary transition-colors hover:text-fg"
+                                    className={"absolute right-4 top-1/2 mt-1 -translate-y-1/2 text-body-2xs font-semibold transition-colors hover:text-fg " + (passwordError ? "text-fg" : "text-fg-tertiary")}
                                 >
                                     {showPw ? t("login.hide") : t("login.show")}
                                 </button>

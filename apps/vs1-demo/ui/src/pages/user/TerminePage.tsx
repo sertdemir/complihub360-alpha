@@ -444,8 +444,8 @@ export function TerminePage() {
   // Warning-Buttons, und eine Einzelanfertigung wäre der schlechtere Tausch.
   const outcomeBlock = (r: Row) => (
     <div key={r.id}>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-t-xl bg-warning-bg px-5 py-2.5 dark:bg-amber-500/15">
-        <span className="text-[13px] font-semibold text-warning-800 dark:text-amber-300">{t('termine.outcomeQuestion')}</span>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-t-xl bg-warning-bg px-5 py-2.5">
+        <span className="text-[13px] font-semibold text-fg">{t('termine.outcomeQuestion')}</span>
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="secondary" onClick={() => onOutcome(r.id, 'completed')}>{t('termine.outcomeYes')}</Button>
           <Button size="sm" variant="ghost" onClick={() => onOutcome(r.id, 'no_show')}>{t('termine.outcomeNo')}</Button>
