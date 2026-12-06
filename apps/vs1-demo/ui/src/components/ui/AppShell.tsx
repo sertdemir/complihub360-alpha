@@ -15,7 +15,10 @@ import { NAV_BADGE } from './NavBadge';
 export function Sidebar({ logo, children, footer, className }: { logo?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode; className?: string }) {
   return (
     <aside className={cn('flex w-60 shrink-0 flex-col border-r border-stroke bg-white dark:border-white/10 dark:bg-[#0F162A]', className)}>
-      {logo && <div className="px-4 py-4">{logo}</div>}
+      {/* py-3: mit dem 32-px-Lockup ergibt das 56 px, die Hoehe der Kopfleiste
+          daneben (Canvas-Wahl 2B, 06.12.2026). Traegt die Rolle einen Namen
+          unter dem Logo (ROLE_TAG, 16 px), sind es 72 px. */}
+      {logo && <div className="px-4 py-3" data-sidebar-head>{logo}</div>}
       <nav className="flex-1 overflow-y-auto pb-2">{children}</nav>
       {footer && <div className="border-t border-stroke px-3 py-3 dark:border-white/10">{footer}</div>}
     </aside>

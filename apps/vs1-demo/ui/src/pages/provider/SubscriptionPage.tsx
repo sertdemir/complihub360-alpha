@@ -1,3 +1,4 @@
+import { PAGE_SUB, PAGE_TITLE } from '../../components/ui/PageHeader';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProviderShell } from '../../components/provider/ProviderShell';
@@ -176,10 +177,10 @@ export function SubscriptionPage() {
         <div className="mx-auto max-w-[1140px] space-y-6">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-fg-brand">{t('subscription.eyebrow')}</p>
-            <h1 className="mt-1 max-w-3xl font-copy text-[30px] font-bold leading-tight text-fg">
+            <h1 className={`${PAGE_TITLE} mt-1 max-w-3xl`}>
               {t(`subscription.blocked.${reason}.title`)}
             </h1>
-            <p className="mt-2 max-w-2xl text-body-sm leading-relaxed text-fg-secondary">
+            <p className={PAGE_SUB}>
               {t(`subscription.blocked.${reason}.body`, { mail: PARTNER_MAIL })}
             </p>
           </div>
@@ -243,7 +244,7 @@ export function SubscriptionPage() {
         <div className="mx-auto max-w-[1140px] space-y-6">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-fg-brand">{t('subscription.eyebrow')}</p>
-            <h1 className="mt-1 font-copy text-[30px] font-bold leading-tight text-fg">{t('subscription.running.title')}</h1>
+            <h1 className={`${PAGE_TITLE} mt-1`}>{t('subscription.running.title')}</h1>
           </div>
 
           {/* 3·V1 — das Band. `info`, nicht Gold: Accent-Gold ist in Compass
@@ -479,8 +480,8 @@ export function SubscriptionPage() {
         {/* A3 — Passungsfrage statt Kaufaufforderung. */}
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.09em] text-fg-brand">{t('subscription.eyebrow')}</p>
-          <h1 className="mt-1 font-copy text-[30px] font-bold leading-tight text-fg">{t('subscription.title')}</h1>
-          <p className="mt-2 max-w-[760px] text-body-sm leading-relaxed text-fg-secondary">{t('subscription.subtitle')}</p>
+          <h1 className={`${PAGE_TITLE} mt-1`}>{t('subscription.title')}</h1>
+          <p className={PAGE_SUB}>{t('subscription.subtitle')}</p>
           {released.length > 0 && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="text-[13px] text-fg-tertiary">{t(released.length === 1 ? 'subscription.releasedLeadOne' : 'subscription.releasedLeadMany', { n: released.length })}</span>

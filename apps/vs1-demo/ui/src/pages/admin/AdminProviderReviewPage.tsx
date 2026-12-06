@@ -1,3 +1,4 @@
+import { PAGE_SUB, PAGE_TITLE } from '../../components/ui/PageHeader';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -159,7 +160,7 @@ export function AdminProviderReviewPage() {
 
   return (
     <AdminShell>
-      <div className="mx-auto flex max-w-[1160px] flex-col gap-5">
+      <div className="mx-auto flex max-w-[1140px] flex-col gap-5">
         <div className="flex flex-wrap items-center gap-3">
           <Link to={base}><Button size="sm" variant="ghost">← Queue</Button></Link>
           <span className="ml-auto flex items-center gap-2">
@@ -172,8 +173,8 @@ export function AdminProviderReviewPage() {
         {d && (
           <>
             <div>
-              <h1 className="font-title text-[32px] text-fg">{d.provider.name}</h1>
-              <p className="mt-1 text-[13px] text-fg-secondary">{d.provider.provider_key} · {d.services.map((s) => s.service_code.split('.')[0]).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'no services'} · {countries.join(', ') || 'no countries'} · since {fmt(d.provider.lifecycle_status_since, locale)}{d.has_dashboard_user ? '' : ' · no dashboard login linked'}</p>
+              <h1 className={PAGE_TITLE}>{d.provider.name}</h1>
+              <p className={PAGE_SUB}>{d.provider.provider_key} · {d.services.map((s) => s.service_code.split('.')[0]).filter((v, i, a) => a.indexOf(v) === i).join(', ') || 'no services'} · {countries.join(', ') || 'no countries'} · since {fmt(d.provider.lifecycle_status_since, locale)}{d.has_dashboard_user ? '' : ' · no dashboard login linked'}</p>
             </div>
             {note && <Banner status="info" title={note} onClose={() => setNote(null)} />}
 

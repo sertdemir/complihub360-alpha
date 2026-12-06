@@ -1,3 +1,4 @@
+import { PAGE_SUB, PAGE_TITLE } from '../../components/ui/PageHeader';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -199,8 +200,8 @@ export function ApplicationPage() {
     <ProviderShell>
       <div className="mx-auto max-w-[1140px] space-y-5">
         <div>
-          <h1 className="font-copy text-[30px] font-bold leading-tight text-fg">{t('application.title')}</h1>
-          <p className="mt-1 max-w-4xl text-body-sm leading-relaxed text-fg-secondary">{t('application.subtitle')}</p>
+          <h1 className={PAGE_TITLE}>{t('application.title')}</h1>
+          <p className={PAGE_SUB}>{t('application.subtitle')}</p>
         </div>
 
         {error && <Banner status="warning" title={error} />}

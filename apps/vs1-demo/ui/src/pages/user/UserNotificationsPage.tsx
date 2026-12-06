@@ -1,3 +1,4 @@
+import { PAGE_TITLE } from '../../components/ui/PageHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -150,7 +151,7 @@ export function UserNotificationsPage() {
           <div className="flex min-w-0 flex-wrap items-center gap-3">
             {/* 28 px unter sm, wie die H1 der Rechtsseiten: „Benachrichtigungen"
                 lief in 32 px bei 360 px Bildschirm ueber den Rand. */}
-            <h1 className="font-title text-[28px] leading-tight text-fg sm:text-[32px]">
+            <h1 className={PAGE_TITLE}>
               <span className="text-fg-accent-emphasis">{t('notifications.title')}</span>
             </h1>
             {/* Nur wenn es etwas zu zaehlen gibt. "0 ungelesen" ist keine

@@ -1,3 +1,4 @@
+import { PAGE_SUB, PAGE_TITLE } from '../../../components/ui/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
 import { Download, Search } from 'lucide-react';
 import { AdminShell } from '../../../components/admin/AdminShell';
@@ -83,10 +84,10 @@ export function AuditPage() {
 
   return (
     <AdminShell>
-      <div className="mx-auto max-w-[1180px] space-y-5">
+      <div className="mx-auto max-w-[1140px] space-y-5">
         <header>
-          <h1 className="font-title text-[30px] leading-tight text-fg">{t('auditTitle')}</h1>
-          <p className="mt-1 text-[13px] text-fg-secondary">{t('auditSub')}</p>
+          <h1 className={PAGE_TITLE}>{t('auditTitle')}</h1>
+          <p className={PAGE_SUB}>{t('auditSub')}</p>
         </header>
         <div className="flex flex-wrap items-end gap-3">
           <label className="min-w-[220px] flex-1 text-[12px] text-fg-secondary">

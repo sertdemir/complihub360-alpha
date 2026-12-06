@@ -1,3 +1,4 @@
+import { PAGE_TITLE } from '../../components/ui/PageHeader';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ChevronRight, FolderOpen } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -278,8 +279,8 @@ export function SessionsPage() {
     return (
       <UserShell>
         <div className={USER_STAGE}>
-          <div className="mx-auto max-w-[1240px]">
-            <h1 className="font-copy text-[23px] font-bold leading-tight text-fg">
+          <div className="mx-auto max-w-[1140px]">
+            <h1 className={PAGE_TITLE}>
               <Trans t={t} i18nKey="riskMaps.title" components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
             </h1>
             <EmptyState
@@ -309,11 +310,11 @@ export function SessionsPage() {
   return (
     <UserShell>
       <div className={USER_STAGE}>
-        <div className="mx-auto max-w-[1240px]">
+        <div className="mx-auto max-w-[1140px]">
           {/* 1B · Kopf mit Lage-Satz */}
           <div className="flex items-start justify-between gap-6">
             <div className="min-w-0">
-              <h1 className="font-copy text-[23px] font-bold leading-tight text-fg">
+              <h1 className={PAGE_TITLE}>
                 <Trans t={t} i18nKey="riskMaps.title" components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
               </h1>
               <p className="mt-1.5 text-body-sm text-fg">

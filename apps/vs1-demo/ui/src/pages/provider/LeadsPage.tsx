@@ -1,3 +1,4 @@
+import { PAGE_SUB, PAGE_TITLE } from '../../components/ui/PageHeader';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { ProviderShell } from '../../components/provider/ProviderShell';
@@ -379,10 +380,10 @@ export function LeadsPage() {
     <ProviderShell>
       <div className="mx-auto max-w-[1140px] space-y-5">
         <div>
-          <h1 className="font-title text-[32px] leading-tight text-fg">
+          <h1 className={PAGE_TITLE}>
             <Trans t={t} i18nKey="termine.title" components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
           </h1>
-          <p className="mt-1 text-body-sm text-fg-secondary">{t('termine.sub')}</p>
+          <p className={PAGE_SUB}>{t('termine.sub')}</p>
         </div>
         {state === 'loading' && <div aria-busy="true" className="h-24 animate-pulse rounded-xl bg-surface-secondary/60 motion-reduce:animate-none" />}
         {state === 'error' && <LoadFailedState surface="appointments" error={error} onRetry={reload} section />}

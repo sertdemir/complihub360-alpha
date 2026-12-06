@@ -1,3 +1,4 @@
+import { PAGE_TITLE } from '../../components/ui/PageHeader';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -44,7 +45,7 @@ export function AccountPage() {
 
   return (
     <UserShell>
-      <h1 className="font-copy text-[22px] font-bold leading-tight text-fg">{t('account.title')}</h1>
+      <h1 className={PAGE_TITLE}>{t('account.title')}</h1>
       <section className="mt-5 max-w-[560px] rounded-xl border border-stroke bg-surface p-6 shadow-sm" aria-labelledby="beta-agreement-card">
         <h2 id="beta-agreement-card" className="font-copy text-[17px] font-bold text-fg">{t('account.cardTitle')}</h2>
         <p className="mt-1 text-[13px] leading-relaxed text-fg-secondary">{t('account.cardLead')}</p>

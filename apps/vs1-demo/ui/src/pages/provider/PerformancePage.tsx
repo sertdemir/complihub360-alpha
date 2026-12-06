@@ -1,3 +1,4 @@
+import { PAGE_SUB, PAGE_TITLE } from '../../components/ui/PageHeader';
 import { useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { ProviderShell } from '../../components/provider/ProviderShell';
@@ -58,10 +59,10 @@ export function PerformancePage() {
     <ProviderShell>
       <div className="mx-auto max-w-[1140px]">
         <div>
-          <h1 className="font-title text-[32px] leading-tight text-fg">
+          <h1 className={PAGE_TITLE}>
             <Trans t={tRaw} i18nKey="performance.title" components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
           </h1>
-          <p className="mt-1.5 max-w-3xl text-body-sm leading-relaxed text-fg-secondary">{t('performance.subtitle')}</p>
+          <p className={PAGE_SUB}>{t('performance.subtitle')}</p>
         </div>
 
         {state === 'loading' && <div aria-busy="true" className="mt-6 h-40 animate-pulse rounded-xl bg-surface-secondary/60 motion-reduce:animate-none" />}

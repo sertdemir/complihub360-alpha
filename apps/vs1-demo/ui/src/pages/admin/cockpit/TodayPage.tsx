@@ -3,7 +3,7 @@ import { ArrowRight, FileText, Scale, ReceiptEuro, Briefcase, CalendarClock, Glo
 import type { InboxKind } from '../../../api/adminCockpit';
 import { toEur } from '../../../api/adminCockpit';
 import { Banner } from '../../../components/ui/Banner';
-import { AreaPage, Kpi, Panel, fmtInt, fmtMoney, relTime } from './kit';
+import { AreaPage, Kpi, Panel, SECTION_TITLE, fmtInt, fmtMoney, relTime } from './kit';
 import { useCockpitStrings, type CockpitStrings } from './strings';
 
 // ─── Heute ────────────────────────────────────────────────────────────────────
@@ -57,7 +57,7 @@ export function TodayPage() {
             </Panel>
 
             <div>
-              <h2 className="mb-3 text-[14px] font-semibold text-fg">{t('pulse')}</h2>
+              <h2 className={`mb-3 ${SECTION_TITLE}`}>{t('pulse')}</h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <Kpi
                   label={t('revenueMonth')}

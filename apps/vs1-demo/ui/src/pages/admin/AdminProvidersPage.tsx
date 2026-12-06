@@ -1,3 +1,4 @@
+import { PAGE_SUB, PAGE_TITLE } from '../../components/ui/PageHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -68,10 +69,10 @@ export function AdminProvidersPage() {
 
   return (
     <AdminShell>
-      <div className="mx-auto flex max-w-[1160px] flex-col gap-6">
+      <div className="mx-auto flex max-w-[1140px] flex-col gap-6">
         <div>
-          <h1 className="font-title text-[32px] text-fg">Review <span className="text-fg-accent-emphasis">Queue</span></h1>
-          <p className="mt-1 text-[13px] text-fg-secondary">Applications, re-verifications, change requests and expiring evidence — sorted by risk, then deadline.</p>
+          <h1 className={PAGE_TITLE}>Review <span className="text-fg-accent-emphasis">Queue</span></h1>
+          <p className={PAGE_SUB}>Applications, re-verifications, change requests and expiring evidence — sorted by risk, then deadline.</p>
         </div>
         {error && <Banner status="warning" title={error} />}
         {!queue && !error && <div className="grid grid-cols-1 gap-4 md:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} variant="rect" height={100} />)}</div>}

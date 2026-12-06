@@ -1,3 +1,4 @@
+import { PAGE_SUB, PAGE_TITLE } from '../../components/ui/PageHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AdminShell } from '../../components/admin/AdminShell';
@@ -63,10 +64,10 @@ export function AdminApiAccessPage() {
 
   return (
     <AdminShell>
-      <div className="mx-auto flex max-w-[1160px] flex-col gap-6">
+      <div className="mx-auto flex max-w-[1140px] flex-col gap-6">
         <div>
-          <h1 className="font-title text-[32px] text-fg">API <span className="text-fg-accent-emphasis">access</span></h1>
-          <p className="mt-1 max-w-3xl text-[13px] text-fg-secondary">Enterprise-API requests from Global providers: purpose, scopes, rate limit, fee note. Every decision is an event; a suspension or rejection always carries a reason the provider reads.</p>
+          <h1 className={PAGE_TITLE}>API <span className="text-fg-accent-emphasis">access</span></h1>
+          <p className={PAGE_SUB}>Enterprise-API requests from Global providers: purpose, scopes, rate limit, fee note. Every decision is an event; a suspension or rejection always carries a reason the provider reads.</p>
         </div>
         {error && <Banner status="warning" title={error} />}
         {notice && <Banner status="info" title={notice} />}

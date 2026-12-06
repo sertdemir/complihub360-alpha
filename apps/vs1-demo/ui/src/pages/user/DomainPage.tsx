@@ -1,3 +1,4 @@
+import { PAGE_TITLE } from '../../components/ui/PageHeader';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -131,7 +132,7 @@ function DomainView({ slug }: { slug: DomainSlug }) {
   return (
     <UserShell activeDomain={domainLabel}>
       <div className={USER_STAGE}>
-        <div className="mx-auto max-w-[1240px]">
+        <div className="mx-auto max-w-[1140px]">
           {/* 1B · Kopf */}
           <div className="flex items-start justify-between gap-6">
             <div className="flex min-w-0 items-start gap-3.5">
@@ -141,7 +142,7 @@ function DomainView({ slug }: { slug: DomainSlug }) {
                 <Icon size={40} strokeWidth={1.5} aria-hidden />
               </span>
               <div className="min-w-0">
-                <h1 className="font-copy text-[23px] font-bold leading-tight text-fg">{title}</h1>
+                <h1 className={PAGE_TITLE}>{title}</h1>
                 {data === null ? (
                   <p className="mt-1.5 text-body-sm text-fg-tertiary">{t('shared.loading')}</p>
                 ) : empty ? (

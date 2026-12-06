@@ -1,3 +1,4 @@
+import { PAGE_SUB, PAGE_TITLE } from '../../components/ui/PageHeader';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
@@ -70,10 +71,10 @@ export function CoveragePage() {
         {ver.state === 'ready' && (
           <>
             <div>
-              <h1 className="font-title text-[32px] leading-tight text-fg">
+              <h1 className={PAGE_TITLE}>
                 <Trans t={t} i18nKey="states.partner.coverage.heading" components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
               </h1>
-              <p className="mt-2 max-w-3xl text-body-sm leading-relaxed text-fg-secondary">{t('states.partner.coverage.message')}</p>
+              <p className={PAGE_SUB}>{t('states.partner.coverage.message')}</p>
             </div>
 
             {rows.length === 0 ? (

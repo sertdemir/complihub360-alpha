@@ -10,6 +10,8 @@ import { Logo } from '../ui/Logo';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { cn } from '../../lib/utils';
 import { Avatar } from '../ui/Avatar';
+import { AccountBlock, ROLE_TAG } from '../ui/AccountBlock';
+import { useAuthStore } from '../../store/useAuthStore';
 import { fetchArea, type InboxKind, type TodayArea } from '../../api/adminCockpit';
 import { useCockpitStrings, type CockpitStrings } from '../../pages/admin/cockpit/strings';
 import { relTime } from '../../pages/admin/cockpit/kit';
@@ -80,6 +82,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const base = `/${locale}/admin`;
+  const { logout } = useAuthStore();
+  const signOut = async () => { await logout(); window.location.href = `/${locale}/login`; };
   const currentLang = i18n.resolvedLanguage === 'de' ? 'de' : 'en';
   const switchLang = (lng: 'de' | 'en') => {
     const parts = location.pathname.split('/');
@@ -154,7 +158,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <Sidebar
         className="hidden lg:flex"
         logo={
-          <NavLink to={base} className="flex items-center gap-2">
+          <NavLink to={base} className="flex flex-col items-start">
             {/* 32 statt 36 px: die Sidebar ist w-60 (240 px), mit px-4 bleiben
                 208 px Spur. Bei 36 px waere das Lockup 177 px breit — es
                 passt, fuellt die schmale Spur aber zu 85 %. Bei 32 px sind
@@ -162,21 +166,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 Die Bildmarke wird dadurch kleiner, das WORTZEICHEN bleibt
                 groesser als vor dem Claim-Wegfall: 16,6 px statt 11,0 px. */}
             <Logo lockup="horizontal" href={null} className="h-[32px] w-auto" />
-            {/* accent-STRONG: 9px owes the full 4.5:1 and gold-500 is 2.10 on the light
-                shell. Same call as the PARTNER badge in ProviderShell. */}
-            <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-fg-accent-strong">Admin</span>
+            {/* Rollenname UNTER dem Logo, wie im Anbieter-Bereich (06.12.2026). */}
+            <span className={ROLE_TAG} data-role-tag>Admin</span>
           </NavLink>
         }
         footer={
           <div className="space-y-3 px-1">
           <p className="text-[11px] leading-snug" aria-live="polite">{systemLine}</p>
-          <div className="flex items-center gap-2.5">
-            <Avatar size="md" initials="AD" tone="accent" />
-            <div className="leading-tight">
-              <p className="text-[12px] font-semibold text-fg">Admin</p>
-              <p className="text-[10px] text-fg-tertiary">CompliHub360 Ops</p>
-            </div>
-          </div>
+          {/* Der geteilte Kontoblock. Bis 06.12.2026 stand hier "CompliHub360 Ops"
+              statt "Abmelden" — der Admin hatte keinen Weg aus der Sitzung. */}
+          <AccountBlock name="Admin" initials="AD" signOutLabel={t('signOut')} onSignOut={signOut} />
           </div>
         }
       >
@@ -208,20 +207,23 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           footer={
             <div className="flex items-center gap-2.5 px-4 py-3">
               <Avatar size="md" initials="AD" tone="accent" className="shrink-0" />
-              <div className="min-w-0 flex-1 leading-tight">
-                <p className="text-body-sm font-semibold text-fg">Admin</p>
-                <p className="text-body-2xs text-fg-tertiary">CompliHub360 Ops</p>
-              </div>
+              <p className="min-w-0 flex-1 truncate text-body-sm font-semibold text-fg">Admin</p>
               {langSwitch}
               <ThemeToggle size={40} />
+              <button type="button" onClick={signOut} className="h-11 rounded-lg px-2 text-[13px] font-medium text-fg-secondary transition-colors hover:text-fg">
+                {t('signOut')}
+              </button>
             </div>
           }
         />
-        <header className="hidden h-15 min-h-[60px] shrink-0 items-center justify-end gap-3 border-b border-stroke px-6 lg:flex">
+        {/* 56 px und px-4 wie bei Nutzer und Anbieter (Canvas-Wahl 2B). */}
+        <header className="hidden h-14 shrink-0 items-center justify-end gap-3 border-b border-stroke px-4 lg:flex" data-workspace-topbar>
           {langSwitch}
           <ThemeToggle size={34} />
         </header>
-        <main className={cn('flex-1 overflow-y-auto px-4 py-5 lg:px-8 lg:py-6')}>{children}</main>
+        {/* Die Buehne wie im Anbieter-Bereich (Canvas-Wahl 3B): der Gradient
+            traegt jede Seite, die Karten liegen darauf. Vorher Weiss. */}
+        <main className="flex-1 overflow-y-auto bg-gradient-stage px-4 py-6 lg:px-8 lg:py-7">{children}</main>
       </div>
     </div>
   );
