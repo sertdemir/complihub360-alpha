@@ -60,7 +60,7 @@ const ACCENT: Record<KPIColor, string> = {
   success: 'text-fg-success',
   warning: 'text-fg-warning',
   error: 'text-fg-error',
-  info: 'text-info-700 dark:text-sky-400',
+  info: 'text-fg-info',
 };
 
 const TREND_ICON: Record<KPITrendDirection, LucideIcon> = {

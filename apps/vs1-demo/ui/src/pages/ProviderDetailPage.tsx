@@ -884,7 +884,7 @@ function RevealedNotice({ className = '' }: { className?: string }) {
   const { t } = useTranslation('results');
   return (
     <div className={`flex items-start gap-2.5 rounded-lg border border-stroke-success bg-success-bg px-3.5 py-3 ${className}`}>
-      <ShieldCheck size={16} className="mt-[1px] shrink-0 text-success-700 dark:text-emerald-300" aria-hidden />
+      <ShieldCheck size={16} className="mt-[1px] shrink-0 text-icon-success" aria-hidden />
       <p className="text-body-3xs leading-relaxed text-fg-secondary">
         <span className="font-bold text-fg">{t('detail.revealedTitle')}</span>{' '}
         {t('detail.revealedBody')}

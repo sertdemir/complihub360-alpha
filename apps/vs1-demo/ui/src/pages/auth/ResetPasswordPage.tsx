@@ -93,7 +93,7 @@ export function ResetPasswordPage() {
                 <div className="mx-auto w-full max-w-[400px]">
                     {done ? (
                         <div role="status" className="text-center">
-                            <CheckCircle2 className="mx-auto text-success-700 dark:text-emerald-300" size={32} aria-hidden />
+                            <CheckCircle2 className="mx-auto text-icon-success" size={32} aria-hidden />
                             <h2 className="mt-4 font-copy text-[1.75rem] font-bold leading-tight text-fg">{t("reset.doneTitle")}</h2>
                             <p className="mt-2 text-body-md text-fg-secondary">{t("reset.doneBody")}</p>
                         </div>

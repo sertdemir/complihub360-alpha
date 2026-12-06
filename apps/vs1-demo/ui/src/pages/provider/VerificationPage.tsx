@@ -22,10 +22,10 @@ import { fetchVerification, uploadEvidence, type ChecklistItem, type CoverageSta
 
 type CellState = CoverageStatus | 'requested';
 const CELL: Record<CellState, { tone: BadgeTone; icon: typeof CheckCircle2; color: string }> = {
-  approved: { tone: 'success', icon: CheckCircle2, color: 'text-success-600' },
+  approved: { tone: 'success', icon: CheckCircle2, color: 'text-icon-success' },
   limited: { tone: 'info', icon: Info, color: 'text-icon-info' },
   pending: { tone: 'neutral', icon: Clock, color: 'text-fg-tertiary' },
-  requested: { tone: 'warning', icon: AlertCircle, color: 'text-warning-600' },
+  requested: { tone: 'warning', icon: AlertCircle, color: 'text-icon-warning' },
   rejected: { tone: 'error', icon: XCircle, color: 'text-icon-error' },
   suspended: { tone: 'neutral', icon: Clock, color: 'text-fg-tertiary' },
   expired: { tone: 'neutral', icon: Clock, color: 'text-fg-tertiary' },

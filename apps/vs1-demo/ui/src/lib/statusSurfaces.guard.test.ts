@@ -123,20 +123,16 @@ describe('Statusrezepte: Tokens statt eigener Paare', () => {
   // Eigene hell/dunkel-Paare fuer Statusfarben: Tailwind-Palette oder Zwischenskala.
   const PAAR = /dark:[\w!:-]*(?:bg|text|border|ring)-(?:emerald|amber|red|sky|green|rose|yellow|orange|success|warning|error|info)-\d/;
 
-  // Datei → [Obergrenze der Zeilen, Grund]. Entscheidung des Nutzers steht aus:
-  // color/icon/success und color/icon/warning liegen hell bei 2,54 und 2,15:1
-  // auf Weiss (verlangt 3:1), color/text/info dunkel bei 4,42:1 auf der Karte
-  // (verlangt 4,5:1). Bis die Compass-Werte stehen, bleiben diese Stellen.
+  // Datei → [Obergrenze der Zeilen, Grund]. Seit der Token-Entscheidung vom
+  // 06.12.2026 (color/icon/success|warning hell auf der 600er-Stufe,
+  // color/text/info dunkel auf blue/300) stehen hier nur noch zwei Dateien.
+  // Die Icon-Tokens tragen auf Weiss, der Sekundaerflaeche und der hellen
+  // Statusflaeche (ab 3,05:1), nicht auf der medium-Flaeche des Banners.
   const WARTET: Record<string, [number, string]> = {
-    'components/ui/Banner.tsx': [28, 'Icons und Aktionen (accent, action) sowie strong und solid'],
-    'components/ui/Icon.tsx': [4, 'Icon-Toene: success und warning unter 3:1 mit dem Token'],
+    'components/ui/Banner.tsx': [22, 'Icon auf medium (icon-warning 2,86:1, icon-info 2,93:1 auf der Flaeche), action, strong und solid'],
     'components/ui/NavMenu.tsx': [1, 'danger-Eintrag: gerechnetes Rezept vom 22.09.2026, eigene Messung im Kommentar'],
-    'components/ui/KPICircleCard.tsx': [1, 'info als Text: Token dunkel 4,42:1'],
-    'pages/admin/AdminProviderReviewPage.tsx': [2, 'info als Text, Warn-Icon'],
-    'pages/user/AnfragenTab.tsx': [1, 'Warn-Icon an der Frist'],
-    'pages/ProviderDetailPage.tsx': [1, 'Erfolgs-Icon im Freigabe-Hinweis'],
-    'pages/auth/ResetPasswordPage.tsx': [1, 'Erfolgs-Icon nach dem Versand'],
   };
+
 
   it('kein eigenes dark:-Paar fuer Statusfarben ausserhalb der Liste WARTET', () => {
     const counts: Record<string, number> = {};

@@ -31,10 +31,10 @@ import { cn } from '../../lib/utils';
 
 type CellState = CoverageStatus | 'requested';
 const CELL: Record<CellState, { tone: BadgeTone; icon: typeof CheckCircle2; color: string; label: string }> = {
-  approved: { tone: 'success', icon: CheckCircle2, color: 'text-success-600', label: 'Approved' },
+  approved: { tone: 'success', icon: CheckCircle2, color: 'text-icon-success', label: 'Approved' },
   limited: { tone: 'info', icon: Info, color: 'text-icon-info', label: 'Limited' },
   pending: { tone: 'neutral', icon: Clock, color: 'text-fg-tertiary', label: 'Requested' },
-  requested: { tone: 'warning', icon: AlertCircle, color: 'text-warning-600', label: 'Evidence requested' },
+  requested: { tone: 'warning', icon: AlertCircle, color: 'text-icon-warning', label: 'Evidence requested' },
   rejected: { tone: 'error', icon: XCircle, color: 'text-icon-error', label: 'Rejected' },
   suspended: { tone: 'neutral', icon: Clock, color: 'text-fg-tertiary', label: 'Suspended' },
   expired: { tone: 'neutral', icon: Clock, color: 'text-fg-tertiary', label: 'Expired' },
@@ -94,7 +94,7 @@ export function LicenceLine({ licence, country, locale, onOpen }: { licence: Cel
   }
   if (licence.state === 'received') {
     return (
-      <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] font-semibold text-info-700 dark:text-sky-300" data-testid="licence-received">
+      <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] font-semibold text-fg-info" data-testid="licence-received">
         <Clock size={13} aria-hidden />License uploaded · not reviewed yet
         {open && <button type="button" onClick={open} data-testid="licence-open" className="font-semibold underline underline-offset-2 hover:no-underline">{ids.length > 1 ? `Open ${ids.length} documents` : 'Open document'}</button>}
       </p>
@@ -109,7 +109,7 @@ export function LicenceLine({ licence, country, locale, onOpen }: { licence: Cel
 }
 
 function KV({ k, v, ok }: { k: string; v: React.ReactNode; ok?: boolean }) {
-  return <div className="flex items-start gap-3 text-[13px]"><span className="w-[150px] shrink-0 text-[12px] text-fg-tertiary">{k}</span><span className="min-w-0 flex-1 text-fg">{v ?? '—'}</span>{ok && <CheckCircle2 size={14} className="mt-0.5 text-success-600" />}</div>;
+  return <div className="flex items-start gap-3 text-[13px]"><span className="w-[150px] shrink-0 text-[12px] text-fg-tertiary">{k}</span><span className="min-w-0 flex-1 text-fg">{v ?? '—'}</span>{ok && <CheckCircle2 size={14} className="mt-0.5 text-icon-success" />}</div>;
 }
 
 export function AdminProviderReviewPage() {
@@ -190,7 +190,7 @@ export function AdminProviderReviewPage() {
                   const reasons = g === 'plan.category_allowance' && gate?.allowance ? [gate.allowance.plan ? `over: ${gate.allowance.over.join(', ')}` : 'no plan chosen'] : [];
                   return (
                     <div key={g} className={cn('rounded-md px-3 py-2 text-[12px]', missing ? 'bg-warning-bg text-fg' : 'bg-surface-secondary text-fg-secondary')}>
-                      <span className="flex items-center gap-1.5">{missing ? <AlertCircle size={14} className="text-warning-700 dark:text-amber-300" /> : <CheckCircle2 size={14} className="text-success-600" />}{GATE_LABEL[g]}</span>
+                      <span className="flex items-center gap-1.5">{missing ? <AlertCircle size={14} className="text-icon-warning" /> : <CheckCircle2 size={14} className="text-icon-success" />}{GATE_LABEL[g]}</span>
                       {missing && reasons.length > 0 && <span className="block pl-5">{reasons.join(' · ')}</span>}
                     </div>
                   );
@@ -312,7 +312,7 @@ export function AdminProviderReviewPage() {
                   <Card styleVariant="outlined" className="space-y-2 p-5">
                     <h2 className="text-[15px] font-semibold text-fg">Open requests</h2>
                     {d.open_requests.map((r) => (
-                      <div key={r.id} className="flex items-start gap-3 text-[13px]"><AlertCircle size={15} className="mt-0.5 text-warning-600" /><span className="min-w-0 flex-1"><span className="font-medium text-fg">{EVIDENCE_LABEL[r.evidence_type] ?? r.evidence_type}{r.country_code ? ` · ${r.country_code}` : ''}{r.service_name ? ` · ${r.service_name}` : ''}</span><span className="block text-[12px] text-fg-tertiary">{r.message} · {fmt(r.requested_at, locale, true)}</span></span><Button size="sm" variant="ghost" onClick={() => act(() => withdrawRequest(key, r.id), 'Request withdrawn.')}>Withdraw</Button></div>
+                      <div key={r.id} className="flex items-start gap-3 text-[13px]"><AlertCircle size={15} className="mt-0.5 text-icon-warning" /><span className="min-w-0 flex-1"><span className="font-medium text-fg">{EVIDENCE_LABEL[r.evidence_type] ?? r.evidence_type}{r.country_code ? ` · ${r.country_code}` : ''}{r.service_name ? ` · ${r.service_name}` : ''}</span><span className="block text-[12px] text-fg-tertiary">{r.message} · {fmt(r.requested_at, locale, true)}</span></span><Button size="sm" variant="ghost" onClick={() => act(() => withdrawRequest(key, r.id), 'Request withdrawn.')}>Withdraw</Button></div>
                     ))}
                   </Card>
                 )}

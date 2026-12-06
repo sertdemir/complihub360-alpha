@@ -248,8 +248,8 @@
     --color-icon-disabled: var(--neutral-400);
     /* Status-Icons (Compass color/icon/{status}): Punkt im Badge, Icon im
        Provider-Badge. Dunkel eine Stufe heller, siehe .dark. */
-    --color-icon-success: 16 185 129;            /* #10B981 */
-    --color-icon-warning: 245 158 11;            /* #F59E0B */
+    --color-icon-success: 5 152 102;             /* #059866, success/600 seit 06.12.2026: 500 lag auf Weiss bei 2,54:1 */
+    --color-icon-warning: 217 119 6;             /* #D97706, warning/600 seit 06.12.2026: 500 lag auf Weiss bei 2,15:1 */
     --color-icon-error: 239 68 68;               /* #EF4444 */
     --color-icon-info: 19 127 236;               /* #137FEC */
 
@@ -493,7 +493,7 @@
     --color-text-success: 52 211 145;            /* #34D391 */
     --color-text-warning: 251 191 36;            /* #FBBF24 */
     --color-text-error: 248 113 113;             /* #F87171 */
-    --color-text-info: 44 143 243;               /* #2C8FF3 */
+    --color-text-info: 94 171 247;               /* #5EABF7, blue/300 seit 06.12.2026: 400 lag auf der Karte bei 4,42:1 */
     --color-border-default: 55 65 81;
     --color-border-subtle: 42 51 64;
     /* Dunkel: Pergament statt Teal — Tinte waere auf Slate unsichtbar (1,02:1);

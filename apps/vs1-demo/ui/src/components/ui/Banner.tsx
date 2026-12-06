@@ -26,10 +26,12 @@ export type BannerSurface = 'light' | 'medium' | 'strong' | 'solid';
 // (bg-{status}-bg = color/bg/{status}-light, bg-{status}-bg-medium = -medium),
 // deckend in Hell und Dunkel, der Text darauf in text-fg, die Kontur in
 // border-stroke-{status} (color/border/{status}, wie der Compass-Alert).
-// Icons (`accent`), `action`, `strong`, `solid`, Brand und Accent bleiben bei
-// STATISCHEN Tailwind-Farben (emerald/amber/red/sky): Die Icon-Tokens
-// color/icon/success|warning liegen hell unter 3:1 auf Weiss, die Entscheidung
-// dazu steht aus (statusSurfaces.guard.test.ts, Liste WARTET).
+// Das Icon (`accent`) auf `light` kommt seit 06.12.2026 aus icon-{status}
+// (color/icon/{status}; gemessen auf der hellen Statusflaeche 3,07 bis 3,56:1
+// hell, 3,62 bis 5,43:1 dunkel). Auf `medium` bleibt es bei STATISCHEN
+// Tailwind-Farben: dort liegen icon-warning (2,86:1) und icon-info (2,93:1)
+// hell unter 3:1. `action`, `strong`, `solid`, Brand und Accent bleiben
+// ebenfalls statisch (statusSurfaces.guard.test.ts, Liste WARTET).
 // `action` = Schriftfarbe der einzelnen Aktion rechts, wo `accent` als TEXT auf
 // dem hellen Ton unter 4.5:1 liegt (nachgemessen 2026-11-28: info 3.84,
 // success 3.58, warning 3.07, error 4.41, brand 3.43 / 3.65, accent-medium
@@ -40,7 +42,7 @@ const SURFACES: Record<BannerStatus, Record<BannerSurface, SurfaceStyle>> = {
   info: {
     light: {
       surface: 'bg-info-bg border-stroke-info text-fg',
-      accent: 'text-sky-600 dark:text-sky-300',
+      accent: 'text-icon-info',
       action: 'text-sky-700 dark:text-sky-300',
     },
     medium: {
@@ -60,7 +62,7 @@ const SURFACES: Record<BannerStatus, Record<BannerSurface, SurfaceStyle>> = {
   success: {
     light: {
       surface: 'bg-success-bg border-stroke-success text-fg',
-      accent: 'text-emerald-600 dark:text-emerald-300',
+      accent: 'text-icon-success',
       action: 'text-emerald-700 dark:text-emerald-300',
     },
     medium: {
@@ -79,7 +81,7 @@ const SURFACES: Record<BannerStatus, Record<BannerSurface, SurfaceStyle>> = {
   warning: {
     light: {
       surface: 'bg-warning-bg border-stroke-warning text-fg',
-      accent: 'text-amber-600 dark:text-amber-300',
+      accent: 'text-icon-warning',
       action: 'text-amber-700 dark:text-amber-300',
     },
     medium: {
@@ -99,7 +101,7 @@ const SURFACES: Record<BannerStatus, Record<BannerSurface, SurfaceStyle>> = {
   error: {
     light: {
       surface: 'bg-error-bg border-stroke-error text-fg',
-      accent: 'text-red-600 dark:text-red-300',
+      accent: 'text-icon-error',
       action: 'text-red-700 dark:text-red-300',
     },
     medium: {

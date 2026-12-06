@@ -912,7 +912,7 @@ function EvidencePanel({ app, locale, onChanged }: { app: Application; locale: s
           const isVat = item.type === 'vat_id';
           const isRep = item.type === 'representative_identity';
           const Icon = item.state === 'reviewed' ? CheckCircle2 : item.state === 'missing' ? Upload : item.state === 'rejected' ? AlertCircle : isRep ? Info : FileText;
-          const iconTone = item.state === 'reviewed' ? 'text-success-600' : item.state === 'rejected' ? 'text-icon-error' : item.state === 'missing' ? 'text-warning-600' : 'text-fg-tertiary';
+          const iconTone = item.state === 'reviewed' ? 'text-icon-success' : item.state === 'rejected' ? 'text-icon-error' : item.state === 'missing' ? 'text-icon-warning' : 'text-fg-tertiary';
           return (
             <div key={key} className="flex flex-wrap items-start gap-3 px-4 py-3">
               <Icon size={18} className={cn('mt-0.5 shrink-0', iconTone)} />
@@ -1093,7 +1093,7 @@ function SubmitPanel({ app, onChanged, onGoTo }: { app: Application; onChanged: 
             <ul className="space-y-2">
               {missing.map((m) => (
                 <li key={m} className="flex items-center gap-2 text-[13px] text-fg">
-                  <AlertCircle size={15} className="shrink-0 text-warning-600" aria-hidden />
+                  <AlertCircle size={15} className="shrink-0 text-icon-warning" aria-hidden />
                   <button type="button" onClick={() => onGoTo(m)} className="text-left underline underline-offset-2 hover:no-underline">{t(`application.missing.${m}`)}</button>
                 </li>
               ))}
@@ -1103,10 +1103,10 @@ function SubmitPanel({ app, onChanged, onGoTo }: { app: Application; onChanged: 
         </div>
         <div className="space-y-2">
           <p className="text-[13px] font-medium text-fg">{t('application.submit.readyTitle')}</p>
-          {app.chapters.account.complete && app.chapters.legal.complete && <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className="text-success-600" />{t('application.submit.ready.accountLegal')}</p>}
-          {app.services.length > 0 && <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className="text-success-600" />{t('application.submit.ready.services', { services: app.services.filter((s) => s.status !== 'retired').length, countries: countries.size })}</p>}
-          {app.chapters.evidence.complete && <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className="text-success-600" />{t('application.submit.ready.evidence')}</p>}
-          <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className={agreementsDone === SUBMIT_AGREEMENTS.length ? 'text-success-600' : 'text-fg-tertiary'} />{t('application.submit.ready.agreements', { done: agreementsDone, total: SUBMIT_AGREEMENTS.length })}</p>
+          {app.chapters.account.complete && app.chapters.legal.complete && <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className="text-icon-success" />{t('application.submit.ready.accountLegal')}</p>}
+          {app.services.length > 0 && <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className="text-icon-success" />{t('application.submit.ready.services', { services: app.services.filter((s) => s.status !== 'retired').length, countries: countries.size })}</p>}
+          {app.chapters.evidence.complete && <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className="text-icon-success" />{t('application.submit.ready.evidence')}</p>}
+          <p className="flex items-center gap-2 text-[13px] text-fg-secondary"><CheckCircle2 size={15} className={agreementsDone === SUBMIT_AGREEMENTS.length ? 'text-icon-success' : 'text-fg-tertiary'} />{t('application.submit.ready.agreements', { done: agreementsDone, total: SUBMIT_AGREEMENTS.length })}</p>
         </div>
       </div>
       {/* Liegt das Dossier beim Pruefteam, gibt es keinen blassen Knopf mehr:

@@ -190,7 +190,7 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
       {overduePanel && (!alt || alt === 'loading') && (
         <div className="px-5 pb-4">
           <div role="status" className="flex items-start gap-3.5 rounded-xl border border-stroke-subtle bg-surface-secondary px-[18px] py-4">
-            <Clock size={18} className="mt-0.5 shrink-0 text-warning-text dark:text-warning-300" aria-hidden />
+            <Clock size={18} className="mt-0.5 shrink-0 text-icon-warning" aria-hidden />
             <div className="min-w-0 flex-1">
               <p className="text-body-sm font-bold text-fg">{t('common:states.providerResponseOverdue.heading')}</p>
               <p className="mt-1 text-body-xs leading-relaxed text-fg-secondary">{t('common:states.providerResponseOverdue.message')}</p>
