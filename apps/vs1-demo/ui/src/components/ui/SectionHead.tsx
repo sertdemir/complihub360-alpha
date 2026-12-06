@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { SECTION_TITLE } from './PageHeader';
 
 // ─── Abschnittskopf einer Workspace-Karte ────────────────────────────────────
-// Titel 15 px fett, der Zaehler in Petrol daneben, rechts EIN Weg ("Alle
+// Titel 16 px, Gewicht 600 (SECTION_TITLE), der Zaehler in Petrol daneben, rechts EIN Weg ("Alle
 // anzeigen"). Seit 2026-09-05 das Muster des User-Dashboards (dort lokal in
 // UserHomePage), seit dem Angleich 2026-10-16 geteilt: Provider-Karten nutzen
 // denselben Kopf. Die Beschriftung des Links kommt vom Aufrufer, weil User
@@ -24,7 +25,7 @@ export interface SectionHeadProps {
 export function SectionHead({ title, count, extra, action, trailing, className = '' }: SectionHeadProps) {
   return (
     <div className={'mb-3 flex flex-wrap items-baseline gap-2 ' + className}>
-      <h2 className="text-body-md font-bold text-fg">{title}</h2>
+      <h2 className={SECTION_TITLE}>{title}</h2>
       {count !== undefined && count !== '' && <span className="text-body-xs font-bold text-fg-brand">{count}</span>}
       {extra}
       {action && (action.to ? (
