@@ -154,11 +154,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // lib/designSystem.guard.test.ts haelt das Ergebnis.
         // Inverted CTA on a dark band: white plate, petrol label. Compass-Tokens
         // color/action/inverse* (05.12.2026), in Light und Dark gleich.
+        // Fokus als outline mit echter 2-px-Luecke: der ring-Schatten der
+        // Basisklassen fuellt die Luecke mit ring-offset-surface (Weiss) und
+        // verschmilzt so mit der weissen Flaeche (06.12.2026).
         inverse:
-          'bg-action-inverse text-fg-on-action-inverse shadow-lg hover:bg-action-inverse-hover active:bg-action-inverse-active focus:ring-white',
+          'bg-action-inverse text-fg-on-action-inverse shadow-lg hover:bg-action-inverse-hover active:bg-action-inverse-active focus:ring-0 focus:ring-offset-0 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-action-inverse-focus',
         // Its quiet sibling on the same band.
         inverseOutline:
-          'border-2 border-stroke-action-inverse-outline bg-transparent text-fg-on-action-inverse-outline hover:bg-action-inverse-outline-hover active:bg-action-inverse-outline-hover focus:ring-primary-400',
+          'border-2 border-stroke-action-inverse-outline bg-transparent text-fg-on-action-inverse-outline hover:bg-action-inverse-outline-hover active:bg-action-inverse-outline-hover focus:ring-0 focus:ring-offset-0 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-action-inverse-focus',
     };
 
     const widthClass = fullWidth ? 'w-full' : '';
