@@ -257,7 +257,10 @@ export const ObligationEnrichmentMap: EnrichmentMap = {
         default: { source: 'National corporate income tax act', penalty: 'late surcharges + interest', penaltyMaxEur: 10000, due: 'Annual', dueDays: 120, scope: 'placeholder' },
     },
     'prod-epr': {
-        DE: { source: 'VerpackDG §6 / §7 (LUCID)', penalty: 'up to €200,000 + distribution ban', penaltyMaxEur: 200000, due: 'Annual', dueDays: 60, penaltyCeiling: { kind: 'amount', value: 200000, currency: 'EUR', basis: 'VerpackDG § 66 Abs. 3 i.V.m. Abs. 1 Nr. 3 (Systembeteiligungspflicht)', asOf: '2026-09-17' } },
+// Registrierung (§ 6). Die belegte Obergrenze von 200.000 EUR nennt als
+        // Grundlage die Systembeteiligungspflicht und steht deshalb seit
+        // 06.12.2026 an der Zeile 'prod-epr-system-participation'.
+        DE: { source: 'VerpackDG § 6 (LUCID)', penalty: '', due: 'Annual', dueDays: 60 },
         FR: {
             source: 'Code env. Art. L541-10 (AGEC)',
             penalty: '€7,500 per unit or tonne placed on the market (legal persons)',
@@ -284,6 +287,17 @@ export const ObligationEnrichmentMap: EnrichmentMap = {
         NL: { source: 'Besluit beheer verpakkingen (Afvalfonds)', penalty: 'recovery + administrative fines', penaltyMaxEur: 25000, due: 'Annual', dueDays: 60 },
         default: { source: 'EU PPWR 2025/40', penalty: 'national EPR fines + sales ban', penaltyMaxEur: 50000, due: 'Annual', dueDays: 60, scope: 'national-pending', penaltyCeiling: { kind: 'delegated', basis: 'PPWR (EU) 2025/40 Art. 68', note: 'Die Verordnung nennt keinen Betrag: nach Art. 68 Abs. 1 erlassen die Mitgliedstaaten die Sanktionen bis zum 12. Februar 2027. Für Verstöße gegen Art. 24-29 müssen Geldbußen dabei sein (Abs. 2), ohne Höhe.' } },
     },
+    // Deutsche Verpackungs-EPR, Schritte nach der Registrierung. Nur DE, kein
+    // 'default': fuer andere Laender entsteht keine Zeile.
+    'prod-epr-system-participation': {
+        DE: { source: 'VerpackDG § 7', penalty: 'up to €200,000 + distribution ban', penaltyMaxEur: 200000, due: 'Ongoing', penaltyCeiling: { kind: 'amount', value: 200000, currency: 'EUR', basis: 'VerpackDG § 66 Abs. 3 i.V.m. Abs. 1 Nr. 3 (Systembeteiligungspflicht)', asOf: '2026-09-17' } },
+    },
+    'prod-epr-volume-reporting': {
+        DE: { source: 'VerpackDG § 9', penalty: '', due: 'Ongoing' },
+    },
+    'prod-epr-authorized-representative': {
+        DE: { source: 'EU PPWR 2025/40 Art. 45(3) · VerpackDG § 5 Abs. 2', penalty: '', due: 'Ongoing' },
+    },
     // PPWR is a Regulation: it binds whoever places packaging on the EU market,
     // identically in every member state, so there are no country overrides here.
     // The national layer (registration, licensing fees) sits in 'prod-epr'.
@@ -296,16 +310,16 @@ export const ObligationEnrichmentMap: EnrichmentMap = {
     // act" if the Commission is late, so the date is a floor, not a promise —
     // said plainly in the source string rather than pretended away.
     'prod-packaging-recycled-content': {
-        DE: { source: 'EU PPWR 2025/40 Art. 7 (post-consumer recyclate only)', penalty: 'VerpackDG §66: up to €10,000 + withdrawal from the market', penaltyMaxEur: 10000, due: 'Ongoing', appliesFrom: '2030-01-01', appliesFromConditional: true, scope: 'eu', penaltyCeiling: { kind: 'amount', value: 10000, currency: 'EUR', basis: 'VerpackDG § 66 Abs. 3 i.V.m. Abs. 2 Nr. 2 (Inverkehrbringen entgegen Art. 7 Abs. 1 und 2 PPWR)', asOf: '2026-09-17' } },
-        default: { source: 'EU PPWR 2025/40 Art. 7 (post-consumer recyclate only)', penalty: 'national penalties under Art. 68 + withdrawal from the market', penaltyMaxEur: 100000, due: 'Ongoing', appliesFrom: '2030-01-01', appliesFromConditional: true, scope: 'eu', penaltyCeiling: { kind: 'delegated', basis: 'PPWR (EU) 2025/40 Art. 68', note: 'Die Verordnung nennt keinen Betrag: nach Art. 68 Abs. 1 erlassen die Mitgliedstaaten die Sanktionen bis zum 12. Februar 2027. Für Verstöße gegen Art. 24-29 müssen Geldbußen dabei sein (Abs. 2), ohne Höhe.' } },
+        DE: { source: 'EU PPWR 2025/40 Art. 7(1) (post-consumer recyclate; later of 1 Jan 2030 or 3 years after the implementing act)', penalty: 'VerpackDG §66: up to €10,000 + withdrawal from the market', penaltyMaxEur: 10000, due: 'Ongoing', appliesFrom: '2030-01-01', appliesFromConditional: true, scope: 'eu', penaltyCeiling: { kind: 'amount', value: 10000, currency: 'EUR', basis: 'VerpackDG § 66 Abs. 3 i.V.m. Abs. 2 Nr. 2 (Inverkehrbringen entgegen Art. 7 Abs. 1 und 2 PPWR)', asOf: '2026-09-17' } },
+        default: { source: 'EU PPWR 2025/40 Art. 7(1) (post-consumer recyclate; later of 1 Jan 2030 or 3 years after the implementing act)', penalty: 'national penalties under Art. 68 + withdrawal from the market', penaltyMaxEur: 100000, due: 'Ongoing', appliesFrom: '2030-01-01', appliesFromConditional: true, scope: 'eu', penaltyCeiling: { kind: 'delegated', basis: 'PPWR (EU) 2025/40 Art. 68', note: 'Die Verordnung nennt keinen Betrag: nach Art. 68 Abs. 1 erlassen die Mitgliedstaaten die Sanktionen bis zum 12. Februar 2027. Für Verstöße gegen Art. 24-29 müssen Geldbußen dabei sein (Abs. 2), ohne Höhe.' } },
     },
     'prod-packaging-recyclability': {
-        DE: { source: 'EU PPWR 2025/40 Art. 6 + Annex II (grade A–C; A/B from 2038)', penalty: 'VerpackDG §66: up to €10,000 + withdrawal from the market', penaltyMaxEur: 10000, due: 'Ongoing', appliesFrom: '2030-01-01', appliesFromConditional: true, scope: 'eu', penaltyCeiling: { kind: 'amount', value: 10000, currency: 'EUR', basis: 'VerpackDG § 66 Abs. 3 i.V.m. Abs. 2 Nr. 2 (Inverkehrbringen entgegen Art. 6 Abs. 1 PPWR)', asOf: '2026-09-17' } },
-        default: { source: 'EU PPWR 2025/40 Art. 6 + Annex II (grade A–C; A/B from 2038)', penalty: 'national penalties under Art. 68 + withdrawal from the market', penaltyMaxEur: 100000, due: 'Ongoing', appliesFrom: '2030-01-01', appliesFromConditional: true, scope: 'eu', penaltyCeiling: { kind: 'delegated', basis: 'PPWR (EU) 2025/40 Art. 68', note: 'Die Verordnung nennt keinen Betrag: nach Art. 68 Abs. 1 erlassen die Mitgliedstaaten die Sanktionen bis zum 12. Februar 2027. Für Verstöße gegen Art. 24-29 müssen Geldbußen dabei sein (Abs. 2), ohne Höhe.' } },
+        DE: { source: 'EU PPWR 2025/40 Art. 6(3) + Annex II (grade A–C; later of 1 Jan 2030 or 24 months after the delegated act)', penalty: 'VerpackDG §66: up to €10,000 + withdrawal from the market', penaltyMaxEur: 10000, due: 'Ongoing', appliesFrom: '2030-01-01', appliesFromConditional: true, scope: 'eu', penaltyCeiling: { kind: 'amount', value: 10000, currency: 'EUR', basis: 'VerpackDG § 66 Abs. 3 i.V.m. Abs. 2 Nr. 2 (Inverkehrbringen entgegen Art. 6 Abs. 1 PPWR)', asOf: '2026-09-17' } },
+        default: { source: 'EU PPWR 2025/40 Art. 6(3) + Annex II (grade A–C; later of 1 Jan 2030 or 24 months after the delegated act)', penalty: 'national penalties under Art. 68 + withdrawal from the market', penaltyMaxEur: 100000, due: 'Ongoing', appliesFrom: '2030-01-01', appliesFromConditional: true, scope: 'eu', penaltyCeiling: { kind: 'delegated', basis: 'PPWR (EU) 2025/40 Art. 68', note: 'Die Verordnung nennt keinen Betrag: nach Art. 68 Abs. 1 erlassen die Mitgliedstaaten die Sanktionen bis zum 12. Februar 2027. Für Verstöße gegen Art. 24-29 müssen Geldbußen dabei sein (Abs. 2), ohne Höhe.' } },
     },
     'prod-packaging-empty-space': {
-        DE: { source: 'EU PPWR 2025/40 Art. 24 (50% cap, or 3 years after the implementing act)', penalty: 'VerpackDG §66: up to €10,000', penaltyMaxEur: 10000, due: 'Ongoing', appliesFrom: '2030-01-01', appliesFromConditional: true, scope: 'eu', penaltyCeiling: { kind: 'amount', value: 10000, currency: 'EUR', basis: 'VerpackDG § 66 Abs. 3 i.V.m. Abs. 2 Nr. 17 (Leerraumverhältnis nach Art. 24 Abs. 1 PPWR)', asOf: '2026-09-17' } },
-        default: { source: 'EU PPWR 2025/40 Art. 24 (50% cap, or 3 years after the implementing act)', penalty: 'national penalties under Art. 68 + withdrawal from the market', penaltyMaxEur: 75000, due: 'Ongoing', appliesFrom: '2030-01-01', appliesFromConditional: true, scope: 'eu', penaltyCeiling: { kind: 'delegated', basis: 'PPWR (EU) 2025/40 Art. 68', note: 'Die Verordnung nennt keinen Betrag: nach Art. 68 Abs. 1 erlassen die Mitgliedstaaten die Sanktionen bis zum 12. Februar 2027. Für Verstöße gegen Art. 24-29 müssen Geldbußen dabei sein (Abs. 2), ohne Höhe.' } },
+        DE: { source: 'EU PPWR 2025/40 Art. 24(1) (50% cap; later of 1 Jan 2030 or 3 years after the implementing act)', penalty: 'VerpackDG §66: up to €10,000', penaltyMaxEur: 10000, due: 'Ongoing', appliesFrom: '2030-01-01', appliesFromConditional: true, scope: 'eu', penaltyCeiling: { kind: 'amount', value: 10000, currency: 'EUR', basis: 'VerpackDG § 66 Abs. 3 i.V.m. Abs. 2 Nr. 17 (Leerraumverhältnis nach Art. 24 Abs. 1 PPWR)', asOf: '2026-09-17' } },
+        default: { source: 'EU PPWR 2025/40 Art. 24(1) (50% cap; later of 1 Jan 2030 or 3 years after the implementing act)', penalty: 'national penalties under Art. 68 + withdrawal from the market', penaltyMaxEur: 75000, due: 'Ongoing', appliesFrom: '2030-01-01', appliesFromConditional: true, scope: 'eu', penaltyCeiling: { kind: 'delegated', basis: 'PPWR (EU) 2025/40 Art. 68', note: 'Die Verordnung nennt keinen Betrag: nach Art. 68 Abs. 1 erlassen die Mitgliedstaaten die Sanktionen bis zum 12. Februar 2027. Für Verstöße gegen Art. 24-29 müssen Geldbußen dabei sein (Abs. 2), ohne Höhe.' } },
     },
     'prod-packaging-format-bans': {
         DE: { source: 'EU PPWR 2025/40 Art. 25 + Annex V', penalty: 'VerpackDG §66: up to €10,000; the format may no longer be placed on the market', penaltyMaxEur: 10000, due: 'Ongoing', appliesFrom: '2030-01-01', scope: 'eu', penaltyCeiling: { kind: 'amount', value: 10000, currency: 'EUR', basis: 'VerpackDG § 66 Abs. 3 i.V.m. Abs. 2 Nr. 18 (Inverkehrbringen entgegen Art. 25 Abs. 1 PPWR)', asOf: '2026-09-17' } },

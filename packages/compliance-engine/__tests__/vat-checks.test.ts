@@ -111,7 +111,7 @@ describe('the generic VAT row is not "likely" because of the destination alone',
 
 // Beta-Feedback EPR, 05.12.2026, Punkt B3: Sitz und heutiges Lager ausserhalb
 // der EU, Deutschland als geplanter Markt mit geplantem Lager in Deutschland.
-describe('a planned market with planned EU stock', () => {
+describe('a planned market: the shipping route is asked, not derived', () => {
   const planned = (ruleInputs: Record<string, string> = {}, over: Record<string, unknown> = {}) => ({
     country: 'TR',
     markets: [],
@@ -131,7 +131,18 @@ describe('a planned market with planned EU stock', () => {
     expect(vatChecksFor(planned({ [`${VAT_ROUTE}@DE`]: 'non_eu' }), preview).some((r) => r.rule_id === A.id)).toBe(true);
     expect(vatChecksFor(planned({ [`${VAT_ROUTE}@DE`]: 'eu_stock' }), preview).some((r) => r.rule_id === A.id)).toBe(false);
   });
-  it('without planned EU stock nothing changes: today\'s stock still sets the route', () => {
-    expect(vatChecksFor(planned({}, { plannedStock: ['no-other'] }), preview).some((r) => r.rule_id === A.id)).toBe(true);
+  it('a planned market is asked whatever the stock says, today\'s or planned', () => {
+    for (const plannedStock of [['no-other'], ['DE'], ['US']]) {
+      const a = planned({}, { plannedStock });
+      expect(vatChecksFor(a, preview).some((r) => r.rule_id === A.id), String(plannedStock)).toBe(false);
+      expect(vatQuestionsFor(a, preview).map((q) => q.id), String(plannedStock)).toContain(`${VAT_ROUTE}@DE`);
+    }
   });
+  it('a current market still takes its route from today\'s stock', () => {
+    const a = planned({}, { plannedMarkets: [] });
+    const now = { ...a, markets: ['DE'] };
+    expect(importRuleAnswersOf(now).currentMarkets).toContain('DE');
+    expect(vatChecksFor(now, preview).some((r) => r.rule_id === A.id)).toBe(true);
+  });
+
 });

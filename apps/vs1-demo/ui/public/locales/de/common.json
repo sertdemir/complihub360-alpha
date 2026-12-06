@@ -936,13 +936,15 @@
         "default": "Verspätungszuschläge + Zinsen"
       },
       "prod-epr": {
-        "DE": "bis zu 200.000 € + Vertriebsverbot",
         "FR": "7.500 € je in Verkehr gebrachter Einheit oder Tonne (juristische Personen)",
         "UK": "unbegrenzte Geldstrafe; Festbetragsstrafe 1.000 £",
         "ES": "bis zu 3.500.000 € (sehr schwerer Verstoß)",
         "IT": "15.500 bis 46.500 €",
         "NL": "Rückforderung + Verwaltungsbußgelder",
         "default": "nationale EPR-Bußgelder + Verkaufsverbot"
+      },
+      "prod-epr-system-participation": {
+        "DE": "bis zu 200.000 € + Vertriebsverbot"
       },
       "prod-packaging-conformity": {
         "DE": "VerpackDG §66: bis zu 10.000 € (Konformitätsbewertung)",
@@ -1459,6 +1461,9 @@
       "mktg-health-claims": "Gesundheitsbezogene Angaben",
       "monitor-kyb": "Know Your Business (KYB)",
       "prod-epr": "Erweiterte Herstellerverantwortung (EPR)",
+      "prod-epr-system-participation": "Systembeteiligungsvertrag für Verpackungen",
+      "prod-epr-volume-reporting": "Mengenmeldung für Verpackungen",
+      "prod-epr-authorized-representative": "Bevollmächtigter für Verpackungs-EPR",
       "prod-packaging-conformity": "Verpackungskonformität (PPWR)",
       "prod-packaging-empty-space": "Leerraumquote (PPWR)",
       "prod-packaging-format-bans": "Verbotene Einwegformate (PPWR)",
@@ -1485,6 +1490,9 @@
       "mktg-health-claims": "Strenge Vorgaben für Werbeaussagen zu Gesundheitsprodukten.",
       "monitor-kyb": "Laufende Überprüfung von Geschäftspartnern und wirtschaftlich Berechtigten.",
       "prod-epr": "Pflichten für Verpackungen und den Produktlebenszyklus.",
+      "prod-epr-system-participation": "Schließen Sie einen Vertrag mit einem Systembetreiber, sofern die Verpackung systembeteiligungspflichtig ist.",
+      "prod-epr-volume-reporting": "Melden Sie Verpackungsmengen an den Systembetreiber und im Register LUCID, für systembeteiligungspflichtige Verpackungen.",
+      "prod-epr-authorized-representative": "Benennen Sie, wenn erforderlich, einen Bevollmächtigten für Verpackungs-EPR, etwa beim Direktvertrieb an Endabnehmer in Deutschland ohne Niederlassung in Deutschland. Die Registrierung nimmt der Hersteller selbst vor und gibt den Bevollmächtigten in LUCID an.",
       "prod-packaging-conformity": "EU-Konformitätserklärung, technische Unterlagen und Stoffgrenzwerte für jedes Verpackungsformat, das in der EU in Verkehr gebracht wird — Versandkartons, Füllmaterial und Klebeband eingeschlossen.",
       "prod-packaging-empty-space": "Um-, Transport- und Versandverpackungen dürfen eine Leerraumquote von 50 % nicht überschreiten. Füllmaterial zählt als Leervolumen — Luftpolster, Papier, Chips und Schaum werden angerechnet; ein überdimensionierter Karton wird durch Polstern nicht konform.",
       "prod-packaging-format-bans": "Anhang V verbietet bestimmte Einwegformate vollständig: sehr leichte Kunststofftragetaschen, Kunststoff-Umverpackungen, Kunststoffverpackungen für frisches Obst und Gemüse unter 1,5 kg, Einzelportionen in der Gastronomie und Hotelkosmetik. Die Mitgliedstaaten können Ausnahmen aus Hygienegründen zulassen.",
@@ -1549,6 +1557,9 @@
       }
     },
     "obligationsByMarket": {
+      "prod-epr": {
+        "DE": "Registrierung im Verpackungsregister LUCID"
+      },
       "tax-vat-registration": {
         "US": "US-Sales-Tax (Bundesstaaten)"
       }

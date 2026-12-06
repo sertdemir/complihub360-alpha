@@ -287,6 +287,53 @@ describe('rows per legal source and phase (CW-F04)', () => {
   };
   const of = (rs: ReturnType<typeof rows>, id: string) => rs.filter((r) => r.id === id);
 
+  // Rueckmeldung der Mitgruenderin, 06.12.2026: deutsche Verpackungs-EPR in
+  // vier Schritten, jeder mit eigener Fundstelle.
+  describe('German packaging EPR in its steps', () => {
+    const P = [ComplianceDomain.PRODUCT];
+    const STEPS = ['prod-epr', 'prod-epr-system-participation', 'prod-epr-volume-reporting', 'prod-epr-authorized-representative'];
+    const sources = (rs: ReturnType<typeof rows>) => Object.fromEntries(rs.filter((r) => STEPS.includes(r.id)).map((r) => [r.id, r.source]));
+
+    it('a seller without a German establishment gets all four rows', () => {
+      const rs = rows({ country: 'TR', markets: ['DE'], details: { ...base, establishment: ['TR'], packaging: ['shipping'] } }, P).filter((r) => r.markets.includes('DE'));
+      expect(sources(rs)).toEqual({
+        'prod-epr': 'VerpackDG § 6 (LUCID)',
+        'prod-epr-system-participation': 'VerpackDG § 7',
+        'prod-epr-volume-reporting': 'VerpackDG § 9',
+        'prod-epr-authorized-representative': 'EU PPWR 2025/40 Art. 45(3) · VerpackDG § 5 Abs. 2',
+      });
+      const reg = of(rs, 'prod-epr')[0];
+      expect(reg.label).toBe('Registration in the LUCID packaging register');
+      expect(reg.labelKey).toBe('prod-epr.DE');
+      // Die Obergrenze nennt die Systembeteiligungspflicht: sie steht dort, nicht an der Registrierung.
+      expect(reg.penaltyCeiling).toBeUndefined();
+      expect(of(rs, 'prod-epr-system-participation')[0].penaltyCeiling?.basis).toContain('Systembeteiligungspflicht');
+      // Kein Schritt ist "confirmed": ob die Verpackung systembeteiligungspflichtig
+      // ist und ob ein Bevollmaechtigter noetig ist, bleibt zu pruefen.
+      for (const id of STEPS) expect(of(rs, id)[0].evidence.state, id).toBe('likely');
+      expect(of(rs, 'prod-epr-authorized-representative')[0].evidence.decides).toEqual(['establishment_assessment']);
+    });
+
+    it('established in Germany: no authorized representative row', () => {
+      const rs = rows({ country: 'DE', markets: ['DE'], details: { ...base, establishment: ['DE'] } }, P);
+      expect(of(rs, 'prod-epr-authorized-representative')).toEqual([]);
+      expect(of(rs, 'prod-epr-system-participation')).toHaveLength(1);
+    });
+
+    it('other countries get no German step and keep their own EPR row', () => {
+      const rs = rows({ country: 'TR', markets: ['FR', 'NL'], details: { ...base, establishment: ['TR'] } }, P);
+      for (const id of STEPS.slice(1)) expect(of(rs, id), id).toEqual([]);
+      expect(of(rs, 'prod-epr').length).toBeGreaterThan(0);
+      for (const r of of(rs, 'prod-epr')) expect(r.label).toBe('Extended Producer Responsibility (EPR)');
+    });
+
+    it('the collected list (dashboard) follows the same rule', () => {
+      const ids = (cs: string[]) => generateRelevantSubdomains({ countries: cs as never, focusDomains: P }).map((r) => r.id);
+      expect(ids(['FR'])).not.toContain('prod-epr-system-participation');
+      expect(ids(['DE'])).toContain('prod-epr-system-participation');
+    });
+  });
+
   it('a US-only seller gets US sales tax — not "VAT" with a link to the EU VAT Directive', () => {
     const [vat, ...rest] = of(rows({ country: 'US', markets: ['US'], details: { ...base, establishment: ['US'] } }, [ComplianceDomain.TAX]), 'tax-vat-registration');
     expect(rest).toEqual([]);
@@ -466,5 +513,10 @@ describe('EPR feedback: known packaging answer and conditional start dates', () 
     for (const id of ['prod-packaging-format-bans', 'prod-packaging-reuse-targets']) {
       expect(byId[id]?.appliesFromConditional ?? false, id).toBe(false);
     }
+    // Die Bedingung gilt fuer den genannten Absatz, nicht fuer den ganzen
+    // Artikel (Art. 24 Abs. 4 hat einen festen Termin): die Zeile nennt ihn.
+    expect(byId['prod-packaging-recyclability'].source).toContain('Art. 6(3)');
+    expect(byId['prod-packaging-recycled-content'].source).toContain('Art. 7(1)');
+    expect(byId['prod-packaging-empty-space'].source).toContain('Art. 24(1)');
   });
 });
