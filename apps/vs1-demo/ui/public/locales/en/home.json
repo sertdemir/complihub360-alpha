@@ -215,11 +215,11 @@
       },
       "eprProducts": {
         "title": "Which products do you sell or plan to sell?",
-        "subtitle": "EPR & Packaging · question 1 of 2. Multi-select. Batteries are part of this question."
+        "subtitle": "EPR & Packaging. Multi-select. Batteries are part of this question."
       },
       "packaging": {
         "title": "Which packaging activities apply?",
-        "subtitle": "EPR & Packaging · question 2 of 2. Multi-select."
+        "subtitle": "EPR & Packaging. Multi-select."
       },
       "reason": {
         "title": "What would you like help with?",
@@ -248,6 +248,14 @@
       "plannedStock": {
         "title": "Where do you plan to store your products?",
         "subtitle": "Include storage at fulfilment providers."
+      },
+      "salesPackaging": {
+        "title": "Do you fill the sales packaging yourself, or do you only add separate shipping packaging?",
+        "subtitle": "EPR & Packaging. Sales packaging is the packaging the product is sold in."
+      },
+      "salesPackagingShipping": {
+        "title": "Is the same packaging also used for shipping?",
+        "subtitle": "EPR & Packaging. For example, when the product is sent in its sales packaging without an extra box."
       }
     },
     "cards": {
@@ -493,6 +501,38 @@
       },
       "pstockUndecided": {
         "title": "I haven’t decided yet — no location in mind"
+      },
+      "eprNoElectronics": {
+        "title": "No electrical or electronic products",
+        "desc": "Nothing we sell has a plug, a battery or electronics"
+      },
+      "eprNoBatteries": {
+        "title": "No batteries",
+        "desc": "Our products neither contain batteries nor come with them"
+      },
+      "spFill": {
+        "title": "We fill the sales packaging",
+        "desc": "We put the product into the packaging it is sold in"
+      },
+      "spShippingOnly": {
+        "title": "Only separate shipping packaging",
+        "desc": "The products arrive packaged; we add a shipping box or mailer"
+      },
+      "spBoth": {
+        "title": "Both",
+        "desc": "We fill the sales packaging and add separate shipping packaging"
+      },
+      "spNeither": {
+        "title": "Neither",
+        "desc": "We sell products already packaged and do not add separate shipping packaging"
+      },
+      "spsYes": {
+        "title": "Yes, it is also the shipping packaging",
+        "desc": "The product is sent in its sales packaging"
+      },
+      "spsNo": {
+        "title": "No, we ship it in separate packaging",
+        "desc": "A shipping box or mailer goes around it"
       }
     },
     "footer": {
@@ -1045,7 +1085,12 @@
         ],
         "covers": "covers your 2 Immediate priorities",
         "response": "24h response",
-        "engagements": "142 prior engagements"
+        "engagements": "142 prior engagements",
+        "checks": [
+          "OSS return for EU distance sales",
+          "VAT registration in the Netherlands"
+        ],
+        "gap": "UK packaging rules not covered"
       },
       {
         "place": "London, UK",
@@ -1056,7 +1101,11 @@
         ],
         "covers": "covers your 1 High priority",
         "response": "21h response",
-        "engagements": "86 prior engagements"
+        "engagements": "86 prior engagements",
+        "checks": [
+          "UK packaging rules (PackUK)"
+        ],
+        "gap": "OSS and VAT not covered"
       },
       {
         "place": "Paris, FR",
@@ -1067,7 +1116,11 @@
         ],
         "covers": "covers your 1 Medium priority",
         "response": "36h response",
-        "engagements": "211 prior engagements"
+        "engagements": "211 prior engagements",
+        "checks": [
+          "Packaging EPR in France"
+        ],
+        "gap": "No coverage for the UK"
       }
     ],
     "howItWorks": {
@@ -1093,7 +1146,29 @@
       }
     ],
     "identityLabel": "Identity revealed after you choose.",
-    "supporting": "Choose one or more providers. Their names and full profiles are revealed when you book consultations."
+    "supporting": "Choose one or more providers. You see the name and full profile as soon as you have chosen.",
+    "need": {
+      "label": "Your needs",
+      "hint": "Example from a Risk Map",
+      "items": [
+        "OSS return for EU distance sales",
+        "VAT registration in the Netherlands",
+        "UK packaging rules",
+        "Packaging EPR in France"
+      ]
+    },
+    "priority": {
+      "high": "high",
+      "medium": "medium"
+    },
+    "fit": "Match",
+    "covered": "Covered:",
+    "identityShort": "Identity after you choose",
+    "verifiedNote": "CompliHub360 has reviewed every provider shown: company, experience, coverage and quality.",
+    "cta": {
+      "primary": "Assess your needs and see matching experts",
+      "secondary": "Already assessed? Create a free account"
+    }
   },
   "twoReflexes": {
     "eyebrow": "Why this gap persists",
@@ -1905,7 +1980,7 @@
     "matchScore": "Shows how closely the provider’s verified capabilities fit the needs identified in your assessment.",
     "responseTime": "The provider’s typical or expected time to respond to a consultation request.",
     "completedEngagements": "Professional engagements recorded as completed through CompliHub360.",
-    "identity": "The provider’s name and full profile are shown after you select the provider and book a consultation.",
+    "identity": "The provider’s name and full profile are shown as soon as you select the provider.",
     "officialSource": "The authority’s own publication, such as a law, regulation, or official guidance, linked where it is available online.",
     "priority": "How soon a requirement needs your attention, from Immediate to Low, based on its deadline and its consequences.",
     "terms": {

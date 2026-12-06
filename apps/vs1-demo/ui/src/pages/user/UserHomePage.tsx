@@ -20,6 +20,7 @@ import { useRequestContext } from '../../lib/requestContext';
 import { ladeIcs } from './TerminePage';
 import { DateMark } from '../../components/ui/DateMark';
 import { USER_STAGE } from '../../components/user/stage';
+import { SessionListRow, SESSION_LIST_GRID, SESSION_MARKET_CHIP } from '../../components/user/SessionListRow';
 
 // ─── User Dashboard · Home v4 ────────────────────────────────────────────────
 // Canvas "Dashboard · Arbeitsbereich", Nutzer-Wahl 2026-09-05:
@@ -52,8 +53,6 @@ import { USER_STAGE } from '../../components/user/stage';
 
 const REST_CLS = 'bg-unit-rest';
 const DONE_CLS = 'bg-unit-done ring-1 ring-inset ring-unit-done-line';
-const SESS_GRID = 'grid grid-cols-[minmax(0,1.5fr)_104px_minmax(172px,1.3fr)_92px_auto] items-center gap-4';
-const MARKT_CHIP = 'rounded-full border border-stroke px-[7px] py-[1px] text-[10.5px] font-bold text-fg';
 // Seit 2026-10-16 die geteilte Workspace-Karte (Card.tsx), die auch der
 // Provider-Bereich traegt.
 const CARD = WORKSPACE_CARD;
@@ -567,30 +566,23 @@ export function UserHomePage() {
 
                   {/* S3: Liste */}
                   <div className="hidden md:block">
-                    <div aria-hidden="true" className={SESS_GRID + ' pb-2 text-[10.5px] font-extrabold uppercase tracking-[0.07em] text-fg-tertiary'}>
+                    <div aria-hidden="true" className={SESSION_LIST_GRID + ' pb-2 text-[10.5px] font-extrabold uppercase tracking-[0.07em] text-fg-tertiary'}>
                       <span>{t('home.colRiskMap')}</span><span>{t('home.colMarkets')}</span><span>{t('home.colDuties')}</span><span>{t('home.colEdited')}</span><span />
                     </div>
                     <ul>
                       {sitzungen.map((x, i) => (
                         <li key={x.id} className="border-t border-stroke-subtle">
-                          {/* Hover-Flaeche (Compass Session Row, 05.12.2026): die ganze Zeile ist
-                              klickbar, die Flaeche zeigt das. -mx-3/px-3 laesst sie je 12 px
-                              ueber die Inhaltskante ragen, die Spalten bleiben buendig. */}
-                          <button type="button" onClick={() => oeffneSitzung(x.id)} className={SESS_GRID + ' group -mx-3 w-[calc(100%+1.5rem)] rounded-lg px-3 py-3.5 text-left transition-colors hover:bg-surface-hover'}>
-                            <span className="min-w-0">
-                              <span className="block truncate text-body-xs font-bold text-fg">{sitzungName(x)}</span>
-                              <span className="block truncate text-body-3xs text-fg-tertiary">{sitzungUnter(x)}</span>
-                            </span>
-                            <span className="flex flex-wrap gap-1">{sitzungMaerkte(x).map((m) => <span key={m} className={MARKT_CHIP}>{m}</span>)}</span>
-                            <span className="min-w-0">
-                              <UnitGrid parts={sitzungTeile(x)} on={entered} fluid size={9} gap={3} perUnit={sitzungProKaestchen} delayOffset={i * 4} />
-                              <span className="mt-1 block text-body-3xs text-fg-tertiary">
-                                <Trans t={t} i18nKey="home.riskMapDone" values={{ done: x.total - x.open, total: x.total }} components={{ b: <b className="text-fg" /> }} />
-                              </span>
-                            </span>
-                            <span className="text-body-3xs text-fg-tertiary">{relZeit(x.updated_at, locale)}</span>
-                            <span className="whitespace-nowrap text-body-2xs font-bold text-brand group-hover:underline group-hover:underline-offset-[3px]">{t('shared.open')} →</span>
-                          </button>
+                          {/* Compass Session Row 2188:13682, ganze Zeile klickbar. */}
+                          <SessionListRow
+                            title={sitzungName(x)}
+                            subtitle={sitzungUnter(x)}
+                            markets={sitzungMaerkte(x)}
+                            progress={<UnitGrid parts={sitzungTeile(x)} on={entered} fluid size={9} gap={3} perUnit={sitzungProKaestchen} delayOffset={i * 4} />}
+                            done={<Trans t={t} i18nKey="home.riskMapDone" values={{ done: x.total - x.open, total: x.total }} components={{ b: <b className="text-fg" /> }} />}
+                            edited={relZeit(x.updated_at, locale)}
+                            actionLabel={t('shared.open')}
+                            onOpen={() => oeffneSitzung(x.id)}
+                          />
                         </li>
                       ))}
                     </ul>
@@ -609,7 +601,7 @@ export function UserHomePage() {
                               <span className="whitespace-nowrap text-body-2xs font-bold text-brand">{t('shared.open')} →</span>
                             </span>
                             <span className="-mt-1 text-body-3xs text-fg-tertiary">{sitzungUnter(x)}</span>
-                            <span className="flex flex-wrap gap-1">{sitzungMaerkte(x).map((m) => <span key={m} className={MARKT_CHIP}>{m}</span>)}</span>
+                            <span className="flex flex-wrap gap-1">{sitzungMaerkte(x).map((m) => <span key={m} className={SESSION_MARKET_CHIP}>{m}</span>)}</span>
                             <UnitGrid parts={sitzungTeile(x)} on={entered} fluid size={11} gap={3} perUnit={sitzungProKaestchen} delayOffset={i * 4} />
                             <span className="mt-auto flex justify-between gap-2 text-body-3xs text-fg-tertiary">
                               <span>

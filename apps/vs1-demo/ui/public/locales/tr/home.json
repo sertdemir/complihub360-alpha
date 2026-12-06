@@ -215,11 +215,11 @@
       },
       "eprProducts": {
         "title": "Hangi ürünleri satıyor veya satmayı planlıyorsunuz?",
-        "subtitle": "EPR ve Ambalaj · soru 1/2. Çoklu seçim. Piller bu sorunun parçasıdır."
+        "subtitle": "EPR ve Ambalaj. Çoklu seçim. Piller bu sorunun parçasıdır."
       },
       "packaging": {
         "title": "Hangi ambalaj faaliyetleri geçerli?",
-        "subtitle": "EPR ve Ambalaj · soru 2/2. Çoklu seçim."
+        "subtitle": "EPR ve Ambalaj. Çoklu seçim."
       },
       "reason": {
         "title": "Hangi konuda yardım almak istersiniz?",
@@ -248,6 +248,14 @@
       "plannedStock": {
         "title": "Ürünlerinizi nerede depolamayı planlıyorsunuz?",
         "subtitle": "Lojistik sağlayıcılarındaki depolama dahil."
+      },
+      "salesPackaging": {
+        "title": "Satış ambalajını kendiniz mi dolduruyorsunuz, yoksa yalnızca ayrı bir gönderim ambalajı mı ekliyorsunuz?",
+        "subtitle": "EPR ve Ambalaj. Satış ambalajı, ürünün satıldığı ambalajdır."
+      },
+      "salesPackagingShipping": {
+        "title": "Aynı ambalaj gönderim için de kullanılıyor mu?",
+        "subtitle": "EPR ve Ambalaj. Örneğin ürün, ek bir kutu olmadan satış ambalajıyla gönderiliyorsa."
       }
     },
     "cards": {
@@ -493,6 +501,38 @@
       },
       "pstockUndecided": {
         "title": "Henüz karar vermedim; aklımda bir yer yok"
+      },
+      "eprNoElectronics": {
+        "title": "Elektrikli veya elektronik ürün yok",
+        "desc": "Sattığımız hiçbir üründe fiş, pil veya elektronik yok"
+      },
+      "eprNoBatteries": {
+        "title": "Pil yok",
+        "desc": "Ürünlerimiz pil içermiyor ve pille birlikte teslim edilmiyor"
+      },
+      "spFill": {
+        "title": "Satış ambalajını biz dolduruyoruz",
+        "desc": "Ürünü, satıldığı ambalaja biz yerleştiriyoruz"
+      },
+      "spShippingOnly": {
+        "title": "Yalnızca ayrı gönderim ambalajı",
+        "desc": "Ürünler ambalajlı geliyor; biz gönderim kutusu veya zarfı ekliyoruz"
+      },
+      "spBoth": {
+        "title": "İkisi de",
+        "desc": "Satış ambalajını dolduruyor ve ayrı gönderim ambalajı ekliyoruz"
+      },
+      "spNeither": {
+        "title": "Hiçbiri",
+        "desc": "Önceden ambalajlanmış ürünler satıyoruz ve ayrı gönderim ambalajı eklemiyoruz"
+      },
+      "spsYes": {
+        "title": "Evet, aynı zamanda gönderim ambalajıdır",
+        "desc": "Ürün, satış ambalajıyla gönderiliyor"
+      },
+      "spsNo": {
+        "title": "Hayır, ayrı bir ambalajla gönderiyoruz",
+        "desc": "Ürünün çevresine gönderim kutusu veya zarfı ekleniyor"
       }
     },
     "footer": {
@@ -1043,7 +1083,12 @@
         ],
         "covers": "2 acil önceliğinizi kapsıyor",
         "response": "24 saatte yanıt",
-        "engagements": "142 önceki iş"
+        "engagements": "142 önceki iş",
+        "checks": [
+          "AB mesafeli satışları için OSS beyanı",
+          "Hollanda’da KDV kaydı"
+        ],
+        "gap": "Birleşik Krallık ambalaj kuralları kapsanmıyor"
       },
       {
         "place": "Londra, UK",
@@ -1054,7 +1099,11 @@
         ],
         "covers": "1 yüksek önceliğinizi kapsıyor",
         "response": "21 saatte yanıt",
-        "engagements": "86 önceki iş"
+        "engagements": "86 önceki iş",
+        "checks": [
+          "Birleşik Krallık ambalaj kuralları (PackUK)"
+        ],
+        "gap": "OSS ve KDV kapsanmıyor"
       },
       {
         "place": "Paris, FR",
@@ -1065,7 +1114,11 @@
         ],
         "covers": "1 orta önceliğinizi kapsıyor",
         "response": "36 saatte yanıt",
-        "engagements": "211 önceki iş"
+        "engagements": "211 önceki iş",
+        "checks": [
+          "Fransa’da ambalaj EPR yükümlülüğü"
+        ],
+        "gap": "Birleşik Krallık için kapsam yok"
       }
     ],
     "howItWorks": {
@@ -1093,7 +1146,29 @@
     "subtitle": "En iyi eşleşmeleriniz ilgili uzmanlığa, pazar kapsamına, hizmet kalitesine, yanıt süresine, müsaitliğe ve uyuma dayanır. İlk karşılaştırmada sağlayıcı adları gizli kalır; böylece marka bilinirliğine değil, önemli olana odaklanırsınız.",
     "exampleLabel": "Örnek eşleşmeler · anonim",
     "identityLabel": "Kimlik, siz seçtikten sonra görünür.",
-    "supporting": "Bir veya birkaç sağlayıcı seçin. Adları ve tam profilleri, randevu aldığınızda görünür."
+    "supporting": "Bir veya birkaç sağlayıcı seçin. Seçiminizi yaptığınız anda adı ve tam profili görürsünüz.",
+    "need": {
+      "label": "İhtiyacınız",
+      "hint": "Bir Risk Map’ten örnek",
+      "items": [
+        "AB mesafeli satışları için OSS beyanı",
+        "Hollanda’da KDV kaydı",
+        "Birleşik Krallık ambalaj kuralları",
+        "Fransa’da ambalaj EPR yükümlülüğü"
+      ]
+    },
+    "priority": {
+      "high": "yüksek",
+      "medium": "orta"
+    },
+    "fit": "Uyum",
+    "covered": "Kapsanıyor:",
+    "identityShort": "Kimlik, seçiminizden sonra",
+    "verifiedNote": "Gösterilen tüm sağlayıcıları CompliHub360 inceledi: şirket, deneyim, kapsam ve kalite.",
+    "cta": {
+      "primary": "İhtiyacınızı belirleyin ve uygun uzmanları görün",
+      "secondary": "Zaten belirlediniz mi? Ücretsiz hesap oluşturun"
+    }
   },
   "twoReflexes": {
     "eyebrow": "Bu boşluk neden sürüyor",
@@ -1919,7 +1994,7 @@
     "matchScore": "Sağlayıcının doğrulanmış yetkinliklerinin, değerlendirmenizde belirlenen ihtiyaçlara ne kadar uyduğunu gösterir.",
     "responseTime": "Sağlayıcının bir danışmanlık talebine olağan veya beklenen yanıt süresi.",
     "completedEngagements": "CompliHub360 üzerinden tamamlanmış olarak kaydedilen profesyonel işler.",
-    "identity": "Sağlayıcıyı seçip bir danışmanlık görüşmesi ayırttığınızda adı ve tam profili gösterilir.",
+    "identity": "Sağlayıcıyı seçtiğiniz anda adı ve tam profili gösterilir.",
     "officialSource": "Kurumun kendi yayını; örneğin bir kanun, yönetmelik ya da resmî rehber. Çevrimiçi erişilebiliyorsa bağlantısı verilir.",
     "priority": "Bir gerekliliğe ne kadar yakında ilgilenmeniz gerektiğini gösterir: son tarihine ve sonuçlarına göre “Acil”den “Düşük”e kadar.",
     "terms": {

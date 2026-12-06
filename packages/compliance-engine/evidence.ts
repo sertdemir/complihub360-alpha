@@ -68,7 +68,15 @@ export type Facts = Partial<Record<Fact, boolean>>;
 /** Eine Antwort des Nutzers zur Verpackung, die die Begruendung nennt, statt
  *  noch einmal danach zu fragen (Beta-Feedback EPR B1, 05.12.2026). Sie
  *  belegt nichts — ob sie die Pflicht traegt, bleibt die Pruefung je Markt. */
-export type PackagingAnswer = 'packaging_packaged' | 'packaging_repack' | 'packaging_shipping' | 'packaging_empty';
+export type PackagingAnswer = 'packaging_packaged' | 'packaging_repack' | 'packaging_shipping' | 'packaging_empty'
+  /** Antworten auf die gezielte Frage zur Verkaufsverpackung (PPWR Art. 24
+   *  Abs. 4 und 5, Vorgabe der Mitgruenderin, 06.12.2026). */
+  | 'sales_packaging_filled' | 'sales_packaging_also_shipping';
+
+/** "Befuellen Sie die Verkaufsverpackung selbst, oder fuegen Sie nur eine
+ *  separate Versandverpackung hinzu?" `undefined`: nicht gefragt. */
+export type SalesPackaging = 'fill' | 'shipping-only' | 'both' | 'neither' | 'not-sure';
+const SALES_PACKAGING = new Set<string>(['fill', 'shipping-only', 'both', 'neither', 'not-sure']);
 const PACKAGING_ANSWERS: Record<string, PackagingAnswer> = {
   packaged: 'packaging_packaged', repack: 'packaging_repack', shipping: 'packaging_shipping', empty: 'packaging_empty',
 };
@@ -157,6 +165,10 @@ export interface RowContext {
   packagingAnswers?: readonly PackagingAnswer[];
   /** Laender der Zeile — fuer `Rule.specifics`. */
   markets?: readonly string[];
+  /** Die gezielte Antwort zur Verkaufsverpackung und ob dieselbe Verpackung
+   *  auch fuer den Versand dient. */
+  salesPackaging?: SalesPackaging;
+  salesPackagingAlsoShipping?: boolean;
 }
 
 export function evaluateEvidence(templateId: string, facts: Facts, row: RowContext = {}): Evidence {
@@ -181,7 +193,16 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
   // da. Ein nicht beantworteter Sitz bleibt daneben offen; die allgemeine
   // Verpackungsfrage entscheidet diese Zeilen nicht.
   const sp = rule.specifics && (!rule.specifics.countries || (!!row.markets?.length && row.markets.every((m) => rule.specifics!.countries!.includes(m.toUpperCase())))) ? rule.specifics : undefined;
-  const questions: DecidingQuestion[] = sp ? [...(general === 'establishment' ? [general] : []), ...sp.decides] : general ? [general] : [];
+  // Wer die Verkaufsverpackung selbst befuellt, hat den einen Punkt der Zeile
+  // nach Art. 24 Abs. 4 beantwortet: das ist das Merkmal, an dem die Pflicht
+  // haengt.
+  const fills = row.salesPackaging === 'fill' || row.salesPackaging === 'both';
+  const spDecides = (sp?.decides ?? []).filter((q) => !(q === 'sales_packaging_filling' && fills));
+  const questions: DecidingQuestion[] = sp ? [...(general === 'establishment' ? [general] : []), ...spDecides] : general ? [general] : [];
+  if (sp?.decides.includes('sales_packaging_filling') && fills) {
+    supports.push('sales_packaging_filled');
+    if (row.salesPackagingAlsoShipping) supports.push('sales_packaging_also_shipping');
+  }
   const decides: Array<Fact | DecidingQuestion> = [
     // In einer Zeile ohne EU-Land entscheidet "verkauft in die EU" nichts.
     ...missing.filter((f) => !(f === 'eu_market' && row.euRow === false)),
@@ -201,20 +222,26 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
   // Verpackungs- oder Datenschutzpflicht wahrscheinlich, solange nichts ueber
   // das Geschaeft bekannt ist.
   if (!facts_.some((f) => !SCOPE_FACTS.has(f))) return { state: 'open', supports, decides };
-  if (missing.length === 0 && !rule.question) return { state: 'confirmed', supports, decides: [] };
+  if (missing.length === 0 && (!rule.question || (!!sp && questions.length === 0))) return { state: 'confirmed', supports, decides: [] };
   return { state: 'likely', supports, decides };
 }
 
 /** Welche entscheidenden Fragen die Antworten schon beantworten. "Nicht
  *  sicher" ist keine Antwort. */
-export function answeredQuestions(details: unknown): { answered: Set<DecidingQuestion>; packagingNone: boolean; packagingAnswers: PackagingAnswer[] } {
+export function answeredQuestions(details: unknown): { answered: Set<DecidingQuestion>; packagingNone: boolean; packagingAnswers: PackagingAnswer[]; salesPackaging?: SalesPackaging; salesPackagingAlsoShipping?: boolean } {
   const d = (details && typeof details === 'object' && !Array.isArray(details) ? details : {}) as Record<string, unknown>;
   const answered = new Set<DecidingQuestion>();
   const est = list(d.establishment);
   if (est.some((x) => /^[A-Za-z]{2}$/.test(x) || x === 'not-yet')) answered.add('establishment');
   const pkg = list(d.packaging);
   if (pkg.some((x) => x !== 'not-sure')) answered.add('packaging_role');
-  return { answered, packagingNone: pkg.includes('none'), packagingAnswers: pkg.map((x) => PACKAGING_ANSWERS[x]).filter((x): x is PackagingAnswer => !!x) };
+  const sales = typeof d.salesPackaging === 'string' && SALES_PACKAGING.has(d.salesPackaging) ? d.salesPackaging as SalesPackaging : undefined;
+  return {
+    answered, packagingNone: pkg.includes('none'), packagingAnswers: pkg.map((x) => PACKAGING_ANSWERS[x]).filter((x): x is PackagingAnswer => !!x),
+    ...(sales ? { salesPackaging: sales } : {}),
+    // Nur ein ausdrueckliches Ja zaehlt, und nur zusammen mit "befuellt selbst".
+    ...((sales === 'fill' || sales === 'both') && d.salesPackagingAlsoShipping === 'yes' ? { salesPackagingAlsoShipping: true } : {}),
+  };
 }
 
 /** Fakten aus den Wizard-Antworten, so wie sie heute ankommen. Nur was die
@@ -566,7 +593,12 @@ function factsFromDetails(details: unknown, markets: string[]): Facts {
   const epr = list(d.eprProducts);
   if (epr.includes('electronics')) facts.electronics = true;
   if (epr.includes('batteries-inside') || epr.includes('batteries-separate')) facts.batteries = true;
-  if (epr.some((e) => e !== 'not-sure')) facts.physical_goods = true;
+  // Das ausdrueckliche Nein je Kategorie (Vorgabe der Mitgruenderin,
+  // 06.12.2026). Ein Ja derselben Kategorie geht vor — der Wizard laesst
+  // beides zusammen nicht zu. "Other physical products" bleibt kein Nein.
+  if (epr.includes('no-electronics') && facts.electronics !== true) facts.electronics = false;
+  if (epr.includes('no-batteries') && facts.batteries !== true) facts.batteries = false;
+  if (epr.some((e) => e !== 'not-sure' && e !== 'no-electronics' && e !== 'no-batteries')) facts.physical_goods = true;
 
   // Sitz (S03): Die Engine bewertet eine Pflicht ueber alle Zielmaerkte
   // zusammen ("DE · NL"). Wahr deshalb nur, wenn der Sitz JEDEN Zielmarkt

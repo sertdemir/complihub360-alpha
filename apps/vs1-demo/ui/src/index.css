@@ -7,12 +7,17 @@
    'Inclusive Sans Variable', wght 300..700), Young Serif statisch in 400 --
    die Schrift hat nur diesen einen Schnitt. Alle drei decken Tuerkisch und
    Spanisch ab (latin-ext); der Browser laedt je unicode-range nur das Subset,
-   das er braucht. */
+   das er braucht.
+   Vierte Rolle Mono = IBM Plex Mono (font-mono, Entscheidung 06.12.2026,
+   Wahl A): nur fuer technische Werte wie Schluessel, IDs, Rechnungsnummern.
+   400 und 500, der Browser laedt die Datei erst, wenn eine Seite Mono zeigt. */
 @import '@fontsource-variable/inter/opsz.css';
 @import '@fontsource-variable/inter/opsz-italic.css';
 @import '@fontsource-variable/inclusive-sans/wght.css';
 @import '@fontsource-variable/inclusive-sans/wght-italic.css';
 @import '@fontsource/young-serif/400.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
 
 @tailwind base;
 @tailwind components;
@@ -21,6 +26,13 @@
 @layer base {
   :root {
     color-scheme: light;
+    /* Schriftrollen als CSS-Variablen: Ziel der Code-Syntax der Compass-
+       Variablen font-family/title|copy|ui|mono (var(--font-*)). Die Tailwind-
+       Klassen font-title/-copy/-ui/-mono tragen dieselben Stapel. */
+    --font-title: "Young Serif", Georgia, serif;
+    --font-copy: "Inclusive Sans Variable", "Inclusive Sans", system-ui, sans-serif;
+    --font-ui: "Inter Variable", "Inter", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     /* "Gradient" (CLAUDE.md, Festlegung 2026-08-25) — the Petrol→Gold stage
        tint under the marketing panels. Exposed as bg-gradient-stage; the .dark
        block swaps in the deep G1 variant (same 165° geometry, same story). */
