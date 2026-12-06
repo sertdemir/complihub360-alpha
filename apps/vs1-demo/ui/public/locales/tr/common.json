@@ -1752,6 +1752,10 @@
       "title": "Yapay zekâ yönetişimi · CompliHub360",
       "description": "Yapay zekâmızın çalıştığı çerçeve ve nasıl davrandığı: altı yönetişim boyutu ve size karşı net taahhütler."
     },
+    "contact": {
+      "title": "İletişim · CompliHub360",
+      "description": "Konuya göre ayrılmış dört yol: değerlendirme, fiyatlar, sağlayıcı olarak listelenmek ve veri koruma. Yanıtı bir insan yazar; her yolun süresi yanında yazar."
+    },
     "privacy": {
       "title": "Gizlilik politikası · CompliHub360",
       "description": "CompliHub360 kişisel verileri nasıl işler, hangi hukuki dayanakla ve hangi haklara sahipsiniz."
@@ -2209,7 +2213,6 @@
     "areasFrom_other": "{{count}} alandan"
   },
   "pageTitles": {
-    "contact": "İletişim",
     "search": "Arama",
     "wizard": "Değerlendirme",
     "results": "Risk Map",

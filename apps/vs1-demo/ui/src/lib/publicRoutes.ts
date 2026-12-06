@@ -60,6 +60,10 @@ export const PUBLIC_ROUTES: PublicRoute[] = [
   { path: 'platform', seoKey: 'platform', priority: 0.7 },
   { path: 'solutions', seoKey: 'solutions', priority: 0.7 },
   { path: 'ai-governance', seoKey: 'aiGovernance', priority: 0.7 },
+  // Kontakt fehlte hier bis zum 06.12.2026 (UI-Check 29.11.): die Seite war im
+  // Footer jeder Seite verlinkt, stand aber in keiner Sitemap und trug weder
+  // Beschreibung noch canonical noch hreflang.
+  { path: 'contact', seoKey: 'contact', priority: 0.5 },
   { path: 'privacy', seoKey: 'privacy', priority: 0.3 },
   { path: 'terms', seoKey: 'terms', priority: 0.3 },
   { path: 'imprint', seoKey: 'imprint', priority: 0.3 },

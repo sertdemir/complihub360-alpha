@@ -77,6 +77,32 @@ describe('public route manifest', () => {
     expect(absoluteUrl('https://x.test', 'tr', 'markets/nl')).toBe('https://x.test/tr/markets/nl');
   });
 
+  it('lists the contact page', () => {
+    // Bis zum 06.12.2026 fehlte /contact: im Footer jeder Seite verlinkt, aber
+    // in keiner Sitemap und ohne Beschreibung, canonical und hreflang
+    // (UI-Check 29.11.2026).
+    expect(PUBLIC_ROUTES.map((r) => r.path)).toContain('contact');
+  });
+
+  it('every page the footer links to is in the manifest or deliberately left out', () => {
+    // Der Footer steht auf jeder oeffentlichen Seite. Ein Ziel, das dort
+    // verlinkt ist und hier fehlt, ist genau der Fehler von /contact: fuer
+    // Besucher da, fuer die Sitemap nicht. Wer ein neues Ziel in den Footer
+    // haengt, traegt es ins Manifest ein oder begruendet hier, warum nicht.
+    const footer = readFileSync(resolve(here, '../components/home/SiteFooter.tsx'), 'utf8');
+    const targets = [...new Set([...footer.matchAll(/href: '\/([^'#?]*)'/g)].map((m) => m[1]))];
+    expect(targets.length).toBeGreaterThanOrEqual(10);
+    const notIndexed = new Set([
+      'search', 'wizard', 'login',  // Zustand je Besucher bzw. Anmeldung, siehe Kopf von publicRoutes.ts
+      // Offen, nicht entschieden: die Bewerbungsseite fuer Anbieter ist
+      // oeffentlich, steht aber nicht im Manifest. Hier nur festgehalten, damit
+      // der Waechter gruen ist — keine Aussage, dass sie nicht indexiert gehoert.
+      'provider-apply',
+    ]);
+    const missing = targets.filter((t) => !notIndexed.has(t) && !PUBLIC_ROUTES.some((r) => r.path === t));
+    expect(missing, `im Footer verlinkt, aber nicht im Manifest: ${missing.join(', ')}`).toEqual([]);
+  });
+
   it('priorities are ordered so the index leads and legal trails', () => {
     const index = PUBLIC_ROUTES.find((r) => r.path === '')!;
     const legal = PUBLIC_ROUTES.filter((r) => ['privacy', 'terms', 'imprint', 'cookies'].includes(r.path));

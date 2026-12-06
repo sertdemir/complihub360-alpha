@@ -66,3 +66,33 @@ describe('Speicher-Seite ↔ Code', () => {
     expect(code.match(/setItem\([^)]*last_session/gi) ?? []).toEqual([]);
   });
 });
+
+// ─── Tabelle in allen vier Sprachen (06.12.2026) ─────────────────────────────
+// Bis dahin gab es den Zweck je Schluessel nur in EN und DE; auf /es/cookies
+// und /tr/cookies stand die Tabelle englisch (UI-Check 29.11.2026). Der Typ
+// von STORAGE_KEYS verlangt alle vier Felder, laesst aber einen leeren oder
+// aus EN kopierten Text durch. Das haelt dieser Waechter fest.
+describe('Speicher-Tabelle in EN, DE, ES, TR', () => {
+  const entries = block.split(/\n\s*\{ name: '/).slice(1);
+  const text = (entry: string, lng: string) => entry.match(new RegExp(`\\n\\s*${lng}: '([^']*)'`))?.[1] ?? '';
+
+  it('liest alle Eintraege', () => {
+    expect(entries.length).toBeGreaterThanOrEqual(20);
+    expect(text(entries[0], 'en')).toContain('sign-in');
+  });
+
+  it.each(['en', 'de', 'es', 'tr'])('jeder Eintrag hat einen Zweck in %s', (lng) => {
+    const empty = entries.filter((e) => text(e, lng).trim().length < 10).map((e) => e.slice(0, e.indexOf("'")));
+    expect(empty).toEqual([]);
+  });
+
+  it.each(['de', 'es', 'tr'])('%s ist uebersetzt, nicht aus EN kopiert', (lng) => {
+    const copied = entries.filter((e) => text(e, lng) === text(e, 'en')).map((e) => e.slice(0, e.indexOf("'")));
+    expect(copied).toEqual([]);
+  });
+
+  it('die Seite reicht ihre Sprache an die Tabelle weiter', () => {
+    expect(legal).toContain('<StorageTable lang={STORAGE_LANGS.find((l) => l === locale)');
+    expect(legal).toContain('{k[lang]}');
+  });
+});
