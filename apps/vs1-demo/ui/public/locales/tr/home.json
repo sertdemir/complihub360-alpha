@@ -1083,7 +1083,12 @@
         ],
         "covers": "2 acil önceliğinizi kapsıyor",
         "response": "24 saatte yanıt",
-        "engagements": "142 önceki iş"
+        "engagements": "142 önceki iş",
+        "checks": [
+          "AB mesafeli satışları için OSS beyanı",
+          "Hollanda’da KDV kaydı"
+        ],
+        "gap": "Birleşik Krallık ambalaj kuralları kapsanmıyor"
       },
       {
         "place": "Londra, UK",
@@ -1094,7 +1099,11 @@
         ],
         "covers": "1 yüksek önceliğinizi kapsıyor",
         "response": "21 saatte yanıt",
-        "engagements": "86 önceki iş"
+        "engagements": "86 önceki iş",
+        "checks": [
+          "Birleşik Krallık ambalaj kuralları (PackUK)"
+        ],
+        "gap": "OSS ve KDV kapsanmıyor"
       },
       {
         "place": "Paris, FR",
@@ -1105,7 +1114,11 @@
         ],
         "covers": "1 orta önceliğinizi kapsıyor",
         "response": "36 saatte yanıt",
-        "engagements": "211 önceki iş"
+        "engagements": "211 önceki iş",
+        "checks": [
+          "Fransa’da ambalaj EPR yükümlülüğü"
+        ],
+        "gap": "Birleşik Krallık için kapsam yok"
       }
     ],
     "howItWorks": {
@@ -1133,7 +1146,29 @@
     "subtitle": "En iyi eşleşmeleriniz ilgili uzmanlığa, pazar kapsamına, hizmet kalitesine, yanıt süresine, müsaitliğe ve uyuma dayanır. İlk karşılaştırmada sağlayıcı adları gizli kalır; böylece marka bilinirliğine değil, önemli olana odaklanırsınız.",
     "exampleLabel": "Örnek eşleşmeler · anonim",
     "identityLabel": "Kimlik, siz seçtikten sonra görünür.",
-    "supporting": "Bir veya birkaç sağlayıcı seçin. Adları ve tam profilleri, randevu aldığınızda görünür."
+    "supporting": "Bir veya birkaç sağlayıcı seçin. Seçiminizi yaptığınız anda adı ve tam profili görürsünüz.",
+    "need": {
+      "label": "İhtiyacınız",
+      "hint": "Bir Risk Map’ten örnek",
+      "items": [
+        "AB mesafeli satışları için OSS beyanı",
+        "Hollanda’da KDV kaydı",
+        "Birleşik Krallık ambalaj kuralları",
+        "Fransa’da ambalaj EPR yükümlülüğü"
+      ]
+    },
+    "priority": {
+      "high": "yüksek",
+      "medium": "orta"
+    },
+    "fit": "Uyum",
+    "covered": "Kapsanıyor:",
+    "identityShort": "Kimlik, seçiminizden sonra",
+    "verifiedNote": "Gösterilen tüm sağlayıcıları CompliHub360 inceledi: şirket, deneyim, kapsam ve kalite.",
+    "cta": {
+      "primary": "İhtiyacınızı belirleyin ve uygun uzmanları görün",
+      "secondary": "Zaten belirlediniz mi? Ücretsiz hesap oluşturun"
+    }
   },
   "twoReflexes": {
     "eyebrow": "Bu boşluk neden sürüyor",
@@ -1959,7 +1994,7 @@
     "matchScore": "Sağlayıcının doğrulanmış yetkinliklerinin, değerlendirmenizde belirlenen ihtiyaçlara ne kadar uyduğunu gösterir.",
     "responseTime": "Sağlayıcının bir danışmanlık talebine olağan veya beklenen yanıt süresi.",
     "completedEngagements": "CompliHub360 üzerinden tamamlanmış olarak kaydedilen profesyonel işler.",
-    "identity": "Sağlayıcıyı seçip bir danışmanlık görüşmesi ayırttığınızda adı ve tam profili gösterilir.",
+    "identity": "Sağlayıcıyı seçtiğiniz anda adı ve tam profili gösterilir.",
     "officialSource": "Kurumun kendi yayını; örneğin bir kanun, yönetmelik ya da resmî rehber. Çevrimiçi erişilebiliyorsa bağlantısı verilir.",
     "priority": "Bir gerekliliğe ne kadar yakında ilgilenmeniz gerektiğini gösterir: son tarihine ve sonuçlarına göre “Acil”den “Düşük”e kadar.",
     "terms": {

@@ -1085,7 +1085,12 @@
         ],
         "covers": "covers your 2 Immediate priorities",
         "response": "24h response",
-        "engagements": "142 prior engagements"
+        "engagements": "142 prior engagements",
+        "checks": [
+          "OSS return for EU distance sales",
+          "VAT registration in the Netherlands"
+        ],
+        "gap": "UK packaging rules not covered"
       },
       {
         "place": "London, UK",
@@ -1096,7 +1101,11 @@
         ],
         "covers": "covers your 1 High priority",
         "response": "21h response",
-        "engagements": "86 prior engagements"
+        "engagements": "86 prior engagements",
+        "checks": [
+          "UK packaging rules (PackUK)"
+        ],
+        "gap": "OSS and VAT not covered"
       },
       {
         "place": "Paris, FR",
@@ -1107,7 +1116,11 @@
         ],
         "covers": "covers your 1 Medium priority",
         "response": "36h response",
-        "engagements": "211 prior engagements"
+        "engagements": "211 prior engagements",
+        "checks": [
+          "Packaging EPR in France"
+        ],
+        "gap": "No coverage for the UK"
       }
     ],
     "howItWorks": {
@@ -1133,7 +1146,29 @@
       }
     ],
     "identityLabel": "Identity revealed after you choose.",
-    "supporting": "Choose one or more providers. Their names and full profiles are revealed when you book consultations."
+    "supporting": "Choose one or more providers. You see the name and full profile as soon as you have chosen.",
+    "need": {
+      "label": "Your needs",
+      "hint": "Example from a Risk Map",
+      "items": [
+        "OSS return for EU distance sales",
+        "VAT registration in the Netherlands",
+        "UK packaging rules",
+        "Packaging EPR in France"
+      ]
+    },
+    "priority": {
+      "high": "high",
+      "medium": "medium"
+    },
+    "fit": "Match",
+    "covered": "Covered:",
+    "identityShort": "Identity after you choose",
+    "verifiedNote": "CompliHub360 has reviewed every provider shown: company, experience, coverage and quality.",
+    "cta": {
+      "primary": "Assess your needs and see matching experts",
+      "secondary": "Already assessed? Create a free account"
+    }
   },
   "twoReflexes": {
     "eyebrow": "Why this gap persists",
@@ -1945,7 +1980,7 @@
     "matchScore": "Shows how closely the provider’s verified capabilities fit the needs identified in your assessment.",
     "responseTime": "The provider’s typical or expected time to respond to a consultation request.",
     "completedEngagements": "Professional engagements recorded as completed through CompliHub360.",
-    "identity": "The provider’s name and full profile are shown after you select the provider and book a consultation.",
+    "identity": "The provider’s name and full profile are shown as soon as you select the provider.",
     "officialSource": "The authority’s own publication, such as a law, regulation, or official guidance, linked where it is available online.",
     "priority": "How soon a requirement needs your attention, from Immediate to Low, based on its deadline and its consequences.",
     "terms": {
