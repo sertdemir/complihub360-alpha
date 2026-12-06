@@ -440,7 +440,11 @@
       "batteries": "Ihre Produkte enthalten Batterien oder werden mit Batterien geliefert",
       "health_claims": "Ihre Werbung macht Gesundheitsaussagen",
       "marketplace_operator": "Sie betreiben einen Marktplatz",
-      "established_in_market": "Ihr Unternehmen sitzt in diesem Markt"
+      "established_in_market": "Ihr Unternehmen sitzt in diesem Markt",
+      "packaging_packaged": "Sie verkaufen bereits verpackte Produkte",
+      "packaging_repack": "Sie verpacken Produkte oder packen sie um",
+      "packaging_shipping": "Sie fügen Versandverpackung hinzu",
+      "packaging_empty": "Sie stellen leere Verpackungen her oder verkaufen sie"
     },
     "ask": {
       "consumer_sales": "ob Sie an Verbraucher verkaufen",
@@ -463,7 +467,7 @@
       "cross_border_shipping": "ob Sie über Grenzen versenden",
       "packaging_none": "was bei Ihren Waren als Verpackung gilt – Sie haben angegeben, keine zu verwenden",
       "establishment_assessment": "wie das Recht dieses Marktes Ihren Sitz einordnet",
-      "packaging_assessment": "welche Verpackungsrolle Ihnen das Recht dieses Marktes zuweist",
+      "packaging_assessment": "wie das Recht dieses Marktes die von Ihnen genannte Verpackungstätigkeit einordnet",
       "vat_basis_beyond_destination": "ob sich aus etwas anderem als dem Zielland eine Umsatzsteuerregistrierung dort ergibt. Direktsendungen von außerhalb der EU behandelt der Prüfpunkt „Import VAT & IOSS“"
     },
     "factPlanned": {
@@ -641,5 +645,7 @@
       "open": "Noch nicht geklärt"
     },
     "clarify": "Noch zu klären:"
-  }
+  },
+  "earliest": "frühestens {{date}}",
+  "priorityUnclear": "Erst zu klären"
 }

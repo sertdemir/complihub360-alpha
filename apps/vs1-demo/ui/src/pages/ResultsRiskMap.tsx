@@ -255,9 +255,12 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
     // would tell the user they are already in breach. Until its start date
     // the Due cell shows that date plus the countdown; from the day it
     // applies the row silently reverts to its normal cadence.
+    // Haengt der Beginn an einem spaeteren Rechtsakt (PPWR Art. 6, 7, 24),
+    // ist das Datum der frueheste Tag — und die Zelle sagt das dazu.
     due: daysUntil(l.applies_from) != null
-      ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' })
-          .format(new Date(`${l.applies_from}T00:00:00`))
+      ? ((date: string) => (l.applies_from_conditional ? t('earliest', { date, defaultValue: `${date} at the earliest` }) : date))(
+          new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' })
+            .format(new Date(`${l.applies_from}T00:00:00`)))
       : l.due === 'Ongoing' ? t('ongoing') : l.due ? cadenceLabel(t, l.due) : '—',
     dueSub: withinHorizon(l.applies_from) != null
       ? t('appliesIn', { count: withinHorizon(l.applies_from) as number, defaultValue: `applies in ${withinHorizon(l.applies_from)} days` })
@@ -854,6 +857,14 @@ export function ResultsRiskMap() {
   // was nur diese beiden Flaechen brauchen.
   const rowMeta = new Map<ClusterRow, { obligationId?: string; dueDays?: number; recurring?: boolean; detail?: string }>();
   rows.forEach((o, i) => rowMeta.set(clusterRows[i], { obligationId: o.id, dueDays: o.dueDays, recurring: o.recurring, detail: o.detail }));
+  // Auch Lager- und VAT-Pruefungen tragen einen Arbeitsstand (Beta-Feedback
+  // EPR B6: fuer die Lager-VAT-Zeile gab es keinen Statuswaehler). Der
+  // Schluessel entsteht aus Regel, Land und Phase, in der Form, die die API
+  // als Pflicht-ID annimmt.
+  for (const r of storageRows) {
+    const id = (r.rowKey ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64);
+    if (id) rowMeta.set(r, { obligationId: id });
+  }
   const sectioned = bySection(clusterRows);
   const snapshotRows: SnapshotRow[] = sectioned.flatMap((sec) => sec.items.map((r): SnapshotRow => {
     const m = rowMeta.get(r);
@@ -909,6 +920,7 @@ export function ResultsRiskMap() {
           const cls = classificationOf(r, t);
           return {
             severity: r.severity,
+            unclearLabel: r.evidence === 'open' ? t('priorityUnclear') : undefined,
             title: r.title,
             // Lagerzeilen: Ausloeser, offene Punkte und alle Quellen (VAT-Regeln
             // fuehren mehrere). Sonst Rechtsgrundlage und Bussgeld wie bisher,

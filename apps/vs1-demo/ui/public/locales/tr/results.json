@@ -440,7 +440,11 @@
       "batteries": "ürünleriniz pil içeriyor veya pille geliyor",
       "health_claims": "reklamlarınız sağlık beyanı içeriyor",
       "marketplace_operator": "bir pazar yeri işletiyorsunuz",
-      "established_in_market": "şirketiniz bu pazarda kurulu"
+      "established_in_market": "şirketiniz bu pazarda kurulu",
+      "packaging_packaged": "ambalajlı olarak gelen ürünler satıyorsunuz",
+      "packaging_repack": "ürünleri ambalajlıyor veya yeniden ambalajlıyorsunuz",
+      "packaging_shipping": "gönderi ambalajı ekliyorsunuz",
+      "packaging_empty": "boş ambalaj üretiyor veya satıyorsunuz"
     },
     "ask": {
       "consumer_sales": "tüketicilere satış yapıp yapmadığınız",
@@ -463,7 +467,7 @@
       "cross_border_shipping": "sınır ötesine gönderim yapıp yapmadığınız",
       "packaging_none": "mallarınızda neyin ambalaj sayıldığı; hiç ambalaj kullanmadığınızı belirttiniz",
       "establishment_assessment": "bu pazarın hukukunun işletme yerinizi nasıl değerlendirdiği",
-      "packaging_assessment": "bu pazarın hukukunun size hangi ambalaj rolünü verdiği",
+      "packaging_assessment": "bu pazarın hukukunun belirttiğiniz ambalaj faaliyetini nasıl değerlendirdiği",
       "vat_basis_beyond_destination": "varış ülkesi dışında bir nedenin orada KDV kaydına yol açıp açmadığı. AB dışından doğrudan gönderiler “Import VAT & IOSS” kontrolünde ele alınır"
     },
     "factPlanned": {
@@ -641,5 +645,7 @@
       "open": "Henüz net değil"
     },
     "clarify": "Netleştirilecek:"
-  }
+  },
+  "earliest": "en erken {{date}}",
+  "priorityUnclear": "Önce netleştirin"
 }

@@ -17,6 +17,9 @@ export interface PdfObligation {
   market: string;
   due: string;
   dueSub: string;
+  /** Ob die Pflicht greift, ist offen: die Zeile traegt dann keine Warnstufe,
+   *  sondern einen neutrale Beschriftung. */
+  unclearLabel?: string;
   /** Fachliche Einordnung: greift die Pflicht ("Applies", "Likely applies" …). */
   stateLabel: string;
   /** Arbeitsstand des Nutzers ("In progress" …) — nur aus der angemeldeten
@@ -208,6 +211,7 @@ export async function generateRiskMapPdf(opts: {
   const measure = (raw: PdfObligation) => {
     const o = {
       severity: raw.severity,
+      unclearLabel: raw.unclearLabel ? pdfSafe(raw.unclearLabel) : '',
       title: pdfSafe(raw.title),
       detail: pdfSafe(raw.detail),
       market: pdfSafe(raw.market),
@@ -234,10 +238,18 @@ export async function generateRiskMapPdf(opts: {
   const drawRow = (m: ReturnType<typeof measure>) => {
     const { o } = m;
     // severity chip (traffic light — fill carries the level, label is white)
-    doc.setFillColor(SEVERITY_FILL[o.severity]);
-    doc.roundedRect(cols.sev, y - 8, 58, 14, 7, 7, 'F');
-    doc.setFont('helvetica', 'bold').setFontSize(7).setTextColor('#FFFFFF');
-    doc.text(L(`priority.${priorityOf(o.severity)}`, PRIORITY_EN[priorityOf(o.severity)]).toUpperCase(), cols.sev + 29, y + 1.5, { align: 'center' });
+    if (o.unclearLabel) {
+      // Offen, ob die Pflicht greift: kein Ampelton und keine Pille — die
+      // Beschriftung ist in vier Sprachen laenger als die Pille breit ist.
+      // Schlichter Text, der umbrechen darf.
+      doc.setFont('helvetica', 'bold').setFontSize(7.5).setTextColor(MUTED);
+      doc.text(doc.splitTextToSize(o.unclearLabel, 58) as string[], cols.sev, y, { lineHeightFactor: 9 / 7.5 });
+    } else {
+      doc.setFillColor(SEVERITY_FILL[o.severity]);
+      doc.roundedRect(cols.sev, y - 8, 58, 14, 7, 7, 'F');
+      doc.setFont('helvetica', 'bold').setFontSize(7).setTextColor('#FFFFFF');
+      doc.text(L(`priority.${priorityOf(o.severity)}`, PRIORITY_EN[priorityOf(o.severity)]).toUpperCase(), cols.sev + 29, y + 1.5, { align: 'center' });
+    }
 
     doc.setFont('helvetica', 'bold').setFontSize(9).setTextColor(INK);
     doc.text(m.title, cols.title, y, { lineHeightFactor: 11 / 9 });

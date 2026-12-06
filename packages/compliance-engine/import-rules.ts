@@ -343,7 +343,12 @@ export function shipsFromOfStock(stockCountries: string[] | null | undefined): S
   return eu === 0 ? 'non_eu' : eu === stockCountries.length ? 'eu_stock' : null;
 }
 
-export const routeOf = (a: Pick<ImportRuleAnswers, 'shipsFrom' | 'shipsFromByMarket'>, country: string): ShipsFrom => a.shipsFromByMarket?.[country] ?? a.shipsFrom;
+/** Der Versandweg fuer EINEN Markt. Ein Eintrag je Markt geht vor, auch wenn
+ *  er `null` ist: dann ist der Weg fuer diesen Markt ausdruecklich nicht aus
+ *  dem heutigen Lager ableitbar (geplanter Markt mit geplantem EU-Lager) und
+ *  wird gefragt statt unterstellt. */
+export const routeOf = (a: Pick<ImportRuleAnswers, 'shipsFrom' | 'shipsFromByMarket'>, country: string): ShipsFrom =>
+  a.shipsFromByMarket && country in a.shipsFromByMarket ? a.shipsFromByMarket[country] : a.shipsFrom;
 
 export interface ImportCheck {
   rule_id: string;

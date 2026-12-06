@@ -13,7 +13,7 @@ import { EU27 } from './eu.js';
 import type { RuleSource } from './storage-rules.js';
 import { storageOf, storageRuleAnswers } from './evidence.js';
 import {
-  IMPORT_RULES, IMPORT_FOLLOW_UPS, importChecks, importQuestions, released, shipsFromOfStock, destinationAloneNoLongerLikely,
+  IMPORT_RULES, IMPORT_FOLLOW_UPS, importChecks, importQuestions, released, routeOf, shipsFromOfStock, destinationAloneNoLongerLikely,
   type ImportRuleAnswers, type ShipsFrom,
 } from './import-rules.js';
 import { OSS_RULES, ossChecks, ossQuestions, dispatchFromEstablishmentOfStock, type OssRuleAnswers } from './oss-rules.js';
@@ -36,6 +36,17 @@ function common(answers: Answers) {
   for (const c of eu) {
     const v = oneOf(s.inputs[`${VAT_ROUTE}@${c}`], ['non_eu', 'eu_stock', 'both', 'not_sure'] as const);
     if (v) byMarket[c] = v;
+  }
+  // Ein geplanter Markt mit geplantem EU-Lager: das HEUTIGE Lager sagt nichts
+  // darueber, wie dieser Markt beliefert werden wird. Ohne eigene Antwort ist
+  // der Weg offen und wird gefragt — sonst unterstellte die Einfuhrregel
+  // Direktversand, obwohl der Nutzer Versand aus der EU plant
+  // (Beta-Feedback EPR, 05.12.2026, Punkt B3).
+  const plannedEuStock = storageOf(answers?.details).planned.countries.some((c) => EU27.has(c));
+  if (plannedEuStock) {
+    for (const c of s.plannedMarkets) {
+      if (EU27.has(c) && !s.currentMarkets.includes(c) && !(c in byMarket)) byMarket[c] = null;
+    }
   }
   return { s, stock, shipsFrom: shipsFromOfStock(stock), shipsFromByMarket: byMarket };
 }
@@ -115,7 +126,7 @@ export function vatQuestionsFor(answers: Answers, opts: { includeDrafts?: boolea
       if (q.key === 'ships_from') {
         for (const c of eu) {
           const id = `${VAT_ROUTE}@${c}`;
-          if (ia.shipsFrom === null && !ia.shipsFromByMarket?.[c] && !out.some((x) => x.id === id)) out.push({ id, rule_id: r.id, country: c, question: q.question_en, help: q.help_en, options: q.options, draft });
+          if (routeOf(ia, c) === null && !out.some((x) => x.id === id)) out.push({ id, rule_id: r.id, country: c, question: q.question_en, help: q.help_en, options: q.options, draft });
         }
       } else out.push({ id: `${r.id}.${q.key}`, rule_id: r.id, question: q.question_en, help: q.help_en, options: q.options, draft });
     }

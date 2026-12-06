@@ -23,7 +23,7 @@ export interface GeneratorContext {
         /** Die Fakten fuer genau diese Laender (factsFromAnswers mit Ausschnitt). */
         factsFor: (countries: CountryCode[]) => Facts;
         /** Schon beantwortete Fragen und "keine Verpackung". */
-        row?: Pick<RowContext, 'answered' | 'packagingNone'>;
+        row?: Pick<RowContext, 'answered' | 'packagingNone' | 'packagingAnswers'>;
         /** Laender, die NUR als Sitz geprueft werden — kein Absatzmarkt
          *  (Beta-QA 29.11.2026, T02). Sie bekommen allein die Pruefungen, die
          *  am Sitz haengen, und ihre Zeilen tragen `basis: 'establishment'`. */
@@ -80,6 +80,9 @@ export interface EnrichedSubdomain {
     dueDays?: number;
     /** ISO date the obligation starts to apply; absent = applicable today. */
     appliesFrom?: string;
+    /** Der Beginn haengt an einem spaeteren Rechtsakt; `appliesFrom` ist dann
+     *  der frueheste Tag. */
+    appliesFromConditional?: boolean;
     /** CELEX id of the underlying EU act (verified against EUR-Lex). */
     celex?: string;
     /** Deep link to the authoritative, always-current text on EUR-Lex. */
@@ -214,6 +217,7 @@ export function generateRelevantSubdomains(context: GeneratorContext): EnrichedS
                 scope,
                 ...shownPenalty(enrichment, enrichmentKey ? `${template.id}.${enrichmentKey}` : undefined),
                 appliesFrom: enrichment?.appliesFrom,
+                appliesFromConditional: enrichment?.appliesFromConditional,
                 celex: template.celex,
                 sourceUrl: template.celex ? eurLexUrl(template.celex) : undefined,
             });
@@ -341,6 +345,7 @@ function rowsPerSource(
             ...shownPenalty(g.entry, g.entry && g.key ? `${template.id}.${g.key}` : undefined),
             basis: g.bySeat ? 'establishment' as const : undefined,
             appliesFrom: g.entry?.appliesFrom,
+            appliesFromConditional: g.entry?.appliesFromConditional,
             celex: inEu ? template.celex : undefined,
             sourceUrl: link,
             sourceUrlLabel: linkLabel,

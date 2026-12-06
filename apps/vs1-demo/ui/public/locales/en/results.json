@@ -476,7 +476,11 @@
       "batteries": "your products contain or come with batteries",
       "health_claims": "your marketing makes health claims",
       "marketplace_operator": "you operate a marketplace",
-      "established_in_market": "your business is established in this market"
+      "established_in_market": "your business is established in this market",
+      "packaging_packaged": "you sell products that arrive already packaged",
+      "packaging_repack": "you pack or repack products",
+      "packaging_shipping": "you add shipping packaging",
+      "packaging_empty": "you make or sell empty packaging"
     },
     "ask": {
       "consumer_sales": "whether you sell to consumers",
@@ -499,7 +503,7 @@
       "cross_border_shipping": "whether you ship across borders",
       "packaging_none": "what counts as packaging for your goods — you told us you use none",
       "establishment_assessment": "how the law of this market treats your place of establishment",
-      "packaging_assessment": "which packaging role the law of this market assigns to you",
+      "packaging_assessment": "how the law of this market treats the packaging activity you named",
       "vat_basis_beyond_destination": "whether anything other than the destination country leads to a VAT registration there. Direct shipments from outside the EU are covered by the Import VAT & IOSS check"
     },
     "factPlanned": {
@@ -641,5 +645,7 @@
       "open": "Not clear yet"
     },
     "clarify": "Still to clarify:"
-  }
+  },
+  "earliest": "{{date}} at the earliest",
+  "priorityUnclear": "To clarify first"
 }
