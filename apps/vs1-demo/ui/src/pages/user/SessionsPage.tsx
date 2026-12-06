@@ -22,6 +22,7 @@ import { lawsOf, runSearch } from '../../api/search';
 import { Banner } from '../../components/ui/Banner';
 import { DOMAINS } from '../../lib/domains';
 import { SLUG_TO_I18N } from './AnfragenTab';
+import { USER_STAGE } from '../../components/user/stage';
 
 // ─── User Dashboard · Sessions v4 ────────────────────────────────────────────
 // Canvas "Sitzungen als Kacheln", Nutzer-Wahl 2026-09-09 (1B · 2C · 3B · 4B · 5B),
@@ -276,7 +277,7 @@ export function SessionsPage() {
   if (live !== null && rows.length === 0) {
     return (
       <UserShell>
-        <div className="-mx-4 -my-5 min-h-[calc(100%+2.5rem)] bg-gradient-stage lg:-mx-8 lg:-my-6 lg:min-h-[calc(100%+3rem)] px-8 py-7">
+        <div className={USER_STAGE}>
           <div className="mx-auto max-w-[1240px]">
             <h1 className="font-copy text-[23px] font-bold leading-tight text-fg">
               <Trans t={t} i18nKey="riskMaps.title" components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
@@ -307,7 +308,7 @@ export function SessionsPage() {
 
   return (
     <UserShell>
-      <div className="-mx-4 -my-5 min-h-[calc(100%+2.5rem)] bg-gradient-stage lg:-mx-8 lg:-my-6 lg:min-h-[calc(100%+3rem)] px-8 py-7">
+      <div className={USER_STAGE}>
         <div className="mx-auto max-w-[1240px]">
           {/* 1B · Kopf mit Lage-Satz */}
           <div className="flex items-start justify-between gap-6">

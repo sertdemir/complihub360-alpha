@@ -16,6 +16,7 @@ import {
   fetchMyNotifications, markNotificationsRead, LEERES_FACH,
   type Notification, type NotificationType, type NotificationsFeed,
 } from '../../api/notifications';
+import { USER_STAGE } from '../../components/user/stage';
 
 // ─── Arbeitsbereich · Benachrichtigungen ──────────────────────────────────────
 // Quelle ist `public.notifications` — Zeilen, die diesem Konto gehoeren.
@@ -132,7 +133,7 @@ export function UserNotificationsPage() {
           tragen — bis 2026-08-31 sass diese Seite als einzige Arbeitsfläche
           auf blankem Weiss. Negative Ränder heben das Shell-Padding auf,
           damit die Tönung randlos steht. */}
-      <div className="-mx-4 -my-5 min-h-[calc(100%+2.5rem)] bg-gradient-stage lg:-mx-8 lg:-my-6 lg:min-h-[calc(100%+3rem)] px-8 py-7">
+      <div className={USER_STAGE}>
       <div className="mx-auto max-w-[1140px] space-y-5">
         {/* Kopfzeile — Variante B (Nutzer-Wahl 2026-08-31, Canvas
             "Benachrichtigungen · Varianten"): die erklaerende Unterzeile faellt

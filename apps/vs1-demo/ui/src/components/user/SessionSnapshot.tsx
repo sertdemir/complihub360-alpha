@@ -12,6 +12,7 @@ import type { AnonProvider } from '../../api/search';
 import type { Priority } from '../../lib/priority';
 import { PriorityChip } from '../results/ObligationClusters';
 import { SECTION_ORDER, type SectionKey } from '../../lib/riskMapSections';
+import { USER_STAGE } from './stage';
 
 // ─── Sitzungs-Snapshot · Canvas "Sitzungs-Snapshot", Gesamt · G8 ─────────────
 // Die Detailansicht EINER Sitzung fuer eingeloggte Nutzer. Aufbau nach der
@@ -455,7 +456,7 @@ export function SessionSnapshot({
 
   return (
     <UserShell>
-      <div className="-mx-4 -my-5 min-h-[calc(100%+2.5rem)] bg-gradient-stage lg:-mx-8 lg:-my-6 lg:min-h-[calc(100%+3rem)] px-8 py-7">
+      <div className={USER_STAGE}>
         <MotionConfig reducedMotion="user">
           <motion.div variants={SECTION} initial="enter" animate="show" className="mx-auto max-w-[1200px]">
             {/* Kopf */}
