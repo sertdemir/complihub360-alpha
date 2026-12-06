@@ -486,7 +486,9 @@
       "epr_not_producer": "according to your answers, another business first makes this packaging available in Germany, so you are not the producer for it. This applies only to the packaging you described",
       "epr_system_shipping": "shipping packaging for distance selling is subject to system participation",
       "epr_direct_sales": "you supply directly to end users in Germany",
-      "epr_via_reseller": "according to your answers, you supply through a business that resells the goods, not directly to end users in Germany"
+      "epr_via_reseller": "according to your answers, you supply through a business that resells the goods, not directly to end users in Germany",
+      "epr_product_not_producer": "for product packaging that a supplier in Germany already made available, you are not the producer",
+      "epr_system_service": "service packaging is subject to system participation. Still open is only whether your supplier has already registered the service packaging it delivered with a system"
     },
     "ask": {
       "consumer_sales": "whether you sell to consumers",
@@ -517,7 +519,7 @@
       "sales_packaging_filling": "whether you fill the sales packaging yourself or only add separate shipping packaging",
       "producer_role_third_party": "what the fulfillment provider, marketplace or supplier actually takes over, and who first makes the packaged goods available in Germany",
       "packaging_classification": "how this packaging is classified in the ZSVR catalog of packaging subject to system participation",
-      "prior_participation": "whether the service packaging already takes part in a system through your supplier"
+      "own_brand_exception": "whether the narrow exception for micro-enterprises applies to your own-brand shipping packaging; if it does, the role lies with the supplier"
     },
     "factPlanned": {
       "eu_market": "you plan to sell into the EU"
@@ -684,7 +686,8 @@
         "title": "Where does your separate shipping packaging come from?",
         "help": "This is about the box or mailer you add for shipping, not the product packaging.",
         "opt": {
-          "own_made": "We assemble it ourselves from components, or have it made under our own brand",
+          "own_made": "We assemble it ourselves from components",
+          "own_brand": "We buy it complete, made or printed under our own brand",
           "direct_from_abroad": "We use it to ship from abroad directly to end users in Germany",
           "bought_complete_de": "We buy it complete and unbranded from a supplier in Germany and use it unchanged",
           "third_party": "A fulfillment provider, marketplace or supplier provides or adds it",

@@ -450,7 +450,9 @@
       "epr_not_producer": "según sus respuestas, otra empresa pone este envase por primera vez a disposición en Alemania, por lo que usted no es su productor. Esto solo vale para el envase descrito",
       "epr_system_shipping": "el embalaje de envío en la venta a distancia está sujeto a participación en un sistema",
       "epr_direct_sales": "suministra directamente a usuarios finales en Alemania",
-      "epr_via_reseller": "según sus respuestas, suministra a través de una empresa que revende los productos, no directamente a usuarios finales en Alemania"
+      "epr_via_reseller": "según sus respuestas, suministra a través de una empresa que revende los productos, no directamente a usuarios finales en Alemania",
+      "epr_product_not_producer": "para el envase del producto que un proveedor en Alemania ya puso a disposición, usted no es el productor",
+      "epr_system_service": "el envase de servicio está sujeto a participación en un sistema. Solo queda por aclarar si su proveedor ya ha registrado en un sistema los envases de servicio entregados"
     },
     "ask": {
       "consumer_sales": "si vende a consumidores",
@@ -481,7 +483,7 @@
       "sales_packaging_filling": "si usted llena el envase de venta o solo añade un embalaje de envío separado",
       "producer_role_third_party": "qué asume realmente el proveedor de fulfilment, el marketplace o el proveedor y quién pone por primera vez los productos envasados a disposición en Alemania",
       "packaging_classification": "cómo se clasifica este envase en el catálogo de la ZSVR de envases sujetos a participación en un sistema",
-      "prior_participation": "si el envase de servicio ya participa en un sistema a través de su proveedor"
+      "own_brand_exception": "si a su embalaje de envío de marca propia se le aplica la excepción limitada para microempresas; en ese caso, el papel corresponde al proveedor"
     },
     "factPlanned": {
       "eu_market": "usted planea vender en la UE"
@@ -684,7 +686,8 @@
         "title": "¿De dónde procede su embalaje de envío separado?",
         "help": "Se refiere a la caja o el sobre que añade para el envío, no al envase del producto.",
         "opt": {
-          "own_made": "Lo montamos nosotros a partir de componentes o lo encargamos con nuestra propia marca",
+          "own_made": "Lo montamos nosotros a partir de componentes",
+          "own_brand": "Lo compramos completo, fabricado o impreso con nuestra propia marca",
           "direct_from_abroad": "Lo usamos para enviar desde el extranjero directamente a usuarios finales en Alemania",
           "bought_complete_de": "Lo compramos completo y sin nuestra marca a un proveedor en Alemania y lo usamos sin cambios",
           "third_party": "Un proveedor de fulfilment, un marketplace o un proveedor lo suministra o lo añade",

@@ -40,7 +40,7 @@ const Q = (key: EprDeQuestionKey, multi: boolean, options: readonly string[], ex
 
 export const EPR_DE_QUESTIONS: Record<EprDeQuestionKey, EprDeQuestion> = {
   product_packaging: Q('product_packaging', true, ['own_packaging', 'imported', 'direct_from_abroad', 'german_supplier', 'third_party', 'not_sure']),
-  shipping_packaging: Q('shipping_packaging', true, ['own_made', 'direct_from_abroad', 'bought_complete_de', 'third_party', 'not_sure']),
+  shipping_packaging: Q('shipping_packaging', true, ['own_made', 'own_brand', 'direct_from_abroad', 'bought_complete_de', 'third_party', 'not_sure']),
   packaging_types: Q('packaging_types', true, ['sales', 'outer', 'shipping_distance', 'transport_other', 'service', 'not_sure']),
   direct_sales: Q('direct_sales', false, ['direct', 'reseller', 'both', 'not_sure']),
 };
@@ -67,14 +67,14 @@ export function eprDeAnswersOf(details: unknown): EprDeAnswers {
   };
 }
 
-/** Eine Mehrfachantwort zur Herkunft einer Verpackung. Sobald ein Dritter
- *  einen Schritt uebernimmt oder der Nutzer unsicher ist, bleibt die Rolle
- *  offen — auch neben einem Ja. Sonst traegt ein einziges Ja die Rolle fuer
- *  den Teil, den es beschreibt; ein Nein gilt nur, wenn nichts anderes
- *  angegeben ist. */
+/** Eine Mehrfachantwort zur Herkunft einer Verpackung. Mehrere Antworten
+ *  gelten nebeneinander: sie koennen verschiedene Produkte oder Versandwege
+ *  betreffen (Klarstellung der Mitgruenderin, 06.12.2026). Ein Ja traegt die
+ *  Rolle fuer den Teil, den es beschreibt — auch wenn fuer einen anderen Teil
+ *  ein Dritter beteiligt ist. Ohne Ja bleibt offen, was ungeklaert ist; ein
+ *  Nein gilt nur, wenn nichts anderes angegeben ist. */
 function role(answers: string[], yes: readonly string[], no: readonly string[]): Tri | null {
   if (!answers.length) return null;
-  if (answers.includes('third_party') || answers.includes('not_sure')) return 'open';
   if (answers.some((a) => yes.includes(a))) return 'yes';
   if (answers.every((a) => no.includes(a))) return 'no';
   return 'open';
@@ -90,33 +90,54 @@ export interface EprDeResult {
   producer: Tri;
   /** Ein Dritter uebernimmt einen Schritt: offen ist, was er tatsaechlich uebernimmt. */
   thirdParty: boolean;
+  /** Versandverpackung unter eigener Marke vollstaendig bezogen: offen ist,
+   *  ob die Kleinstunternehmens-Ausnahme die Rolle beim Lieferanten laesst. */
+  ownBrandOpen: boolean;
+  /** Die Systembeteiligung haengt noch an der offenen Rolle fuer genau die
+   *  Verpackung, deren Art sie ausloesen wuerde. */
+  systemAwaitsRole: boolean;
   /** Systembeteiligungspflicht. Nie "no": ohne klare Einordnung bleibt sie offen. */
   system: Tri;
   /** Offen ist die Einordnung nach dem ZSVR-Katalog bzw. § 3 Abs. 6 VerpackDG. */
   classificationOpen: boolean;
-  /** Offen ist eine moegliche Vorbeteiligung (Serviceverpackung). */
-  priorParticipationOpen: boolean;
+  /** Serviceverpackung: die Pflicht steht fest; offen ist nur, ob der
+   *  Vorvertreiber sie schon beteiligt hat. Ein Hinweis, kein offener Punkt
+   *  der Anwendbarkeit. */
+  servicePriorNote: boolean;
   /** Direktvertrieb an Endabnehmer in Deutschland. */
   direct: Tri;
 }
 
-export function evaluateEprDe(a: EprDeAnswers, separateShipping: boolean): EprDeResult {
+export function evaluateEprDe(a: EprDeAnswers, separateShippingAnswered: boolean): EprDeResult {
+  // Wer Versandverpackung im Fernabsatz als Art nennt, hat eine.
+  const separateShipping = separateShippingAnswered || a.types.includes('shipping_distance');
   const product = role(a.product, ['own_packaging', 'imported', 'direct_from_abroad'], ['german_supplier']);
+  // "Unter eigener Marke in Auftrag gegeben" ist kein pauschales Ja: die
+  // enge Kleinstunternehmens-Ausnahme kann die Rolle beim Lieferanten lassen.
+  // Die noetigen Angaben fragen wir nicht ab — also offen.
   const shipping = separateShipping ? role(a.shipping, ['own_made', 'direct_from_abroad'], ['bought_complete_de']) : null;
   const parts = [product, ...(separateShipping ? [shipping] : [])];
   const producer: Tri = parts.includes('yes') ? 'yes' : parts.every((p) => p === 'no') ? 'no' : 'open';
   const thirdParty = a.product.includes('third_party') || (separateShipping && a.shipping.includes('third_party'));
-  // Versandverpackung im Fernabsatz ist laut ZSVR systembeteiligungspflichtig.
-  // Verkaufs- und Umverpackung brauchen die Einordnung nach dem Katalog,
-  // sonstige Transportverpackung die nach § 3 Abs. 6; Serviceverpackung ist
-  // systembeteiligungspflichtig, offen ist dort die Vorbeteiligung.
-  const system: Tri = a.types.includes('shipping_distance') ? 'yes' : 'open';
-  const classified = ['sales', 'outer', 'transport_other'].some((t) => a.types.includes(t));
+  const ownBrandOpen = separateShipping && shipping === 'open' && a.shipping.includes('own_brand');
+  // Die Art macht eine Verpackung systembeteiligungspflichtig; "Applies" fuer
+  // den Nutzer gibt es erst, wenn seine Verantwortung fuer genau diese
+  // Verpackung feststeht (Klarstellung vom 06.12.2026). Versandverpackung im
+  // Fernabsatz haengt an der Rolle fuer die Versandverpackung,
+  // Serviceverpackung an der fuer die Produkt-/Verkaufsverpackung.
+  // Verkaufs-, Um- und sonstige Transportverpackung brauchen die Einordnung
+  // nach dem Katalog bzw. § 3 Abs. 6.
+  const ship = a.types.includes('shipping_distance');
   const service = a.types.includes('service');
+  const shipYes = ship && shipping === 'yes';
+  const serviceYes = service && product === 'yes';
+  const system: Tri = shipYes || serviceYes ? 'yes' : 'open';
+  const classified = ['sales', 'outer', 'transport_other'].some((t) => a.types.includes(t));
   return {
-    product, shipping, separateShipping, producer, thirdParty, system,
+    product, shipping, separateShipping, producer, thirdParty, ownBrandOpen, system,
+    systemAwaitsRole: system !== 'yes' && ((ship && shipping !== 'no') || (service && product !== 'no')),
     classificationOpen: system !== 'yes' && classified,
-    priorParticipationOpen: system !== 'yes' && service && !classified,
+    servicePriorNote: serviceYes,
     direct: a.direct === 'direct' || a.direct === 'both' ? 'yes' : a.direct === 'reseller' ? 'no' : 'open',
   };
 }
@@ -130,6 +151,11 @@ export function eprDeQuestionsFor(needs: { producer: boolean; system: boolean; d
     if (r.separateShipping && !a.shipping.length) out.push('shipping_packaging');
   }
   if (needs.system && !a.types.length) out.push('packaging_types');
+  // Die Systembeteiligung haengt an der Rolle fuer genau die Verpackung.
+  if (needs.system && r.system !== 'yes') {
+    if (a.types.includes('service') && !a.product.length && !out.includes('product_packaging')) out.push('product_packaging');
+    if (a.types.includes('shipping_distance') && !a.shipping.length && !out.includes('shipping_packaging')) out.push('shipping_packaging');
+  }
   if (needs.direct && a.direct === null) out.push('direct_sales');
   return out;
 }

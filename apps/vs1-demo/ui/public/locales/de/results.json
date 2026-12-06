@@ -450,7 +450,9 @@
       "epr_not_producer": "nach Ihren Antworten stellt ein anderes Unternehmen diese Verpackung erstmals in Deutschland bereit, Sie sind dafür nicht Hersteller. Das gilt nur für die beschriebene Verpackung",
       "epr_system_shipping": "Versandverpackung im Fernabsatz ist systembeteiligungspflichtig",
       "epr_direct_sales": "Sie liefern direkt an Endabnehmer in Deutschland",
-      "epr_via_reseller": "nach Ihren Antworten liefern Sie über ein Unternehmen, das die Ware weiterverkauft, nicht direkt an Endabnehmer in Deutschland"
+      "epr_via_reseller": "nach Ihren Antworten liefern Sie über ein Unternehmen, das die Ware weiterverkauft, nicht direkt an Endabnehmer in Deutschland",
+      "epr_product_not_producer": "für Produktverpackung, die ein Lieferant in Deutschland bereits bereitgestellt hat, sind Sie nicht Hersteller",
+      "epr_system_service": "Serviceverpackung ist systembeteiligungspflichtig. Offen ist nur, ob Ihr Lieferant die gelieferten Serviceverpackungen bereits an einem System beteiligt hat"
     },
     "ask": {
       "consumer_sales": "ob Sie an Verbraucher verkaufen",
@@ -481,7 +483,7 @@
       "sales_packaging_filling": "ob Sie die Verkaufsverpackung selbst befüllen oder nur eine separate Versandverpackung hinzufügen",
       "producer_role_third_party": "was der Fulfilment-Dienstleister, Marktplatz oder Lieferant tatsächlich übernimmt und wer die verpackte Ware erstmals in Deutschland bereitstellt",
       "packaging_classification": "wie diese Verpackung im ZSVR-Katalog systembeteiligungspflichtiger Verpackungen eingeordnet ist",
-      "prior_participation": "ob die Serviceverpackung bereits über Ihren Lieferanten an einem System beteiligt ist"
+      "own_brand_exception": "ob für Ihre Versandverpackung unter eigener Marke die enge Ausnahme für Kleinstunternehmen greift; dann liegt die Rolle beim Lieferanten"
     },
     "factPlanned": {
       "eu_market": "Sie planen, in die EU zu verkaufen"
@@ -684,7 +686,8 @@
         "title": "Woher kommt Ihre separate Versandverpackung?",
         "help": "Gemeint ist der Karton oder die Versandtasche, die Sie für den Versand hinzufügen, nicht die Produktverpackung.",
         "opt": {
-          "own_made": "Wir stellen sie selbst aus Komponenten her oder lassen sie unter eigener Marke herstellen",
+          "own_made": "Wir stellen sie selbst aus Komponenten her",
+          "own_brand": "Wir beziehen sie vollständig, unter eigener Marke hergestellt oder bedruckt",
           "direct_from_abroad": "Wir versenden darin aus dem Ausland direkt an Endabnehmer in Deutschland",
           "bought_complete_de": "Wir kaufen sie vollständig und ohne unser Branding von einem Lieferanten in Deutschland und nutzen sie unverändert",
           "third_party": "Ein Fulfilment-Dienstleister, Marktplatz oder Lieferant stellt sie bereit oder fügt sie hinzu",
