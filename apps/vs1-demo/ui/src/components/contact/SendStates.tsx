@@ -45,7 +45,7 @@ export function SendFailed({
 }) {
   const { t } = useTranslation('common');
   return (
-    <div role="alert" className="flex flex-col gap-2 rounded-xl border border-error-500/30 bg-error-bg px-[18px] py-[15px]">
+    <div role="alert" className="flex flex-col gap-2 rounded-xl border border-stroke-error bg-error-bg px-[18px] py-[15px]">
       <p className="text-body-md font-bold text-fg">
         {t(kind === 'application' ? 'contactSend.failedTitleApplication' : 'contactSend.failedTitle')}
       </p>

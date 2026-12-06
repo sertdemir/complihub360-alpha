@@ -33,7 +33,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           SIZE[inputSize],
           variant === 'filled' ? 'bg-surface-secondary' : 'bg-surface',
           error
-            ? 'border-error-500 bg-error-bg focus:ring-2 focus:ring-inset focus:ring-error-500/40'
+            ? 'border-stroke-error bg-error-bg focus:ring-2 focus:ring-inset focus:ring-stroke-error/40'
             : 'border-stroke focus:border-stroke-focus focus:ring-2 focus:ring-inset focus:ring-stroke-focus/35',
           disabled && 'cursor-not-allowed bg-neutral-100 opacity-60 dark:bg-white/[0.04]',
         )}
@@ -43,7 +43,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
       </select>
       <ChevronDown
         size={18}
-        className={cn('pointer-events-none absolute right-3 top-1/2 -translate-y-1/2', error ? 'text-error-500' : 'text-fg-tertiary')}
+        className={cn('pointer-events-none absolute right-3 top-1/2 -translate-y-1/2', error ? 'text-icon-error' : 'text-fg-tertiary')}
       />
     </div>
   ),

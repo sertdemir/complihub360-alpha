@@ -57,9 +57,9 @@ export interface KPICircleCardProps {
 // workbench card the 400s clear at 5.31-8.79.
 const ACCENT: Record<KPIColor, string> = {
   brand: 'text-fg-brand',
-  success: 'text-success-700 dark:text-emerald-400',
-  warning: 'text-warning-800 dark:text-amber-400',
-  error: 'text-error-700 dark:text-red-400',
+  success: 'text-fg-success',
+  warning: 'text-fg-warning',
+  error: 'text-fg-error',
   info: 'text-info-700 dark:text-sky-400',
 };
 

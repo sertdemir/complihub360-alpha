@@ -32,10 +32,10 @@ import { cn } from '../../lib/utils';
 type CellState = CoverageStatus | 'requested';
 const CELL: Record<CellState, { tone: BadgeTone; icon: typeof CheckCircle2; color: string; label: string }> = {
   approved: { tone: 'success', icon: CheckCircle2, color: 'text-success-600', label: 'Approved' },
-  limited: { tone: 'info', icon: Info, color: 'text-info-500', label: 'Limited' },
+  limited: { tone: 'info', icon: Info, color: 'text-icon-info', label: 'Limited' },
   pending: { tone: 'neutral', icon: Clock, color: 'text-fg-tertiary', label: 'Requested' },
   requested: { tone: 'warning', icon: AlertCircle, color: 'text-warning-600', label: 'Evidence requested' },
-  rejected: { tone: 'error', icon: XCircle, color: 'text-error-500', label: 'Rejected' },
+  rejected: { tone: 'error', icon: XCircle, color: 'text-icon-error', label: 'Rejected' },
   suspended: { tone: 'neutral', icon: Clock, color: 'text-fg-tertiary', label: 'Suspended' },
   expired: { tone: 'neutral', icon: Clock, color: 'text-fg-tertiary', label: 'Expired' },
 };
@@ -101,7 +101,7 @@ export function LicenceLine({ licence, country, locale, onOpen }: { licence: Cel
     );
   }
   return (
-    <p className="mt-1 flex items-center gap-1.5 text-[12px] font-semibold text-warning-800 dark:text-amber-300">
+    <p className="mt-1 flex items-center gap-1.5 text-[12px] font-semibold text-fg-warning">
       <Info size={13} aria-hidden />
       {licence.state === 'expired' ? `License expired${licence.expires_at ? ` · ${fmt(licence.expires_at, locale)}` : ''}` : `No reviewed license for ${country}`}
     </p>
@@ -324,7 +324,7 @@ export function AdminProviderReviewPage() {
                   <Card styleVariant="outlined" className="space-y-2 p-5" data-testid="answered-requests">
                     <h2 className="text-[15px] font-semibold text-fg">Answered requests · waiting for review</h2>
                     {d.answered_requests!.map((r) => (
-                      <div key={r.id} className="flex items-start gap-3 text-[13px]"><Clock size={15} className="mt-0.5 text-info-500" /><span className="min-w-0 flex-1"><span className="font-medium text-fg">{EVIDENCE_LABEL[r.evidence_type] ?? r.evidence_type}{r.country_code ? ` · ${r.country_code}` : ''}{r.service_name ? ` · ${r.service_name}` : ''}</span><span className="block text-[12px] text-fg-tertiary">{r.evidence.original_name ?? 'Document'}{r.evidence.uploaded_at ? ` · uploaded ${fmt(r.evidence.uploaded_at, locale, true)}` : ''} · not reviewed yet</span></span><Button size="sm" variant="ghost" onClick={() => openDocuments([r.evidence.id], null)}>Open document</Button></div>
+                      <div key={r.id} className="flex items-start gap-3 text-[13px]"><Clock size={15} className="mt-0.5 text-icon-info" /><span className="min-w-0 flex-1"><span className="font-medium text-fg">{EVIDENCE_LABEL[r.evidence_type] ?? r.evidence_type}{r.country_code ? ` · ${r.country_code}` : ''}{r.service_name ? ` · ${r.service_name}` : ''}</span><span className="block text-[12px] text-fg-tertiary">{r.evidence.original_name ?? 'Document'}{r.evidence.uploaded_at ? ` · uploaded ${fmt(r.evidence.uploaded_at, locale, true)}` : ''} · not reviewed yet</span></span><Button size="sm" variant="ghost" onClick={() => openDocuments([r.evidence.id], null)}>Open document</Button></div>
                     ))}
                     <p className="text-[12px] text-fg-tertiary">Review each document under Documents / Evidence. An upload is not an approval.</p>
                   </Card>
@@ -398,7 +398,7 @@ function EvidenceDecision({ providerKey, ev, locale, onDone, onRequest }: { prov
         <label className="text-[12px] text-fg-tertiary">Next review<Input type="date" inputSize="sm" value={next} onChange={(e) => setNext(e.target.value)} className="mt-1" /></label>
       </div>
       <label className="block text-[12px] text-fg-tertiary">Note (required for a rejection — the provider reads it)<Textarea inputSize="sm" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className="mt-1" /></label>
-      {err && <p className="text-[12px] text-error-500">{err}</p>}
+      {err && <p className="text-[12px] text-fg-error">{err}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="success" disabled={busy || (ev.source === 'document' && !ev.upload_confirmed)} onClick={() => decide('reviewed')}>Verified</Button>
         <Button size="sm" variant="ghost" disabled={busy} onClick={() => decide('rejected')}>Reject</Button>

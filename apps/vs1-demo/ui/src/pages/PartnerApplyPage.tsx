@@ -112,7 +112,7 @@ export function PartnerApplyPage() {
         }
     };
 
-    const fieldClass = (id: string) => FIELD + (errFor(id) ? ' border-error-500 bg-error-bg placeholder:!text-fg/70' : '');
+    const fieldClass = (id: string) => FIELD + (errFor(id) ? ' border-stroke-error bg-error-bg placeholder:!text-fg/70' : '');
     const aria = (id: string) => (errFor(id) ? { 'aria-invalid': true as const, 'aria-describedby': `${id}-error` } : {});
 
     const toggle = (list: string[], set: (v: string[]) => void) => (v: string) =>
@@ -176,12 +176,12 @@ export function PartnerApplyPage() {
                     {sent ? (
                         <div className="flex flex-col gap-4" role="status">
                             {acknowledged ? (
-                                <div className="flex flex-col gap-2 rounded-xl border border-success-500/30 bg-success-bg p-[22px]">
+                                <div className="flex flex-col gap-2 rounded-xl border border-stroke-success bg-success-bg p-[22px]">
                                     <h2 className="font-copy text-[1.25rem] font-bold leading-snug text-fg">{t('partnerApply.sent.title')}</h2>
                                     <p className="text-body-sm leading-relaxed text-fg">{t('partnerApply.sent.body', { email: email.trim() })}</p>
                                 </div>
                             ) : (
-                                <div className="flex flex-col gap-2 rounded-xl border border-warning-500/30 bg-warning-bg p-[22px]">
+                                <div className="flex flex-col gap-2 rounded-xl border border-stroke-warning bg-warning-bg p-[22px]">
                                     <h2 className="font-copy text-[1.25rem] font-bold leading-snug text-fg">{t('partnerApply.sent.title')}</h2>
                                     <p className="text-body-sm leading-relaxed text-fg">{t('contactSend.ackFailed', { email: email.trim() })}</p>
                                 </div>
@@ -262,7 +262,7 @@ export function PartnerApplyPage() {
                                 <input id="pa-hp" name="website_hp" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} />
                             </div>
 
-                            {fieldError && <p role="alert" className="mt-5 text-body-2xs leading-snug text-error-700 dark:text-red-400">{fieldError}</p>}
+                            {fieldError && <p role="alert" className="mt-5 text-body-2xs leading-snug text-fg-error">{fieldError}</p>}
                             {status === 'failed' && failure && (
                                 <div className="mt-5"><SendFailed kind="application" failure={failure.kind} error={failure.error} /></div>
                             )}
@@ -293,5 +293,5 @@ export function PartnerApplyPage() {
 /** Der Satz am Feld — dieselbe Meldung wie in der Zusammenfassung. */
 function FieldError({ e }: { e: FormError | undefined }) {
     if (!e) return null;
-    return <p id={`${e.id}-error`} className="mt-1.5 text-body-3xs leading-snug text-error-700 dark:text-red-300">{e.message}</p>;
+    return <p id={`${e.id}-error`} className="mt-1.5 text-body-3xs leading-snug text-fg-error">{e.message}</p>;
 }

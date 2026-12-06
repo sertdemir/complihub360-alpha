@@ -201,6 +201,14 @@
        gold-800 (#6a5b1e) ab, das AA zwar hielt, aber als Oliv-Braun aus der
        Messing-Familie fiel. Ueberall nutzen, wo Gold Kleintext traegt. */
     --color-text-accent-strong: var(--gold-brand-deep);
+    /* Statustext auf neutralem Grund (Compass color/text/{status}), gebaut
+       06.12.2026: Fehlertext unter einem Feld, Warn-Eyebrow, Trend in einer
+       Kennzahl. NICHT auf einer Statusflaeche: dort steht der Text in
+       --color-text-primary (Wahl 1A), der Ton liegt in Flaeche und Kontur. */
+    --color-text-success: 4 122 82;              /* #047A52 */
+    --color-text-warning: 180 83 9;              /* #B45309 */
+    --color-text-error: 185 28 28;               /* #B91C1C */
+    --color-text-info: 10 90 176;                /* #0A5AB0 */
     /* Gold emphasis on the always-dark brand panel. Fixed in both themes on
        purpose: --color-text-accent-emphasis traegt das Logo-Gold #C5913B, das
        auf diesem tiefen Petrol nur 3,51:1 misst — genug fuer ein Display-Wort,
@@ -482,6 +490,10 @@
        Karte, waehrend das Logo-Gold 5,23 haelt — der Strong-Stop und der
        Emphasis-Stop fallen hier also zusammen. */
     --color-text-accent-strong: var(--gold-brand);
+    --color-text-success: 52 211 145;            /* #34D391 */
+    --color-text-warning: 251 191 36;            /* #FBBF24 */
+    --color-text-error: 248 113 113;             /* #F87171 */
+    --color-text-info: 44 143 243;               /* #2C8FF3 */
     --color-border-default: 55 65 81;
     --color-border-subtle: 42 51 64;
     /* Dunkel: Pergament statt Teal — Tinte waere auf Slate unsichtbar (1,02:1);

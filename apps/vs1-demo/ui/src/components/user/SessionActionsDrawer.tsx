@@ -98,7 +98,7 @@ export function SessionActionsDrawer({ target, onClose, onChanged }: SessionActi
                     if (e.key === 'Enter') { e.preventDefault(); rename(); }
                   }}
                   className={'w-full rounded-lg border bg-elevate/5 px-3 py-2 text-[13px] text-fg outline-none placeholder:text-fg-tertiary focus:border-fg-brand '
-                    + (nameError ? 'border-error-500' : 'border-elevate/10')}
+                    + (nameError ? 'border-stroke-error' : 'border-elevate/10')}
                   placeholder={t('riskMapActions.namePlaceholder')}
                   {...errorAria('session-rename', !!nameError)}
                 />
@@ -135,7 +135,7 @@ export function SessionActionsDrawer({ target, onClose, onChanged }: SessionActi
           )}
 
           {done && <p className="rounded-md border border-fg-brand/30 bg-fg-brand/10 px-3 py-2 text-[12px] text-fg-secondary">{done}</p>}
-          {error && <p role="alert" className="rounded-lg border border-error-500/30 bg-error-500/10 px-3 py-2 text-[12px] text-error-500">{error}</p>}
+          {error && <p role="alert" className="rounded-lg border border-stroke-error bg-error-bg px-3 py-2 text-[12px] text-fg">{error}</p>}
         </div>
       )}
     </Drawer>

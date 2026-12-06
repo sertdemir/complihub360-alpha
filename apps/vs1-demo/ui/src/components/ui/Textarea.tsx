@@ -31,7 +31,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         SIZE[inputSize],
         variant === 'filled' ? 'bg-surface-secondary' : 'bg-surface',
         error
-          ? 'border-error-500 bg-error-bg placeholder:text-fg/70 focus:ring-2 focus:ring-inset focus:ring-error-500/40'
+          ? 'border-stroke-error bg-error-bg placeholder:text-fg/70 focus:ring-2 focus:ring-inset focus:ring-stroke-error/40'
           : 'border-stroke focus:border-stroke-focus focus:ring-2 focus:ring-inset focus:ring-stroke-focus/35',
         disabled && 'cursor-not-allowed bg-neutral-100 opacity-60 dark:bg-white/[0.04]',
         className,

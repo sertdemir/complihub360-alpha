@@ -133,7 +133,7 @@ export function AvailabilityPanel() {
               {w.length < 3 && (
                 <button type="button" className="text-[12px] font-medium text-fg-brand hover:underline" onClick={() => addWindow(d)}>{t('settings.availability.addWindow')}</button>
               )}
-              {bad && <span id={`avail-${d}-error`} className="basis-full text-[11px] text-error-700 dark:text-red-300">{t('settings.availability.invalid')}</span>}
+              {bad && <span id={`avail-${d}-error`} className="basis-full text-[11px] text-fg-error">{t('settings.availability.invalid')}</span>}
             </div>
           );
         })}
@@ -143,7 +143,7 @@ export function AvailabilityPanel() {
         <p className="max-w-[560px] text-[11px] leading-relaxed text-fg-tertiary">{t('settings.availability.note')}</p>
         <div className="flex items-center gap-3">
           {saved === 'done' && <span className="text-[12px] text-fg-brand">{t('settings.availability.saved')}</span>}
-          {saved === 'error' && <span className="text-[12px] text-error-500">{t('settings.availability.saveFailed')}</span>}
+          {saved === 'error' && <span className="text-[12px] text-fg-error">{t('settings.availability.saveFailed')}</span>}
           {loadFailed && (
             <>
               <span className="text-[12px] text-fg-secondary">{t('common:states.partner.profileUnavailable')}</span>

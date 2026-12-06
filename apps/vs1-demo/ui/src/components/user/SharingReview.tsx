@@ -153,7 +153,7 @@ export function SharingReviewDialog({ open, onGoBack, onConfirm, sending, ack, r
           ))}
         </ul>
       )}
-      <div className={'mt-4 rounded-lg border px-3.5 py-3 ' + (error ? 'border-error-500' : 'border-stroke')}>
+      <div className={'mt-4 rounded-lg border px-3.5 py-3 ' + (error ? 'border-stroke-error' : 'border-stroke')}>
         <Checkbox
           ref={boxRef}
           checked={checked}
@@ -163,7 +163,7 @@ export function SharingReviewDialog({ open, onGoBack, onConfirm, sending, ack, r
           label={<span className="text-body-sm font-semibold">{t('common:states.sharingReview.confirmation')}</span>}
         />
         {error && (
-          <p id="sharing-confirm-error" role="alert" className="mt-2 text-body-3xs text-error-700 dark:text-error-300">
+          <p id="sharing-confirm-error" role="alert" className="mt-2 text-body-3xs text-fg-error">
             {t('results:sharing.confirmRequired')}
           </p>
         )}

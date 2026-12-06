@@ -498,7 +498,7 @@ export function TerminePage() {
   );
 
   const kopf = (key: string, n: number, warn = false) => (
-    <p className={`text-[11px] font-semibold uppercase tracking-[0.05em] ${warn ? 'text-warning-800 dark:text-amber-300' : 'text-fg-tertiary'}`}>
+    <p className={`text-[11px] font-semibold uppercase tracking-[0.05em] ${warn ? 'text-fg-warning' : 'text-fg-tertiary'}`}>
       {t(key)} · {n}
     </p>
   );

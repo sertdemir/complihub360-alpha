@@ -33,9 +33,9 @@ export function FormErrorSummary({ errors, className = '' }: { errors: FormError
   const { t } = useTranslation(['common']);
   if (!errors.length) return null;
   return (
-    <div role="alert" className={`rounded-lg border border-error-500/60 bg-error-bg px-4 py-3 ${className}`}>
+    <div role="alert" className={`rounded-lg border border-stroke-error bg-error-bg px-4 py-3 ${className}`}>
       <p className="flex items-center gap-2 text-body-sm font-bold text-fg">
-        <AlertCircle size={16} className="shrink-0 text-error-700 dark:text-red-300" aria-hidden />
+        <AlertCircle size={16} className="shrink-0 text-icon-error" aria-hidden />
         {t('common:states.formErrorSummary.heading')}
       </p>
       <p className="mt-1 text-body-3xs leading-relaxed text-fg">{t('common:states.formErrorSummary.message')}</p>

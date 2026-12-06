@@ -269,7 +269,7 @@ function Detail({ p, ctx, areaLabel, reviews, slots, booking, entered, locale, o
     if (markets.length) {
       const missing = markets.filter((m) => !covered.has(m));
       lage.push(
-        <strong key="m" className={missing.length ? 'text-error-700 dark:text-error-300' : 'text-fg-accent-strong'}>
+        <strong key="m" className={missing.length ? 'text-fg-error' : 'text-fg-accent-strong'}>
           {missing.length
             ? t('detail.lageMarketsPartial', { covered: coveredCount, total: markets.length, count: markets.length, missing: missing.join(' · ') })
             : t('detail.lageMarketsAll', { count: markets.length })}
@@ -883,7 +883,7 @@ function AppointmentRail({ booking, locale, onBook }: { booking: UserBooking; lo
 function RevealedNotice({ className = '' }: { className?: string }) {
   const { t } = useTranslation('results');
   return (
-    <div className={`flex items-start gap-2.5 rounded-lg border border-success-200 bg-success-50 px-3.5 py-3 dark:border-emerald-400/30 dark:bg-emerald-500/10 ${className}`}>
+    <div className={`flex items-start gap-2.5 rounded-lg border border-stroke-success bg-success-bg px-3.5 py-3 ${className}`}>
       <ShieldCheck size={16} className="mt-[1px] shrink-0 text-success-700 dark:text-emerald-300" aria-hidden />
       <p className="text-body-3xs leading-relaxed text-fg-secondary">
         <span className="font-bold text-fg">{t('detail.revealedTitle')}</span>{' '}

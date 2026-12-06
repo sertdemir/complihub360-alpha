@@ -177,7 +177,7 @@ export function HelpDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         <div className="space-y-3 rounded-lg border border-elevate/10 p-4" data-section="ticket">
           <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-fg-tertiary">{t('helpDrawer.ticketTitle')}</p>
           {state === 'sent' ? (
-            <div role="status" className="space-y-1 rounded-lg border border-success-500/30 bg-success-bg px-4 py-3 text-[13px]">
+            <div role="status" className="space-y-1 rounded-lg border border-stroke-success bg-success-bg px-4 py-3 text-[13px]">
               <p className="font-semibold text-fg">{t('helpDrawer.sentTitle')}</p>
               <p className="text-fg">{t('helpDrawer.sentBody', { reference: reference ?? '' })}</p>
               <button type="button" className="text-[12px] font-medium text-fg underline underline-offset-2 hover:no-underline" onClick={() => setState('idle')}>{t('helpDrawer.another')}</button>
@@ -198,7 +198,7 @@ export function HelpDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                 <FieldError id="help-message" alert message={messageError ? t('helpDrawer.messageTooShort') : null} />
               </div>
               {!senderReady && <p id="help-no-sender" className="text-[12px] text-fg-tertiary">{t('helpDrawer.noEmail')}</p>}
-              {state === 'failed' && failure && <p role="alert" className="text-[12px] text-error-500">{t(`helpDrawer.failed.${failure}`)}</p>}
+              {state === 'failed' && failure && <p role="alert" className="text-[12px] text-fg-error">{t(`helpDrawer.failed.${failure}`)}</p>}
               <div className="flex items-start justify-between gap-3">
                 <p className="max-w-[260px] text-[11px] leading-relaxed text-fg-tertiary">{t('helpDrawer.note')}</p>
                 <Button size="sm" onClick={send} disabled={!senderReady} aria-describedby={senderReady ? undefined : 'help-no-sender'} loading={state === 'sending'}>{t('helpDrawer.send')}</Button>

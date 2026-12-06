@@ -35,7 +35,7 @@ import { CONTACT_INBOX, EMAIL_RE, failureOf, invalidFieldOf, sendContact, type S
 /** Wie in LegalPages.tsx: sichtbar offen, nicht heimlich erfunden. */
 function Placeholder({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded bg-warning-bg px-1.5 py-0.5 font-mono text-[0.85em] text-fg ring-1 ring-inset ring-warning-500/30">
+    <span className="rounded bg-warning-bg px-1.5 py-0.5 font-mono text-[0.85em] text-fg ring-1 ring-inset ring-stroke-warning">
       [{children}]
     </span>
   );
@@ -232,7 +232,7 @@ export function ContactPage() {
                 {status === 'sent' ? (
                   <div className="flex flex-col gap-5" role="status">
                     {acknowledged ? (
-                      <div className="flex flex-col gap-2.5 rounded-xl border border-success-500/30 bg-success-bg px-[18px] py-[15px]">
+                      <div className="flex flex-col gap-2.5 rounded-xl border border-stroke-success bg-success-bg px-[18px] py-[15px]">
                         <p className="font-copy text-[1.125rem] font-bold text-fg">{t('contact.sent.title')}</p>
                         <p className="text-body-sm leading-relaxed text-fg">{t('contact.sent.body', { email: sentTo })}</p>
                         {/* A3: die Schritte aus K4 — Schritt 1 ist erledigt. */}
@@ -257,7 +257,7 @@ export function ContactPage() {
                     ) : (
                       // Angekommen, aber die Bestaetigung ging nicht raus —
                       // dann steht dort kein Haken, sondern der Hinweis.
-                      <div className="flex flex-col gap-2 rounded-xl border border-warning-500/30 bg-warning-bg px-[18px] py-[15px]">
+                      <div className="flex flex-col gap-2 rounded-xl border border-stroke-warning bg-warning-bg px-[18px] py-[15px]">
                         <p className="font-copy text-[1.125rem] font-bold text-fg">{t('contact.sent.title')}</p>
                         <p className="text-body-sm leading-relaxed text-fg">{t('contactSend.ackFailed', { email: sentTo })}</p>
                       </div>

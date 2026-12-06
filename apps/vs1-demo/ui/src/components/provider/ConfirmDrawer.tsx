@@ -87,12 +87,12 @@ export function ConfirmDrawer({ spec, onClose, labels }: { spec: ConfirmSpec | n
     >
       {spec && (
         <div className="space-y-4">
-          <div className="flex items-start gap-3 rounded-lg border border-error-500/25 bg-error-500/[0.06] px-4 py-3">
-            <TriangleAlert size={16} className="mt-0.5 shrink-0 text-error-500" />
+          <div className="flex items-start gap-3 rounded-lg border border-stroke-error bg-error-bg px-4 py-3">
+            <TriangleAlert size={16} className="mt-0.5 shrink-0 text-icon-error" />
             <p className="text-[12px] leading-relaxed text-fg-secondary">{spec.consequence}</p>
           </div>
           {failed && spec.failure && (
-            <p role="alert" className="text-[12px] leading-relaxed text-error-700 dark:text-red-300">{spec.failure}</p>
+            <p role="alert" className="text-[12px] leading-relaxed text-fg-error">{spec.failure}</p>
           )}
           {spec.keyword && (
             <div>
@@ -103,7 +103,7 @@ export function ConfirmDrawer({ spec, onClose, labels }: { spec: ConfirmSpec | n
                 id="confirm-keyword"
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
-                className="w-full rounded-lg border border-elevate/10 bg-elevate/5 px-3 py-2 text-[13px] text-fg outline-none placeholder:text-fg-tertiary focus:border-error-500"
+                className="w-full rounded-lg border border-elevate/10 bg-elevate/5 px-3 py-2 text-[13px] text-fg outline-none placeholder:text-fg-tertiary focus:border-stroke-error"
                 placeholder={spec.keyword}
               />
             </div>

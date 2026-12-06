@@ -158,7 +158,7 @@ export function BillingPage() {
             Angst, die Spec A §14 ohnehin ausschliesst: die Sichtbarkeit
             bleibt unberuehrt. */}
         {!!readiness?.invoices_in_grace && readiness.blocks_at && (
-          <section className="rounded-xl border border-warning-500/50 bg-warning-50 px-5 py-4 dark:bg-warning-950/30" aria-labelledby="billing-grace">
+          <section className="rounded-xl border border-stroke-warning bg-warning-bg px-5 py-4" aria-labelledby="billing-grace">
             <h2 id="billing-grace" className="text-[15px] font-semibold text-fg">
               {t(readiness.invoices_in_grace === 1 ? 'billing.graceTitleOne' : 'billing.graceTitleMany', { n: readiness.invoices_in_grace })}
             </h2>
@@ -181,8 +181,8 @@ export function BillingPage() {
             Weg zur Behebung; bereit ist eine Zeile. */}
         {readiness && (
           readiness.ready ? (
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-success-500/40 bg-success-50 px-5 py-3.5 dark:bg-success-950/30">
-              <span className="text-[16px] font-bold text-success-700 dark:text-emerald-300" aria-hidden>✓</span>
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-stroke-success bg-success-bg px-5 py-3.5">
+              <span className="text-[16px] font-bold text-fg" aria-hidden>✓</span>
               <div className="min-w-0 flex-1">
                 <p className="text-[13px] font-semibold text-fg">{t('billing.readyTitle')}</p>
                 {cardConfirmed && <p role="status" className="text-[12px] text-fg">{t('billing.recheck.cleared')}</p>}
@@ -199,7 +199,7 @@ export function BillingPage() {
               </div>
             </div>
           ) : (
-            <section className="rounded-xl border border-warning-500/50 bg-warning-50 px-5 py-4 dark:bg-warning-950/30" aria-labelledby="billing-readiness">
+            <section className="rounded-xl border border-stroke-warning bg-warning-bg px-5 py-4" aria-labelledby="billing-readiness">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <h2 id="billing-readiness" className="text-[15px] font-semibold text-fg">{t('billing.blockedTitle')}</h2>
                 <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-fg-tertiary">
@@ -209,7 +209,7 @@ export function BillingPage() {
               <ul className="mt-3 space-y-1.5">
                 {readiness.reasons.map((r) => (
                   <li key={r} className="flex items-start gap-2 text-[13px] text-fg">
-                    <span className="mt-[1px] font-bold text-warning-800 dark:text-warning-300" aria-hidden>!</span>
+                    <span className="mt-[1px] font-bold text-fg" aria-hidden>!</span>
                     {/* Bei payment_failed erklaeren die beiden Wege darunter den Rest. */}
                     <span>{r === 'payment_failed' ? t('billing.recheck.failedLine') : t(`billing.reason.${r}`)}</span>
                   </li>
@@ -326,8 +326,8 @@ export function BillingPage() {
             {(preview.credit_applied_cents ?? 0) > 0 && (
               <div className="border-b border-stroke px-5 py-3 text-[13px]">
                 <div className="flex items-center justify-between">
-                  <span className="min-w-0 truncate font-semibold text-success-700 dark:text-emerald-300">{t('billing.creditLine', { count: preview.credits?.length ?? 1 })}</span>
-                  <span className="ml-4 shrink-0 font-semibold tabular-nums text-success-700 dark:text-emerald-300">− {money(preview.credit_applied_cents ?? 0, cur)}</span>
+                  <span className="min-w-0 truncate font-semibold text-fg-success">{t('billing.creditLine', { count: preview.credits?.length ?? 1 })}</span>
+                  <span className="ml-4 shrink-0 font-semibold tabular-nums text-fg-success">− {money(preview.credit_applied_cents ?? 0, cur)}</span>
                 </div>
                 {(preview.credits ?? []).map((c) => (
                   <p key={c.id} className="mt-1 pl-4 text-[11.5px] text-fg-tertiary">

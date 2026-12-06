@@ -160,8 +160,8 @@ export function KpiRing({ title, sub, chip, value, segs, on, format, basis, tren
 // lib/performanceTrend.ts; hier nur die Form. Gelb statt Rot: ein schlechterer
 // Wert ist eine Beobachtung, kein Alarm (DNA).
 const TREND_TONE: Record<'better' | 'worse' | 'same', string> = {
-  better: 'text-success-700 dark:text-emerald-300',
-  worse: 'text-warning-800 dark:text-amber-300',
+  better: 'text-fg-success',
+  worse: 'text-fg-warning',
   same: 'text-fg-tertiary',
 };
 export function TrendDelta({ direction, tone, delta, compare }: {

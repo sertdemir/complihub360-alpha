@@ -98,7 +98,7 @@ function Switcher() {
               );
             })}
           </ul>
-          {note && <p className="px-2 pt-2 text-[12px] text-error-500">{note}</p>}
+          {note && <p className="px-2 pt-2 text-[12px] text-fg-error">{note}</p>}
           <button type="button" onClick={addAccount} className="mt-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-fg-brand hover:bg-surface-secondary">
             <Plus size={14} /> Weiteres Konto anmelden
           </button>

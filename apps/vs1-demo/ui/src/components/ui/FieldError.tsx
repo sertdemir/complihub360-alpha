@@ -22,7 +22,7 @@ export function FieldError({ id, message, alert = false, className = '' }: {
     <p
       id={`${id}-error`}
       role={alert ? 'alert' : undefined}
-      className={`mt-1.5 text-body-3xs leading-snug text-error-700 dark:text-red-300 ${className}`}
+      className={`mt-1.5 text-body-3xs leading-snug text-fg-error ${className}`}
     >
       {message}
     </p>
@@ -37,4 +37,4 @@ export function errorAria(id: string, hasError: boolean) {
 /** Rahmen und Flaeche eines fehlerhaften Feldes — wie auf der Bewerbungsseite.
  *  Mit `!`: die Feld-Klassen der Seiten (border-stroke, bg-surface, focus:…)
  *  stehen im CSS spaeter und gewaennen sonst — der Rahmen bliebe grau. */
-export const FIELD_ERROR_CLASS = ' !border-error-500 !bg-error-bg focus:!ring-error-500/40 placeholder:!text-fg/70';
+export const FIELD_ERROR_CLASS = ' !border-stroke-error !bg-error-bg focus:!ring-stroke-error/40 placeholder:!text-fg/70';

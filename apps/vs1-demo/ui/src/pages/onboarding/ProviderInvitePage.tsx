@@ -159,13 +159,13 @@ export function ProviderInvitePage() {
                             </div>
                             <input id="invite-password" type={show ? 'text' : 'password'} value={password} onChange={(e) => { setPassword(e.target.value); if (failure === 'weak') setFailure(null); }} autoComplete="new-password" minLength={PASSWORD_MIN}
                                 aria-invalid={fieldError ? true : undefined} aria-describedby={fieldError ? 'invite-password-error' : 'invite-password-hint'}
-                                className={FIELD + (fieldError ? ' border-error-500 bg-error-bg placeholder:!text-fg/70' : '')} />
+                                className={FIELD + (fieldError ? ' border-stroke-error bg-error-bg placeholder:!text-fg/70' : '')} />
                             {fieldError
-                                ? <p id="invite-password-error" className="mt-1.5 text-body-3xs leading-snug text-error-700 dark:text-red-300">{fieldError}</p>
+                                ? <p id="invite-password-error" className="mt-1.5 text-body-3xs leading-snug text-fg-error">{fieldError}</p>
                                 : <p id="invite-password-hint" className="mt-1.5 text-body-3xs leading-snug text-fg-tertiary">{t('invite.passwordHint', { min: PASSWORD_MIN })}</p>}
 
                             {failure && failure !== 'weak' && (
-                                <div role="alert" data-failure={failure} className="mt-5 rounded-lg border border-warning-500/30 bg-warning-bg px-4 py-3 text-body-xs leading-relaxed text-fg">
+                                <div role="alert" data-failure={failure} className="mt-5 rounded-lg border border-stroke-warning bg-warning-bg px-4 py-3 text-body-xs leading-relaxed text-fg">
                                     {t(`invite.failure.${failure}`)}
                                     {failure === 'signin' && (
                                         <button type="button" onClick={() => navigate(`/${lang}/login`)} className="ml-1 font-semibold underline">{t('invite.signIn')}</button>

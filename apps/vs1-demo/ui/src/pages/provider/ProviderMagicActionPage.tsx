@@ -146,7 +146,7 @@ export function ProviderMagicActionPage() {
                   placeholder={t('magicAction.replyPlaceholder')}
                   aria-label={t('magicAction.replyTitle')}
                   className={'mt-4 w-full resize-none rounded-lg border bg-elevate/5 px-3 py-2.5 text-[13px] text-fg placeholder:text-fg-tertiary focus:border-fg-brand focus:outline-none '
-                    + (replyError ? 'border-error-500' : 'border-elevate/10')}
+                    + (replyError ? 'border-stroke-error' : 'border-elevate/10')}
                   {...errorAria('magic-reply', !!replyError)}
                 />
                 <FieldError id="magic-reply" message={replyError} alert />

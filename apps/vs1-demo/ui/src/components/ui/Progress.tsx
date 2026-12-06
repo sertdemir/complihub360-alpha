@@ -7,17 +7,17 @@ import { useInViewOnce } from '../../lib/useInViewOnce';
 // Petrol (brand) fill on a neutral track. Light + dark.
 
 // Compass ProgressBar set 538:2 — Size × Color × State (Default / Indeterminate).
-// Opacity on CSS-var colors is broken in this DS, so non-brand colors use STATIC
-// tailwind colors (emerald/amber/red/sky -500, dark -400).
+// Die Statusfarben kommen aus color/icon/{status} (hell die 500er, dunkel die
+// 400er Stufe), dieselben Tokens wie Punkt und Icon.
 export type ProgressColor = 'brand' | 'accent' | 'success' | 'warning' | 'error' | 'info';
 
 const PROGRESS_FILL: Record<ProgressColor, string> = {
   brand: 'bg-brand',
   accent: 'bg-[#d4af37]',
-  success: 'bg-emerald-500 dark:bg-emerald-400',
-  warning: 'bg-amber-500 dark:bg-amber-400',
-  error: 'bg-red-500 dark:bg-red-400',
-  info: 'bg-sky-500 dark:bg-sky-400',
+  success: 'bg-icon-success',
+  warning: 'bg-icon-warning',
+  error: 'bg-icon-error',
+  info: 'bg-icon-info',
 };
 
 // Keyframe for the indeterminate sliding bar — injected once (no tailwind config change).

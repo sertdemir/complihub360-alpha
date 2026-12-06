@@ -251,7 +251,7 @@ export function SubscriptionPage() {
               Monetarisierungsmarke. Es steht NEBEN dem laufenden Tarif, nicht
               an seiner Stelle — bis zum Stichtag aendert sich nichts. */}
           {vorgemerkt && (
-            <div className="flex max-w-[760px] flex-wrap items-center gap-4 rounded-xl border border-info-500/40 bg-info-50 px-5 py-4 dark:bg-info-950/30">
+            <div className="flex max-w-[760px] flex-wrap items-center gap-4 rounded-xl border border-stroke-info bg-info-bg px-5 py-4">
               <div className="min-w-[320px] flex-1">
                 <p className="text-[14px] font-semibold text-fg">
                   {vorgemerkt.action === 'cancellation'
@@ -272,8 +272,8 @@ export function SubscriptionPage() {
           )}
 
           {started && (
-            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-success-500/40 bg-success-50 px-5 py-3.5 dark:bg-success-950/30">
-              <span className="text-[16px] font-bold text-success-700 dark:text-success-300" aria-hidden>✓</span>
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-stroke-success bg-success-bg px-5 py-3.5">
+              <span className="text-[16px] font-bold text-fg" aria-hidden>✓</span>
               <p className="text-[13px] text-fg">{t('subscription.startedNote')}</p>
             </div>
           )}
@@ -417,7 +417,7 @@ export function SubscriptionPage() {
               <li>{t('subscription.manage.factRanking')}</li>
             </ul>
 
-            {planFehler && <p role="alert" className="text-[13px] text-error-700 dark:text-error-300">{fehlerText(planFehler)}</p>}
+            {planFehler && <p role="alert" className="text-[13px] text-fg-error">{fehlerText(planFehler)}</p>}
           </div>
         </Modal>
 
@@ -460,7 +460,7 @@ export function SubscriptionPage() {
                 className="w-full rounded-md border border-stroke bg-surface px-3 py-2 text-[13px] leading-relaxed text-fg"
               />
             </div>
-            {planFehler && <p role="alert" className="text-[13px] text-error-700 dark:text-error-300">{fehlerText(planFehler)}</p>}
+            {planFehler && <p role="alert" className="text-[13px] text-fg-error">{fehlerText(planFehler)}</p>}
           </div>
         </Modal>
       </ProviderShell>
@@ -619,7 +619,7 @@ export function SubscriptionPage() {
                   </div>
                 ))}
               </dl>
-              <div className="rounded-lg border border-warning-500/50 bg-warning-50 px-4 py-3 dark:bg-warning-950/30">
+              <div className="rounded-lg border border-stroke-warning bg-warning-bg px-4 py-3">
                 <p className="text-[13px] font-semibold text-fg">{t('subscription.notBookableTitle')}</p>
                 <p className="mt-0.5 text-[12px] leading-relaxed text-fg-secondary">{t('subscription.notBookableBody')}</p>
               </div>

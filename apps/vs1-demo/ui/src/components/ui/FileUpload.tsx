@@ -191,7 +191,7 @@ export function FileUpload({
       {errors.length > 0 && (
         <ul className="mt-2 space-y-1">
           {errors.map((msg, i) => (
-            <li key={i} className="text-[12px] text-error-700 dark:text-red-400">
+            <li key={i} className="text-[12px] text-fg-error">
               {msg}
             </li>
           ))}
