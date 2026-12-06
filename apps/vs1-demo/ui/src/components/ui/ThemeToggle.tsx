@@ -29,7 +29,7 @@ export function ThemeToggle({ inverse = false, className = '', size = 38, iconSi
         'grid place-items-center rounded-md transition-colors ' +
         (inverse
           ? 'text-fg-inverse/80 hover:text-fg-inverse hover:bg-white/10'
-          : 'text-fg-secondary hover:text-fg hover:bg-surface-secondary') +
+          : 'text-fg-secondary hover:text-fg hover:bg-surface-hover') +
         ' ' +
         className
       }

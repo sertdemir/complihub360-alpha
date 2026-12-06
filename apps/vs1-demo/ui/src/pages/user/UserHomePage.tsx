@@ -575,7 +575,7 @@ export function UserHomePage() {
                           {/* Hover-Flaeche (Compass Session Row, 05.12.2026): die ganze Zeile ist
                               klickbar, die Flaeche zeigt das. -mx-3/px-3 laesst sie je 12 px
                               ueber die Inhaltskante ragen, die Spalten bleiben buendig. */}
-                          <button type="button" onClick={() => oeffneSitzung(x.id)} className={SESS_GRID + ' group -mx-3 w-[calc(100%+1.5rem)] rounded-lg px-3 py-3.5 text-left transition-colors hover:bg-surface-secondary'}>
+                          <button type="button" onClick={() => oeffneSitzung(x.id)} className={SESS_GRID + ' group -mx-3 w-[calc(100%+1.5rem)] rounded-lg px-3 py-3.5 text-left transition-colors hover:bg-surface-hover'}>
                             <span className="min-w-0">
                               <span className="block truncate text-body-xs font-bold text-fg">{sitzungName(x)}</span>
                               <span className="block truncate text-body-3xs text-fg-tertiary">{sitzungUnter(x)}</span>

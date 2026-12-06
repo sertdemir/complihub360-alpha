@@ -59,7 +59,7 @@ export function ActionMenu({ label, items, align = 'end', className = '' }: {
               className={`block w-full rounded-md px-3 py-2 text-left text-[13px] transition-colors ${
                 i.danger
                   ? 'text-fg-error hover:bg-error-bg hover:text-fg'
-                  : 'text-fg hover:bg-surface-secondary'
+                  : 'text-fg hover:bg-surface-hover'
               }`}
             >
               {i.label}

@@ -250,7 +250,7 @@ function DomainView({ slug }: { slug: DomainSlug }) {
                             title={tip}
                             onClick={() => navigate(`/${locale}/results?session=${session.id}`)}
                             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate(`/${locale}/results?session=${session.id}`); } }}
-                            className={'grid cursor-pointer items-center gap-2 py-2.5 transition-colors hover:bg-surface-secondary/60 ' + (i < open.length - 1 ? 'border-b border-stroke-subtle' : '')}
+                            className={'grid cursor-pointer items-center gap-2 py-2.5 transition-colors hover:bg-surface-hover/60 ' + (i < open.length - 1 ? 'border-b border-stroke-subtle' : '')}
                             style={{ gridTemplateColumns: `minmax(0,1fr) repeat(${markets.length}, 56px) 170px` }}
                           >
                             <span className="min-w-0 truncate text-body-xs font-bold text-fg">

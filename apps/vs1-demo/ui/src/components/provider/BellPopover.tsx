@@ -73,7 +73,7 @@ export function BellPopover({ unread, onAllRead }: BellPopoverProps) {
         key={i.id}
         type="button"
         onClick={() => openItem(i)}
-        className="flex w-full items-start gap-2.5 px-4 py-2.5 text-left transition-colors hover:bg-surface-secondary"
+        className="flex w-full items-start gap-2.5 px-4 py-2.5 text-left transition-colors hover:bg-surface-hover"
       >
         <span className={cn('mt-1.5 h-[7px] w-[7px] shrink-0 rounded-full', i.unread ? 'bg-fg-brand' : 'bg-transparent')} aria-hidden />
         <span className="min-w-0 flex-1">

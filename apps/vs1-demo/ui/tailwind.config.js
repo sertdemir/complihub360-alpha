@@ -105,6 +105,8 @@ export default {
                     DEFAULT: 'rgb(var(--color-bg-primary) / <alpha-value>)',
                     secondary: 'rgb(var(--color-bg-secondary) / <alpha-value>)',
                     tertiary: 'rgb(var(--color-bg-tertiary) / <alpha-value>)',
+                    /* Hover-Flaeche fuer Zeilen, Menues, Tabs, Icon-Knoepfe. Figma: color/bg/hover. */
+                    hover: 'rgb(var(--color-bg-hover) / <alpha-value>)',
                     inverse: 'rgb(var(--color-bg-inverse) / <alpha-value>)',
                 },
                 fg: {

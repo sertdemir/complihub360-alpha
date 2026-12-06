@@ -236,7 +236,7 @@ export function AdminProviderReviewPage() {
                     <thead className="bg-surface-secondary text-[11px] font-semibold uppercase tracking-[0.08em] text-fg-tertiary"><tr>{['Document', 'Country', 'Service', 'File', 'Review status'].map((h) => <th key={h} className="px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
                     <tbody>
                       {listed.map((e) => (
-                        <tr key={e.id} data-testid="document-row" aria-selected={selected === e.id} className={cn('border-t border-stroke-subtle align-top', selected === e.id ? 'bg-selected/10' : 'hover:bg-surface-secondary')}>
+                        <tr key={e.id} data-testid="document-row" aria-selected={selected === e.id} className={cn('border-t border-stroke-subtle align-top', selected === e.id ? 'bg-selected/10' : 'hover:bg-surface-hover')}>
                           <td className="px-3 py-2.5"><button type="button" onClick={() => setSelected(e.id)} className="flex items-center gap-2 text-left font-medium text-fg underline-offset-2 hover:underline"><FileText size={14} className="shrink-0 text-fg-tertiary" aria-hidden />{EVIDENCE_LABEL[e.evidence_type] ?? e.evidence_type}</button></td>
                           <td className="px-3 py-2.5 text-fg-secondary">{e.supports_countries?.length ? e.supports_countries.join(', ') : 'All'}</td>
                           <td className="px-3 py-2.5 text-fg-secondary">{e.supports_service_codes?.length ? e.supports_service_codes.map(serviceName).join(', ') : 'All'}</td>

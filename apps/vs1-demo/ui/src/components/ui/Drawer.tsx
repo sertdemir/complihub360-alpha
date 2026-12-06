@@ -138,7 +138,7 @@ export function Drawer({ open, onClose, side = 'right', size = 'md', title, eyeb
                       type="button"
                       onClick={onBack}
                       aria-label={backLabel}
-                      className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-fg-secondary transition-colors hover:bg-surface-secondary hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus"
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-fg-secondary transition-colors hover:bg-surface-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus"
                     >
                       <ArrowLeft size={20} aria-hidden />
                     </button>
@@ -152,7 +152,7 @@ export function Drawer({ open, onClose, side = 'right', size = 'md', title, eyeb
                     type="button"
                     onClick={onClose}
                     aria-label={closeLabel}
-                    className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-lg text-fg-secondary transition-colors hover:bg-surface-secondary hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus"
+                    className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-lg text-fg-secondary transition-colors hover:bg-surface-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus"
                   >
                     <X size={20} aria-hidden />
                   </button>
@@ -167,7 +167,7 @@ export function Drawer({ open, onClose, side = 'right', size = 'md', title, eyeb
                   <button
                     onClick={onClose}
                     aria-label={closeLabel}
-                    className="-mr-2 shrink-0 rounded-md p-1.5 text-fg-tertiary transition-colors hover:bg-surface-secondary hover:text-fg"
+                    className="-mr-2 shrink-0 rounded-md p-1.5 text-fg-tertiary transition-colors hover:bg-surface-hover hover:text-fg"
                   >
                     <X size={20} />
                   </button>

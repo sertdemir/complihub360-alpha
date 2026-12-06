@@ -133,7 +133,7 @@ export function WorkspaceMobileBar({
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls={panelId}
-          className="ml-0.5 flex h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-2 text-left transition-colors hover:bg-surface-secondary"
+          className="ml-0.5 flex h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-2 text-left transition-colors hover:bg-surface-hover"
         >
           <span className="truncate text-[17px] font-semibold tracking-[-0.01em] text-fg">
             {open ? switchLabel : title}
@@ -231,7 +231,7 @@ function PanelRow({ item, onPick }: { item: WorkspaceNavItem; onPick: () => void
       )}
     </>
   );
-  const cls = cn(ROW, item.active ? 'bg-selected/10' : 'hover:bg-surface-secondary');
+  const cls = cn(ROW, item.active ? 'bg-selected/10' : 'hover:bg-surface-hover');
 
   // An entry that opens a drawer is a button; everything else is a destination
   // and stays a link — the same rule the headers follow.

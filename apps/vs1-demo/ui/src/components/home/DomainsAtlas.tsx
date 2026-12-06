@@ -121,7 +121,7 @@ export function DomainsAtlas() {
                   className={
                     isActive
                       ? 'flex items-center gap-4 rounded-xl border-l-[3px] border-accent-500 bg-surface px-5 py-4 text-left shadow-[0_20px_50px_-24px_rgba(2,22,17,0.28)] dark:bg-surface-secondary'
-                      : 'flex items-center gap-4 border-b border-stroke-subtle px-5 py-2.5 text-left transition-colors hover:bg-surface-secondary/60'
+                      : 'flex items-center gap-4 border-b border-stroke-subtle px-5 py-2.5 text-left transition-colors hover:bg-surface-hover/60'
                   }
                 >
                   <span className="flex w-12 shrink-0 justify-center">

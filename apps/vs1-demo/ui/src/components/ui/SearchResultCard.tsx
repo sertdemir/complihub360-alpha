@@ -46,7 +46,7 @@ export const SearchResultCard = React.forwardRef<HTMLButtonElement, SearchResult
         className={cn(
           'group flex w-full items-start gap-4 rounded-lg border border-stroke bg-surface p-5 text-left',
           'transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus focus-visible:ring-offset-2',
-          'hover:bg-surface-secondary hover:shadow-md',
+          'hover:bg-surface-hover hover:shadow-md',
           className,
         )}
         {...rest}

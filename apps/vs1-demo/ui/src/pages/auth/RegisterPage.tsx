@@ -427,7 +427,7 @@ export function RegisterPage() {
                                         <>
                                             <button
                                                 type="button"
-                                                className="mt-5 flex w-full items-center justify-center gap-2.5 rounded-lg border border-stroke bg-surface px-5 py-3 text-body-sm font-semibold text-fg transition-colors hover:bg-surface-secondary"
+                                                className="mt-5 flex w-full items-center justify-center gap-2.5 rounded-lg border border-stroke bg-surface px-5 py-3 text-body-sm font-semibold text-fg transition-colors hover:bg-surface-hover"
                                             >
                                                 <GoogleIcon /> {t("register.googleSignup")}
                                             </button>

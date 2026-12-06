@@ -24,7 +24,7 @@ export function DisclosureCard({ title, count, sub, defaultOpen, testId, childre
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={() => setOpen((v) => !v)}
-          className="flex w-full items-center gap-4 px-4 py-4 text-left transition-colors hover:bg-surface-secondary/50 lg:px-6"
+          className="flex w-full items-center gap-4 px-4 py-4 text-left transition-colors hover:bg-surface-hover/50 lg:px-6"
         >
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-2.5">
