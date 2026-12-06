@@ -1,3 +1,4 @@
+import { START_TITLE } from '../../components/ui/PageHeader';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { CalendarPlus, Compass } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -232,7 +233,7 @@ export function UserHomePage() {
   // die Kennzahlen und Karten darunter ohnehin zeigen. Die Hauptaktion sitzt
   // links in der Topbar.
   const kopf = (
-    <h1 className="font-copy text-[22px] font-bold leading-tight text-fg">
+    <h1 className={START_TITLE}>
       {firstName
         ? <Trans t={t} i18nKey="home.title" values={{ name: firstName }} components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
         : t('home.titleNoName')}
@@ -243,7 +244,7 @@ export function UserHomePage() {
     return (
       <UserShell>
         <div className={USER_STAGE}>
-          <div className="mx-auto max-w-[1200px]">
+          <div className="mx-auto max-w-[1140px]">
             {kopf}
             <p className="mt-8 text-body-xs text-fg-tertiary">{t('home.loading')}</p>
           </div>
@@ -257,7 +258,7 @@ export function UserHomePage() {
     return (
       <UserShell>
         <div className={USER_STAGE}>
-          <div className="mx-auto max-w-[1200px]">
+          <div className="mx-auto max-w-[1140px]">
             {kopf}
             <EmptyState
               icon={Compass}
@@ -336,7 +337,7 @@ export function UserHomePage() {
   return (
     <UserShell>
       <div className={USER_STAGE}>
-        <div className="mx-auto max-w-[1200px]">
+        <div className="mx-auto max-w-[1140px]">
           {kopf}
 
           {/* Kennzahlen als Einheiten-Grafik (Canvas Z2, Nutzer-Wahl 2026-09-22).

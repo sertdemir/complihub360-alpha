@@ -1,3 +1,4 @@
+import { PAGE_SUB, PAGE_TITLE } from '../../components/ui/PageHeader';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -115,10 +116,10 @@ export function AdminApplicationsPage() {
 
   return (
     <AdminShell>
-      <div className="mx-auto flex max-w-[1160px] flex-col gap-6">
+      <div className="mx-auto flex max-w-[1140px] flex-col gap-6">
         <div>
-          <h1 className="font-title text-[32px] text-fg">Provider <span className="text-fg-accent-emphasis">Applications</span></h1>
-          <p className="mt-1 max-w-[720px] text-[13px] text-fg-secondary">Every application from the provider form, with everything the applicant entered. Inviting sends a link that belongs to this application. Invited does not mean verified: verification starts once the provider submits details and documents.</p>
+          <h1 className={PAGE_TITLE}>Provider <span className="text-fg-accent-emphasis">Applications</span></h1>
+          <p className={PAGE_SUB}>Every application from the provider form, with everything the applicant entered. Inviting sends a link that belongs to this application. Invited does not mean verified: verification starts once the provider submits details and documents.</p>
         </div>
         {error && <Banner status="warning" title={error} />}
         {notice && <Banner status={notice.ok ? 'success' : 'warning'} title={notice.text} />}

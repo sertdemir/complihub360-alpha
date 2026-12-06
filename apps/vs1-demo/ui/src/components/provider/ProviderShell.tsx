@@ -14,6 +14,7 @@ import { ApplicationStatusBanner } from './ApplicationStatusBanner';
 import { fetchProviderBookings } from '../../api/bookings';
 import { fetchPartnerNotifications } from '../../api/partnerNotifications';
 import { fetchCoverage, setAvailability, syncAvailability, fetchMyProvider } from '../../api/provider';
+import { AccountBlock, ROLE_TAG } from '../ui/AccountBlock';
 import { useAuthStore } from '../../store/useAuthStore';
 import { isMockApi } from '../../lib/supabase';
 
@@ -21,14 +22,14 @@ import { isMockApi } from '../../lib/supabase';
 // Der Rahmen des Provider-Arbeitsbereichs — seit dem Angleich an das
 // User-Dashboard (Canvas „Partner-Workspace Angleich", Nutzer-Wahl A1 V1 und
 // A2 V1, 2026-10-16) dieselbe Struktur wie die UserShell:
-//   · Sidebar: Logo + „PROVIDER", drei Gruppen, KEIN Konto-Fuss mehr (der
-//     Nutzer hatte am 2026-09-22 fuer den User-Bereich entschieden: nur der
-//     Firmenname und „Abmelden", kein Avatar, kein Personenname — das gilt
-//     jetzt fuer beide Shells).
+//   · Sidebar: Logo, darunter der Rollenname, drei Gruppen, am Fuss der
+//     geteilte Kontoblock (Canvas-Wahl 2B, 06.12.2026: Avatar, Firmenname,
+//     „Abmelden" — gleich in Nutzer-, Anbieter- und Admin-Bereich). Vom
+//     2026-10-16 bis dahin stand das Konto in der Kopfzeile.
 //   · Kopfzeile: links der Status (Verfuegbarkeit, Verified), wo beim User die
 //     Hauptaktion steht — der Provider hat keine „Neues Assessment"-Aktion,
-//     sein Status ist seine Lage; rechts Suche · Glocke · Hell/Dunkel |
-//     Firmenname · Abmelden.
+//     sein Status ist seine Lage; rechts Suche · Glocke · Hell/Dunkel.
+//     Hoehe 56 px wie in den beiden anderen Bereichen.
 //   · Hauptflaeche: der Gradient (CLAUDE.md „Gradient") als Buehne fuer JEDE
 //     Seite — vorher lag der Provider-Bereich flach auf bg-surface, das war
 //     der Befund „Hintergrund ist noch hell".
@@ -192,17 +193,19 @@ export function ProviderShell({ children }: { children: React.ReactNode }) {
       <Sidebar
         className="hidden lg:flex"
         logo={
-          <NavLink to={base} className="flex items-center gap-2">
+          <NavLink to={base} className="flex flex-col items-start">
             {/* 32 statt 36 px: die Sidebar ist w-60 (240 px), mit px-4 bleiben
                 208 px Spur. Bei 36 px waere das Lockup 177 px breit — es
                 passt, fuellt die schmale Spur aber zu 85 %. Bei 32 px sind
                 es 157 px, also 75 % und 51 px Reserve. */}
             <Logo lockup="horizontal" href={null} className="h-[32px] w-auto" />
-            {/* accent-STRONG: at 9px this needs 4.5:1, and gold-500 measures 2.10 on the
-                light sidebar. See --color-text-accent-strong in index.css. */}
-            <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-fg-accent-strong">{t('shell.partnerBadge')}</span>
+            {/* Rollenname UNTER dem Logo (Nutzer-Wunsch 06.12.2026): neben dem
+                157-px-Lockup blieben 51 px — "SAĞLAYICI" und "PROVEEDOR" liefen
+                ueber oder brachen um. Darunter hat er die volle Spur. */}
+            <span className={ROLE_TAG} data-role-tag>{t('shell.partnerBadge')}</span>
           </NavLink>
         }
+        footer={<AccountBlock className="px-1" name={providerName} signOutLabel={t('shell.signOut')} onSignOut={signOut} />}
       >
         {NAV.map((g) => (
           <SidebarGroup key={g.groupKey} label={t(g.groupKey)}>
@@ -270,7 +273,7 @@ export function ProviderShell({ children }: { children: React.ReactNode }) {
             </div>
           }
         />
-        <div className="hidden items-center gap-1 border-b border-stroke px-4 py-1.5 lg:flex">
+        <div className="hidden h-14 shrink-0 items-center gap-1 border-b border-stroke px-4 lg:flex" data-workspace-topbar>
           {/* Links, wo beim User die Hauptaktion steht: der Status. Verfuegbarkeit
               ist ein Schalter (Confirm-Drawer), Verified ein Zustand. */}
           <div className="mr-auto flex items-center gap-2.5 pl-1">
@@ -287,14 +290,6 @@ export function ProviderShell({ children }: { children: React.ReactNode }) {
           {/* Hell/Dunkel fehlte im Provider-Bereich bis 2026-10-16 ganz, obwohl
               jedes Token zweifarbig angelegt ist. */}
           <ThemeToggle size={36} className="rounded-lg" />
-          {providerName && (
-            <span className="ml-2 max-w-[220px] truncate border-l border-stroke pl-3 text-[13px] font-semibold text-fg" title={providerName}>
-              {providerName}
-            </span>
-          )}
-          <button type="button" onClick={signOut} className={SIGN_OUT + ' h-9 px-2'}>
-            {t('shell.signOut')}
-          </button>
         </div>
         {/* Die Buehne (A2 V1): der Gradient traegt jede Seite, die Seiten legen
             ihre Karten darauf — keine negativen Raender je Seite wie im

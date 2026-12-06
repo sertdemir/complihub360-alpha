@@ -13,7 +13,7 @@ const de = {
   navApplications: 'Bewerbungen', navProviders: 'Anbieter', navApi: 'API-Zugang',
   systemFooter: 'System {ok}/{all}', checkedAgo: 'geprüft {ago}', systemUnknown: 'System: nicht geprüft',
   // Allgemein
-  updated: 'Stand {ago}', reload: 'Neu laden', loading: 'Lädt …', notMeasured: 'nicht gemessen', none: 'Keine',
+  updated: 'Stand {ago}', reload: 'Neu laden', signOut: 'Abmelden', loading: 'Lädt …', notMeasured: 'nicht gemessen', none: 'Keine',
   failedHeading: 'Konnte nicht geladen werden', failedMessage: 'Die Daten dieses Bereichs kamen nicht an. Es wird nichts geschätzt — bitte neu laden.',
   unavailable: 'Nicht lesbar: {list}. Zahlen aus diesen Quellen fehlen (—), sie sind nicht 0.',
   truncated: 'Lesegrenze erreicht: {list}. Zahlen daraus sind eine Untergrenze.',
@@ -92,7 +92,7 @@ const en: CockpitStrings = {
   navQuality: 'Quality & trust', navSystem: 'System & errors', navPrivacy: 'Privacy & AI', navAudit: 'Audit',
   navApplications: 'Applications', navProviders: 'Providers', navApi: 'API access',
   systemFooter: 'System {ok}/{all}', checkedAgo: 'checked {ago}', systemUnknown: 'System: not checked',
-  updated: 'As of {ago}', reload: 'Reload', loading: 'Loading …', notMeasured: 'not measured', none: 'None',
+  updated: 'As of {ago}', reload: 'Reload', signOut: 'Sign out', loading: 'Loading …', notMeasured: 'not measured', none: 'None',
   failedHeading: 'Could not be loaded', failedMessage: 'The data for this area did not arrive. Nothing is estimated — please reload.',
   unavailable: 'Not readable: {list}. Figures from these sources are missing (—), not 0.',
   truncated: 'Read limit reached: {list}. Figures from them are a lower bound.',

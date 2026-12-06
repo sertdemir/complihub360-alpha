@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
+import { AccountBlock } from '../ui/AccountBlock';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useTranslation } from 'react-i18next';
 import {
@@ -103,8 +104,10 @@ export function UserShell({ activeDomain, children }: { activeDomain?: string; c
   const { t, i18n } = useTranslation('userws');
   const locale = i18n.resolvedLanguage || 'en';
   const location = useLocation();
-  // Konto in der Topbar (Nutzer-Wahl 2026-09-22, Dashboard Iteration 2): nur
-  // der FIRMENNAME und "Abmelden" als Textknopf — kein Avatar, kein
+  // Konto am Fuss der Seitenleiste (Canvas-Wahl 2B, 06.12.2026): Avatar mit
+  // den Initialen der Firma, FIRMENNAME, darunter "Abmelden" — der geteilte
+  // AccountBlock, gleich in allen drei Arbeitsbereichen. Bis dahin stand das
+  // Konto in der Topbar (Nutzer-Wahl 2026-09-22). Weiterhin kein
   // Personenname. Der Firmenname kommt aus der Registrierung
   // (user_metadata.company_name); ohne echte Sitzung (Demo-Login) steht der
   // Design-Platzhalter, mit Sitzung aber ohne Firma steht nichts statt einer
@@ -273,6 +276,7 @@ export function UserShell({ activeDomain, children }: { activeDomain?: string; c
             <Logo lockup="horizontal" href={null} className="h-[32px] w-auto" />
           </NavLink>
         }
+        footer={<AccountBlock className="px-1" name={companyName} signOutLabel={t('shell.signOut')} onSignOut={signOut} />}
       >
         {SIDEBAR.map((g) => (
           <React.Fragment key={g.group}>
@@ -414,7 +418,7 @@ export function UserShell({ activeDomain, children }: { activeDomain?: string; c
             </div>
           }
         />
-        <div className="hidden items-center gap-1 border-b border-stroke px-4 py-1.5 lg:flex">
+        <div className="hidden h-14 shrink-0 items-center gap-1 border-b border-stroke px-4 lg:flex" data-workspace-topbar>
           {/* Hauptaktion links in der Topbar (Nutzer-Wahl 2026-09-22): auf JEDER
               Seite des Arbeitsbereichs an derselben Stelle, statt in drei
               Seitenkoepfen (Dashboard, Sitzungen, Bereich) je eigen. */}
@@ -457,14 +461,6 @@ export function UserShell({ activeDomain, children }: { activeDomain?: string; c
           {/* 36 px und rounded-lg statt der Vorgaben der Komponente, damit die
               Knöpfe in der Leiste dieselbe Fläche haben. */}
           <ThemeToggle size={36} className="rounded-lg" />
-          {companyName && (
-            <span className="ml-2 max-w-[220px] truncate border-l border-stroke pl-3 text-[13px] font-semibold text-fg" title={companyName}>
-              {companyName}
-            </span>
-          )}
-          <button type="button" onClick={signOut} className={SIGN_OUT + ' h-9 px-2'}>
-            {t('shell.signOut')}
-          </button>
         </div>
         <main className="flex-1 overflow-y-auto px-4 py-5 lg:px-8 lg:py-6">{children}</main>
       </div>

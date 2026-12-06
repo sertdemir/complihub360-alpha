@@ -1,3 +1,4 @@
+import { START_TITLE } from '../../components/ui/PageHeader';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
@@ -72,7 +73,7 @@ export function OverviewPage() {
   return (
     <ProviderShell>
       <div className="mx-auto max-w-[1140px]">
-        <h1 className="font-copy text-[22px] font-bold leading-tight text-fg">
+        <h1 className={START_TITLE}>
           {name
             ? <Trans t={tRaw} i18nKey="overview.greeting" values={{ name }} components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
             : t('overview.greetingNoName')}

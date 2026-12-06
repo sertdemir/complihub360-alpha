@@ -1,3 +1,5 @@
+import { WORKSPACE_CARD } from '../../../components/ui/Card';
+import { PageHeader } from '../../../components/ui/PageHeader';
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, CircleDashed } from 'lucide-react';
 import { AdminShell } from '../../../components/admin/AdminShell';
@@ -81,27 +83,27 @@ export function AreaPage<A extends AreaName>({ area, title, subtitle, children, 
   const { res, error, loading, reload } = useArea(area);
   return (
     <AdminShell>
-      <div className="mx-auto max-w-[1180px] space-y-5">
-        <header className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="font-title text-[30px] leading-tight text-fg">{title}</h1>
-            <p className="mt-1 text-[13px] text-fg-secondary">{subtitle}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            {actions}
-            {res && <span className="text-[12px] text-fg-tertiary">{t('updated', { ago: relTime(res.generatedAt, t) })}</span>}
-            <Button variant="ghost" size="sm" onClick={reload} disabled={loading} aria-label={t('reload')}>
-              <RefreshCw size={14} className={cn(loading && 'animate-spin')} aria-hidden="true" />
-              <span className="ml-1.5">{t('reload')}</span>
-            </Button>
-          </div>
-        </header>
+      <div className="mx-auto max-w-[1140px] space-y-5">
+        <PageHeader
+          title={title}
+          subtitle={subtitle}
+          actions={
+            <>
+              {actions}
+              {res && <span className="text-[12px] text-fg-tertiary">{t('updated', { ago: relTime(res.generatedAt, t) })}</span>}
+              <Button variant="ghost" size="sm" onClick={reload} disabled={loading} aria-label={t('reload')}>
+                <RefreshCw size={14} className={cn(loading && 'animate-spin')} aria-hidden="true" />
+                <span className="ml-1.5">{t('reload')}</span>
+              </Button>
+            </>
+          }
+        />
         {error && !loading ? (
           <FailureNote heading={t('failedHeading')} message={t('failedMessage')} reference={referenceOf(error)} className="max-w-2xl" />
         ) : !res ? (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4" aria-busy="true" aria-label={t('loading')}>
-            {[0, 1, 2, 3].map((i) => <Skeleton key={i} variant="rect" height={104} className="rounded-[12px]" />)}
-            <Skeleton variant="rect" height={260} className="rounded-[12px] md:col-span-2 xl:col-span-4" />
+            {[0, 1, 2, 3].map((i) => <Skeleton key={i} variant="rect" height={104} className="rounded-xl" />)}
+            <Skeleton variant="rect" height={260} className="rounded-xl md:col-span-2 xl:col-span-4" />
           </div>
         ) : (
           <>
@@ -116,13 +118,19 @@ export function AreaPage<A extends AreaName>({ area, title, subtitle, children, 
 }
 
 // ── Flächen ──────────────────────────────────────────────────────────────────
+// Seit 06.12.2026 (Canvas-Wahl 3B) dieselbe Karte wie bei Nutzer und Anbieter:
+// WORKSPACE_CARD (Radius 10, Rand subtil, Schatten) auf dem Gradient der Hülle.
+// Vorher eine eigene Karte mit Radius 12 und vollem Rand auf Weiß.
+
+/** Abschnittstitel wie im Nutzer- und Anbieter-Bereich: 15 px, fett. */
+export const SECTION_TITLE = 'text-body-md font-bold text-fg';
 
 export function Panel({ title, aside, children, className }: { title?: React.ReactNode; aside?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn('rounded-[12px] border border-stroke bg-surface p-4 lg:p-5', className)}>
+    <section className={cn(WORKSPACE_CARD, 'p-4 lg:p-5', className)}>
       {(title || aside) && (
         <div className="mb-3 flex items-center justify-between gap-3">
-          {title && <h2 className="text-[14px] font-semibold text-fg">{title}</h2>}
+          {title && <h2 className={SECTION_TITLE}>{title}</h2>}
           {aside}
         </div>
       )}
@@ -133,7 +141,7 @@ export function Panel({ title, aside, children, className }: { title?: React.Rea
 
 export function Kpi({ label, value, sub, tone = 'neutral', className }: { label: string; value: string; sub?: React.ReactNode; tone?: 'neutral' | 'warning' | 'error' | 'success'; className?: string }) {
   return (
-    <div className={cn('rounded-[12px] border border-stroke bg-surface p-4', tone === 'warning' && 'border-warning-500/40', tone === 'error' && 'border-error-500/40', className)}>
+    <div className={cn(WORKSPACE_CARD, 'p-4', tone === 'warning' && 'border-warning-500/40', tone === 'error' && 'border-error-500/40', className)}>
       <p className="text-[12px] font-medium text-fg-secondary">{label}</p>
       <p className="mt-1.5 text-[26px] font-semibold leading-none tracking-[-0.01em] text-fg tabular-nums">{value}</p>
       {sub && <div className="mt-2 text-[12px] text-fg-tertiary">{sub}</div>}
@@ -144,7 +152,7 @@ export function Kpi({ label, value, sub, tone = 'neutral', className }: { label:
 /** "Quelle fehlt": was nicht gemessen wird, mit Grund — nie eine Platzhalterzahl. */
 export function MissingNote({ label, reason, t, className }: { label: string; reason: string; t: T; className?: string }) {
   return (
-    <div className={cn('rounded-[12px] border border-dashed border-stroke-strong bg-surface-secondary/50 p-4', className)}>
+    <div className={cn('rounded-xl border border-dashed border-stroke-strong bg-surface-secondary/50 p-4', className)}>
       <div className="flex items-center gap-2">
         <CircleDashed size={14} className="text-fg-tertiary" aria-hidden="true" />
         <p className="text-[13px] font-semibold text-fg">{label}</p>

@@ -1,3 +1,4 @@
+import { PAGE_TITLE } from '../ui/PageHeader';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -458,7 +459,7 @@ export function SessionSnapshot({
     <UserShell>
       <div className={USER_STAGE}>
         <MotionConfig reducedMotion="user">
-          <motion.div variants={SECTION} initial="enter" animate="show" className="mx-auto max-w-[1200px]">
+          <motion.div variants={SECTION} initial="enter" animate="show" className="mx-auto max-w-[1140px]">
             {/* Kopf */}
             <motion.div variants={ITEM} className="flex flex-wrap items-end justify-between gap-4">
               <div className="min-w-0">
@@ -468,7 +469,7 @@ export function SessionSnapshot({
                   </Link>
                   {' › '}{title}
                 </p>
-                <h1 className="mt-1.5 font-copy text-[26px] font-bold leading-tight text-fg">{title}</h1>
+                <h1 className={`${PAGE_TITLE} mt-1.5`}>{title}</h1>
                 <p className="mt-1 text-body-2xs text-fg-tertiary">{meta}</p>
               </div>
               {/* Beide als Textlinks — auf dieser Seite gibt es keinen einzelnen

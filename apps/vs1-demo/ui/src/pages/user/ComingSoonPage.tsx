@@ -1,3 +1,4 @@
+import { PAGE_SUB, PAGE_TITLE } from '../../components/ui/PageHeader';
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { UserShell } from '../../components/user/UserShell';
@@ -39,10 +40,10 @@ export function ComingSoonPage({ page }: { page: 'alerts' | 'calendar' | 'librar
     <UserShell>
       <div className="mx-auto max-w-[1140px] space-y-6">
         <div>
-          <h1 className="font-title text-[32px] leading-tight text-fg">
+          <h1 className={PAGE_TITLE}>
             <span className="text-fg-accent">{t(`${k}.title`)}</span>
           </h1>
-          <p className="mt-1 text-body-sm text-fg-secondary">{t(`${k}.sub`)}</p>
+          <p className={PAGE_SUB}>{t(`${k}.sub`)}</p>
         </div>
 
         <Banner

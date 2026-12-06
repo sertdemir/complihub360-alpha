@@ -1,3 +1,4 @@
+import { PAGE_SUB, PAGE_TITLE } from '../../components/ui/PageHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { CalendarClock, CalendarPlus } from 'lucide-react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -517,10 +518,10 @@ export function TerminePage() {
             Karten-Grid. Darunter der Anfragen-Posteingang. Nichts ist mehr
             hinter einem Reiter versteckt. */}
         <div>
-          <h1 className="font-title text-[36px] leading-tight text-fg">
+          <h1 className={PAGE_TITLE}>
             <Trans t={t} i18nKey="termine.title" components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
           </h1>
-          <p className="mt-1 text-body-sm text-fg-secondary">{t('termine.sub')}</p>
+          <p className={PAGE_SUB}>{t('termine.sub')}</p>
         </div>
 
         {/* "Als Naechstes"-Karte, sobald ein Termin ansteht. Ohne "Alle in den

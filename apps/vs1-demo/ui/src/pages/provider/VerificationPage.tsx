@@ -1,3 +1,4 @@
+import { PAGE_SUB, PAGE_TITLE } from '../../components/ui/PageHeader';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, CheckCircle2, Clock, Info, XCircle } from 'lucide-react';
@@ -148,8 +149,8 @@ export function VerificationPage() {
     <ProviderShell>
       <div className="mx-auto max-w-[1140px] space-y-5">
         <div>
-          <h1 className="font-copy text-[30px] font-bold leading-tight text-fg">{t('verification.title')}</h1>
-          <p className="mt-1 max-w-4xl text-body-sm leading-relaxed text-fg-secondary">{t('verification.subtitle')}</p>
+          <h1 className={PAGE_TITLE}>{t('verification.title')}</h1>
+          <p className={PAGE_SUB}>{t('verification.subtitle')}</p>
         </div>
         {error && <Banner status="warning" title={error} />}
         {!v && !error && <div className="space-y-4"><Skeleton variant="rect" height={90} /><Skeleton variant="rect" height={120} /><Skeleton variant="rect" height={260} /></div>}
