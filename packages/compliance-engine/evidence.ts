@@ -82,21 +82,42 @@ interface Rule {
   requires: Fact[];
   /** Eine Frage, die auch bei erfuellten Fakten noch entscheidet. */
   question?: DecidingQuestion;
+  /** Wann die beantwortete Frage die Pflicht traegt, statt sie zur Pruefung
+   *  je Markt offen zu lassen. Nur fuer Zeilen, fuer die eine fachliche
+   *  Vorgabe das festlegt (deutsche Verpackungs-EPR, 06.12.2026) — und nur
+   *  fuer das laufende Geschaeft in den genannten Laendern. */
+  confirms?: {
+    countries: string[];
+    /** Verpackungsantworten, die die Pflicht tragen (question 'packaging_role'). */
+    packaging?: PackagingAnswer[];
+    /** Fakten, die zusaetzlich bekannt und wahr sein muessen. */
+    facts?: Fact[];
+  };
 }
+
+/** Wer selbst verpackt oder Versandverpackung hinzufuegt, befuellt die
+ *  Verpackung. "Kommt schon verpackt an" traegt das nicht: dann ist offen,
+ *  wer die Ware erstmals im Land bereitstellt. */
+const FILLS_PACKAGING: PackagingAnswer[] = ['packaging_repack', 'packaging_shipping'];
+const DE_PACKAGING = { countries: ['DE'], packaging: FILLS_PACKAGING };
 
 // Je Vorlage aus DomainTemplateLibrary. Eine Vorlage ohne Eintrag ist "open".
 export const EVIDENCE_RULES: Record<string, Rule> = {
   'tax-vat-registration': { requires: ['online_sales'], question: 'establishment' },
   'tax-corporate': { requires: ['established_in_market'] },
-  'prod-epr': { requires: ['physical_goods', 'consumer_sales'], question: 'packaging_role' },
-  'prod-epr-system-participation': { requires: ['physical_goods', 'consumer_sales'], question: 'packaging_role' },
-  'prod-epr-volume-reporting': { requires: ['physical_goods', 'consumer_sales'], question: 'packaging_role' },
-  // "Wenn erforderlich": haengt an der Niederlassung im Land, nie bestaetigt.
-  'prod-epr-authorized-representative': { requires: ['physical_goods'], question: 'establishment' },
+  'prod-epr': { requires: ['physical_goods', 'consumer_sales'], question: 'packaging_role', confirms: DE_PACKAGING },
+  'prod-epr-system-participation': { requires: ['physical_goods', 'consumer_sales'], question: 'packaging_role', confirms: DE_PACKAGING },
+  'prod-epr-volume-reporting': { requires: ['physical_goods', 'consumer_sales'], question: 'packaging_role', confirms: DE_PACKAGING },
+  // "Wenn erforderlich": die Zeile entsteht nur ohne Niederlassung im Land
+  // (generator). Bestaetigt ist sie, wenn der Sitz beantwortet ist und an
+  // Verbraucher verkauft wird (PPWR Art. 45 Abs. 3: Bereitstellung direkt an
+  // Endabnehmer in einem anderen Mitgliedstaat).
+  'prod-epr-authorized-representative': { requires: ['physical_goods'], question: 'establishment', confirms: { countries: ['DE'], facts: ['consumer_sales'] } },
   'prod-packaging-conformity': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
   'prod-packaging-recycled-content': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
   'prod-packaging-recyclability': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
   'prod-packaging-empty-space': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
+  'prod-packaging-sales-empty-space': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
   'prod-packaging-format-bans': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
   'prod-packaging-reuse-targets': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
   'prod-safety': { requires: ['physical_goods', 'consumer_sales', 'eu_market'] },
@@ -131,6 +152,9 @@ export interface RowContext {
   packagingNone?: boolean;
   /** Was der Nutzer zur Verpackung geantwortet hat ("Add shipping packaging" …). */
   packagingAnswers?: readonly PackagingAnswer[];
+  /** Laender und Phase der Zeile — fuer `Rule.confirms`. */
+  markets?: readonly string[];
+  phase?: 'current' | 'planned';
 }
 
 export function evaluateEvidence(templateId: string, facts: Facts, row: RowContext = {}): Evidence {
@@ -171,6 +195,16 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
   // das Geschaeft bekannt ist.
   if (!facts_.some((f) => !SCOPE_FACTS.has(f))) return { state: 'open', supports, decides };
   if (missing.length === 0 && !rule.question) return { state: 'confirmed', supports, decides: [] };
+  // Die beantwortete Frage traegt die Pflicht, wo eine fachliche Vorgabe das
+  // fuer dieses Land festlegt — nur fuer das laufende Geschaeft, nie fuer
+  // einen geplanten Markt.
+  const c = rule.confirms;
+  if (c && missing.length === 0 && rule.question && row.answered?.has(rule.question)
+    && row.phase === 'current' && !!row.markets?.length && row.markets.every((m) => c.countries.includes(m.toUpperCase()))
+    && (!c.packaging || c.packaging.some((a) => row.packagingAnswers?.includes(a)))
+    && (c.facts ?? []).every((f) => facts[f] === true)) {
+    return { state: 'confirmed', supports, decides: [] };
+  }
   return { state: 'likely', supports, decides };
 }
 

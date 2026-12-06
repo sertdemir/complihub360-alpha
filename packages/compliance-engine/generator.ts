@@ -269,6 +269,14 @@ const NATIONAL_TEMPLATES = new Set(['prod-epr-system-participation', 'prod-epr-v
 /** Entfaellt, wenn das Unternehmen im Land niedergelassen ist: der
  *  Bevollmaechtigte ist fuer Hersteller ohne Niederlassung dort. */
 const WITHOUT_ESTABLISHMENT_ONLY = new Set(['prod-epr-authorized-representative']);
+/** Trifft nur, wer Verkaufsverpackungen befuellt (PPWR Art. 24 Abs. 4). Die
+ *  Zeile entfaellt, wenn die Verpackungsfrage beantwortet ist und keine der
+ *  Antworten das Befuellen nennt; ist die Frage offen oder "keine
+ *  Verpackung" gesagt, bleibt sie als offener Punkt stehen. */
+const SALES_PACKAGING_FILLER_ONLY = new Set(['prod-packaging-sales-empty-space']);
+function fillerRowDropped(templateId: string, row: Pick<RowContext, 'answered' | 'packagingNone' | 'packagingAnswers'> | undefined): boolean {
+    return SALES_PACKAGING_FILLER_ONLY.has(templateId) && !!row?.answered?.has('packaging_role') && !row.packagingNone && !row.packagingAnswers?.includes('packaging_repack');
+}
 
 /** Eine Zeile ohne hinterlegte Rechtsquelle fuer ihr Land behauptet nichts:
  *  Sie ist hoechstens "open" — auch wenn die Antworten des Nutzers die
@@ -302,6 +310,7 @@ function rowsPerSource(
     countries: CountryCode[],
     per: NonNullable<GeneratorContext['perCountry']>,
 ): EnrichedSubdomain[] {
+    if (fillerRowDropped(template.id, per.row)) return [];
     const entries = ObligationEnrichmentMap[template.id] ?? {};
     const fallback = entries.default;
     const fallbackScope = fallback ? fallback.scope ?? 'eu' : undefined;
@@ -358,7 +367,7 @@ function rowsPerSource(
             markets: g.countries,
             phase: g.phase,
             focus: isFocus,
-            evidence: withoutSource(evaluateEvidence(template.id, per.factsFor(g.countries), { ...per.row, euRow: inEu }), scope === 'placeholder'),
+            evidence: withoutSource(evaluateEvidence(template.id, per.factsFor(g.countries), { ...per.row, euRow: inEu, markets: g.countries, phase: g.phase }), scope === 'placeholder'),
             source: scope === 'placeholder' ? undefined : g.entry?.source,
             scope,
             ...shownPenalty(g.entry, g.entry && g.key ? `${template.id}.${g.key}` : undefined),

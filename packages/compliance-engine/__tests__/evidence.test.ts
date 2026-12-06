@@ -305,13 +305,49 @@ describe('rows per legal source and phase (CW-F04)', () => {
       const reg = of(rs, 'prod-epr')[0];
       expect(reg.label).toBe('Registration in the LUCID packaging register');
       expect(reg.labelKey).toBe('prod-epr.DE');
-      // Die Obergrenze nennt die Systembeteiligungspflicht: sie steht dort, nicht an der Registrierung.
-      expect(reg.penaltyCeiling).toBeUndefined();
-      expect(of(rs, 'prod-epr-system-participation')[0].penaltyCeiling?.basis).toContain('Systembeteiligungspflicht');
-      // Kein Schritt ist "confirmed": ob die Verpackung systembeteiligungspflichtig
-      // ist und ob ein Bevollmaechtigter noetig ist, bleibt zu pruefen.
-      for (const id of STEPS) expect(of(rs, id)[0].evidence.state, id).toBe('likely');
-      expect(of(rs, 'prod-epr-authorized-representative')[0].evidence.decides).toEqual(['establishment_assessment']);
+      // § 66 Abs. 1 Nr. 1, 3 und 7 i.V.m. Abs. 3 (Angabe der Mitgruenderin, 06.12.2026).
+      const ceiling = (id: string) => { const c = of(rs, id)[0].penaltyCeiling; return c?.kind === 'amount' ? [c.value, c.basis] : c; };
+      expect(ceiling('prod-epr')).toEqual([100000, 'VerpackDG § 66 Abs. 3 i.V.m. Abs. 1 Nr. 1 (Registrierung)']);
+      expect(ceiling('prod-epr-system-participation')).toEqual([200000, 'VerpackDG § 66 Abs. 3 i.V.m. Abs. 1 Nr. 3 (Systembeteiligungspflicht)']);
+      expect(ceiling('prod-epr-volume-reporting')).toEqual([10000, 'VerpackDG § 66 Abs. 3 i.V.m. Abs. 1 Nr. 7 (Mengenmeldung)']);
+      // Beim Bevollmaechtigten kein pauschaler Betrag.
+      expect(of(rs, 'prod-epr-authorized-representative')[0].penaltyCeiling).toBeUndefined();
+      // Laufendes Geschaeft, Verkauf an Verbraucher, Versandverpackung wird
+      // hinzugefuegt, Sitz beantwortet: die Antworten tragen alle vier.
+      for (const id of STEPS) {
+        expect(of(rs, id)[0].evidence.state, id).toBe('confirmed');
+        expect(of(rs, id)[0].evidence.decides, id).toEqual([]);
+      }
+    });
+
+    it('"arrives already packaged" does not carry the duty: the row names the open point', () => {
+      const rs = rows({ country: 'TR', markets: ['DE'], details: { ...base, establishment: ['TR'], packaging: ['packaged'] } }, P);
+      for (const id of STEPS.slice(0, 3)) {
+        expect(of(rs, id)[0].evidence.state, id).toBe('likely');
+        expect(of(rs, id)[0].evidence.decides, id).toEqual(['packaging_assessment']);
+      }
+    });
+
+    it('an open packaging answer or an unknown customer group keeps the row below "Applies"', () => {
+      const open = rows({ country: 'TR', markets: ['DE'], details: { ...base, establishment: ['TR'] } }, P);
+      expect(of(open, 'prod-epr')[0].evidence).toMatchObject({ state: 'likely', decides: ['packaging_role'] });
+      const b2b = rows({ country: 'TR', markets: ['DE'], details: { ...base, customers: 'businesses', establishment: ['TR'], packaging: ['shipping'] } }, P);
+      expect(of(b2b, 'prod-epr')[0].evidence.state).not.toBe('confirmed');
+      expect(of(b2b, 'prod-epr-authorized-representative')[0].evidence.state).not.toBe('confirmed');
+    });
+
+    it('a planned German market is never "Applies"', () => {
+      const rs = rows({ country: 'TR', markets: [], details: { ...base, establishment: ['TR'], packaging: ['shipping'], marketsStatus: 'not-yet', plannedMarkets: ['DE'] } }, P);
+      for (const id of STEPS) for (const r of of(rs, id)) {
+        expect(r.phase).toBe('planned');
+        expect(r.evidence.state, id).toBe('likely');
+      }
+      expect(of(rs, 'prod-epr').length).toBe(1);
+    });
+
+    it('other countries stay as they were: the French EPR row is not confirmed by the answer', () => {
+      const rs = rows({ country: 'TR', markets: ['FR'], details: { ...base, establishment: ['TR'], packaging: ['shipping'] } }, P);
+      expect(of(rs, 'prod-epr')[0].evidence).toMatchObject({ state: 'likely', decides: ['packaging_assessment'] });
     });
 
     it('established in Germany: no authorized representative row', () => {
@@ -331,6 +367,40 @@ describe('rows per legal source and phase (CW-F04)', () => {
       const ids = (cs: string[]) => generateRelevantSubdomains({ countries: cs as never, focusDomains: P }).map((r) => r.id);
       expect(ids(['FR'])).not.toContain('prod-epr-system-participation');
       expect(ids(['DE'])).toContain('prod-epr-system-participation');
+    });
+  });
+
+  // Rueckmeldung der Mitgruenderin, 06.12.2026: Art. 24 Abs. 4 ist eine eigene
+  // Zeile mit festem Termin und trifft, wer Verkaufsverpackungen befuellt.
+  describe('PPWR Art. 24(4): empty space in sales packaging', () => {
+    const P = [ComplianceDomain.PRODUCT];
+    const ID = 'prod-packaging-sales-empty-space';
+    const de = (packaging?: string[]) => rows({ country: 'DE', markets: ['DE'], details: { ...base, establishment: ['DE'], ...(packaging ? { packaging } : {}) } }, P);
+
+    it('is its own row with the fixed date, separate from the 50% cap', () => {
+      const rs = de(['repack']);
+      const [row] = of(rs, ID);
+      expect(row.source).toBe('EU PPWR 2025/40 Art. 24(4) (sales packaging)');
+      expect(row.appliesFrom).toBe('2028-02-12');
+      expect(row.appliesFromConditional).toBeUndefined();
+      const [cap] = of(rs, 'prod-packaging-empty-space');
+      expect(cap.source).toContain('Art. 24(1)');
+      expect(cap.appliesFromConditional).toBe(true);
+      // Fuer Deutschland ist kein Betrag belegt, also wird keiner gezeigt.
+      expect(row.penaltyCeiling).toBeUndefined();
+    });
+
+    it('stays when filling sales packaging is still to be clarified', () => {
+      expect(of(de(), ID)[0].evidence.decides).toContain('packaging_role');
+      expect(of(de(['not-sure']), ID)[0].evidence.decides).toContain('packaging_role');
+      expect(of(de(['none']), ID)[0].evidence).toMatchObject({ state: 'open', decides: ['packaging_none'] });
+      expect(of(de(['repack', 'shipping']), ID)).toHaveLength(1);
+    });
+
+    it('is dropped when the answer names no filling of sales packaging', () => {
+      expect(of(de(['shipping']), ID)).toEqual([]);
+      expect(of(de(['packaged']), ID)).toEqual([]);
+      expect(of(de(['shipping']), 'prod-packaging-empty-space')).toHaveLength(1);
     });
   });
 

@@ -936,6 +936,7 @@
         "default": "Verspätungszuschläge + Zinsen"
       },
       "prod-epr": {
+        "DE": "bis zu 100.000 €",
         "FR": "7.500 € je in Verkehr gebrachter Einheit oder Tonne (juristische Personen)",
         "UK": "unbegrenzte Geldstrafe; Festbetragsstrafe 1.000 £",
         "ES": "bis zu 3.500.000 € (sehr schwerer Verstoß)",
@@ -945,6 +946,9 @@
       },
       "prod-epr-system-participation": {
         "DE": "bis zu 200.000 € + Vertriebsverbot"
+      },
+      "prod-epr-volume-reporting": {
+        "DE": "bis zu 10.000 €"
       },
       "prod-packaging-conformity": {
         "DE": "VerpackDG §66: bis zu 10.000 € (Konformitätsbewertung)",
@@ -961,6 +965,9 @@
       "prod-packaging-empty-space": {
         "DE": "VerpackDG §66: bis zu 10.000 €",
         "default": "nationale Sanktionen nach Art. 68 + Rücknahme vom Markt"
+      },
+      "prod-packaging-sales-empty-space": {
+        "default": "nationale Sanktionen nach Art. 68"
       },
       "prod-packaging-format-bans": {
         "DE": "VerpackDG §66: bis zu 10.000 €; Format nicht mehr verkehrsfähig",
@@ -1466,6 +1473,7 @@
       "prod-epr-authorized-representative": "Bevollmächtigter für Verpackungs-EPR",
       "prod-packaging-conformity": "Verpackungskonformität (PPWR)",
       "prod-packaging-empty-space": "Leerraumquote (PPWR)",
+      "prod-packaging-sales-empty-space": "Leerraum in Verkaufsverpackungen (PPWR)",
       "prod-packaging-format-bans": "Verbotene Einwegformate (PPWR)",
       "prod-packaging-recyclability": "Recyclingfähiges Design (PPWR)",
       "prod-packaging-recycled-content": "Rezyklatanteil in Kunststoffverpackungen (PPWR)",
@@ -1495,6 +1503,7 @@
       "prod-epr-authorized-representative": "Benennen Sie, wenn erforderlich, einen Bevollmächtigten für Verpackungs-EPR, etwa beim Direktvertrieb an Endabnehmer in Deutschland ohne Niederlassung in Deutschland. Die Registrierung nimmt der Hersteller selbst vor und gibt den Bevollmächtigten in LUCID an.",
       "prod-packaging-conformity": "EU-Konformitätserklärung, technische Unterlagen und Stoffgrenzwerte für jedes Verpackungsformat, das in der EU in Verkehr gebracht wird — Versandkartons, Füllmaterial und Klebeband eingeschlossen.",
       "prod-packaging-empty-space": "Um-, Transport- und Versandverpackungen dürfen eine Leerraumquote von 50 % nicht überschreiten. Füllmaterial zählt als Leervolumen — Luftpolster, Papier, Chips und Schaum werden angerechnet; ein überdimensionierter Karton wird durch Polstern nicht konform.",
+      "prod-packaging-sales-empty-space": "Wer Verkaufsverpackungen befüllt, beschränkt den Leerraum auf das Mindestmaß, das die Verpackung für ihre Funktion braucht, den Produktschutz eingeschlossen. Füllmaterial wie Papier, Luftpolster oder Schaumstoff zählt als Leerraum. Das ist getrennt von der 50-%-Grenze für Um-, Transport- und Versandverpackungen.",
       "prod-packaging-format-bans": "Anhang V verbietet bestimmte Einwegformate vollständig: sehr leichte Kunststofftragetaschen, Kunststoff-Umverpackungen, Kunststoffverpackungen für frisches Obst und Gemüse unter 1,5 kg, Einzelportionen in der Gastronomie und Hotelkosmetik. Die Mitgliedstaaten können Ausnahmen aus Hygienegründen zulassen.",
       "prod-packaging-recyclability": "Verpackungen müssen die Recyclingfähigkeitsklasse A–C nach den Kriterien des Anhangs II erreichen; unterhalb der Klasse C dürfen sie nicht mehr in Verkehr gebracht werden. Ab 2038 gilt Klasse A oder B.",
       "prod-packaging-recycled-content": "Mindestanteil an Post-Consumer-Rezyklat je Kunststoffverpackung: 30 % für kontaktsensibles PET und Einweg-Getränkeflaschen, 10 % für andere kontaktsensible Kunststoffe, 35 % für alle übrigen Kunststoffverpackungen. Post-Industrial-Rezyklat zählt nicht.",

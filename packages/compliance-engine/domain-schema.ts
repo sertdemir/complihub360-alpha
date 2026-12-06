@@ -140,6 +140,18 @@ export const DomainTemplateLibrary: Record<ComplianceDomain, ComplianceSubdomain
             riskWeight: 6,
             celex: '32025R0040',
         },
+        // Art. 24 Abs. 4: eigene Pflicht mit festem Termin, nicht die 50-%-Grenze
+        // aus Abs. 1 (Vorgabe der Mitgruenderin, 06.12.2026; am Text der
+        // Verordnung gelesen). Trifft, wer VERKAUFSverpackungen befuellt.
+        {
+            id: 'prod-packaging-sales-empty-space',
+            label: 'Empty Space in Sales Packaging (PPWR)',
+            description: 'Whoever fills sales packaging keeps empty space to the minimum the packaging needs to do its job, product protection included. Filler such as paper, air cushions or foam counts as empty space. This is separate from the 50% cap for grouped, transport and e-commerce packaging.',
+            triggerTags: ['physical_goods', 'packaging'],
+            applicableBusinessModels: ['DTC', 'MARKETPLACE_SELLER'],
+            riskWeight: 6,
+            celex: '32025R0040',
+        },
         {
             id: 'prod-packaging-format-bans',
             label: 'Banned Single-Use Formats (PPWR)',
