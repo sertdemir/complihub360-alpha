@@ -84,12 +84,18 @@
       "line1": "Entienda qué aplica a su empresa."
     },
     "lead": "Cuéntenos dónde y cómo opera. Le ayudamos a entender qué se aplica, a decidir qué hacer a continuación y a encontrar profesionales verificados que encajen con sus necesidades.",
-    "ctaRiskMap": "Evaluar mis necesidades",
+    "ctaRiskMap": "Evalúe sus necesidades y vea qué se aplica a usted",
     "ask": {
       "placeholder": "¿En qué necesita ayuda?",
       "send": "Preguntar a CompliHub360",
       "note": "En la beta, su pregunta lleva al área adecuada y a la evaluación — todavía no a una respuesta directa.",
-      "lead": "O haga una pregunta con sus propias palabras."
+      "lead": "O haga una pregunta con sus propias palabras.",
+      "examples": [
+        "¿En qué necesita ayuda?",
+        "¿Qué se aplica a nuestra tienda online en Austria?",
+        "¿Qué obligaciones tenemos con los envases?",
+        "¿Qué debemos tener en cuenta al exportar a Suiza?"
+      ]
     },
     "promises": [
       {
@@ -130,7 +136,13 @@
         "title": "Sus datos, protegidos",
         "desc": "Seguridad y privacidad sólidas desde el diseño."
       }
-    ]
+    ],
+    "sources": {
+      "rules": "Normas",
+      "markets": "Mercados",
+      "documents": "Documentos",
+      "experts": "Profesionales"
+    }
   },
   "problemRecognition": {
     "eyebrow": "Por qué el cumplimiento parece complicado",
