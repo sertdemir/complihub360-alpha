@@ -1,4 +1,5 @@
 import { isKnownCountry, countryPhases, assessmentOf, vatChecksFor, STORAGE_RULES, type StorageRule } from '@complihub/compliance-engine';
+import { adminCockpitRoute } from './adminCockpitDemo';
 
 // VORSCHAU eines Regelentwurfs, nur im lokalen Mock und nur mit gesetztem
 // Schalter VITE_STORAGE_DRAFT_PREVIEW=1: Entwuerfe werden wie freigegeben
@@ -1570,6 +1571,12 @@ export function route(method: string, path: string, body: Record<string, unknown
   if (p[0] === 'me' && p[1] === 'saved-providers' && !p[2] && method === 'GET') return savedList();
   if (p[0] === 'me' && p[1] === 'saved-providers' && p[2] && method === 'PUT') return saveProvider(p[2], body);
   if (p[0] === 'me' && p[1] === 'saved-providers' && p[2] && method === 'DELETE') return forgetProvider(p[2]);
+  // Admin-Cockpit (06.12.2026): Bereiche, Audit, Ausgaben — mock/adminCockpitDemo.ts.
+  if (p[0] === 'admin' && ['areas', 'audit', 'operating-costs'].includes(p[1] ?? '')) {
+    if (role !== 'admin') return { __status: 403, errorCode: 'FORBIDDEN', message: 'Admin only' };
+    const r = adminCockpitRoute(method, p, body, query);
+    if (r !== undefined) return r;
+  }
   if (p[0] === 'admin' && p[1] === 'provider-applications' && !p[2] && method === 'GET') return role === 'admin' ? applicationList() : { __status: 403, errorCode: 'FORBIDDEN', message: 'Admin only' };
   if (p[0] === 'admin' && p[1] === 'provider-applications' && p[2] && p[3] === 'invite' && method === 'POST') return role === 'admin' ? applicationInvite(p[2]) : { __status: 403, errorCode: 'FORBIDDEN', message: 'Admin only' };
   if (p[0] === 'admin' && p[1] === 'provider-applications' && p[2] && p[3] === 'decline' && method === 'POST') return role === 'admin' ? applicationDecline(p[2], body) : { __status: 403, errorCode: 'FORBIDDEN', message: 'Admin only' };

@@ -1821,6 +1821,82 @@ paths:
         '200': { description: "cockpit: generatedAt, unavailable[], truncated[], platformHealth, product, money, voice, trust, rates, events[], series" }
         '403': { description: Kein Admin }
 
+  # ─── Admin-Cockpit (06.12.2026): Bereiche, Audit, Ausgaben ───────────────────
+
+  /admin/areas/{area}:
+    get:
+      summary: Lesemodell eines Bereichs des Admin-Cockpits
+      description: >-
+        Ein Bereich je Seite: today (ersetzt Overview und Founder Cockpit), finance, leads, demand, supply, quality, system,
+        privacy. Gleiche Disziplin wie /admin/cockpit: nicht Gemessenes ist null, nie 0; unlesbare Quellen stehen in
+        `unavailable`, Quellen an der Lesegrenze in `truncated`; Geld je Waehrung, die Umrechnung nach EUR macht die
+        Oberflaeche mit `data.fx` (ADMIN_FX_TO_EUR). Was es nicht gibt (Uptime, Wizard-Schritte, Affiliate, Upload-Gate,
+        Abwanderung), steht mit Grund in `data.missing`. Kostenschaetzung der AI aus `llm_usage` und den Preisen
+        LLM_PRICE_EUR_PER_MTOK_IN/OUT (Embeddings: LLM_PRICE_EUR_PER_MTOK_EMBED), Budget LLM_MONTHLY_BUDGET_EUR. Rechnung in services/compliance-api/src/adminAreas.ts.
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - { name: area, in: path, required: true, schema: { type: string, enum: [today, finance, leads, demand, supply, quality, system, privacy] } }
+      responses:
+        '200': { description: "ok, area, generatedAt, unavailable[], truncated[], data" }
+        '403': { description: Kein Admin }
+        '404': { description: Unbekannter Bereich }
+
+  /admin/audit:
+    get:
+      summary: Betriebsprotokoll mit Suche und Seiten
+      description: >-
+        `event_log` ohne Shadow-Marker, neueste zuerst. Payload nur mit der Positivliste aus adminStats.feedEvent plus
+        `correlation_id` aus dem Payload. Suche ueber den Ereignistyp (bereinigt auf A–Z, 0–9, Punkt, Unterstrich,
+        Bindestrich). Naechste Seite mit `before=<nextBefore>`.
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: before, in: query, schema: { type: string, format: date-time } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+      responses:
+        '200': { description: "events[{id, type, payload, created_at, correlation_id}], nextBefore" }
+        '403': { description: Kein Admin }
+
+  /admin/operating-costs:
+    post:
+      summary: Ausgabe von Hand erfassen
+      description: >-
+        Schreibt `operating_costs` und den Audit-Eintrag `operating_cost_added`. recurrence monthly/yearly gilt ab
+        booked_on wiederkehrend.
+      security: [ { bearerAuth: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [booked_on, category, vendor, amount_cents]
+              properties:
+                booked_on: { type: string, format: date }
+                category: { type: string, enum: [infrastructure, ai, software, payments, marketing, legal, other] }
+                vendor: { type: string, maxLength: 120 }
+                note: { type: string, maxLength: 500 }
+                amount_cents: { type: integer, minimum: 1 }
+                currency: { type: string, default: EUR }
+                recurrence: { type: string, enum: [once, monthly, yearly], default: once }
+      responses:
+        '201': { description: "cost" }
+        '400': { description: "VALIDATION_ERROR mit field" }
+        '403': { description: Kein Admin }
+
+  /admin/operating-costs/{id}:
+    delete:
+      summary: Erfasste Ausgabe loeschen
+      security: [ { bearerAuth: [] } ]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: ok }
+        '403': { description: Kein Admin }
+        '404': { description: Nicht gefunden }
+
   # ─── Phase 2: Review-Arbeitsplatz (Admin-JWT oder Server-Key, sonst 403) ───
 
   /admin/review/queue:
