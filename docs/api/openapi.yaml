@@ -1832,7 +1832,7 @@ paths:
         `unavailable`, Quellen an der Lesegrenze in `truncated`; Geld je Waehrung, die Umrechnung nach EUR macht die
         Oberflaeche mit `data.fx` (ADMIN_FX_TO_EUR). Was es nicht gibt (Uptime, Wizard-Schritte, Affiliate, Upload-Gate,
         Abwanderung), steht mit Grund in `data.missing`. Kostenschaetzung der AI aus `llm_usage` und den Preisen
-        LLM_PRICE_EUR_PER_MTOK_IN/OUT, Budget LLM_MONTHLY_BUDGET_EUR. Rechnung in services/compliance-api/src/adminAreas.ts.
+        LLM_PRICE_EUR_PER_MTOK_IN/OUT (Embeddings: LLM_PRICE_EUR_PER_MTOK_EMBED), Budget LLM_MONTHLY_BUDGET_EUR. Rechnung in services/compliance-api/src/adminAreas.ts.
       security: [ { bearerAuth: [] } ]
       parameters:
         - { name: area, in: path, required: true, schema: { type: string, enum: [today, finance, leads, demand, supply, quality, system, privacy] } }

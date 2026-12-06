@@ -86,7 +86,7 @@ jobs:
           npx esbuild services/compliance-api/src/index.ts --bundle --platform=node \
             --format=cjs --outfile=out/index.cjs \
             '--define:process.env.RULE_DRAFT_PREVIEW="1"'
-          echo "{\"sha\":\"$GITHUB_SHA\",\"builtAt\":\"$(date -u +%FT%TZ)\"}" > out/api-build-info.json
+          echo "{\"sha\":\"$GITHUB_SHA\",\"channel\":\"staging\",\"builtAt\":\"$(date -u +%FT%TZ)\"}" > out/api-build-info.json
           # Welche Migrationen dieser Stand erwartet (schemaCheck.ts, wie Beta).
           # Die API vergleicht sie mit der Datenbank und meldet es im Health-Check.
           ls supabase/migrations | grep -E '^[0-9]{14}_.*\.sql$' \

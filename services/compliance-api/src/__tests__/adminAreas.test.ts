@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('../supabase.js', () => ({ supabaseApi: {} }));
 
 import {
-    auditFilters, computeDemand, computeFinance, computeLeads, computePrivacy, computeSupply, computeToday, costsByMonth,
+    auditFilters, computeDemand, computeSystem, computeFinance, computeLeads, computePrivacy, computeSupply, computeToday, costsByMonth,
     lastMonths, leadFeesByMonth, loadAudit, makeReader, parseFx, tokenCostCents, validateCost, type CostRow,
 } from '../adminAreas.js';
 
@@ -130,6 +130,31 @@ describe('Privacy & AI', () => {
         expect(p.series!.requests.at(-1)).toBe(1);
         expect(p.usage).toMatchObject({ calls30: 2, failed30: 1, unmetered30: 1, priced: false, monthCostCents: null, budgetCents: 40000 });
         expect(p.missing[0].key).toBe('upload_gate');
+    });
+    it('Embeddings mit eigenem Preis, sonst zum Chat-Eingangspreis', () => {
+        const usage30 = [
+            { created_at: d(0), operation: 'chat', model: 'm', prompt_tokens: 1_000_000, completion_tokens: 1_000_000, ok: true },
+            { created_at: d(0), operation: 'embed', model: 'e', prompt_tokens: 10_000_000, completion_tokens: null, ok: true },
+        ];
+        const base = { LLM_PRICE_EUR_PER_MTOK_IN: '0.15', LLM_PRICE_EUR_PER_MTOK_OUT: '0.35' };
+        // Chat 0,15 + 0,35 = 50 ct; Embed 10 M × 0,01 = 10 ct
+        expect(computePrivacy({ now: NOW, env: { ...base, LLM_PRICE_EUR_PER_MTOK_EMBED: '0.01' }, events30: [], usage30 }).usage!.monthCostCents).toBe(60);
+        // ohne Embed-Preis: 10 M × 0,15 = 150 ct
+        expect(computePrivacy({ now: NOW, env: base, events30: [], usage30 }).usage!.monthCostCents).toBe(200);
+    });
+});
+
+describe('System: Build-Anzeige', () => {
+    const sys = (env: Record<string, string>, buildInfo?: { sha?: string; channel?: string } | null) =>
+        computeSystem({ now: NOW, current: null, history: null, runs: null, events7: null, schema: null, env, buildInfo }).build;
+    it('nimmt die Datei des Deploys, wenn nichts gesetzt ist', () => {
+        expect(sys({ NODE_ENV: 'production' }, { sha: '85c0f27343bc9d4daca8', channel: 'staging' })).toEqual({ env: 'staging', commit: '85c0f27343bc' });
+    });
+    it('ausdrücklich gesetzt geht vor', () => {
+        expect(sys({ APP_ENV: 'live', GIT_COMMIT_SHA: 'abc' }, { sha: 'def', channel: 'staging' })).toEqual({ env: 'live', commit: 'abc' });
+    });
+    it('ohne alles: unbekannt statt geraten', () => {
+        expect(sys({}, null)).toEqual({ env: null, commit: null });
     });
 });
 

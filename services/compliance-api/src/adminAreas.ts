@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { structuredLog } from "@complihub360/types";
 import { supabaseApi } from "./supabase.js";
 import { resolveLedgerStatus } from "./billing.js";
@@ -467,6 +469,7 @@ export interface SystemArea {
 export function computeSystem(input: {
     now: Date; current: DependencyReport | null; history: CheckRow[] | null; runs: WatcherRunRow[] | null; events7: EventRow[] | null;
     schema: { state: string; missing: number } | null; env: Record<string, string | undefined>;
+    buildInfo?: { sha?: string; channel?: string } | null;
 }): SystemArea {
     const errs = new Map<string, { count: number; last: string | null }>();
     for (const e of input.events7 ?? []) {
@@ -491,8 +494,10 @@ export function computeSystem(input: {
         errors7: input.events7 ? [...errs.entries()].map(([type, v]) => ({ type, ...v })).sort((a, b) => b.count - a.count).slice(0, 12) : null,
         schema: input.schema,
         build: {
-            env: input.env.APP_ENV?.trim() || input.env.NODE_ENV?.trim() || null,
-            commit: (input.env.GIT_COMMIT_SHA || input.env.RENDER_GIT_COMMIT || input.env.SOURCE_COMMIT || "").trim().slice(0, 12) || null,
+            // Vorrang: ausdrücklich gesetzt > was der Deploy neben das Bundle legt
+            // (api-build-info.json) > NODE_ENV. So braucht Staging keine Handarbeit.
+            env: input.env.APP_ENV?.trim() || input.buildInfo?.channel?.trim() || input.env.NODE_ENV?.trim() || null,
+            commit: (input.env.GIT_COMMIT_SHA || input.buildInfo?.sha || input.env.RENDER_GIT_COMMIT || input.env.SOURCE_COMMIT || "").trim().slice(0, 12) || null,
         },
         missing: [
             { key: "uptime", reason: "Kein externer Uptime-Monitor angebunden — die Prüfung hier läuft im selben Prozess wie die API." },
@@ -533,6 +538,19 @@ export function computePrivacy(input: { now: Date; events30: EventRow[] | null; 
     const dayOf = (e: EventRow) => String(e.timestamp ?? e.created_at ?? "").slice(0, 10);
     const ai = ev?.filter((e) => e.type === "assistant_chat") ?? null;
     const price = { inEur: num(input.env.LLM_PRICE_EUR_PER_MTOK_IN), outEur: num(input.env.LLM_PRICE_EUR_PER_MTOK_OUT) };
+    // Embeddings kosten je Token einen Bruchteil des Chats. Ohne eigenen Preis
+    // gilt der Chat-Eingangspreis — die Schätzung liegt dann eher zu hoch als zu niedrig.
+    const embedEur = num(input.env.LLM_PRICE_EUR_PER_MTOK_EMBED) ?? price.inEur;
+    const priceFor = (operation: string) => (operation === "embed" ? { inEur: embedEur, outEur: embedEur } : price);
+    const costOf = (rows: Array<{ operation: string; prompt: number; completion: number }>) => {
+        let total = 0;
+        for (const r of rows) {
+            const c = tokenCostCents(r.prompt, r.completion, priceFor(r.operation));
+            if (c === null) return null;
+            total += c;
+        }
+        return total;
+    };
     const budget = num(input.env.LLM_MONTHLY_BUDGET_EUR);
     let usage: PrivacyArea["usage"] = null;
     if (input.usage30) {
@@ -552,8 +570,11 @@ export function computePrivacy(input: { now: Date; events30: EventRow[] | null; 
             promptTokens30: u.reduce((s, r) => s + (r.prompt_tokens ?? 0), 0),
             completionTokens30: u.reduce((s, r) => s + (r.completion_tokens ?? 0), 0),
             unmetered30: u.filter((r) => r.prompt_tokens === null).length,
-            byModel: [...groups.values()].map((g) => ({ ...g, costCents: tokenCostCents(g.promptTokens, g.completionTokens, price) })).sort((a, b) => b.calls - a.calls),
-            monthCostCents: tokenCostCents(inMonth.reduce((s, r) => s + (r.prompt_tokens ?? 0), 0), inMonth.reduce((s, r) => s + (r.completion_tokens ?? 0), 0), price),
+            byModel: [...groups.values()].map((g) => ({ ...g, costCents: tokenCostCents(g.promptTokens, g.completionTokens, priceFor(g.operation)) })).sort((a, b) => b.calls - a.calls),
+            monthCostCents: costOf(["chat", "embed"].map((op) => {
+                const rows = inMonth.filter((r) => (op === "embed") === (r.operation === "embed"));
+                return { operation: op, prompt: rows.reduce((s, r) => s + (r.prompt_tokens ?? 0), 0), completion: rows.reduce((s, r) => s + (r.completion_tokens ?? 0), 0) };
+            })),
             budgetCents: budget === null ? null : Math.round(budget * 100),
             priced: price.inEur !== null && price.outEur !== null,
         };
@@ -686,7 +707,24 @@ async function loadSystem(r: Reader, now: Date, env: Record<string, string | und
         r.rows<EventRow>("event_log", "event_log", { select: "type,timestamp", timestamp: `gte.${iso(daysAgo(now, 7))}`, type: NO_SHADOW }, { order: "timestamp.desc", limit: 5000 }),
     ]);
     const s = schemaStatus();
-    return computeSystem({ now, current, history, runs, events7, schema: { state: s.state, missing: s.missing.length }, env });
+    return computeSystem({ now, current, history, runs, events7, schema: { state: s.state, missing: s.missing.length }, env, buildInfo: readBuildInfo(env) });
+}
+
+// Die Deploy-Workflows legen api-build-info.json neben index.cjs. Einmal
+// gelesen reicht: das Bundle wechselt nur mit einem Neustart.
+let buildInfoCache: { sha?: string; channel?: string } | null | undefined;
+export function readBuildInfo(env: Record<string, string | undefined> = process.env): { sha?: string; channel?: string } | null {
+    if (buildInfoCache !== undefined) return buildInfoCache;
+    const candidates = [env.API_BUILD_INFO_FILE, process.argv[1] ? path.join(path.dirname(process.argv[1]), "api-build-info.json") : undefined].filter((p): p is string => !!p);
+    buildInfoCache = null;
+    for (const p of candidates) {
+        try {
+            const j = JSON.parse(fs.readFileSync(p, "utf8")) as Record<string, unknown>;
+            buildInfoCache = { sha: typeof j.sha === "string" ? j.sha : undefined, channel: typeof j.channel === "string" ? j.channel : undefined };
+            break;
+        } catch { /* nächster Kandidat — ohne Datei bleibt die Anzeige „—" */ }
+    }
+    return buildInfoCache;
 }
 
 async function loadLeadsCount(r: Reader, now: Date, days: number): Promise<number | null> {
