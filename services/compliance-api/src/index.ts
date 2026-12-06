@@ -38,6 +38,8 @@ import { ensureStripeCustomer, isStripeConfigured, stripeRequest, getCustomerBil
 import { checkVatId } from "./vies.js";
 import { startSlaWatchers, runWatcherTick, issueReminder } from "./watchers.js";
 import { buildCockpit } from "./cockpit.js";
+import { recordDependencyCheck } from "./opsLog.js";
+import { AREAS, buildArea, loadAudit, validateCost, type AreaName } from "./adminAreas.js";
 import { ownProviderRouteKey, canAccessProvider, handleMeProvider, handleAdminLinkMember } from "./providerAuth.js";
 import { handleProviderApplication } from "./providerApplication.js";
 import { betaAgreementState, handleAgreementsRoute } from "./agreements.js";
@@ -4015,6 +4017,72 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
     } else if (req.method === 'POST' && req.url === '/api/v1/admin/billing/run') {
         // Monthly platform-fee run (billing.ts) — server-to-server key only.
         handleBillingRun(req, res, correlationId, authViaApiKey);
+    } else if (req.url?.startsWith('/api/v1/admin/areas/') || req.url?.startsWith('/api/v1/admin/audit') || req.url?.startsWith('/api/v1/admin/operating-costs')) {
+        // Admin-Cockpit (Ueberarbeitung 06.12.2026): ein Lesemodell je Bereich,
+        // das Audit-Protokoll mit Suche und die von Hand erfassten Ausgaben.
+        // Alles adminAreas.ts — Admin-JWT oder Server-Key.
+        res.setHeader('x-correlation-id', correlationId);
+        const send = (status: number, body: unknown) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
+        const u = new URL(req.url, 'http://localhost');
+        if (!authViaApiKey && !authIsAdmin) {
+            send(403, { errorCode: 'FORBIDDEN', message: 'Admin cockpit is admin-only', correlationId });
+        } else if (req.method === 'GET' && u.pathname.startsWith('/api/v1/admin/areas/')) {
+            const area = u.pathname.slice('/api/v1/admin/areas/'.length) as AreaName;
+            if (!AREAS.includes(area)) {
+                send(404, { errorCode: 'NOT_FOUND', message: `Unknown area: ${area.slice(0, 40)}`, correlationId });
+            } else {
+                try {
+                    const { meta, data } = await buildArea(area, { correlationId, readiness: () => dependencyReport(connectedCalendarGrants) });
+                    send(200, { ok: true, area, ...meta, data, correlationId });
+                } catch (err) {
+                    structuredLog('error', 'Admin area build failed', { correlationId, errorCode: 'ERR_ADMIN_AREA', severity: 'error', route: u.pathname, detail: String(err).slice(0, 200) });
+                    send(500, { errorCode: 'INTERNAL', message: 'Admin area build failed', correlationId });
+                }
+            }
+        } else if (req.method === 'GET' && u.pathname === '/api/v1/admin/audit') {
+            try {
+                const limit = Number(u.searchParams.get('limit') ?? 50);
+                const result = await loadAudit({
+                    q: u.searchParams.get('q') ?? undefined, from: u.searchParams.get('from') ?? undefined,
+                    to: u.searchParams.get('to') ?? undefined, before: u.searchParams.get('before') ?? undefined,
+                    limit: Number.isFinite(limit) ? limit : 50,
+                });
+                send(200, { ok: true, ...result, correlationId });
+            } catch (err) {
+                structuredLog('error', 'Admin audit failed', { correlationId, errorCode: 'ERR_ADMIN_AUDIT', severity: 'error', route: u.pathname, detail: String(err).slice(0, 200) });
+                send(500, { errorCode: 'INTERNAL', message: 'Failed to load audit log', correlationId });
+            }
+        } else if (req.method === 'POST' && u.pathname === '/api/v1/admin/operating-costs') {
+            let raw = '';
+            req.on('data', (chunk: any) => { raw += chunk.toString(); if (raw.length > 10_000) req.destroy(); });
+            req.on('end', async () => {
+                let body: unknown;
+                try { body = raw ? JSON.parse(raw) : {}; } catch { send(400, { errorCode: 'INVALID_JSON', message: 'Body is not JSON', correlationId }); return; }
+                const v = validateCost(body);
+                if (!v.ok) { send(400, { errorCode: 'VALIDATION_ERROR', field: v.field, message: `Invalid field: ${v.field}`, correlationId }); return; }
+                try {
+                    const rows = (await supabaseApi.insert('operating_costs', { ...v.row, created_by: authUserId })) as unknown[];
+                    await supabaseApi.insert('event_log', { type: 'operating_cost_added', payload: { category: v.row.category, recurrence: v.row.recurrence, correlationId } }).catch(() => { /* Audit-Spur best effort */ });
+                    send(201, { ok: true, cost: rows[0] ?? null, correlationId });
+                } catch (err) {
+                    structuredLog('error', 'Operating cost insert failed', { correlationId, errorCode: 'ERR_OPERATING_COST', severity: 'error', route: u.pathname, detail: String(err).slice(0, 200) });
+                    send(500, { errorCode: 'INTERNAL', message: 'Failed to save expense', correlationId });
+                }
+            });
+        } else if (req.method === 'DELETE' && /^\/api\/v1\/admin\/operating-costs\/[0-9a-f-]{36}$/i.test(u.pathname)) {
+            const id = u.pathname.split('/').pop()!;
+            try {
+                const removed = (await supabaseApi.remove('operating_costs', { id })) as unknown[];
+                if (!removed.length) { send(404, { errorCode: 'NOT_FOUND', message: 'Expense not found', correlationId }); return; }
+                await supabaseApi.insert('event_log', { type: 'operating_cost_removed', payload: { correlationId } }).catch(() => { /* Audit-Spur best effort */ });
+                send(200, { ok: true, correlationId });
+            } catch (err) {
+                structuredLog('error', 'Operating cost delete failed', { correlationId, errorCode: 'ERR_OPERATING_COST', severity: 'error', route: u.pathname, detail: String(err).slice(0, 200) });
+                send(500, { errorCode: 'INTERNAL', message: 'Failed to delete expense', correlationId });
+            }
+        } else {
+            send(405, { errorCode: 'METHOD_NOT_ALLOWED', message: 'Method not allowed', correlationId });
+        }
     } else if (req.method === 'GET' && req.url?.startsWith('/api/v1/admin/cockpit')) {
         // Founder cockpit read-model: five lenses aggregated across the live
         // systems (cockpit.ts) — Admin-JWT oder Server-Key.
@@ -4112,5 +4180,5 @@ server.listen(PORT, () => {
     startSlaWatchers();
     startSchemaCheck();
     // Stuendlich: antworten Stripe, Resend, Nylas, das LLM und Supabase noch?
-    startDependencyMonitor(connectedCalendarGrants);
+    startDependencyMonitor(connectedCalendarGrants, (r) => { void recordDependencyCheck(r); });
 });

@@ -134,3 +134,29 @@ describe('OpenAI-compatible provider (Scaleway)', () => {
         expect(fetchMock.mock.calls[0][0]).toBe('https://openai.inference.de-txl.ionos.com/v1/embeddings');
     });
 });
+
+describe('Token-Messung fuers Admin-Cockpit (06.12.2026)', () => {
+    const realFetch = globalThis.fetch;
+    afterEach(() => { globalThis.fetch = realFetch; });
+
+    it('meldet Token und Erfolg je Aufruf, nie den Inhalt — auch beim Scheitern', async () => {
+        const seen: unknown[] = [];
+        globalThis.fetch = vi.fn()
+            .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'Antwort' }, finish_reason: 'stop' }], usage: { prompt_tokens: 120, completion_tokens: 40 } }) })
+            .mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({ error: { message: 'down' } }) }) as never;
+        const llm = resolveLlm({ LLM_API_KEY: 'k' }, (u) => seen.push(u))!;
+        await llm.generate('system geheim', [], 'Frage geheim');
+        await expect(llm.generate('s', [], 'u')).rejects.toThrow();
+        expect(seen).toEqual([
+            expect.objectContaining({ operation: 'chat', model: DEFAULT_CHAT_MODEL, promptTokens: 120, completionTokens: 40, ok: true }),
+            expect.objectContaining({ operation: 'chat', promptTokens: null, completionTokens: null, ok: false }),
+        ]);
+        expect(JSON.stringify(seen)).not.toMatch(/geheim|Antwort/);
+    });
+
+    it('ein kaputter Melder kippt die Antwort nicht', async () => {
+        globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'ok' } }] }) }) as never;
+        const llm = resolveLlm({ LLM_API_KEY: 'k' }, () => { throw new Error('boom'); })!;
+        await expect(llm.generate('s', [], 'u')).resolves.toBe('ok');
+    });
+});
