@@ -215,11 +215,11 @@
       },
       "eprProducts": {
         "title": "Which products do you sell or plan to sell?",
-        "subtitle": "EPR & Packaging · question 1 of 2. Multi-select. Batteries are part of this question."
+        "subtitle": "EPR & Packaging. Multi-select. Batteries are part of this question."
       },
       "packaging": {
         "title": "Which packaging activities apply?",
-        "subtitle": "EPR & Packaging · question 2 of 2. Multi-select."
+        "subtitle": "EPR & Packaging. Multi-select."
       },
       "reason": {
         "title": "What would you like help with?",
@@ -248,6 +248,14 @@
       "plannedStock": {
         "title": "Where do you plan to store your products?",
         "subtitle": "Include storage at fulfilment providers."
+      },
+      "salesPackaging": {
+        "title": "Do you fill the sales packaging yourself, or do you only add separate shipping packaging?",
+        "subtitle": "EPR & Packaging. Sales packaging is the packaging the product is sold in."
+      },
+      "salesPackagingShipping": {
+        "title": "Is the same packaging also used for shipping?",
+        "subtitle": "EPR & Packaging. For example, when the product is sent in its sales packaging without an extra box."
       }
     },
     "cards": {
@@ -493,6 +501,38 @@
       },
       "pstockUndecided": {
         "title": "I haven’t decided yet — no location in mind"
+      },
+      "eprNoElectronics": {
+        "title": "No electrical or electronic products",
+        "desc": "Nothing we sell has a plug, a battery or electronics"
+      },
+      "eprNoBatteries": {
+        "title": "No batteries",
+        "desc": "Our products neither contain batteries nor come with them"
+      },
+      "spFill": {
+        "title": "We fill the sales packaging",
+        "desc": "We put the product into the packaging it is sold in"
+      },
+      "spShippingOnly": {
+        "title": "Only separate shipping packaging",
+        "desc": "The products arrive packaged; we add a shipping box or mailer"
+      },
+      "spBoth": {
+        "title": "Both",
+        "desc": "We fill the sales packaging and add separate shipping packaging"
+      },
+      "spNeither": {
+        "title": "Neither",
+        "desc": "We sell products already packaged and do not add separate shipping packaging"
+      },
+      "spsYes": {
+        "title": "Yes, it is also the shipping packaging",
+        "desc": "The product is sent in its sales packaging"
+      },
+      "spsNo": {
+        "title": "No, we ship it in separate packaging",
+        "desc": "A shipping box or mailer goes around it"
       }
     },
     "footer": {

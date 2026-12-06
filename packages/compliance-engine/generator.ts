@@ -23,7 +23,7 @@ export interface GeneratorContext {
         /** Die Fakten fuer genau diese Laender (factsFromAnswers mit Ausschnitt). */
         factsFor: (countries: CountryCode[]) => Facts;
         /** Schon beantwortete Fragen und "keine Verpackung". */
-        row?: Pick<RowContext, 'answered' | 'packagingNone' | 'packagingAnswers'>;
+        row?: Pick<RowContext, 'answered' | 'packagingNone' | 'packagingAnswers' | 'salesPackaging' | 'salesPackagingAlsoShipping'>;
         /** Laender, die NUR als Sitz geprueft werden — kein Absatzmarkt
          *  (Beta-QA 29.11.2026, T02). Sie bekommen allein die Pruefungen, die
          *  am Sitz haengen, und ihre Zeilen tragen `basis: 'establishment'`. */
@@ -206,6 +206,7 @@ export function generateRelevantSubdomains(context: GeneratorContext): EnrichedS
                 results.push(...rowsPerSource(template, domain, focus.has(domain), context.countries, context.perCountry));
                 continue;
             }
+            if (explicitlyExcluded(template.id, context.facts)) continue;
             const enrichment = resolveEnrichment(template.id, context.countries);
             if (!enrichment && NATIONAL_TEMPLATES.has(template.id)) continue;
             const enrichmentKey = resolveEnrichmentKey(template.id, context.countries);
@@ -269,16 +270,39 @@ const NATIONAL_TEMPLATES = new Set(['prod-epr-system-participation', 'prod-epr-v
 /** Entfaellt, wenn das Unternehmen im Land niedergelassen ist: der
  *  Bevollmaechtigte ist fuer Hersteller ohne Niederlassung dort. */
 const WITHOUT_ESTABLISHMENT_ONLY = new Set(['prod-epr-authorized-representative']);
-/** Trifft nur, wer Verkaufsverpackungen befuellt (PPWR Art. 24 Abs. 4). Die
- *  Zeile entfaellt nur, wenn der Nutzer allein eine separate
- *  Versandverpackung hinzufuegt ("Add shipping packaging" ohne "Pack or
- *  repack"). In jedem anderen Fall bleibt sie und nennt als offenen Punkt,
- *  ob er die Verkaufsverpackung selbst befuellt (Klarstellung der
- *  Mitgruenderin, 06.12.2026). */
+type PackagingRow = Pick<RowContext, 'answered' | 'packagingNone' | 'packagingAnswers' | 'salesPackaging' | 'salesPackagingAlsoShipping'> | undefined;
+
+/** Trifft nur, wer Verkaufsverpackungen befuellt (PPWR Art. 24 Abs. 4,
+ *  Vorgaben der Mitgruenderin vom 06.12.2026). Die gezielte Antwort geht vor:
+ *  "befuellt selbst" oder "beides" laesst die Zeile stehen, "nur separate
+ *  Versandverpackung" oder "weder noch" laesst sie entfallen. Ohne diese
+ *  Antwort (oder bei "nicht sicher") entfaellt sie nur, wenn der Nutzer allein
+ *  eine separate Versandverpackung hinzufuegt; sonst bleibt sie und nennt den
+ *  offenen Punkt. */
 const SALES_PACKAGING_FILLER_ONLY = new Set(['prod-packaging-sales-empty-space']);
-function fillerRowDropped(templateId: string, row: Pick<RowContext, 'answered' | 'packagingNone' | 'packagingAnswers'> | undefined): boolean {
-    return SALES_PACKAGING_FILLER_ONLY.has(templateId) && !row?.packagingNone
-        && !!row?.packagingAnswers?.includes('packaging_shipping') && !row.packagingAnswers.includes('packaging_repack');
+function fillerRowDropped(templateId: string, row: PackagingRow): boolean {
+    if (!SALES_PACKAGING_FILLER_ONLY.has(templateId)) return false;
+    if (row?.salesPackaging === 'fill' || row?.salesPackaging === 'both') return false;
+    if (row?.salesPackaging === 'shipping-only' || row?.salesPackaging === 'neither') return true;
+    return !row?.packagingNone && !!row?.packagingAnswers?.includes('packaging_shipping') && !row.packagingAnswers.includes('packaging_repack');
+}
+
+/** Die 50-%-Grenze (Art. 24 Abs. 1) entfaellt fuer eine Verkaufsverpackung,
+ *  die selbst als Versandverpackung dient (Abs. 5). Die Zeile entfaellt nur,
+ *  wenn es daneben keinen separaten Versandkarton gibt — fuer den gilt Abs. 1
+ *  unabhaengig. Der Grund steht an der Zeile nach Abs. 4. */
+const CAP_ROW = 'prod-packaging-empty-space';
+function capRowDropped(templateId: string, row: PackagingRow): boolean {
+    return templateId === CAP_ROW && row?.salesPackaging === 'fill' && row.salesPackagingAlsoShipping === true
+        && !row.packagingAnswers?.includes('packaging_shipping');
+}
+
+/** Ein ausdrueckliches Nein laesst die Zeile entfallen (WEEE, Batterien).
+ *  Ein unbekannter Fakt nie: dann bleibt sie als offener Punkt stehen. */
+const DROPPED_ON_EXPLICIT_NO: Record<string, keyof Facts> = { 'env-weee-registration': 'electronics', 'env-batteries-epr': 'batteries' };
+function explicitlyExcluded(templateId: string, facts: Facts | undefined): boolean {
+    const fact = DROPPED_ON_EXPLICIT_NO[templateId];
+    return !!fact && facts?.[fact] === false;
 }
 
 /** Eine Zeile ohne hinterlegte Rechtsquelle fuer ihr Land behauptet nichts:
@@ -313,7 +337,7 @@ function rowsPerSource(
     countries: CountryCode[],
     per: NonNullable<GeneratorContext['perCountry']>,
 ): EnrichedSubdomain[] {
-    if (fillerRowDropped(template.id, per.row)) return [];
+    if (fillerRowDropped(template.id, per.row) || capRowDropped(template.id, per.row)) return [];
     const entries = ObligationEnrichmentMap[template.id] ?? {};
     const fallback = entries.default;
     const fallbackScope = fallback ? fallback.scope ?? 'eu' : undefined;
@@ -336,6 +360,7 @@ function rowsPerSource(
         // Landeseintrag waere die Zeile eine Spiegelregel, die es so nicht gibt.
         if (!own && !inEu && EU_REGIME_TEMPLATES.has(template.id)) continue;
         if (!own && NATIONAL_TEMPLATES.has(template.id)) continue;
+        if (explicitlyExcluded(template.id, per.factsFor([c]))) continue;
         if (WITHOUT_ESTABLISHMENT_ONLY.has(template.id) && per.factsFor([c]).established_in_market === true) continue;
         const key: Group['key'] = own ? c : fallback && (fallbackScope === 'placeholder' || inEu) ? 'default' : null;
         const entry = own ?? (key === 'default' ? fallback ?? null : null);

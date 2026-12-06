@@ -58,7 +58,7 @@ export type Card = { id: string; key: string; icon?: LucideIcon; title?: string;
 export type StepKey =
   | 'situation' | 'reason' | 'operations' | 'offering' | 'customers' | 'channels'
   | 'markets' | 'establishment' | 'planned' | 'check' | 'expand' | 'stock' | 'plannedStock'
-  | 'domains' | 'eprProducts' | 'packaging';
+  | 'domains' | 'eprProducts' | 'packaging' | 'salesPackaging' | 'salesPackagingShipping';
 
 export type StepDef = {
   rail: number;
@@ -70,6 +70,10 @@ export type StepDef = {
   single?: boolean;
   /** Antworten, die alle anderen des Schritts ausschliessen (Not sure, None …). */
   exclusive?: string[];
+  /** Antworten, die sich gegenseitig ausschliessen, ohne den Rest des
+   *  Schritts zu beruehren: ein ausdrueckliches Nein und das Ja derselben
+   *  Kategorie. Beide Richtungen eintragen. */
+  conflicts?: Record<string, string[]>;
 };
 
 const RAIL = ['business', 'markets', 'domains', 'review'] as const;
@@ -225,11 +229,22 @@ const EPR_PRODUCTS: StepDef = {
     { id: 'epr:batteries-inside', key: 'eprBatteriesInside' },
     { id: 'epr:batteries-separate', key: 'eprBatteriesSeparate' },
     { id: 'epr:other', key: 'eprOther' },
+    // Das ausdrueckliche Nein je Kategorie (Vorgabe der Mitgruenderin,
+    // 06.12.2026): erst damit entfaellt die WEEE- bzw. Batteriezeile.
+    { id: 'epr:no-electronics', key: 'eprNoElectronics' },
+    { id: 'epr:no-batteries', key: 'eprNoBatteries' },
     { id: 'epr:not-sure', key: 'notSure' },
   ],
   picks: [],
   footerKey: 'next',
   exclusive: ['epr:not-sure'],
+  conflicts: {
+    'epr:no-electronics': ['epr:electronics'],
+    'epr:electronics': ['epr:no-electronics'],
+    'epr:no-batteries': ['epr:batteries-inside', 'epr:batteries-separate'],
+    'epr:batteries-inside': ['epr:no-batteries'],
+    'epr:batteries-separate': ['epr:no-batteries'],
+  },
 };
 const PACKAGING: StepDef = {
   rail: 2,
@@ -246,6 +261,42 @@ const PACKAGING: StepDef = {
   footerKey: 'next',
   exclusive: ['pkg:none', 'pkg:not-sure'],
 };
+// PPWR Art. 24 Abs. 4 und 5 (Wortlaut und Antworten der Mitgruenderin,
+// 06.12.2026): wer befuellt die Verkaufsverpackung — und dient sie auch als
+// Versandverpackung? Gefragt nur, wenn die Verpackungsantwort es offenlaesst.
+const SALES_PACKAGING: StepDef = {
+  rail: 2,
+  key: 'salesPackaging',
+  cards: [
+    { id: 'sp:fill', key: 'spFill' },
+    { id: 'sp:shipping-only', key: 'spShippingOnly' },
+    { id: 'sp:both', key: 'spBoth' },
+    { id: 'sp:neither', key: 'spNeither' },
+    { id: 'sp:not-sure', key: 'notSure' },
+  ],
+  picks: [],
+  footerKey: 'next',
+  single: true,
+};
+const SALES_PACKAGING_SHIPPING: StepDef = {
+  rail: 2,
+  key: 'salesPackagingShipping',
+  cards: [
+    { id: 'sps:yes', key: 'spsYes' },
+    { id: 'sps:no', key: 'spsNo' },
+    { id: 'sps:not-sure', key: 'notSure' },
+  ],
+  picks: [],
+  footerKey: 'next',
+  single: true,
+};
+/** Die gezielte Frage zur Verkaufsverpackung entfaellt, wo die
+ *  Verpackungsantwort sie schon beantwortet: "keine Verpackung" oder allein
+ *  eine separate Versandverpackung. */
+function asksSalesPackaging(selected: Set<string>): boolean {
+  if (selected.has('pkg:none')) return false;
+  return !(selected.has('pkg:shipping') && !selected.has('pkg:repack'));
+}
 
 // CW04 Aktuelle Maerkte: die Laenderkarten wie bisher, dazu zwei Antworten
 // ohne Land. Sie gehoeren nicht zu MARKETS — sonst zaehlte "noch nicht" als
@@ -412,7 +463,15 @@ export function pagesFor(selected: Set<string>): StepKey[][] {
     // Lager heute und geplant stehen zusammen, auch ohne Expansionsziel.
     ...(selected.has('off:physical') ? [['stock', 'plannedStock'] as StepKey[]] : []),
     ['domains'],
-    ...(selected.has('EPR & Packaging') ? [['eprProducts'] as StepKey[], ['packaging'] as StepKey[]] : []),
+    ...(selected.has('EPR & Packaging')
+      ? [
+          ['eprProducts'] as StepKey[],
+          ['packaging'] as StepKey[],
+          ...(asksSalesPackaging(selected)
+            ? [['salesPackaging', ...(selected.has('sp:fill') || selected.has('sp:both') ? ['salesPackagingShipping'] : [])] as StepKey[]]
+            : []),
+        ]
+      : []),
   ];
 }
 export function flowFor(selected: Set<string>): StepKey[] {
@@ -436,6 +495,8 @@ export function stepDefFor(k: StepKey, ownMarkets: string[], plannedMarkets: str
     case 'channels': return CHANNELS;
     case 'eprProducts': return EPR_PRODUCTS;
     case 'packaging': return PACKAGING;
+    case 'salesPackaging': return SALES_PACKAGING;
+    case 'salesPackagingShipping': return SALES_PACKAGING_SHIPPING;
     default: return countryStep(k, ownMarkets, plannedMarkets);
   }
 }
@@ -452,6 +513,7 @@ export function toggleAnswer(def: StepDef, prev: Set<string>, id: string): Set<s
   }
   if (def.single || def.exclusive?.includes(id)) for (const c of def.cards) n.delete(c.id);
   else for (const x of def.exclusive ?? []) n.delete(x);
+  for (const x of def.conflicts?.[id] ?? []) n.delete(x);
   n.add(id);
   return n;
 }
@@ -533,6 +595,8 @@ export function selectionFromProfile(p: SearchProfile): {
     for (const v of d.channels ?? []) sel.add('ch:' + v);
     for (const v of d.eprProducts ?? []) sel.add('epr:' + v);
     for (const v of d.packaging ?? []) sel.add('pkg:' + v);
+    if (d.salesPackaging) sel.add('sp:' + d.salesPackaging);
+    if (d.salesPackagingAlsoShipping) sel.add('sps:' + d.salesPackagingAlsoShipping);
     if (d.marketsStatus && !(p.markets ?? []).length) sel.add('mk:' + d.marketsStatus);
     if (d.helpIdentify) sel.add(HELP_IDENTIFY);
     const own = ownMarketsOf(sel, extra);
@@ -613,6 +677,9 @@ function detailsOf(selected: Set<string>, extraMarkets: string[], extras: Countr
     helpIdentify: selected.has(HELP_IDENTIFY),
     eprProducts: flow.includes('eprProducts') ? strip(EPR_PRODUCTS) : [],
     packaging: flow.includes('packaging') ? strip(PACKAGING) : [],
+    // Nur wenn gefragt: nicht gefragt heisst leer, nie "nein".
+    ...(flow.includes('salesPackaging') && strip(SALES_PACKAGING)[0] ? { salesPackaging: strip(SALES_PACKAGING)[0] as WizardDetails['salesPackaging'] } : {}),
+    ...(flow.includes('salesPackagingShipping') && strip(SALES_PACKAGING_SHIPPING)[0] ? { salesPackagingAlsoShipping: strip(SALES_PACKAGING_SHIPPING)[0] as WizardDetails['salesPackagingAlsoShipping'] } : {}),
   };
 }
 
@@ -1119,7 +1186,7 @@ export function AnimatedWizard({
         row('domains', 'wizard.review.domains', segsOf('domains'), 'domains'),
         ...(selected.has(HELP_IDENTIFY) ? [row('help', 'wizard.review.help', [{ text: t('wizard.review.helpValue') }], 'domains')] : []),
         ...(flow.includes('eprProducts')
-          ? [row('epr', 'wizard.review.epr', [...segsOf('eprProducts'), ...segsOf('packaging')], 'eprProducts')]
+          ? [row('epr', 'wizard.review.epr', [...segsOf('eprProducts'), ...segsOf('packaging'), ...(flow.includes('salesPackaging') ? segsOf('salesPackaging') : []), ...(flow.includes('salesPackagingShipping') ? segsOf('salesPackagingShipping') : [])], 'eprProducts')]
           : []),
       ]
     : [

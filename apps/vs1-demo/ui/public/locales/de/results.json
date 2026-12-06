@@ -442,7 +442,9 @@
       "packaging_packaged": "Sie verkaufen bereits verpackte Produkte",
       "packaging_repack": "Sie verpacken Produkte oder packen sie um",
       "packaging_shipping": "Sie fügen Versandverpackung hinzu",
-      "packaging_empty": "Sie stellen leere Verpackungen her oder verkaufen sie"
+      "packaging_empty": "Sie stellen leere Verpackungen her oder verkaufen sie",
+      "sales_packaging_filled": "Sie befüllen die Verkaufsverpackung selbst",
+      "sales_packaging_also_shipping": "dieselbe Verpackung wird auch für den Versand genutzt, deshalb gilt die 50-%-Leerraumgrenze für Versandverpackungen für sie nicht (PPWR Art. 24 Abs. 5)"
     },
     "ask": {
       "consumer_sales": "ob Sie an Verbraucher verkaufen",

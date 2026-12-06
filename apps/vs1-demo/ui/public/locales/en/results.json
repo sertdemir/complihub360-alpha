@@ -478,7 +478,9 @@
       "packaging_packaged": "you sell products that arrive already packaged",
       "packaging_repack": "you pack or repack products",
       "packaging_shipping": "you add shipping packaging",
-      "packaging_empty": "you make or sell empty packaging"
+      "packaging_empty": "you make or sell empty packaging",
+      "sales_packaging_filled": "you fill the sales packaging yourself",
+      "sales_packaging_also_shipping": "the same packaging is also used for shipping, so the 50% empty-space limit for shipping packaging does not apply to it (PPWR Art. 24(5))"
     },
     "ask": {
       "consumer_sales": "whether you sell to consumers",

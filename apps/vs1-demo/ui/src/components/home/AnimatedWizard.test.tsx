@@ -408,10 +408,55 @@ describe('Handover v1.1 · acceptance', () => {
     fireEvent.click(card('helpIdentify'));
     expect(card('eprPackaging')).toHaveAttribute('aria-pressed', 'true');
     expect(card('vatTax')).toHaveAttribute('aria-pressed', 'true');
-    nextTimes(3); // EPR 1/2 → EPR 2/2 → Review
+    nextTimes(4); // Produkte → Verpackung → Verkaufsverpackung → Review
     const profile = done(onComplete);
     expect(profile.categories).toEqual(['tax-vat', 'product-packaging', 'product-compliance']);
     expect(profile.details?.helpIdentify).toBe(false);
+  });
+
+  it('EPR: an explicit no and the yes of the same category replace each other', () => {
+    const { onComplete } = setup({ initialMarkets: ['DE'] });
+    toFootprint([], ['offPhysical']);
+    nextTimes(2);
+    fireEvent.click(card('eprPackaging'));
+    nextTimes(1);
+    expect(heading('eprProducts')).toBeInTheDocument();
+    fireEvent.click(card('eprElectronics'));
+    fireEvent.click(card('eprNoElectronics'));
+    expect(card('eprElectronics')).toHaveAttribute('aria-pressed', 'false');
+    expect(card('eprNoElectronics')).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(card('eprNoBatteries'));
+    fireEvent.click(card('eprBatteriesInside'));
+    expect(card('eprNoBatteries')).toHaveAttribute('aria-pressed', 'false');
+    // Ein Nein zu Elektro beruehrt die Batterieantwort nicht.
+    expect(card('eprNoElectronics')).toHaveAttribute('aria-pressed', 'true');
+    nextTimes(1);
+    fireEvent.click(card('pkgRepack'));
+    nextTimes(1);
+    expect(heading('salesPackaging')).toBeInTheDocument();
+    // Die Folgefrage erscheint erst mit einer befuellten Verkaufsverpackung.
+    expect(screen.queryByRole('heading', { name: 'wizard.steps.salesPackagingShipping.title' })).toBeNull();
+    fireEvent.click(card('spFill'));
+    expect(heading('salesPackagingShipping')).toBeInTheDocument();
+    fireEvent.click(card('spsYes'));
+    nextTimes(1);
+    const profile = done(onComplete);
+    expect(profile.details?.eprProducts).toEqual(['batteries-inside', 'no-electronics']);
+    expect(profile.details?.salesPackaging).toBe('fill');
+    expect(profile.details?.salesPackagingAlsoShipping).toBe('yes');
+  });
+
+  it('EPR: the sales packaging question is skipped where the packaging answer settles it', () => {
+    const only = (pkg: string[]) => buildProfile(new Set(['Germany', 'EPR & Packaging', ...pkg, 'sp:fill', 'sps:yes']), [], emptyExtras()).details!;
+    // Nur separate Versandverpackung oder gar keine: nicht gefragt, nichts gespeichert.
+    expect(only(['pkg:shipping']).salesPackaging).toBeUndefined();
+    expect(only(['pkg:none']).salesPackaging).toBeUndefined();
+    expect(only(['pkg:none']).salesPackagingAlsoShipping).toBeUndefined();
+    // Offen: gefragt und gespeichert.
+    expect(only(['pkg:shipping', 'pkg:repack']).salesPackaging).toBe('fill');
+    expect(only(['pkg:packaged']).salesPackagingAlsoShipping).toBe('yes');
+    // Ohne befuellte Verkaufsverpackung keine Folgefrage.
+    expect(buildProfile(new Set(['Germany', 'EPR & Packaging', 'pkg:packaged', 'sp:neither', 'sps:yes']), [], emptyExtras()).details?.salesPackagingAlsoShipping).toBeUndefined();
   });
 
   it('suggestions follow fixed rules, each tied to an answer', () => {

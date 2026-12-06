@@ -442,7 +442,9 @@
       "packaging_packaged": "ambalajlı olarak gelen ürünler satıyorsunuz",
       "packaging_repack": "ürünleri ambalajlıyor veya yeniden ambalajlıyorsunuz",
       "packaging_shipping": "gönderi ambalajı ekliyorsunuz",
-      "packaging_empty": "boş ambalaj üretiyor veya satıyorsunuz"
+      "packaging_empty": "boş ambalaj üretiyor veya satıyorsunuz",
+      "sales_packaging_filled": "satış ambalajını kendiniz dolduruyorsunuz",
+      "sales_packaging_also_shipping": "aynı ambalaj gönderim için de kullanılıyor; bu nedenle gönderim ambalajları için %50 boş alan sınırı bu ambalaja uygulanmıyor (PPWR m. 24(5))"
     },
     "ask": {
       "consumer_sales": "tüketicilere satış yapıp yapmadığınız",
