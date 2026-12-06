@@ -17,7 +17,18 @@ export interface PdfObligation {
   market: string;
   due: string;
   dueSub: string;
+  /** Fachliche Einordnung: greift die Pflicht ("Applies", "Likely applies" …). */
   stateLabel: string;
+  /** Arbeitsstand des Nutzers ("In progress" …) — nur aus der angemeldeten
+   *  Ansicht; steht unter der Einordnung, mit eigener Beschriftung. */
+  statusLabel?: string;
+}
+
+/** Ein Abschnitt der Risk Map (lib/riskMapSections) mit seinen Zeilen. */
+export interface PdfSection {
+  title: string;
+  sub?: string;
+  rows: PdfObligation[];
 }
 
 // i18n at the render point (results namespace). Backward compatible: without
@@ -90,7 +101,16 @@ function profileLine(profile: SearchProfile | null | undefined, t: PdfTranslate)
 // /de/imprint lud den PDF-Export mit. Jetzt kommt er erst beim Klick.
 // Der Typ-Import oben bleibt — er verschwindet beim Kompilieren.
 export async function generateRiskMapPdf(opts: {
-  obligations: PdfObligation[];
+  /** Zeilen ohne Abschnitte — der Export aus der Risk-Map-Liste. */
+  obligations?: PdfObligation[];
+  /** Die Abschnitte der Risk Map, in ihrer Reihenfolge — der Export direkt
+   *  von der Risk Map. Hat Vorrang vor `obligations`. */
+  sections?: PdfSection[];
+  /** Was geprueft wurde, als fertige Zeile (Maerkte · Bereiche) — die
+   *  angemeldete Ansicht kennt sie aus der Sitzung. Hat Vorrang vor `profile`. */
+  scope?: string;
+  /** Beschriftung des Arbeitsstands ("Your status"), wenn Zeilen einen tragen. */
+  statusHeading?: string;
   stats: { value: string; label: string }[];
   profile?: SearchProfile | null;
   /** i18next `t` scoped to the `results` namespace. Omitted → canonical EN. */
@@ -122,7 +142,7 @@ export async function generateRiskMapPdf(opts: {
   doc.setTextColor(GOLD).text('360', M + chWidth, y);
   doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(GOLD);
   doc.text('Always on your side', M, y + 12);
-  doc.text(L('pdf.generated', 'Generated {{date}} · staging preview', { date: new Date().toISOString().slice(0, 10) }), W - M, y, { align: 'right' });
+  doc.text(L('pdf.generated', 'Generated {{date}}', { date: new Date().toISOString().slice(0, 10) }), W - M, y, { align: 'right' });
   y += 40;
 
   doc.setDrawColor(LINE).setLineWidth(0.75).line(M, y, W - M, y);
@@ -133,63 +153,86 @@ export async function generateRiskMapPdf(opts: {
   doc.text(L('pdf.title', 'Your compliance Risk Map.'), M, y);
   y += 20;
   doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(MUTED);
-  doc.text(pdfSafe(profileLine(opts.profile, t)), M, y);
+  doc.text(pdfSafe(opts.scope || profileLine(opts.profile, t)), M, y, { maxWidth: W - 2 * M });
   y += 28;
 
   // ── Stats row ───────────────────────────────────────────────────────────
-  const statW = (W - 2 * M - 3 * 12) / 4;
-  opts.stats.slice(0, 4).forEach((s, i) => {
+  // Drei oder vier Kacheln, je nach Ansicht: die angemeldete Risk Map fuehrt
+  // drei Kennzahlen, und das PDF zaehlt wie sie.
+  const tiles = opts.stats.slice(0, 4);
+  const statW = (W - 2 * M - (tiles.length - 1) * 12) / Math.max(1, tiles.length);
+  tiles.forEach((s, i) => {
     const x = M + i * (statW + 12);
     doc.setDrawColor(LINE).setLineWidth(0.75).roundedRect(x, y, statW, 46, 6, 6);
     doc.setFont('times', 'bold').setFontSize(16).setTextColor(PETROL_DEEP);
     doc.text(pdfSafe(s.value), x + 12, y + 20);
     doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(MUTED);
-    doc.text(pdfSafe(s.label).toUpperCase(), x + 12, y + 34);
+    doc.text(pdfSafe(s.label).toUpperCase(), x + 12, y + 34, { maxWidth: statW - 20 });
   });
   y += 70;
 
   // ── Obligations table ───────────────────────────────────────────────────
-  doc.setFont('helvetica', 'bold').setFontSize(8).setTextColor(MUTED);
-  const cols = { sev: M, title: M + 78, market: M + 320, due: M + 396, state: M + 460 };
-  [
-    L('table.priority', 'Priority'),
-    L('table.obligation', 'Obligation'),
-    L('table.market', 'Market'),
-    L('table.due', 'Due'),
-    L('table.state', 'State'),
-  ].forEach((h, i) => {
-    doc.text(h.toUpperCase(), Object.values(cols)[i], y);
-  });
-  y += 8;
-  doc.setDrawColor(LINE).line(M, y, W - M, y);
-  y += 16;
-
-  let openGroup: string | undefined;
-  for (const raw of opts.obligations) {
-    if (raw.groupLabel && raw.groupLabel !== openGroup) {
-      openGroup = raw.groupLabel;
-      ensureRoom(26);
-      doc.setFont('helvetica', 'bold').setFontSize(7.5).setTextColor(MUTED);
-      doc.text(pdfSafe(openGroup).toUpperCase(), M, y);
-      y += 14;
+  // Jede Spalte bricht in ihrer eigenen Breite um. Vorher brach nur der
+  // Titel um: ein langer Markt ("DE, FR, IT · planned") lief in die Frist,
+  // eine lange Einordnung ueber den Seitenrand.
+  const cols = { sev: M, title: M + 68, market: M + 268, due: M + 346, state: M + 420 };
+  const widths = { title: cols.market - cols.title - 10, market: cols.due - cols.market - 8, due: cols.state - cols.due - 8, state: W - M - cols.state };
+  const allRows = opts.sections ? opts.sections.flatMap((sec) => sec.rows) : (opts.obligations ?? []);
+  const tableHead = () => {
+    doc.setFont('helvetica', 'bold').setFontSize(7.5).setTextColor(MUTED);
+    [
+      L('table.priority', 'Priority'),
+      L('table.obligation', 'Obligation'),
+      L('table.market', 'Market'),
+      L('table.due', 'Due'),
+      L('table.classification', 'Classification'),
+    ].forEach((h, i) => {
+      doc.text(h.toUpperCase(), Object.values(cols)[i], y);
+    });
+    y += 8;
+    doc.setDrawColor(LINE).setLineWidth(0.75).line(M, y, W - M, y);
+    y += 16;
+  };
+  // Auf jeder neuen Seite stehen die Spaltenkoepfe wieder — eine Folgeseite
+  // ohne sie ist eine Zahlenwand.
+  const roomFor = (needed: number) => {
+    if (y + needed > doc.internal.pageSize.getHeight() - 64) {
+      doc.addPage();
+      y = 56;
+      tableHead();
+      return true;
     }
+    return false;
+  };
+
+  const measure = (raw: PdfObligation) => {
     const o = {
-      ...raw,
+      severity: raw.severity,
       title: pdfSafe(raw.title),
       detail: pdfSafe(raw.detail),
       market: pdfSafe(raw.market),
       due: pdfSafe(raw.due),
       dueSub: pdfSafe(raw.dueSub),
       stateLabel: pdfSafe(raw.stateLabel),
+      statusLabel: raw.statusLabel ? pdfSafe(raw.statusLabel) : '',
     };
-    // The title wraps inside its own column: a long one otherwise runs into
-    // the market column and makes both unreadable.
-    const titleLines = doc.setFont('helvetica', 'bold').setFontSize(9).splitTextToSize(o.title, cols.market - cols.title - 12) as string[];
-    const titleExtra = (titleLines.length - 1) * 11;
-    const detailLines = doc.setFont('helvetica', 'normal').setFontSize(7.5).splitTextToSize(o.detail, 226) as string[];
-    const rowH = Math.max(30, 14 + titleExtra + detailLines.length * 9);
-    ensureRoom(rowH + 8);
+    const split = (text: string, style: 'bold' | 'normal', size: number, width: number) =>
+      (text ? doc.setFont('helvetica', style).setFontSize(size).splitTextToSize(text, width) : []) as string[];
+    const title = split(o.title, 'bold', 9, widths.title);
+    const detail = split(o.detail, 'normal', 7.5, widths.title);
+    const market = split(o.market, 'normal', 8, widths.market);
+    const due = split(o.due, 'normal', 8, widths.due);
+    const dueSub = split(o.dueSub, 'normal', 7.5, widths.due);
+    const state = split(o.stateLabel, 'normal', 8, widths.state);
+    const statusHead = o.statusLabel && opts.statusHeading ? split(pdfSafe(opts.statusHeading), 'normal', 6.5, widths.state) : [];
+    const status = split(o.statusLabel, 'bold', 8, widths.state);
+    const stateH = state.length * 10 + (status.length ? 6 + statusHead.length * 8 + status.length * 10 : 0);
+    const rowH = Math.max(30, 6 + title.length * 11 + detail.length * 9 + 6, 6 + market.length * 10 + 6, 6 + due.length * 10 + dueSub.length * 9 + 6, 6 + stateH + 6);
+    return { o, title, detail, market, due, dueSub, state, statusHead, status, rowH };
+  };
 
+  const drawRow = (m: ReturnType<typeof measure>) => {
+    const { o } = m;
     // severity chip (traffic light — fill carries the level, label is white)
     doc.setFillColor(SEVERITY_FILL[o.severity]);
     doc.roundedRect(cols.sev, y - 8, 58, 14, 7, 7, 'F');
@@ -197,25 +240,82 @@ export async function generateRiskMapPdf(opts: {
     doc.text(L(`priority.${priorityOf(o.severity)}`, PRIORITY_EN[priorityOf(o.severity)]).toUpperCase(), cols.sev + 29, y + 1.5, { align: 'center' });
 
     doc.setFont('helvetica', 'bold').setFontSize(9).setTextColor(INK);
-    doc.text(titleLines, cols.title, y, { lineHeightFactor: 11 / 9 });
+    doc.text(m.title, cols.title, y, { lineHeightFactor: 11 / 9 });
     doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(MUTED);
-    doc.text(detailLines, cols.title, y + 11 + titleExtra);
+    doc.text(m.detail, cols.title, y + m.title.length * 11, { lineHeightFactor: 9 / 7.5 });
 
     doc.setFontSize(8).setTextColor(INK);
-    doc.text(o.market, cols.market, y);
-    doc.text(o.due, cols.due, y);
+    doc.text(m.market, cols.market, y, { lineHeightFactor: 10 / 8 });
+    doc.text(m.due, cols.due, y, { lineHeightFactor: 10 / 8 });
     doc.setTextColor(MUTED).setFontSize(7.5);
-    doc.text(o.dueSub, cols.due, y + 10);
+    doc.text(m.dueSub, cols.due, y + m.due.length * 10, { lineHeightFactor: 9 / 7.5 });
     doc.setTextColor(PETROL_MID).setFontSize(8);
-    doc.text(o.stateLabel, cols.state, y);
+    doc.text(m.state, cols.state, y, { lineHeightFactor: 10 / 8 });
+    if (m.status.length) {
+      let sy = y + m.state.length * 10 + 6;
+      // Der Arbeitsstand traegt seine eigene Beschriftung: er ist die Notiz
+      // des Nutzers, nicht die Rechtslage.
+      doc.setFont('helvetica', 'normal').setFontSize(6.5).setTextColor(MUTED);
+      doc.text(m.statusHead.map((l) => l.toUpperCase()), cols.state, sy, { lineHeightFactor: 8 / 6.5 });
+      sy += m.statusHead.length * 8;
+      doc.setFont('helvetica', 'bold').setFontSize(8).setTextColor(INK);
+      doc.text(m.status, cols.state, sy + 1, { lineHeightFactor: 10 / 8 });
+    }
 
-    y += rowH;
+    y += m.rowH;
     doc.setDrawColor(LINE).setLineWidth(0.5).line(M, y - 8, W - M, y - 8);
+  };
+
+  tableHead();
+  if (opts.sections) {
+    for (const sec of opts.sections) {
+      if (!sec.rows.length) continue;
+      const first = measure(sec.rows[0]);
+      const subLines = sec.sub
+        ? doc.setFont('helvetica', 'normal').setFontSize(8).splitTextToSize(pdfSafe(sec.sub), W - 2 * M) as string[]
+        : [];
+      const headH = 30 + subLines.length * 10;
+      // Die Abschnittszeile bleibt bei ihrer ersten Zeile — keine Ueberschrift
+      // allein am Seitenende.
+      roomFor(headH + first.rowH + 8);
+      doc.setFont('helvetica', 'bold').setFontSize(11).setTextColor(INK);
+      const secTitle = pdfSafe(sec.title);
+      doc.text(secTitle, M, y + 4);
+      const tw = doc.getTextWidth(secTitle);
+      doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(MUTED);
+      doc.text(String(sec.rows.length), M + tw + 8, y + 4);
+      if (subLines.length) {
+        doc.setFontSize(8).setTextColor(MUTED);
+        doc.text(subLines, M, y + 17, { lineHeightFactor: 10 / 8 });
+      }
+      y += headH;
+      doc.setDrawColor(LINE).setLineWidth(0.5).line(M, y - 14, W - M, y - 14);
+      sec.rows.forEach((raw, i) => {
+        const m = i === 0 ? first : measure(raw);
+        roomFor(m.rowH + 8);
+        drawRow(m);
+      });
+      y += 10;
+    }
+  } else {
+    let openGroup: string | undefined;
+    for (const raw of allRows) {
+      const m = measure(raw);
+      if (raw.groupLabel && raw.groupLabel !== openGroup) {
+        openGroup = raw.groupLabel;
+        roomFor(26 + m.rowH);
+        doc.setFont('helvetica', 'bold').setFontSize(7.5).setTextColor(MUTED);
+        doc.text(pdfSafe(openGroup).toUpperCase(), M, y);
+        y += 14;
+      }
+      roomFor(m.rowH + 8);
+      drawRow(m);
+    }
   }
   y += 16;
 
   // ── Sources ─────────────────────────────────────────────────────────────
-  const found = SOURCES.filter((s) => opts.obligations.some((o) => s.pattern.test(o.detail)));
+  const found = SOURCES.filter((s) => allRows.some((o) => s.pattern.test(o.detail)));
   if (found.length) {
     ensureRoom(30 + found.length * 14);
     doc.setFont('helvetica', 'bold').setFontSize(8).setTextColor(MUTED);

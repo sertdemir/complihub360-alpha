@@ -60,14 +60,11 @@
     "obligation": "Obligación",
     "market": "Mercado",
     "due": "Vence",
-    "state": "Estado"
+    "state": "Estado",
+    "classification": "Clasificación"
   },
   "appliesIn_one": "se aplica en {{count}} día",
   "appliesIn_other": "se aplica en {{count}} días",
-  "groups": {
-    "now": "Ahora",
-    "radar": "En el radar"
-  },
   "priority": {
     "immediate": "Inmediata",
     "high": "Alta",
@@ -101,7 +98,7 @@
   },
   "pdf": {
     "title": "Su Risk Map de cumplimiento.",
-    "generated": "Generado el {{date}} · vista previa de staging",
+    "generated": "Generado el {{date}}",
     "profile": {
       "anonymousScope": "Evaluación anónima · alcance de ejemplo",
       "anonymous": "Evaluación anónima",
@@ -334,22 +331,6 @@
     "kpiOpen": "Preguntas abiertas",
     "kpiOpenSub_one": "{{count}} obligación espera su respuesta",
     "kpiOpenSub_other": "{{count}} obligaciones esperan sus respuestas",
-    "group": {
-      "now": "Prioridad inmediata",
-      "month": "Prioridad alta",
-      "open": "Primero aclarar",
-      "later": "Prioridad media y baja"
-    },
-    "groupSub": {
-      "now_one": "{{count}} obligación",
-      "now_other": "{{count}} obligaciones",
-      "month_one": "{{count}} obligación",
-      "month_other": "{{count}} obligaciones",
-      "open_one": "{{count}} obligación depende de sus respuestas",
-      "open_other": "{{count}} obligaciones dependen de sus respuestas",
-      "later_one": "{{count}} obligación",
-      "later_other": "{{count}} obligaciones"
-    },
     "historyTitle": "Historial de esta Risk Map",
     "historyCurrent": "Estado actual",
     "historyStart": "Risk Map creada",
@@ -370,11 +351,6 @@
       "mixed": "Mixto"
     },
     "providerDetails": "Ver detalles",
-    "geltung": {
-      "duty": "Obligación",
-      "likelyDuty": "Probablemente obligación",
-      "toClarify": "Primero aclarar"
-    },
     "task": {
       "open": "Abierto",
       "in_progress": "En curso",
@@ -393,7 +369,18 @@
     "bookedOn": "Cita {{when}}",
     "providerBooked": "Ver la cita",
     "booked": "Reservado",
-    "providersEyebrow": "Verified Providers"
+    "providersEyebrow": "Verified Providers",
+    "col": {
+      "classification": "Clasificación",
+      "status": "Su estado"
+    },
+    "legend": {
+      "classification": "si una obligación le aplica, según sus respuestas. «Probablemente aplica» significa que sus respuestas apuntan a ello y queda un dato por aclarar.",
+      "status": "su propia nota de trabajo. No cambia la clasificación."
+    },
+    "sectionCount_one": "{{count}} obligación",
+    "sectionCount_other": "{{count}} obligaciones",
+    "doneOnRecurring": "marcado como hecho el {{date}} · la obligación continúa"
   },
   "rankBasis": {
     "group": "Verificado y medido",
@@ -430,18 +417,6 @@
   },
   "dueLive": "Sin fecha fija",
   "clusters": {
-    "confirmed": {
-      "title": "Le aplica",
-      "sub": "Confirmado por sus respuestas"
-    },
-    "likely": {
-      "title": "Probablemente le aplica",
-      "sub": "Un dato aún lo decide"
-    },
-    "open": {
-      "title": "Aún no se sabe si aplica",
-      "sub": "Merece la pena revisarlo. Nada en sus respuestas indica todavía que estas obligaciones apliquen."
-    },
     "hide": "Ocultar",
     "show_one": "Mostrar {{count}}",
     "show_other": "Mostrar {{count}}"
@@ -631,5 +606,40 @@
   "vat": {
     "preview": "Vista de prueba: esta comprobación procede de una regla que aún no está aprobada (versión {{version}}).",
     "sources": "Fuentes"
+  },
+  "sections": {
+    "current": {
+      "title": "Acciones actuales",
+      "sub": "Lo que aplica a su actividad de hoy, en las áreas que eligió."
+    },
+    "planned": {
+      "title": "Acciones previstas",
+      "sub": "Conviene tenerlo listo antes de empezar allí. Un plan no tiene plazo, por eso no se cuenta ninguno."
+    },
+    "outside": {
+      "title": "Fuera de lo que eligió",
+      "sub": "Áreas que no eligió. Las revisamos para sus mercados."
+    },
+    "radar": {
+      "title": "En el radar",
+      "sub": "Normativa aprobada que se aplica más adelante. Cada fila indica su fecha de inicio."
+    },
+    "open": {
+      "title": "Aún no se sabe si aplica",
+      "sub": "Merece la pena revisarlo. Nada en sus respuestas indica todavía que estas obligaciones apliquen."
+    }
+  },
+  "classification": {
+    "current": {
+      "confirmed": "Aplica",
+      "likely": "Probablemente aplica",
+      "open": "Aún sin aclarar"
+    },
+    "planned": {
+      "confirmed": "Aplica cuando empiece allí",
+      "likely": "Probablemente aplica cuando empiece allí",
+      "open": "Aún sin aclarar"
+    },
+    "clarify": "Por aclarar:"
   }
 }

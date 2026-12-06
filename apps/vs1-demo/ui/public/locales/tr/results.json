@@ -60,14 +60,11 @@
     "obligation": "Yükümlülük",
     "market": "Pazar",
     "due": "Son Tarih",
-    "state": "Durum"
+    "state": "Durum",
+    "classification": "Sınıflandırma"
   },
   "appliesIn_one": "{{count}} gün içinde geçerli",
   "appliesIn_other": "{{count}} gün içinde geçerli",
-  "groups": {
-    "now": "Şimdi",
-    "radar": "Radarda"
-  },
   "priority": {
     "immediate": "Acil",
     "high": "Yüksek",
@@ -101,7 +98,7 @@
   },
   "pdf": {
     "title": "Uyum Risk Map'iniz.",
-    "generated": "Oluşturulma: {{date}} · staging önizlemesi",
+    "generated": "Oluşturulma: {{date}}",
     "profile": {
       "anonymousScope": "Anonim değerlendirme · örnek kapsam",
       "anonymous": "Anonim değerlendirme",
@@ -334,22 +331,6 @@
     "kpiOpen": "Açık sorular",
     "kpiOpenSub_one": "{{count}} yükümlülük yanıtınızı bekliyor",
     "kpiOpenSub_other": "{{count}} yükümlülük yanıtlarınızı bekliyor",
-    "group": {
-      "now": "Acil öncelik",
-      "month": "Yüksek öncelik",
-      "open": "Önce netleştirin",
-      "later": "Orta ve düşük öncelik"
-    },
-    "groupSub": {
-      "now_one": "{{count}} yükümlülük",
-      "now_other": "{{count}} yükümlülük",
-      "month_one": "{{count}} yükümlülük",
-      "month_other": "{{count}} yükümlülük",
-      "open_one": "{{count}} yükümlülük yanıtlarınıza bağlı",
-      "open_other": "{{count}} yükümlülük yanıtlarınıza bağlı",
-      "later_one": "{{count}} yükümlülük",
-      "later_other": "{{count}} yükümlülük"
-    },
     "historyTitle": "Bu Risk Map'in geçmişi",
     "historyCurrent": "Güncel durum",
     "historyStart": "Risk Map oluşturuldu",
@@ -370,11 +351,6 @@
       "mixed": "Karma"
     },
     "providerDetails": "Ayrıntıları gör",
-    "geltung": {
-      "duty": "Yükümlülük",
-      "likelyDuty": "Muhtemelen yükümlülük",
-      "toClarify": "Önce netleştirin"
-    },
     "task": {
       "open": "Açık",
       "in_progress": "Devam ediyor",
@@ -393,7 +369,18 @@
     "bookedOn": "Randevu {{when}}",
     "providerBooked": "Randevuyu gör",
     "booked": "Alındı",
-    "providersEyebrow": "Verified Provider’lar"
+    "providersEyebrow": "Verified Provider’lar",
+    "col": {
+      "classification": "Sınıflandırma",
+      "status": "Sizin durumunuz"
+    },
+    "legend": {
+      "classification": "yanıtlarınıza göre bir yükümlülüğün sizin için geçerli olup olmadığı. “Muhtemelen geçerli”: yanıtlarınız buna işaret ediyor, bir nokta hâlâ netleştirilecek.",
+      "status": "kendi çalışma notunuz. Sınıflandırmayı değiştirmez."
+    },
+    "sectionCount_one": "{{count}} yükümlülük",
+    "sectionCount_other": "{{count}} yükümlülük",
+    "doneOnRecurring": "{{date}} tarihinde tamamlandı olarak işaretlendi · yükümlülük devam ediyor"
   },
   "rankBasis": {
     "group": "Doğrulandı ve ölçüldü",
@@ -430,18 +417,6 @@
   },
   "dueLive": "Sabit tarih yok",
   "clusters": {
-    "confirmed": {
-      "title": "Sizin için geçerli",
-      "sub": "Yanıtlarınızla doğrulandı"
-    },
-    "likely": {
-      "title": "Muhtemelen geçerli",
-      "sub": "Bir bilgi hâlâ belirleyici"
-    },
-    "open": {
-      "title": "Geçerli olup olmadığı açık",
-      "sub": "Kontrol etmeye değer. Yanıtlarınızda bu yükümlülüklerin geçerli olduğunu gösteren bir şey henüz yok."
-    },
     "hide": "Gizle",
     "show_one": "{{count}} göster",
     "show_other": "{{count}} göster"
@@ -631,5 +606,40 @@
   "vat": {
     "preview": "Test görünümü: Bu kontrol henüz onaylanmamış bir kuraldan gelmektedir (sürüm {{version}}).",
     "sources": "Kaynaklar"
+  },
+  "sections": {
+    "current": {
+      "title": "Mevcut adımlar",
+      "sub": "Seçtiğiniz alanlarda, bugünkü faaliyetiniz için geçerli olanlar."
+    },
+    "planned": {
+      "title": "Planlanan adımlar",
+      "sub": "Orada başlamadan önce hazır olması gerekenler. Bir planın son tarihi yoktur, bu yüzden sayılmaz."
+    },
+    "outside": {
+      "title": "Seçiminizin dışında",
+      "sub": "Seçmediğiniz alanlar. Pazarlarınız için kontrol ettik."
+    },
+    "radar": {
+      "title": "Radarda",
+      "sub": "Kabul edilmiş, ancak daha sonra uygulanacak mevzuat. Her satır başlangıç tarihini gösterir."
+    },
+    "open": {
+      "title": "Geçerli olup olmadığı açık",
+      "sub": "Kontrol etmeye değer. Yanıtlarınızda bu yükümlülüklerin geçerli olduğunu gösteren bir şey henüz yok."
+    }
+  },
+  "classification": {
+    "current": {
+      "confirmed": "Geçerli",
+      "likely": "Muhtemelen geçerli",
+      "open": "Henüz net değil"
+    },
+    "planned": {
+      "confirmed": "Orada başladığınızda geçerli",
+      "likely": "Orada başladığınızda muhtemelen geçerli",
+      "open": "Henüz net değil"
+    },
+    "clarify": "Netleştirilecek:"
   }
 }

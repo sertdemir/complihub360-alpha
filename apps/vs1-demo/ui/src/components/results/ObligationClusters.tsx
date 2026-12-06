@@ -4,16 +4,16 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { RiskBadge, type RiskLevel } from '../ui/RiskBadge';
 import { DisclosureCard } from './DisclosureCard';
 import { PRIORITY_EN, priorityOf } from '../../lib/priority';
+import { bySection, type SectionKey } from '../../lib/riskMapSections';
 
-// ─── Risk Map · Pflichten nach Beleg (Wizard-Audit F1) ───────────────────────
-// Canvas-Wahl 1C · 2B · 3C · 4A · 5B (23.10.2026), Figma Screens-Datei,
-// Seite "Risk Map Stufen F1", Rahmen 3881:6782.
-//
-// Drei Cards statt einer Tabelle mit Status-Spalte: die Stufe steht im
-// Klartext im Kartenkopf (1C), je Pflicht erklaert "Why is this here?", was
-// sie traegt und was noch entscheidet (2B). Jede Card klappt auf und zu; die
-// offenen Pflichten sind anfangs zu — sie sind noch keine Aussage ueber den
-// Nutzer, nur ueber den gewaehlten Bereich.
+// ─── Risk Map · Pflichten nach Abschnitt ─────────────────────────────────────
+// Bis 06.12.2026 drei Cards nach Beleg (Canvas-Wahl 1C · 2B · 3C · 4A · 5B vom
+// 23.10.2026, Figma 3881:6782). Seit dem Beta-Feedback EPR (05.12.2026, A1)
+// gruppieren die Cards nach Abschnitt — dieselbe Ordnung wie in der
+// angemeldeten Ansicht und im PDF. Geblieben ist: je Pflicht erklaert "Why is
+// this here?", was sie traegt und was noch entscheidet (2B), und jede Card
+// klappt auf und zu. Die Einordnung (greift / greift wahrscheinlich / offen)
+// steht jetzt an der Zeile statt im Kartenkopf.
 
 export type EvidenceState = 'confirmed' | 'likely' | 'open';
 
@@ -53,8 +53,6 @@ export type ClusterRow = {
     preview?: string;
   };
 };
-
-const ORDER: EvidenceState[] = ['confirmed', 'likely', 'open'];
 
 function WhyPanel({ row, id }: { row: ClusterRow; id: string }) {
   const { t } = useTranslation('results');
@@ -120,6 +118,7 @@ function Row({ row }: { row: ClusterRow }) {
   const { t } = useTranslation('results');
   const [why, setWhy] = useState(false);
   const whyId = useId();
+  const cls = classificationOf(row, t);
   return (
     <div
       data-testid="obligation-row"
@@ -161,6 +160,12 @@ function Row({ row }: { row: ClusterRow }) {
           {row.sourceUrl && row.law && <span className="ml-1.5 text-fg-secondary">· {row.law}</span>}
           {(row.sourceUrl || row.law) && row.penalty && <span className="hidden lg:inline"> · </span>}
           {row.penalty && <span className="mt-0.5 block text-fg-tertiary lg:mt-0 lg:inline">{row.penalty}</span>}
+        </span>
+        {/* Die Einordnung steht an der Zeile, seit die Cards nach Abschnitt
+            und nicht mehr nach Beleg gruppieren — mit dem, was noch offen ist. */}
+        <span data-testid="row-classification" className="mt-1 block text-body-2xs leading-relaxed text-fg-secondary">
+          <span className="font-semibold text-fg">{cls.label}</span>
+          {cls.clarify && <> · {cls.clarify}</>}
         </span>
         <button
           type="button"
@@ -225,19 +230,33 @@ function SectionRows({ items }: { items: ClusterRow[] }) {
   );
 }
 
-function ClusterCard({ state, rows, defaultOpen }: { state: EvidenceState; rows: ClusterRow[]; defaultOpen: boolean }) {
+/** Was an einer Zeile noch zu klaeren ist, in Worten — fuer die Einordnung
+ *  ("Likely applies. Still to clarify: …"). Eine Lagerzeile bringt ihre
+ *  offenen Punkte fertig mit; fehlt uns die Quelle, ist das keine Frage an
+ *  den Nutzer. */
+export function clarifyOf(row: Pick<ClusterRow, 'decides' | 'storage' | 'noSource'>, t: (k: string, o?: Record<string, unknown>) => string): string[] {
+  if (row.storage) return row.storage.open;
+  if (row.noSource) return [];
+  return row.decides.map((k) => t(`why.ask.${k}`, { defaultValue: k }));
+}
+
+/** Die fachliche Einordnung einer Zeile in einem Satz. Sie sagt, ob die
+ *  Pflicht greift — nicht, wie weit der Nutzer mit ihr ist (Beta-Feedback EPR
+ *  A2). Bei einer geplanten Taetigkeit haengt sie am Start, nicht an heute. */
+export function classificationOf(row: Pick<ClusterRow, 'evidence' | 'phase' | 'decides' | 'storage' | 'noSource'>, t: (k: string, o?: Record<string, unknown>) => string): { label: string; clarify: string } {
+  const label = t(`classification.${row.phase === 'planned' ? 'planned' : 'current'}.${row.evidence}`);
+  const open = row.evidence === 'confirmed' ? [] : clarifyOf(row, t);
+  return { label, clarify: open.length ? `${t('classification.clarify')} ${open.join('; ')}.` : '' };
+}
+
+function SectionCard({ section, rows, defaultOpen }: { section: SectionKey; rows: ClusterRow[]; defaultOpen: boolean }) {
   const { t } = useTranslation('results');
-  const now = rows.filter((r) => !r.radar);
-  const radar = rows.filter((r) => r.radar);
-  const sections = radar.length
-    ? [{ key: 'now', label: t('groups.now', { defaultValue: 'Now' }), items: now }, { key: 'radar', label: t('groups.radar', { defaultValue: 'On the radar' }), items: radar }].filter((s) => s.items.length)
-    : [{ key: 'all', label: '', items: rows }];
   return (
     <DisclosureCard
-      testId={`cluster-${state}`}
-      title={t(`clusters.${state}.title`)}
+      testId={`section-${section}`}
+      title={t(`sections.${section}.title`)}
       count={rows.length}
-      sub={t(`clusters.${state}.sub`)}
+      sub={t(`sections.${section}.sub`)}
       defaultOpen={defaultOpen}
     >
       <div className="hidden grid-cols-[100px_1fr_120px_110px] gap-4 border-t border-stroke-subtle bg-surface-secondary px-6 py-3 text-body-3xs font-semibold uppercase tracking-[0.1em] text-fg-tertiary lg:grid">
@@ -246,32 +265,31 @@ function ClusterCard({ state, rows, defaultOpen }: { state: EvidenceState; rows:
         <span>{t('table.market')}</span>
         <span>{t('table.due')}</span>
       </div>
-      {sections.map((s) => (
-        <div key={s.key}>
-          {s.label && (
-            <div className="flex items-baseline gap-2 border-t border-stroke-subtle bg-surface-secondary/40 px-4 py-2.5 lg:px-6">
-              <span className="text-body-3xs font-semibold uppercase tracking-[0.1em] text-fg-secondary">{s.label}</span>
-              <span className="text-body-3xs text-fg-tertiary">{s.items.length}</span>
-            </div>
-          )}
-          <SectionRows items={s.items} />
-        </div>
-      ))}
+      <SectionRows items={rows} />
     </DisclosureCard>
   );
 }
 
-/** Die drei Cards; eine Stufe ohne Pflichten erscheint nicht. */
+/** Die Abschnitte der Risk Map (lib/riskMapSections): gewaehlte Leistungen
+ *  zuerst — heute, dann geplant —, danach was ausserhalb der Auswahl liegt,
+ *  was erst spaeter gilt, und zuletzt, was noch offen ist. Ein Abschnitt ohne
+ *  Zeilen erscheint nicht. Dieselbe Ordnung haben die angemeldete Ansicht und
+ *  das PDF. */
 export function ObligationClusters({ rows }: { rows: ClusterRow[] }) {
-  // Die offene Card ist anfangs zu — ausser sie ist die einzige; sonst stuende
-  // eine scheinbar leere Seite da.
-  const onlyOpen = rows.every((r) => r.evidence === 'open');
+  const sections = bySection(rows);
+  // Offen stehen die gewaehlten Leistungen. Gibt es keine, steht der erste
+  // Abschnitt offen — sonst stuende eine scheinbar leere Seite da.
+  const hasChosen = sections.some((s) => s.key === 'current' || s.key === 'planned');
   return (
     <div className="flex flex-col gap-4">
-      {ORDER.map((s) => {
-        const items = rows.filter((r) => r.evidence === s);
-        return items.length ? <ClusterCard key={s} state={s} rows={items} defaultOpen={s !== 'open' || onlyOpen} /> : null;
-      })}
+      {sections.map((s, i) => (
+        <SectionCard
+          key={s.key}
+          section={s.key}
+          rows={s.items}
+          defaultOpen={hasChosen ? s.key === 'current' || s.key === 'planned' : i === 0}
+        />
+      ))}
     </div>
   );
 }

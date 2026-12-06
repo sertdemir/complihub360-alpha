@@ -20,7 +20,9 @@ import type { SearchProfile } from '../components/wizard/WizardContext';
 import { Button } from '../components/ui/Button';
 import { Banner } from '../components/ui/Banner';
 import { SessionSnapshot, type SnapshotRow } from '../components/user/SessionSnapshot';
-import { ObligationClusters, bestWizardQuestion, areaHints, type ClusterRow } from '../components/results/ObligationClusters';
+import { ObligationClusters, bestWizardQuestion, areaHints, classificationOf, type ClusterRow } from '../components/results/ObligationClusters';
+import { bySection } from '../lib/riskMapSections';
+import type { ObligationStatus } from '../api/obligations';
 import { OutsideFitProviders, type OutsideProvider } from '../components/results/OutsideFitProviders';
 import { AnswersDrawer } from '../components/user/AnswersDrawer';
 import { AreaInfoNeeded } from '../components/results/AreaInfoNeeded';
@@ -125,6 +127,8 @@ type Obligation = {
   /** Was die Stufe traegt und was noch entscheidet (Engine evidence, F1). */
   supports?: string[];
   decides?: string[];
+  /** Laufende Pflicht (Turnus oder dauerhaft) — "erledigt" beendet sie nicht. */
+  recurring?: boolean;
 };
 
 /** Whole days from today until an ISO date, or null once the date has passed
@@ -262,6 +266,7 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
       : l.phase === 'planned' ? t('duePlanned', { defaultValue: 'once you start there' })
       : l.due_days != null ? t('days', { count: l.due_days }) : l.due === 'Ongoing' ? t('dueLive', { defaultValue: 'No fixed date' }) : '',
     dueDays: l.due_days ?? undefined,
+    recurring: !!l.due || undefined,
     // Seit F1 (23.10.2026) beruht die Stufe auf den Antworten. Aeltere
     // Antworten ohne 'open' kennen nur confirmed/likely.
     state: { kind: l.state === 'confirmed' ? 'confirmed' : l.state === 'open' ? 'open' : 'likely' },
@@ -727,8 +732,6 @@ export function ResultsRiskMap() {
     open: clusterRows.filter((r) => r.evidence === 'open').length,
   };
 
-  // Reihenfolge der Engine; Gruppierung nach Beleg macht ObligationClusters.
-  const indexed = rows.map((o, i) => ({ o, i }));
 
   // Stat strip mirrors the table: count, near-term deadlines, median
   // days-to-deadline, matched partners. Fixture values until the API answers.
@@ -845,58 +848,82 @@ export function ResultsRiskMap() {
   // Dieselben Daten, andere Flaeche. Das Gast-Chrome darunter (30-Minuten-
   // Karte, "Karte speichern", das Schluss-Band) lief bis 2026-08-29 auch fuer
   // eingeloggte Nutzer — es haengt jetzt tatsaechlich am Login.
-  const snapshotRows: SnapshotRow[] = indexed.map(({ o }) => ({
-    obligationId: o.id,
-    severity: o.severity,
-    title: o.title,
-    market: o.market,
-    due: o.due,
-    dueSub: o.dueSub,
-    dueDays: o.dueDays,
-    // Die Sitzungsansicht fuehrt Ungeklaertes schon als eigene Gruppe
-    // ("Erst zu klaeren"); eine offene Pflicht gehoert genau dorthin.
-    state: o.state.kind === 'open' ? { kind: 'answer', count: Math.max(1, o.decides?.length ?? 0) } : o.state,
-    sourceLabel: o.sourceLabel,
-    sourceUrl: o.sourceUrl,
-    sourceText: o.law,
+  // Eine Ordnung fuer alle Flaechen (lib/riskMapSections): die Zeilen der
+  // angemeldeten Ansicht und des PDFs entstehen aus denselben `clusterRows`
+  // wie die Gastansicht, in derselben Abschnittsreihenfolge. `meta` traegt,
+  // was nur diese beiden Flaechen brauchen.
+  const rowMeta = new Map<ClusterRow, { obligationId?: string; dueDays?: number; recurring?: boolean; detail?: string }>();
+  rows.forEach((o, i) => rowMeta.set(clusterRows[i], { obligationId: o.id, dueDays: o.dueDays, recurring: o.recurring, detail: o.detail }));
+  const sectioned = bySection(clusterRows);
+  const snapshotRows: SnapshotRow[] = sectioned.flatMap((sec) => sec.items.map((r): SnapshotRow => {
+    const m = rowMeta.get(r);
+    const cls = classificationOf(r, t);
+    return {
+      obligationId: m?.obligationId,
+      severity: r.severity,
+      title: r.title,
+      market: r.market,
+      due: r.due,
+      dueSub: r.dueSub,
+      dueDays: m?.dueDays,
+      recurring: m?.recurring,
+      section: sec.key,
+      planned: r.phase === 'planned',
+      // Offen heisst hier: ob die Pflicht greift, ist nicht geklaert.
+      state: r.evidence === 'open' ? { kind: 'answer', count: Math.max(1, (r.storage?.open ?? r.decides).length) } : { kind: r.evidence },
+      sourceLabel: r.sourceLabel,
+      sourceUrl: r.sourceUrl,
+      // Die nationale Fundstelle als Text; eine Lagerzeile ohne Link zeigt
+      // ihre Quelle ebenfalls als Text.
+      sourceText: r.storage ? (r.sourceUrl ? undefined : r.sourceLabel) : r.law,
+      // Lagerpruefungen bringen Ausloeser und offene Punkte in einem Text mit
+      // (seit 03.12.2026 auch hier, Beta-QA 02.12.2026: 23 Zeilen vor dem
+      // Signup, 22 danach). Alle anderen Zeilen nennen, was noch zu klaeren ist.
+      clarify: r.storage ? undefined : cls.clarify || undefined,
+      note: r.storage ? storageText(r) : undefined,
+      rowKey: r.rowKey,
+    };
   }));
-  // Lagerpruefungen gehoeren auch in die angemeldete Ansicht. Bis 03.12.2026
-  // standen sie nur in der Gastansicht: der Snapshot las allein die
-  // Pflichtenliste, die Lagerzeilen kommen aber aus `assessment.storage`.
-  // Dieselben Antworten zeigten vor dem Signup 23 Zeilen und danach 22
-  // (Beta-QA 02.12.2026, Build 48717c32). Ohne `obligationId`: eine
-  // Lagerpruefung laesst sich nicht abhaken.
-  snapshotRows.push(...storageRows.map((r): SnapshotRow => ({
-    severity: r.severity,
-    title: r.title,
-    market: r.market,
-    due: r.due,
-    dueSub: r.dueSub,
-    state: r.evidence === 'open' ? { kind: 'answer', count: Math.max(1, r.storage?.open.length ?? 0) } : { kind: r.evidence },
-    sourceLabel: r.sourceLabel,
-    sourceUrl: r.sourceUrl,
-    sourceText: r.sourceUrl ? undefined : r.sourceLabel,
-    note: storageText(r),
-    rowKey: r.rowKey,
-  })));
 
-  const exportPdf = async () => {
+  // Das PDF fuehrt dieselben Abschnitte, dieselbe Reihenfolge und dieselben
+  // Zahlen wie die Ansicht, aus der es exportiert wird — und alle Zeilen,
+  // gleich welche Abschnitte im Browser aufgeklappt sind (Beta-Feedback EPR A4).
+  const exportPdf = async (tasks?: Record<string, ObligationStatus> | null, scope?: string) => {
     if (!stats) return;
+    const openCount = clusterRows.filter((r) => r.evidence === 'open').length;
     await generateRiskMapPdf({
       profile: profile ?? null,
+      scope,
       t,
-      stats: stats.map((s2, i) => ({ value: s2.value, label: statLabel(i, s2) })),
-      // Mit den Lagerpruefungen: das PDF zeigt dieselben Zeilen wie die Risk Map.
-      obligations: [...pdfObligations(rows, t), ...storageRows.map((r): PdfObligation => ({
-        severity: r.severity,
-        title: r.title,
-        // Mehrere Quellen (VAT-Regeln) stehen alle im PDF, nicht nur die erste.
-        detail: [storageText(r), r.storage?.sources && r.storage.sources.length > 1 ? r.storage.sources.map((s2) => s2.label).join('; ') : r.sourceLabel].filter(Boolean).join(' '),
-        market: r.market,
-        due: r.due,
-        dueSub: r.dueSub,
-        stateLabel: t(`state.${r.evidence}`, { defaultValue: r.evidence }),
-      }))],
+      stats: isLoggedIn ? [
+        { value: String(clusterRows.length), label: t('snapshot.kpiTotal') },
+        { value: String(Number(stats[1].value) || 0), label: t('snapshot.kpiSoon') },
+        { value: String(openCount), label: t('snapshot.kpiOpen') },
+      ] : stats.map((s2, i) => ({ value: s2.value, label: statLabel(i, s2) })),
+      statusHeading: tasks ? t('snapshot.col.status') : undefined,
+      sections: sectioned.map((sec) => ({
+        title: t(`sections.${sec.key}.title`),
+        sub: t(`sections.${sec.key}.sub`),
+        rows: sec.items.map((r): PdfObligation => {
+          const m = rowMeta.get(r);
+          const cls = classificationOf(r, t);
+          return {
+            severity: r.severity,
+            title: r.title,
+            // Lagerzeilen: Ausloeser, offene Punkte und alle Quellen (VAT-Regeln
+            // fuehren mehrere). Sonst Rechtsgrundlage und Bussgeld wie bisher,
+            // dazu, was noch zu klaeren ist.
+            detail: r.storage
+              ? [storageText(r), r.storage.sources && r.storage.sources.length > 1 ? r.storage.sources.map((s2) => s2.label).join('; ') : r.sourceLabel].filter(Boolean).join(' ')
+              : [m?.detail, r.sourceUrl && r.sourceLabel ? r.sourceLabel : null, cls.clarify].filter(Boolean).join(' · '),
+            market: r.market,
+            due: r.due,
+            dueSub: r.dueSub,
+            stateLabel: cls.label,
+            statusLabel: tasks && m?.obligationId ? t(`snapshot.task.${tasks[m.obligationId] ?? 'open'}`) : undefined,
+          };
+        }),
+      })),
     });
   };
 
@@ -926,6 +953,7 @@ export function ResultsRiskMap() {
     const assessedMarkets = [...nowMarkets, ...(assessedNow?.planned ?? []).filter((m) => !nowMarkets.includes(m)).map((m) => `${m} (${t('plannedTag')})`)];
     const markets = assessedMarkets.length ? assessedMarkets.join(' · ') : (session?.country ?? profile?.country ?? '');
     const areas = session?.categories?.length ?? profile?.categories?.length ?? 0;
+    const metaLine = [markets, areas ? t('snapshot.areas', { count: areas }) : null].filter(Boolean).join(' · ');
     return (
       <SessionSnapshot
         rows={snapshotRows}
@@ -963,7 +991,7 @@ export function ResultsRiskMap() {
         ) : undefined}
         sessionId={sessionId}
         title={session?.label || t('snapshot.fallbackTitle')}
-        meta={[markets, areas ? t('snapshot.areas', { count: areas }) : null].filter(Boolean).join(' · ')}
+        meta={metaLine}
         kpis={stats ? {
           // Gezaehlt wird, was in der Liste steht — auch die Lagerpruefungen.
           // Vorher: 23 Zeilen sichtbar, 22 im Kopf (Beta-Befund EPR).
@@ -976,7 +1004,7 @@ export function ResultsRiskMap() {
         } : undefined}
         matchBasis={(p) => (p.match_basis ? <MatchBasis basis={p.match_basis} /> : null)}
         bookings={booked}
-        onExportPdf={isLive ? exportPdf : undefined}
+        onExportPdf={isLive ? (tasks) => { void exportPdf(tasks, metaLine); } : undefined}
         emptyState={stateNode || undefined}
         // Mit gespeicherter Sitzung oeffnet sich die Schublade; ohne (Fixture,
         // Gast-Profil) bleibt der Weg zum Erst-Wizard.

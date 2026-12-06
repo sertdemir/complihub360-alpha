@@ -101,6 +101,8 @@ beforeEach(() => {
 });
 
 describe('ResultsRiskMap grouping', () => {
+  // Seit 06.12.2026 (Beta-Feedback EPR A1) sind es Abschnitte, dieselben wie
+  // in der angemeldeten Ansicht und im PDF.
   it('splits imminent duties from the far-future tranche', async () => {
     runSearch.mockResolvedValue({
       providers: [],
@@ -113,23 +115,19 @@ describe('ResultsRiskMap grouping', () => {
     renderPage();
 
     expect(await screen.findByText('Packaging Conformity')).toBeInTheDocument();
-    expect(screen.getByText('Now')).toBeInTheDocument();
-    expect(screen.getByText('On the radar')).toBeInTheDocument();
-
-    // A duty landing in two days belongs to "Now" despite not having started;
-    // one landing in 2030 does not. Compare document order.
-    const pos = (text: string) => {
-      const el = screen.getByText(text);
-      return Array.from(document.querySelectorAll('*')).indexOf(el);
-    };
-    expect(pos('Now')).toBeLessThan(pos('Packaging Conformity'));
-    expect(pos('Packaging Conformity')).toBeLessThan(pos('On the radar'));
-    expect(pos('On the radar')).toBeLessThan(pos('Empty Space Ratio'));
-    // VAT (in force) also sits above the divider.
-    expect(pos('VAT return')).toBeLessThan(pos('On the radar'));
+    // A duty landing in two days is a current action despite not having
+    // started; one landing in 2030 sits on the radar, behind its own card.
+    const current = screen.getByTestId('section-current');
+    expect(within(current).getByText('Packaging Conformity')).toBeInTheDocument();
+    expect(within(current).getByText('VAT return')).toBeInTheDocument();
+    const radar = screen.getByTestId('section-radar');
+    expect(current.compareDocumentPosition(radar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText('Empty Space Ratio')).not.toBeInTheDocument();
+    fireEvent.click(within(radar).getByRole('button', { name: /sections\.radar\.title/ }));
+    expect(within(radar).getByText('Empty Space Ratio')).toBeInTheDocument();
   });
 
-  it('counts each group and shows a countdown only inside the horizon', async () => {
+  it('counts each section and shows a countdown only inside the horizon', async () => {
     runSearch.mockResolvedValue({
       providers: [],
       laws: [
@@ -141,19 +139,19 @@ describe('ResultsRiskMap grouping', () => {
     renderPage();
     await screen.findByText('Near duty');
 
-    // Group counts render next to the labels.
-    const radarHeader = screen.getByText('On the radar').parentElement!;
-    expect(within(radarHeader).getByText('2')).toBeInTheDocument();
-    const nowHeader = screen.getByText('Now').parentElement!;
-    expect(within(nowHeader).getByText('1')).toBeInTheDocument();
+    // Section counts render next to the titles.
+    const head = (key: string) => within(screen.getByTestId(`section-${key}`)).getByRole('button', { name: new RegExp(`sections\\.${key}\\.title`) });
+    expect(within(head('radar')).getByText('2')).toBeInTheDocument();
+    expect(within(head('current')).getByText('1')).toBeInTheDocument();
 
     // Inside the horizon the row counts down; beyond it the date stands alone,
     // because "applies in 1200 days" is not something anyone can act on.
+    fireEvent.click(head('radar'));
     expect(screen.getByText('applies in 2 days')).toBeInTheDocument();
     expect(screen.queryByText(/applies in 1[23]00 days/)).not.toBeInTheDocument();
   });
 
-  it('renders no group headers when nothing is staged', async () => {
+  it('shows only the sections that have rows', async () => {
     runSearch.mockResolvedValue({
       providers: [],
       laws: [law({ id: 'vat', title: 'VAT return', due_days: 30 })],
@@ -161,9 +159,8 @@ describe('ResultsRiskMap grouping', () => {
     renderPage();
     await screen.findByText('VAT return');
 
-    // Single group → the table looks exactly as it did before the split.
-    expect(screen.queryByText('Now')).not.toBeInTheDocument();
-    expect(screen.queryByText('On the radar')).not.toBeInTheDocument();
+    expect(screen.getByTestId('section-current')).toBeInTheDocument();
+    for (const key of ['planned', 'outside', 'radar', 'open']) expect(screen.queryByTestId(`section-${key}`)).not.toBeInTheDocument();
   });
 });
 
@@ -917,12 +914,12 @@ describe('ResultsRiskMap header subtitle', () => {
         { ...loc('DE', 'planned', 'unconfirmed', false), assessed: true, reason: 'rule', checks: [check('planned', 'likely', [{ kind: 'location', key: 'location' }, { kind: 'input', key: 'input:storage_type', text: 'TEST question?' }])] },
       ]) });
     renderPage();
-    const applies = within(await screen.findByTestId('cluster-confirmed')).getByTestId('obligation-row');
+    const applies = within(await screen.findByTestId('section-current')).getByTestId('obligation-row');
     expect(applies).toHaveTextContent('TEST storage check');
     expect(applies).toHaveTextContent('DE · storage.phase.current');
     expect(applies).toHaveTextContent('TEST authority — TEST provision');
     expect(within(applies).getByRole('link')).toHaveAttribute('href', 'https://example.invalid/test');
-    const planned = within(screen.getByTestId('cluster-likely')).getByTestId('obligation-row');
+    const planned = within(screen.getByTestId('section-planned')).getByTestId('obligation-row');
     expect(planned).toHaveTextContent('DE · storage.phase.planned');
     // Ein Plan fuehrt keine Frist.
     expect(planned).toHaveTextContent('once you start there');
@@ -962,14 +959,24 @@ describe('ResultsRiskMap header subtitle', () => {
       expect(row).toHaveTextContent('DE · storage.phase.planned');
       expect(row).toHaveTextContent('TEST explanation. why.decides storage.openItem.location.planned.');
       expect(within(row).getByRole('link')).toHaveAttribute('href', 'https://example.invalid/test');
-      expect(row).toHaveTextContent('snapshot.geltung.likelyDuty');
+      expect(row).toHaveTextContent('classification.planned.likely');
+      // Der geplante Lagercheck steht unter den geplanten Massnahmen.
+      expect(within(screen.getByTestId('snapshot-section-planned')).getByTestId('snapshot-storage-row')).toBe(row);
       fireEvent.click(screen.getByRole('button', { name: 'snapshot.exportPdf' }));
       await waitFor(() => expect(generateRiskMapPdf).toHaveBeenCalled());
       const pdf = vi.mocked(generateRiskMapPdf).mock.calls[0][0];
-      expect(pdf.obligations.map((o) => o.title)).toEqual(['VAT return', 'TEST storage check']);
-      expect(pdf.obligations[1]).toMatchObject({ market: 'DE · storage.phase.planned', stateLabel: 'likely' });
-      expect(pdf.obligations[1].detail).toContain('TEST explanation.');
-      expect(pdf.obligations[1].detail).toContain('TEST authority — TEST provision');
+      // Dieselben Abschnitte wie die Ansicht, mit allen Zeilen.
+      const sections = pdf.sections!;
+      expect(sections.map((sec) => [sec.title, sec.rows.map((o) => o.title)])).toEqual([
+        ['sections.current.title', ['VAT return']],
+        ['sections.planned.title', ['TEST storage check']],
+      ]);
+      const check0 = sections[1].rows[0];
+      expect(check0).toMatchObject({ market: 'DE · storage.phase.planned', stateLabel: 'classification.planned.likely' });
+      expect(check0.detail).toContain('TEST explanation.');
+      expect(check0.detail).toContain('TEST authority — TEST provision');
+      // Dieselbe Zaehlung wie die Kacheln der Ansicht.
+      expect(pdf.stats.map((x) => x.value)).toEqual(['2', '0', '0']);
     });
 
     // Negativkontrolle: Direktversand ohne deutschen Bestand → keine Lagerpruefung.

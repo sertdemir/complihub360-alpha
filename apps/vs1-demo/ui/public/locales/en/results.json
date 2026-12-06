@@ -60,14 +60,11 @@
     "obligation": "Obligation",
     "market": "Market",
     "due": "Due",
-    "state": "State"
+    "state": "State",
+    "classification": "Classification"
   },
   "appliesIn_one": "applies in {{count}} day",
   "appliesIn_other": "applies in {{count}} days",
-  "groups": {
-    "now": "Now",
-    "radar": "On the radar"
-  },
   "priority": {
     "immediate": "Immediate",
     "high": "High",
@@ -101,7 +98,7 @@
   },
   "pdf": {
     "title": "Your compliance Risk Map.",
-    "generated": "Generated {{date}} · staging preview",
+    "generated": "Generated {{date}}",
     "profile": {
       "anonymousScope": "Anonymous assessment · example scope",
       "anonymous": "Anonymous assessment",
@@ -328,28 +325,12 @@
     "exportPdf": "Export PDF",
     "editAnswers": "Edit answers",
     "kpiTotal": "Obligations in total",
-    "kpiTotalSub": "{{now}} now · {{high}} high · {{rest}} other",
+    "kpiTotalSub": "{{now}} immediate · {{high}} high · {{rest}} other",
     "kpiSoon": "Deadline within 30 days",
     "kpiSoonSub": "only obligations with a dated deadline are counted",
     "kpiOpen": "Open questions",
     "kpiOpenSub_one": "{{count}} obligation is waiting on your answer",
     "kpiOpenSub_other": "{{count}} obligations are waiting on your answers",
-    "group": {
-      "now": "Immediate priority",
-      "month": "High priority",
-      "open": "To clarify first",
-      "later": "Medium and low priority"
-    },
-    "groupSub": {
-      "now_one": "{{count}} obligation",
-      "now_other": "{{count}} obligations",
-      "month_one": "{{count}} obligation",
-      "month_other": "{{count}} obligations",
-      "open_one": "{{count}} obligation depends on your answers",
-      "open_other": "{{count}} obligations depend on your answers",
-      "later_one": "{{count}} obligation",
-      "later_other": "{{count}} obligations"
-    },
     "historyTitle": "History of this Risk Map",
     "historyCurrent": "Current state",
     "historyStart": "Risk Map created",
@@ -370,11 +351,6 @@
       "mixed": "Mixed"
     },
     "providerDetails": "View details",
-    "geltung": {
-      "duty": "Obligation",
-      "likelyDuty": "Likely an obligation",
-      "toClarify": "To clarify first"
-    },
     "task": {
       "open": "Open",
       "in_progress": "In progress",
@@ -393,7 +369,18 @@
     "bookedOn": "Appointment {{when}}",
     "providerBooked": "View appointment",
     "booked": "Booked",
-    "providersEyebrow": "Verified Providers"
+    "providersEyebrow": "Verified Providers",
+    "col": {
+      "classification": "Classification",
+      "status": "Your status"
+    },
+    "legend": {
+      "classification": "whether an obligation applies to you, based on your answers. “Likely applies” means your answers point to it and a detail is still to clarify.",
+      "status": "your own working note. It does not change the classification."
+    },
+    "sectionCount_one": "{{count}} obligation",
+    "sectionCount_other": "{{count}} obligations",
+    "doneOnRecurring": "marked done on {{date}} · the obligation continues"
   },
   "rankBasis": {
     "group": "Verified and measured",
@@ -466,18 +453,6 @@
     "notifyHelp": "We’ll email you at {{email}}. Only for this request."
   },
   "clusters": {
-    "confirmed": {
-      "title": "Applies to you",
-      "sub": "Confirmed by your answers"
-    },
-    "likely": {
-      "title": "Likely applies",
-      "sub": "One detail still decides"
-    },
-    "open": {
-      "title": "Whether it applies is open",
-      "sub": "Worth checking. Nothing in your answers shows yet that these apply."
-    },
     "hide": "Hide",
     "show_one": "Show {{count}}",
     "show_other": "Show {{count}}"
@@ -631,5 +606,40 @@
   "vat": {
     "preview": "Test view: this check comes from a rule that is not released yet (version {{version}}).",
     "sources": "Sources"
+  },
+  "sections": {
+    "current": {
+      "title": "Current actions",
+      "sub": "What applies to what you do today, in the areas you chose."
+    },
+    "planned": {
+      "title": "Planned actions",
+      "sub": "To have in place before you start there. A plan has no deadline, so none is counted."
+    },
+    "outside": {
+      "title": "Outside what you chose",
+      "sub": "Areas you did not choose. We checked them for your markets."
+    },
+    "radar": {
+      "title": "On the radar",
+      "sub": "Adopted law that starts to apply later. Each row shows its start date."
+    },
+    "open": {
+      "title": "Whether it applies is open",
+      "sub": "Worth checking. Nothing in your answers shows yet that these apply."
+    }
+  },
+  "classification": {
+    "current": {
+      "confirmed": "Applies",
+      "likely": "Likely applies",
+      "open": "Not clear yet"
+    },
+    "planned": {
+      "confirmed": "Applies once you start there",
+      "likely": "Likely applies once you start there",
+      "open": "Not clear yet"
+    },
+    "clarify": "Still to clarify:"
   }
 }
