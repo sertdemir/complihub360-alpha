@@ -444,7 +444,13 @@
       "packaging_shipping": "Sie fügen Versandverpackung hinzu",
       "packaging_empty": "Sie stellen leere Verpackungen her oder verkaufen sie",
       "sales_packaging_filled": "Sie befüllen die Verkaufsverpackung selbst",
-      "sales_packaging_also_shipping": "dieselbe Verpackung wird auch für den Versand genutzt, deshalb gilt die 50-%-Leerraumgrenze für Versandverpackungen für sie nicht (PPWR Art. 24 Abs. 5)"
+      "sales_packaging_also_shipping": "dieselbe Verpackung wird auch für den Versand genutzt, deshalb gilt die 50-%-Leerraumgrenze für Versandverpackungen für sie nicht (PPWR Art. 24 Abs. 5)",
+      "epr_producer_product": "Sie stellen die Produktverpackung erstmals in Deutschland bereit",
+      "epr_producer_shipping": "Sie stellen die Versandverpackung erstmals in Deutschland bereit",
+      "epr_not_producer": "nach Ihren Antworten stellt ein anderes Unternehmen diese Verpackung erstmals in Deutschland bereit, Sie sind dafür nicht Hersteller. Das gilt nur für die beschriebene Verpackung",
+      "epr_system_shipping": "Versandverpackung im Fernabsatz ist systembeteiligungspflichtig",
+      "epr_direct_sales": "Sie liefern direkt an Endabnehmer in Deutschland",
+      "epr_via_reseller": "nach Ihren Antworten liefern Sie über ein Unternehmen, das die Ware weiterverkauft, nicht direkt an Endabnehmer in Deutschland"
     },
     "ask": {
       "consumer_sales": "ob Sie an Verbraucher verkaufen",
@@ -472,7 +478,10 @@
       "producer_role": "ob Sie für diese Verpackung in Deutschland Hersteller im rechtlichen Sinn sind",
       "system_participation": "ob diese Verpackung systembeteiligungspflichtig ist",
       "direct_end_user_sales": "ob Sie als Hersteller direkt an Endabnehmer in Deutschland vertreiben und dort keine Niederlassung haben",
-      "sales_packaging_filling": "ob Sie die Verkaufsverpackung selbst befüllen oder nur eine separate Versandverpackung hinzufügen"
+      "sales_packaging_filling": "ob Sie die Verkaufsverpackung selbst befüllen oder nur eine separate Versandverpackung hinzufügen",
+      "producer_role_third_party": "was der Fulfilment-Dienstleister, Marktplatz oder Lieferant tatsächlich übernimmt und wer die verpackte Ware erstmals in Deutschland bereitstellt",
+      "packaging_classification": "wie diese Verpackung im ZSVR-Katalog systembeteiligungspflichtiger Verpackungen eingeordnet ist",
+      "prior_participation": "ob die Serviceverpackung bereits über Ihren Lieferanten an einem System beteiligt ist"
     },
     "factPlanned": {
       "eu_market": "Sie planen, in die EU zu verkaufen"
@@ -651,5 +660,63 @@
     "clarify": "Noch zu klären:"
   },
   "earliest": "frühestens {{date}}",
-  "priorityUnclear": "Erst zu klären"
+  "priorityUnclear": "Erst zu klären",
+  "rowAsk": {
+    "multi": "Mehrfachauswahl möglich.",
+    "save": "Antwort speichern",
+    "saving": "Wird gespeichert…",
+    "error": "Das ließ sich nicht speichern. Bitte versuchen Sie es erneut.",
+    "q": {
+      "product_packaging": {
+        "title": "Wie beziehen und verpacken Sie die Ware, die Sie in Deutschland verkaufen?",
+        "help": "Gemeint ist die Verpackung, in der das Produkt verkauft wird.",
+        "opt": {
+          "own_packaging": "Wir verpacken die Ware in unserer eigenen Verkaufsverpackung und stellen sie erstmals in Deutschland bereit",
+          "imported": "Wir bringen verpackte Ware aus dem Ausland nach Deutschland und stellen sie dort erstmals bereit",
+          "direct_from_abroad": "Wir liefern verpackte Ware aus dem Ausland direkt an Endabnehmer in Deutschland",
+          "german_supplier": "Wir kaufen bereits verpackte Ware von einem Lieferanten in Deutschland und verkaufen sie unverändert weiter",
+          "third_party": "Ein Fulfilment-Dienstleister, Marktplatz oder Lieferant übernimmt einen dieser Schritte",
+          "not_sure": "Nicht sicher"
+        },
+        "short": "Produktverpackung"
+      },
+      "shipping_packaging": {
+        "title": "Woher kommt Ihre separate Versandverpackung?",
+        "help": "Gemeint ist der Karton oder die Versandtasche, die Sie für den Versand hinzufügen, nicht die Produktverpackung.",
+        "opt": {
+          "own_made": "Wir stellen sie selbst aus Komponenten her oder lassen sie unter eigener Marke herstellen",
+          "direct_from_abroad": "Wir versenden darin aus dem Ausland direkt an Endabnehmer in Deutschland",
+          "bought_complete_de": "Wir kaufen sie vollständig und ohne unser Branding von einem Lieferanten in Deutschland und nutzen sie unverändert",
+          "third_party": "Ein Fulfilment-Dienstleister, Marktplatz oder Lieferant stellt sie bereit oder fügt sie hinzu",
+          "not_sure": "Nicht sicher"
+        },
+        "short": "Versandverpackung"
+      },
+      "packaging_types": {
+        "title": "Welche Verpackungsarten setzen Sie für Deutschland ein?",
+        "help": "Von der Art hängt ab, ob eine Verpackung an einem System beteiligt werden muss.",
+        "opt": {
+          "sales": "Produkt- oder Verkaufsverpackung",
+          "outer": "Umverpackung, die mehrere Verkaufseinheiten bündelt",
+          "shipping_distance": "Versandverpackung für Online- oder Fernabsatz",
+          "transport_other": "Sonstige Transportverpackung",
+          "service": "Serviceverpackung, die am Ort der Abgabe befüllt wird",
+          "not_sure": "Nicht sicher"
+        },
+        "short": "Verpackungsarten"
+      },
+      "direct_sales": {
+        "title": "Liefern Sie diese verpackte Ware direkt an Endabnehmer in Deutschland oder über ein Unternehmen, das sie weiterverkauft?",
+        "help": "Endabnehmer können auch Unternehmen sein, die die Ware selbst nutzen.",
+        "opt": {
+          "direct": "Direkt an Endabnehmer",
+          "reseller": "Über ein Unternehmen, das sie weiterverkauft",
+          "both": "Beides",
+          "not_sure": "Nicht sicher"
+        },
+        "short": "Belieferung"
+      }
+    },
+    "change": "Ändern"
+  }
 }

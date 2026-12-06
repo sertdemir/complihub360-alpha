@@ -3949,7 +3949,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         // Einfuhrregel wirkt (freigegeben oder Testansicht).
                         ...(genericVatRowOpenByDirectImport(scopeInput, { id: r.id, basis: r.basis, markets: r.markets, state: r.evidence.state }, { includeDrafts: previewRules })
                             ? { state: 'open' as const, evidence: { supports: r.evidence.supports, decides: [...r.evidence.decides.filter((d) => d !== 'establishment' && d !== 'establishment_assessment'), VAT_BASIS_BEYOND_DESTINATION] } }
-                            : { state: r.evidence.state, evidence: { supports: r.evidence.supports, decides: r.evidence.decides } }),
+                            : { state: r.evidence.state, evidence: { supports: r.evidence.supports, decides: r.evidence.decides, ...(r.evidence.ask?.length ? { ask: r.evidence.ask } : {}), ...(r.evidence.answered?.length ? { answered: r.evidence.answered } : {}) } }),
                         // Ob die Pflicht aus einem gewaehlten Bereich stammt oder
                         // aus dem Auffuellen der Engine (mind. vier Bereiche).
                         // Die Risk Map sagt das dazu (Variante 1, 25.10.2026),

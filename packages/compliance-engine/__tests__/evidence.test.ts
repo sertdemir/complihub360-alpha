@@ -656,3 +656,90 @@ describe('EPR feedback: known packaging answer and conditional start dates', () 
     expect(byId['prod-packaging-empty-space'].source).toContain('Art. 24(1)');
   });
 });
+
+describe('German packaging EPR: the follow-up answers at the row (decision table of 06.12.2026)', () => {
+  const facts = { physical_goods: true, consumer_sales: true, established_in_market: false } as const;
+  const row = (inputs: Record<string, string>, extra: Record<string, unknown> = {}) => ({
+    ...answeredQuestions({ packaging: ['packaged', 'shipping'], establishment: ['FR'], ruleInputs: inputs, ...extra }),
+    markets: ['DE'], euRow: true,
+  });
+  const ev = (id: string, inputs: Record<string, string>, extra: Record<string, unknown> = {}) => evaluateEvidence(id, facts, row(inputs, extra));
+
+  it('asks for the origin of each packaging before anything is confirmed', () => {
+    const e = ev('prod-epr', {});
+    expect(e.state).toBe('likely');
+    expect(e.decides).toEqual(['producer_role']);
+    expect(e.ask).toEqual(['product_packaging', 'shipping_packaging']);
+  });
+
+  it('own sales packaging first made available here: producer, LUCID row applies', () => {
+    const e = ev('prod-epr', { 'epr-de.product_packaging': 'own_packaging', 'epr-de.shipping_packaging': 'bought_complete_de' });
+    expect(e.state).toBe('confirmed');
+    expect(e.supports).toContain('epr_producer_product');
+    expect(e.supports).not.toContain('epr_producer_shipping');
+    expect(e.ask).toBeUndefined();
+  });
+
+  it('packaged goods from a German supplier, resold unchanged: not the producer for it, row stays visible and open', () => {
+    const e = ev('prod-epr', { 'epr-de.product_packaging': 'german_supplier', 'epr-de.shipping_packaging': 'bought_complete_de' });
+    expect(e.state).toBe('open');
+    expect(e.supports).toContain('epr_not_producer');
+    expect(e.decides).toEqual([]);
+  });
+
+  it('adding shipping packaging alone says nothing: the shipping question stays open', () => {
+    const e = ev('prod-epr', { 'epr-de.product_packaging': 'german_supplier' });
+    expect(e.state).toBe('likely');
+    expect(e.decides).toEqual(['producer_role']);
+    expect(e.ask).toEqual(['shipping_packaging']);
+  });
+
+  it('a third party handles a step: open, and the missing point is what they take over', () => {
+    const e = ev('prod-epr', { 'epr-de.product_packaging': 'imported,third_party', 'epr-de.shipping_packaging': 'own_made' });
+    // Die Versandverpackung traegt die Rolle; die Produktverpackung bleibt offen.
+    expect(e.state).toBe('confirmed');
+    const open = ev('prod-epr', { 'epr-de.product_packaging': 'third_party', 'epr-de.shipping_packaging': 'not_sure' });
+    expect(open.state).toBe('likely');
+    expect(open.decides).toEqual(['producer_role_third_party']);
+    expect(open.ask).toBeUndefined();
+  });
+
+  it('no separate shipping packaging: no question about it', () => {
+    const e = ev('prod-epr', {}, { packaging: ['packaged'] });
+    expect(e.ask).toEqual(['product_packaging']);
+  });
+
+  it('system participation: distance-selling shipping packaging is subject to it; sales packaging needs the catalogue', () => {
+    const producer = { 'epr-de.product_packaging': 'imported', 'epr-de.shipping_packaging': 'own_made' };
+    expect(ev('prod-epr-system-participation', producer).ask).toEqual(['packaging_types']);
+    const shipping = ev('prod-epr-system-participation', { ...producer, 'epr-de.packaging_types': 'sales,shipping_distance' });
+    expect(shipping.state).toBe('confirmed');
+    expect(shipping.supports).toContain('epr_system_shipping');
+    const sales = ev('prod-epr-volume-reporting', { ...producer, 'epr-de.packaging_types': 'sales' });
+    expect(sales.state).toBe('likely');
+    expect(sales.decides).toEqual(['packaging_classification']);
+    const service = ev('prod-epr-system-participation', { ...producer, 'epr-de.packaging_types': 'service' });
+    expect(service.decides).toEqual(['prior_participation']);
+    // Nie ein Nein: "nicht sicher" laesst den Punkt offen.
+    expect(ev('prod-epr-system-participation', { ...producer, 'epr-de.packaging_types': 'not_sure' }).decides).toEqual(['system_participation']);
+  });
+
+  it('authorized representative: producer role, direct sales to end users and no German establishment', () => {
+    const producer = { 'epr-de.product_packaging': 'direct_from_abroad', 'epr-de.shipping_packaging': 'direct_from_abroad' };
+    expect(ev('prod-epr-authorized-representative', producer).ask).toEqual(['direct_sales']);
+    expect(ev('prod-epr-authorized-representative', { ...producer, 'epr-de.direct_sales': 'direct' }).state).toBe('confirmed');
+    const reseller = ev('prod-epr-authorized-representative', { ...producer, 'epr-de.direct_sales': 'reseller' });
+    expect(reseller.state).toBe('open');
+    expect(reseller.supports).toContain('epr_via_reseller');
+    // Ohne beantworteten Sitz bleibt er daneben offen.
+    const noSeat = evaluateEvidence('prod-epr-authorized-representative', { physical_goods: true }, { ...answeredQuestions({ packaging: ['packaged'], ruleInputs: { ...producer, 'epr-de.direct_sales': 'direct' } }), markets: ['DE'], euRow: true });
+    expect(noSeat.state).toBe('likely');
+    expect(noSeat.decides).toContain('establishment');
+  });
+
+  it('other markets are untouched: the answers are stored for Germany only', () => {
+    const e = evaluateEvidence('prod-epr', facts, { ...row({ 'epr-de.product_packaging': 'own_packaging' }), markets: ['FR'] });
+    expect(e.ask).toBeUndefined();
+    expect(e.state).toBe('likely');
+  });
+});

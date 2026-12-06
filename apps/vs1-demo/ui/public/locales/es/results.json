@@ -444,7 +444,13 @@
       "packaging_shipping": "añade embalaje de envío",
       "packaging_empty": "fabrica o vende envases vacíos",
       "sales_packaging_filled": "llena usted mismo el envase de venta",
-      "sales_packaging_also_shipping": "el mismo envase se utiliza también para el envío, por lo que el límite del 50 % de espacio vacío para embalajes de envío no se le aplica (PPWR art. 24.5)"
+      "sales_packaging_also_shipping": "el mismo envase se utiliza también para el envío, por lo que el límite del 50 % de espacio vacío para embalajes de envío no se le aplica (PPWR art. 24.5)",
+      "epr_producer_product": "usted es el primero en poner el envase del producto a disposición en Alemania",
+      "epr_producer_shipping": "usted es el primero en poner el embalaje de envío a disposición en Alemania",
+      "epr_not_producer": "según sus respuestas, otra empresa pone este envase por primera vez a disposición en Alemania, por lo que usted no es su productor. Esto solo vale para el envase descrito",
+      "epr_system_shipping": "el embalaje de envío en la venta a distancia está sujeto a participación en un sistema",
+      "epr_direct_sales": "suministra directamente a usuarios finales en Alemania",
+      "epr_via_reseller": "según sus respuestas, suministra a través de una empresa que revende los productos, no directamente a usuarios finales en Alemania"
     },
     "ask": {
       "consumer_sales": "si vende a consumidores",
@@ -472,7 +478,10 @@
       "producer_role": "si usted es el productor legalmente responsable de este envase en Alemania",
       "system_participation": "si este envase está sujeto a la participación en un sistema",
       "direct_end_user_sales": "si usted, como productor, vende directamente a usuarios finales en Alemania sin establecimiento allí",
-      "sales_packaging_filling": "si usted llena el envase de venta o solo añade un embalaje de envío separado"
+      "sales_packaging_filling": "si usted llena el envase de venta o solo añade un embalaje de envío separado",
+      "producer_role_third_party": "qué asume realmente el proveedor de fulfilment, el marketplace o el proveedor y quién pone por primera vez los productos envasados a disposición en Alemania",
+      "packaging_classification": "cómo se clasifica este envase en el catálogo de la ZSVR de envases sujetos a participación en un sistema",
+      "prior_participation": "si el envase de servicio ya participa en un sistema a través de su proveedor"
     },
     "factPlanned": {
       "eu_market": "usted planea vender en la UE"
@@ -651,5 +660,63 @@
     "clarify": "Por aclarar:"
   },
   "earliest": "no antes del {{date}}",
-  "priorityUnclear": "Primero aclarar"
+  "priorityUnclear": "Primero aclarar",
+  "rowAsk": {
+    "multi": "Puede seleccionar varias opciones.",
+    "save": "Guardar respuesta",
+    "saving": "Guardando…",
+    "error": "No se pudo guardar. Inténtelo de nuevo.",
+    "q": {
+      "product_packaging": {
+        "title": "¿Cómo obtiene y envasa los productos que vende en Alemania?",
+        "help": "Se refiere al envase en el que se vende el producto.",
+        "opt": {
+          "own_packaging": "Envasamos los productos en nuestro propio envase de venta y somos los primeros en ponerlos a disposición en Alemania",
+          "imported": "Traemos productos envasados a Alemania desde el extranjero y somos los primeros en ponerlos a disposición allí",
+          "direct_from_abroad": "Entregamos productos envasados desde el extranjero directamente a usuarios finales en Alemania",
+          "german_supplier": "Compramos productos ya envasados a un proveedor en Alemania y los revendemos sin cambios",
+          "third_party": "Un proveedor de fulfilment, un marketplace o un proveedor se encarga de uno de estos pasos",
+          "not_sure": "No estoy seguro"
+        },
+        "short": "Envase del producto"
+      },
+      "shipping_packaging": {
+        "title": "¿De dónde procede su embalaje de envío separado?",
+        "help": "Se refiere a la caja o el sobre que añade para el envío, no al envase del producto.",
+        "opt": {
+          "own_made": "Lo montamos nosotros a partir de componentes o lo encargamos con nuestra propia marca",
+          "direct_from_abroad": "Lo usamos para enviar desde el extranjero directamente a usuarios finales en Alemania",
+          "bought_complete_de": "Lo compramos completo y sin nuestra marca a un proveedor en Alemania y lo usamos sin cambios",
+          "third_party": "Un proveedor de fulfilment, un marketplace o un proveedor lo suministra o lo añade",
+          "not_sure": "No estoy seguro"
+        },
+        "short": "Embalaje de envío"
+      },
+      "packaging_types": {
+        "title": "¿Qué tipos de envase utiliza para Alemania?",
+        "help": "Del tipo depende si un envase debe participar en un sistema de reciclaje.",
+        "opt": {
+          "sales": "Envase del producto o de venta",
+          "outer": "Envase colectivo que agrupa varias unidades de venta",
+          "shipping_distance": "Embalaje de envío para venta en línea o a distancia",
+          "transport_other": "Otro embalaje de transporte",
+          "service": "Envase de servicio que se llena en el punto de venta",
+          "not_sure": "No estoy seguro"
+        },
+        "short": "Tipos de envase"
+      },
+      "direct_sales": {
+        "title": "¿Suministra estos productos envasados directamente a usuarios finales en Alemania o a través de una empresa que los revende?",
+        "help": "Los usuarios finales también pueden ser empresas que usan los productos ellas mismas.",
+        "opt": {
+          "direct": "Directamente a usuarios finales",
+          "reseller": "A través de una empresa que los revende",
+          "both": "Ambos",
+          "not_sure": "No estoy seguro"
+        },
+        "short": "Suministro"
+      }
+    },
+    "change": "Cambiar"
+  }
 }

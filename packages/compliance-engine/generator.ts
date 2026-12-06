@@ -23,7 +23,7 @@ export interface GeneratorContext {
         /** Die Fakten fuer genau diese Laender (factsFromAnswers mit Ausschnitt). */
         factsFor: (countries: CountryCode[]) => Facts;
         /** Schon beantwortete Fragen und "keine Verpackung". */
-        row?: Pick<RowContext, 'answered' | 'packagingNone' | 'packagingAnswers' | 'salesPackaging' | 'salesPackagingAlsoShipping'>;
+        row?: Pick<RowContext, 'answered' | 'packagingNone' | 'packagingAnswers' | 'salesPackaging' | 'salesPackagingAlsoShipping' | 'eprDe'>;
         /** Laender, die NUR als Sitz geprueft werden — kein Absatzmarkt
          *  (Beta-QA 29.11.2026, T02). Sie bekommen allein die Pruefungen, die
          *  am Sitz haengen, und ihre Zeilen tragen `basis: 'establishment'`. */

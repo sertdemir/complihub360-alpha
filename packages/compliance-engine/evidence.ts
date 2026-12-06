@@ -1,5 +1,6 @@
 import { isKnownCountry } from './country-profile.js';
 import { EU27 } from './eu.js';
+import { eprDeAnswersOf, evaluateEprDe, eprDeQuestionsFor, eprDeAnsweredFor, type EprDeAnswers, type EprDeQuestionKey } from './epr-de.js';
 import { STORAGE_RULES, evaluateStorageRule, storageQuestions, type StorageCheck, type StorageQuestion, type StorageRule, type StorageRuleAnswers } from './storage-rules.js';
 
 // ─── Evidence: worauf eine Pflicht in der Risk Map beruht (Wizard-Audit F1) ───
@@ -60,7 +61,13 @@ export type DecidingQuestion =
   | 'producer_role'             // fuer diese Verpackung im Land als Hersteller verantwortlich
   | 'system_participation'      // Verpackung systembeteiligungspflichtig
   | 'direct_end_user_sales'     // als Hersteller direkt an Endabnehmer im Land, ohne Niederlassung dort
-  | 'sales_packaging_filling';  // befuellt die Verkaufsverpackung selbst
+  | 'sales_packaging_filling'   // befuellt die Verkaufsverpackung selbst
+  /** Was nach den Rueckfragen an der Zeile genau noch fehlt (Vorgaben vom
+   *  06.12.2026): was ein Dritter tatsaechlich uebernimmt, die Einordnung
+   *  nach dem ZSVR-Katalog, eine moegliche Vorbeteiligung. */
+  | 'producer_role_third_party'
+  | 'packaging_classification'
+  | 'prior_participation';
 
 /** Bekannt wahr (true), bekannt falsch (false), unbekannt (fehlt). */
 export type Facts = Partial<Record<Fact, boolean>>;
@@ -87,10 +94,20 @@ export interface Evidence {
   state: EvidenceState;
   /** Fakten, die bekannt und wahr sind und den Ausloeser tragen — und, wo
    *  die Verpackungsrolle entscheidet, was der Nutzer dazu geantwortet hat. */
-  supports: Array<Fact | PackagingAnswer>;
+  supports: Array<Fact | PackagingAnswer | EprSupport>;
   /** Was noch entscheidet: ein fehlender Fakt oder die offene Frage. */
   decides: Array<Fact | DecidingQuestion>;
+  /** Rueckfragen, die die Oberflaeche direkt an der Zeile stellt
+   *  (`EPR_DE_QUESTIONS`). Fehlt, wenn nichts zu fragen ist. */
+  ask?: EprDeQuestionKey[];
+  /** Schon beantwortete Rueckfragen der Zeile: dort korrigierbar. */
+  answered?: EprDeQuestionKey[];
 }
+
+/** Was die Antworten auf die Rueckfragen ergeben haben — fuer die Begruendung. */
+export type EprSupport =
+  | 'epr_producer_product' | 'epr_producer_shipping' | 'epr_not_producer'
+  | 'epr_system_shipping' | 'epr_direct_sales' | 'epr_via_reseller';
 
 interface Rule {
   /** Alle muessen bekannt und wahr sein, damit die Pflicht bestaetigt ist. */
@@ -169,6 +186,15 @@ export interface RowContext {
    *  auch fuer den Versand dient. */
   salesPackaging?: SalesPackaging;
   salesPackagingAlsoShipping?: boolean;
+  /** Antworten auf die Rueckfragen zur deutschen Verpackungs-EPR. */
+  eprDe?: EprDeAnswers;
+}
+
+/** Gibt es nach den Antworten eine separate Versandverpackung? */
+export function hasSeparateShipping(row: RowContext): boolean {
+  if (row.salesPackaging === 'shipping-only' || row.salesPackaging === 'both') return true;
+  if (row.salesPackaging === 'neither') return false;
+  return !!row.packagingAnswers?.includes('packaging_shipping') && !row.salesPackagingAlsoShipping;
 }
 
 export function evaluateEvidence(templateId: string, facts: Facts, row: RowContext = {}): Evidence {
@@ -177,7 +203,7 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
   const facts_ = rule.requires.filter((f) => facts[f] === true);
   // Die Antwort zur Verpackung steht in der Begruendung, zaehlt aber nicht
   // als Beleg: die Stufe haengt weiter allein an den Fakten der Regel.
-  const supports: Array<Fact | PackagingAnswer> = [...facts_, ...(rule.question === 'packaging_role' && !row.packagingNone ? row.packagingAnswers ?? [] : [])];
+  const supports: Array<Fact | PackagingAnswer | EprSupport> = [...facts_, ...(rule.question === 'packaging_role' && !row.packagingNone ? row.packagingAnswers ?? [] : [])];
   const missing = rule.requires.filter((f) => facts[f] !== true);
   // Eine beantwortete Frage wird nicht noch einmal gestellt (CW-F06). Erledigt
   // ist sie damit nicht — ob die Antwort die Pflicht traegt, bleibt eine
@@ -197,7 +223,43 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
   // nach Art. 24 Abs. 4 beantwortet: das ist das Merkmal, an dem die Pflicht
   // haengt.
   const fills = row.salesPackaging === 'fill' || row.salesPackaging === 'both';
-  const spDecides = (sp?.decides ?? []).filter((q) => !(q === 'sales_packaging_filling' && fills));
+  let spDecides = (sp?.decides ?? []).filter((q) => !(q === 'sales_packaging_filling' && fills));
+  // Deutsche Verpackungs-EPR: die Rueckfragen an der Zeile entscheiden die
+  // drei Punkte einzeln (epr-de.ts). Ein Nein blendet nichts aus.
+  let ask: EprDeQuestionKey[] = [];
+  let given: EprDeQuestionKey[] = [];
+  let eprNo = false;
+  const needs = { producer: spDecides.includes('producer_role'), system: spDecides.includes('system_participation'), direct: spDecides.includes('direct_end_user_sales') };
+  if (sp && (needs.producer || needs.system || needs.direct)) {
+    const a = row.eprDe ?? { product: [], shipping: [], types: [], direct: null };
+    const r = evaluateEprDe(a, hasSeparateShipping(row));
+    ask = eprDeQuestionsFor(needs, a, r);
+    given = eprDeAnsweredFor(needs, a, r);
+    const drop = new Set<DecidingQuestion>();
+    const add: DecidingQuestion[] = [];
+    if (needs.producer) {
+      if (r.producer === 'yes') {
+        drop.add('producer_role');
+        if (r.product === 'yes') supports.push('epr_producer_product');
+        if (r.shipping === 'yes') supports.push('epr_producer_shipping');
+      } else if (r.producer === 'no') { eprNo = true; supports.push('epr_not_producer'); }
+      else if (r.thirdParty) { drop.add('producer_role'); add.push('producer_role_third_party'); }
+    }
+    if (needs.system) {
+      if (r.system === 'yes') { drop.add('system_participation'); supports.push('epr_system_shipping'); }
+      else if (r.classificationOpen) { drop.add('system_participation'); add.push('packaging_classification'); }
+      else if (r.priorParticipationOpen) { drop.add('system_participation'); add.push('prior_participation'); }
+    }
+    if (needs.direct) {
+      if (r.direct === 'yes') { drop.add('direct_end_user_sales'); supports.push('epr_direct_sales'); }
+      else if (r.direct === 'no') { eprNo = true; supports.push('epr_via_reseller'); }
+    }
+    spDecides = [...spDecides.filter((q) => !drop.has(q)), ...add];
+  }
+  // Gefragt wird erst, wenn die Antworten die Pflicht ueberhaupt nahelegen:
+  // solange offen ist, ob jemand physische Ware verkauft, waere die Frage
+  // nach der Herkunft der Verpackung verfrueht.
+  const withAsk = (e: Evidence, asking = true): Evidence => ({ ...e, ...(asking && ask.length ? { ask } : {}), ...(given.length ? { answered: given } : {}) });
   const questions: DecidingQuestion[] = sp ? [...(general === 'establishment' ? [general] : []), ...spDecides] : general ? [general] : [];
   if (sp?.decides.includes('sales_packaging_filling') && fills) {
     supports.push('sales_packaging_filled');
@@ -214,21 +276,26 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
   if (rule.question === 'packaging_role' && row.packagingNone) {
     return { state: 'open', supports, decides: [...decides.filter((d) => d !== 'packaging_role' && d !== 'packaging_assessment' && !sp?.decides.includes(d as DecidingQuestion)), 'packaging_none'] };
   }
+  // Nach den Antworten ist der Nutzer fuer diese Verpackung nicht Hersteller
+  // bzw. liefert nicht direkt an Endabnehmer. Die Zeile bleibt sichtbar und
+  // offen, nennt den Grund und stellt keine weitere Frage: das Nein gilt nur
+  // fuer die angegebene Verpackung und Rolle.
+  if (eprNo) return withAsk({ state: 'open', supports, decides: decides.filter((d) => !['producer_role', 'system_participation', 'direct_end_user_sales', 'packaging_classification', 'prior_participation'].includes(d)) });
   // Ein bekannt falscher Fakt schliesst die Pflicht nicht aus der Karte aus —
   // ausblenden waere eine Rechtsaussage, die die Regel nicht treffen kann.
   // Sie bleibt "open", damit niemand sie fuer erledigt haelt.
-  if (rule.requires.some((f) => facts[f] === false)) return { state: 'open', supports, decides };
+  if (rule.requires.some((f) => facts[f] === false)) return withAsk({ state: 'open', supports, decides }, false);
   // Ein Markt allein ist Rahmen, kein Beleg: "verkauft in die EU" macht keine
   // Verpackungs- oder Datenschutzpflicht wahrscheinlich, solange nichts ueber
   // das Geschaeft bekannt ist.
-  if (!facts_.some((f) => !SCOPE_FACTS.has(f))) return { state: 'open', supports, decides };
-  if (missing.length === 0 && (!rule.question || (!!sp && questions.length === 0))) return { state: 'confirmed', supports, decides: [] };
-  return { state: 'likely', supports, decides };
+  if (!facts_.some((f) => !SCOPE_FACTS.has(f))) return withAsk({ state: 'open', supports, decides }, false);
+  if (missing.length === 0 && (!rule.question || (!!sp && questions.length === 0))) return withAsk({ state: 'confirmed', supports, decides: [] });
+  return withAsk({ state: 'likely', supports, decides });
 }
 
 /** Welche entscheidenden Fragen die Antworten schon beantworten. "Nicht
  *  sicher" ist keine Antwort. */
-export function answeredQuestions(details: unknown): { answered: Set<DecidingQuestion>; packagingNone: boolean; packagingAnswers: PackagingAnswer[]; salesPackaging?: SalesPackaging; salesPackagingAlsoShipping?: boolean } {
+export function answeredQuestions(details: unknown): { answered: Set<DecidingQuestion>; packagingNone: boolean; packagingAnswers: PackagingAnswer[]; salesPackaging?: SalesPackaging; salesPackagingAlsoShipping?: boolean; eprDe: EprDeAnswers } {
   const d = (details && typeof details === 'object' && !Array.isArray(details) ? details : {}) as Record<string, unknown>;
   const answered = new Set<DecidingQuestion>();
   const est = list(d.establishment);
@@ -238,6 +305,7 @@ export function answeredQuestions(details: unknown): { answered: Set<DecidingQue
   const sales = typeof d.salesPackaging === 'string' && SALES_PACKAGING.has(d.salesPackaging) ? d.salesPackaging as SalesPackaging : undefined;
   return {
     answered, packagingNone: pkg.includes('none'), packagingAnswers: pkg.map((x) => PACKAGING_ANSWERS[x]).filter((x): x is PackagingAnswer => !!x),
+    eprDe: eprDeAnswersOf(d),
     ...(sales ? { salesPackaging: sales } : {}),
     // Nur ein ausdrueckliches Ja zaehlt, und nur zusammen mit "befuellt selbst".
     ...((sales === 'fill' || sales === 'both') && d.salesPackagingAlsoShipping === 'yes' ? { salesPackagingAlsoShipping: true } : {}),
