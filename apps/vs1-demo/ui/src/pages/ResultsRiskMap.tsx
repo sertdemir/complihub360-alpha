@@ -29,7 +29,7 @@ import { AreaInfoNeeded } from '../components/results/AreaInfoNeeded';
 import { MatchBasis } from '../components/user/PartnerCard';
 import { PartnerDrawer } from '../components/user/PartnerDrawer';
 import { loadBookingsByKey, type BookingByKey } from '../components/user/DomainProviders';
-import { generateRiskMapPdf, type PdfObligation } from '../lib/riskMapPdf';
+import { generateRiskMapPdf, type PdfObligation, type PdfSection } from '../lib/riskMapPdf';
 import {
   RiskMapStateHero,
   RiskMapDelayedCard,
@@ -308,20 +308,140 @@ export function riskMapStats(laws: SearchLaw[], rowCount: number, providers: num
 
 /** Tabellenzeilen → PDF-Zeilen. Die Zeilen stehen wortgleich — die Engine
  *  spricht Englisch; uebersetzt werden nur Zustands-Beschriftungen. */
-export function pdfObligations(rows: Obligation[], t: RiskT): PdfObligation[] {
-  return rows.map((o) => ({
-    severity: o.severity,
-    title: o.title,
-    detail: o.detail,
-    market: o.market,
-    due: o.due,
-    dueSub: o.dueSub,
-    stateLabel:
-      o.state.kind === 'confirmed' ? t('state.confirmed', { defaultValue: 'Confirmed' })
-      : o.state.kind === 'likely' ? t('state.likely', { defaultValue: 'Likely' })
-      : o.state.kind === 'open' ? t('state.open', { defaultValue: 'Open' })
-      : t('pdf.questionsOpen', { defaultValue: '{{total}} questions open', total: o.state.count, count: o.state.count }),
+/** Die Kopfzeile der angemeldeten Ansicht und des PDFs: was GEPRUEFT wurde
+ *  (heutige Maerkte und Sitz, geplante mit Zusatz), dann die Zahl der Bereiche.
+ *  Ohne Auswertung des Servers das Land der Sitzung. */
+export function riskMapScopeLine(assessment: AssessmentRecord | undefined, fallbackCountry: string, areas: number, t: RiskT): string {
+  const a = assessment?.assessed;
+  const now = [...new Set([...(a?.current ?? []), ...(a?.seat ?? [])])];
+  const assessed = [...now, ...(a?.planned ?? []).filter((m) => !now.includes(m)).map((m) => `${m} (${t('plannedTag')})`)];
+  const markets = assessed.length ? assessed.join(' · ') : fallbackCountry;
+  return [markets, areas ? t('snapshot.areas', { count: areas }) : null].filter(Boolean).join(' · ');
+}
+
+// ─── Eine Abbildung fuer Seite und Listen-Export ─────────────────────────────
+// Aus den Pflichten und der Auswertung des Servers entstehen die Zeilen, ihre
+// Abschnitte und die PDF-Abschnitte. Die Risk-Map-Seite und der Export aus der
+// Liste der Risk Maps rufen dieselbe Funktion: bis 06.12.2026 baute die Liste
+// ihr PDF aus einer eigenen, flachen Abbildung ohne Abschnitte und ohne
+// Lager- und VAT-Pruefzeilen (Beta-Feedback EPR A4).
+export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | undefined, t: RiskT) {
+  // F1: Stufe je Pflicht aus den Antworten. Aeltere Zustaende ('answer')
+  // zaehlen als offen — sie sind ebenfalls noch keine Aussage.
+  const evidenceOf = (o: Obligation): 'confirmed' | 'likely' | 'open' =>
+    o.state.kind === 'confirmed' ? 'confirmed' : o.state.kind === 'likely' ? 'likely' : 'open';
+  const clusterRows: ClusterRow[] = rows.map((o) => ({
+    title: o.title, severity: o.severity, market: o.market, due: o.due, dueSub: o.dueSub,
+    sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, seat: o.seat, penalty: o.penalty,
+    radar: o.radar, evidence: evidenceOf(o), supports: o.supports ?? [], decides: o.decides ?? [],
+    rowKey: o.rowKey, phase: o.phase,
+    outside: o.outside, area: o.area,
   }));
+  // Lagerbezogene Checks aus freigegebenen Lagerregeln (Folgeauftrag Lagerung
+  // v1.3): eigene Zeilen in denselben Gruppen, mit Land, Phase und dem, was
+  // noch offen ist. Ohne freigegebene Regel entsteht hier keine Zeile — das
+  // Register der Engine ist heute leer.
+  const storageRows: ClusterRow[] = (assessment?.storage.locations ?? []).flatMap((l) => (l.checks ?? []).map((c): ClusterRow => ({
+    title: c.title,
+    severity: c.priority,
+    market: `${c.country} · ${t(`storage.phase.${c.phase}`)}`,
+    due: '—',
+    // Ein Plan ist nicht faellig, und ein Lagercheck fuehrt keine Frist.
+    dueSub: c.phase === 'planned' ? t('duePlanned', { defaultValue: 'once you start there' }) : '',
+    sourceLabel: `${c.source.authority} — ${c.source.provision}`,
+    sourceUrl: c.source.url,
+    evidence: c.state,
+    supports: [],
+    decides: [],
+    rowKey: `storage:${c.rule_id}@${c.country}:${c.phase}`,
+    phase: c.phase,
+    storage: {
+      explanation: c.explanation,
+      // Bestimmt die Ausnahme das Ergebnis, ist ihr Satz schon die Erklaerung.
+      exception: c.exception?.text && c.exception.text !== c.explanation ? c.exception.text : undefined,
+      note: c.note?.text,
+      guidance: c.source.kind === 'official_guidance',
+      open: c.open.map((o) => (o.kind === 'location' ? t(`storage.openItem.location.${c.phase}`)
+        : o.kind === 'input' ? (o.text ?? o.key)
+        : t(`storage.openItem.answer.${o.key}`, { defaultValue: o.key }))),
+    },
+  })));
+  // VAT-Regeln (Einfuhr und IOSS, deutscher Lieferort, Union OSS): eine Zeile
+  // je Regel und Folgepunkt, mit ihren Maerkten. Sie laufen mit den
+  // Lagerzeilen durch dieselben Flaechen (Risk Map, Snapshot, PDF). Eine Zeile
+  // aus einem Entwurf sagt das auf jeder Flaeche dazu.
+  storageRows.push(...(assessment?.vat?.checks ?? []).map((c): ClusterRow => ({
+    title: c.title,
+    severity: c.priority,
+    market: `${c.countries.join(', ')} · ${t(`storage.phase.${c.phase}`)}`,
+    due: '—',
+    dueSub: c.phase === 'planned' ? t('duePlanned', { defaultValue: 'once you start there' }) : '',
+    sourceLabel: c.sources[0] ? `${c.sources[0].authority} — ${c.sources[0].provision}` : undefined,
+    sourceUrl: c.sources[0]?.url,
+    evidence: c.state,
+    supports: [],
+    decides: [],
+    rowKey: `vat:${c.key}`,
+    phase: c.phase,
+    area: 'tax-vat',
+    storage: {
+      explanation: c.explanation,
+      note: c.notes.join(' ') || undefined,
+      open: c.open.map((o) => o.replace(/\.$/, '')),
+      sources: c.sources.map((s) => ({ label: `${s.authority} — ${s.provision}`, url: s.url })),
+      preview: c.draft ? t('vat.preview', { version: c.rule_version }) : undefined,
+    },
+  })));
+  clusterRows.push(...storageRows);
+  // Ausloeser und offene Punkte einer Lagerzeile in einem Text — fuer die
+  // Flaechen ohne "Why is this here?" (Snapshot, PDF). Dieselben Bausteine wie
+  // in der Gastansicht, in derselben Reihenfolge.
+  const storageText = (r: ClusterRow): string => [
+    r.storage?.preview,
+    r.storage?.exception ?? r.storage?.explanation,
+    r.storage?.note,
+    r.storage?.open.length ? `${t('why.decides')} ${r.storage.open.join('; ')}.` : '',
+  ].filter(Boolean).join(' ');
+  // Eine Ordnung fuer alle Flaechen (lib/riskMapSections): die Zeilen der
+  // angemeldeten Ansicht und des PDFs entstehen aus denselben `clusterRows`
+  // wie die Gastansicht, in derselben Abschnittsreihenfolge. `meta` traegt,
+  // was nur diese beiden Flaechen brauchen.
+  const rowMeta = new Map<ClusterRow, { obligationId?: string; dueDays?: number; recurring?: boolean; detail?: string }>();
+  rows.forEach((o, i) => rowMeta.set(clusterRows[i], { obligationId: o.id, dueDays: o.dueDays, recurring: o.recurring, detail: o.detail }));
+  // Auch Lager- und VAT-Pruefungen tragen einen Arbeitsstand (Beta-Feedback
+  // EPR B6: fuer die Lager-VAT-Zeile gab es keinen Statuswaehler). Der
+  // Schluessel entsteht aus Regel, Land und Phase, in der Form, die die API
+  // als Pflicht-ID annimmt.
+  for (const r of storageRows) {
+    const id = (r.rowKey ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64);
+    if (id) rowMeta.set(r, { obligationId: id });
+  }
+  const sectioned = bySection(clusterRows);
+  const pdfSections = (tasks?: Record<string, ObligationStatus> | null): PdfSection[] => sectioned.map((sec) => ({
+    title: t(`sections.${sec.key}.title`),
+    sub: t(`sections.${sec.key}.sub`),
+    rows: sec.items.map((r): PdfObligation => {
+      const m = rowMeta.get(r);
+      const cls = classificationOf(r, t);
+      return {
+        severity: r.severity,
+        unclearLabel: r.evidence === 'open' ? t('priorityUnclear') : undefined,
+        title: r.title,
+        // Lagerzeilen: Ausloeser, offene Punkte und alle Quellen (VAT-Regeln
+        // fuehren mehrere). Sonst Rechtsgrundlage und Bussgeld wie bisher,
+        // dazu, was noch zu klaeren ist.
+        detail: r.storage
+          ? [storageText(r), r.storage.sources && r.storage.sources.length > 1 ? r.storage.sources.map((s2) => s2.label).join('; ') : r.sourceLabel].filter(Boolean).join(' ')
+          : [m?.detail, r.sourceUrl && r.sourceLabel ? r.sourceLabel : null, cls.clarify].filter(Boolean).join(' · '),
+        market: r.market,
+        due: r.due,
+        dueSub: r.dueSub,
+        stateLabel: cls.label,
+        statusLabel: tasks && m?.obligationId ? t(`snapshot.task.${tasks[m.obligationId] ?? 'open'}`) : undefined,
+      };
+    }),
+  }));
+  return { clusterRows, storageRows, storageText, rowMeta, sectioned, pdfSections };
 }
 
 // ─── Warum 87 % 87 % sind ─────────────────────────────────────────────────────
@@ -649,86 +769,11 @@ export function ResultsRiskMap() {
     return { check };
   })();
   const prioritiesCovered = (p: AnonProvider, settled: ReadonlySet<string>) => prioritiesCoveredBy(liveLaws, rows, p, settled);
-  // F1: Stufe je Pflicht aus den Antworten. Aeltere Zustaende ('answer')
-  // zaehlen als offen — sie sind ebenfalls noch keine Aussage.
-  const evidenceOf = (o: Obligation): 'confirmed' | 'likely' | 'open' =>
-    o.state.kind === 'confirmed' ? 'confirmed' : o.state.kind === 'likely' ? 'likely' : 'open';
-  const clusterRows: ClusterRow[] = rows.map((o) => ({
-    title: o.title, severity: o.severity, market: o.market, due: o.due, dueSub: o.dueSub,
-    sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, seat: o.seat, penalty: o.penalty,
-    radar: o.radar, evidence: evidenceOf(o), supports: o.supports ?? [], decides: o.decides ?? [],
-    rowKey: o.rowKey, phase: o.phase,
-    outside: o.outside, area: o.area,
-  }));
+  const { clusterRows, storageText, rowMeta, sectioned, pdfSections } = riskMapRows(rows, searchData.assessment, t);
   // Variante 1 (25.10.2026): Die Engine fuellt auf mindestens vier Bereiche
   // auf. Die Unterzeile nennt diese Bereiche, statt nur die gewaehlten zu
   // zaehlen und fremde Pflichten still darunter zu mischen.
   const extraAreas = new Set(rows.filter((o) => o.outside && o.domain).map((o) => o.domain)).size;
-  // Lagerbezogene Checks aus freigegebenen Lagerregeln (Folgeauftrag Lagerung
-  // v1.3): eigene Zeilen in denselben Gruppen, mit Land, Phase und dem, was
-  // noch offen ist. Ohne freigegebene Regel entsteht hier keine Zeile — das
-  // Register der Engine ist heute leer.
-  const storageRows: ClusterRow[] = (searchData.assessment?.storage.locations ?? []).flatMap((l) => (l.checks ?? []).map((c): ClusterRow => ({
-    title: c.title,
-    severity: c.priority,
-    market: `${c.country} · ${t(`storage.phase.${c.phase}`)}`,
-    due: '—',
-    // Ein Plan ist nicht faellig, und ein Lagercheck fuehrt keine Frist.
-    dueSub: c.phase === 'planned' ? t('duePlanned', { defaultValue: 'once you start there' }) : '',
-    sourceLabel: `${c.source.authority} — ${c.source.provision}`,
-    sourceUrl: c.source.url,
-    evidence: c.state,
-    supports: [],
-    decides: [],
-    rowKey: `storage:${c.rule_id}@${c.country}:${c.phase}`,
-    phase: c.phase,
-    storage: {
-      explanation: c.explanation,
-      // Bestimmt die Ausnahme das Ergebnis, ist ihr Satz schon die Erklaerung.
-      exception: c.exception?.text && c.exception.text !== c.explanation ? c.exception.text : undefined,
-      note: c.note?.text,
-      guidance: c.source.kind === 'official_guidance',
-      open: c.open.map((o) => (o.kind === 'location' ? t(`storage.openItem.location.${c.phase}`)
-        : o.kind === 'input' ? (o.text ?? o.key)
-        : t(`storage.openItem.answer.${o.key}`, { defaultValue: o.key }))),
-    },
-  })));
-  // VAT-Regeln (Einfuhr und IOSS, deutscher Lieferort, Union OSS): eine Zeile
-  // je Regel und Folgepunkt, mit ihren Maerkten. Sie laufen mit den
-  // Lagerzeilen durch dieselben Flaechen (Risk Map, Snapshot, PDF). Eine Zeile
-  // aus einem Entwurf sagt das auf jeder Flaeche dazu.
-  storageRows.push(...(searchData.assessment?.vat?.checks ?? []).map((c): ClusterRow => ({
-    title: c.title,
-    severity: c.priority,
-    market: `${c.countries.join(', ')} · ${t(`storage.phase.${c.phase}`)}`,
-    due: '—',
-    dueSub: c.phase === 'planned' ? t('duePlanned', { defaultValue: 'once you start there' }) : '',
-    sourceLabel: c.sources[0] ? `${c.sources[0].authority} — ${c.sources[0].provision}` : undefined,
-    sourceUrl: c.sources[0]?.url,
-    evidence: c.state,
-    supports: [],
-    decides: [],
-    rowKey: `vat:${c.key}`,
-    phase: c.phase,
-    area: 'tax-vat',
-    storage: {
-      explanation: c.explanation,
-      note: c.notes.join(' ') || undefined,
-      open: c.open.map((o) => o.replace(/\.$/, '')),
-      sources: c.sources.map((s) => ({ label: `${s.authority} — ${s.provision}`, url: s.url })),
-      preview: c.draft ? t('vat.preview', { version: c.rule_version }) : undefined,
-    },
-  })));
-  clusterRows.push(...storageRows);
-  // Ausloeser und offene Punkte einer Lagerzeile in einem Text — fuer die
-  // Flaechen ohne "Why is this here?" (Snapshot, PDF). Dieselben Bausteine wie
-  // in der Gastansicht, in derselben Reihenfolge.
-  const storageText = (r: ClusterRow): string => [
-    r.storage?.preview,
-    r.storage?.exception ?? r.storage?.explanation,
-    r.storage?.note,
-    r.storage?.open.length ? `${t('why.decides')} ${r.storage.open.join('; ')}.` : '',
-  ].filter(Boolean).join(' ');
   const evidenceCounts = {
     confirmed: clusterRows.filter((r) => r.evidence === 'confirmed').length,
     likely: clusterRows.filter((r) => r.evidence === 'likely').length,
@@ -851,21 +896,6 @@ export function ResultsRiskMap() {
   // Dieselben Daten, andere Flaeche. Das Gast-Chrome darunter (30-Minuten-
   // Karte, "Karte speichern", das Schluss-Band) lief bis 2026-08-29 auch fuer
   // eingeloggte Nutzer — es haengt jetzt tatsaechlich am Login.
-  // Eine Ordnung fuer alle Flaechen (lib/riskMapSections): die Zeilen der
-  // angemeldeten Ansicht und des PDFs entstehen aus denselben `clusterRows`
-  // wie die Gastansicht, in derselben Abschnittsreihenfolge. `meta` traegt,
-  // was nur diese beiden Flaechen brauchen.
-  const rowMeta = new Map<ClusterRow, { obligationId?: string; dueDays?: number; recurring?: boolean; detail?: string }>();
-  rows.forEach((o, i) => rowMeta.set(clusterRows[i], { obligationId: o.id, dueDays: o.dueDays, recurring: o.recurring, detail: o.detail }));
-  // Auch Lager- und VAT-Pruefungen tragen einen Arbeitsstand (Beta-Feedback
-  // EPR B6: fuer die Lager-VAT-Zeile gab es keinen Statuswaehler). Der
-  // Schluessel entsteht aus Regel, Land und Phase, in der Form, die die API
-  // als Pflicht-ID annimmt.
-  for (const r of storageRows) {
-    const id = (r.rowKey ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64);
-    if (id) rowMeta.set(r, { obligationId: id });
-  }
-  const sectioned = bySection(clusterRows);
   const snapshotRows: SnapshotRow[] = sectioned.flatMap((sec) => sec.items.map((r): SnapshotRow => {
     const m = rowMeta.get(r);
     const cls = classificationOf(r, t);
@@ -912,30 +942,7 @@ export function ResultsRiskMap() {
         { value: String(openCount), label: t('snapshot.kpiOpen') },
       ] : stats.map((s2, i) => ({ value: s2.value, label: statLabel(i, s2) })),
       statusHeading: tasks ? t('snapshot.col.status') : undefined,
-      sections: sectioned.map((sec) => ({
-        title: t(`sections.${sec.key}.title`),
-        sub: t(`sections.${sec.key}.sub`),
-        rows: sec.items.map((r): PdfObligation => {
-          const m = rowMeta.get(r);
-          const cls = classificationOf(r, t);
-          return {
-            severity: r.severity,
-            unclearLabel: r.evidence === 'open' ? t('priorityUnclear') : undefined,
-            title: r.title,
-            // Lagerzeilen: Ausloeser, offene Punkte und alle Quellen (VAT-Regeln
-            // fuehren mehrere). Sonst Rechtsgrundlage und Bussgeld wie bisher,
-            // dazu, was noch zu klaeren ist.
-            detail: r.storage
-              ? [storageText(r), r.storage.sources && r.storage.sources.length > 1 ? r.storage.sources.map((s2) => s2.label).join('; ') : r.sourceLabel].filter(Boolean).join(' ')
-              : [m?.detail, r.sourceUrl && r.sourceLabel ? r.sourceLabel : null, cls.clarify].filter(Boolean).join(' · '),
-            market: r.market,
-            due: r.due,
-            dueSub: r.dueSub,
-            stateLabel: cls.label,
-            statusLabel: tasks && m?.obligationId ? t(`snapshot.task.${tasks[m.obligationId] ?? 'open'}`) : undefined,
-          };
-        }),
-      })),
+      sections: pdfSections(tasks),
     });
   };
 
@@ -960,12 +967,7 @@ export function ResultsRiskMap() {
     // Der Kopf nennt, was GEPRUEFT wurde — nicht den Sitz. Bis 06.12.2026
     // stand bei einem US-Unternehmen mit geplantem Markt Deutschland nur
     // "US" (Beta-Befund EPR).
-    const assessedNow = searchData.assessment?.assessed;
-    const nowMarkets = [...new Set([...(assessedNow?.current ?? []), ...(assessedNow?.seat ?? [])])];
-    const assessedMarkets = [...nowMarkets, ...(assessedNow?.planned ?? []).filter((m) => !nowMarkets.includes(m)).map((m) => `${m} (${t('plannedTag')})`)];
-    const markets = assessedMarkets.length ? assessedMarkets.join(' · ') : (session?.country ?? profile?.country ?? '');
-    const areas = session?.categories?.length ?? profile?.categories?.length ?? 0;
-    const metaLine = [markets, areas ? t('snapshot.areas', { count: areas }) : null].filter(Boolean).join(' · ');
+    const metaLine = riskMapScopeLine(searchData.assessment, session?.country ?? profile?.country ?? '', session?.categories?.length ?? profile?.categories?.length ?? 0, t);
     return (
       <SessionSnapshot
         rows={snapshotRows}

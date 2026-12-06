@@ -106,8 +106,6 @@
       "domains": "Ámbitos",
       "operations": "Actividad"
     },
-    "questionsOpen_one": "{{total}} pregunta pendiente",
-    "questionsOpen_other": "{{total}} preguntas pendientes",
     "sources": "Fuentes",
     "disclaimer": "CompliHub360 es una plataforma de orquestación, no un bufete de abogados. El asesoramiento legal, fiscal y regulatorio lo prestan los Verified Providers bajo su propia responsabilidad profesional."
   },
