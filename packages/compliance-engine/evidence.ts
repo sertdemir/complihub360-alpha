@@ -58,12 +58,21 @@ export type DecidingQuestion =
 /** Bekannt wahr (true), bekannt falsch (false), unbekannt (fehlt). */
 export type Facts = Partial<Record<Fact, boolean>>;
 
+/** Eine Antwort des Nutzers zur Verpackung, die die Begruendung nennt, statt
+ *  noch einmal danach zu fragen (Beta-Feedback EPR B1, 05.12.2026). Sie
+ *  belegt nichts — ob sie die Pflicht traegt, bleibt die Pruefung je Markt. */
+export type PackagingAnswer = 'packaging_packaged' | 'packaging_repack' | 'packaging_shipping' | 'packaging_empty';
+const PACKAGING_ANSWERS: Record<string, PackagingAnswer> = {
+  packaged: 'packaging_packaged', repack: 'packaging_repack', shipping: 'packaging_shipping', empty: 'packaging_empty',
+};
+
 export type EvidenceState = 'confirmed' | 'likely' | 'open';
 
 export interface Evidence {
   state: EvidenceState;
-  /** Fakten, die bekannt und wahr sind und den Ausloeser tragen. */
-  supports: Fact[];
+  /** Fakten, die bekannt und wahr sind und den Ausloeser tragen — und, wo
+   *  die Verpackungsrolle entscheidet, was der Nutzer dazu geantwortet hat. */
+  supports: Array<Fact | PackagingAnswer>;
   /** Was noch entscheidet: ein fehlender Fakt oder die offene Frage. */
   decides: Array<Fact | DecidingQuestion>;
 }
@@ -116,12 +125,17 @@ export interface RowContext {
   euRow?: boolean;
   answered?: ReadonlySet<DecidingQuestion>;
   packagingNone?: boolean;
+  /** Was der Nutzer zur Verpackung geantwortet hat ("Add shipping packaging" …). */
+  packagingAnswers?: readonly PackagingAnswer[];
 }
 
 export function evaluateEvidence(templateId: string, facts: Facts, row: RowContext = {}): Evidence {
   const rule = EVIDENCE_RULES[templateId];
   if (!rule) return { state: 'open', supports: [], decides: [] };
-  const supports = rule.requires.filter((f) => facts[f] === true);
+  const facts_ = rule.requires.filter((f) => facts[f] === true);
+  // Die Antwort zur Verpackung steht in der Begruendung, zaehlt aber nicht
+  // als Beleg: die Stufe haengt weiter allein an den Fakten der Regel.
+  const supports: Array<Fact | PackagingAnswer> = [...facts_, ...(rule.question === 'packaging_role' && !row.packagingNone ? row.packagingAnswers ?? [] : [])];
   const missing = rule.requires.filter((f) => facts[f] !== true);
   // Eine beantwortete Frage wird nicht noch einmal gestellt (CW-F06). Erledigt
   // ist sie damit nicht — ob die Antwort die Pflicht traegt, bleibt eine
@@ -151,21 +165,21 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
   // Ein Markt allein ist Rahmen, kein Beleg: "verkauft in die EU" macht keine
   // Verpackungs- oder Datenschutzpflicht wahrscheinlich, solange nichts ueber
   // das Geschaeft bekannt ist.
-  if (!supports.some((f) => !SCOPE_FACTS.has(f))) return { state: 'open', supports, decides };
+  if (!facts_.some((f) => !SCOPE_FACTS.has(f))) return { state: 'open', supports, decides };
   if (missing.length === 0 && !rule.question) return { state: 'confirmed', supports, decides: [] };
   return { state: 'likely', supports, decides };
 }
 
 /** Welche entscheidenden Fragen die Antworten schon beantworten. "Nicht
  *  sicher" ist keine Antwort. */
-export function answeredQuestions(details: unknown): { answered: Set<DecidingQuestion>; packagingNone: boolean } {
+export function answeredQuestions(details: unknown): { answered: Set<DecidingQuestion>; packagingNone: boolean; packagingAnswers: PackagingAnswer[] } {
   const d = (details && typeof details === 'object' && !Array.isArray(details) ? details : {}) as Record<string, unknown>;
   const answered = new Set<DecidingQuestion>();
   const est = list(d.establishment);
   if (est.some((x) => /^[A-Za-z]{2}$/.test(x) || x === 'not-yet')) answered.add('establishment');
   const pkg = list(d.packaging);
   if (pkg.some((x) => x !== 'not-sure')) answered.add('packaging_role');
-  return { answered, packagingNone: pkg.includes('none') };
+  return { answered, packagingNone: pkg.includes('none'), packagingAnswers: pkg.map((x) => PACKAGING_ANSWERS[x]).filter((x): x is PackagingAnswer => !!x) };
 }
 
 /** Fakten aus den Wizard-Antworten, so wie sie heute ankommen. Nur was die

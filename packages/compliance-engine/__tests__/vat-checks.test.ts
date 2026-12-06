@@ -108,3 +108,30 @@ describe('the generic VAT row is not "likely" because of the destination alone',
     for (const r of ['both', 'not_sure']) expect(genericVatRowOpenByDirectImport(us({ stock: ['US', 'FR'], ruleInputs: { [`${VAT_ROUTE}@DE`]: r } }), row, preview)).toBe(false);
   });
 });
+
+// Beta-Feedback EPR, 05.12.2026, Punkt B3: Sitz und heutiges Lager ausserhalb
+// der EU, Deutschland als geplanter Markt mit geplantem Lager in Deutschland.
+describe('a planned market with planned EU stock', () => {
+  const planned = (ruleInputs: Record<string, string> = {}, over: Record<string, unknown> = {}) => ({
+    country: 'TR',
+    markets: [],
+    details: { plannedMarkets: ['DE'], offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['TR'], stock: ['TR'], plannedStock: ['DE'], ruleInputs, ...over },
+  });
+  it('is the case it claims to be: Germany is planned, not current', () => {
+    const a = importRuleAnswersOf(planned());
+    expect(a.plannedMarkets).toContain('DE');
+    expect(a.currentMarkets).not.toContain('DE');
+    expect(a.shipsFrom).toBe('non_eu');
+  });
+  it('does not assume direct shipping from today\'s stock: no import row, the route is asked', () => {
+    expect(vatChecksFor(planned(), preview).filter((r) => r.rule_id === A.id)).toEqual([]);
+    expect(vatQuestionsFor(planned(), preview).map((q) => q.id)).toContain(`${VAT_ROUTE}@DE`);
+  });
+  it('the answer decides: direct shipping brings the import row back, EU stock does not', () => {
+    expect(vatChecksFor(planned({ [`${VAT_ROUTE}@DE`]: 'non_eu' }), preview).some((r) => r.rule_id === A.id)).toBe(true);
+    expect(vatChecksFor(planned({ [`${VAT_ROUTE}@DE`]: 'eu_stock' }), preview).some((r) => r.rule_id === A.id)).toBe(false);
+  });
+  it('without planned EU stock nothing changes: today\'s stock still sets the route', () => {
+    expect(vatChecksFor(planned({}, { plannedStock: ['no-other'] }), preview).some((r) => r.rule_id === A.id)).toBe(true);
+  });
+});

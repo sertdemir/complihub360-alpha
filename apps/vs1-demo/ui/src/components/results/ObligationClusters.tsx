@@ -114,6 +114,27 @@ function WhyPanel({ row, id }: { row: ClusterRow; id: string }) {
   );
 }
 
+/** Die Prioritaet einer Zeile — ausser, ob die Pflicht ueberhaupt greift, ist
+ *  noch offen. Dann traegt die Zeile keine Warnstufe, sondern sagt neutral,
+ *  dass erst zu klaeren ist (Beta-Feedback EPR A2/B4, 05.12.2026: WEEE,
+ *  Batterien und Health Claims standen als High bzw. Immediate da, ohne dass
+ *  etwas in den Antworten auf sie hindeutete). Die Zeile bleibt sichtbar. */
+export function PriorityChip({ severity, unclear }: { severity: ClusterRow['severity']; unclear?: boolean }) {
+  const { t } = useTranslation('results');
+  if (unclear) {
+    return (
+      <span data-testid="priority-unclear" className="inline-flex items-center rounded-[4px] border border-stroke-subtle bg-surface-secondary px-[6px] py-[3px] text-[11px] font-semibold text-fg-secondary">
+        {t('priorityUnclear')}
+      </span>
+    );
+  }
+  return (
+    <RiskBadge level={severity as RiskLevel} styleVariant="soft" size="sm">
+      {t(`priority.${priorityOf(severity)}`, { defaultValue: PRIORITY_EN[priorityOf(severity)] })}
+    </RiskBadge>
+  );
+}
+
 function Row({ row }: { row: ClusterRow }) {
   const { t } = useTranslation('results');
   const [why, setWhy] = useState(false);
@@ -125,9 +146,7 @@ function Row({ row }: { row: ClusterRow }) {
       className="grid grid-cols-[minmax(0,1fr)_auto] gap-y-2.5 border-t border-stroke-subtle px-4 py-4 lg:grid-cols-[100px_1fr_120px_110px] lg:items-start lg:gap-4 lg:px-6 lg:py-5"
     >
       <span className="col-start-1 row-start-1 self-center lg:col-start-auto lg:row-start-auto lg:self-start lg:pt-0.5">
-        <RiskBadge level={row.severity as RiskLevel} styleVariant="soft" size="sm">
-          {t(`priority.${priorityOf(row.severity)}`, { defaultValue: PRIORITY_EN[priorityOf(row.severity)] })}
-        </RiskBadge>
+        <PriorityChip severity={row.severity} unclear={row.evidence === 'open'} />
       </span>
       <span className="col-span-2 row-start-2 min-w-0 lg:col-span-1 lg:row-start-auto">
         <span className="block text-body-md font-bold text-fg">

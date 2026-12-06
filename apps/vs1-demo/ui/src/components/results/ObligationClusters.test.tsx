@@ -203,3 +203,23 @@ describe('ObligationClusters · See more checks', () => {
     expect(more).toHaveTextContent('moreChecks.hide');
   });
 });
+
+// ─── Beta-Feedback EPR (05.12.2026) A2/B4: offen ist nicht dringend ──────────
+describe('ObligationClusters · relevance before warning level', () => {
+  it('a row whose relevance is open carries no priority level, only a neutral note', () => {
+    render(<ObligationClusters rows={[
+      row({ title: 'WEEE', severity: 'high', evidence: 'open', decides: ['electronics'] }),
+      row({ title: 'EPR', severity: 'critical', evidence: 'likely', supports: ['physical_goods', 'packaging_shipping'] }),
+    ]} />);
+    fireEvent.click(within(screen.getByTestId('section-open')).getByRole('button', { name: /sections\.open\.title/ }));
+    const weee = screen.getByText('WEEE').closest('[data-testid="obligation-row"]') as HTMLElement;
+    expect(within(weee).getByTestId('priority-unclear')).toHaveTextContent('priorityUnclear');
+    expect(within(weee).queryByText(/^priority\.(high|immediate)$/)).toBeNull();
+    const epr = screen.getByText('EPR').closest('[data-testid="obligation-row"]') as HTMLElement;
+    expect(within(epr).queryByTestId('priority-unclear')).toBeNull();
+    expect(within(epr).getByText('priority.immediate')).toBeInTheDocument();
+    // B1: die Begruendung nennt die Verpackungsantwort des Nutzers.
+    fireEvent.click(within(epr).getByRole('button', { name: /why\.toggle/ }));
+    expect(within(epr).getByText(/why\.fact\.packaging_shipping/)).toBeInTheDocument();
+  });
+});

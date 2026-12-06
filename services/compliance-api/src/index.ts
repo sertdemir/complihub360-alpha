@@ -3934,6 +3934,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         // adopted but not yet applicable, so the map can show a
                         // countdown instead of claiming the duty is live.
                         applies_from: r.appliesFrom ?? null,
+                        // Der Beginn haengt an einem spaeteren Rechtsakt:
+                        // applies_from ist dann der frueheste Tag.
+                        applies_from_conditional: r.appliesFromConditional ?? false,
                         // Bis 23.10.2026: r.focus ? 'confirmed' : 'likely' —
                         // ein angeklickter Bereich galt als bestaetigt. Jetzt
                         // traegt nur eine Angabe "confirmed"; ohne Beleg "open".

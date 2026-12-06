@@ -440,7 +440,11 @@
       "batteries": "sus productos contienen o incluyen baterías",
       "health_claims": "su publicidad hace declaraciones de salud",
       "marketplace_operator": "opera un marketplace",
-      "established_in_market": "su empresa está establecida en este mercado"
+      "established_in_market": "su empresa está establecida en este mercado",
+      "packaging_packaged": "vende productos que llegan ya envasados",
+      "packaging_repack": "envasa o reenvasa productos",
+      "packaging_shipping": "añade embalaje de envío",
+      "packaging_empty": "fabrica o vende envases vacíos"
     },
     "ask": {
       "consumer_sales": "si vende a consumidores",
@@ -463,7 +467,7 @@
       "cross_border_shipping": "si envía a otros países",
       "packaging_none": "qué se considera envase en sus productos: usted indicó que no usa ninguno",
       "establishment_assessment": "cómo trata la ley de este mercado su lugar de establecimiento",
-      "packaging_assessment": "qué función de envasado le asigna la ley de este mercado",
+      "packaging_assessment": "cómo trata la ley de este mercado la actividad de envasado que indicó",
       "vat_basis_beyond_destination": "si algo distinto del país de destino da lugar a un registro de IVA allí. Los envíos directos desde fuera de la UE se tratan en la comprobación «Import VAT & IOSS»"
     },
     "factPlanned": {
@@ -641,5 +645,7 @@
       "open": "Aún sin aclarar"
     },
     "clarify": "Por aclarar:"
-  }
+  },
+  "earliest": "no antes del {{date}}",
+  "priorityUnclear": "Primero aclarar"
 }

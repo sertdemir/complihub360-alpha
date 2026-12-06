@@ -349,7 +349,7 @@ describe('rows per legal source and phase (CW-F04)', () => {
     expect(epr.evidence.decides).toEqual(['packaging_none']);
     // Eine andere Antwort beantwortet die Frage, bestaetigt aber nichts.
     const packed = of(rows({ ...s18, details: { ...s18.details, packaging: ['packaged'] } }, [ComplianceDomain.PRODUCT]), 'prod-epr')[0];
-    expect(packed.evidence).toEqual({ state: 'likely', supports: ['physical_goods', 'consumer_sales'], decides: ['packaging_assessment'] });
+    expect(packed.evidence).toEqual({ state: 'likely', supports: ['physical_goods', 'consumer_sales', 'packaging_packaged'], decides: ['packaging_assessment'] });
     // "Nicht sicher" ist keine Antwort.
     expect(answeredQuestions({ packaging: ['not-sure'], establishment: ['not-sure'] }).answered.size).toBe(0);
   });
@@ -428,5 +428,43 @@ describe('Lagerland: Absatzmarkt ausserhalb der Pruefung (Beta-Befund EPR, 05.12
     const b = assessmentOf({ country: 'US', markets: ['US'], details: { plannedMarkets: ['DE'], stock: ['NL'] } });
     const nl = b.storage.locations.find((l) => l.country === 'NL')!;
     expect([nl.also_market, nl.market_outside_check]).toEqual([false, false]);
+  });
+});
+
+// ─── Beta-Feedback EPR (05.12.2026), Schritt 3 ───────────────────────────────
+describe('EPR feedback: known packaging answer and conditional start dates', () => {
+  const facts = { physical_goods: true, consumer_sales: true, eu_market: true };
+
+  it('names the packaging answer in the explanation instead of asking for it again', () => {
+    const row = answeredQuestions({ packaging: ['shipping'] });
+    expect(row.packagingAnswers).toEqual(['packaging_shipping']);
+    const e = evaluateEvidence('prod-epr', facts, row);
+    expect(e.supports).toEqual(['physical_goods', 'consumer_sales', 'packaging_shipping']);
+    // Die Antwort belegt nichts: die Stufe bleibt "likely", offen bleibt die Pruefung je Markt.
+    expect(e.state).toBe('likely');
+    expect(e.decides).toEqual(['packaging_assessment']);
+  });
+
+  it('a packaging answer alone carries no stage', () => {
+    const e = evaluateEvidence('prod-epr', { eu_market: true }, answeredQuestions({ packaging: ['shipping'] }));
+    expect(e.state).toBe('open');
+  });
+
+  it('"no packaging" and "not sure" add nothing to the explanation', () => {
+    expect(answeredQuestions({ packaging: ['none'] }).packagingAnswers).toEqual([]);
+    expect(answeredQuestions({ packaging: ['not-sure'] }).packagingAnswers).toEqual([]);
+    expect(evaluateEvidence('prod-epr', facts, { ...answeredQuestions({ packaging: ['none'] }) }).supports).toEqual(['physical_goods', 'consumer_sales']);
+  });
+
+  it('PPWR Art. 6, 7 and 24 carry a conditional start; Art. 25 and 29 a fixed one', () => {
+    const rows = generateRelevantSubdomains({ countries: ['DE'], focusDomains: [ComplianceDomain.PRODUCT] });
+    const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+    for (const id of ['prod-packaging-recycled-content', 'prod-packaging-recyclability', 'prod-packaging-empty-space']) {
+      expect(byId[id]?.appliesFrom, id).toBe('2030-01-01');
+      expect(byId[id]?.appliesFromConditional, id).toBe(true);
+    }
+    for (const id of ['prod-packaging-format-bans', 'prod-packaging-reuse-targets']) {
+      expect(byId[id]?.appliesFromConditional ?? false, id).toBe(false);
+    }
   });
 });

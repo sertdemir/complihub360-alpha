@@ -9,8 +9,8 @@ import { KpiRing, useEntered, EASE } from '../ui/Stats';
 import { duplicateSession } from '../../api/sessions';
 import { fetchObligationStatus, setObligationStatus, type ObligationStatus, type ObligationStatusRow } from '../../api/obligations';
 import type { AnonProvider } from '../../api/search';
-import { PRIORITY_EN, priorityOf, type Priority } from '../../lib/priority';
-import { RiskBadge, type RiskLevel } from '../ui/RiskBadge';
+import type { Priority } from '../../lib/priority';
+import { PriorityChip } from '../results/ObligationClusters';
 import { SECTION_ORDER, type SectionKey } from '../../lib/riskMapSections';
 
 // ─── Sitzungs-Snapshot · Canvas "Sitzungs-Snapshot", Gesamt · G8 ─────────────
@@ -248,11 +248,7 @@ function GroupCard({ testId, label, sub, count, rows, entered, offset, taskOf, s
             Frist 120 rechtsbuendig. Mobil bleiben Titel und Einordnung; die
             Prioritaet rueckt dort ueber den Titel. */}
         {rows.map((r, i) => {
-          const badge = (
-            <RiskBadge level={r.severity as RiskLevel} styleVariant="soft" size="sm">
-              {t(`priority.${priorityOf(r.severity)}`, { defaultValue: PRIORITY_EN[priorityOf(r.severity)] })}
-            </RiskBadge>
-          );
+          const badge = <PriorityChip severity={r.severity} unclear={r.state.kind === 'answer'} />;
           return (
           <div
             key={r.rowKey ?? r.title}
