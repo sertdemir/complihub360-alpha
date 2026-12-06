@@ -43,7 +43,7 @@ import { FieldError } from '../ui/FieldError';
 const GROUPS: Array<{ rail: 'business' | 'markets' | 'domains'; steps: StepKey[] }> = [
   { rail: 'business', steps: ['situation', 'reason', 'offering', 'customers', 'channels'] },
   { rail: 'markets', steps: ['markets', 'establishment', 'planned', 'check', 'expand', 'stock', 'plannedStock'] },
-  { rail: 'domains', steps: ['domains', 'eprProducts', 'packaging'] },
+  { rail: 'domains', steps: ['domains', 'eprProducts', 'packaging', 'salesPackaging', 'salesPackagingShipping'] },
 ];
 
 function sameSet(a: Set<string>, b: Set<string>): boolean {

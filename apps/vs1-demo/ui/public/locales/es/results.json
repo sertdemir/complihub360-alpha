@@ -442,7 +442,9 @@
       "packaging_packaged": "vende productos que llegan ya envasados",
       "packaging_repack": "envasa o reenvasa productos",
       "packaging_shipping": "añade embalaje de envío",
-      "packaging_empty": "fabrica o vende envases vacíos"
+      "packaging_empty": "fabrica o vende envases vacíos",
+      "sales_packaging_filled": "llena usted mismo el envase de venta",
+      "sales_packaging_also_shipping": "el mismo envase se utiliza también para el envío, por lo que el límite del 50 % de espacio vacío para embalajes de envío no se le aplica (PPWR art. 24.5)"
     },
     "ask": {
       "consumer_sales": "si vende a consumidores",

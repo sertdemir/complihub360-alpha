@@ -79,6 +79,10 @@ export interface WizardDetails {
     helpIdentify?: boolean;
     eprProducts: string[];
     packaging: string[];
+    /** "Befuellen Sie die Verkaufsverpackung selbst?" Fehlt, wenn nicht gefragt. */
+    salesPackaging?: "fill" | "shipping-only" | "both" | "neither" | "not-sure";
+    /** Folgefrage: dient dieselbe Verpackung auch fuer den Versand? */
+    salesPackagingAlsoShipping?: "yes" | "no" | "not-sure";
 }
 
 export interface SearchProfile {

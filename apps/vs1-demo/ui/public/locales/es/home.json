@@ -215,11 +215,11 @@
       },
       "eprProducts": {
         "title": "¿Qué productos vende o planea vender?",
-        "subtitle": "EPR y envases · pregunta 1 de 2. Selección múltiple. Las baterías forman parte de esta pregunta."
+        "subtitle": "EPR y envases. Selección múltiple. Las baterías forman parte de esta pregunta."
       },
       "packaging": {
         "title": "¿Qué actividades de envasado aplican?",
-        "subtitle": "EPR y envases · pregunta 2 de 2. Selección múltiple."
+        "subtitle": "EPR y envases. Selección múltiple."
       },
       "reason": {
         "title": "¿Con qué le gustaría recibir ayuda?",
@@ -248,6 +248,14 @@
       "plannedStock": {
         "title": "¿Dónde tiene previsto almacenar sus productos?",
         "subtitle": "Incluya el almacenamiento en proveedores de logística."
+      },
+      "salesPackaging": {
+        "title": "¿Llena usted mismo el envase de venta o solo añade un embalaje de envío separado?",
+        "subtitle": "EPR y envases. El envase de venta es el envase en el que se vende el producto."
+      },
+      "salesPackagingShipping": {
+        "title": "¿Se utiliza el mismo envase también para el envío?",
+        "subtitle": "EPR y envases. Por ejemplo, cuando el producto se envía en su envase de venta sin una caja adicional."
       }
     },
     "cards": {
@@ -493,6 +501,38 @@
       },
       "pstockUndecided": {
         "title": "Aún no lo he decidido: no tengo ninguna ubicación en mente"
+      },
+      "eprNoElectronics": {
+        "title": "Sin productos eléctricos o electrónicos",
+        "desc": "Nada de lo que vendemos tiene enchufe, batería o electrónica"
+      },
+      "eprNoBatteries": {
+        "title": "Sin baterías",
+        "desc": "Nuestros productos no contienen baterías ni se entregan con ellas"
+      },
+      "spFill": {
+        "title": "Llenamos el envase de venta",
+        "desc": "Introducimos el producto en el envase en el que se vende"
+      },
+      "spShippingOnly": {
+        "title": "Solo embalaje de envío separado",
+        "desc": "Los productos llegan envasados; añadimos una caja o un sobre de envío"
+      },
+      "spBoth": {
+        "title": "Ambos",
+        "desc": "Llenamos el envase de venta y añadimos embalaje de envío separado"
+      },
+      "spNeither": {
+        "title": "Ninguno",
+        "desc": "Vendemos productos ya envasados y no añadimos embalaje de envío separado"
+      },
+      "spsYes": {
+        "title": "Sí, es también el embalaje de envío",
+        "desc": "El producto se envía en su envase de venta"
+      },
+      "spsNo": {
+        "title": "No, lo enviamos en un embalaje separado",
+        "desc": "Lo envolvemos en una caja o un sobre de envío"
       }
     },
     "footer": {

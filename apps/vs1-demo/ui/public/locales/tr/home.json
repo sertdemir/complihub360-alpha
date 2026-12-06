@@ -215,11 +215,11 @@
       },
       "eprProducts": {
         "title": "Hangi ürünleri satıyor veya satmayı planlıyorsunuz?",
-        "subtitle": "EPR ve Ambalaj · soru 1/2. Çoklu seçim. Piller bu sorunun parçasıdır."
+        "subtitle": "EPR ve Ambalaj. Çoklu seçim. Piller bu sorunun parçasıdır."
       },
       "packaging": {
         "title": "Hangi ambalaj faaliyetleri geçerli?",
-        "subtitle": "EPR ve Ambalaj · soru 2/2. Çoklu seçim."
+        "subtitle": "EPR ve Ambalaj. Çoklu seçim."
       },
       "reason": {
         "title": "Hangi konuda yardım almak istersiniz?",
@@ -248,6 +248,14 @@
       "plannedStock": {
         "title": "Ürünlerinizi nerede depolamayı planlıyorsunuz?",
         "subtitle": "Lojistik sağlayıcılarındaki depolama dahil."
+      },
+      "salesPackaging": {
+        "title": "Satış ambalajını kendiniz mi dolduruyorsunuz, yoksa yalnızca ayrı bir gönderim ambalajı mı ekliyorsunuz?",
+        "subtitle": "EPR ve Ambalaj. Satış ambalajı, ürünün satıldığı ambalajdır."
+      },
+      "salesPackagingShipping": {
+        "title": "Aynı ambalaj gönderim için de kullanılıyor mu?",
+        "subtitle": "EPR ve Ambalaj. Örneğin ürün, ek bir kutu olmadan satış ambalajıyla gönderiliyorsa."
       }
     },
     "cards": {
@@ -493,6 +501,38 @@
       },
       "pstockUndecided": {
         "title": "Henüz karar vermedim; aklımda bir yer yok"
+      },
+      "eprNoElectronics": {
+        "title": "Elektrikli veya elektronik ürün yok",
+        "desc": "Sattığımız hiçbir üründe fiş, pil veya elektronik yok"
+      },
+      "eprNoBatteries": {
+        "title": "Pil yok",
+        "desc": "Ürünlerimiz pil içermiyor ve pille birlikte teslim edilmiyor"
+      },
+      "spFill": {
+        "title": "Satış ambalajını biz dolduruyoruz",
+        "desc": "Ürünü, satıldığı ambalaja biz yerleştiriyoruz"
+      },
+      "spShippingOnly": {
+        "title": "Yalnızca ayrı gönderim ambalajı",
+        "desc": "Ürünler ambalajlı geliyor; biz gönderim kutusu veya zarfı ekliyoruz"
+      },
+      "spBoth": {
+        "title": "İkisi de",
+        "desc": "Satış ambalajını dolduruyor ve ayrı gönderim ambalajı ekliyoruz"
+      },
+      "spNeither": {
+        "title": "Hiçbiri",
+        "desc": "Önceden ambalajlanmış ürünler satıyoruz ve ayrı gönderim ambalajı eklemiyoruz"
+      },
+      "spsYes": {
+        "title": "Evet, aynı zamanda gönderim ambalajıdır",
+        "desc": "Ürün, satış ambalajıyla gönderiliyor"
+      },
+      "spsNo": {
+        "title": "Hayır, ayrı bir ambalajla gönderiyoruz",
+        "desc": "Ürünün çevresine gönderim kutusu veya zarfı ekleniyor"
       }
     },
     "footer": {

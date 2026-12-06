@@ -404,6 +404,72 @@ describe('rows per legal source and phase (CW-F04)', () => {
     });
   });
 
+  // Wizard-Fragen nach der Rueckmeldung der Mitgruenderin, 06.12.2026.
+  describe('the targeted sales packaging answer (PPWR Art. 24(4) and (5))', () => {
+    const P = [ComplianceDomain.PRODUCT];
+    const ID = 'prod-packaging-sales-empty-space';
+    const CAP = 'prod-packaging-empty-space';
+    const de = (d: Record<string, unknown>) => rows({ country: 'DE', markets: ['DE'], details: { ...base, establishment: ['DE'], ...d } }, P);
+
+    it('"we fill the sales packaging" carries the row, with the fixed date', () => {
+      for (const salesPackaging of ['fill', 'both']) {
+        const [row] = of(de({ packaging: ['repack'], salesPackaging }), ID);
+        expect(row.evidence, salesPackaging).toEqual({ state: 'confirmed', supports: ['physical_goods', 'eu_market', 'packaging_repack', 'sales_packaging_filled'], decides: [] });
+        expect(row.appliesFrom).toBe('2028-02-12');
+      }
+    });
+
+    it('"only separate shipping packaging" and "neither" drop the row', () => {
+      expect(of(de({ packaging: ['repack'], salesPackaging: 'shipping-only' }), ID)).toEqual([]);
+      expect(of(de({ packaging: ['packaged'], salesPackaging: 'neither' }), ID)).toEqual([]);
+    });
+
+    it('"not sure" keeps the one open point', () => {
+      expect(of(de({ packaging: ['repack'], salesPackaging: 'not-sure' }), ID)[0].evidence).toMatchObject({ state: 'likely', decides: ['sales_packaging_filling'] });
+    });
+
+    it('the same packaging also used for shipping: the 50% cap row is dropped and the reason stands on the Art. 24(4) row', () => {
+      const rs = de({ packaging: ['repack'], salesPackaging: 'fill', salesPackagingAlsoShipping: 'yes' });
+      expect(of(rs, CAP)).toEqual([]);
+      expect(of(rs, ID)[0].evidence.supports).toContain('sales_packaging_also_shipping');
+    });
+
+    it('a separate shipping carton keeps the 50% cap row: paragraph 1 is checked on its own', () => {
+      expect(of(de({ packaging: ['repack', 'shipping'], salesPackaging: 'fill', salesPackagingAlsoShipping: 'yes' }), CAP)).toHaveLength(1);
+      expect(of(de({ packaging: ['repack'], salesPackaging: 'both', salesPackagingAlsoShipping: 'yes' }), CAP)).toHaveLength(1);
+      expect(of(de({ packaging: ['repack'], salesPackaging: 'fill', salesPackagingAlsoShipping: 'no' }), CAP)).toHaveLength(1);
+      expect(of(de({ packaging: ['repack'], salesPackaging: 'fill', salesPackagingAlsoShipping: 'not-sure' }), CAP)).toHaveLength(1);
+    });
+  });
+
+  describe('an explicit no drops the WEEE and battery rows', () => {
+    const E = [ComplianceDomain.ENVIRONMENT];
+    const de = (eprProducts: string[]) => rows({ country: 'DE', markets: ['DE'], details: { ...base, establishment: ['DE'], eprProducts } }, E);
+
+    it('per category, and only on the explicit answer', () => {
+      const no = de(['no-electronics', 'no-batteries', 'other']);
+      expect(of(no, 'env-weee-registration')).toEqual([]);
+      expect(of(no, 'env-batteries-epr')).toEqual([]);
+      const half = de(['no-electronics', 'batteries-inside']);
+      expect(of(half, 'env-weee-registration')).toEqual([]);
+      expect(of(half, 'env-batteries-epr')[0].evidence.state).toBe('confirmed');
+    });
+
+    it('"Other physical products" and "not sure" are no: the rows stay as open points', () => {
+      for (const epr of [['other'], ['not-sure'], []]) {
+        const rs = de(epr);
+        expect(of(rs, 'env-weee-registration')[0].evidence, String(epr)).toMatchObject({ state: 'open', decides: ['electronics'] });
+        expect(of(rs, 'env-batteries-epr')[0].evidence, String(epr)).toMatchObject({ state: 'open', decides: ['batteries'] });
+      }
+    });
+
+    it('a yes of the same category wins over a contradicting no', () => {
+      expect(factsFromAnswers({ markets: ['DE'], details: { eprProducts: ['electronics', 'no-electronics'] } }).electronics).toBe(true);
+      expect(factsFromAnswers({ markets: ['DE'], details: { eprProducts: ['no-batteries'] } })).toMatchObject({ batteries: false });
+      expect(factsFromAnswers({ markets: ['DE'], details: { eprProducts: ['no-batteries'] } }).physical_goods).toBeUndefined();
+    });
+  });
+
   it('a US-only seller gets US sales tax — not "VAT" with a link to the EU VAT Directive', () => {
     const [vat, ...rest] = of(rows({ country: 'US', markets: ['US'], details: { ...base, establishment: ['US'] } }, [ComplianceDomain.TAX]), 'tax-vat-registration');
     expect(rest).toEqual([]);
