@@ -15,10 +15,11 @@ import { BookOpen, FileText, Globe, Users, type LucideIcon } from 'lucide-react'
 // <img> so its 4,760 circles never enter the React tree. Scaled ×2.5, Europe
 // (map 506,200) lands on the card's centre.
 //
-// Motion plays ONCE on load (no loop — a background that keeps moving pulls the
-// eye from the question): chips pop, curves draw, a light dot runs each curve
-// into the field, the merge dot lands. prefers-reduced-motion renders the end
-// state.
+// The build plays once on load: chips pop, curves draw, a light dot runs each
+// curve into the field, the merge dot lands. After that only the light dots
+// come back, once every DOT_PERIOD seconds (Nutzerwunsch 2026-12-06) — chips,
+// curves and card stay still, so the page never keeps "building" itself.
+// prefers-reduced-motion renders the end state, no dots.
 
 export const MAP = { w: 1600, h: 1050, left: -995, top: -380 };
 
@@ -41,6 +42,12 @@ function curve(x: number, y: number, top: boolean): string {
 
 // Timeline (seconds from mount) — headline words run 0–0.9, marker 0.9–2.1.
 const T = { chip: 0.6, chipStep: 0.18, draw: 1.0, drawDur: 0.9, dot: 1.9, dotDur: 0.9, merge: 2.8 };
+/** One light-dot pass every DOT_PERIOD s; the run itself takes T.dotDur, the rest is rest. */
+const DOT_PERIOD = 7;
+const RUN = (T.dotDur / DOT_PERIOD).toFixed(4);
+const FADE_IN = ((T.dotDur * 0.15) / DOT_PERIOD).toFixed(4);
+const FADE_OUT = ((T.dotDur * 0.8) / DOT_PERIOD).toFixed(4);
+
 const POP = { type: 'spring', stiffness: 320, damping: 16 } as const;
 
 // SVG frame around the card origin, wide enough for every chip and curve.
@@ -84,22 +91,25 @@ export function HeroSourceFlow({ reduced, className = '' }: { reduced: boolean; 
               />
               {!reduced && (
                 <circle r={3.5} fill="#D4AF37" opacity={0}>
+                  {/* SMIL, not framer: one repeating timeline per dot, the run in
+                      the first RUN share of each period, at rest at the end after. */}
                   <animateMotion
-                    dur={`${T.dotDur}s`}
+                    dur={`${DOT_PERIOD}s`}
                     begin={`${T.dot + i * 0.12}s`}
-                    fill="freeze"
+                    repeatCount="indefinite"
                     path={d}
                     calcMode="spline"
-                    keyTimes="0;1"
-                    keySplines="0.45 0 0.55 1"
+                    keyTimes={`0;${RUN};1`}
+                    keyPoints="0;1;1"
+                    keySplines="0.45 0 0.55 1;0 0 1 1"
                   />
                   <animate
                     attributeName="opacity"
-                    values="0;1;1;0"
-                    keyTimes="0;0.15;0.8;1"
-                    dur={`${T.dotDur}s`}
+                    values="0;1;1;0;0"
+                    keyTimes={`0;${FADE_IN};${FADE_OUT};${RUN};1`}
+                    dur={`${DOT_PERIOD}s`}
                     begin={`${T.dot + i * 0.12}s`}
-                    fill="freeze"
+                    repeatCount="indefinite"
                   />
                 </circle>
               )}
