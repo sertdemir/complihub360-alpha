@@ -466,7 +466,11 @@
       "packaging_none": "was bei Ihren Waren als Verpackung gilt – Sie haben angegeben, keine zu verwenden",
       "establishment_assessment": "wie das Recht dieses Marktes Ihren Sitz einordnet",
       "packaging_assessment": "wie das Recht dieses Marktes die von Ihnen genannte Verpackungstätigkeit einordnet",
-      "vat_basis_beyond_destination": "ob sich aus etwas anderem als dem Zielland eine Umsatzsteuerregistrierung dort ergibt. Direktsendungen von außerhalb der EU behandelt der Prüfpunkt „Import VAT & IOSS“"
+      "vat_basis_beyond_destination": "ob sich aus etwas anderem als dem Zielland eine Umsatzsteuerregistrierung dort ergibt. Direktsendungen von außerhalb der EU behandelt der Prüfpunkt „Import VAT & IOSS“",
+      "producer_role": "ob Sie für diese Verpackung in Deutschland Hersteller im rechtlichen Sinn sind",
+      "system_participation": "ob diese Verpackung systembeteiligungspflichtig ist",
+      "direct_end_user_sales": "ob Sie als Hersteller direkt an Endabnehmer in Deutschland vertreiben und dort keine Niederlassung haben",
+      "sales_packaging_filling": "ob Sie die Verkaufsverpackung selbst befüllen oder nur eine separate Versandverpackung hinzufügen"
     },
     "factPlanned": {
       "eu_market": "Sie planen, in die EU zu verkaufen"

@@ -904,7 +904,7 @@ describe('POST /api/v1/search', () => {
         const laws = r.body.laws as any[];
         expect(laws.length).toBeGreaterThan(0);
         expect(laws.every((l) => l.state === 'open')).toBe(true);
-        expect(laws.find((l) => l.id === 'prod-epr')?.evidence).toEqual({ supports: [], decides: ['physical_goods', 'consumer_sales', 'packaging_role'] });
+        expect(laws.find((l) => l.id === 'prod-epr')?.evidence).toEqual({ supports: [], decides: ['physical_goods', 'consumer_sales', 'producer_role'] });
     });
 
     it('confirms what the answers carry, keeps the rest likely or open', async () => {
@@ -942,10 +942,10 @@ describe('POST /api/v1/search', () => {
         expect(byId['env-weee-registration']).toMatchObject({ state: 'confirmed', evidence: { supports: ['electronics'] } });
         expect(byId['env-batteries-epr']).toMatchObject({ state: 'confirmed' });
         expect(byId['corp-registration']).toMatchObject({ state: 'confirmed', evidence: { supports: ['established_in_market'] } });
-        // Deutsche Verpackungs-EPR (Vorgabe der Mitgruenderin, 06.12.2026):
-        // laufendes Geschaeft, Verkauf an Verbraucher, Versandverpackung wird
-        // hinzugefuegt — die Antworten tragen die Registrierung.
-        expect(byId['prod-epr']).toMatchObject({ state: 'confirmed', evidence: { decides: [] } });
+        // Deutsche Verpackungs-EPR (Klarstellung der Mitgruenderin, 06.12.2026):
+        // die Verpackungstaetigkeit entscheidet die Registrierung nicht. Offen
+        // ist, ob der Nutzer fuer die Verpackung Hersteller ist.
+        expect(byId['prod-epr']).toMatchObject({ state: 'likely', evidence: { decides: ['producer_role'] } });
         // Fuer die EU-Zeilen erledigt die Verpackungs-Taetigkeit die Rollenfrage
         // weiter nicht — die Zeile fragt aber nicht noch einmal, wer verpackt
         // (CW-F06): offen ist die fachliche Einordnung.

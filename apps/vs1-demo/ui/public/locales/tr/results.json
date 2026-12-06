@@ -466,7 +466,11 @@
       "packaging_none": "mallarınızda neyin ambalaj sayıldığı; hiç ambalaj kullanmadığınızı belirttiniz",
       "establishment_assessment": "bu pazarın hukukunun işletme yerinizi nasıl değerlendirdiği",
       "packaging_assessment": "bu pazarın hukukunun belirttiğiniz ambalaj faaliyetini nasıl değerlendirdiği",
-      "vat_basis_beyond_destination": "varış ülkesi dışında bir nedenin orada KDV kaydına yol açıp açmadığı. AB dışından doğrudan gönderiler “Import VAT & IOSS” kontrolünde ele alınır"
+      "vat_basis_beyond_destination": "varış ülkesi dışında bir nedenin orada KDV kaydına yol açıp açmadığı. AB dışından doğrudan gönderiler “Import VAT & IOSS” kontrolünde ele alınır",
+      "producer_role": "bu ambalaj için Almanya’da hukuken sorumlu üretici olup olmadığınız",
+      "system_participation": "bu ambalajın sisteme katılım yükümlülüğüne tabi olup olmadığı",
+      "direct_end_user_sales": "üretici olarak Almanya’daki son kullanıcılara doğrudan satış yapıp yapmadığınız ve orada işletme yerinizin olup olmadığı",
+      "sales_packaging_filling": "satış ambalajını kendiniz mi doldurduğunuz, yoksa yalnızca ayrı bir gönderi ambalajı mı eklediğiniz"
     },
     "factPlanned": {
       "eu_market": "AB’ye satış yapmayı planlıyorsunuz"

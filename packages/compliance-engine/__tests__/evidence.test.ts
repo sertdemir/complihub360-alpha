@@ -312,40 +312,37 @@ describe('rows per legal source and phase (CW-F04)', () => {
       expect(ceiling('prod-epr-volume-reporting')).toEqual([10000, 'VerpackDG § 66 Abs. 3 i.V.m. Abs. 1 Nr. 7 (Mengenmeldung)']);
       // Beim Bevollmaechtigten kein pauschaler Betrag.
       expect(of(rs, 'prod-epr-authorized-representative')[0].penaltyCeiling).toBeUndefined();
-      // Laufendes Geschaeft, Verkauf an Verbraucher, Versandverpackung wird
-      // hinzugefuegt, Sitz beantwortet: die Antworten tragen alle vier.
-      for (const id of STEPS) {
-        expect(of(rs, id)[0].evidence.state, id).toBe('confirmed');
-        expect(of(rs, id)[0].evidence.decides, id).toEqual([]);
+      // Klarstellung der Mitgruenderin, 06.12.2026: "Applies" je Pflicht. Ob der
+      // Nutzer fuer die Verpackung in Deutschland Hersteller ist, sagen die
+      // Antworten heute nicht — keine Zeile ist bestaetigt, und jede nennt
+      // genau die Punkte, die sie entscheiden.
+      const decides = (id: string) => { const e = of(rs, id)[0].evidence; expect(e.state, id).toBe('likely'); return e.decides; };
+      expect(decides('prod-epr')).toEqual(['producer_role']);
+      expect(decides('prod-epr-system-participation')).toEqual(['producer_role', 'system_participation']);
+      expect(decides('prod-epr-volume-reporting')).toEqual(['producer_role', 'system_participation']);
+      expect(decides('prod-epr-authorized-representative')).toEqual(['producer_role', 'direct_end_user_sales']);
+    });
+
+    it('the packaging activity does not decide the German rows: packaged import goods get the same open point', () => {
+      for (const packaging of [['packaged'], ['repack', 'shipping'], undefined]) {
+        const rs = rows({ country: 'TR', markets: ['DE'], details: { ...base, establishment: ['TR'], ...(packaging ? { packaging } : {}) } }, P);
+        expect(of(rs, 'prod-epr')[0].evidence, String(packaging)).toMatchObject({ state: 'likely', decides: ['producer_role'] });
       }
     });
 
-    it('"arrives already packaged" does not carry the duty: the row names the open point', () => {
-      const rs = rows({ country: 'TR', markets: ['DE'], details: { ...base, establishment: ['TR'], packaging: ['packaged'] } }, P);
-      for (const id of STEPS.slice(0, 3)) {
-        expect(of(rs, id)[0].evidence.state, id).toBe('likely');
-        expect(of(rs, id)[0].evidence.decides, id).toEqual(['packaging_assessment']);
-      }
-    });
-
-    it('an open packaging answer or an unknown customer group keeps the row below "Applies"', () => {
-      const open = rows({ country: 'TR', markets: ['DE'], details: { ...base, establishment: ['TR'] } }, P);
-      expect(of(open, 'prod-epr')[0].evidence).toMatchObject({ state: 'likely', decides: ['packaging_role'] });
+    it('names only what is missing: an unanswered seat stays open on the representative row, an unknown customer group on the others', () => {
+      const noSeat = rows({ country: 'TR', markets: ['DE'], details: { ...base, packaging: ['shipping'] } }, P);
+      expect(of(noSeat, 'prod-epr-authorized-representative')[0].evidence.decides).toEqual(['establishment', 'producer_role', 'direct_end_user_sales']);
       const b2b = rows({ country: 'TR', markets: ['DE'], details: { ...base, customers: 'businesses', establishment: ['TR'], packaging: ['shipping'] } }, P);
-      expect(of(b2b, 'prod-epr')[0].evidence.state).not.toBe('confirmed');
-      expect(of(b2b, 'prod-epr-authorized-representative')[0].evidence.state).not.toBe('confirmed');
+      expect(of(b2b, 'prod-epr')[0].evidence.decides).toEqual(['consumer_sales', 'producer_role']);
     });
 
-    it('a planned German market is never "Applies"', () => {
-      const rs = rows({ country: 'TR', markets: [], details: { ...base, establishment: ['TR'], packaging: ['shipping'], marketsStatus: 'not-yet', plannedMarkets: ['DE'] } }, P);
-      for (const id of STEPS) for (const r of of(rs, id)) {
-        expect(r.phase).toBe('planned');
-        expect(r.evidence.state, id).toBe('likely');
-      }
-      expect(of(rs, 'prod-epr').length).toBe(1);
+    it('"no packaging" stays its own open point', () => {
+      const rs = rows({ country: 'TR', markets: ['DE'], details: { ...base, establishment: ['TR'], packaging: ['none'] } }, P);
+      expect(of(rs, 'prod-epr-system-participation')[0].evidence).toMatchObject({ state: 'open', decides: ['packaging_none'] });
     });
 
-    it('other countries stay as they were: the French EPR row is not confirmed by the answer', () => {
+    it('other countries keep the general open point', () => {
       const rs = rows({ country: 'TR', markets: ['FR'], details: { ...base, establishment: ['TR'], packaging: ['shipping'] } }, P);
       expect(of(rs, 'prod-epr')[0].evidence).toMatchObject({ state: 'likely', decides: ['packaging_assessment'] });
     });
@@ -390,16 +387,19 @@ describe('rows per legal source and phase (CW-F04)', () => {
       expect(row.penaltyCeiling).toBeUndefined();
     });
 
-    it('stays when filling sales packaging is still to be clarified', () => {
-      expect(of(de(), ID)[0].evidence.decides).toContain('packaging_role');
-      expect(of(de(['not-sure']), ID)[0].evidence.decides).toContain('packaging_role');
+    it('names the one open point: whether the user fills the sales packaging', () => {
+      // "Pack or repack" allein sagt das nicht (Klarstellung der Mitgruenderin).
+      for (const packaging of [['repack'], ['repack', 'shipping'], ['packaged'], ['empty'], ['not-sure'], undefined]) {
+        const [row] = of(de(packaging), ID);
+        expect(row.evidence.decides, String(packaging)).toEqual(['sales_packaging_filling']);
+        expect(row.evidence.state, String(packaging)).not.toBe('confirmed');
+      }
       expect(of(de(['none']), ID)[0].evidence).toMatchObject({ state: 'open', decides: ['packaging_none'] });
-      expect(of(de(['repack', 'shipping']), ID)).toHaveLength(1);
     });
 
-    it('is dropped when the answer names no filling of sales packaging', () => {
+    it('is dropped only when the user adds nothing but separate shipping packaging', () => {
       expect(of(de(['shipping']), ID)).toEqual([]);
-      expect(of(de(['packaged']), ID)).toEqual([]);
+      expect(of(de(['packaged', 'shipping']), ID)).toEqual([]);
       expect(of(de(['shipping']), 'prod-packaging-empty-space')).toHaveLength(1);
     });
   });

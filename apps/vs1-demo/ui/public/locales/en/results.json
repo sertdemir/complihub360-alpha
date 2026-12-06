@@ -502,7 +502,11 @@
       "packaging_none": "what counts as packaging for your goods — you told us you use none",
       "establishment_assessment": "how the law of this market treats your place of establishment",
       "packaging_assessment": "how the law of this market treats the packaging activity you named",
-      "vat_basis_beyond_destination": "whether anything other than the destination country leads to a VAT registration there. Direct shipments from outside the EU are covered by the Import VAT & IOSS check"
+      "vat_basis_beyond_destination": "whether anything other than the destination country leads to a VAT registration there. Direct shipments from outside the EU are covered by the Import VAT & IOSS check",
+      "producer_role": "whether you are the producer legally responsible for this packaging in Germany",
+      "system_participation": "whether this packaging is subject to system participation",
+      "direct_end_user_sales": "whether you, as the producer, sell directly to end users in Germany without an establishment there",
+      "sales_packaging_filling": "whether you fill the sales packaging yourself or only add separate shipping packaging"
     },
     "factPlanned": {
       "eu_market": "you plan to sell into the EU"

@@ -53,7 +53,14 @@ export type DecidingQuestion =
   /** Sitz bzw. Verpackungs-Taetigkeit sind beantwortet; offen ist, was das
    *  Recht des Marktes daraus macht. Keine Wizard-Frage. */
   | 'establishment_assessment'
-  | 'packaging_assessment';
+  | 'packaging_assessment'
+  /** Deutsche Verpackungs-EPR und PPWR Art. 24 Abs. 4 (Klarstellung der
+   *  Mitgruenderin, 06.12.2026): die eine Angabe, die genau diese Pflicht
+   *  entscheidet. Der Wizard fragt sie noch nicht. */
+  | 'producer_role'             // fuer diese Verpackung im Land als Hersteller verantwortlich
+  | 'system_participation'      // Verpackung systembeteiligungspflichtig
+  | 'direct_end_user_sales'     // als Hersteller direkt an Endabnehmer im Land, ohne Niederlassung dort
+  | 'sales_packaging_filling';  // befuellt die Verkaufsverpackung selbst
 
 /** Bekannt wahr (true), bekannt falsch (false), unbekannt (fehlt). */
 export type Facts = Partial<Record<Fact, boolean>>;
@@ -82,42 +89,38 @@ interface Rule {
   requires: Fact[];
   /** Eine Frage, die auch bei erfuellten Fakten noch entscheidet. */
   question?: DecidingQuestion;
-  /** Wann die beantwortete Frage die Pflicht traegt, statt sie zur Pruefung
-   *  je Markt offen zu lassen. Nur fuer Zeilen, fuer die eine fachliche
-   *  Vorgabe das festlegt (deutsche Verpackungs-EPR, 06.12.2026) — und nur
-   *  fuer das laufende Geschaeft in den genannten Laendern. */
-  confirms?: {
-    countries: string[];
-    /** Verpackungsantworten, die die Pflicht tragen (question 'packaging_role'). */
-    packaging?: PackagingAnswer[];
-    /** Fakten, die zusaetzlich bekannt und wahr sein muessen. */
-    facts?: Fact[];
-  };
+  /** Was genau diese Pflicht entscheidet, wo eine fachliche Vorgabe das
+   *  festlegt: statt der allgemeinen Frage (`question`) und ihrer Einordnung
+   *  je Markt nennt die Zeile dann nur diese Punkte. `countries` fehlt: gilt
+   *  fuer jede Zeile der Vorlage. Solange der Wizard die Punkte nicht fragt,
+   *  ist eine solche Zeile nie "confirmed". */
+  specifics?: { countries?: string[]; decides: DecidingQuestion[] };
 }
-
-/** Wer selbst verpackt oder Versandverpackung hinzufuegt, befuellt die
- *  Verpackung. "Kommt schon verpackt an" traegt das nicht: dann ist offen,
- *  wer die Ware erstmals im Land bereitstellt. */
-const FILLS_PACKAGING: PackagingAnswer[] = ['packaging_repack', 'packaging_shipping'];
-const DE_PACKAGING = { countries: ['DE'], packaging: FILLS_PACKAGING };
 
 // Je Vorlage aus DomainTemplateLibrary. Eine Vorlage ohne Eintrag ist "open".
 export const EVIDENCE_RULES: Record<string, Rule> = {
   'tax-vat-registration': { requires: ['online_sales'], question: 'establishment' },
   'tax-corporate': { requires: ['established_in_market'] },
-  'prod-epr': { requires: ['physical_goods', 'consumer_sales'], question: 'packaging_role', confirms: DE_PACKAGING },
-  'prod-epr-system-participation': { requires: ['physical_goods', 'consumer_sales'], question: 'packaging_role', confirms: DE_PACKAGING },
-  'prod-epr-volume-reporting': { requires: ['physical_goods', 'consumer_sales'], question: 'packaging_role', confirms: DE_PACKAGING },
+  // Deutsche Verpackungs-EPR, je Pflicht (Klarstellung der Mitgruenderin,
+  // 06.12.2026). Zuerst: ist der Nutzer fuer die konkrete Verpackung in
+  // Deutschland Hersteller im rechtlichen Sinn — das kann auch bei schon
+  // verpackter Importware so sein, die Verpackungstaetigkeit entscheidet es
+  // nicht. Systembeteiligung und Mengenmeldung verlangen zusaetzlich, dass die
+  // Verpackung systembeteiligungspflichtig ist. Beim Bevollmaechtigten reicht
+  // ein auslaendischer Sitz mit Verkauf an Verbraucher nicht.
+  'prod-epr': { requires: ['physical_goods', 'consumer_sales'], question: 'packaging_role', specifics: { countries: ['DE'], decides: ['producer_role'] } },
+  'prod-epr-system-participation': { requires: ['physical_goods', 'consumer_sales'], question: 'packaging_role', specifics: { countries: ['DE'], decides: ['producer_role', 'system_participation'] } },
+  'prod-epr-volume-reporting': { requires: ['physical_goods', 'consumer_sales'], question: 'packaging_role', specifics: { countries: ['DE'], decides: ['producer_role', 'system_participation'] } },
   // "Wenn erforderlich": die Zeile entsteht nur ohne Niederlassung im Land
-  // (generator). Bestaetigt ist sie, wenn der Sitz beantwortet ist und an
-  // Verbraucher verkauft wird (PPWR Art. 45 Abs. 3: Bereitstellung direkt an
-  // Endabnehmer in einem anderen Mitgliedstaat).
-  'prod-epr-authorized-representative': { requires: ['physical_goods'], question: 'establishment', confirms: { countries: ['DE'], facts: ['consumer_sales'] } },
+  // (generator). Ist der Sitz nicht beantwortet, bleibt er ein offener Punkt.
+  'prod-epr-authorized-representative': { requires: ['physical_goods'], question: 'establishment', specifics: { countries: ['DE'], decides: ['producer_role', 'direct_end_user_sales'] } },
   'prod-packaging-conformity': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
   'prod-packaging-recycled-content': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
   'prod-packaging-recyclability': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
   'prod-packaging-empty-space': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
-  'prod-packaging-sales-empty-space': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
+  // Art. 24 Abs. 4: entscheidend ist, wer die Verkaufsverpackung befuellt.
+  // "Pack or repack" allein sagt das nicht.
+  'prod-packaging-sales-empty-space': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role', specifics: { decides: ['sales_packaging_filling'] } },
   'prod-packaging-format-bans': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
   'prod-packaging-reuse-targets': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
   'prod-safety': { requires: ['physical_goods', 'consumer_sales', 'eu_market'] },
@@ -152,9 +155,8 @@ export interface RowContext {
   packagingNone?: boolean;
   /** Was der Nutzer zur Verpackung geantwortet hat ("Add shipping packaging" …). */
   packagingAnswers?: readonly PackagingAnswer[];
-  /** Laender und Phase der Zeile — fuer `Rule.confirms`. */
+  /** Laender der Zeile — fuer `Rule.specifics`. */
   markets?: readonly string[];
-  phase?: 'current' | 'planned';
 }
 
 export function evaluateEvidence(templateId: string, facts: Facts, row: RowContext = {}): Evidence {
@@ -170,21 +172,26 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
   // fachliche Pruefung je Markt (D1, 24.10.2026). Die Zeile nennt deshalb
   // genau das als offenen Punkt, statt die Wizard-Frage zu wiederholen, und
   // bleibt "likely".
-  const question: DecidingQuestion | undefined = !rule.question ? undefined
+  const general: DecidingQuestion | undefined = !rule.question ? undefined
     : !row.answered?.has(rule.question) ? rule.question
     : rule.question === 'establishment' ? 'establishment_assessment'
     : rule.question === 'packaging_role' ? 'packaging_assessment'
     : rule.question;
+  // Wo eine fachliche Vorgabe die entscheidenden Punkte nennt, stehen nur sie
+  // da. Ein nicht beantworteter Sitz bleibt daneben offen; die allgemeine
+  // Verpackungsfrage entscheidet diese Zeilen nicht.
+  const sp = rule.specifics && (!rule.specifics.countries || (!!row.markets?.length && row.markets.every((m) => rule.specifics!.countries!.includes(m.toUpperCase())))) ? rule.specifics : undefined;
+  const questions: DecidingQuestion[] = sp ? [...(general === 'establishment' ? [general] : []), ...sp.decides] : general ? [general] : [];
   const decides: Array<Fact | DecidingQuestion> = [
     // In einer Zeile ohne EU-Land entscheidet "verkauft in die EU" nichts.
     ...missing.filter((f) => !(f === 'eu_market' && row.euRow === false)),
-    ...(question ? [question] : []),
+    ...questions,
   ];
   // "Keine Verpackung" ist eine Antwort, keine Befreiung: die Pflicht bleibt
   // sichtbar, aber offen, und nennt genau diesen Punkt statt erneut zu
   // fragen, wer verpackt (CW-F06, S18).
   if (rule.question === 'packaging_role' && row.packagingNone) {
-    return { state: 'open', supports, decides: [...decides.filter((d) => d !== 'packaging_role' && d !== 'packaging_assessment'), 'packaging_none'] };
+    return { state: 'open', supports, decides: [...decides.filter((d) => d !== 'packaging_role' && d !== 'packaging_assessment' && !sp?.decides.includes(d as DecidingQuestion)), 'packaging_none'] };
   }
   // Ein bekannt falscher Fakt schliesst die Pflicht nicht aus der Karte aus —
   // ausblenden waere eine Rechtsaussage, die die Regel nicht treffen kann.
@@ -195,16 +202,6 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
   // das Geschaeft bekannt ist.
   if (!facts_.some((f) => !SCOPE_FACTS.has(f))) return { state: 'open', supports, decides };
   if (missing.length === 0 && !rule.question) return { state: 'confirmed', supports, decides: [] };
-  // Die beantwortete Frage traegt die Pflicht, wo eine fachliche Vorgabe das
-  // fuer dieses Land festlegt — nur fuer das laufende Geschaeft, nie fuer
-  // einen geplanten Markt.
-  const c = rule.confirms;
-  if (c && missing.length === 0 && rule.question && row.answered?.has(rule.question)
-    && row.phase === 'current' && !!row.markets?.length && row.markets.every((m) => c.countries.includes(m.toUpperCase()))
-    && (!c.packaging || c.packaging.some((a) => row.packagingAnswers?.includes(a)))
-    && (c.facts ?? []).every((f) => facts[f] === true)) {
-    return { state: 'confirmed', supports, decides: [] };
-  }
   return { state: 'likely', supports, decides };
 }
 
