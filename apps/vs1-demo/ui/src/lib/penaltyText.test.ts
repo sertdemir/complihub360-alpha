@@ -29,7 +29,9 @@ const texte = (lng: string): Texte =>
 
 const eintraege: Array<[string, string, string]> = [];
 for (const [sub, byCountry] of Object.entries(ObligationEnrichmentMap)) {
-  for (const [key, e] of Object.entries(byCountry)) if (e) eintraege.push([sub, key, e.penalty]);
+  // Ein leeres `penalty` heisst: fuer diese Zeile ist keine Sanktion hinterlegt
+  // (deutsche EPR-Schritte, 06.12.2026). Dann gibt es nichts zu uebersetzen.
+  for (const [key, e] of Object.entries(byCountry)) if (e?.penalty) eintraege.push([sub, key, e.penalty]);
 }
 
 describe('Strafangaben in vier Sprachen', () => {
@@ -43,7 +45,7 @@ describe('Strafangaben in vier Sprachen', () => {
       const ohne = eintraege.filter(([sub, key]) => !t[sub]?.[key]?.trim()).map(([s, k]) => `${s}.${k}`);
       expect(ohne, `ohne Text: ${ohne.join(', ')}`).toEqual([]);
       const verwaist = Object.entries(t).flatMap(([sub, by]) =>
-        Object.keys(by).filter((key) => !ObligationEnrichmentMap[sub]?.[key as CountryCode | 'default']).map((k) => `${sub}.${k}`),
+        Object.keys(by).filter((key) => !ObligationEnrichmentMap[sub]?.[key as CountryCode | 'default']?.penalty).map((k) => `${sub}.${k}`),
       );
       expect(verwaist, `ohne Eintrag in der Engine: ${verwaist.join(', ')}`).toEqual([]);
     });

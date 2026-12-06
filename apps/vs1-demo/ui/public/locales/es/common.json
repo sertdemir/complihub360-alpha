@@ -936,13 +936,15 @@
         "default": "recargos por demora + intereses"
       },
       "prod-epr": {
-        "DE": "hasta 200.000 € + prohibición de comercialización",
         "FR": "7.500 € por unidad o tonelada comercializada (personas jurídicas)",
         "UK": "multa sin límite; sanción fija de 1.000 £",
         "ES": "hasta 3.500.000 € (infracción muy grave)",
         "IT": "de 15.500 a 46.500 €",
         "NL": "recuperación + multas administrativas",
         "default": "multas EPR nacionales + prohibición de venta"
+      },
+      "prod-epr-system-participation": {
+        "DE": "hasta 200.000 € + prohibición de comercialización"
       },
       "prod-packaging-conformity": {
         "DE": "VerpackDG §66: hasta 10.000 € (evaluación de la conformidad)",
@@ -1459,6 +1461,9 @@
       "mktg-health-claims": "Declaraciones de salud",
       "monitor-kyb": "Know Your Business (KYB)",
       "prod-epr": "Responsabilidad ampliada del productor (EPR)",
+      "prod-epr-system-participation": "Contrato de participación en un sistema para envases",
+      "prod-epr-volume-reporting": "Declaración de cantidades de envases",
+      "prod-epr-authorized-representative": "Representante autorizado para la RAP de envases",
       "prod-packaging-conformity": "Conformidad del envase (PPWR)",
       "prod-packaging-empty-space": "Ratio de espacio vacío (PPWR)",
       "prod-packaging-format-bans": "Formatos de un solo uso prohibidos (PPWR)",
@@ -1485,6 +1490,9 @@
       "mktg-health-claims": "Regulación estricta de las alegaciones publicitarias de productos de salud.",
       "monitor-kyb": "Verificación continua de socios comerciales y titulares reales.",
       "prod-epr": "Obligaciones sobre envases y el ciclo de vida del producto.",
+      "prod-epr-system-participation": "Celebre un contrato con un operador de sistema cuando el envase esté sujeto a participación en un sistema.",
+      "prod-epr-volume-reporting": "Declare las cantidades de envases al operador del sistema y en el registro LUCID, para los envases sujetos a participación en un sistema.",
+      "prod-epr-authorized-representative": "Cuando sea necesario, designe un representante autorizado para la RAP de envases, por ejemplo si vende directamente a usuarios finales en Alemania sin establecimiento en Alemania. El productor se registra por sí mismo e indica al representante en LUCID.",
       "prod-packaging-conformity": "Declaración UE de conformidad, documentación técnica y límites de sustancias para cada formato de envase puesto en el mercado de la UE, incluidas cajas de envío, relleno y cinta.",
       "prod-packaging-empty-space": "Los envases colectivos, de transporte y de comercio electrónico no pueden superar una proporción de espacio vacío del 50 %. El relleno cuenta como volumen vacío: cojines de aire, papel, virutas y espuma computan, de modo que una caja sobredimensionada no se vuelve conforme rellenándola.",
       "prod-packaging-format-bans": "El anexo V prohíbe por completo determinados formatos de un solo uso: bolsas de plástico muy ligeras, envases colectivos de plástico, envases de plástico para frutas y hortalizas frescas de menos de 1,5 kg, monodosis en hostelería y artículos de aseo de hotel. Los Estados miembros pueden conceder excepciones por higiene.",
@@ -1549,6 +1557,9 @@
       }
     },
     "obligationsByMarket": {
+      "prod-epr": {
+        "DE": "Inscripción en el registro de envases LUCID"
+      },
       "tax-vat-registration": {
         "US": "Sales tax de EE. UU. (nivel estatal)"
       }

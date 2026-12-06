@@ -37,16 +37,13 @@ function common(answers: Answers) {
     const v = oneOf(s.inputs[`${VAT_ROUTE}@${c}`], ['non_eu', 'eu_stock', 'both', 'not_sure'] as const);
     if (v) byMarket[c] = v;
   }
-  // Ein geplanter Markt mit geplantem EU-Lager: das HEUTIGE Lager sagt nichts
-  // darueber, wie dieser Markt beliefert werden wird. Ohne eigene Antwort ist
-  // der Weg offen und wird gefragt — sonst unterstellte die Einfuhrregel
-  // Direktversand, obwohl der Nutzer Versand aus der EU plant
-  // (Beta-Feedback EPR, 05.12.2026, Punkt B3).
-  const plannedEuStock = storageOf(answers?.details).planned.countries.some((c) => EU27.has(c));
-  if (plannedEuStock) {
-    for (const c of s.plannedMarkets) {
-      if (EU27.has(c) && !s.currentMarkets.includes(c) && !(c in byMarket)) byMarket[c] = null;
-    }
+  // Ein geplanter Markt: weder das heutige noch ein geplantes Lager sagt, wie
+  // er beliefert werden wird. Ohne eigene Antwort ist der Weg offen und wird
+  // je Zielmarkt gefragt (Beta-Feedback EPR, Punkt B3; Entscheidung der
+  // Mitgruenderin, 06.12.2026). Bis dahin unterstellte die Einfuhrregel
+  // Direktversand, sobald das heutige Lager ausserhalb der EU lag.
+  for (const c of s.plannedMarkets) {
+    if (EU27.has(c) && !s.currentMarkets.includes(c) && !(c in byMarket)) byMarket[c] = null;
   }
   return { s, stock, shipsFrom: shipsFromOfStock(stock), shipsFromByMarket: byMarket };
 }
