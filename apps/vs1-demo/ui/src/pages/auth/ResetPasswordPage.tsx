@@ -103,8 +103,8 @@ export function ResetPasswordPage() {
                             <p className="mt-2 text-body-md text-fg-secondary">{t("reset.subtitle")}</p>
 
                             {error && (
-                                <div role="alert" className="mt-5 flex items-start gap-2 rounded-lg border border-error-500/30 bg-error-bg px-4 py-2.5 text-body-xs text-fg">
-                                    <AlertTriangle size={15} className="mt-0.5 shrink-0 text-error-700 dark:text-red-300" aria-hidden /> {error}
+                                <div role="alert" className="mt-5 flex items-start gap-2 rounded-lg border border-stroke-error bg-error-bg px-4 py-2.5 text-body-xs text-fg">
+                                    <AlertTriangle size={15} className="mt-0.5 shrink-0 text-icon-error" aria-hidden /> {error}
                                 </div>
                             )}
 

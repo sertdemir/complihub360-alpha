@@ -136,7 +136,7 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
   };
 
   // warn in der Status-Skala, nicht im Gold: Gold traegt Verified Provider (Compass).
-  const FRIST_TONE = { ok: 'text-fg-brand', warn: 'text-warning-text dark:text-warning-300', err: 'text-error-700 dark:text-error-300' };
+  const FRIST_TONE = { ok: 'text-fg-brand', warn: 'text-fg-warning', err: 'text-fg-error' };
   const BALKEN_TONE = { ok: 'bg-brand', warn: 'bg-warning-500', err: 'bg-error-500' };
 
   const karte = (r: UserRequestRow & { replyOverdue?: boolean }) => {
@@ -211,7 +211,7 @@ export function AnfragenTab({ rows }: { rows: UserRequestRow[] | null }) {
   const abschnitt = (key: string, liste: UserRequestRow[], warn = false) => (
     liste.length > 0 && (
       <section>
-        <p className={`px-5 pb-1.5 pt-3.5 text-[10.5px] font-bold uppercase tracking-[0.05em] ${warn ? 'text-warning-800 dark:text-amber-300' : 'text-fg-tertiary'}`}>
+        <p className={`px-5 pb-1.5 pt-3.5 text-[10.5px] font-bold uppercase tracking-[0.05em] ${warn ? 'text-fg-warning' : 'text-fg-tertiary'}`}>
           {t(key)} · {liste.length}
         </p>
         {liste.map(karte)}

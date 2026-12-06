@@ -33,13 +33,13 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           SIZE[inputSize],
           variant === 'filled' ? 'bg-surface-secondary' : 'bg-surface',
           error
-            ? 'border-error-500 bg-error-bg focus-within:ring-2 focus-within:ring-inset focus-within:ring-error-500/40 [&_input]:placeholder:text-fg/70'
+            ? 'border-stroke-error bg-error-bg focus-within:ring-2 focus-within:ring-inset focus-within:ring-stroke-error/40 [&_input]:placeholder:text-fg/70'
             : 'border-stroke focus-within:border-stroke-focus focus-within:ring-2 focus-within:ring-inset focus-within:ring-stroke-focus/35',
           disabled && 'cursor-not-allowed bg-neutral-100 opacity-60 dark:bg-white/[0.04]',
           className,
         )}
       >
-        {leftIcon && <span className={cn('shrink-0', error ? 'text-error-500' : 'text-fg-tertiary')}>{leftIcon}</span>}
+        {leftIcon && <span className={cn('shrink-0', error ? 'text-icon-error' : 'text-fg-tertiary')}>{leftIcon}</span>}
         <input
           ref={ref}
           disabled={disabled}
@@ -47,7 +47,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           className="h-full w-full bg-transparent text-fg placeholder:text-fg-tertiary focus:outline-none disabled:cursor-not-allowed"
           {...props}
         />
-        {rightIcon && <span className={cn('shrink-0', error ? 'text-error-500' : 'text-fg-tertiary')}>{rightIcon}</span>}
+        {rightIcon && <span className={cn('shrink-0', error ? 'text-icon-error' : 'text-fg-tertiary')}>{rightIcon}</span>}
       </div>
     );
   },

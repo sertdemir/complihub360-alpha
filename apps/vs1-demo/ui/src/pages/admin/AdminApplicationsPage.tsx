@@ -164,7 +164,7 @@ export function AdminApplicationsPage() {
                               ) : a.invited_at ? (
                                 <>
                                   <span data-invited-at>Sent {stamp(a.invited_at, locale)}</span>
-                                  <span className={'block text-[12px] ' + (a.invite_expired ? 'font-semibold text-warning-800 dark:text-amber-200' : 'text-fg-tertiary')}>
+                                  <span className={'block text-[12px] ' + (a.invite_expired ? 'font-semibold text-fg-warning' : 'text-fg-tertiary')}>
                                     {a.status === 'onboarding' ? `Used ${stamp(a.redeemed_at, locale)}` : a.invite_expired ? `Link expired ${day(a.invite_expires_at, locale)}` : `Valid until ${day(a.invite_expires_at, locale)}`}
                                     {a.invite_send_count > 1 ? ` · sent ${a.invite_send_count} times` : ''}
                                   </span>
@@ -212,7 +212,7 @@ export function AdminApplicationsPage() {
                                     </p>
                                     <Textarea id="decline-reason" value={reason} onChange={(e) => setReason(e.target.value)} rows={4} maxLength={DECLINE_REASON_MAX} className="mt-2"
                                       aria-invalid={reasonError ? true : undefined} aria-describedby={reasonError ? 'decline-reason-error' : 'decline-reason-hint'} />
-                                    {reasonError && <p id="decline-reason-error" className="mt-1.5 text-[12px] text-error-700 dark:text-red-300">{reasonError}</p>}
+                                    {reasonError && <p id="decline-reason-error" className="mt-1.5 text-[12px] text-fg-error">{reasonError}</p>}
                                     <div className="mt-3 flex items-center justify-between gap-3">
                                       <span className="text-[12px] text-fg-tertiary">{reasonLength} / {DECLINE_REASON_MAX}</span>
                                       <span className="flex gap-2">

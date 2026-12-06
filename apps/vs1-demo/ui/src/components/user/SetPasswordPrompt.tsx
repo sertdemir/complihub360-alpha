@@ -169,7 +169,7 @@ export function SetPasswordPrompt() {
                     />
                     <ul aria-live="polite" className="mt-4 flex flex-col gap-1.5">
                         {ruleRows.map(({ key, label }) => (
-                            <li key={key} className={"flex items-center gap-2 text-body-xs " + (rules[key] ? "text-success-700 dark:text-success-300" : "text-fg-secondary")}>
+                            <li key={key} className={"flex items-center gap-2 text-body-xs " + (rules[key] ? "text-fg-success" : "text-fg-secondary")}>
                                 {rules[key]
                                     ? <Check size={15} strokeWidth={2.5} aria-hidden />
                                     : <Circle size={14} aria-hidden className="text-fg-tertiary" />}
@@ -179,10 +179,10 @@ export function SetPasswordPrompt() {
                         ))}
                     </ul>
                     {tried && !allOk && (
-                        <p role="alert" className="mt-3 text-body-xs text-error-700 dark:text-error-300">{t("setPassword.incomplete")}</p>
+                        <p role="alert" className="mt-3 text-body-xs text-fg-error">{t("setPassword.incomplete")}</p>
                     )}
                     {error && (
-                        <p role="alert" className="mt-3 text-body-xs text-error-700 dark:text-error-300">{t("setPassword.error")}</p>
+                        <p role="alert" className="mt-3 text-body-xs text-fg-error">{t("setPassword.error")}</p>
                     )}
                     <p className="mt-4 text-body-2xs leading-relaxed text-fg-tertiary">{t("setPassword.note")}</p>
                     {/* Enter im Feld speichert; der sichtbare Knopf sitzt im Fuss. */}

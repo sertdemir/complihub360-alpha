@@ -32,13 +32,12 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
-// status → icon + accent color. status CSS vars only carry {bg,500,700}, so for
-// the icon accent we use tailwind statics (matches Banner.tsx): -500 light, -400 dark.
+// status → icon + accent color aus color/icon/{status} (hell 500, dunkel 400).
 const STATUS: Record<ToastStatus, { Icon: LucideIcon; accent: string }> = {
-  info: { Icon: Info, accent: 'text-sky-500 dark:text-sky-400' },
-  success: { Icon: CheckCircle2, accent: 'text-emerald-500 dark:text-emerald-400' },
-  warning: { Icon: AlertTriangle, accent: 'text-amber-500 dark:text-amber-400' },
-  error: { Icon: XCircle, accent: 'text-red-500 dark:text-red-400' },
+  info: { Icon: Info, accent: 'text-icon-info' },
+  success: { Icon: CheckCircle2, accent: 'text-icon-success' },
+  warning: { Icon: AlertTriangle, accent: 'text-icon-warning' },
+  error: { Icon: XCircle, accent: 'text-icon-error' },
 };
 
 function ToastCard({ item, onClose }: { item: ToastItem; onClose: (id: number) => void }) {

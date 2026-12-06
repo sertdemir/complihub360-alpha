@@ -60,7 +60,7 @@ export function SessionRow({
               scale: at 9px it owes 4.5:1 and gave 3.01 light / 3.63 dark — it failed
               in BOTH themes, which the dark-only workspace had hidden. Now 6.66 / 4.99. */}
           {status && (
-            <span className="rounded-full border border-error-500/35 bg-error-500/10 px-2 py-[3px] text-[9px] font-semibold uppercase tracking-[0.06em] text-error-700 dark:bg-error-500/15 dark:text-error-300">
+            <span className="rounded-full border border-stroke-error bg-error-bg px-2 py-[3px] text-[9px] font-semibold uppercase tracking-[0.06em] text-fg">
               {status}
             </span>
           )}

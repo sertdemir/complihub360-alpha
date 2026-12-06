@@ -40,7 +40,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             '[&_svg]:absolute [&_.chk]:opacity-0 peer-checked:[&_.chk]:opacity-100 [&_.ind]:opacity-0 peer-indeterminate:[&_.ind]:opacity-100',
             'peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-stroke-focus',
             error
-              ? 'border-error-500'
+              ? 'border-stroke-error'
               : 'border-stroke peer-checked:border-selected peer-checked:bg-selected peer-indeterminate:border-selected peer-indeterminate:bg-selected',
           )}
         >

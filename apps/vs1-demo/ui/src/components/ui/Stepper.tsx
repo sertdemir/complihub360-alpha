@@ -62,7 +62,7 @@ function Indicator({ state, n, size }: { state: StepState; n: number; size: Step
         state === 'done' && 'bg-selected text-fg-on-selected',
         state === 'active' && cn('bg-selected text-fg-on-selected ring-selected/15', sz.ring),
         state === 'upcoming' && 'border border-stroke text-fg-tertiary',
-        state === 'error' && 'bg-red-500 text-white dark:bg-red-400',
+        state === 'error' && 'bg-error-500 text-white',
         state === 'disabled' && 'border border-stroke text-fg-tertiary opacity-50',
       )}
     >
@@ -114,7 +114,7 @@ export function Stepper({
                 className={cn(
                   'flex items-center gap-1',
                   state === 'active' && 'text-brand',
-                  state === 'error' && 'text-red-700 dark:text-red-400',
+                  state === 'error' && 'text-fg-error',
                   state === 'disabled' && 'opacity-60',
                 )}
               >
@@ -153,7 +153,7 @@ export function Stepper({
                   className={cn(
                     'font-medium',
                     sz.text,
-                    state === 'error' && 'text-red-600 dark:text-red-400',
+                    state === 'error' && 'text-fg-error',
                     state === 'disabled' && 'text-fg-tertiary opacity-60',
                     state === 'upcoming' && 'text-fg-tertiary',
                     (state === 'done' || state === 'active') && 'text-fg',
@@ -183,7 +183,7 @@ export function Stepper({
                 className={cn(
                   'mt-1.5 max-w-[110px] text-center font-medium',
                   sz.text,
-                  state === 'error' && 'text-red-600 dark:text-red-400',
+                  state === 'error' && 'text-fg-error',
                   state === 'disabled' && 'text-fg-tertiary opacity-60',
                   state === 'upcoming' && 'text-fg-tertiary',
                   (state === 'done' || state === 'active') && 'text-fg',

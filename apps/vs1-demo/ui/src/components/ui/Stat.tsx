@@ -35,8 +35,8 @@ const SIZE: Record<StatSize, { value: string; label: string }> = {
 };
 
 const TREND: Record<TrendDirection, { cls: string; Icon: LucideIcon }> = {
-  up: { cls: 'text-success-700 dark:text-emerald-400', Icon: TrendingUp },
-  down: { cls: 'text-error-700 dark:text-red-400', Icon: TrendingDown },
+  up: { cls: 'text-fg-success', Icon: TrendingUp },
+  down: { cls: 'text-fg-error', Icon: TrendingDown },
   neutral: { cls: 'text-fg-secondary', Icon: Minus },
 };
 

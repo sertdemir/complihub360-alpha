@@ -162,7 +162,7 @@ export function ChangeDrawer({ providerKey, providerName, changeId, onClose, onD
               <Textarea id="change-note" ref={noteRef} inputSize="sm" rows={3} value={note} maxLength={1000} error={noteMissing}
                 onChange={(e) => { setNote(e.target.value); if (e.target.value.trim()) setNoteMissing(false); }}
                 aria-invalid={noteMissing || undefined} aria-describedby={noteMissing ? 'change-note-error' : undefined} />
-              {noteMissing && <p id="change-note-error" role="alert" className="mt-1.5 text-[12px] leading-snug text-error-700 dark:text-red-300">Please add a note — the provider will read it.</p>}
+              {noteMissing && <p id="change-note-error" role="alert" className="mt-1.5 text-[12px] leading-snug text-fg-error">Please add a note — the provider will read it.</p>}
             </div>
           )}
         </div>

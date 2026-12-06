@@ -89,7 +89,7 @@ export function TaxIdForm({ idPrefix, initial, requestId, submitted = false, onD
         )}
       </div>
       {sent && <p role="status" className="text-[12px] leading-relaxed text-fg-secondary">{proofName ? t('application.taxId.proofAdded', { name: proofName }) : t('application.taxId.sent')}</p>}
-      {failed && <p role="alert" className="text-[12px] text-error-600">{failed}</p>}
+      {failed && <p role="alert" className="text-[12px] text-fg-error">{failed}</p>}
     </div>
   );
 }

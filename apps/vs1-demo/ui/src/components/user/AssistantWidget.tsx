@@ -133,7 +133,7 @@ export function AssistantWidget({ country }: { country?: string }) {
               <div key={i} className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
                 <div className={
                   'max-w-[88%] rounded-xl px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap ' +
-                  (m.role === 'user' ? 'bg-brand-light text-fg' : m.failed ? 'border border-error-500/30 bg-error-500/10 text-fg' : 'bg-surface-tertiary text-fg-secondary')
+                  (m.role === 'user' ? 'bg-brand-light text-fg' : m.failed ? 'border border-stroke-error bg-error-bg text-fg' : 'bg-surface-tertiary text-fg-secondary')
                 }>
                   {m.content}
                   {!!m.sources?.length && (

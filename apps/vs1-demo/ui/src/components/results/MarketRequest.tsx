@@ -106,7 +106,7 @@ const outlineBrand = 'border-stroke-brand bg-surface text-fg-brand hover:bg-bran
 function Failed() {
   const { t } = useTranslation(['common']);
   return (
-    <span role="alert" className="text-body-xs text-error-500">
+    <span role="alert" className="text-body-xs text-fg-error">
       {t('common:states.marketRequest.failed')}
     </span>
   );

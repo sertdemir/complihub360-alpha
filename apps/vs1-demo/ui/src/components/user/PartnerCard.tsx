@@ -178,7 +178,7 @@ export function PartnerCard({ provider: p, top, basis, rankBasis, onDetails, onB
                 {saved ? t('card.inSelection') : t('card.addToSelection')}
               </Button>
             )}
-            {saveFailed && <p role="alert" className="text-center text-[10.5px] text-error-700 dark:text-red-300">{t(saveFailed === 'full' ? 'card.saveFull' : 'card.saveFailed')}</p>}
+            {saveFailed && <p role="alert" className="text-center text-[10.5px] text-fg-error">{t(saveFailed === 'full' ? 'card.saveFull' : 'card.saveFailed')}</p>}
             <button
               type="button"
               onClick={onDetails}

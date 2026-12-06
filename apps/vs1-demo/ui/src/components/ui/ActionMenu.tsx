@@ -58,7 +58,7 @@ export function ActionMenu({ label, items, align = 'end', className = '' }: {
               onClick={() => { setOpen(false); i.onClick(); }}
               className={`block w-full rounded-md px-3 py-2 text-left text-[13px] transition-colors ${
                 i.danger
-                  ? 'text-error-700 hover:bg-error-bg/60 dark:text-red-300 dark:hover:bg-red-500/10'
+                  ? 'text-fg-error hover:bg-error-bg hover:text-fg'
                   : 'text-fg hover:bg-surface-secondary'
               }`}
             >

@@ -298,7 +298,7 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
                     key={k}
                     id={`answers-${k}`}
                     className={'rounded-[10px] border bg-surface transition-shadow '
-                      + (err ? 'border-error-500 ' : isOpen ? 'border-brand ' : 'border-stroke ')
+                      + (err ? 'border-stroke-error ' : isOpen ? 'border-brand ' : 'border-stroke ')
                       + (isOpen ? 'shadow-[0_8px_24px_-18px_rgba(11,21,18,0.25)]' : '')}
                   >
                     <button

@@ -23,10 +23,10 @@ import { fetchVerification, uploadEvidence, type ChecklistItem, type CoverageSta
 type CellState = CoverageStatus | 'requested';
 const CELL: Record<CellState, { tone: BadgeTone; icon: typeof CheckCircle2; color: string }> = {
   approved: { tone: 'success', icon: CheckCircle2, color: 'text-success-600' },
-  limited: { tone: 'info', icon: Info, color: 'text-info-500' },
+  limited: { tone: 'info', icon: Info, color: 'text-icon-info' },
   pending: { tone: 'neutral', icon: Clock, color: 'text-fg-tertiary' },
   requested: { tone: 'warning', icon: AlertCircle, color: 'text-warning-600' },
-  rejected: { tone: 'error', icon: XCircle, color: 'text-error-500' },
+  rejected: { tone: 'error', icon: XCircle, color: 'text-icon-error' },
   suspended: { tone: 'neutral', icon: Clock, color: 'text-fg-tertiary' },
   expired: { tone: 'neutral', icon: Clock, color: 'text-fg-tertiary' },
 };
@@ -103,7 +103,7 @@ function RequestRow({ r, serviceName, locale, onDone }: { r: EvidenceRequest; se
             {' · '}{t('verification.requests.requestedOn', { date: fmtDate(r.requested_at, locale) })}
           </p>
           <p className="mt-2 text-[13px] leading-relaxed text-fg-secondary">{r.message}</p>
-          {error && <p role="alert" className="mt-2 text-[12px] text-error-600">{error}</p>}
+          {error && <p role="alert" className="mt-2 text-[12px] text-fg-error">{error}</p>}
           {/* Die Steuer-ID ist eine Angabe, kein Upload: Land, Art, Nummer. */}
           {r.evidence_type === 'vat_id' && <TaxIdForm idPrefix={`request-${r.id}-tax`} requestId={r.id} onDone={onDone} />}
         </div>
@@ -157,7 +157,7 @@ export function VerificationPage() {
         {v && (
           <>
             {(v.open_requests.length > 0 || answered.length > 0) && (
-              <Card styleVariant="outlined" className="space-y-4 border-warning-200 p-5" data-testid="evidence-requests">
+              <Card styleVariant="outlined" className="space-y-4 border-stroke-warning p-5" data-testid="evidence-requests">
                 <div>
                   <h2 className="text-[15px] font-semibold text-fg">{t('verification.requests.title', { count: v.open_requests.length })}</h2>
                   <p className="mt-1 max-w-3xl text-[12px] leading-relaxed text-fg-tertiary">{t('verification.requests.intro')}</p>

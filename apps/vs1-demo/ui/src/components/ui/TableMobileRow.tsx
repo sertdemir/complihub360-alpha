@@ -4,17 +4,18 @@ import { cn } from '../../lib/utils';
 // ─── TableMobileRow ───────────────────────────────────────────────────────────
 // Mirrors the Compass "Table Mobile Row" (1442:777): compact 44px list row for
 // mobile — Title + Sub on the left, Value + status pill on the right. The status
-// drives the pill color (translucent bg + solid stroke + dot). For richer rows
+// drives the pill (Wahl 1A: Flaeche color/bg/{status}-light, Kontur
+// color/border/{status}, Text normal, der Punkt traegt den Ton). For richer rows
 // (multi-field) use <TableMobileCard>. Light + dark.
 
 export type MobileRowStatus = 'success' | 'error' | 'warning' | 'info' | 'neutral';
 
-const PILL: Record<MobileRowStatus, string> = {
-  success: 'bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/40 dark:text-emerald-400',
-  error: 'bg-red-500/10 border-red-500/40 text-red-700 dark:bg-red-500/15 dark:border-red-500/40 dark:text-red-400',
-  warning: 'bg-amber-500/10 border-amber-500/45 text-amber-700 dark:bg-amber-500/15 dark:border-amber-500/45 dark:text-amber-400',
-  info: 'bg-sky-500/10 border-sky-500/40 text-sky-700 dark:bg-sky-500/15 dark:border-sky-500/40 dark:text-sky-400',
-  neutral: 'bg-surface-secondary border-stroke text-fg-secondary',
+const PILL: Record<MobileRowStatus, { pill: string; dot: string }> = {
+  success: { pill: 'bg-success-bg border-stroke-success text-fg', dot: 'bg-icon-success' },
+  error: { pill: 'bg-error-bg border-stroke-error text-fg', dot: 'bg-icon-error' },
+  warning: { pill: 'bg-warning-bg border-stroke-warning text-fg', dot: 'bg-icon-warning' },
+  info: { pill: 'bg-info-bg border-stroke-info text-fg', dot: 'bg-icon-info' },
+  neutral: { pill: 'bg-surface-secondary border-stroke text-fg-secondary', dot: 'bg-fg-tertiary' },
 };
 
 export interface TableMobileRowProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
@@ -38,8 +39,8 @@ export function TableMobileRow({ title, sub, value, status, statusTone = 'neutra
       <div className="flex shrink-0 items-center gap-2.5">
         {value != null && <span className="text-[14px] font-medium text-fg">{value}</span>}
         {status != null && (
-          <span className={cn('flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-medium', PILL[statusTone])}>
-            <span className="h-[5px] w-[5px] rounded-full bg-current" />
+          <span className={cn('flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-medium', PILL[statusTone].pill)}>
+            <span className={cn('h-[5px] w-[5px] rounded-full', PILL[statusTone].dot)} aria-hidden="true" />
             {status}
           </span>
         )}

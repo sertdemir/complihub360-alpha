@@ -259,7 +259,7 @@ export function LeadsPage() {
           {toggle(t('termine.no'), issued && !shown, () => report(r, { proposalIssued: true, discountShown: false }), busy || !issued)}
         </div>
         {proposalFailed === r.id && (
-          <p role="alert" className="w-full text-right text-[11px] text-error-500">{t('termine.proposalSaveFailed')}</p>
+          <p role="alert" className="w-full text-right text-[11px] text-fg-error">{t('termine.proposalSaveFailed')}</p>
         )}
       </div>
     );
@@ -390,7 +390,7 @@ export function LeadsPage() {
           <>
             {reportOpen.length > 0 && (
               <>
-                <p className={EYEBROW + ' text-warning-800 dark:text-amber-300'}>{t('termine.reportOpen')} · {reportOpen.length}</p>
+                <p className={EYEBROW + ' text-fg-warning'}>{t('termine.reportOpen')} · {reportOpen.length}</p>
                 <div className="space-y-2.5">{reportOpen.map(card)}</div>
               </>
             )}

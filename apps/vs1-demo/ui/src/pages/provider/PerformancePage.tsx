@@ -258,7 +258,7 @@ function Trends({ data, t, locale, entered }: { data: ProviderPerformanceRespons
           ? <Button size="sm" variant="secondary" onClick={download} loading={csv === 'busy'}>{t('performance.csvExport')}</Button>
           : <Tag tone="neutral">{t('performance.csvLocked')}</Tag>}
       />
-      {csv === 'failed' && <p className="mb-2 text-[12px] text-error-700 dark:text-red-300">{t('performance.csvFailed')}</p>}
+      {csv === 'failed' && <p className="mb-2 text-[12px] text-fg-error">{t('performance.csvFailed')}</p>}
       {!data.analytics.trends ? (
         <p className="text-[13px] leading-relaxed text-fg-secondary">{t('performance.trendsLocked')}</p>
       ) : rows.length === 0 ? (
@@ -306,7 +306,7 @@ function EnforcementCard({ e, t, locale, onChanged }: { e: ProviderEnforcement; 
     setBusy(false);
   };
   return (
-    <Card styleVariant="workspace" className="space-y-3 border-warning-500/40 px-6 py-5" data-enforcement={e.action}>
+    <Card styleVariant="workspace" className="space-y-3 border-stroke-warning px-6 py-5" data-enforcement={e.action}>
       <div>
         <p className="text-[14px] font-semibold text-fg">{t(`performance.enforcement.${e.action}`)}</p>
         <p className="mt-0.5 text-[13px] leading-relaxed text-fg-secondary">
@@ -326,7 +326,7 @@ function EnforcementCard({ e, t, locale, onChanged }: { e: ProviderEnforcement; 
           <FieldError id="appeal-note" alert message={tooShort ? t('performance.appealTooShort') : null} />
           <div className="flex items-center gap-3">
             <Button size="sm" onClick={send} loading={busy}>{t('performance.appealSend')}</Button>
-            {failed && <span role="alert" className="text-[12px] text-error-700 dark:text-red-300">{t('performance.appealFailed')}</span>}
+            {failed && <span role="alert" className="text-[12px] text-fg-error">{t('performance.appealFailed')}</span>}
           </div>
         </div>
       )}

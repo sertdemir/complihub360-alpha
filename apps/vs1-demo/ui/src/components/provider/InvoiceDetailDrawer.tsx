@@ -100,7 +100,7 @@ export function InvoiceDetailDrawer({ invoice, onClose }: { invoice: Invoice | n
           </div>
 
           {invoice.status === 'failed' && (
-            <p className="rounded-lg border border-error-500/30 bg-error-500/10 px-3 py-2 text-[12px] leading-relaxed text-error-500">
+            <p className="rounded-lg border border-stroke-error bg-error-bg px-3 py-2 text-[12px] leading-relaxed text-fg">
               {t('invoiceDetail.failedNote')}
             </p>
           )}
