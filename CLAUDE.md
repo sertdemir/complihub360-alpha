@@ -117,6 +117,13 @@ Die Privacy-Architektur ist deterministisch und der AI immer vorgelagert. Detail
   Merk-Fakten → `11 Claude Memory/` (eine Notiz = ein Fakt).
 - Frontmatter wie in den Vault-Templates, Wikilinks statt Pfade.
   Keine Secrets, keine personenbezogenen Daten.
+- **Prüf-Hook aktivieren, bevor du schreibst** (Festlegung 2026-12-06): Ein
+  frischer Klon kennt den Pre-Commit-Hook des Vaults nicht. Direkt nach dem
+  Klonen im Vault-Repo einmal `git config core.hooksPath .githooks` ausführen.
+  Der Hook (`scripts/check_notes.py`) stoppt Commits mit Secrets, E-Mail-Adressen
+  außerhalb von `.notes-check.json` und nicht gefüllten Template-Feldern. Meldet
+  er einen Fehler: die Notiz korrigieren, nie mit `--no-verify` umgehen. Ein
+  GitHub-Workflow prüft jeden Push zusätzlich, aber erst danach.
 
 ---
 
