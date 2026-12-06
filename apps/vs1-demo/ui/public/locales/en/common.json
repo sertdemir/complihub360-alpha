@@ -937,6 +937,7 @@
         "default": "late surcharges + interest"
       },
       "prod-epr": {
+        "DE": "up to €100,000",
         "FR": "€7,500 per unit or tonne placed on the market (legal persons)",
         "UK": "unlimited fine; fixed penalty £1,000",
         "ES": "up to €3,500,000 (very serious infringement)",
@@ -946,6 +947,9 @@
       },
       "prod-epr-system-participation": {
         "DE": "up to €200,000 + distribution ban"
+      },
+      "prod-epr-volume-reporting": {
+        "DE": "up to €10,000"
       },
       "prod-packaging-conformity": {
         "DE": "VerpackDG §66: up to €10,000 (conformity assessment)",
@@ -962,6 +966,9 @@
       "prod-packaging-empty-space": {
         "DE": "VerpackDG §66: up to €10,000",
         "default": "national penalties under Art. 68 + withdrawal from the market"
+      },
+      "prod-packaging-sales-empty-space": {
+        "default": "national penalties under Art. 68"
       },
       "prod-packaging-format-bans": {
         "DE": "VerpackDG §66: up to €10,000; the format may no longer be placed on the market",
@@ -1466,6 +1473,7 @@
       "prod-epr-authorized-representative": "Authorized representative for packaging EPR",
       "prod-packaging-conformity": "Packaging Conformity (PPWR)",
       "prod-packaging-empty-space": "Empty Space Ratio (PPWR)",
+      "prod-packaging-sales-empty-space": "Empty Space in Sales Packaging (PPWR)",
       "prod-packaging-format-bans": "Banned Single-Use Formats (PPWR)",
       "prod-packaging-recyclability": "Design for Recycling (PPWR)",
       "prod-packaging-recycled-content": "Recycled Content in Plastic Packaging (PPWR)",
@@ -1495,6 +1503,7 @@
       "prod-epr-authorized-representative": "Where required, appoint an authorized representative for packaging EPR, for example when selling directly to end users in Germany without an establishment in Germany. The producer registers itself and names the representative in LUCID.",
       "prod-packaging-conformity": "EU declaration of conformity, technical documentation and substance limits for every packaging format placed on the EU market — shipping cartons, filler and tape included.",
       "prod-packaging-empty-space": "Grouped, transport and e-commerce packaging may not exceed a 50% empty space ratio. Filler counts as empty volume — air cushions, paper, chips and foam all count against the cap, so oversized cartons cannot be padded into compliance.",
+      "prod-packaging-sales-empty-space": "Whoever fills sales packaging keeps empty space to the minimum the packaging needs to do its job, product protection included. Filler such as paper, air cushions or foam counts as empty space. This is separate from the 50% cap for grouped, transport and e-commerce packaging.",
       "prod-packaging-format-bans": "Annex V bans specific single-use formats outright: very lightweight plastic carrier bags, plastic grouped packaging, plastic packaging for fresh produce under 1.5 kg, HORECA single portions and hotel toiletries. Member states may grant hygiene exemptions.",
       "prod-packaging-recyclability": "Packaging must reach recyclability grade A–C against the Annex II criteria; below grade C it may no longer be placed on the market. The threshold tightens to grade A or B in 2038.",
       "prod-packaging-recycled-content": "Minimum post-consumer recyclate per plastic packaging type: 30% for contact-sensitive PET and single-use beverage bottles, 10% for other contact-sensitive plastics, 35% for all other plastic packaging. Post-industrial recyclate does not count.",

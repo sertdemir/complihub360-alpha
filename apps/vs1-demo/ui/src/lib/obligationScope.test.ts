@@ -162,6 +162,7 @@ describe('EU-Standard ausserhalb der EU', () => {
     'TR/prod-packaging-conformity', 'UK/prod-packaging-conformity', 'US/prod-packaging-conformity',
     'TR/prod-packaging-empty-space', 'UK/prod-packaging-empty-space', 'US/prod-packaging-empty-space',
     'TR/prod-packaging-format-bans', 'UK/prod-packaging-format-bans', 'US/prod-packaging-format-bans',
+    'TR/prod-packaging-sales-empty-space', 'UK/prod-packaging-sales-empty-space', 'US/prod-packaging-sales-empty-space',
     'TR/prod-packaging-recyclability', 'UK/prod-packaging-recyclability', 'US/prod-packaging-recyclability',
     'TR/prod-packaging-recycled-content', 'UK/prod-packaging-recycled-content', 'US/prod-packaging-recycled-content',
     'TR/prod-packaging-reuse-targets', 'UK/prod-packaging-reuse-targets', 'US/prod-packaging-reuse-targets',

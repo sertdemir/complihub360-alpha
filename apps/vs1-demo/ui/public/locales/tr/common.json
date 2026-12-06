@@ -936,6 +936,7 @@
         "default": "gecikme zamları + faiz"
       },
       "prod-epr": {
+        "DE": "en fazla 100.000 €",
         "FR": "piyasaya sürülen birim veya ton başına 7.500 € (tüzel kişiler)",
         "UK": "sınırsız para cezası; 1.000 £ sabit ceza",
         "ES": "en fazla 3.500.000 € (çok ağır ihlal)",
@@ -945,6 +946,9 @@
       },
       "prod-epr-system-participation": {
         "DE": "en fazla 200.000 € + satış yasağı"
+      },
+      "prod-epr-volume-reporting": {
+        "DE": "en fazla 10.000 €"
       },
       "prod-packaging-conformity": {
         "DE": "VerpackDG §66: en fazla 10.000 € (uygunluk değerlendirmesi)",
@@ -961,6 +965,9 @@
       "prod-packaging-empty-space": {
         "DE": "VerpackDG §66: en fazla 10.000 €",
         "default": "68. madde uyarınca ulusal yaptırımlar + piyasadan çekme"
+      },
+      "prod-packaging-sales-empty-space": {
+        "default": "68. madde uyarınca ulusal yaptırımlar"
       },
       "prod-packaging-format-bans": {
         "DE": "VerpackDG §66: en fazla 10.000 €; format artık piyasaya sürülemez",
@@ -1466,6 +1473,7 @@
       "prod-epr-authorized-representative": "Ambalaj EPR için yetkili temsilci",
       "prod-packaging-conformity": "Ambalaj uygunluğu (PPWR)",
       "prod-packaging-empty-space": "Boş alan oranı (PPWR)",
+      "prod-packaging-sales-empty-space": "Satış ambalajında boş alan (PPWR)",
       "prod-packaging-format-bans": "Yasaklı tek kullanımlık formatlar (PPWR)",
       "prod-packaging-recyclability": "Geri dönüşüme uygun tasarım (PPWR)",
       "prod-packaging-recycled-content": "Plastik ambalajda geri dönüştürülmüş içerik (PPWR)",
@@ -1495,6 +1503,7 @@
       "prod-epr-authorized-representative": "Gerekli olduğunda ambalaj EPR için yetkili temsilci atayın; örneğin Almanya'da yerleşik olmadan Almanya'daki son kullanıcılara doğrudan satış yapıyorsanız. Üretici kaydı kendisi yapar ve yetkili temsilciyi LUCID'de belirtir.",
       "prod-packaging-conformity": "AB pazarına sunulan her ambalaj formatı için AB uygunluk beyanı, teknik dosya ve madde sınırları — sevkiyat kolileri, dolgu malzemesi ve bant dahil.",
       "prod-packaging-empty-space": "Toplu, taşıma ve e-ticaret ambalajlarında boş hacim oranı %50’yi aşamaz. Dolgu malzemesi boş hacim sayılır — hava yastığı, kâğıt, talaş ve köpük bu orana dahildir; büyük bir koli dolgu ile uyumlu hâle gelmez.",
+      "prod-packaging-sales-empty-space": "Satış ambalajını dolduran, boş alanı ambalajın işlevini yerine getirmesi için gereken asgari düzeyle sınırlar; ürünün korunması buna dahildir. Kâğıt, hava yastığı veya köpük gibi dolgu malzemesi boş alan sayılır. Bu, toplu, taşıma ve e-ticaret ambalajları için geçerli %50 sınırından ayrıdır.",
       "prod-packaging-format-bans": "Ek V belirli tek kullanımlık formatları tümüyle yasaklar: çok hafif plastik taşıma poşetleri, plastik toplu ambalajlar, 1,5 kg altı taze meyve ve sebze için plastik ambalajlar, yeme-içme sektöründe tek porsiyonluk ambalajlar ve otel kozmetikleri. Üye devletler hijyen gerekçesiyle istisna tanıyabilir.",
       "prod-packaging-recyclability": "Ambalajlar Ek II ölçütlerine göre A–C geri dönüştürülebilirlik sınıfına ulaşmalıdır; C sınıfının altındakiler artık piyasaya sürülemez. 2038’de eşik A veya B sınıfına yükselir.",
       "prod-packaging-recycled-content": "Plastik ambalaj türüne göre asgari tüketici sonrası geri dönüştürülmüş içerik: temasa duyarlı PET ve tek kullanımlık içecek şişelerinde %30, diğer temasa duyarlı plastiklerde %10, diğer tüm plastik ambalajlarda %35. Sanayi sonrası geri dönüşüm sayılmaz.",

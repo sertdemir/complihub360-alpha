@@ -936,6 +936,7 @@
         "default": "recargos por demora + intereses"
       },
       "prod-epr": {
+        "DE": "hasta 100.000 €",
         "FR": "7.500 € por unidad o tonelada comercializada (personas jurídicas)",
         "UK": "multa sin límite; sanción fija de 1.000 £",
         "ES": "hasta 3.500.000 € (infracción muy grave)",
@@ -945,6 +946,9 @@
       },
       "prod-epr-system-participation": {
         "DE": "hasta 200.000 € + prohibición de comercialización"
+      },
+      "prod-epr-volume-reporting": {
+        "DE": "hasta 10.000 €"
       },
       "prod-packaging-conformity": {
         "DE": "VerpackDG §66: hasta 10.000 € (evaluación de la conformidad)",
@@ -961,6 +965,9 @@
       "prod-packaging-empty-space": {
         "DE": "VerpackDG §66: hasta 10.000 €",
         "default": "sanciones nacionales según el art. 68 + retirada del mercado"
+      },
+      "prod-packaging-sales-empty-space": {
+        "default": "sanciones nacionales según el art. 68"
       },
       "prod-packaging-format-bans": {
         "DE": "VerpackDG §66: hasta 10.000 €; el formato ya no puede comercializarse",
@@ -1466,6 +1473,7 @@
       "prod-epr-authorized-representative": "Representante autorizado para la RAP de envases",
       "prod-packaging-conformity": "Conformidad del envase (PPWR)",
       "prod-packaging-empty-space": "Ratio de espacio vacío (PPWR)",
+      "prod-packaging-sales-empty-space": "Espacio vacío en envases de venta (PPWR)",
       "prod-packaging-format-bans": "Formatos de un solo uso prohibidos (PPWR)",
       "prod-packaging-recyclability": "Diseño para el reciclaje (PPWR)",
       "prod-packaging-recycled-content": "Contenido reciclado en envases de plástico (PPWR)",
@@ -1495,6 +1503,7 @@
       "prod-epr-authorized-representative": "Cuando sea necesario, designe un representante autorizado para la RAP de envases, por ejemplo si vende directamente a usuarios finales en Alemania sin establecimiento en Alemania. El productor se registra por sí mismo e indica al representante en LUCID.",
       "prod-packaging-conformity": "Declaración UE de conformidad, documentación técnica y límites de sustancias para cada formato de envase puesto en el mercado de la UE, incluidas cajas de envío, relleno y cinta.",
       "prod-packaging-empty-space": "Los envases colectivos, de transporte y de comercio electrónico no pueden superar una proporción de espacio vacío del 50 %. El relleno cuenta como volumen vacío: cojines de aire, papel, virutas y espuma computan, de modo que una caja sobredimensionada no se vuelve conforme rellenándola.",
+      "prod-packaging-sales-empty-space": "Quien llena envases de venta limita el espacio vacío al mínimo que el envase necesita para cumplir su función, incluida la protección del producto. El relleno, como papel, cojines de aire o espuma, cuenta como espacio vacío. Es independiente del límite del 50 % para envases colectivos, de transporte y de comercio electrónico.",
       "prod-packaging-format-bans": "El anexo V prohíbe por completo determinados formatos de un solo uso: bolsas de plástico muy ligeras, envases colectivos de plástico, envases de plástico para frutas y hortalizas frescas de menos de 1,5 kg, monodosis en hostelería y artículos de aseo de hotel. Los Estados miembros pueden conceder excepciones por higiene.",
       "prod-packaging-recyclability": "Los envases deben alcanzar la clase de reciclabilidad A–C según los criterios del anexo II; por debajo de la clase C ya no pueden comercializarse. En 2038 el umbral sube a la clase A o B.",
       "prod-packaging-recycled-content": "Contenido mínimo de reciclado posconsumo por tipo de envase plástico: 30 % para PET sensible al contacto y botellas de bebida de un solo uso, 10 % para otros plásticos sensibles al contacto y 35 % para el resto de envases plásticos. El reciclado posindustrial no cuenta.",

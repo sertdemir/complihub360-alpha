@@ -942,10 +942,14 @@ describe('POST /api/v1/search', () => {
         expect(byId['env-weee-registration']).toMatchObject({ state: 'confirmed', evidence: { supports: ['electronics'] } });
         expect(byId['env-batteries-epr']).toMatchObject({ state: 'confirmed' });
         expect(byId['corp-registration']).toMatchObject({ state: 'confirmed', evidence: { supports: ['established_in_market'] } });
-        // Die Verpackungs-Taetigkeit erledigt die Rollenfrage nicht — aber die
-        // Zeile fragt nicht noch einmal, wer verpackt (CW-F06): offen ist die
-        // fachliche Einordnung, und so heisst der Punkt jetzt auch.
-        expect(byId['prod-epr']).toMatchObject({ state: 'likely', evidence: { decides: ['packaging_assessment'] } });
+        // Deutsche Verpackungs-EPR (Vorgabe der Mitgruenderin, 06.12.2026):
+        // laufendes Geschaeft, Verkauf an Verbraucher, Versandverpackung wird
+        // hinzugefuegt — die Antworten tragen die Registrierung.
+        expect(byId['prod-epr']).toMatchObject({ state: 'confirmed', evidence: { decides: [] } });
+        // Fuer die EU-Zeilen erledigt die Verpackungs-Taetigkeit die Rollenfrage
+        // weiter nicht — die Zeile fragt aber nicht noch einmal, wer verpackt
+        // (CW-F06): offen ist die fachliche Einordnung.
+        expect(byId['prod-packaging-conformity']).toMatchObject({ state: 'likely', evidence: { decides: ['packaging_assessment'] } });
     });
 
     // 25.10.2026: businessType kommt als Geschaeftsmodell an (vorher nie —
