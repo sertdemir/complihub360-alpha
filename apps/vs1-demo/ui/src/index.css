@@ -105,6 +105,9 @@
     --color-bg-primary: 255 255 255;            /* marketing surface (screen-verified) */
     --color-bg-secondary: 250 250 250;          /* (screen-verified) */
     --color-bg-tertiary: var(--neutral-100);
+    /* Hover-Flaeche (Figma color/bg/hover, Entscheidung 06.12.2026 Variante A).
+       Light wie bisher bg/secondary; Dark hebt sich ueber die Karte statt einzusinken. */
+    --color-bg-hover: var(--neutral-50);
     --color-bg-inverse: var(--petrol-900);
     --color-bg-brand: var(--petrol-500);
     /* Hauptknopf (Button variant="primary"). Gold nur als 3px-Kante, nie als
@@ -419,6 +422,7 @@
     --color-bg-primary: 31 41 55;        /* default component / card surface — slate */
     --color-bg-secondary: 15 23 42;      /* subtle fills, table headers, deeper cards */
     --color-bg-tertiary: 42 51 64;       /* hover / nested elevation (one step up) */
+    --color-bg-hover: 42 51 64;          /* neutral/750 #2a3340 — eine Stufe ueber der Karte (#1f2937) */
     --color-bg-inverse: 255 255 255;
     --drawer-glass-bg: rgba(31, 41, 55, 0.50);  /* slate #1f2937 @ 50% — floating glass drawer */
     --color-bg-brand: 20 168 154;

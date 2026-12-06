@@ -131,7 +131,7 @@ export function MobileNav({ open, onClose, lang, logo, actions, id }: MobileNavP
       type="button"
       onClick={onClose}
       aria-label={t('header.nav.closeMenu', 'Close menu')}
-      className="grid h-11 w-11 place-items-center rounded-lg text-fg transition-colors hover:bg-surface-secondary"
+      className="grid h-11 w-11 place-items-center rounded-lg text-fg transition-colors hover:bg-surface-hover"
     >
       <X size={22} aria-hidden />
     </button>
@@ -191,7 +191,7 @@ export function MobileNav({ open, onClose, lang, logo, actions, id }: MobileNavP
                   data-autofocus
                   tabIndex={-1}
                   aria-label={t('header.nav.back', 'Back')}
-                  className="-ml-2.5 grid h-11 w-11 place-items-center rounded-lg text-fg transition-colors hover:bg-surface-secondary"
+                  className="-ml-2.5 grid h-11 w-11 place-items-center rounded-lg text-fg transition-colors hover:bg-surface-hover"
                 >
                   <ArrowLeft size={22} aria-hidden />
                 </button>
@@ -233,7 +233,7 @@ export function MobileNav({ open, onClose, lang, logo, actions, id }: MobileNavP
                             type="button"
                             onClick={() => setLevel(link.sheet === 'areas' ? 'areas' : 'markets')}
                             aria-expanded={false}
-                            className={`${ROW} ${active ? 'bg-selected/10' : 'hover:bg-surface-secondary'}`}
+                            className={`${ROW} ${active ? 'bg-selected/10' : 'hover:bg-surface-hover'}`}
                           >
                             <span className={`${ROW_LABEL} ${active ? 'text-fg-brand' : 'text-fg'}`}>{label}</span>
                             <span className="text-body-xs font-medium text-fg-tertiary">{count}</span>
@@ -247,7 +247,7 @@ export function MobileNav({ open, onClose, lang, logo, actions, id }: MobileNavP
                           to={href(`/${link.to}`)}
                           onClick={onClose}
                           aria-current={active ? 'page' : undefined}
-                          className={`${ROW} ${active ? 'bg-selected/10' : 'hover:bg-surface-secondary'}`}
+                          className={`${ROW} ${active ? 'bg-selected/10' : 'hover:bg-surface-hover'}`}
                         >
                           <span className={`${ROW_LABEL} ${active ? 'text-fg-brand' : 'text-fg'}`}>{label}</span>
                           <ChevronRight size={18} aria-hidden className={active ? 'text-fg-brand' : 'text-fg-tertiary'} />
@@ -276,7 +276,7 @@ export function MobileNav({ open, onClose, lang, logo, actions, id }: MobileNavP
                             to={to}
                             onClick={onClose}
                             aria-current={pathname === to ? 'page' : undefined}
-                            className="flex items-start gap-3 border-b border-stroke-subtle px-5 py-3.5 transition-colors hover:bg-surface-secondary"
+                            className="flex items-start gap-3 border-b border-stroke-subtle px-5 py-3.5 transition-colors hover:bg-surface-hover"
                           >
                             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-brand-light text-fg-brand">
                               <Icon size={20} />
@@ -320,7 +320,7 @@ export function MobileNav({ open, onClose, lang, logo, actions, id }: MobileNavP
                             to={to}
                             onClick={onClose}
                             aria-current={pathname === to ? 'page' : undefined}
-                            className="flex items-center gap-3 border-b border-stroke-subtle px-5 py-2.5 transition-colors hover:bg-surface-secondary"
+                            className="flex items-center gap-3 border-b border-stroke-subtle px-5 py-2.5 transition-colors hover:bg-surface-hover"
                           >
                             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-brand-light text-fg-brand">
                               <Globe size={20} />

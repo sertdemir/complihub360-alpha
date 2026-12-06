@@ -150,7 +150,7 @@ export function AdminApplicationsPage() {
                         <Fragment key={a.id}>
                           <tr className="border-t border-stroke-subtle align-top" data-application={a.id} data-status={a.status}>
                             <td className="py-3 pl-4">
-                              <button type="button" aria-expanded={isOpen} aria-label={`${isOpen ? 'Hide' : 'Show'} details for ${a.firm}`} onClick={() => setOpen(isOpen ? null : a.id)} className="grid h-7 w-7 place-items-center rounded-md text-fg-tertiary transition-colors hover:bg-surface-secondary hover:text-fg">
+                              <button type="button" aria-expanded={isOpen} aria-label={`${isOpen ? 'Hide' : 'Show'} details for ${a.firm}`} onClick={() => setOpen(isOpen ? null : a.id)} className="grid h-7 w-7 place-items-center rounded-md text-fg-tertiary transition-colors hover:bg-surface-hover hover:text-fg">
                                 {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                               </button>
                             </td>

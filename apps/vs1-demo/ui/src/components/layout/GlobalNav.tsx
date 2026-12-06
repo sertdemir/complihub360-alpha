@@ -17,7 +17,7 @@ import { HEADER_NAV_LINKS } from './navLinks';
 
 const menuItemClass = (active: boolean) =>
   `flex items-center gap-1 px-2 desktop-l:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-    active ? 'text-selected bg-selected/10' : 'text-fg-secondary hover:text-fg hover:bg-surface-secondary'
+    active ? 'text-selected bg-selected/10' : 'text-fg-secondary hover:text-fg hover:bg-surface-hover'
   }`;
 
 const HIDDEN_PATHS = ['/login', '/register', '/provider-apply', '/provider-invite', '/verify-email', '/beta-agreement', '/reset-password'];
@@ -163,7 +163,7 @@ export function GlobalNav() {
           ) : (
             <>
               <button
-                className="text-fg-secondary hover:text-fg text-xs font-semibold px-2 md:px-3 py-1.5 rounded-lg hover:bg-surface-secondary transition-colors whitespace-nowrap"
+                className="text-fg-secondary hover:text-fg text-xs font-semibold px-2 md:px-3 py-1.5 rounded-lg hover:bg-surface-hover transition-colors whitespace-nowrap"
                 onClick={() => navTo('/login')}
               >
                 {t('header.login', 'Log in')}

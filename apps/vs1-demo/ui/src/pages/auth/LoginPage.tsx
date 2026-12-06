@@ -72,7 +72,7 @@ function GoogleButton({ onClick }: { onClick: () => void }) {
             <button
                 type="button"
                 onClick={onClick}
-                className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-stroke bg-surface px-5 py-3 text-body-sm font-semibold text-fg transition-colors hover:bg-surface-secondary"
+                className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-stroke bg-surface px-5 py-3 text-body-sm font-semibold text-fg transition-colors hover:bg-surface-hover"
             >
                 <GoogleIcon /> {t("login.continueWithGoogle")}
             </button>
@@ -510,7 +510,7 @@ export function LoginPage() {
                             <button
                                 type="button"
                                 onClick={handleMagicLink}
-                                className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-stroke bg-surface px-5 py-3 text-body-sm font-semibold text-fg transition-colors hover:bg-surface-secondary"
+                                className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-stroke bg-surface px-5 py-3 text-body-sm font-semibold text-fg transition-colors hover:bg-surface-hover"
                             >
                                 <Mail size={16} aria-hidden /> {t("login.user.sendLinkInstead")}
                             </button>

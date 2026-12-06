@@ -104,7 +104,7 @@ export function NotificationsPage() {
                   const { title, body } = partnerNotificationText(t, n, locale);
                   return (
                     <button key={n.id} type="button" onClick={() => open(n)}
-                      className="flex w-full items-start gap-3 border-t border-stroke px-5 py-3 text-left transition-colors hover:bg-surface-secondary">
+                      className="flex w-full items-start gap-3 border-t border-stroke px-5 py-3 text-left transition-colors hover:bg-surface-hover">
                       <span className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', n.unread ? 'bg-fg-brand' : 'bg-transparent')} aria-label={n.unread ? t('notifications.chipUnread') : undefined} />
                       <span className="min-w-0 flex-1">
                         <span className="block text-[14px] font-semibold text-fg">{title}</span>

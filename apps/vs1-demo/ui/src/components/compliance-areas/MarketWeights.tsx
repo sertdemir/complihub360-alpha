@@ -111,7 +111,7 @@ export function MarketWeights({ profile }: Props) {
                     className={`group flex items-center gap-4 py-3.5 pr-5 transition-colors sm:gap-5 ${
                       top
                         ? 'border-l-[3px] border-accent-500 bg-brand-light/50 pl-[calc(1.375rem-3px)] dark:bg-white/[0.05]'
-                        : 'pl-[1.375rem] hover:bg-surface-secondary dark:hover:bg-white/[0.03]'
+                        : 'pl-[1.375rem] hover:bg-surface-hover'
                     }`}
                   >
                     <span

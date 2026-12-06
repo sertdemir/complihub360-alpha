@@ -400,7 +400,7 @@ export function NavMenuItem({
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus focus-visible:ring-offset-1',
           // 44px minimum hit target, per the Compass accessibility standard.
           dense ? 'min-h-[44px] items-center px-3 py-2.5' : 'min-h-[44px] p-2 pr-3',
-          isCurrent ? 'bg-selected/10' : 'hover:bg-surface-secondary',
+          isCurrent ? 'bg-selected/10' : 'hover:bg-surface-hover',
           className,
         )}
         {...rest}
@@ -567,7 +567,7 @@ export function NavMenuAction({
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus focus-visible:ring-offset-1',
           tone === 'danger'
             ? 'text-error-700 hover:bg-error-bg dark:text-error-300 dark:hover:bg-error-800/70'
-            : 'text-fg hover:bg-surface-secondary',
+            : 'text-fg hover:bg-surface-hover',
           className,
         )}
         {...rest}

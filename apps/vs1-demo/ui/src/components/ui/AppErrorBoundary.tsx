@@ -61,7 +61,7 @@ export class AppErrorBoundary extends React.Component<{ children: React.ReactNod
             </button>
             <a
               href={`/${lang}`}
-              className="rounded-lg border border-stroke bg-surface px-4 py-2.5 text-body-sm font-semibold text-fg transition-colors hover:bg-surface-secondary"
+              className="rounded-lg border border-stroke bg-surface px-4 py-2.5 text-body-sm font-semibold text-fg transition-colors hover:bg-surface-hover"
             >
               {t('home')}
             </a>

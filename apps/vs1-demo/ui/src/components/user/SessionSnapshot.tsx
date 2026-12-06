@@ -172,7 +172,7 @@ function TaskChip({ status, busy, onSet }: {
               role="option"
               aria-selected={s === status}
               onClick={() => { setOpen(false); if (s !== status) onSet(s); }}
-              className={'flex w-full items-center gap-2 px-3 py-1.5 text-left text-body-2xs transition-colors hover:bg-surface-secondary '
+              className={'flex w-full items-center gap-2 px-3 py-1.5 text-left text-body-2xs transition-colors hover:bg-surface-hover '
                 + (s === status ? 'font-bold text-fg' : 'text-fg-secondary')}
             >
               {t(`snapshot.task.${s}`)}

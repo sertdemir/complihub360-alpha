@@ -54,7 +54,7 @@ export function MobileSortBar({
               'inline-flex items-center gap-1.5 rounded-full border px-3 py-[7px] text-[13px] font-semibold leading-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-stroke-brand focus-visible:ring-offset-2',
               isActive
                 ? 'border-stroke-brand bg-brand-light text-fg-brand'
-                : 'border-stroke bg-surface text-fg-secondary hover:bg-surface-secondary hover:text-fg',
+                : 'border-stroke bg-surface text-fg-secondary hover:bg-surface-hover hover:text-fg',
             )}
           >
             {opt.label}

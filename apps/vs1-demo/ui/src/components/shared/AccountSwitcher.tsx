@@ -88,7 +88,7 @@ function Switcher() {
                     type="button"
                     disabled={active || busy !== null}
                     onClick={() => switchTo(a)}
-                    className={`flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left ${active ? 'bg-selected/10' : 'hover:bg-surface-secondary'} disabled:cursor-default`}
+                    className={`flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left ${active ? 'bg-selected/10' : 'hover:bg-surface-hover'} disabled:cursor-default`}
                   >
                     <span className="w-[58px] shrink-0 rounded-md border border-stroke px-1.5 py-[1px] text-center text-[11px] font-semibold text-fg-secondary">{ROLE_LABEL[a.role]}</span>
                     <span className="min-w-0 flex-1 truncate text-fg">{label(a)}</span>
@@ -99,7 +99,7 @@ function Switcher() {
             })}
           </ul>
           {note && <p className="px-2 pt-2 text-[12px] text-fg-error">{note}</p>}
-          <button type="button" onClick={addAccount} className="mt-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-fg-brand hover:bg-surface-secondary">
+          <button type="button" onClick={addAccount} className="mt-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-fg-brand hover:bg-surface-hover">
             <Plus size={14} /> Weiteres Konto anmelden
           </button>
           <p className="px-2 pb-1 pt-1 text-[11px] leading-snug text-fg-tertiary">Gemerkt werden nur Konten, mit denen du dich in diesem Browser angemeldet hast. Zum Wechseln nicht abmelden: Abmelden widerruft die Sitzung und entfernt das Konto aus der Liste.</p>

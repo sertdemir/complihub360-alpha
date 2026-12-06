@@ -43,7 +43,7 @@ export function Pagination({
           type="button"
           onClick={() => go(page - 1)}
           disabled={page <= 1}
-          className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-[13px] font-medium text-fg-secondary transition-colors hover:bg-surface-secondary hover:text-fg disabled:pointer-events-none disabled:opacity-40"
+          className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-[13px] font-medium text-fg-secondary transition-colors hover:bg-surface-hover hover:text-fg disabled:pointer-events-none disabled:opacity-40"
         >
           <ChevronLeft size={16} /> Prev
         </button>
@@ -54,7 +54,7 @@ export function Pagination({
           type="button"
           onClick={() => go(page + 1)}
           disabled={page >= totalPages}
-          className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-[13px] font-medium text-fg-secondary transition-colors hover:bg-surface-secondary hover:text-fg disabled:pointer-events-none disabled:opacity-40"
+          className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-[13px] font-medium text-fg-secondary transition-colors hover:bg-surface-hover hover:text-fg disabled:pointer-events-none disabled:opacity-40"
         >
           Next <ChevronRight size={16} />
         </button>
@@ -100,7 +100,7 @@ export function Pagination({
         onClick={() => go(page - 1)}
         disabled={page <= 1}
         aria-label="Previous page"
-        className={cn(cell, 'text-fg-secondary hover:bg-surface-secondary hover:text-fg disabled:pointer-events-none disabled:opacity-40')}
+        className={cn(cell, 'text-fg-secondary hover:bg-surface-hover hover:text-fg disabled:pointer-events-none disabled:opacity-40')}
       >
         <ChevronLeft size={16} />
       </button>
@@ -113,7 +113,7 @@ export function Pagination({
             type="button"
             onClick={() => go(it)}
             aria-current={it === page ? 'page' : undefined}
-            className={cn(cell, it === page ? 'bg-selected text-fg-on-selected' : 'text-fg-secondary hover:bg-surface-secondary hover:text-fg')}
+            className={cn(cell, it === page ? 'bg-selected text-fg-on-selected' : 'text-fg-secondary hover:bg-surface-hover hover:text-fg')}
           >
             {it}
           </button>
@@ -124,7 +124,7 @@ export function Pagination({
         onClick={() => go(page + 1)}
         disabled={page >= totalPages}
         aria-label="Next page"
-        className={cn(cell, 'text-fg-secondary hover:bg-surface-secondary hover:text-fg disabled:pointer-events-none disabled:opacity-40')}
+        className={cn(cell, 'text-fg-secondary hover:bg-surface-hover hover:text-fg disabled:pointer-events-none disabled:opacity-40')}
       >
         <ChevronRight size={16} />
       </button>
