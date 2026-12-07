@@ -1206,7 +1206,32 @@
       "post": "."
     },
     "lead": "Use el recorrido completo o solo el apoyo que necesite. Usted decide qué pasa después.",
-    "heroListTitle": "Los cinco pasos",
+    "example": {
+      "badge": "Ejemplo",
+      "label": "Ejemplo: una pregunta en su camino hacia la acción",
+      "steps": [
+        {
+          "kicker": "Su pregunta",
+          "body": "«¿Qué se aplica a nuestra tienda online en Austria?»"
+        },
+        {
+          "kicker": "Evaluar",
+          "body": "Su Risk Map: seis obligaciones, cada una con su fuente y su prioridad."
+        },
+        {
+          "kicker": "Decidir",
+          "body": "Cuatro las resuelve usted; para dos, busca apoyo."
+        },
+        {
+          "kicker": "Emparejar",
+          "body": "Tres proveedores adecuados, anónimos, ordenados por afinidad."
+        },
+        {
+          "kicker": "Actuar",
+          "body": "Cita elegida. Antes ve qué se compartirá."
+        }
+      ]
+    },
     "stages": [
       {
         "kicker": "Preguntar",

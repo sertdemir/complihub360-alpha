@@ -1206,7 +1206,32 @@
       "post": " uzanan daha net bir yol."
     },
     "lead": "Yolun tamamını ya da yalnızca ihtiyacınız olan desteği kullanın. Sonra ne olacağına siz karar verirsiniz.",
-    "heroListTitle": "Beş adım",
+    "example": {
+      "badge": "Örnek",
+      "label": "Örnek: harekete geçme yolunda bir soru",
+      "steps": [
+        {
+          "kicker": "Sorunuz",
+          "body": "“Avusturya’daki online mağazamız için neler geçerli?”"
+        },
+        {
+          "kicker": "Değerlendirin",
+          "body": "Risk Map’iniz: her biri kaynağı ve önceliğiyle altı yükümlülük."
+        },
+        {
+          "kicker": "Karar verin",
+          "body": "Dördünü kendiniz halledersiniz, ikisi için destek alırsınız."
+        },
+        {
+          "kicker": "Eşleştirin",
+          "body": "Uygun üç sağlayıcı; anonim, uyuma göre sıralı."
+        },
+        {
+          "kicker": "Harekete geçin",
+          "body": "Randevu seçildi. Neyin paylaşılacağını önceden görürsünüz."
+        }
+      ]
+    },
     "stages": [
       {
         "kicker": "Sorun",

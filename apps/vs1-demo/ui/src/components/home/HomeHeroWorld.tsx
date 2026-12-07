@@ -17,6 +17,7 @@ import { Button, outlineBrandClass } from '../ui/Button';
 import { Stagger, StaggerItem } from '../providers/SectionHeading';
 import { CARD_GLOW_DELAY, HeroSourceFlow, HeroWorldBackdrop } from './HeroWorldMap';
 import { COVERAGE_COUNTS } from '../../lib/coverage';
+import { BlurWords, EASE_OUT, GoldMarker, markerDelayFor } from './HeroMotion';
 
 // ─── S1 — Hero (Layout 1 mit Variante C, Abnahme 2026-12-06) ──────────────────
 // Canvas "Startseiten-Hero" → Figma 0tJtkBs5hsgswwBi9m1slJ / 4583:10521.
@@ -43,31 +44,7 @@ const PROMISE_ICONS: LucideIcon[] = [FileText, Users, CheckCircle2, Headset];
 // hairlines between the five proofs carry the rhythm instead.
 const PROOF_COUNT = 5;
 
-const WORD_STAGGER = 0.07;
-const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const ROLL_MS = 3000;
-
-/** Words slide in out of a 12 px blur, one after another. */
-function BlurWords({ text, from, reduced }: { text: string; from: number; reduced: boolean }) {
-  const words = text.split(' ');
-  return (
-    <>
-      {words.map((w, i) => (
-        <span key={`${w}-${i}`}>
-          <motion.span
-            className="inline-block"
-            initial={reduced ? false : { opacity: 0, y: 18, filter: 'blur(12px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ delay: (from + i) * WORD_STAGGER, duration: 0.6, ease: EASE_OUT }}
-          >
-            {w}
-          </motion.span>
-          {i < words.length - 1 ? ' ' : null}
-        </span>
-      ))}
-    </>
-  );
-}
 
 function AskForm({ reduced, className = '' }: { reduced: boolean; className?: string }) {
   const { t } = useTranslation('home');
@@ -166,7 +143,7 @@ export function HomeHeroWorld() {
   const line2 = t('heroWorld.title.line2');
   const line1Words = line1.split(' ').length;
   const line2Words = line2.split(' ').length;
-  const markerDelay = (line1Words + line2Words) * WORD_STAGGER + 0.2;
+  const markerDelay = markerDelayFor(line1Words + line2Words);
 
   return (
     <section className="bg-surface">
@@ -194,24 +171,7 @@ export function HomeHeroWorld() {
                 <span className="relative inline-block pb-2 text-fg-accent-emphasis desktop-m:whitespace-nowrap">
                   <BlurWords text={line2} from={line1Words} reduced={reduced} />
                   {/* Gold marker under the whole sentence (Nutzerwunsch 2026-12-06). */}
-                  <svg
-                    aria-hidden
-                    viewBox="0 0 600 12"
-                    preserveAspectRatio="none"
-                    className="absolute -bottom-1 left-0 hidden h-3 w-full lg:block"
-                    fill="none"
-                  >
-                    <motion.path
-                      d="M3 8 C 140 3, 330 10, 597 5"
-                      stroke="#D4AF37"
-                      strokeWidth={3}
-                      strokeLinecap="round"
-                      vectorEffect="non-scaling-stroke"
-                      initial={reduced ? false : { pathLength: 0 }}
-                      animate={{ pathLength: 1 }}
-                      transition={{ delay: markerDelay, duration: 1.2, ease: [0.65, 0, 0.35, 1] }}
-                    />
-                  </svg>
+                  <GoldMarker delay={markerDelay} reduced={reduced} />
                 </span>
               </h1>
               <motion.div

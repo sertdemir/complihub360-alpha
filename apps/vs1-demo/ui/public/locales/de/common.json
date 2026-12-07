@@ -1206,7 +1206,32 @@
       "post": "."
     },
     "lead": "Nutzen Sie den ganzen Weg oder nur die Unterstützung, die Sie brauchen. Sie entscheiden, was als Nächstes passiert.",
-    "heroListTitle": "Die fünf Schritte",
+    "example": {
+      "badge": "Beispiel",
+      "label": "Beispiel: eine Frage auf ihrem Weg zum Handeln",
+      "steps": [
+        {
+          "kicker": "Ihre Frage",
+          "body": "„Was gilt für unseren Onlineshop in Österreich?“"
+        },
+        {
+          "kicker": "Einschätzen",
+          "body": "Ihre Risk Map: sechs Pflichten, jede mit Quelle und Priorität."
+        },
+        {
+          "kicker": "Entscheiden",
+          "body": "Vier erledigen Sie selbst, für zwei holen Sie Unterstützung."
+        },
+        {
+          "kicker": "Matchen",
+          "body": "Drei passende Anbieter, anonym, nach Passung sortiert."
+        },
+        {
+          "kicker": "Handeln",
+          "body": "Termin gewählt. Vorher sehen Sie, was geteilt wird."
+        }
+      ]
+    },
     "stages": [
       {
         "kicker": "Fragen",
