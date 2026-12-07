@@ -1774,11 +1774,11 @@
     },
     "contact": {
       "title": "İletişim · CompliHub360",
-      "description": "Konuya göre ayrılmış dört yol: değerlendirme, fiyatlar, sağlayıcı olarak listelenmek ve veri koruma. Yanıtı bir insan yazar; her yolun süresi yanında yazar."
+      "description": "Konuya göre ayrılmış dört yol: değerlendirme, fiyatlar, sağlayıcı olarak listelenmek ve veri koruma. Yanıtı bir insan yazar; her yolun yanıt süresi yanında belirtilir."
     },
     "providerApply": {
       "title": "Sağlayıcı olun · CompliHub360",
-      "description": "CompliHub360 sağlayıcı ağına başvurun. Her başvuruyu elle inceliyoruz, başvuru ücretsizdir ve üç iş günü içinde yanıt alırsınız."
+      "description": "CompliHub360 sağlayıcı ağına başvurun. Her başvuruyu tek tek inceliyoruz, başvuru ücretsizdir ve üç iş günü içinde yanıt alırsınız."
     },
     "privacy": {
       "title": "Gizlilik politikası · CompliHub360",

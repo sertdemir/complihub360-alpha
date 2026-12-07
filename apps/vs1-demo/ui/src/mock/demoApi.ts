@@ -1187,12 +1187,192 @@ function p2Queue() {
   return { ok: true, rows, counts: { total: rows.length, high: rows.filter((r) => r.risk === 'high').length, applications: rows.filter((r) => r.kind === 'application').length } };
 }
 function p2ReviewDossier(key: string) {
+  const spec = DOSSIERS[key];
+  if (spec) return buildDossier(spec());
   if (key !== 'dahlmann-cpa') return { __status: 404, errorCode: 'NOT_FOUND', message: 'Provider not found' };
   const p = p2Provider();
   return { ok: true, provider: p, confidential: p2Confidential(), has_dashboard_user: true, services: p2Services(), matrix: p2Matrix(), checklist: p2Checklist(), evidence: p2Evidence(true),
     registry: { vat: { vat_id: p.vat_id, status: p.vat_id_status, checked_at: p.vat_id_checked_at } }, agreements: p2Agreements(), required_agreements: ['provider_agreement', 'privacy_notice', 'billing_authorization'],
     open_requests: p2Requests(), gate: p2Gate(), history: p2History() };
 }
+
+// ─── Weitere Dossiers der Review-Queue (UI-Check 2026-11-29, Befund 16) ──────
+// Bis 07.12.2026 kannte der Mock nur das Dossier von `dahlmann-cpa`; die
+// übrigen fünf Queue-Zeilen mit „Review“/„Open“ endeten auf „Provider not
+// found“. Jedes Dossier zeigt den Stand, den seine Queue-Zeile ankündigt.
+// Alle Firmen, Personen, Adressen und Kennungen sind erfunden.
+type DossierSvc = { code: string; name: string; min: number; max: number; basis: string; status: string; cells: Array<[string, string, string | null]> };
+type DossierEv = { type: string; source: 'document' | 'registry_check'; result: string; name?: string; identifier?: string; days: number; expires?: string | null; countries?: string[]; areas?: string[]; notes?: string | null; authority?: string | null };
+type DossierSpec = {
+  n: number; provider: Record<string, unknown> & { provider_key: string; name: string; lifecycle_status: string };
+  confidential: Record<string, string | null>; services: DossierSvc[]; evidence: DossierEv[];
+  checklist: Array<[string, string | null, string | null, boolean]>; agreements: string[]; signer: string;
+  requests?: Array<{ type: string; country: string; message: string; days: number }>;
+  gate: { missing: string[] }; history: Array<[string, string, string | null, string | null, string | null, 'reviewer' | 'provider' | 'system', string]>;
+};
+function buildDossier(s: DossierSpec) {
+  const id = (k: number) => uuid(s.n * 100 + k, 6);
+  const ev = s.evidence.map((e, i) => ({
+    id: id(20 + i), evidence_type: e.type, source: e.source, result: e.result, original_name: e.name ?? null, size_bytes: e.name ? 380_000 + i * 90_000 : null,
+    upload_confirmed: true, uploaded_at: e.source === 'document' ? iso(e.days, 10, 15 + i) : null, identifier: e.identifier ?? null, expires_at: e.expires ?? null,
+    supports_countries: e.countries ?? [], supports_service_codes: e.areas ?? [], reviewer_notes: e.notes ?? null,
+    reviewed_at: e.result === 'received' ? null : iso(e.days + 1, 11, i), issuing_authority: e.authority ?? null, covered_entity: s.provider.name,
+    registry_reference: e.source === 'registry_check' ? `vies:${String(s.provider.vat_id ?? '').slice(0, 2)}:${iso(e.days).slice(0, 10)}` : null,
+    download_url: e.source === 'document' ? `https://storage.mock/signed/${e.name}?token=mock` : null, download_expires_in_sec: e.source === 'document' ? 600 : null,
+  }));
+  const licence = (area: string, country: string) => {
+    if (!REGULATED.includes(area)) return { required: false, state: 'not_required' as const, expires_at: null };
+    const hits = ev.filter((e) => e.evidence_type === 'professional_licence' && (e.supports_service_codes as string[]).includes(area) && (e.supports_countries as string[]).includes(country));
+    const ok = hits.find((e) => e.result === 'reviewed' || e.result === 'independently_verified');
+    if (ok) return { required: true, state: 'reviewed' as const, expires_at: ok.expires_at };
+    const waiting = hits.filter((e) => e.result === 'received');
+    if (waiting.length) return { required: true, state: 'received' as const, expires_at: null, evidence_ids: waiting.map((e) => e.id) };
+    return { required: true, state: 'missing' as const, expires_at: null };
+  };
+  const services = s.services.map((sv, i) => ({
+    id: id(1 + i), service_code: sv.code, service_name: sv.name, description: null, pricing_model: 'project', price_min: sv.min, price_max: sv.max, currency: 'EUR', pricing_basis: sv.basis,
+    response_time_hours: 48, completion_days_estimate: 10, capacity_status: 'open', status: sv.status,
+    coverage: sv.cells.map(([cc, status, limits], j) => ({ id: id(10 + i * 4 + j), service_id: id(1 + i), country_code: cc, jurisdiction_code: null, status, limitations: limits, approved_at: status === 'approved' ? iso(-30 - j, 11, 0) : null, expires_at: null })),
+  }));
+  const matrix = services.map((sv) => {
+    const area = sv.service_code.split('.')[0]!;
+    return { service_id: sv.id, service_code: sv.service_code, service_name: sv.service_name, status: sv.status, regulated: REGULATED.includes(area),
+      cells: sv.coverage.map((c) => ({ coverage_id: c.id, country_code: c.country_code, jurisdiction_code: null, status: c.status, limitations: c.limitations, approved_at: c.approved_at, expires_at: c.expires_at, licence: licence(area, c.country_code) })) };
+  });
+  const evidenceFor = (type: string, country: string | null) => ev.find((e) => e.evidence_type === type && (!country || (e.supports_countries as string[]).includes(country)))?.id ?? null;
+  const cells = matrix.flatMap((m) => m.cells);
+  return {
+    ok: true, provider: s.provider, confidential: s.confidential, has_dashboard_user: true, services, matrix,
+    checklist: s.checklist.map(([type, area, country, required]) => {
+      const evId = evidenceFor(type, country);
+      const e = ev.find((x) => x.id === evId);
+      const state = !e ? 'missing' : e.result === 'independently_verified' ? 'reviewed' : e.result;
+      return { type, source: type === 'vat_id' || type === 'representative_identity' ? 'registry_check' : 'document', service_code: area, country_code: country, required_for_submit: required, state, evidence_id: evId };
+    }),
+    evidence: ev,
+    registry: { vat: { vat_id: (s.provider.vat_id as string) ?? null, status: (s.provider.vat_id_status as string) ?? null, checked_at: (s.provider.vat_id_checked_at as string) ?? null } },
+    agreements: s.agreements.map((t, i) => ({ agreement_type: t, version: '2026-09', language: 'en', accepted_at: s.history.at(-1)![6], accepted_by_name: s.signer })),
+    required_agreements: ['provider_agreement', 'privacy_notice', 'billing_authorization'],
+    open_requests: (s.requests ?? []).map((r, i) => ({ id: id(60 + i), evidence_type: r.type, service_id: null, country_code: r.country, message: r.message, status: 'open', requested_at: iso(r.days, 14, 0) })),
+    gate: { ok: s.gate.missing.length === 0, missing: s.gate.missing, target: cells.every((c) => c.status === 'approved') ? 'active' : 'limited',
+      approved_cells: cells.filter((c) => c.status === 'approved').length, total_cells: cells.length, allowance: null,
+      billing: { ready: Boolean(s.provider.billing_ready), blocks_chargeable_booking: s.provider.billing_ready ? [] : ['not_ready', ...((s.provider.billing_block_reasons as string[]) ?? [])] } },
+    history: s.history.map(([subject, action, from, to, reason, actor, when], i) => ({ id: id(80 + i), subject, subject_id: null, action, from, to, reason, actor_kind: actor, created_at: when })),
+  };
+}
+const prov = (key: string, name: string, extra: Record<string, unknown> & { lifecycle_status: string }) => ({ provider_key: key, name, work_mode: null, lifecycle_status_reason: null, ...extra });
+const DOSSIERS: Record<string, () => DossierSpec> = {
+  // Neu eingereicht, regulierter Bereich (Recht): Zulassung ES liegt vor, aber
+  // noch ungeprüft; für PT fehlt sie. Daher „High“ in der Queue.
+  'lex-iberia': () => ({
+    n: 1, signer: 'Lucía Ferrer',
+    provider: prov('lex-iberia', 'Lex Iberia Abogados, S.L.P.', { website_url: 'https://lex-iberia.example', contact_email: 'alta@lex-iberia.example', languages: ['es', 'en', 'pt'], region: 'Madrid', active_since: 2011, vat_id: 'ESB00000001', vat_id_status: 'valid', vat_id_checked_at: iso(-1, 10, 40), billing_country: 'ES', lifecycle_status: 'submitted', lifecycle_status_since: iso(-1, 11, 0), billing_ready: false, billing_block_reasons: ['no_payment_method'] }),
+    confidential: { entity_type: 'S.L.P.', registration_number: 'Registro Mercantil de Madrid, hoja M-000001', registered_address: 'Calle Ejemplo 1, 28001 Madrid', operating_address: null, tax_number: null, representative_name: 'Lucía Ferrer', representative_title: 'Socia directora', insurance_provider: 'Mapfre', insurance_type: 'Responsabilidad civil profesional', insurance_valid_until: '2027-05-31' },
+    services: [{ code: 'legal-advisory.terms', name: 'AGB und Widerruf für Online-Shops', min: 900, max: 1800, basis: 'je Paket', status: 'pending_verification', cells: [['ES', 'pending', null], ['PT', 'pending', null]] }],
+    evidence: [
+      { type: 'incorporation', source: 'document', result: 'received', name: 'Nota-simple-Registro-Mercantil.pdf', identifier: 'M-000001', days: -1 },
+      { type: 'vat_id', source: 'registry_check', result: 'independently_verified', identifier: 'ESB00000001', days: -1, notes: 'VIES valid' },
+      { type: 'insurance', source: 'document', result: 'received', name: 'Poliza-RC-2027.pdf', days: -1, expires: '2027-05-31' },
+      { type: 'professional_licence', source: 'document', result: 'received', name: 'Colegiacion-ICAM.pdf', days: -1, countries: ['ES'], areas: ['legal-advisory'], authority: 'Ilustre Colegio de la Abogacía de Madrid' },
+    ],
+    checklist: [['incorporation', null, null, true], ['vat_id', null, null, true], ['insurance', null, null, true], ['representative_identity', null, null, false], ['professional_licence', 'legal-advisory', 'ES', false], ['professional_licence', 'legal-advisory', 'PT', false]],
+    agreements: ['provider_agreement', 'privacy_notice', 'billing_authorization'],
+    gate: { missing: ['evidence.incorporation', 'evidence.insurance', 'evidence.representative_identity', 'coverage.none_approved'] },
+    history: [
+      ['lifecycle', 'submitted', 'draft', 'submitted', null, 'provider', iso(-1, 11, 0)],
+      ['evidence', 'registry_check', null, 'independently_verified', 'VIES valid', 'provider', iso(-1, 10, 40)],
+    ],
+  }),
+  // In Prüfung, nicht regulierter Bereich (Verpackung): DE und AT freigegeben,
+  // FR noch offen; die Versicherung wartet auf die Sichtung.
+  packwise: () => ({
+    n: 2, signer: 'Jonas Weber',
+    provider: prov('packwise', 'Packwise Compliance GmbH', { website_url: 'https://packwise.example', contact_email: 'onboarding@packwise.example', languages: ['de', 'en', 'fr'], region: 'Köln', active_since: 2019, vat_id: 'DE000000002', vat_id_status: 'valid', vat_id_checked_at: iso(-4, 9, 0), billing_country: 'DE', lifecycle_status: 'under_verification', lifecycle_status_since: iso(-2, 10, 0), billing_ready: true, billing_block_reasons: [] }),
+    confidential: { entity_type: 'GmbH', registration_number: 'HRB 000002 · Amtsgericht Köln', registered_address: 'Musterstraße 2, 50667 Köln', operating_address: null, tax_number: null, representative_name: 'Jonas Weber', representative_title: 'Geschäftsführer', insurance_provider: 'Allianz', insurance_type: 'Vermögensschadenhaftpflicht', insurance_valid_until: '2027-12-31' },
+    services: [{ code: 'product-packaging.registration', name: 'EPR-Registrierung und Mengenmeldung', min: 450, max: 950, basis: 'je Markt', status: 'limited', cells: [['DE', 'approved', null], ['AT', 'approved', null], ['FR', 'pending', null]] }],
+    evidence: [
+      { type: 'incorporation', source: 'document', result: 'reviewed', name: 'HR-Auszug-Packwise.pdf', identifier: 'HRB 000002', days: -4, notes: 'Auszug aktuell.' },
+      { type: 'vat_id', source: 'registry_check', result: 'independently_verified', identifier: 'DE000000002', days: -4, notes: 'VIES valid' },
+      { type: 'insurance', source: 'document', result: 'received', name: 'VSH-Police-2027.pdf', days: -2, expires: '2027-12-31' },
+      { type: 'representative_identity', source: 'registry_check', result: 'independently_verified', days: -4 },
+    ],
+    checklist: [['incorporation', null, null, true], ['vat_id', null, null, true], ['insurance', null, null, true], ['representative_identity', null, null, false]],
+    agreements: ['provider_agreement', 'privacy_notice', 'billing_authorization'],
+    gate: { missing: ['evidence.insurance'] },
+    history: [
+      ['coverage', 'approve', 'pending', 'approved', null, 'reviewer', iso(-2, 10, 5)],
+      ['lifecycle', 'transition', 'submitted', 'under_verification', null, 'reviewer', iso(-2, 10, 0)],
+      ['lifecycle', 'submitted', 'draft', 'submitted', null, 'provider', iso(-4, 9, 30)],
+    ],
+  }),
+  // Vor fünf Stunden eingereicht: Versicherung fehlt noch, die
+  // Abrechnungsermächtigung ist nicht angenommen.
+  'nordic-privacy': () => ({
+    n: 3, signer: 'Elin Lindqvist',
+    provider: prov('nordic-privacy', 'Nordic Privacy Partners AB', { website_url: 'https://nordic-privacy.example', contact_email: 'partners@nordic-privacy.example', languages: ['sv', 'da', 'en'], region: 'Stockholm', active_since: 2017, vat_id: 'SE000000000301', vat_id_status: 'valid', vat_id_checked_at: plus(-6 * H), billing_country: 'SE', lifecycle_status: 'submitted', lifecycle_status_since: plus(-5 * H), billing_ready: false, billing_block_reasons: ['no_billing_authorization', 'no_payment_method'] }),
+    confidential: { entity_type: 'AB', registration_number: 'Org.nr 556000-0003', registered_address: 'Exempelgatan 3, 111 22 Stockholm', operating_address: null, tax_number: null, representative_name: 'Elin Lindqvist', representative_title: 'VD', insurance_provider: null, insurance_type: null, insurance_valid_until: null },
+    services: [{ code: 'data-privacy.notices', name: 'Datenschutz für Online-Shops', min: 1100, max: 2600, basis: 'je Paket', status: 'pending_verification', cells: [['SE', 'pending', null], ['DK', 'pending', null], ['FI', 'pending', null]] }],
+    evidence: [
+      { type: 'incorporation', source: 'document', result: 'received', name: 'Registreringsbevis-Bolagsverket.pdf', identifier: '556000-0003', days: 0 },
+      { type: 'vat_id', source: 'registry_check', result: 'independently_verified', identifier: 'SE000000000301', days: 0, notes: 'VIES valid' },
+    ],
+    checklist: [['incorporation', null, null, true], ['vat_id', null, null, true], ['insurance', null, null, true], ['representative_identity', null, null, false]],
+    agreements: ['provider_agreement', 'privacy_notice'],
+    gate: { missing: ['evidence.incorporation', 'evidence.insurance', 'evidence.representative_identity', 'coverage.none_approved', 'agreements.billing_authorization'] },
+    history: [
+      ['lifecycle', 'submitted', 'draft', 'submitted', null, 'provider', plus(-5 * H)],
+      ['evidence', 'registry_check', null, 'independently_verified', 'VIES valid', 'provider', plus(-6 * H)],
+    ],
+  }),
+  // Aktiv seit fast einem Jahr; die jährliche Re-Verifizierung steht in zehn
+  // Tagen an (Queue: reverification_due). Dieselben Daten wie im Anbieter-Bereich.
+  'schmidt-partner': () => ({
+    n: 4, signer: 'Katrin Schmidt',
+    provider: { ...spProvider(), lifecycle_status: 'active' },
+    confidential: spConfidential(),
+    services: spServices().map((sv) => ({ code: sv.service_code, name: sv.service_name, min: sv.price_min, max: sv.price_max, basis: sv.pricing_basis, status: sv.status, cells: sv.coverage.map((c) => [c.country_code, c.status, null] as [string, string, null]) })),
+    evidence: [
+      { type: 'incorporation', source: 'document', result: 'reviewed', name: 'Handelsregister-Auszug.pdf', identifier: 'HRB 128844', days: -360 },
+      { type: 'vat_id', source: 'registry_check', result: 'independently_verified', identifier: 'DE287654321', days: -60, notes: 'VIES valid' },
+      { type: 'insurance', source: 'document', result: 'reviewed', name: 'Berufshaftpflicht-2027.pdf', days: -40, expires: '2027-06-30' },
+      { type: 'representative_identity', source: 'registry_check', result: 'independently_verified', days: -360 },
+      { type: 'professional_licence', source: 'document', result: 'reviewed', name: 'Bestellungsurkunde-StB.pdf', days: -360, countries: ['DE', 'AT'], areas: ['tax-vat'], authority: 'Steuerberaterkammer Hamburg' },
+    ],
+    checklist: [['incorporation', null, null, true], ['vat_id', null, null, true], ['insurance', null, null, true], ['representative_identity', null, null, false], ['professional_licence', 'tax-vat', 'DE', false]],
+    agreements: ['provider_agreement', 'privacy_notice', 'billing_authorization'],
+    gate: { missing: [] },
+    history: [
+      ['lifecycle', 'reverification_scheduled', null, 'reverification_due', 'Jährliche Re-Verifizierung', 'system', iso(-4, 6, 0)],
+      ['coverage', 'submitted', null, 'pending', 'EPR & Verpackung · AT', 'provider', iso(-3, 10, 0)],
+      ['lifecycle', 'transition', 'under_verification', 'active', null, 'reviewer', iso(-355, 10, 0)],
+      ['lifecycle', 'submitted', 'draft', 'submitted', null, 'provider', iso(-360, 16, 0)],
+    ],
+  }),
+  // Aktiv; die Berufshaftpflicht läuft in 23 Tagen ab (Queue: expiring_evidence).
+  'madrid-tax': () => ({
+    n: 5, signer: 'Javier Ortega',
+    provider: prov('madrid-tax', 'Madrid Tax Advisors, S.L.', { website_url: 'https://madrid-tax.example', contact_email: 'equipo@madrid-tax.example', languages: ['es', 'en'], region: 'Madrid', active_since: 2014, vat_id: 'ESB00000005', vat_id_status: 'valid', vat_id_checked_at: iso(-90, 9, 0), billing_country: 'ES', lifecycle_status: 'active', lifecycle_status_since: iso(-210, 10, 0), billing_ready: true, billing_block_reasons: [] }),
+    confidential: { entity_type: 'S.L.', registration_number: 'Registro Mercantil de Madrid, hoja M-000005', registered_address: 'Avenida Ejemplo 5, 28046 Madrid', operating_address: null, tax_number: null, representative_name: 'Javier Ortega', representative_title: 'Administrador único', insurance_provider: 'Zurich', insurance_type: 'Responsabilidad civil profesional', insurance_valid_until: iso(23, 0, 0).slice(0, 10) },
+    services: [{ code: 'tax-vat.returns', name: 'IVA und OSS für Online-Händler', min: 250, max: 600, basis: 'je Quartal', status: 'approved', cells: [['ES', 'approved', null]] }],
+    evidence: [
+      { type: 'incorporation', source: 'document', result: 'reviewed', name: 'Nota-simple-2026.pdf', identifier: 'M-000005', days: -215 },
+      { type: 'vat_id', source: 'registry_check', result: 'independently_verified', identifier: 'ESB00000005', days: -90, notes: 'VIES valid' },
+      { type: 'insurance', source: 'document', result: 'reviewed', name: 'Poliza-RC-2026.pdf', days: -215, expires: iso(23, 0, 0).slice(0, 10), notes: 'Läuft in Kürze ab, Verlängerung anfragen.' },
+      { type: 'representative_identity', source: 'registry_check', result: 'independently_verified', days: -215 },
+      { type: 'professional_licence', source: 'document', result: 'reviewed', name: 'Colegiacion-REAF.pdf', days: -215, countries: ['ES'], areas: ['tax-vat'], authority: 'REAF · Consejo General de Economistas' },
+    ],
+    checklist: [['incorporation', null, null, true], ['vat_id', null, null, true], ['insurance', null, null, true], ['representative_identity', null, null, false], ['professional_licence', 'tax-vat', 'ES', false]],
+    agreements: ['provider_agreement', 'privacy_notice', 'billing_authorization'],
+    requests: [{ type: 'insurance', country: 'ES', message: 'Bitte die verlängerte Police hochladen, sobald sie vorliegt.', days: -2 }],
+    gate: { missing: [] },
+    history: [
+      ['request', 'requested', null, 'insurance', 'Bitte die verlängerte Police hochladen, sobald sie vorliegt.', 'reviewer', iso(-2, 14, 0)],
+      ['evidence', 'expiring', null, 'insurance', 'Ablauf in 30 Tagen', 'system', iso(-7, 6, 0)],
+      ['lifecycle', 'transition', 'under_verification', 'active', null, 'reviewer', iso(-210, 10, 0)],
+      ['lifecycle', 'submitted', 'draft', 'submitted', null, 'provider', iso(-215, 16, 0)],
+    ],
+  }),
+};
 
 // Kalender-Zustand des Mocks (siehe Route weiter unten).
 const mockCalendar = { connected: false };
@@ -1634,7 +1814,7 @@ export function route(method: string, path: string, body: Record<string, unknown
     if (p[0] === 'provider' && p[2] === 'application') return p2Application(p[1]);
     if (p[0] === 'provider' && p[2] === 'verification') return p2Verification(p[1]);
     if (p[0] === 'admin' && p[1] === 'review' && p[2] === 'queue') return p2Queue();
-    if (p[0] === 'admin' && p[1] === 'review' && p[2] && p[3] === 'gate') return { ok: true, gate: p2Gate() };
+    if (p[0] === 'admin' && p[1] === 'review' && p[2] && p[3] === 'gate') return { ok: true, gate: DOSSIERS[p[2]] ? buildDossier(DOSSIERS[p[2]]!()).gate : p2Gate() };
     if (p[0] === 'admin' && p[1] === 'review' && p[2] && p[3] === 'change' && p[4]) return changeDetail(p[4]);
     if (p[0] === 'provider' && p[2] === 'changes') return { ok: true, changes: p[1] === PARTNER_KEY ? spChanges() : [] };
     if (p[0] === 'admin' && p[1] === 'review' && p[2] && !p[3]) return p2ReviewDossier(p[2]);
