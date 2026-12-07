@@ -1031,7 +1031,7 @@ async function deliverProviderMail(p: { to: string | null; kind: string; ref: Re
         const body = await res.json().catch(() => ({}));
         await supabaseApi.insert('event_log', {
             type: res.ok ? 'email_sent' : 'email_failed',
-            payload: { ...p.ref, subject: p.subject, providerId: (body as { id?: string }).id, status: res.status, kind: p.kind },
+            payload: { ...p.ref, ...functionalRecipient(p.to), subject: p.subject, providerId: (body as { id?: string }).id, status: res.status, kind: p.kind },
         });
     } catch (err) {
         structuredLog('error', 'Provider mail failed', { correlationId: p.correlationId ?? 'scheduling', route: 'mailer', severity: 'error', errorCode: 'ERR_MAIL' });
@@ -1047,6 +1047,17 @@ async function deliverProviderMail(p: { to: string | null; kind: string; ref: Re
 // hinter dem Admin-Login — sie traegt bewusst weder Dokument noch Kennung:
 // ein Postfach ist kein Ort fuer Nachweise.
 const PROVIDER_REVIEW_MAIL_TO = process.env.PROVIDER_REVIEW_MAIL_TO || 'provider-review@complihub360.com';
+
+/**
+ * Der Empfaenger im Protokoll einer versendeten Mail — aber nur, wenn er das
+ * Funktionspostfach des Pruefteams ist. Beta-Befund vom 07.12.2026: eine
+ * Benachrichtigung kam nicht an, und das Protokoll konnte nicht sagen, wohin
+ * sie gegangen war. Adressen von Anbietern und Nutzern bleiben draussen: sie
+ * sind personenbezogen, und das Protokoll braucht sie nicht.
+ */
+export function functionalRecipient(to: string | null): { to?: string } {
+    return to && to === PROVIDER_REVIEW_MAIL_TO ? { to } : {};
+}
 
 const ADMIN_EVIDENCE_LABEL: Record<string, string> = {
     incorporation: 'Commercial register extract', vat_id: 'Tax ID', insurance: 'Professional liability insurance',
