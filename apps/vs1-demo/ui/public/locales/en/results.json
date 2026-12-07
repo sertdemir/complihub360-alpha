@@ -734,7 +734,7 @@
       },
       "micro_enterprise": {
         "title": "Does your business count as a micro-enterprise under the EU definition?",
-        "help": "Fewer than 10 annual work units and no more than €2 million in annual turnover or balance sheet total. Figures of associated or linked enterprises may have to be included.",
+        "help": "Fewer than 10 annual work units and no more than €2 million in annual turnover or balance sheet total. Depending on the structure of your business, figures of partner enterprises and linked enterprises must also be taken into account.",
         "short": "Micro-enterprise",
         "opt": {
           "yes": "Yes",

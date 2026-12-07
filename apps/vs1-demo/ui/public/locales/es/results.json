@@ -734,7 +734,7 @@
       },
       "micro_enterprise": {
         "title": "¿Su empresa se considera microempresa según la definición de la UE?",
-        "help": "Menos de 10 unidades de trabajo anual y un volumen de negocios anual o un balance general anual que no supere los 2 millones de euros. En su caso deben incluirse los datos de empresas asociadas o vinculadas.",
+        "help": "Menos de 10 unidades de trabajo anual y un volumen de negocios anual o un balance general anual que no supere los 2 millones de euros. Según la estructura de la empresa, también deben tenerse en cuenta los datos de las empresas asociadas y de las empresas vinculadas.",
         "short": "Microempresa",
         "opt": {
           "yes": "Sí",

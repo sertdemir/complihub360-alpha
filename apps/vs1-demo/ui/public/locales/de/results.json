@@ -734,7 +734,7 @@
       },
       "micro_enterprise": {
         "title": "Gilt Ihr Unternehmen nach der EU-Definition als Kleinstunternehmen?",
-        "help": "Weniger als 10 Jahresarbeitseinheiten und höchstens 2 Mio. € Jahresumsatz oder Jahresbilanzsumme. Daten beteiligter oder verbundener Unternehmen sind gegebenenfalls einzubeziehen.",
+        "help": "Weniger als 10 Jahresarbeitseinheiten und höchstens 2 Mio. € Jahresumsatz oder Jahresbilanzsumme. Je nach Unternehmensstruktur müssen auch Angaben zu Partnerunternehmen und verbundenen Unternehmen berücksichtigt werden.",
         "short": "Kleinstunternehmen",
         "opt": {
           "yes": "Ja",

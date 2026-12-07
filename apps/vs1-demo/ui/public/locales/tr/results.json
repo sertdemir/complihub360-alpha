@@ -734,7 +734,7 @@
       },
       "micro_enterprise": {
         "title": "İşletmeniz AB tanımına göre mikro işletme sayılıyor mu?",
-        "help": "10’dan az yıllık iş birimi ve en fazla 2 milyon € yıllık ciro veya yıllık bilanço toplamı. Ortak veya bağlı işletmelerin verilerinin de dahil edilmesi gerekebilir.",
+        "help": "10’dan az yıllık iş birimi ve en fazla 2 milyon € yıllık ciro veya yıllık bilanço toplamı. İşletme yapısına göre ortak işletmelerin ve bağlı işletmelerin verileri de dikkate alınmalıdır.",
         "short": "Mikro işletme",
         "opt": {
           "yes": "Evet",

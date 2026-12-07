@@ -137,6 +137,14 @@ const AUSNAHMEN = new Map([
   // Wort in einem englischen String, und zwar richtig so.
   ['home:footer.disclaimer',
    'Zitierter deutscher Gesetzesbegriff zu §§ RDG / StBerG, nicht uebersetzbar'],
+
+  // "Partnerunternehmen" / "partner enterprises" ist hier kein Wort fuer unsere
+  // Provider, sondern der amtliche Begriff der EU-Empfehlung 2003/361/EG
+  // (Anhang Art. 3 und 6) zur Definition des Kleinstunternehmens. Ein Ersatzwort
+  // wuerde die Frage fachlich ungenau machen (Vorgabe der Mitgruenderin,
+  // 07.12.2026).
+  ['results:rowAsk.q.micro_enterprise.help',
+   'Amtlicher Begriff der EU-Empfehlung 2003/361/EG (Partnerunternehmen), kein Provider-Begriff'],
 ]);
 
 /** In der Checklist gefordert, hier bewusst noch nicht erzwungen.
