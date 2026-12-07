@@ -5,7 +5,8 @@ import type { TFunction } from 'i18next';
 import type { PenaltyCeiling, AssessmentRecord } from '@complihub/compliance-engine';
 import { describeCeiling, penaltyText } from '../lib/penaltyCeiling';
 import { cadenceLabel, obligationLabel } from '../lib/obligationText';
-import { saveWizardSession, fetchSessions, type SessionRowData } from '../api/sessions';
+import { saveWizardSession, fetchSessions, updateSessionAnswers, type SessionRowData } from '../api/sessions';
+import { RowAnswersContext, firstRowsFor } from '../components/results/RowQuestions';
 import { StorageLocations } from '../components/results/StorageLocations';
 import { lawsOf, runSearch, type AnonProvider, type SearchCoverage, type SearchLaw } from '../api/search';
 import { coverageGaps, isLimitedCoverage } from '../lib/matchState';
@@ -127,6 +128,10 @@ type Obligation = {
   /** Was die Stufe traegt und was noch entscheidet (Engine evidence, F1). */
   supports?: string[];
   decides?: string[];
+  /** Rueckfragen, die direkt an der Zeile gestellt werden (Engine `ask`). */
+  ask?: string[];
+  /** Schon beantwortete Rueckfragen der Zeile (dort korrigierbar). */
+  answered?: string[];
   /** Laufende Pflicht (Turnus oder dauerhaft) — "erledigt" beendet sie nicht. */
   recurring?: boolean;
 };
@@ -275,6 +280,8 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
     state: { kind: l.state === 'confirmed' ? 'confirmed' : l.state === 'open' ? 'open' : 'likely' },
     supports: l.evidence?.supports ?? [],
     decides: l.evidence?.decides ?? [],
+    ask: l.evidence?.ask,
+    answered: l.evidence?.answered,
     // Same horizon as the stats: a duty landing in days is "now" even
     // though it has not started; one landing in 2030 is not.
     radar: daysUntil(l.applies_from) != null && withinHorizon(l.applies_from) == null,
@@ -333,7 +340,7 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
   const clusterRows: ClusterRow[] = rows.map((o) => ({
     title: o.title, severity: o.severity, market: o.market, due: o.due, dueSub: o.dueSub,
     sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, seat: o.seat, penalty: o.penalty,
-    radar: o.radar, evidence: evidenceOf(o), supports: o.supports ?? [], decides: o.decides ?? [],
+    radar: o.radar, evidence: evidenceOf(o), supports: o.supports ?? [], decides: o.decides ?? [], ask: o.ask, answered: o.answered,
     rowKey: o.rowKey, phase: o.phase,
     outside: o.outside, area: o.area,
   }));
@@ -665,6 +672,23 @@ export function ResultsRiskMap() {
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn, savedId, sessionId]);
+  // Eine Rueckfrage an der Zeile (Entscheidung 06.12.2026): die Antwort geht
+  // in `details.ruleInputs` der Auswertung, die Karte rechnet neu. Angemeldet
+  // in die Sitzung; als Gast ins lokale Profil und in eine gespeicherte
+  // Sitzung mit diesem Stand, damit die Antwort die Anmeldung uebersteht.
+  const saveRowAnswer = async (id: string, value: string) => {
+    const base = (sessionId ? searchData.session?.answers : profile) as SearchProfile | null | undefined;
+    if (!base) throw new Error('no answers to extend');
+    const details = { ...(base.details ?? {}), ruleInputs: { ...(base.details?.ruleInputs ?? {}), [id]: value } } as SearchProfile['details'];
+    const next = { ...base, details } as SearchProfile;
+    if (sessionId) await updateSessionAnswers(sessionId, next);
+    else {
+      localStorage.setItem('ch360_last_profile', JSON.stringify(next));
+      navigate(`${location.pathname}${location.search}`, { replace: true, state: { ...(location.state ?? {}), searchProfile: next } });
+      saveWizardSession(next).then((sid) => { setSavedId(sid); setSaveState('saved'); }).catch(() => { /* offline/demo: das lokale Profil traegt die Antwort */ });
+    }
+    setReloadKey((k) => k + 1);
+  };
   // Antworten gelten als gespeichert, wenn das Speichern bestaetigt ist oder
   // die Suche aus einer gespeicherten Sitzung kommt.
   const answersSaved = saveState === 'saved' || !!sessionId;
@@ -1291,7 +1315,9 @@ export function ResultsRiskMap() {
         <div className={`${partial.length > 0 || areaInfo.length > 0 ? 'mt-5' : 'mt-12'}`}>
           {/* Lagerorte stehen am Ergebnis, nicht nur im Kopf (Folgeauftrag Lagerung). */}
           <StorageLocations storage={searchData.assessment?.storage} />
-          <ObligationClusters rows={clusterRows} />
+          <RowAnswersContext.Provider value={{ inputs: (searchData.query?.details?.ruleInputs ?? {}) as Record<string, string>, save: saveRowAnswer, firstRowFor: firstRowsFor(clusterRows) }}>
+            <ObligationClusters rows={clusterRows} />
+          </RowAnswersContext.Provider>
           {/* Am Ende der Risk Map: das bestehende Geschaeft ist ein Angebot, keine
               stille Zugabe. Erst nach dem Klick kommt seine Pruefung dazu. */}
           {!reviewExisting && (searchData.assessment?.existing_not_assessed?.length ?? 0) > 0 && (

@@ -444,7 +444,16 @@
       "packaging_shipping": "gönderi ambalajı ekliyorsunuz",
       "packaging_empty": "boş ambalaj üretiyor veya satıyorsunuz",
       "sales_packaging_filled": "satış ambalajını kendiniz dolduruyorsunuz",
-      "sales_packaging_also_shipping": "aynı ambalaj gönderim için de kullanılıyor; bu nedenle gönderim ambalajları için %50 boş alan sınırı bu ambalaja uygulanmıyor (PPWR m. 24(5))"
+      "sales_packaging_also_shipping": "aynı ambalaj gönderim için de kullanılıyor; bu nedenle gönderim ambalajları için %50 boş alan sınırı bu ambalaja uygulanmıyor (PPWR m. 24(5))",
+      "epr_producer_product": "ürün ambalajını Almanya’da ilk kez siz sunuyorsunuz",
+      "epr_producer_shipping": "gönderim ambalajını Almanya’da ilk kez siz sunuyorsunuz",
+      "epr_not_producer": "yanıtlarınıza göre bu ambalajı Almanya’da ilk kez başka bir işletme sunuyor; bu ambalaj için üretici siz değilsiniz. Bu yalnızca tarif ettiğiniz ambalaj için geçerlidir",
+      "epr_system_shipping": "mesafeli satışta gönderim ambalajı sisteme katılım yükümlülüğüne tabidir",
+      "epr_direct_sales": "Almanya’daki son kullanıcılara doğrudan teslim ediyorsunuz",
+      "epr_via_reseller": "yanıtlarınıza göre ürünleri yeniden satan bir işletme üzerinden sunuyorsunuz, Almanya’daki son kullanıcılara doğrudan değil",
+      "epr_product_not_producer": "Almanya’daki bir tedarikçinin zaten sunduğu ürün ambalajı için üretici siz değilsiniz",
+      "epr_system_service": "servis ambalajı sisteme katılım yükümlülüğüne tabidir. Açık olan yalnızca, tedarikçinizin teslim ettiği servis ambalajlarını bir sisteme zaten kaydettirip kaydettirmediğidir",
+      "epr_micro_exception": "kendi markanızı taşıyan gönderim ambalajı için mikro işletmelere yönelik dar istisna geçerli; bu ambalaj için rol tedarikçidedir. Bu, ambalaj EPR’sinden genel bir muafiyet değildir"
     },
     "ask": {
       "consumer_sales": "tüketicilere satış yapıp yapmadığınız",
@@ -472,7 +481,12 @@
       "producer_role": "bu ambalaj için Almanya’da hukuken sorumlu üretici olup olmadığınız",
       "system_participation": "bu ambalajın sisteme katılım yükümlülüğüne tabi olup olmadığı",
       "direct_end_user_sales": "üretici olarak Almanya’daki son kullanıcılara doğrudan satış yapıp yapmadığınız ve orada işletme yerinizin olup olmadığı",
-      "sales_packaging_filling": "satış ambalajını kendiniz mi doldurduğunuz, yoksa yalnızca ayrı bir gönderi ambalajı mı eklediğiniz"
+      "sales_packaging_filling": "satış ambalajını kendiniz mi doldurduğunuz, yoksa yalnızca ayrı bir gönderi ambalajı mı eklediğiniz",
+      "producer_role_third_party": "fulfilment sağlayıcısının, pazaryerinin veya tedarikçinin gerçekte neyi üstlendiği ve ambalajlı ürünleri Almanya’da ilk kez kimin sunduğu",
+      "packaging_classification": "bu ambalajın, sisteme katılım yükümlülüğü olan ambalajlara ilişkin ZSVR kataloğunda nasıl sınıflandırıldığı",
+      "shipping_same_packaging": "gönderim ambalajına ilişkin iki yanıtınızın aynı ambalajı tarif edip etmediği",
+      "micro_enterprise_status": "işletmenizin AB tanımına göre mikro işletme sayılıp sayılmadığı",
+      "supplier_member_state": "kendi markanızı taşıyan gönderim ambalajının tedarikçisinin işletmenizle aynı AB üye devletinde yerleşik olup olmadığı"
     },
     "factPlanned": {
       "eu_market": "AB’ye satış yapmayı planlıyorsunuz"
@@ -651,5 +665,94 @@
     "clarify": "Netleştirilecek:"
   },
   "earliest": "en erken {{date}}",
-  "priorityUnclear": "Önce netleştirin"
+  "priorityUnclear": "Önce netleştirin",
+  "rowAsk": {
+    "multi": "Birden fazla seçim yapabilirsiniz.",
+    "save": "Yanıtı kaydet",
+    "saving": "Kaydediliyor…",
+    "error": "Kaydedilemedi. Lütfen yeniden deneyin.",
+    "q": {
+      "product_packaging": {
+        "title": "Almanya’da sattığınız ürünleri nasıl tedarik ediyor ve ambalajlıyorsunuz?",
+        "help": "Burada ürünün satıldığı ambalaj kastedilir.",
+        "opt": {
+          "own_packaging": "Ürünleri kendi satış ambalajımıza koyuyor ve Almanya’da ilk kez biz sunuyoruz",
+          "imported": "Ambalajlı ürünleri yurt dışından Almanya’ya getiriyor ve orada ilk kez biz sunuyoruz",
+          "direct_from_abroad": "Ambalajlı ürünleri yurt dışından doğrudan Almanya’daki son kullanıcılara teslim ediyoruz",
+          "german_supplier": "Önceden ambalajlanmış ürünleri Almanya’daki bir tedarikçiden alıyor ve değiştirmeden satıyoruz",
+          "third_party": "Bu adımlardan birini bir fulfilment sağlayıcısı, pazaryeri veya tedarikçi üstleniyor",
+          "not_sure": "Emin değilim"
+        },
+        "short": "Ürün ambalajı"
+      },
+      "shipping_packaging": {
+        "title": "Ayrı gönderim ambalajınız nereden geliyor?",
+        "help": "Burada ürün ambalajı değil, gönderim için eklediğiniz kutu veya zarf kastedilir.",
+        "opt": {
+          "own_made": "Bileşenlerden kendimiz üretiyoruz",
+          "own_brand": "Kendi markamızla üretilmiş veya basılmış olarak hazır alıyoruz",
+          "direct_from_abroad": "Bununla yurt dışından doğrudan Almanya’daki son kullanıcılara gönderim yapıyoruz",
+          "bought_complete_de": "Almanya’daki bir tedarikçiden hazır ve markasız alıyor, değiştirmeden kullanıyoruz",
+          "third_party": "Bir fulfilment sağlayıcısı, pazaryeri veya tedarikçi sağlıyor ya da ekliyor",
+          "not_sure": "Emin değilim"
+        },
+        "short": "Gönderim ambalajı"
+      },
+      "packaging_types": {
+        "title": "Almanya için hangi ambalaj türlerini kullanıyorsunuz?",
+        "help": "Bir ambalajın bir geri dönüşüm sistemine katılması gerekip gerekmediği türüne bağlıdır.",
+        "opt": {
+          "sales": "Ürün veya satış ambalajı",
+          "outer": "Birden fazla satış birimini bir araya getiren dış ambalaj",
+          "shipping_distance": "Çevrimiçi veya mesafeli satış için gönderim ambalajı",
+          "transport_other": "Diğer taşıma ambalajı",
+          "service": "Satış noktasında doldurulan servis ambalajı",
+          "not_sure": "Emin değilim"
+        },
+        "short": "Ambalaj türleri"
+      },
+      "direct_sales": {
+        "title": "Bu ambalajlı ürünleri Almanya’daki son kullanıcılara doğrudan mı, yoksa onları yeniden satan bir işletme üzerinden mi sunuyorsunuz?",
+        "help": "Son kullanıcılar, ürünleri kendileri kullanan işletmeler de olabilir.",
+        "opt": {
+          "direct": "Doğrudan son kullanıcılara",
+          "reseller": "Yeniden satan bir işletme üzerinden",
+          "both": "İkisi de",
+          "not_sure": "Emin değilim"
+        },
+        "short": "Teslimat"
+      },
+      "shipping_same": {
+        "title": "Bu iki yanıt aynı gönderim ambalajını mı, yoksa farklı ambalajları mı tarif ediyor?",
+        "help": "Hem “hazır ve markasız” hem de “kendi markamızla” seçeneğini işaretlediniz.",
+        "short": "Aynı mı, farklı mı",
+        "opt": {
+          "same": "Aynı ambalaj",
+          "different": "Farklı ambalajlar",
+          "not_sure": "Emin değilim"
+        }
+      },
+      "micro_enterprise": {
+        "title": "İşletmeniz AB tanımına göre mikro işletme sayılıyor mu?",
+        "help": "10’dan az yıllık iş birimi ve en fazla 2 milyon € yıllık ciro veya yıllık bilanço toplamı. İşletme yapısına göre ortak işletmelerin ve bağlı işletmelerin verileri de dikkate alınmalıdır.",
+        "short": "Mikro işletme",
+        "opt": {
+          "yes": "Evet",
+          "no": "Hayır",
+          "not_sure": "Emin değilim"
+        }
+      },
+      "supplier_same_state": {
+        "title": "Bu ambalajın tedarikçisi, işletmenizle aynı AB üye devletinde mi yerleşik?",
+        "help": "Belirleyici olan tedarikçinin yerleşim yeridir, depo veya gönderim yeri değil. AB dışındaki aynı ülkede bulunan iki işletme bu koşulu karşılamaz.",
+        "short": "Tedarikçinin yeri",
+        "opt": {
+          "yes": "Evet",
+          "no": "Hayır",
+          "not_sure": "Emin değilim"
+        }
+      }
+    },
+    "change": "Değiştir"
+  }
 }

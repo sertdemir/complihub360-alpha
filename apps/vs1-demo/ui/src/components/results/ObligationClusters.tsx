@@ -5,6 +5,7 @@ import { RiskBadge, type RiskLevel } from '../ui/RiskBadge';
 import { DisclosureCard } from './DisclosureCard';
 import { PRIORITY_EN, priorityOf } from '../../lib/priority';
 import { bySection, type SectionKey } from '../../lib/riskMapSections';
+import { RowQuestions } from './RowQuestions';
 
 // ─── Risk Map · Pflichten nach Abschnitt ─────────────────────────────────────
 // Bis 06.12.2026 drei Cards nach Beleg (Canvas-Wahl 1C · 2B · 3C · 4A · 5B vom
@@ -34,6 +35,10 @@ export type ClusterRow = {
   evidence: EvidenceState;
   supports: string[];
   decides: string[];
+  /** Rueckfragen direkt an der Zeile (Engine `ask`, Schluessel aus EPR_DE_QUESTIONS). */
+  ask?: string[];
+  /** Schon beantwortete Rueckfragen (dort korrigierbar). */
+  answered?: string[];
   /** Bereich nicht gewaehlt — die Engine hat ihn fuer die Maerkte aufgefuellt. */
   outside?: boolean;
   /** Bereich als Wizard-Slug ('tax-vat' …) — 5A gruppiert den Hinweis danach. */
@@ -197,6 +202,7 @@ function Row({ row }: { row: ClusterRow }) {
           {why ? <ChevronUp size={13} aria-hidden /> : <ChevronDown size={13} aria-hidden />}
         </button>
         {why && <WhyPanel row={row} id={whyId} />}
+        <RowQuestions row={row} />
       </span>
       <span className="col-start-1 row-start-3 border-t border-stroke-subtle pt-2.5 text-body-sm text-fg-secondary lg:col-start-auto lg:row-start-auto lg:border-0 lg:pt-0">{row.market}</span>
       <span className="col-start-2 row-start-3 border-t border-stroke-subtle pt-2.5 text-right lg:col-start-auto lg:row-start-auto lg:border-0 lg:pt-0 lg:text-left">

@@ -508,7 +508,7 @@
       },
       "eprNoBatteries": {
         "title": "Pil yok",
-        "desc": "Ürünlerimiz pil içermiyor ve pille birlikte teslim edilmiyor"
+        "desc": "Hiç yok; ürünlerin içinde bulunan piller de yok"
       },
       "spFill": {
         "title": "Satış ambalajını biz dolduruyoruz",

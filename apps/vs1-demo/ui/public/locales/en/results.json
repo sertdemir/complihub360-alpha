@@ -480,7 +480,16 @@
       "packaging_shipping": "you add shipping packaging",
       "packaging_empty": "you make or sell empty packaging",
       "sales_packaging_filled": "you fill the sales packaging yourself",
-      "sales_packaging_also_shipping": "the same packaging is also used for shipping, so the 50% empty-space limit for shipping packaging does not apply to it (PPWR Art. 24(5))"
+      "sales_packaging_also_shipping": "the same packaging is also used for shipping, so the 50% empty-space limit for shipping packaging does not apply to it (PPWR Art. 24(5))",
+      "epr_producer_product": "you are the first to make the product packaging available in Germany",
+      "epr_producer_shipping": "you are the first to make the shipping packaging available in Germany",
+      "epr_not_producer": "according to your answers, another business first makes this packaging available in Germany, so you are not the producer for it. This applies only to the packaging you described",
+      "epr_system_shipping": "shipping packaging for distance selling is subject to system participation",
+      "epr_direct_sales": "you supply directly to end users in Germany",
+      "epr_via_reseller": "according to your answers, you supply through a business that resells the goods, not directly to end users in Germany",
+      "epr_product_not_producer": "for product packaging that a supplier in Germany already made available, you are not the producer",
+      "epr_system_service": "service packaging is subject to system participation. Still open is only whether your supplier has already registered the service packaging it delivered with a system",
+      "epr_micro_exception": "for your own-brand shipping packaging, the narrow exception for micro-enterprises applies, so the supplier holds the role for it. This is not a general exemption from packaging EPR"
     },
     "ask": {
       "consumer_sales": "whether you sell to consumers",
@@ -508,7 +517,12 @@
       "producer_role": "whether you are the producer legally responsible for this packaging in Germany",
       "system_participation": "whether this packaging is subject to system participation",
       "direct_end_user_sales": "whether you, as the producer, sell directly to end users in Germany without an establishment there",
-      "sales_packaging_filling": "whether you fill the sales packaging yourself or only add separate shipping packaging"
+      "sales_packaging_filling": "whether you fill the sales packaging yourself or only add separate shipping packaging",
+      "producer_role_third_party": "what the fulfillment provider, marketplace or supplier actually takes over, and who first makes the packaged goods available in Germany",
+      "packaging_classification": "how this packaging is classified in the ZSVR catalog of packaging subject to system participation",
+      "shipping_same_packaging": "whether your two answers on the shipping packaging describe the same packaging",
+      "micro_enterprise_status": "whether your business counts as a micro-enterprise under the EU definition",
+      "supplier_member_state": "whether the supplier of your own-brand shipping packaging is based in the same EU member state as your business"
     },
     "factPlanned": {
       "eu_market": "you plan to sell into the EU"
@@ -651,5 +665,94 @@
     "clarify": "Still to clarify:"
   },
   "earliest": "{{date}} at the earliest",
-  "priorityUnclear": "To clarify first"
+  "priorityUnclear": "To clarify first",
+  "rowAsk": {
+    "multi": "Select all that apply.",
+    "save": "Save answer",
+    "saving": "Saving…",
+    "error": "That could not be saved. Please try again.",
+    "q": {
+      "product_packaging": {
+        "title": "How do you source and pack the goods you sell in Germany?",
+        "help": "This is about the packaging the product is sold in.",
+        "opt": {
+          "own_packaging": "We pack the goods in our own sales packaging and are the first to make them available in Germany",
+          "imported": "We bring packaged goods into Germany from abroad and are the first to make them available there",
+          "direct_from_abroad": "We deliver packaged goods from abroad directly to end users in Germany",
+          "german_supplier": "We buy goods already packaged from a supplier in Germany and resell them unchanged",
+          "third_party": "A fulfillment provider, marketplace or supplier handles one of these steps",
+          "not_sure": "Not sure"
+        },
+        "short": "Product packaging"
+      },
+      "shipping_packaging": {
+        "title": "Where does your separate shipping packaging come from?",
+        "help": "This is about the box or mailer you add for shipping, not the product packaging.",
+        "opt": {
+          "own_made": "We assemble it ourselves from components",
+          "own_brand": "We buy it complete, made or printed under our own brand",
+          "direct_from_abroad": "We use it to ship from abroad directly to end users in Germany",
+          "bought_complete_de": "We buy it complete and unbranded from a supplier in Germany and use it unchanged",
+          "third_party": "A fulfillment provider, marketplace or supplier provides or adds it",
+          "not_sure": "Not sure"
+        },
+        "short": "Shipping packaging"
+      },
+      "packaging_types": {
+        "title": "Which types of packaging do you use for Germany?",
+        "help": "The type decides whether packaging has to take part in a recycling system.",
+        "opt": {
+          "sales": "Product or sales packaging",
+          "outer": "Outer packaging that bundles several sales units",
+          "shipping_distance": "Shipping packaging for online or distance selling",
+          "transport_other": "Other transport packaging",
+          "service": "Service packaging filled at the point of sale",
+          "not_sure": "Not sure"
+        },
+        "short": "Packaging types"
+      },
+      "direct_sales": {
+        "title": "Do you supply these packaged goods directly to end users in Germany, or through a business that resells them?",
+        "help": "End users can also be businesses that use the goods themselves.",
+        "opt": {
+          "direct": "Directly to end users",
+          "reseller": "Through a business that resells them",
+          "both": "Both",
+          "not_sure": "Not sure"
+        },
+        "short": "Supply"
+      },
+      "shipping_same": {
+        "title": "Do these two answers describe the same shipping packaging or different ones?",
+        "help": "You chose both “complete and unbranded” and “under our own brand”.",
+        "short": "Same or different",
+        "opt": {
+          "same": "The same packaging",
+          "different": "Different packaging",
+          "not_sure": "Not sure"
+        }
+      },
+      "micro_enterprise": {
+        "title": "Does your business count as a micro-enterprise under the EU definition?",
+        "help": "Fewer than 10 annual work units and no more than €2 million in annual turnover or balance sheet total. Depending on the structure of your business, figures of partner enterprises and linked enterprises must also be taken into account.",
+        "short": "Micro-enterprise",
+        "opt": {
+          "yes": "Yes",
+          "no": "No",
+          "not_sure": "Not sure"
+        }
+      },
+      "supplier_same_state": {
+        "title": "Is the supplier of this packaging based in the same EU member state as your business?",
+        "help": "What counts is where the supplier is based, not where goods are stored or shipped from. Two businesses in the same non-EU country do not meet this condition.",
+        "short": "Supplier location",
+        "opt": {
+          "yes": "Yes",
+          "no": "No",
+          "not_sure": "Not sure"
+        }
+      }
+    },
+    "change": "Change"
+  }
 }

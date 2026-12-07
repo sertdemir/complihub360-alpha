@@ -1,4 +1,4 @@
-import { isKnownCountry, countryPhases, assessmentOf, vatChecksFor, STORAGE_RULES, type StorageRule } from '@complihub/compliance-engine';
+import { isKnownCountry, countryPhases, assessmentOf, vatChecksFor, evaluateEvidence, factsFromAnswers, answeredQuestions, STORAGE_RULES, type StorageRule } from '@complihub/compliance-engine';
 import { adminCockpitRoute } from './adminCockpitDemo';
 
 // VORSCHAU eines Regelentwurfs, nur im lokalen Mock und nur mit gesetztem
@@ -397,6 +397,14 @@ const SESSIONS: Array<Record<string, any>> = [
 
 // Pflichten der Sitzung "EU-Expansion Shop" — Titel auf Deutsch, weil das
 // hier Pruefdaten sind (die echte Engine liefert englische Titel). Die IDs
+/** Die deutsche EPR-Zeile rechnet auch lokal ueber die Engine, sobald EPR &
+ *  Packaging gewaehlt ist: nur so sind die Rueckfragen an der Zeile (epr-de.ts)
+ *  im Browser sichtbar. Alle anderen Zeilen bleiben handgeschrieben. */
+const eprDeRow = (answers: { categories?: string[]; details?: unknown; markets?: unknown; country?: unknown } | undefined) => <T extends { id: string }>(law: T): T => {
+  if (law.id !== 'prod-epr' || !answers?.categories?.includes('product-packaging')) return law;
+  const e = evaluateEvidence('prod-epr', factsFromAnswers(answers, ['DE']), { ...answeredQuestions(answers.details), markets: ['DE'], euRow: true });
+  return { ...law, state: e.state, evidence: { supports: e.supports, decides: e.decides, ask: e.ask, answered: e.answered } };
+};
 // tax-vat-registration / prod-epr / data-privacy passen zu obligations().
 // `evidence` wie von der Engine (F1): was eine Pflicht stuetzt und welche
 // Angabe sie noch entscheidet — davon leben die Hinweise 5A je Bereich.
@@ -564,7 +572,7 @@ function search(body: unknown) {
   const outside = matching.length ? [] : providers
     .filter((p) => p.match_basis.country_covered)
     .map(({ match: _m, match_tier: _t, price_range: _pr, timeline_days: _td, ...rest }, j) => ({ ...rest, title: `Verified Provider ${LETTER(j)}`, letter: LETTER(j) }));
-  return { ok: true, providers: matching, providers_outside: outside, laws: anyKnown ? LAWS : [], coverage: { markets: knownMarkets, areas: requested, covered }, market_phase, assessment: (() => {
+  return { ok: true, providers: matching, providers_outside: outside, laws: anyKnown ? LAWS.map(eprDeRow(req.structured_answers)) : [], coverage: { markets: knownMarkets, areas: requested, covered }, market_phase, assessment: (() => {
     const input = { markets: req.structured_answers?.markets, country: req.country, details: req.structured_answers?.details };
     // Wie die API: Entwurfszeilen nur, wenn die Testansicht darum bittet.
     const preview = req.preview_rules === true;

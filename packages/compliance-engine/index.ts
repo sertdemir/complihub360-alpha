@@ -6,6 +6,7 @@ export * from './wizard-adapter.js';
 export * from './obligation-enrichment.js';
 export * from './fx-rates.generated.js';
 export * from './evidence.js';
+export * from './epr-de.js';
 export * from './storage-rules.js';
 export * from './import-rules.js';
 export * from './oss-rules.js';
