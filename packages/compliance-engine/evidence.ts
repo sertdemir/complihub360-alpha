@@ -1,6 +1,6 @@
 import { isKnownCountry } from './country-profile.js';
 import { EU27 } from './eu.js';
-import { eprDeAnswersOf, evaluateEprDe, eprDeQuestionsFor, eprDeAnsweredFor, type EprDeAnswers, type EprDeQuestionKey } from './epr-de.js';
+import { eprDeAnswersOf, evaluateEprDe, eprDeQuestionsFor, eprDeAnsweredFor, eprDeRegistrationQuestions, EPR_DE_DUTY_OF_TEMPLATE, type EprDeAnswers, type EprDeQuestionKey } from './epr-de.js';
 import { STORAGE_RULES, evaluateStorageRule, storageQuestions, type StorageCheck, type StorageQuestion, type StorageRule, type StorageRuleAnswers } from './storage-rules.js';
 
 // ─── Evidence: worauf eine Pflicht in der Risk Map beruht (Wizard-Audit F1) ───
@@ -110,7 +110,10 @@ export interface Evidence {
 /** Was die Antworten auf die Rueckfragen ergeben haben — fuer die Begruendung. */
 export type EprSupport =
   | 'epr_producer_product' | 'epr_producer_shipping' | 'epr_not_producer' | 'epr_product_not_producer'
-  | 'epr_micro_exception' | 'epr_system_shipping' | 'epr_system_service' | 'epr_direct_sales' | 'epr_via_reseller';
+  | 'epr_micro_exception' | 'epr_system_shipping' | 'epr_system_service' | 'epr_direct_sales' | 'epr_via_reseller'
+  // Bestehende Registrierung: eine Angabe des Nutzers, kein Beleg. Sie aendert
+  // die Einordnung der Pflicht nicht.
+  | 'epr_reg_in_place' | 'epr_reg_handover';
 
 interface Rule {
   /** Alle muessen bekannt und wahr sein, damit die Pflicht bestaetigt ist. */
@@ -276,6 +279,22 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
       else if (r.direct === 'no') { eprNo = true; supports.push('epr_via_reseller'); }
     }
     spDecides = [...spDecides.filter((q) => !drop.has(q)), ...add];
+    // Bestehende Registrierung und Anbieterwechsel: erst, wenn die Zeile
+    // nichts mehr zur Rolle fragt, und nur, wenn die Rolle feststeht.
+    const duty = EPR_DE_DUTY_OF_TEMPLATE[templateId];
+    if (duty) {
+      const reg = eprDeRegistrationQuestions(duty, a);
+      given = [...given, ...reg.answered];
+      // Gefragt wird nur, wo die Antworten die Pflicht tragen: solange die
+      // Rolle offen ist oder bei jemand anderem liegt, hat die Frage nach
+      // einer bestehenden Registrierung keinen Zweck.
+      const settled = !eprNo && !add.length && !r.ownBrand.exception
+        && !spDecides.some((q) => q === 'producer_role' || q === 'system_participation' || q === 'direct_end_user_sales');
+      if (!ask.length && settled) ask = reg.ask;
+      const have = a.registrations[duty];
+      if (have.status === 'in_place') supports.push('epr_reg_in_place');
+      if (have.status === 'in_place' && have.handover === 'switch') supports.push('epr_reg_handover');
+    }
   }
   // Gefragt wird erst, wenn die Antworten die Pflicht ueberhaupt nahelegen:
   // solange offen ist, ob jemand physische Ware verkauft, waere die Frage

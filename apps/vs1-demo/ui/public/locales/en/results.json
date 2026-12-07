@@ -489,7 +489,9 @@
       "epr_via_reseller": "according to your answers, you supply through a business that resells the goods, not directly to end users in Germany",
       "epr_product_not_producer": "for product packaging that a supplier in Germany already made available, you are not the producer",
       "epr_system_service": "service packaging is subject to system participation. Still open is only whether your supplier has already registered the service packaging it delivered with a system",
-      "epr_micro_exception": "for your own-brand shipping packaging, the narrow exception for micro-enterprises applies, so the supplier holds the role for it. This is not a general exemption from packaging EPR"
+      "epr_micro_exception": "for your own-brand shipping packaging, the narrow exception for micro-enterprises applies, so the supplier holds the role for it. This is not a general exemption from packaging EPR",
+      "epr_reg_in_place": "you told us this is already in place for Germany",
+      "epr_reg_handover": "you want a different provider to take this over; until then it stays as it is"
     },
     "ask": {
       "consumer_sales": "whether you sell to consumers",
@@ -750,6 +752,66 @@
           "yes": "Yes",
           "no": "No",
           "not_sure": "Not sure"
+        }
+      },
+      "reg_lucid": {
+        "title": "Are you already registered in the LUCID packaging register?",
+        "help": "We ask so that this step is shown as already arranged, not as something to set up. Your answer does not change whether the obligation applies.",
+        "short": "LUCID registration",
+        "opt": {
+          "in_place": "Yes, we are registered",
+          "not_yet": "Not yet",
+          "not_sure": "Not sure"
+        }
+      },
+      "switch_lucid": {
+        "title": "Should the LUCID registration stay with whoever handles it today?",
+        "help": "Only if you want someone else to take this over do we treat it as something to arrange. A planned change does not mark the step as done.",
+        "short": "Handling",
+        "opt": {
+          "keep": "It stays as it is",
+          "switch": "A different provider should take this over",
+          "not_decided": "Not decided yet"
+        }
+      },
+      "reg_system": {
+        "title": "Do you already have a contract with a dual system for Germany?",
+        "help": "We ask so that this step is shown as already arranged, not as something to set up. Your answer does not change whether the obligation applies.",
+        "short": "System participation",
+        "opt": {
+          "in_place": "Yes, a contract is in place",
+          "not_yet": "Not yet",
+          "not_sure": "Not sure"
+        }
+      },
+      "switch_system": {
+        "title": "Should the system participation stay with whoever handles it today?",
+        "help": "Only if you want someone else to take this over do we treat it as something to arrange. A planned change does not mark the step as done.",
+        "short": "Handling",
+        "opt": {
+          "keep": "It stays as it is",
+          "switch": "A different provider should take this over",
+          "not_decided": "Not decided yet"
+        }
+      },
+      "reg_representative": {
+        "title": "Have you already appointed an authorized representative for Germany?",
+        "help": "We ask so that this step is shown as already arranged, not as something to set up. Your answer does not change whether the obligation applies.",
+        "short": "Authorized representative",
+        "opt": {
+          "in_place": "Yes, one is appointed",
+          "not_yet": "Not yet",
+          "not_sure": "Not sure"
+        }
+      },
+      "switch_representative": {
+        "title": "Should the authorized representative stay the same?",
+        "help": "Only if you want someone else to take this over do we treat it as something to arrange. A planned change does not mark the step as done.",
+        "short": "Handling",
+        "opt": {
+          "keep": "It stays as it is",
+          "switch": "A different provider should take this over",
+          "not_decided": "Not decided yet"
         }
       }
     },

@@ -677,7 +677,8 @@ describe('German packaging EPR: the follow-up answers at the row (decision table
     expect(e.state).toBe('confirmed');
     expect(e.supports).toContain('epr_producer_product');
     expect(e.supports).not.toContain('epr_producer_shipping');
-    expect(e.ask).toBeUndefined();
+    // Die Rolle steht fest: jetzt (und erst jetzt) die Frage nach einer bestehenden Registrierung.
+    expect(e.ask).toEqual(['reg_lucid']);
   });
 
   it('packaged goods from a German supplier, resold unchanged: not the producer for it, row stays visible and open', () => {
@@ -742,7 +743,7 @@ describe('German packaging EPR: the follow-up answers at the row (decision table
     const same = ev('prod-epr', { ...base, 'epr-de.shipping_same': 'not_sure' });
     expect(same.decides).toEqual(['shipping_same_packaging']);
     // Ein eigener Versandkarton neben Ware vom deutschen Lieferanten loest keine Rueckfrage aus.
-    expect(ev('prod-epr', { 'epr-de.product_packaging': 'german_supplier', 'epr-de.shipping_packaging': 'own_made' }).ask).toBeUndefined();
+    expect(ev('prod-epr', { 'epr-de.product_packaging': 'german_supplier', 'epr-de.shipping_packaging': 'own_made' }).ask).toEqual(['reg_lucid']);
   });
 
   it('no separate shipping packaging: no question about it', () => {
@@ -799,4 +800,50 @@ describe('German packaging EPR: the follow-up answers at the row (decision table
     expect(e.ask).toBeUndefined();
     expect(e.state).toBe('likely');
   });
+  // Vorgabe der Mitgruenderin (06.12.2026): bestehende Registrierungen nur fuer
+  // Deutschland, je Pflicht getrennt; beim Wechsel getrennt fragen, was
+  // uebernommen werden soll. Ein geplanter Wechsel erledigt nichts.
+  describe('existing registrations and a change of provider', () => {
+    const producer = { 'epr-de.product_packaging': 'own_packaging', 'epr-de.shipping_packaging': 'own_made' };
+
+    it('is not asked while the role is open or lies with someone else', () => {
+      expect(ev('prod-epr', {}).ask).not.toContain('reg_lucid');
+      expect(ev('prod-epr', { 'epr-de.product_packaging': 'third_party', 'epr-de.shipping_packaging': 'third_party' }).ask ?? []).not.toContain('reg_lucid');
+      expect(ev('prod-epr', { 'epr-de.product_packaging': 'german_supplier', 'epr-de.shipping_packaging': 'bought_complete_de' }).ask).toBeUndefined();
+    });
+
+    it('asks each duty on its own row', () => {
+      expect(ev('prod-epr', producer).ask).toEqual(['reg_lucid']);
+      const system = ev('prod-epr-system-participation', { ...producer, 'epr-de.packaging_types': 'shipping_distance' });
+      expect(system.ask).toEqual(['reg_system']);
+      // Eine Antwort zu LUCID sagt nichts ueber die Systembeteiligung.
+      expect(ev('prod-epr-system-participation', { ...producer, 'epr-de.packaging_types': 'shipping_distance', 'epr-de.reg_lucid': 'in_place' }).ask).toEqual(['reg_system']);
+    });
+
+    it('asks who should handle it only when something is in place', () => {
+      expect(ev('prod-epr', { ...producer, 'epr-de.reg_lucid': 'not_yet' }).ask).toBeUndefined();
+      expect(ev('prod-epr', { ...producer, 'epr-de.reg_lucid': 'not_sure' }).ask).toBeUndefined();
+      const have = ev('prod-epr', { ...producer, 'epr-de.reg_lucid': 'in_place' });
+      expect(have.ask).toEqual(['switch_lucid']);
+      expect(have.answered).toContain('reg_lucid');
+      expect(have.supports).toContain('epr_reg_in_place');
+    });
+
+    it('a planned change of provider changes neither the classification nor anything else', () => {
+      const before = ev('prod-epr', producer);
+      const after = ev('prod-epr', { ...producer, 'epr-de.reg_lucid': 'in_place', 'epr-de.switch_lucid': 'switch' });
+      expect(after.state).toBe(before.state);
+      expect(after.decides).toEqual(before.decides);
+      expect(after.supports).toContain('epr_reg_handover');
+      expect(after.ask).toBeUndefined();
+      expect(after.answered).toEqual(expect.arrayContaining(['reg_lucid', 'switch_lucid']));
+      expect(ev('prod-epr', { ...producer, 'epr-de.reg_lucid': 'in_place', 'epr-de.switch_lucid': 'keep' }).supports).not.toContain('epr_reg_handover');
+    });
+
+    it('the representative row asks once role and direct sales are established', () => {
+      const e = ev('prod-epr-authorized-representative', { ...producer, 'epr-de.direct_sales': 'direct' });
+      expect(e.ask).toEqual(['reg_representative']);
+    });
+  });
+
 });

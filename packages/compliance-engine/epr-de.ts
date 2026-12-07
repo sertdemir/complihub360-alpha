@@ -26,7 +26,12 @@ export type EprDeQuestionKey =
   | 'direct_sales'         // Direkt an Endabnehmer oder ueber Wiederverkaeufer
   | 'shipping_same'        // Beschreiben zwei Angaben dieselbe Versandverpackung
   | 'micro_enterprise'     // Kleinstunternehmen nach EU-Definition
-  | 'supplier_same_state'; // Lieferant im selben EU-Mitgliedstaat
+  | 'supplier_same_state'  // Lieferant im selben EU-Mitgliedstaat
+  // Bestehende Registrierungen und Anbieterwechsel, je Pflicht getrennt
+  // (Vorgabe der Mitgruenderin, 06.12.2026). Der Namensraum `epr-de` ist der
+  // Markt, der Schluessel die Pflicht: gespeichert wird je Markt und Pflicht.
+  | 'reg_lucid' | 'reg_system' | 'reg_representative'
+  | 'switch_lucid' | 'switch_system' | 'switch_representative';
 
 export interface EprDeQuestion {
   /** Schluessel in `details.ruleInputs`. */
@@ -49,7 +54,23 @@ export const EPR_DE_QUESTIONS: Record<EprDeQuestionKey, EprDeQuestion> = {
   shipping_same: Q('shipping_same', false, ['same', 'different', 'not_sure']),
   micro_enterprise: Q('micro_enterprise', false, ['yes', 'no', 'not_sure']),
   supplier_same_state: Q('supplier_same_state', false, ['yes', 'no', 'not_sure']),
+  reg_lucid: Q('reg_lucid', false, ['in_place', 'not_yet', 'not_sure']),
+  reg_system: Q('reg_system', false, ['in_place', 'not_yet', 'not_sure']),
+  reg_representative: Q('reg_representative', false, ['in_place', 'not_yet', 'not_sure']),
+  switch_lucid: Q('switch_lucid', false, ['keep', 'switch', 'not_decided'], ['not_decided']),
+  switch_system: Q('switch_system', false, ['keep', 'switch', 'not_decided'], ['not_decided']),
+  switch_representative: Q('switch_representative', false, ['keep', 'switch', 'not_decided'], ['not_decided']),
 };
+
+/** Die drei deutschen Pflichten, zu denen es schon etwas geben kann. Die
+ *  Mengenmeldung haengt an der Systembeteiligung und wird nicht eigens gefragt. */
+export type EprDeDuty = 'lucid' | 'system' | 'representative';
+export const EPR_DE_DUTY_OF_TEMPLATE: Record<string, EprDeDuty> = {
+  'prod-epr': 'lucid',
+  'prod-epr-system-participation': 'system',
+  'prod-epr-authorized-representative': 'representative',
+};
+export interface EprDeRegistration { status: 'in_place' | 'not_yet' | 'not_sure' | null; handover: 'keep' | 'switch' | 'not_decided' | null }
 
 export type Tri = 'yes' | 'no' | 'open';
 
@@ -61,6 +82,9 @@ export interface EprDeAnswers {
   shippingSame: string | null;
   micro: string | null;
   supplierSameState: string | null;
+  /** Was es je Pflicht schon gibt und ob ein anderer Anbieter es uebernehmen
+   *  soll. Eine nicht gestellte Frage heisst nicht "keine Registrierung". */
+  registrations: Record<EprDeDuty, EprDeRegistration>;
 }
 
 const split = (v: unknown, q: EprDeQuestion): string[] =>
@@ -74,7 +98,23 @@ export function eprDeAnswersOf(details: unknown): EprDeAnswers {
     product: of('product_packaging'), shipping: of('shipping_packaging'), types: of('packaging_types'),
     direct: of('direct_sales')[0] ?? null,
     shippingSame: of('shipping_same')[0] ?? null, micro: of('micro_enterprise')[0] ?? null, supplierSameState: of('supplier_same_state')[0] ?? null,
+    registrations: Object.fromEntries((['lucid', 'system', 'representative'] as const).map((duty) => [duty, {
+      status: (of(`reg_${duty}`)[0] ?? null) as EprDeRegistration['status'],
+      handover: (of(`switch_${duty}`)[0] ?? null) as EprDeRegistration['handover'],
+    }])) as Record<EprDeDuty, EprDeRegistration>,
   };
+}
+
+/** Die Fragen zu einer bestehenden Registrierung an EINER Zeile. Erst die
+ *  Frage, ob es sie gibt; nur dann, ob sie bleiben oder uebergeben werden
+ *  soll. Ein geplanter Wechsel erledigt nichts: er aendert weder die
+ *  Einordnung noch den Arbeitsstand der Zeile. */
+export function eprDeRegistrationQuestions(duty: EprDeDuty, a: EprDeAnswers): { ask: EprDeQuestionKey[]; answered: EprDeQuestionKey[] } {
+  const r = a.registrations[duty];
+  const reg = `reg_${duty}` as EprDeQuestionKey, sw = `switch_${duty}` as EprDeQuestionKey;
+  if (r.status === null) return { ask: [reg], answered: [] };
+  if (r.status !== 'in_place') return { ask: [], answered: [reg] };
+  return r.handover === null ? { ask: [sw], answered: [reg] } : { ask: [], answered: [reg, sw] };
 }
 
 /** Eine Mehrfachantwort zur Herkunft einer Verpackung. Mehrere Antworten

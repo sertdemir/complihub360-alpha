@@ -453,7 +453,9 @@
       "epr_via_reseller": "según sus respuestas, suministra a través de una empresa que revende los productos, no directamente a usuarios finales en Alemania",
       "epr_product_not_producer": "para el envase del producto que un proveedor en Alemania ya puso a disposición, usted no es el productor",
       "epr_system_service": "el envase de servicio está sujeto a participación en un sistema. Solo queda por aclarar si su proveedor ya ha registrado en un sistema los envases de servicio entregados",
-      "epr_micro_exception": "a su embalaje de envío de marca propia se le aplica la excepción limitada para microempresas, por lo que el papel corresponde al proveedor. No es una exención general de la RAP de envases"
+      "epr_micro_exception": "a su embalaje de envío de marca propia se le aplica la excepción limitada para microempresas, por lo que el papel corresponde al proveedor. No es una exención general de la RAP de envases",
+      "epr_reg_in_place": "según su respuesta, esto ya está resuelto para Alemania",
+      "epr_reg_handover": "otro proveedor debe asumirlo; hasta entonces se queda como está"
     },
     "ask": {
       "consumer_sales": "si vende a consumidores",
@@ -750,6 +752,66 @@
           "yes": "Sí",
           "no": "No",
           "not_sure": "No estoy seguro"
+        }
+      },
+      "reg_lucid": {
+        "title": "¿Ya está registrado en el registro de envases LUCID?",
+        "help": "Lo preguntamos para mostrar este paso como ya resuelto y no como algo pendiente de organizar. Su respuesta no cambia si la obligación se aplica.",
+        "short": "Registro LUCID",
+        "opt": {
+          "in_place": "Sí, estamos registrados",
+          "not_yet": "Todavía no",
+          "not_sure": "No estoy seguro"
+        }
+      },
+      "switch_lucid": {
+        "title": "¿Debe seguir el registro LUCID con quien lo gestiona hoy?",
+        "help": "Solo si quiere que otro lo asuma lo tratamos como algo por organizar. Un cambio previsto no marca el paso como hecho.",
+        "short": "Gestión",
+        "opt": {
+          "keep": "Se queda como está",
+          "switch": "Otro proveedor debe asumirlo",
+          "not_decided": "Aún no decidido"
+        }
+      },
+      "reg_system": {
+        "title": "¿Ya tiene un contrato con un sistema dual para Alemania?",
+        "help": "Lo preguntamos para mostrar este paso como ya resuelto y no como algo pendiente de organizar. Su respuesta no cambia si la obligación se aplica.",
+        "short": "Participación en el sistema",
+        "opt": {
+          "in_place": "Sí, hay un contrato",
+          "not_yet": "Todavía no",
+          "not_sure": "No estoy seguro"
+        }
+      },
+      "switch_system": {
+        "title": "¿Debe seguir la participación en el sistema con quien la gestiona hoy?",
+        "help": "Solo si quiere que otro lo asuma lo tratamos como algo por organizar. Un cambio previsto no marca el paso como hecho.",
+        "short": "Gestión",
+        "opt": {
+          "keep": "Se queda como está",
+          "switch": "Otro proveedor debe asumirlo",
+          "not_decided": "Aún no decidido"
+        }
+      },
+      "reg_representative": {
+        "title": "¿Ya ha designado un representante autorizado para Alemania?",
+        "help": "Lo preguntamos para mostrar este paso como ya resuelto y no como algo pendiente de organizar. Su respuesta no cambia si la obligación se aplica.",
+        "short": "Representante autorizado",
+        "opt": {
+          "in_place": "Sí, hay uno designado",
+          "not_yet": "Todavía no",
+          "not_sure": "No estoy seguro"
+        }
+      },
+      "switch_representative": {
+        "title": "¿Debe seguir el mismo representante autorizado?",
+        "help": "Solo si quiere que otro lo asuma lo tratamos como algo por organizar. Un cambio previsto no marca el paso como hecho.",
+        "short": "Gestión",
+        "opt": {
+          "keep": "Se queda como está",
+          "switch": "Otro proveedor debe asumirlo",
+          "not_decided": "Aún no decidido"
         }
       }
     },

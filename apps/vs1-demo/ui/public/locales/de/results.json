@@ -453,7 +453,9 @@
       "epr_via_reseller": "nach Ihren Antworten liefern Sie über ein Unternehmen, das die Ware weiterverkauft, nicht direkt an Endabnehmer in Deutschland",
       "epr_product_not_producer": "für Produktverpackung, die ein Lieferant in Deutschland bereits bereitgestellt hat, sind Sie nicht Hersteller",
       "epr_system_service": "Serviceverpackung ist systembeteiligungspflichtig. Offen ist nur, ob Ihr Lieferant die gelieferten Serviceverpackungen bereits an einem System beteiligt hat",
-      "epr_micro_exception": "für Ihre Versandverpackung unter eigener Marke greift die enge Ausnahme für Kleinstunternehmen, die Rolle liegt dafür beim Lieferanten. Das ist keine pauschale Befreiung von der Verpackungs-EPR"
+      "epr_micro_exception": "für Ihre Versandverpackung unter eigener Marke greift die enge Ausnahme für Kleinstunternehmen, die Rolle liegt dafür beim Lieferanten. Das ist keine pauschale Befreiung von der Verpackungs-EPR",
+      "epr_reg_in_place": "nach Ihrer Angabe ist das für Deutschland bereits geregelt",
+      "epr_reg_handover": "ein anderer Anbieter soll das übernehmen; bis dahin bleibt es, wie es ist"
     },
     "ask": {
       "consumer_sales": "ob Sie an Verbraucher verkaufen",
@@ -750,6 +752,66 @@
           "yes": "Ja",
           "no": "Nein",
           "not_sure": "Nicht sicher"
+        }
+      },
+      "reg_lucid": {
+        "title": "Sind Sie bereits im Verpackungsregister LUCID registriert?",
+        "help": "Wir fragen, damit dieser Schritt als bereits geregelt erscheint und nicht als etwas, das noch einzurichten ist. Ihre Antwort ändert nicht, ob die Pflicht gilt.",
+        "short": "LUCID-Registrierung",
+        "opt": {
+          "in_place": "Ja, wir sind registriert",
+          "not_yet": "Noch nicht",
+          "not_sure": "Nicht sicher"
+        }
+      },
+      "switch_lucid": {
+        "title": "Soll die LUCID-Registrierung dort bleiben, wo sie heute betreut wird?",
+        "help": "Nur wenn jemand anderes das übernehmen soll, behandeln wir es als etwas, das zu regeln ist. Ein geplanter Wechsel gilt nicht als erledigt.",
+        "short": "Betreuung",
+        "opt": {
+          "keep": "Es bleibt, wie es ist",
+          "switch": "Ein anderer Anbieter soll das übernehmen",
+          "not_decided": "Noch nicht entschieden"
+        }
+      },
+      "reg_system": {
+        "title": "Haben Sie bereits einen Vertrag mit einem dualen System für Deutschland?",
+        "help": "Wir fragen, damit dieser Schritt als bereits geregelt erscheint und nicht als etwas, das noch einzurichten ist. Ihre Antwort ändert nicht, ob die Pflicht gilt.",
+        "short": "Systembeteiligung",
+        "opt": {
+          "in_place": "Ja, ein Vertrag besteht",
+          "not_yet": "Noch nicht",
+          "not_sure": "Nicht sicher"
+        }
+      },
+      "switch_system": {
+        "title": "Soll die Systembeteiligung dort bleiben, wo sie heute betreut wird?",
+        "help": "Nur wenn jemand anderes das übernehmen soll, behandeln wir es als etwas, das zu regeln ist. Ein geplanter Wechsel gilt nicht als erledigt.",
+        "short": "Betreuung",
+        "opt": {
+          "keep": "Es bleibt, wie es ist",
+          "switch": "Ein anderer Anbieter soll das übernehmen",
+          "not_decided": "Noch nicht entschieden"
+        }
+      },
+      "reg_representative": {
+        "title": "Haben Sie bereits einen Bevollmächtigten für Deutschland benannt?",
+        "help": "Wir fragen, damit dieser Schritt als bereits geregelt erscheint und nicht als etwas, das noch einzurichten ist. Ihre Antwort ändert nicht, ob die Pflicht gilt.",
+        "short": "Bevollmächtigter",
+        "opt": {
+          "in_place": "Ja, einer ist benannt",
+          "not_yet": "Noch nicht",
+          "not_sure": "Nicht sicher"
+        }
+      },
+      "switch_representative": {
+        "title": "Soll der Bevollmächtigte derselbe bleiben?",
+        "help": "Nur wenn jemand anderes das übernehmen soll, behandeln wir es als etwas, das zu regeln ist. Ein geplanter Wechsel gilt nicht als erledigt.",
+        "short": "Betreuung",
+        "opt": {
+          "keep": "Es bleibt, wie es ist",
+          "switch": "Ein anderer Anbieter soll das übernehmen",
+          "not_decided": "Noch nicht entschieden"
         }
       }
     },

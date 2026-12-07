@@ -453,7 +453,9 @@
       "epr_via_reseller": "yanıtlarınıza göre ürünleri yeniden satan bir işletme üzerinden sunuyorsunuz, Almanya’daki son kullanıcılara doğrudan değil",
       "epr_product_not_producer": "Almanya’daki bir tedarikçinin zaten sunduğu ürün ambalajı için üretici siz değilsiniz",
       "epr_system_service": "servis ambalajı sisteme katılım yükümlülüğüne tabidir. Açık olan yalnızca, tedarikçinizin teslim ettiği servis ambalajlarını bir sisteme zaten kaydettirip kaydettirmediğidir",
-      "epr_micro_exception": "kendi markanızı taşıyan gönderim ambalajı için mikro işletmelere yönelik dar istisna geçerli; bu ambalaj için rol tedarikçidedir. Bu, ambalaj EPR’sinden genel bir muafiyet değildir"
+      "epr_micro_exception": "kendi markanızı taşıyan gönderim ambalajı için mikro işletmelere yönelik dar istisna geçerli; bu ambalaj için rol tedarikçidedir. Bu, ambalaj EPR’sinden genel bir muafiyet değildir",
+      "epr_reg_in_place": "yanıtınıza göre bu, Almanya için zaten düzenlenmiş",
+      "epr_reg_handover": "başka bir sağlayıcı devralacak; o zamana kadar olduğu gibi kalır"
     },
     "ask": {
       "consumer_sales": "tüketicilere satış yapıp yapmadığınız",
@@ -750,6 +752,66 @@
           "yes": "Evet",
           "no": "Hayır",
           "not_sure": "Emin değilim"
+        }
+      },
+      "reg_lucid": {
+        "title": "LUCID ambalaj siciline zaten kayıtlı mısınız?",
+        "help": "Bu adımı kurulması gereken bir iş olarak değil, zaten düzenlenmiş olarak göstermek için soruyoruz. Yanıtınız yükümlülüğün geçerli olup olmadığını değiştirmez.",
+        "short": "LUCID kaydı",
+        "opt": {
+          "in_place": "Evet, kayıtlıyız",
+          "not_yet": "Henüz değil",
+          "not_sure": "Emin değilim"
+        }
+      },
+      "switch_lucid": {
+        "title": "LUCID kaydı bugün yürüten tarafta mı kalsın?",
+        "help": "Yalnızca başka birinin devralmasını isterseniz bunu düzenlenecek bir iş olarak ele alırız. Planlanan bir değişiklik adımı tamamlanmış saymaz.",
+        "short": "Yürütme",
+        "opt": {
+          "keep": "Olduğu gibi kalsın",
+          "switch": "Başka bir sağlayıcı devralsın",
+          "not_decided": "Henüz karar verilmedi"
+        }
+      },
+      "reg_system": {
+        "title": "Almanya için bir dual sistemle zaten sözleşmeniz var mı?",
+        "help": "Bu adımı kurulması gereken bir iş olarak değil, zaten düzenlenmiş olarak göstermek için soruyoruz. Yanıtınız yükümlülüğün geçerli olup olmadığını değiştirmez.",
+        "short": "Sistem katılımı",
+        "opt": {
+          "in_place": "Evet, sözleşme var",
+          "not_yet": "Henüz değil",
+          "not_sure": "Emin değilim"
+        }
+      },
+      "switch_system": {
+        "title": "Sistem katılımı bugün yürüten tarafta mı kalsın?",
+        "help": "Yalnızca başka birinin devralmasını isterseniz bunu düzenlenecek bir iş olarak ele alırız. Planlanan bir değişiklik adımı tamamlanmış saymaz.",
+        "short": "Yürütme",
+        "opt": {
+          "keep": "Olduğu gibi kalsın",
+          "switch": "Başka bir sağlayıcı devralsın",
+          "not_decided": "Henüz karar verilmedi"
+        }
+      },
+      "reg_representative": {
+        "title": "Almanya için zaten bir yetkili temsilci atadınız mı?",
+        "help": "Bu adımı kurulması gereken bir iş olarak değil, zaten düzenlenmiş olarak göstermek için soruyoruz. Yanıtınız yükümlülüğün geçerli olup olmadığını değiştirmez.",
+        "short": "Yetkili temsilci",
+        "opt": {
+          "in_place": "Evet, atandı",
+          "not_yet": "Henüz değil",
+          "not_sure": "Emin değilim"
+        }
+      },
+      "switch_representative": {
+        "title": "Yetkili temsilci aynı mı kalsın?",
+        "help": "Yalnızca başka birinin devralmasını isterseniz bunu düzenlenecek bir iş olarak ele alırız. Planlanan bir değişiklik adımı tamamlanmış saymaz.",
+        "short": "Yürütme",
+        "opt": {
+          "keep": "Olduğu gibi kalsın",
+          "switch": "Başka bir sağlayıcı devralsın",
+          "not_decided": "Henüz karar verilmedi"
         }
       }
     },
