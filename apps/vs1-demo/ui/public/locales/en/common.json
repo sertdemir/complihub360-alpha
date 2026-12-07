@@ -1206,7 +1206,32 @@
       "post": "."
     },
     "lead": "Use the complete journey or only the support you need. You remain in control of what happens next.",
-    "heroListTitle": "The five steps",
+    "example": {
+      "badge": "Example",
+      "label": "Example: one question on its way to action",
+      "steps": [
+        {
+          "kicker": "Your question",
+          "body": "“What applies to our online shop in Austria?”"
+        },
+        {
+          "kicker": "Assess",
+          "body": "Your Risk Map: six obligations, each with a source and a priority."
+        },
+        {
+          "kicker": "Decide",
+          "body": "You handle four yourself; for two, you bring in support."
+        },
+        {
+          "kicker": "Match",
+          "body": "Three suitable providers, anonymous, sorted by fit."
+        },
+        {
+          "kicker": "Act",
+          "body": "Appointment chosen. You see beforehand what will be shared."
+        }
+      ]
+    },
     "stages": [
       {
         "kicker": "Ask",
