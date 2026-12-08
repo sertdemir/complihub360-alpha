@@ -813,8 +813,34 @@
           "switch": "Başka bir sağlayıcı devralsın",
           "not_decided": "Henüz karar verilmedi"
         }
+      },
+      "ships_from": {
+        "title": "{{country}} içindeki tüketicilerin siparişleri nasıl gönderiliyor?",
+        "help": "Kastedilen, yalnızca stok yeri değil, gerçek gönderim yoludur. Örneğin bir tedarikçi doğrudan müşterilerinize gönderiyorsa bu yol geçerlidir.",
+        "short": "Gönderim yolu {{country}}",
+        "opt": {
+          "eu_stock": "AB içindeki stoktan",
+          "non_eu": "Doğrudan üçüncü bir ülkeden",
+          "both": "Her ikisi",
+          "not_sure": "Emin değilim"
+        }
       }
     },
     "change": "Değiştir"
+  },
+  "inPlace": {
+    "chip": "Zaten mevcut",
+    "stated": "Yanıtınıza göre zaten mevcut.",
+    "remains": {
+      "lucid": "Yeniden kayıt gerekmez. Bir şey değiştiğinde bilgileri güncelleyin.",
+      "system": "Bundan ayrı olarak bakılacaklar: katılımın ilgili ambalajları ve dönemi kapsayıp kapsamadığı ve miktar bildirimleri.",
+      "representative": "Bunun için yeni bir atama gerekmez."
+    },
+    "handover": {
+      "representative": "Planlanan: başka bir sağlayıcı devralsın. Yalnızca bir rezervasyon veya imza değişikliği tamamlamaz; Merkezi Ambalaj Sicili Kurumu’nun (ZSVR) onayı belirleyici olmaya devam eder.",
+      "other": "Planlanan: başka bir sağlayıcı devralsın. O zamana kadar olduğu gibi kalır."
+    },
+    "penaltyLabel": "Bilgi amaçlıdır, güncel bir uyarı değildir:",
+    "penaltySource": "Kaynak: {{source}}"
   }
 }

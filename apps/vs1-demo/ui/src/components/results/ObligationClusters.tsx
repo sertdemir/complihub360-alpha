@@ -47,6 +47,11 @@ export type ClusterRow = {
   rowKey?: string;
   /** Geplante Taetigkeit — die Begruendung sagt dann "Sie planen". */
   phase?: 'current' | 'planned';
+  /** Nach Angabe des Nutzers besteht das schon (LUCID, Systembeteiligung,
+   *  Bevollmaechtigter; Vorgabe der Mitgruenderin, 08.12.2026). Die Zeile
+   *  traegt dann keine Dringlichkeitsstufe und keine Frist; das Bussgeld
+   *  steht nur in den Details. `handover`: ein Anbieterwechsel ist geplant. */
+  inPlace?: { duty: 'lucid' | 'system' | 'representative'; handover: boolean; penalty?: string };
   /** Ein lagerbezogener Check aus einer freigegebenen Lagerregel. Seine
    *  Begruendung kommt fertig aus der Regel: Erklaerung, was noch offen ist,
    *  und die Ausnahme, die das Ergebnis bestimmt hat. */
@@ -115,8 +120,31 @@ function WhyPanel({ row, id }: { row: ClusterRow; id: string }) {
       )}
       {/* Uns fehlt die Quelle: fehlende Abdeckung, keine Frage an den Nutzer. */}
       {row.noSource && <p className="mt-1 text-fg-secondary" data-testid="why-no-coverage">{t('why.noCoverage')}</p>}
+      {/* Besteht schon: das Bussgeld als Auskunft mit Fundstelle, keine Warnung. */}
+      {row.inPlace?.penalty && (
+        <p className="mt-1 text-fg-secondary" data-testid="why-penalty">
+          <span className="font-semibold text-fg">{t('inPlace.penaltyLabel')}</span> {row.inPlace.penalty}
+          {(row.law || row.sourceLabel) && <> · {t('inPlace.penaltySource', { source: row.law ?? row.sourceLabel })}</>}
+        </p>
+      )}
     </div>
   );
+}
+
+/** Was eine Zeile sagt, die nach Angabe des Nutzers schon besteht: die
+ *  Angabe, neutral, und was konkret noch zu tun ist. Ein geplanter Wechsel
+ *  steht getrennt davon; beim Bevollmaechtigten mit dem Hinweis, dass erst
+ *  die Bestaetigung der ZSVR ihn abschliesst. Derselbe Text im PDF. */
+export function inPlaceParts(p: NonNullable<ClusterRow['inPlace']>, t: (k: string) => string): { stated: string; remains: string; handover: string | null } {
+  return {
+    stated: t('inPlace.stated'),
+    remains: t(`inPlace.remains.${p.duty}`),
+    handover: p.handover ? t(p.duty === 'representative' ? 'inPlace.handover.representative' : 'inPlace.handover.other') : null,
+  };
+}
+export function inPlaceText(p: NonNullable<ClusterRow['inPlace']>, t: (k: string) => string): string {
+  const x = inPlaceParts(p, t);
+  return [x.stated, x.remains, x.handover].filter(Boolean).join(' ');
 }
 
 /** Die Prioritaet einer Zeile — ausser, ob die Pflicht ueberhaupt greift, ist
@@ -124,12 +152,14 @@ function WhyPanel({ row, id }: { row: ClusterRow; id: string }) {
  *  dass erst zu klaeren ist (Beta-Feedback EPR A2/B4, 05.12.2026: WEEE,
  *  Batterien und Health Claims standen als High bzw. Immediate da, ohne dass
  *  etwas in den Antworten auf sie hindeutete). Die Zeile bleibt sichtbar. */
-export function PriorityChip({ severity, unclear }: { severity: ClusterRow['severity']; unclear?: boolean }) {
+export function PriorityChip({ severity, unclear, inPlace }: { severity: ClusterRow['severity']; unclear?: boolean; inPlace?: boolean }) {
   const { t } = useTranslation('results');
-  if (unclear) {
+  // Offen geht vor: ob die Pflicht greift, ist dann die erste Frage. Sonst
+  // sagt die Zeile neutral, dass das nach Angabe des Nutzers schon besteht.
+  if (unclear || inPlace) {
     return (
-      <span data-testid="priority-unclear" className="inline-flex items-center rounded-[4px] border border-stroke-subtle bg-surface-secondary px-[6px] py-[3px] text-[11px] font-semibold text-fg-secondary">
-        {t('priorityUnclear')}
+      <span data-testid={unclear ? 'priority-unclear' : 'priority-in-place'} className="inline-flex items-center rounded-[4px] border border-stroke-subtle bg-surface-secondary px-[6px] py-[3px] text-[11px] font-semibold text-fg-secondary">
+        {t(unclear ? 'priorityUnclear' : 'inPlace.chip')}
       </span>
     );
   }
@@ -151,7 +181,7 @@ function Row({ row }: { row: ClusterRow }) {
       className="grid grid-cols-[minmax(0,1fr)_auto] gap-y-2.5 border-t border-stroke-subtle px-4 py-4 lg:grid-cols-[100px_1fr_120px_110px] lg:items-start lg:gap-4 lg:px-6 lg:py-5"
     >
       <span className="col-start-1 row-start-1 self-center lg:col-start-auto lg:row-start-auto lg:self-start lg:pt-0.5">
-        <PriorityChip severity={row.severity} unclear={row.evidence === 'open'} />
+        <PriorityChip severity={row.severity} unclear={row.evidence === 'open'} inPlace={!!row.inPlace} />
       </span>
       <span className="col-span-2 row-start-2 min-w-0 lg:col-span-1 lg:row-start-auto">
         <span className="block text-body-md font-bold text-fg">
@@ -191,6 +221,15 @@ function Row({ row }: { row: ClusterRow }) {
           <span className="font-semibold text-fg">{cls.label}</span>
           {cls.clarify && <> · {cls.clarify}</>}
         </span>
+        {row.inPlace && (() => {
+          const x = inPlaceParts(row.inPlace, t);
+          return (
+            <span data-testid="row-in-place" className="mt-1 block text-body-2xs leading-relaxed text-fg-secondary">
+              <span className="font-semibold text-fg">{x.stated}</span> {x.remains}
+              {x.handover && <span data-testid="row-handover" className="mt-0.5 block">{x.handover}</span>}
+            </span>
+          );
+        })()}
         <button
           type="button"
           aria-expanded={why}

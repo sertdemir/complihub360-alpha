@@ -813,8 +813,34 @@
           "switch": "A different provider should take this over",
           "not_decided": "Not decided yet"
         }
+      },
+      "ships_from": {
+        "title": "How are orders for consumers in {{country}} shipped?",
+        "help": "We mean the actual shipping route, not the stock location alone. If a supplier ships directly to your customers, for example, that route counts.",
+        "short": "Shipping route {{country}}",
+        "opt": {
+          "eu_stock": "From stock inside the EU",
+          "non_eu": "Directly from a non-EU country",
+          "both": "Both",
+          "not_sure": "Not sure"
+        }
       }
     },
     "change": "Change"
+  },
+  "inPlace": {
+    "chip": "Already in place",
+    "stated": "Already in place, according to your answer.",
+    "remains": {
+      "lucid": "No new registration is needed. Update your details when something changes.",
+      "system": "Looked at separately: whether the participation covers the relevant packaging and period, and the volume reports.",
+      "representative": "No new appointment is needed for this."
+    },
+    "handover": {
+      "representative": "Planned: a different provider should take this over. A booking or a signature alone does not complete the change; the confirmation of the Central Agency Packaging Register (ZSVR) remains decisive.",
+      "other": "Planned: a different provider should take this over. Until then it stays as it is."
+    },
+    "penaltyLabel": "For context, not a current warning:",
+    "penaltySource": "Source: {{source}}"
   }
 }

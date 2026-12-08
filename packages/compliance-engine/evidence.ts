@@ -589,7 +589,9 @@ export interface AssessmentRecord {
   storage: { current: StorageAnswer; planned: StorageAnswer; open_countries: { current: string[]; planned: string[] }; locations: StorageLocation[] };
   /** Die Zeilen der VAT-Regeln (Einfuhr und IOSS, deutscher Lieferort, Union
    *  OSS). Setzt die API; `preview` = Testansicht mit Entwuerfen. */
-  vat?: { preview: boolean; checks: import('./vat-checks.js').VatCheckRow[] };
+  vat?: { preview: boolean; checks: import('./vat-checks.js').VatCheckRow[];
+    /** Der Versandweg je Markt als Rueckfrage an der Zeile (Laendercodes). */
+    route?: { ask: string[]; answered: string[] } };
 }
 
 export function assessmentOf(

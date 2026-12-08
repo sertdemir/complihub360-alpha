@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { EU_DIRECT_IMPORT_VAT_IOSS as RULE, DE_IMPORT_VAT_PLACE_OF_SUPPLY as DE_RULE, IMPORT_RULES, IMPORT_FOLLOW_UPS, validateImportRule, validateImportFollowUp, evaluateImportRule, importChecks, importQuestions, shipsFromOfStock, destinationAloneNoLongerLikely, intrinsicValueEur, type ImportRule, type ImportFollowUpRule, type ImportRuleAnswers } from '../import-rules';
+import { EU_DIRECT_IMPORT_VAT_IOSS as RULE, DE_IMPORT_VAT_PLACE_OF_SUPPLY as DE_RULE, IMPORT_RULES, IMPORT_FOLLOW_UPS, validateImportRule, validateImportFollowUp, evaluateImportRule, importChecks, importQuestions, destinationAloneNoLongerLikely, intrinsicValueEur, type ImportRule, type ImportFollowUpRule, type ImportRuleAnswers } from '../import-rules';
 
 // Abnahmefaelle der Mitgruenderin (Beta-Feedback 03.12.2026, Abschnitt 2):
 // Nicht-Verbrauchsteuerware, eigener US-Shop, Privatkunden, US-Versand.
@@ -196,7 +196,6 @@ describe('version 2', () => {
 // Fassung 3 (Mitgruenderin 04.12.2026, zweite Rueckmeldung).
 describe('version 3: the shipping route, not the stock location', () => {
   it('US and DE stock, French orders ship from Germany only: no IOSS note for France', () => {
-    expect(shipsFromOfStock(['US', 'DE'])).toBeNull();
     expect(run({ plannedMarkets: ['FR'], shipsFrom: null, shipsFromByMarket: { FR: 'eu_stock' } })).toBeNull();
   });
 
@@ -208,7 +207,7 @@ describe('version 3: the shipping route, not the stock location', () => {
   });
 
   it('asks once when the route is not clear', () => {
-    const a: ImportRuleAnswers = { ...base, plannedMarkets: ['FR'], shipsFrom: shipsFromOfStock(['US', 'DE']) };
+    const a: ImportRuleAnswers = { ...base, plannedMarkets: ['FR'], shipsFrom: null };
     expect(importQuestions(RULE, a).map((q) => q.key)).toEqual(['ships_from']);
     expect(RULE.inputs.find((i) => i.key === 'ships_from')!.scope).toBe('per_market');
   });
@@ -231,7 +230,7 @@ describe('version 3: the shipping route, not the stock location', () => {
 
   it('seller established in Germany, own shop, 100 from Canada to a consumer in France: IOSS is an option', () => {
     // Der Sitz ist keine Eingabe der Regel und schliesst den Direktversand nicht aus.
-    const c = run({ currentMarkets: ['FR'], plannedMarkets: [], shipsFrom: shipsFromOfStock(['CA']), intrinsicValue: 100, exciseGoods: 'no', iossUse: null })!;
+    const c = run({ currentMarkets: ['FR'], plannedMarkets: [], shipsFrom: 'non_eu', intrinsicValue: 100, exciseGoods: 'no', iossUse: null })!;
     expect(c.ioss_option).toBe(true);
     expect(c.notes).toContain(RULE.result.texts_en.ioss_option);
     expect(c.follow_ups).toEqual([]);
@@ -308,7 +307,7 @@ describe('version 4: own shop only', () => {
 });
 
 describe('version 4: acceptance, German online seller shipping from Canada to consumers in France', () => {
-  const ca = (over: Partial<ImportRuleAnswers>) => run({ currentMarkets: ['FR'], plannedMarkets: [], shipsFrom: shipsFromOfStock(['CA']), iossUse: null, ...over })!;
+  const ca = (over: Partial<ImportRuleAnswers>) => run({ currentMarkets: ['FR'], plannedMarkets: [], shipsFrom: 'non_eu', iossUse: null, ...over })!;
   it('100 and exactly 150: IOSS is an option; 150.01: it is not', () => {
     expect(ca({ intrinsicValue: 100 }).ioss_option).toBe(true);
     expect(ca({ intrinsicValue: 150 }).ioss_option).toBe(true);
@@ -358,15 +357,6 @@ describe('version 4: Germany, acceptance for the follow-up', () => {
 });
 
 describe('keeping the wizard lean', () => {
-  it('reads the shipping origin from the stock answers', () => {
-    expect(shipsFromOfStock(['US'])).toBe('non_eu');
-    expect(shipsFromOfStock(['DE'])).toBe('eu_stock');
-    // Bestand auf beiden Seiten sagt nichts ueber den Versandweg: es wird gefragt.
-    expect(shipsFromOfStock(['US', 'DE'])).toBeNull();
-    expect(shipsFromOfStock([])).toBeNull();
-    expect(shipsFromOfStock(null)).toBeNull();
-  });
-
   const blank: ImportRuleAnswers = { ...base, shipsFrom: null, exciseGoods: null, intrinsicValue: null, iossUse: null, importVatDebtor: null, importPlaceDE: null };
   const keys = (a: ImportRuleAnswers) => importQuestions(RULE, a).map((q) => q.key);
 

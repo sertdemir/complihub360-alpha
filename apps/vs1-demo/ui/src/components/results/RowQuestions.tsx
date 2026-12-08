@@ -1,7 +1,8 @@
 import { createContext, useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
-import { EPR_DE_QUESTIONS, type EprDeQuestionKey } from '@complihub/compliance-engine';
+import { EPR_DE_QUESTIONS, VAT_ROUTE } from '@complihub/compliance-engine';
+import { countryName } from '../../lib/countries';
 import { Button } from '../ui/Button';
 
 /** Die Rueckfragen an der Zeile (Entscheidung des Nutzers, 06.12.2026): Was
@@ -26,10 +27,25 @@ export function firstRowsFor(rows: Array<{ ask?: string[]; answered?: string[]; 
   return out;
 }
 
-function Question({ k, initial = [] }: { k: EprDeQuestionKey; initial?: string[] }) {
-  const { t } = useTranslation('results');
+/** Eine Rueckfrage, wie die Zeile sie braucht: wohin die Antwort geht, welche
+ *  Texte sie traegt und welche Optionen sie hat. Zwei Quellen: die Fragen zur
+ *  deutschen Verpackungs-EPR und der Versandweg je Markt (`ships_from@FR`,
+ *  Vorgabe der Mitgruenderin, 08.12.2026). */
+type Asked = { id: string; i18n: string; options: readonly string[]; multi: boolean; exclusive: readonly string[]; country?: string };
+/** Die Reihenfolge, in der die Mitgruenderin die Antworten genannt hat. */
+const ROUTE_OPTIONS = ['eu_stock', 'non_eu', 'both', 'not_sure'] as const;
+export const routeKey = (country: string) => `ships_from@${country}`;
+function asked(k: string): Asked | null {
+  if (k in EPR_DE_QUESTIONS) { const q = EPR_DE_QUESTIONS[k as keyof typeof EPR_DE_QUESTIONS]; return { id: q.id, i18n: k, options: q.options, multi: q.multi, exclusive: q.exclusive }; }
+  const m = /^ships_from@([A-Z]{2})$/.exec(k);
+  return m ? { id: `${VAT_ROUTE}@${m[1]}`, i18n: 'ships_from', options: ROUTE_OPTIONS, multi: false, exclusive: [], country: m[1] } : null;
+}
+
+function Question({ k, initial = [] }: { k: string; initial?: string[] }) {
+  const { t, i18n } = useTranslation('results');
   const ctx = useContext(RowAnswersContext)!;
-  const q = EPR_DE_QUESTIONS[k];
+  const q = asked(k)!;
+  const vars = q.country ? { country: countryName(q.country, i18n.language) } : undefined;
   const [picked, setPicked] = useState<string[]>(initial);
   const [state, setState] = useState<'idle' | 'busy' | 'error'>('idle');
   const toggle = (v: string) => setPicked((prev) => {
@@ -45,10 +61,10 @@ function Question({ k, initial = [] }: { k: EprDeQuestionKey; initial?: string[]
   };
   return (
     <fieldset className="mt-3 rounded-md border border-stroke-subtle bg-surface px-3.5 py-3" data-testid={`row-question-${k}`}>
-      <legend className="sr-only">{t(`rowAsk.q.${k}.title`)}</legend>
-      <p className="text-body-sm font-semibold text-fg">{t(`rowAsk.q.${k}.title`)}</p>
+      <legend className="sr-only">{t(`rowAsk.q.${q.i18n}.title`, vars)}</legend>
+      <p className="text-body-sm font-semibold text-fg">{t(`rowAsk.q.${q.i18n}.title`, vars)}</p>
       <p className="mt-0.5 text-body-2xs leading-relaxed text-fg-secondary">
-        {t(`rowAsk.q.${k}.help`)}{q.multi ? ` ${t('rowAsk.multi')}` : ''}
+        {t(`rowAsk.q.${q.i18n}.help`, vars)}{q.multi ? ` ${t('rowAsk.multi')}` : ''}
       </p>
       <div className="mt-2.5 flex flex-col gap-1.5">
         {q.options.map((o) => {
@@ -65,7 +81,7 @@ function Question({ k, initial = [] }: { k: EprDeQuestionKey; initial?: string[]
               <span aria-hidden className={`flex h-4 w-4 shrink-0 items-center justify-center border ${q.multi ? 'rounded-[4px]' : 'rounded-full'} ${on ? 'border-brand bg-brand text-fg-on-brand' : 'border-stroke'}`}>
                 {on && <Check size={11} strokeWidth={3} />}
               </span>
-              <span>{t(`rowAsk.q.${k}.opt.${o}`)}</span>
+              <span>{t(`rowAsk.q.${q.i18n}.opt.${o}`)}</span>
             </button>
           );
         })}
@@ -81,17 +97,18 @@ function Question({ k, initial = [] }: { k: EprDeQuestionKey; initial?: string[]
 }
 
 /** Eine beantwortete Frage: die Antwort steht da und laesst sich aendern. */
-function Answered({ k }: { k: EprDeQuestionKey }) {
-  const { t } = useTranslation('results');
+function Answered({ k }: { k: string }) {
+  const { t, i18n } = useTranslation('results');
   const ctx = useContext(RowAnswersContext)!;
   const [edit, setEdit] = useState(false);
-  const q = EPR_DE_QUESTIONS[k];
+  const q = asked(k)!;
+  const vars = q.country ? { country: countryName(q.country, i18n.language) } : undefined;
   const given = (ctx.inputs[q.id] ?? '').split(',').filter((v) => q.options.includes(v));
   if (edit) return <Question k={k} initial={given} />;
   return (
     <p className="mt-2 text-body-2xs leading-relaxed text-fg-secondary" data-testid={`row-answer-${k}`}>
-      <span className="font-semibold text-fg">{t(`rowAsk.q.${k}.short`)}:</span>{' '}
-      {given.map((v) => t(`rowAsk.q.${k}.opt.${v}`)).join(' · ')}{' '}
+      <span className="font-semibold text-fg">{t(`rowAsk.q.${q.i18n}.short`, vars)}:</span>{' '}
+      {given.map((v) => t(`rowAsk.q.${q.i18n}.opt.${v}`)).join(' · ')}{' '}
       <button type="button" onClick={() => setEdit(true)} className="font-semibold text-fg-brand underline underline-offset-2 hover:text-brand">
         {t('rowAsk.change')}
       </button>
@@ -102,7 +119,7 @@ function Answered({ k }: { k: EprDeQuestionKey }) {
 export function RowQuestions({ row }: { row: { ask?: string[]; answered?: string[]; rowKey?: string; title: string } }) {
   const ctx = useContext(RowAnswersContext);
   if (!ctx) return null;
-  const here = (k: string): k is EprDeQuestionKey => k in EPR_DE_QUESTIONS && ctx.firstRowFor[k] === (row.rowKey ?? row.title);
+  const here = (k: string) => asked(k) !== null && ctx.firstRowFor[k] === (row.rowKey ?? row.title);
   const open = (row.ask ?? []).filter(here);
   const done = (row.answered ?? []).filter(here);
   if (!open.length && !done.length) return null;

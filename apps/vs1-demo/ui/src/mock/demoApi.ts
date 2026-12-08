@@ -1,4 +1,4 @@
-import { isKnownCountry, countryPhases, assessmentOf, vatChecksFor, evaluateEvidence, factsFromAnswers, answeredQuestions, STORAGE_RULES, type StorageRule } from '@complihub/compliance-engine';
+import { isKnownCountry, countryPhases, assessmentOf, vatChecksFor, vatRouteAsksFor, evaluateEvidence, factsFromAnswers, answeredQuestions, STORAGE_RULES, type StorageRule } from '@complihub/compliance-engine';
 import { adminCockpitRoute } from './adminCockpitDemo';
 
 // VORSCHAU eines Regelentwurfs, nur im lokalen Mock und nur mit gesetztem
@@ -576,7 +576,7 @@ function search(body: unknown) {
     const input = { markets: req.structured_answers?.markets, country: req.country, details: req.structured_answers?.details };
     // Wie die API: Entwurfszeilen nur, wenn die Testansicht darum bittet.
     const preview = req.preview_rules === true;
-    return { ...assessmentOf(input, mockStorageRules()), vat: { preview, checks: vatChecksFor(input, { includeDrafts: preview }) } };
+    return { ...assessmentOf(input, mockStorageRules()), vat: { preview, checks: vatChecksFor(input, { includeDrafts: preview }), route: vatRouteAsksFor(input, { includeDrafts: preview }) } };
   })() };
 }
 

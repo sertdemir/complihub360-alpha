@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { vatQuestionsFor, vatChecksFor, importRuleAnswersOf, ossRuleAnswersOf, genericVatRowOpenByDirectImport, VAT_ROUTE } from '../vat-checks';
+import { vatQuestionsFor, vatChecksFor, vatRouteAsksFor, importRuleAnswersOf, ossRuleAnswersOf, genericVatRowOpenByDirectImport, VAT_ROUTE } from '../vat-checks';
 import { EU_DIRECT_IMPORT_VAT_IOSS as A, DE_IMPORT_VAT_PLACE_OF_SUPPLY as B } from '../import-rules';
 import { EU_INTRA_DISTANCE_SALES_OSS as C } from '../oss-rules';
 
@@ -67,6 +67,7 @@ describe('rows for the Risk Map', () => {
     const rows = vatChecksFor({
       country: 'US', markets: ['DE'],
       details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], stock: ['US'], ruleInputs: {
+        [`${VAT_ROUTE}@DE`]: 'non_eu',
         [`${A.id}.intrinsic_value`]: 'over_150', [`${A.id}.import_place`]: 'other_eu', [`${A.id}.import_vat_debtor`]: 'customer',
       } },
     }, preview);
@@ -82,15 +83,20 @@ describe('rows for the Risk Map', () => {
 describe('the generic VAT row is not "likely" because of the destination alone', () => {
   const us = (over: Record<string, unknown> = {}, country = 'US', markets = ['DE']) => ({
     country, markets,
-    details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], stock: ['US'], ruleInputs: { [`${A.id}.import_vat_debtor`]: 'customer' }, ...over },
+    details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], stock: ['US'], ruleInputs: { [`${VAT_ROUTE}@DE`]: 'non_eu', [`${A.id}.import_vat_debtor`]: 'customer' }, ...over },
   });
   const row = { id: 'tax-vat-registration', basis: null, markets: ['DE'], state: 'likely' };
   it('opens the row for direct shipments from outside the EU, where the import rule is in effect', () => {
     expect(genericVatRowOpenByDirectImport(us(), row, preview)).toBe(true);
     // Die Hinweise der Einfuhrregel bleiben daneben stehen, der Einfuhrort offen.
-    const a = vatChecksFor(us({ ruleInputs: { [`${A.id}.intrinsic_value`]: 'over_150', [`${A.id}.import_vat_debtor`]: 'customer' } }), preview)[0];
+    const a = vatChecksFor(us({ ruleInputs: { [`${VAT_ROUTE}@DE`]: 'non_eu', [`${A.id}.intrinsic_value`]: 'over_150', [`${A.id}.import_vat_debtor`]: 'customer' } }), preview)[0];
     expect(a.rule_id).toBe(A.id);
     expect(a.open.some((o) => o.includes('imported in Germany or in another EU country'))).toBe(true);
+  });
+  // Vorgabe der Mitgruenderin, 08.12.2026: Der Lagerort allein belegt den
+  // Versandweg nicht. Ohne Antwort zum Weg bleibt die Zeile, wie sie ist.
+  it('does not open the row from the stock location alone', () => {
+    expect(genericVatRowOpenByDirectImport(us({ ruleInputs: { [`${A.id}.import_vat_debtor`]: 'customer' } }), row, preview)).toBe(false);
   });
   it('changes nothing while the import rule is a draft and the test view is off', () => {
     expect(genericVatRowOpenByDirectImport(us(), row)).toBe(false);
@@ -101,6 +107,7 @@ describe('the generic VAT row is not "likely" because of the destination alone',
     expect(genericVatRowOpenByDirectImport(us({ establishment: ['US', 'DE'] }), row, preview)).toBe(false);
     expect(genericVatRowOpenByDirectImport(us({ stock: ['US', 'DE'], ruleInputs: { [`${VAT_ROUTE}@DE`]: 'non_eu' } }), row, preview)).toBe(false);
     expect(genericVatRowOpenByDirectImport(us({ stock: ['DE'] }), row, preview)).toBe(false);
+    expect(genericVatRowOpenByDirectImport(us({ ruleInputs: { [`${VAT_ROUTE}@DE`]: 'eu_stock' } }), row, preview)).toBe(false);
     expect(genericVatRowOpenByDirectImport(us({ channels: ['marketplaces'] }), row, preview)).toBe(false);
     expect(genericVatRowOpenByDirectImport(us(), { ...row, id: 'tax-corporate' }, preview)).toBe(false);
   });
@@ -121,7 +128,7 @@ describe('a planned market: the shipping route is asked, not derived', () => {
     const a = importRuleAnswersOf(planned());
     expect(a.plannedMarkets).toContain('DE');
     expect(a.currentMarkets).not.toContain('DE');
-    expect(a.shipsFrom).toBe('non_eu');
+    expect(a.shipsFrom).toBeNull();
   });
   it('does not assume direct shipping from today\'s stock: no import row, the route is asked', () => {
     expect(vatChecksFor(planned(), preview).filter((r) => r.rule_id === A.id)).toEqual([]);
@@ -138,11 +145,35 @@ describe('a planned market: the shipping route is asked, not derived', () => {
       expect(vatQuestionsFor(a, preview).map((q) => q.id), String(plannedStock)).toContain(`${VAT_ROUTE}@DE`);
     }
   });
-  it('a current market still takes its route from today\'s stock', () => {
-    const a = planned({}, { plannedMarkets: [] });
-    const now = { ...a, markets: ['DE'] };
+  // Vorgabe der Mitgruenderin, 08.12.2026: auch ein heutiger Markt.
+  it('a current market is asked as well: stock outside the EU alone brings no import row', () => {
+    const now = { ...planned({}, { plannedMarkets: [] }), markets: ['DE'] };
     expect(importRuleAnswersOf(now).currentMarkets).toContain('DE');
-    expect(vatChecksFor(now, preview).some((r) => r.rule_id === A.id)).toBe(true);
+    expect(vatChecksFor(now, preview).some((r) => r.rule_id === A.id)).toBe(false);
+    expect(vatQuestionsFor(now, preview).map((q) => q.id)).toContain(`${VAT_ROUTE}@DE`);
   });
+  it('stock inside the EU alone brings no OSS row either: a supplier may ship directly', () => {
+    const eu = { country: 'DE', markets: ['FR'], details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['DE'], stock: ['DE'], ruleInputs: {} } };
+    expect(vatChecksFor(eu, preview)).toEqual([]);
+    expect(vatChecksFor({ ...eu, details: { ...eu.details, ruleInputs: { [`${VAT_ROUTE}@FR`]: 'non_eu' } } }, preview).map((r) => r.rule_id)).toEqual([A.id]);
+  });
+});
 
+describe('the shipping route at the Risk Map row', () => {
+  it('asks per market where the route is missing, and lists given answers for correction', () => {
+    expect(vatRouteAsksFor(answers(), preview)).toEqual({ ask: ['FR', 'DE'], answered: [] });
+    expect(vatRouteAsksFor(answers({ [`${VAT_ROUTE}@FR`]: 'both' }), preview)).toEqual({ ask: ['DE'], answered: ['FR'] });
+  });
+  it('"not sure" is a given answer: listed, not asked again', () => {
+    expect(vatRouteAsksFor(answers({ ...DE_HOME, [`${VAT_ROUTE}@FR`]: 'not_sure' }), preview)).toEqual({ ask: [], answered: ['FR', 'DE'] });
+  });
+  it('asks nothing while no rule in effect reads the route', () => {
+    expect(vatRouteAsksFor(answers())).toEqual({ ask: [], answered: [] });
+    expect(vatRouteAsksFor(answers({}, { channels: ['marketplaces'] }), preview)).toEqual({ ask: [], answered: [] });
+    expect(vatRouteAsksFor(answers({}, { customers: 'businesses' }), preview)).toEqual({ ask: [], answered: [] });
+  });
+  it('both routes are assessed apart: one row from each rule', () => {
+    const rows = vatChecksFor(answers({ ...DE_HOME, [`${VAT_ROUTE}@FR`]: 'both' }), preview);
+    expect(rows.map((r) => r.rule_id)).toEqual([A.id, C.id]);
+  });
 });
