@@ -223,3 +223,44 @@ describe('ObligationClusters · relevance before warning level', () => {
     expect(within(epr).getByText(/why\.fact\.packaging_shipping/)).toBeInTheDocument();
   });
 });
+
+// Vorgabe der Mitgruenderin, 08.12.2026: "besteht bereits" ist keine Warnung.
+describe('ObligationClusters · already in place, according to the user', () => {
+  const lucid = (over: Partial<ClusterRow> = {}) => row({
+    title: 'LUCID', severity: 'critical', due: '—', evidence: 'likely', law: '§ 9 VerpackG',
+    supports: ['physical_goods', 'epr_reg_in_place'], inPlace: { duty: 'lucid', handover: false, penalty: 'detail.penalty' }, ...over,
+  });
+  const open = (title: string) => screen.getByText(title).closest('[data-testid="obligation-row"]') as HTMLElement;
+
+  it('carries no priority level; says neutrally that it is in place and what remains', () => {
+    render(<ObligationClusters rows={[lucid()]} />);
+    const r = open('LUCID');
+    expect(within(r).getByTestId('priority-in-place')).toHaveTextContent('inPlace.chip');
+    expect(within(r).queryByText(/^priority\./)).toBeNull();
+    expect(within(r).getByTestId('row-in-place')).toHaveTextContent('inPlace.stated inPlace.remains.lucid');
+    // Die Einordnung bleibt unveraendert.
+    expect(within(r).getByTestId('row-classification')).toHaveTextContent('classification.current.likely');
+  });
+  it('shows the fine only in the details, with its source', () => {
+    render(<ObligationClusters rows={[lucid()]} />);
+    const r = open('LUCID');
+    expect(within(r).queryByTestId('why-penalty')).toBeNull();
+    expect(r).not.toHaveTextContent('detail.penalty');
+    fireEvent.click(within(r).getByRole('button', { name: /why\.toggle/ }));
+    expect(within(r).getByTestId('why-penalty')).toHaveTextContent('inPlace.penaltyLabel detail.penalty · inPlace.penaltySource');
+  });
+  it('a planned change stands apart; for the representative with the confirmation that completes it', () => {
+    render(<ObligationClusters rows={[
+      lucid({ title: 'Rep', inPlace: { duty: 'representative', handover: true } }),
+      lucid({ title: 'System', inPlace: { duty: 'system', handover: true } }),
+    ]} />);
+    expect(within(open('Rep')).getByTestId('row-in-place')).toHaveTextContent('inPlace.remains.representative');
+    expect(within(open('Rep')).getByTestId('row-handover')).toHaveTextContent('inPlace.handover.representative');
+    expect(within(open('System')).getByTestId('row-handover')).toHaveTextContent('inPlace.handover.other');
+  });
+  it('an open relevance still comes first', () => {
+    // Die einzige Card ist offen: kein Klick noetig.
+    render(<ObligationClusters rows={[lucid({ evidence: 'open', decides: ['producer_role'] })]} />);
+    expect(within(open('LUCID')).getByTestId('priority-unclear')).toBeInTheDocument();
+  });
+});

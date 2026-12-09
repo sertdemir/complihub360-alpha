@@ -45,6 +45,8 @@ export type SnapshotRow = {
    *  ist die Zeile nicht abhakbar. */
   obligationId?: string;
   severity: Severity;
+  /** Nach Angabe des Nutzers besteht das schon: keine Dringlichkeitsstufe. */
+  inPlace?: boolean;
   title: string;
   market: string;
   due: string;
@@ -250,7 +252,7 @@ function GroupCard({ testId, label, sub, count, rows, entered, offset, taskOf, s
             Frist 120 rechtsbuendig. Mobil bleiben Titel und Einordnung; die
             Prioritaet rueckt dort ueber den Titel. */}
         {rows.map((r, i) => {
-          const badge = <PriorityChip severity={r.severity} unclear={r.state.kind === 'answer'} />;
+          const badge = <PriorityChip severity={r.severity} unclear={r.state.kind === 'answer'} inPlace={r.inPlace} />;
           return (
           <div
             key={r.rowKey ?? r.title}

@@ -813,8 +813,34 @@
           "switch": "Ein anderer Anbieter soll das übernehmen",
           "not_decided": "Noch nicht entschieden"
         }
+      },
+      "ships_from": {
+        "title": "Wie werden Bestellungen von Verbrauchern in {{country}} versendet?",
+        "help": "Gemeint ist der tatsächliche Versandweg, nicht der Lagerort allein. Versendet zum Beispiel ein Lieferant direkt an Ihre Kunden, zählt dieser Weg.",
+        "short": "Versandweg {{country}}",
+        "opt": {
+          "eu_stock": "Aus EU-Bestand",
+          "non_eu": "Direkt aus einem Drittland",
+          "both": "Beides",
+          "not_sure": "Nicht sicher"
+        }
       }
     },
     "change": "Ändern"
+  },
+  "inPlace": {
+    "chip": "Bereits vorhanden",
+    "stated": "Laut Ihrer Angabe bereits vorhanden.",
+    "remains": {
+      "lucid": "Eine erneute Registrierung ist nicht nötig. Aktualisieren Sie die Angaben, wenn sich etwas ändert.",
+      "system": "Getrennt davon zu betrachten: ob die Beteiligung die relevanten Verpackungen und den Zeitraum abdeckt, und die Mengenmeldungen.",
+      "representative": "Eine neue Benennung ist dafür nicht nötig."
+    },
+    "handover": {
+      "representative": "Geplant: Ein anderer Anbieter soll die Aufgabe übernehmen. Eine Buchung oder Unterschrift allein schließt den Wechsel nicht ab; maßgeblich bleibt die Bestätigung der Zentralen Stelle Verpackungsregister (ZSVR).",
+      "other": "Geplant: Ein anderer Anbieter soll das übernehmen. Bis dahin bleibt es, wie es ist."
+    },
+    "penaltyLabel": "Zur Einordnung, keine aktuelle Warnung:",
+    "penaltySource": "Fundstelle: {{source}}"
   }
 }

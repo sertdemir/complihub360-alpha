@@ -813,8 +813,34 @@
           "switch": "Otro proveedor debe asumirlo",
           "not_decided": "Aún no decidido"
         }
+      },
+      "ships_from": {
+        "title": "¿Cómo se envían los pedidos de consumidores en {{country}}?",
+        "help": "Nos referimos a la ruta de envío real, no solo a la ubicación del almacén. Si, por ejemplo, un proveedor de mercancía envía directamente a sus clientes, cuenta esa ruta.",
+        "short": "Ruta de envío {{country}}",
+        "opt": {
+          "eu_stock": "Desde existencias en la UE",
+          "non_eu": "Directamente desde un país tercero",
+          "both": "Ambas",
+          "not_sure": "No estoy seguro"
+        }
       }
     },
     "change": "Cambiar"
+  },
+  "inPlace": {
+    "chip": "Ya existente",
+    "stated": "Según su respuesta, ya existe.",
+    "remains": {
+      "lucid": "No hace falta un nuevo registro. Actualice los datos cuando algo cambie.",
+      "system": "Por separado queda por ver si la participación cubre los envases y el periodo relevantes, y las declaraciones de cantidades.",
+      "representative": "No hace falta una nueva designación."
+    },
+    "handover": {
+      "representative": "Previsto: otro proveedor debe asumirlo. Una reserva o una firma por sí solas no completan el cambio; sigue siendo determinante la confirmación de la Oficina Central del Registro de Envases (ZSVR).",
+      "other": "Previsto: otro proveedor debe asumirlo. Hasta entonces se queda como está."
+    },
+    "penaltyLabel": "Para situarlo, no es un aviso actual:",
+    "penaltySource": "Fuente: {{source}}"
   }
 }

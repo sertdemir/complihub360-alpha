@@ -6,7 +6,8 @@ import type { PenaltyCeiling, AssessmentRecord } from '@complihub/compliance-eng
 import { describeCeiling, penaltyText } from '../lib/penaltyCeiling';
 import { cadenceLabel, obligationLabel } from '../lib/obligationText';
 import { saveWizardSession, fetchSessions, updateSessionAnswers, type SessionRowData } from '../api/sessions';
-import { RowAnswersContext, firstRowsFor } from '../components/results/RowQuestions';
+import { RowAnswersContext, firstRowsFor, routeKey } from '../components/results/RowQuestions';
+import { inPlaceText } from '../components/results/ObligationClusters';
 import { StorageLocations } from '../components/results/StorageLocations';
 import { lawsOf, runSearch, type AnonProvider, type SearchCoverage, type SearchLaw } from '../api/search';
 import { coverageGaps, isLimitedCoverage } from '../lib/matchState';
@@ -62,7 +63,7 @@ import { priorityOf, type Priority } from '../lib/priority';
 import { fetchSavedProviders, saveProvider, forgetProvider } from '../api/savedProviders';
 import { slugForSubdomain } from '../lib/areaProfiles';
 import { DOMAIN_BY_SLUG } from '../lib/domains';
-import { ComplianceDomain } from '@complihub/compliance-engine';
+import { ComplianceDomain, EPR_DE_DUTY_OF_TEMPLATE } from '@complihub/compliance-engine';
 
 /** J3: ab hier gilt das Laden als "laenger als erwartet" (Entscheidung 2026-10-09). */
 const DELAYED_AFTER_MS = 8000;
@@ -100,6 +101,8 @@ type Obligation = {
   market: string;
   due: string;
   dueSub: string;
+  /** Die Laender der Pflicht als Codes — `market` ist der fertige Text. */
+  markets?: string[];
   /** Tage bis zur Frist (Engine due_days) — nur auf Live-Zeilen. */
   dueDays?: number;
   state: State;
@@ -249,6 +252,7 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
     sourceUrl: l.source_url ?? undefined,
     // Geplante Laender tragen den Zusatz "(planned)": die Pflicht betrifft dort
     // eine geplante, keine heutige Taetigkeit (Core Wizard Handover v1.1).
+    markets: l.markets ?? undefined,
     market: l.markets && l.markets.length
       ? l.markets.map((m) => (phases?.[m] === 'planned' ? `${m} (${t('plannedTag')})` : m)).join(' · ')
       : t('euWide'),
@@ -299,7 +303,9 @@ export function riskMapStats(laws: SearchLaw[], rowCount: number, providers: num
   // a rule landing in two days would be invisible in the headline numbers.
   // Only inside the horizon, though: the 2030 tranche is a roadmap, and
   // averaging it in would report a median deadline three years out.
-  const days = laws.filter((l) => l.severity).map((l) => l.due_days ?? withinHorizon(l.applies_from))
+  // Nicht mit: was nach Angabe des Nutzers schon besteht. Die Frist des
+  // erfuellten Erstschritts ist keine anstehende Frist (Vorgabe 08.12.2026).
+  const days = laws.filter((l) => l.severity && !l.evidence?.supports?.includes('epr_reg_in_place')).map((l) => l.due_days ?? withinHorizon(l.applies_from))
     .filter((d): d is number => d != null).sort((a, b) => a - b);
   const median = days.length ? days[Math.floor(days.length / 2)] : null;
   const soon = days.filter((d) => d <= SOON_DAYS).length;
@@ -337,13 +343,32 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
   // zaehlen als offen — sie sind ebenfalls noch keine Aussage.
   const evidenceOf = (o: Obligation): 'confirmed' | 'likely' | 'open' =>
     o.state.kind === 'confirmed' ? 'confirmed' : o.state.kind === 'likely' ? 'likely' : 'open';
-  const clusterRows: ClusterRow[] = rows.map((o) => ({
-    title: o.title, severity: o.severity, market: o.market, due: o.due, dueSub: o.dueSub,
-    sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, seat: o.seat, penalty: o.penalty,
-    radar: o.radar, evidence: evidenceOf(o), supports: o.supports ?? [], decides: o.decides ?? [], ask: o.ask, answered: o.answered,
-    rowKey: o.rowKey, phase: o.phase,
-    outside: o.outside, area: o.area,
-  }));
+  // Der Versandweg je Markt (Vorgabe der Mitgruenderin, 08.12.2026): gefragt
+  // an der allgemeinen VAT-Zeile des Marktes, sonst an der ersten VAT-
+  // Pruefzeile mit diesem Markt. `firstRowsFor` stellt jede Frage nur einmal.
+  const route = assessment?.vat?.route;
+  const routeAsks = (codes: string[] | undefined) => ({
+    ask: (route?.ask ?? []).filter((c) => codes?.includes(c)).map(routeKey),
+    answered: (route?.answered ?? []).filter((c) => codes?.includes(c)).map(routeKey),
+  });
+  const clusterRows: ClusterRow[] = rows.map((o) => {
+    // "Besteht bereits" (Vorgabe der Mitgruenderin, 08.12.2026): Einordnung
+    // und Arbeitsstand bleiben. Dringlichkeitsstufe und die Frist des schon
+    // erfuellten Erstschritts entfallen; das Bussgeld steht nur noch in den
+    // Details, mit Fundstelle. Sichtbar bleibt, was konkret noch zu tun ist.
+    const duty = o.id ? EPR_DE_DUTY_OF_TEMPLATE[o.id] : undefined;
+    const inPlace = duty && o.supports?.includes('epr_reg_in_place')
+      ? { duty, handover: !!o.supports?.includes('epr_reg_handover'), penalty: o.penalty } : undefined;
+    const r = o.id === 'tax-vat-registration' ? routeAsks(o.markets) : { ask: [], answered: [] };
+    return {
+      title: o.title, severity: o.severity, market: o.market, due: inPlace ? '—' : o.due, dueSub: inPlace ? '' : o.dueSub,
+      sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, seat: o.seat, penalty: inPlace ? undefined : o.penalty,
+      radar: o.radar, evidence: evidenceOf(o), supports: o.supports ?? [], decides: o.decides ?? [],
+      ask: [...(o.ask ?? []), ...r.ask], answered: [...(o.answered ?? []), ...r.answered],
+      rowKey: o.rowKey, phase: o.phase,
+      outside: o.outside, area: o.area, inPlace,
+    };
+  });
   // Lagerbezogene Checks aus freigegebenen Lagerregeln (Folgeauftrag Lagerung
   // v1.3): eigene Zeilen in denselben Gruppen, mit Land, Phase und dem, was
   // noch offen ist. Ohne freigegebene Regel entsteht hier keine Zeile — das
@@ -388,6 +413,7 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
     evidence: c.state,
     supports: [],
     decides: [],
+    ...routeAsks(c.countries),
     rowKey: `vat:${c.key}`,
     phase: c.phase,
     area: 'tax-vat',
@@ -414,7 +440,7 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
   // wie die Gastansicht, in derselben Abschnittsreihenfolge. `meta` traegt,
   // was nur diese beiden Flaechen brauchen.
   const rowMeta = new Map<ClusterRow, { obligationId?: string; dueDays?: number; recurring?: boolean; detail?: string }>();
-  rows.forEach((o, i) => rowMeta.set(clusterRows[i], { obligationId: o.id, dueDays: o.dueDays, recurring: o.recurring, detail: o.detail }));
+  rows.forEach((o, i) => rowMeta.set(clusterRows[i], { obligationId: o.id, dueDays: clusterRows[i].inPlace ? undefined : o.dueDays, recurring: o.recurring, detail: o.detail }));
   // Auch Lager- und VAT-Pruefungen tragen einen Arbeitsstand (Beta-Feedback
   // EPR B6: fuer die Lager-VAT-Zeile gab es keinen Statuswaehler). Der
   // Schluessel entsteht aus Regel, Land und Phase, in der Form, die die API
@@ -432,14 +458,14 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
       const cls = classificationOf(r, t);
       return {
         severity: r.severity,
-        unclearLabel: r.evidence === 'open' ? t('priorityUnclear') : undefined,
+        unclearLabel: r.evidence === 'open' ? t('priorityUnclear') : r.inPlace ? t('inPlace.chip') : undefined,
         title: r.title,
         // Lagerzeilen: Ausloeser, offene Punkte und alle Quellen (VAT-Regeln
         // fuehren mehrere). Sonst Rechtsgrundlage und Bussgeld wie bisher,
         // dazu, was noch zu klaeren ist.
         detail: r.storage
           ? [storageText(r), r.storage.sources && r.storage.sources.length > 1 ? r.storage.sources.map((s2) => s2.label).join('; ') : r.sourceLabel].filter(Boolean).join(' ')
-          : [m?.detail, r.sourceUrl && r.sourceLabel ? r.sourceLabel : null, cls.clarify].filter(Boolean).join(' · '),
+          : [m?.detail, r.sourceUrl && r.sourceLabel ? r.sourceLabel : null, cls.clarify, r.inPlace ? inPlaceText(r.inPlace, t) : null].filter(Boolean).join(' · '),
         market: r.market,
         due: r.due,
         dueSub: r.dueSub,
@@ -926,6 +952,7 @@ export function ResultsRiskMap() {
     return {
       obligationId: m?.obligationId,
       severity: r.severity,
+      inPlace: !!r.inPlace || undefined,
       title: r.title,
       market: r.market,
       due: r.due,
@@ -1036,9 +1063,9 @@ export function ResultsRiskMap() {
           total: snapshotRows.length,
           soon: Number(stats[1].value) || 0,
           open: snapshotRows.filter((r) => r.state.kind === 'answer').length,
-          critical: snapshotRows.filter((r) => r.state.kind !== 'answer' && r.severity === 'critical').length,
-          high: snapshotRows.filter((r) => r.state.kind !== 'answer' && r.severity === 'high').length,
-          rest: snapshotRows.filter((r) => r.state.kind !== 'answer' && (r.severity === 'medium' || r.severity === 'low')).length,
+          critical: snapshotRows.filter((r) => r.state.kind !== 'answer' && !r.inPlace && r.severity === 'critical').length,
+          high: snapshotRows.filter((r) => r.state.kind !== 'answer' && !r.inPlace && r.severity === 'high').length,
+          rest: snapshotRows.filter((r) => r.state.kind !== 'answer' && !r.inPlace && (r.severity === 'medium' || r.severity === 'low')).length,
         } : undefined}
         matchBasis={(p) => (p.match_basis ? <MatchBasis basis={p.match_basis} /> : null)}
         bookings={booked}
