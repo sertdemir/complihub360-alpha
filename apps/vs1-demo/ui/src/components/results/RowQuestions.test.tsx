@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { RowQuestions, RowAnswersContext, firstRowsFor } from './RowQuestions';
+import { RowQuestions, RouteQuestions, RowAnswersContext, firstRowsFor } from './RowQuestions';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: { country?: string }) => (o?.country ? `${k}(${o.country})` : k), i18n: { language: 'en' } }) }));
 
@@ -70,39 +70,42 @@ describe('RowQuestions', () => {
   });
 });
 
-// Vorgabe der Mitgruenderin, 08.12.2026: der Versandweg je heutigem Markt,
-// gefragt an der Zeile, mit ihren vier Antworten.
-describe('RowQuestions · the shipping route per market', () => {
-  const vat = [
-    { title: 'VAT Registration & Filing', rowKey: 'tax-vat-registration@FR', ask: ['ships_from@FR'], answered: ['ships_from@DE'] },
-    { title: 'Import VAT', rowKey: 'vat:eu-direct-import-vat-ioss', ask: ['ships_from@FR'] },
-  ];
-  const mount = (row: (typeof vat)[number], save = vi.fn().mockResolvedValue(undefined), inputs: Record<string, string> = {}) => {
+// Vorgaben der Mitgruenderin, 08. und 09.12.2026: der Versandweg je Markt,
+// sichtbar ueber den Abschnitten und unabhaengig von den Zeilen.
+describe('RouteQuestions · confirm the shipping route per market', () => {
+  const mount = (route: { ask: string[]; answered: string[] }, inputs: Record<string, string> = {}, save = vi.fn().mockResolvedValue(undefined)) => {
     render(
-      <RowAnswersContext.Provider value={{ inputs, save, firstRowFor: firstRowsFor(vat) }}>
-        <RowQuestions row={row} />
+      <RowAnswersContext.Provider value={{ inputs, save, firstRowFor: {} }}>
+        <RouteQuestions route={route} />
       </RowAnswersContext.Provider>,
     );
     return save;
   };
-  it('names the market, offers the four answers in the agreed order and saves under the route key', async () => {
-    const save = mount(vat[0]);
+  it('shows one visible prompt per market, whatever rows the map has', () => {
+    mount({ ask: ['FR', 'DE'], answered: [] });
+    expect(screen.getByTestId('route-ask-FR')).toHaveTextContent('route.confirm(France)');
+    expect(screen.getByTestId('route-ask-DE')).toHaveTextContent('route.confirm(Germany)');
+  });
+  it('the prompt opens the question with the four answers in the agreed order and saves under the route key', async () => {
+    const save = mount({ ask: ['FR'], answered: [] });
+    fireEvent.click(screen.getByRole('button', { name: 'route.confirm(France)' }));
     const q = screen.getByTestId('row-question-ships_from@FR');
-    expect(q).toHaveTextContent('rowAsk.q.ships_from.title(France)');
     expect([...q.querySelectorAll('[role="radio"]')].map((b) => b.textContent)).toEqual(
       ['eu_stock', 'non_eu', 'both', 'not_sure'].map((v) => `rowAsk.q.ships_from.opt.${v}`));
     fireEvent.click(screen.getByText('rowAsk.q.ships_from.opt.both').closest('button') as HTMLElement);
     fireEvent.click(screen.getByRole('button', { name: 'rowAsk.save' }));
     await waitFor(() => expect(save).toHaveBeenCalledWith('vat-route.ships_from@FR', 'both'));
   });
-  it('asks once: the second row with the same market stays quiet', () => {
-    mount(vat[1]);
-    expect(screen.queryByTestId('row-question-ships_from@FR')).toBeNull();
+  it('"not sure" stays recognizably open; a settled answer does not say so', () => {
+    mount({ ask: [], answered: ['FR', 'DE'] }, { 'vat-route.ships_from@FR': 'not_sure', 'vat-route.ships_from@DE': 'eu_stock' });
+    expect(screen.getByTestId('route-open-FR')).toHaveTextContent('route.stillOpen(France)');
+    expect(screen.queryByTestId('route-open-DE')).toBeNull();
+    expect(screen.getByTestId('row-answer-ships_from@DE')).toHaveTextContent('rowAsk.q.ships_from.opt.eu_stock');
   });
-  it('a given answer is shown with its market and can be changed', () => {
-    mount(vat[0], undefined, { 'vat-route.ships_from@DE': 'eu_stock' });
-    const a = screen.getByTestId('row-answer-ships_from@DE');
-    expect(a).toHaveTextContent('rowAsk.q.ships_from.short(Germany)');
-    expect(a).toHaveTextContent('rowAsk.q.ships_from.opt.eu_stock');
+  it('renders nothing when no rule in effect reads the route, or without the page context', () => {
+    mount({ ask: [], answered: [] });
+    expect(screen.queryByTestId('route-questions')).toBeNull();
+    const { container } = render(<RouteQuestions route={{ ask: ['FR'], answered: [] }} />);
+    expect(container).toBeEmptyDOMElement();
   });
 });

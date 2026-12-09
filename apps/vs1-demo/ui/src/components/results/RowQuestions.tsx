@@ -131,3 +131,40 @@ export function RowQuestions({ row }: { row: { ask?: string[]; answered?: string
     </div>
   );
 }
+
+/** Der Versandweg je Markt, sichtbar ueber den Abschnitten (Vorgabe der
+ *  Mitgruenderin, 09.12.2026): Die Aufforderung haengt an keiner Zeile, weil
+ *  die Zeilen zu Einfuhr und Union OSS erst mit der Antwort entstehen. Je
+ *  betroffenem Markt eine Aufforderung; "Nicht sicher" bleibt als offen
+ *  erkennbar und sieht nie aus, als sei geklaert, dass keine Regel greift. */
+export function RouteQuestions({ route }: { route?: { ask: string[]; answered: string[] } }) {
+  const { t, i18n } = useTranslation('results');
+  const ctx = useContext(RowAnswersContext);
+  const [open, setOpen] = useState<string | null>(null);
+  if (!ctx || !route || (!route.ask.length && !route.answered.length)) return null;
+  const name = (c: string) => countryName(c, i18n.language);
+  const unsure = (c: string) => ctx.inputs[`${VAT_ROUTE}@${c}`] === 'not_sure';
+  return (
+    <section className="mb-6 rounded-xl border border-stroke-subtle bg-surface px-4 py-5 lg:px-6" data-testid="route-questions" aria-label={t('route.title')}>
+      <h3 className="text-body-md font-bold text-fg">{t('route.title')}</h3>
+      <p className="mt-0.5 text-body-sm text-fg-secondary">{t('route.sub')}</p>
+      <ul className="mt-3 flex flex-col gap-3">
+        {route.ask.map((c) => (
+          <li key={c} data-testid={`route-ask-${c}`}>
+            {open === c ? <Question k={routeKey(c)} /> : (
+              <button type="button" onClick={() => setOpen(c)} className="inline-flex min-h-[44px] items-center text-body-sm font-semibold text-fg-brand underline underline-offset-2 hover:text-brand">
+                {t('route.confirm', { country: name(c) })}
+              </button>
+            )}
+          </li>
+        ))}
+        {route.answered.map((c) => (
+          <li key={c} data-testid={`route-answered-${c}`}>
+            {unsure(c) && <p className="text-body-sm font-semibold text-fg" data-testid={`route-open-${c}`}>{t('route.stillOpen', { country: name(c) })}</p>}
+            <Answered k={routeKey(c)} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

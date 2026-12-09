@@ -6,7 +6,7 @@ import type { PenaltyCeiling, AssessmentRecord } from '@complihub/compliance-eng
 import { describeCeiling, penaltyText } from '../lib/penaltyCeiling';
 import { cadenceLabel, obligationLabel } from '../lib/obligationText';
 import { saveWizardSession, fetchSessions, updateSessionAnswers, type SessionRowData } from '../api/sessions';
-import { RowAnswersContext, firstRowsFor, routeKey } from '../components/results/RowQuestions';
+import { RowAnswersContext, firstRowsFor, RouteQuestions } from '../components/results/RowQuestions';
 import { inPlaceText } from '../components/results/ObligationClusters';
 import { StorageLocations } from '../components/results/StorageLocations';
 import { lawsOf, runSearch, type AnonProvider, type SearchCoverage, type SearchLaw } from '../api/search';
@@ -101,8 +101,6 @@ type Obligation = {
   market: string;
   due: string;
   dueSub: string;
-  /** Die Laender der Pflicht als Codes — `market` ist der fertige Text. */
-  markets?: string[];
   /** Tage bis zur Frist (Engine due_days) — nur auf Live-Zeilen. */
   dueDays?: number;
   state: State;
@@ -252,7 +250,6 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
     sourceUrl: l.source_url ?? undefined,
     // Geplante Laender tragen den Zusatz "(planned)": die Pflicht betrifft dort
     // eine geplante, keine heutige Taetigkeit (Core Wizard Handover v1.1).
-    markets: l.markets ?? undefined,
     market: l.markets && l.markets.length
       ? l.markets.map((m) => (phases?.[m] === 'planned' ? `${m} (${t('plannedTag')})` : m)).join(' · ')
       : t('euWide'),
@@ -343,14 +340,9 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
   // zaehlen als offen — sie sind ebenfalls noch keine Aussage.
   const evidenceOf = (o: Obligation): 'confirmed' | 'likely' | 'open' =>
     o.state.kind === 'confirmed' ? 'confirmed' : o.state.kind === 'likely' ? 'likely' : 'open';
-  // Der Versandweg je Markt (Vorgabe der Mitgruenderin, 08.12.2026): gefragt
-  // an der allgemeinen VAT-Zeile des Marktes, sonst an der ersten VAT-
-  // Pruefzeile mit diesem Markt. `firstRowsFor` stellt jede Frage nur einmal.
-  const route = assessment?.vat?.route;
-  const routeAsks = (codes: string[] | undefined) => ({
-    ask: (route?.ask ?? []).filter((c) => codes?.includes(c)).map(routeKey),
-    answered: (route?.answered ?? []).filter((c) => codes?.includes(c)).map(routeKey),
-  });
+  // Der Versandweg je Markt steht ueber den Abschnitten (`RouteQuestions`),
+  // nicht an einer Zeile: Die Zeilen zu Einfuhr und Union OSS entstehen erst
+  // mit der Antwort (Vorgabe der Mitgruenderin, 09.12.2026).
   const clusterRows: ClusterRow[] = rows.map((o) => {
     // "Besteht bereits" (Vorgabe der Mitgruenderin, 08.12.2026): Einordnung
     // und Arbeitsstand bleiben. Dringlichkeitsstufe und die Frist des schon
@@ -359,12 +351,11 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
     const duty = o.id ? EPR_DE_DUTY_OF_TEMPLATE[o.id] : undefined;
     const inPlace = duty && o.supports?.includes('epr_reg_in_place')
       ? { duty, handover: !!o.supports?.includes('epr_reg_handover'), penalty: o.penalty } : undefined;
-    const r = o.id === 'tax-vat-registration' ? routeAsks(o.markets) : { ask: [], answered: [] };
     return {
       title: o.title, severity: o.severity, market: o.market, due: inPlace ? '—' : o.due, dueSub: inPlace ? '' : o.dueSub,
       sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, seat: o.seat, penalty: inPlace ? undefined : o.penalty,
       radar: o.radar, evidence: evidenceOf(o), supports: o.supports ?? [], decides: o.decides ?? [],
-      ask: [...(o.ask ?? []), ...r.ask], answered: [...(o.answered ?? []), ...r.answered],
+      ask: o.ask, answered: o.answered,
       rowKey: o.rowKey, phase: o.phase,
       outside: o.outside, area: o.area, inPlace,
     };
@@ -413,7 +404,6 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
     evidence: c.state,
     supports: [],
     decides: [],
-    ...routeAsks(c.countries),
     rowKey: `vat:${c.key}`,
     phase: c.phase,
     area: 'tax-vat',
@@ -1343,6 +1333,7 @@ export function ResultsRiskMap() {
           {/* Lagerorte stehen am Ergebnis, nicht nur im Kopf (Folgeauftrag Lagerung). */}
           <StorageLocations storage={searchData.assessment?.storage} />
           <RowAnswersContext.Provider value={{ inputs: (searchData.query?.details?.ruleInputs ?? {}) as Record<string, string>, save: saveRowAnswer, firstRowFor: firstRowsFor(clusterRows) }}>
+            <RouteQuestions route={searchData.assessment?.vat?.route} />
             <ObligationClusters rows={clusterRows} />
           </RowAnswersContext.Provider>
           {/* Am Ende der Risk Map: das bestehende Geschaeft ist ein Angebot, keine
