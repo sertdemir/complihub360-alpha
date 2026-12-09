@@ -279,7 +279,9 @@
       "jurisdictions": "Jurisdicciones cubiertas",
       "domains": "Áreas de cumplimiento",
       "time": "Evaluación guiada",
-      "specialists": "Red de especialistas verificados"
+      "specialists": "Red de especialistas verificados",
+      "specialistsValue": "Verificada",
+      "specialistsShort": "Red de especialistas"
     },
     "specialists": {
       "label": "Especialistas verificados"
@@ -386,7 +388,8 @@
         "Su facturación exterior se acerca a un umbral de entrega",
         "Vende productos o servicios digitales al extranjero"
       ],
-      "askPlaceholder": "P. ej.: ¿Cuándo necesito registrarme a efectos de IVA en Francia?"
+      "askPlaceholder": "P. ej.: ¿Cuándo necesito registrarme a efectos de IVA en Francia?",
+      "tags": "OSS · Umbrales de venta a distancia"
     },
     "product-packaging": {
       "title": "EPR y envases",
@@ -423,7 +426,8 @@
         "Envía al extranjero a mercados de la UE",
         "Vende por venta directa o marketplaces"
       ],
-      "askPlaceholder": "P. ej.: ¿Debo registrarme para RAP en Francia?"
+      "askPlaceholder": "P. ej.: ¿Debo registrarme para RAP en Francia?",
+      "tags": "Registro RAP · Reciclaje"
     },
     "data-privacy": {
       "title": "Datos y Privacidad",
@@ -460,7 +464,8 @@
         "Usa cookies, analítica o píxeles de seguimiento",
         "Sus datos fluyen a proveedores fuera de la UE"
       ],
-      "askPlaceholder": "P. ej.: ¿Necesito un contrato de encargo para mi herramienta de EE. UU.?"
+      "askPlaceholder": "P. ej.: ¿Necesito un contrato de encargo para mi herramienta de EE. UU.?",
+      "tags": "RGPD · Cookies"
     },
     "marketing-seo": {
       "title": "Compliance de marketing",
@@ -497,7 +502,8 @@
         "Su publicidad incluye afirmaciones de salud, sostenibilidad o comparativas",
         "Trabaja con influencers o lanza anuncios pagados"
       ],
-      "askPlaceholder": "P. ej.: ¿Puedo anunciar mi producto como “climáticamente neutro”?"
+      "askPlaceholder": "P. ej.: ¿Puedo anunciar mi producto como “climáticamente neutro”?",
+      "tags": "Declaraciones publicitarias · DSA"
     },
     "corporate-structure": {
       "title": "Estructura Corporativa",
@@ -534,7 +540,8 @@
         "Emplea o recluta personas en el extranjero",
         "Necesita sustancia local para bancos, impuestos o plataformas"
       ],
-      "askPlaceholder": "P. ej.: ¿Necesito una sociedad propia para el mercado británico?"
+      "askPlaceholder": "P. ej.: ¿Necesito una sociedad propia para el mercado británico?",
+      "tags": "Forma jurídica · Sustancia"
     },
     "product-compliance": {
       "title": "Conformidad del Producto",
@@ -571,7 +578,8 @@
         "Sus productos necesitan marcado CE o documentación de seguridad",
         "Introduce mercancías por primera vez en un nuevo mercado"
       ],
-      "askPlaceholder": "P. ej.: ¿Qué documentos CE necesita mi producto en la UE?"
+      "askPlaceholder": "P. ej.: ¿Qué documentos CE necesita mi producto en la UE?",
+      "tags": "CE · GPSR"
     },
     "logistics-customs": {
       "title": "Logística y Aduanas",
@@ -604,7 +612,8 @@
         "Su comercio intracomunitario supera los umbrales de declaración",
         "Sus mercancías necesitan códigos arancelarios y declaraciones aduaneras"
       ],
-      "askPlaceholder": "P. ej.: ¿Necesito un número EORI para importar desde Turquía?"
+      "askPlaceholder": "P. ej.: ¿Necesito un número EORI para importar desde Turquía?",
+      "tags": "EORI · Intrastat"
     },
     "legal-advisory": {
       "title": "Apoyo jurídico",
@@ -637,7 +646,8 @@
         "Sus condiciones y avisos de desistimiento provienen de un solo mercado",
         "Firma contratos con socios en otras jurisdicciones"
       ],
-      "askPlaceholder": "P. ej.: ¿Mi política alemana de desistimiento vale también en Francia?"
+      "askPlaceholder": "P. ej.: ¿Mi política alemana de desistimiento vale también en Francia?",
+      "tags": "Condiciones · Ley aplicable"
     },
     "environment": {
       "title": "Cumplimiento ambiental y químico",
@@ -674,7 +684,8 @@
         "Importa mercancía usted mismo a la UE o al Reino Unido",
         "Vende artículos tratados químicamente o recubiertos"
       ],
-      "askPlaceholder": "P. ej.: ¿Necesito registro RAEE si solo vendo por Amazon?"
+      "askPlaceholder": "P. ej.: ¿Necesito registro RAEE si solo vendo por Amazon?",
+      "tags": "Aparatos · Pilas · Sustancias"
     },
     "areasEyebrow": "Nueve áreas, una puerta de entrada",
     "areasTitle": "Las nueve áreas de cumplimiento",
@@ -1057,7 +1068,14 @@
         "default": "cláusulas inaplicables; riesgo de litigio"
       }
     },
-    "heroBody": "Cada área de cumplimiento lleva a su propia evaluación. Identifique su tema, entienda sus riesgos en unos dos minutos y vea después a los especialistas que encajan con usted."
+    "heroBody": "Cada área de cumplimiento lleva a su propia evaluación. Identifique su tema, entienda sus riesgos en unos dos minutos y vea después a los especialistas que encajan con usted.",
+    "hero": {
+      "kicker": "Área {{n}} de {{total}}",
+      "prev": "Área anterior",
+      "next": "Área siguiente",
+      "goTo": "Área {{n}}: {{title}}",
+      "region": "Áreas de cumplimiento de un vistazo"
+    }
   },
   "resources": {
     "meta": {

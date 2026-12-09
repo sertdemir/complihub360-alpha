@@ -279,7 +279,9 @@
       "jurisdictions": "Kapsanan Yargı Bölgeleri",
       "domains": "Uyumluluk Alanları",
       "time": "Rehberli Değerlendirme",
-      "specialists": "Doğrulanmış Uzman Ağı"
+      "specialists": "Doğrulanmış Uzman Ağı",
+      "specialistsValue": "Doğrulanmış",
+      "specialistsShort": "Uzman ağı"
     },
     "specialists": {
       "label": "Doğrulanmış Uzmanlar"
@@ -386,7 +388,8 @@
         "Yurt dışı cironuz bir teslimat eşiğine yaklaşıyor",
         "Yurt dışına dijital ürün veya hizmet satıyorsunuz"
       ],
-      "askPlaceholder": "Örn.: Fransa’da ne zaman KDV kaydı gerekir?"
+      "askPlaceholder": "Örn.: Fransa’da ne zaman KDV kaydı gerekir?",
+      "tags": "OSS · Mesafeli satış eşikleri"
     },
     "product-packaging": {
       "title": "EPR ve Ambalaj",
@@ -423,7 +426,8 @@
         "AB pazarlarına sınır ötesi gönderim yapıyorsunuz",
         "Doğrudan satış veya pazar yerleri üzerinden satıyorsunuz"
       ],
-      "askPlaceholder": "Örn.: Fransa’da EPR kaydı yaptırmam gerekir mi?"
+      "askPlaceholder": "Örn.: Fransa’da EPR kaydı yaptırmam gerekir mi?",
+      "tags": "GÜS kaydı · Geri dönüşüm"
     },
     "data-privacy": {
       "title": "Veri ve Gizlilik",
@@ -460,7 +464,8 @@
         "Çerez, analitik veya izleme araçları kullanıyorsunuz.",
         "Verileriniz başka ülkelerdeki hizmet sağlayıcılara aktarılıyor."
       ],
-      "askPlaceholder": "Örn.: ABD merkezli izleme aracım için veri işleme sözleşmesi gerekir mi?"
+      "askPlaceholder": "Örn.: ABD merkezli izleme aracım için veri işleme sözleşmesi gerekir mi?",
+      "tags": "GDPR · Çerezler"
     },
     "marketing-seo": {
       "title": "Pazarlama Uyumu",
@@ -497,7 +502,8 @@
         "Reklamlarınız sağlık, sürdürülebilirlik veya karşılaştırma iddiaları içeriyor.",
         "Influencerlarla çalışıyor veya ücretli reklam veriyorsunuz."
       ],
-      "askPlaceholder": "Örn.: “İklim nötr” ifadesiyle reklam verebilir miyim?"
+      "askPlaceholder": "Örn.: “İklim nötr” ifadesiyle reklam verebilir miyim?",
+      "tags": "Reklam beyanları · DSA"
     },
     "corporate-structure": {
       "title": "Şirket Kuruluşu ve Bildirimler",
@@ -534,7 +540,8 @@
         "Yurt dışında çalışan istihdam ediyor veya işe alıyorsunuz.",
         "Bankalar, vergi makamları veya platformlar için yerel bir iş yapısına ihtiyacınız var."
       ],
-      "askPlaceholder": "Örn.: Birleşik Krallık pazarı için ayrı bir şirket gerekir mi?"
+      "askPlaceholder": "Örn.: Birleşik Krallık pazarı için ayrı bir şirket gerekir mi?",
+      "tags": "Şirket türü · Ekonomik varlık"
     },
     "product-compliance": {
       "title": "Ürün Uygunluğu",
@@ -571,7 +578,8 @@
         "Ürünleriniz CE işareti veya güvenlik belgeleri gerektiriyor.",
         "Ürünleri ilk kez yeni bir pazara arz ediyorsunuz."
       ],
-      "askPlaceholder": "Örn.: Ürünüm için AB’de hangi CE belgeleri gerekir?"
+      "askPlaceholder": "Örn.: Ürünüm için AB’de hangi CE belgeleri gerekir?",
+      "tags": "CE · GPSR"
     },
     "logistics-customs": {
       "title": "Lojistik ve Gümrük",
@@ -604,7 +612,8 @@
         "AB içi ticaretiniz Intrastat bildirim eşiklerini aşıyor.",
         "Mallarınız tarife kodları veya gümrük beyannameleri gerektiriyor."
       ],
-      "askPlaceholder": "Örn.: Türkiye’den ithalat için EORI numarası gerekir mi?"
+      "askPlaceholder": "Örn.: Türkiye’den ithalat için EORI numarası gerekir mi?",
+      "tags": "EORI · Intrastat"
     },
     "legal-advisory": {
       "title": "Hukuki Destek",
@@ -637,7 +646,8 @@
         "Koşullarınız ve cayma bildirimleriniz yalnızca tek bir pazara göre hazırlanmış.",
         "Başka yargı bölgelerindeki ortaklarla sözleşme imzalıyorsunuz."
       ],
-      "askPlaceholder": "Örn.: Almanya için hazırlanan cayma politikam Fransa’da da geçerli mi?"
+      "askPlaceholder": "Örn.: Almanya için hazırlanan cayma politikam Fransa’da da geçerli mi?",
+      "tags": "Satış koşulları · Uygulanacak hukuk"
     },
     "environment": {
       "title": "Çevresel ve Kimyasal Uyum",
@@ -674,7 +684,8 @@
         "Ürünleri AB’ye veya Birleşik Krallık’a kendiniz ithal ediyorsunuz.",
         "Kimyasal işlem görmüş veya kaplanmış ürünler satıyorsunuz."
       ],
-      "askPlaceholder": "Örn.: Yalnızca Amazon üzerinden satıyorsam WEEE kaydı gerekir mi?"
+      "askPlaceholder": "Örn.: Yalnızca Amazon üzerinden satıyorsam WEEE kaydı gerekir mi?",
+      "tags": "Cihazlar · Piller · Maddeler"
     },
     "areasEyebrow": "Dokuz alan, tek giriş",
     "areasTitle": "Dokuz uyum alanı",
@@ -1057,7 +1068,14 @@
         "default": "uygulanamaz maddeler; uyuşmazlık riski"
       }
     },
-    "heroBody": "Her uyum alanı, size özel bir değerlendirmeye açılır. Konunuzu belirleyin, risklerinizi yaklaşık iki dakikada anlayın, ardından size uyan uzmanları görün."
+    "heroBody": "Her uyum alanı, size özel bir değerlendirmeye açılır. Konunuzu belirleyin, risklerinizi yaklaşık iki dakikada anlayın, ardından size uyan uzmanları görün.",
+    "hero": {
+      "kicker": "Alan {{n}} / {{total}}",
+      "prev": "Önceki alan",
+      "next": "Sonraki alan",
+      "goTo": "Alan {{n}}: {{title}}",
+      "region": "Bir bakışta uyum alanları"
+    }
   },
   "resources": {
     "meta": {

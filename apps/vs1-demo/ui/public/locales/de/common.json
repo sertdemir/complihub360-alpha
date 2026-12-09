@@ -279,7 +279,9 @@
       "jurisdictions": "Abgedeckte Jurisdiktionen",
       "domains": "Compliance-Bereiche",
       "time": "Geführtes Assessment",
-      "specialists": "Verifiziertes Spezialisten-Netzwerk"
+      "specialists": "Verifiziertes Spezialisten-Netzwerk",
+      "specialistsValue": "Geprüft",
+      "specialistsShort": "Spezialisten-Netzwerk"
     },
     "specialists": {
       "label": "Verifizierte Spezialisten"
@@ -386,7 +388,8 @@
         "Ihr Auslandsumsatz nähert sich einer Lieferschwelle",
         "Sie verkaufen digitale Produkte oder Dienstleistungen ins Ausland"
       ],
-      "askPlaceholder": "Z. B.: Ab wann brauche ich eine USt-Registrierung in Frankreich?"
+      "askPlaceholder": "Z. B.: Ab wann brauche ich eine USt-Registrierung in Frankreich?",
+      "tags": "OSS · Lieferschwellen"
     },
     "product-packaging": {
       "title": "EPR & Verpackung",
@@ -423,7 +426,8 @@
         "Sie versenden grenzüberschreitend in EU-Märkte",
         "Sie verkaufen über Direktvertrieb oder Marktplätze"
       ],
-      "askPlaceholder": "Z. B.: Muss ich mich in Frankreich für EPR registrieren?"
+      "askPlaceholder": "Z. B.: Muss ich mich in Frankreich für EPR registrieren?",
+      "tags": "VerpackG · Recycling"
     },
     "data-privacy": {
       "title": "Daten & Datenschutz",
@@ -460,7 +464,8 @@
         "Sie setzen Cookies, Analytics oder Tracking-Pixel ein",
         "Ihre Daten fließen an Dienstleister außerhalb der EU"
       ],
-      "askPlaceholder": "Z. B.: Brauche ich einen AV-Vertrag für mein US-Tracking-Tool?"
+      "askPlaceholder": "Z. B.: Brauche ich einen AV-Vertrag für mein US-Tracking-Tool?",
+      "tags": "DSGVO · Cookies"
     },
     "marketing-seo": {
       "title": "Marketing-Compliance",
@@ -497,7 +502,8 @@
         "Ihre Werbung enthält Gesundheits-, Umwelt- oder Vergleichsaussagen",
         "Sie arbeiten mit Influencern oder schalten Paid Ads"
       ],
-      "askPlaceholder": "Z. B.: Darf ich mit „klimaneutral“ werben?"
+      "askPlaceholder": "Z. B.: Darf ich mit „klimaneutral“ werben?",
+      "tags": "Werbeaussagen · DSA"
     },
     "corporate-structure": {
       "title": "Unternehmensstruktur",
@@ -534,7 +540,8 @@
         "Sie beschäftigen oder rekrutieren Menschen im Ausland",
         "Sie brauchen lokale Substanz für Banken, Steuern oder Plattformen"
       ],
-      "askPlaceholder": "Z. B.: Brauche ich eine eigene Gesellschaft für den UK-Markt?"
+      "askPlaceholder": "Z. B.: Brauche ich eine eigene Gesellschaft für den UK-Markt?",
+      "tags": "Rechtsform · Substanz"
     },
     "product-compliance": {
       "title": "Produktkonformität",
@@ -571,7 +578,8 @@
         "Ihre Produkte brauchen CE-Kennzeichnung oder Sicherheitsdokumentation",
         "Sie bringen Waren erstmals in einen neuen Markt"
       ],
-      "askPlaceholder": "Z. B.: Welche CE-Dokumente braucht mein Produkt in der EU?"
+      "askPlaceholder": "Z. B.: Welche CE-Dokumente braucht mein Produkt in der EU?",
+      "tags": "CE · GPSR"
     },
     "logistics-customs": {
       "title": "Logistik & Zoll",
@@ -604,7 +612,8 @@
         "Ihr EU-Binnenhandel überschreitet die Meldeschwellen",
         "Ihre Waren brauchen Warennummern und Zollanmeldungen"
       ],
-      "askPlaceholder": "Z. B.: Brauche ich eine EORI-Nummer für Importe aus der Türkei?"
+      "askPlaceholder": "Z. B.: Brauche ich eine EORI-Nummer für Importe aus der Türkei?",
+      "tags": "EORI · Intrastat"
     },
     "legal-advisory": {
       "title": "Rechtliche Unterstützung",
@@ -637,7 +646,8 @@
         "Ihre AGB und Widerrufsbelehrungen stammen aus einem einzigen Markt",
         "Sie schließen Verträge mit Partnern in anderen Jurisdiktionen"
       ],
-      "askPlaceholder": "Z. B.: Gilt mein deutsches Widerrufsrecht auch in Frankreich?"
+      "askPlaceholder": "Z. B.: Gilt mein deutsches Widerrufsrecht auch in Frankreich?",
+      "tags": "AGB · Anwendbares Recht"
     },
     "environment": {
       "title": "Umwelt- & Chemikalien-Compliance",
@@ -674,7 +684,8 @@
         "Sie führen Waren selbst in die EU oder nach Großbritannien ein",
         "Sie verkaufen Erzeugnisse, die chemisch behandelt oder beschichtet sind"
       ],
-      "askPlaceholder": "Z. B.: Brauche ich eine WEEE-Registrierung, wenn ich nur über Amazon verkaufe?"
+      "askPlaceholder": "Z. B.: Brauche ich eine WEEE-Registrierung, wenn ich nur über Amazon verkaufe?",
+      "tags": "Geräte · Batterien · Stoffe"
     },
     "areasEyebrow": "Neun Bereiche, ein Einstieg",
     "areasTitle": "Die neun Compliance-Bereiche",
@@ -1057,7 +1068,14 @@
         "default": "nicht durchsetzbare Klauseln; Streitrisiko"
       }
     },
-    "heroBody": "Jeder Compliance-Bereich führt zu Ihrem eigenen Assessment. Benennen Sie Ihr Thema, verstehen Sie Ihre Risiken in etwa zwei Minuten und sehen Sie dann die passenden Fachleute."
+    "heroBody": "Jeder Compliance-Bereich führt zu Ihrem eigenen Assessment. Benennen Sie Ihr Thema, verstehen Sie Ihre Risiken in etwa zwei Minuten und sehen Sie dann die passenden Fachleute.",
+    "hero": {
+      "kicker": "Bereich {{n}} von {{total}}",
+      "prev": "Vorheriger Bereich",
+      "next": "Nächster Bereich",
+      "goTo": "Bereich {{n}}: {{title}}",
+      "region": "Compliance-Bereiche im Überblick"
+    }
   },
   "resources": {
     "meta": {
