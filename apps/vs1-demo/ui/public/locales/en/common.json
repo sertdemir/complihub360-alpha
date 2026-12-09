@@ -280,7 +280,9 @@
       "jurisdictions": "Jurisdictions Covered",
       "domains": "Compliance Areas",
       "time": "Guided Assessment",
-      "specialists": "Verified Specialists Network"
+      "specialists": "Verified Specialists Network",
+      "specialistsValue": "Vetted",
+      "specialistsShort": "Specialist network"
     },
     "specialists": {
       "label": "Verified Specialists"
@@ -387,7 +389,8 @@
         "Your foreign revenue is approaching a delivery threshold",
         "You sell digital products or services abroad"
       ],
-      "askPlaceholder": "E.g.: When do I need a VAT registration in France?"
+      "askPlaceholder": "E.g.: When do I need a VAT registration in France?",
+      "tags": "OSS · Distance-selling thresholds"
     },
     "product-packaging": {
       "title": "EPR & Packaging",
@@ -424,7 +427,8 @@
         "You ship cross-border into EU markets",
         "You sell via direct sale or marketplaces"
       ],
-      "askPlaceholder": "E.g.: Do I need to register for EPR in France?"
+      "askPlaceholder": "E.g.: Do I need to register for EPR in France?",
+      "tags": "EPR registration · Recycling"
     },
     "data-privacy": {
       "title": "Data & Privacy",
@@ -461,7 +465,8 @@
         "You run cookies, analytics or tracking pixels",
         "Your data flows to processors outside the EU"
       ],
-      "askPlaceholder": "E.g.: Do I need a DPA for my US tracking tool?"
+      "askPlaceholder": "E.g.: Do I need a DPA for my US tracking tool?",
+      "tags": "GDPR · Cookies"
     },
     "marketing-seo": {
       "title": "Marketing Compliance",
@@ -498,7 +503,8 @@
         "Your advertising carries health, sustainability or comparative claims",
         "You work with influencers or run paid ads"
       ],
-      "askPlaceholder": "E.g.: Am I allowed to advertise as “climate neutral”?"
+      "askPlaceholder": "E.g.: Am I allowed to advertise as “climate neutral”?",
+      "tags": "Advertising claims · DSA"
     },
     "corporate-structure": {
       "title": "Corporate Structure",
@@ -535,7 +541,8 @@
         "You employ or recruit people abroad",
         "You need local substance for banks, taxes or platforms"
       ],
-      "askPlaceholder": "E.g.: Do I need a separate company for the UK market?"
+      "askPlaceholder": "E.g.: Do I need a separate company for the UK market?",
+      "tags": "Legal form · Substance"
     },
     "product-compliance": {
       "title": "Product Compliance",
@@ -572,7 +579,8 @@
         "Your products need CE marking or safety documentation",
         "You place goods on a new market for the first time"
       ],
-      "askPlaceholder": "E.g.: Which CE documents does my product need in the EU?"
+      "askPlaceholder": "E.g.: Which CE documents does my product need in the EU?",
+      "tags": "CE · GPSR"
     },
     "logistics-customs": {
       "title": "Logistics & Customs",
@@ -605,7 +613,8 @@
         "Your intra-EU trade passes the reporting thresholds",
         "Your goods need commodity codes and customs declarations"
       ],
-      "askPlaceholder": "E.g.: Do I need an EORI number for imports from Türkiye?"
+      "askPlaceholder": "E.g.: Do I need an EORI number for imports from Türkiye?",
+      "tags": "EORI · Intrastat"
     },
     "legal-advisory": {
       "title": "Legal Support",
@@ -638,7 +647,8 @@
         "Your terms and withdrawal notices come from a single market",
         "You sign contracts with partners in other jurisdictions"
       ],
-      "askPlaceholder": "E.g.: Does my German withdrawal policy also hold in France?"
+      "askPlaceholder": "E.g.: Does my German withdrawal policy also hold in France?",
+      "tags": "Terms · Governing law"
     },
     "environment": {
       "title": "Environmental & Chemical Compliance",
@@ -675,7 +685,8 @@
         "You import goods into the EU or the UK yourself",
         "You sell articles that are chemically treated or coated"
       ],
-      "askPlaceholder": "E.g.: Do I need a WEEE registration if I only sell through Amazon?"
+      "askPlaceholder": "E.g.: Do I need a WEEE registration if I only sell through Amazon?",
+      "tags": "Devices · Batteries · Substances"
     },
     "areasEyebrow": "{{areas}} areas, one way in",
     "areasTitle": "The {{areas}} compliance areas",
@@ -1057,6 +1068,13 @@
         "DE": "unenforceable clauses; litigation risk",
         "default": "unenforceable clauses; dispute exposure"
       }
+    },
+    "hero": {
+      "kicker": "Area {{n}} of {{total}}",
+      "prev": "Previous area",
+      "next": "Next area",
+      "goTo": "Area {{n}}: {{title}}",
+      "region": "Compliance areas at a glance"
     }
   },
   "resources": {
