@@ -815,7 +815,7 @@
         }
       },
       "ships_from": {
-        "title": "Wie werden Bestellungen von Verbrauchern in {{country}} versendet?",
+        "title": "Versandweg {{country}}: Wie werden Bestellungen von Verbrauchern dort versendet?",
         "help": "Gemeint ist der tatsächliche Versandweg, nicht der Lagerort allein. Versendet zum Beispiel ein Lieferant direkt an Ihre Kunden, zählt dieser Weg.",
         "short": "Versandweg {{country}}",
         "opt": {
@@ -842,5 +842,11 @@
     },
     "penaltyLabel": "Zur Einordnung, keine aktuelle Warnung:",
     "penaltySource": "Fundstelle: {{source}}"
+  },
+  "route": {
+    "title": "Versandweg bestätigen",
+    "sub": "Der Versandweg entscheidet, welche Umsatzsteuer-Prüfpunkte wir für einen Markt zeigen. Solange er offen ist, ist dazu noch nichts geklärt.",
+    "confirm": "Versandweg bestätigen: {{country}}",
+    "stillOpen": "Versandweg noch offen: {{country}}"
   }
 }

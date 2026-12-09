@@ -842,5 +842,11 @@
     },
     "penaltyLabel": "Bilgi amaçlıdır, güncel bir uyarı değildir:",
     "penaltySource": "Kaynak: {{source}}"
+  },
+  "route": {
+    "title": "Gönderim yolunu onaylayın",
+    "sub": "Gönderim yolu, bir pazar için hangi KDV kontrollerini göstereceğimizi belirler. Açık kaldığı sürece bu konuda henüz hiçbir şey netleşmiş değildir.",
+    "confirm": "{{country}} için gönderim yolunu onaylayın",
+    "stillOpen": "{{country}} için gönderim yolu hâlâ açık"
   }
 }
