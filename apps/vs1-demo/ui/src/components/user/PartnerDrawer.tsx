@@ -306,12 +306,6 @@ export function PartnerDrawer({ open, onClose, provider, basisNode, sessionMessa
                   </span>
                 )}
               </div>
-              {/* Aus der Merkliste gibt es keinen Match-Wert (keine Suche) — dann kein Kasten. */}
-              {Number.isFinite(provider.match) && (
-                <span className="grid h-[40px] w-[40px] shrink-0 place-items-center rounded-[10px] bg-accent text-body-xs font-extrabold text-primary-950 dark:text-fg">
-                  {provider.match}
-                </span>
-              )}
             </div>
             {/* Canvas 3B: warum ohne Namen — dort, wo die Frage entsteht. */}
             {!booking && <AnonNotice className="mt-3" />}
@@ -499,10 +493,10 @@ function Profil({ provider, detail, d, basisNode }: {
   return (
     <>
       {/* Passung — dieselbe Haken-Liste wie auf der Karte, aus der geklickt
-          wurde. Die Zahl oben ist damit nicht nur eine Behauptung. */}
+          wurde. Kein Prozentwert: gezeigt wird, was bestaetigt ist. */}
       {basisNode && (
         <section>
-          <h3 className="text-body-4xs font-extrabold uppercase tracking-[0.09em] text-fg-brand">{t('matchBasis.groupFit')} · {provider.match} %</h3>
+          <h3 className="text-body-4xs font-extrabold uppercase tracking-[0.09em] text-fg-brand">{t('matchBasis.groupFit')}</h3>
           <div className="mt-2">{basisNode}</div>
         </section>
       )}

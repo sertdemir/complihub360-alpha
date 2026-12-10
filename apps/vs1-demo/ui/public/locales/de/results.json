@@ -328,7 +328,9 @@
     "partNone": "Keine Freigabe hinterlegt: {{markets}}.",
     "serviceNone": "Keine Freigabe für diese Leistung hinterlegt.",
     "confirmedCount": "{{n}} von {{total}} Leistungen bestätigt",
-    "confirmedCountMarkets": "{{n}} von {{total}} Leistungen in allen Ihren Märkten bestätigt"
+    "confirmedCountMarkets": "{{n}} von {{total}} Leistungen in allen Ihren Märkten bestätigt",
+    "confirmedCountOne": "{{n}} von 1 Leistung bestätigt",
+    "confirmedCountMarketsOne": "{{n}} von 1 Leistung in allen Ihren Märkten bestätigt"
   },
   "snapshot": {
     "fallbackTitle": "Ihre Risk Map",

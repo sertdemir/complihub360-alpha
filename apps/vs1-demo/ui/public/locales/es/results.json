@@ -328,7 +328,9 @@
     "partNone": "Sin aprobación registrada: {{markets}}.",
     "serviceNone": "No hay ninguna aprobación registrada para este servicio.",
     "confirmedCount": "{{n}} de {{total}} servicios confirmados",
-    "confirmedCountMarkets": "{{n}} de {{total}} servicios confirmados en todos sus mercados"
+    "confirmedCountMarkets": "{{n}} de {{total}} servicios confirmados en todos sus mercados",
+    "confirmedCountOne": "{{n}} de 1 servicio confirmado",
+    "confirmedCountMarketsOne": "{{n}} de 1 servicio confirmado en todos sus mercados"
   },
   "snapshot": {
     "fallbackTitle": "Su Risk Map",

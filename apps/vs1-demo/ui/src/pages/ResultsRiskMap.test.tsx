@@ -187,15 +187,17 @@ describe('ResultsRiskMap provider teaser', () => {
     expect(screen.queryByText('partners.unlockCta')).not.toBeInTheDocument();
   });
 
-  it('shows the real count and the real match percentages', async () => {
+  // Seit 10.12.2026 steht kein Prozentwert mehr auf der Flaeche: er mischt
+  // Marktabdeckung und bestaetigten Anteil und las sich als bestaetigter Anteil.
+  it('shows the real count and no match percentage', async () => {
     runSearch.mockResolvedValue({ providers: [prov('a', 87), prov('b', 60)], laws: [law({ id: 'vat', title: 'VAT return' })] });
     renderPage();
 
     expect(await screen.findByText('partners.eyebrow#2')).toBeInTheDocument();
     const cards = screen.getAllByTestId('teaser-card');
     expect(cards).toHaveLength(2);
-    expect(within(cards[0]).getByText('partners.match@87%')).toBeInTheDocument();
-    expect(within(cards[1]).getByText('partners.match@60%')).toBeInTheDocument();
+    expect(within(cards[0]).queryByText(/partners\.match/)).not.toBeInTheDocument();
+    expect(within(cards[1]).queryByText(/87|60/)).not.toBeInTheDocument();
     expect(screen.queryByText('partners.none')).not.toBeInTheDocument();
   });
 

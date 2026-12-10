@@ -328,7 +328,9 @@
     "partNone": "Kayıtlı onay yok: {{markets}}.",
     "serviceNone": "Bu hizmet için kayıtlı bir onay yok.",
     "confirmedCount": "{{total}} hizmetten {{n}} tanesi teyit edildi",
-    "confirmedCountMarkets": "{{total}} hizmetten {{n}} tanesi tüm pazarlarınızda teyit edildi"
+    "confirmedCountMarkets": "{{total}} hizmetten {{n}} tanesi tüm pazarlarınızda teyit edildi",
+    "confirmedCountOne": "1 hizmetten {{n}} tanesi teyit edildi",
+    "confirmedCountMarketsOne": "1 hizmetten {{n}} tanesi tüm pazarlarınızda teyit edildi"
   },
   "snapshot": {
     "fallbackTitle": "Risk Map'iniz",

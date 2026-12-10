@@ -8,6 +8,7 @@ import { coverageGaps, formatPriceRange } from '../../lib/matchState';
 import { requestMarket } from '../../api/marketRequests';
 import { fetchSlots } from '../../api/bookings';
 import type { AnonProvider, PriceRange, SearchCoverage } from '../../api/search';
+import { coverageLine } from '../user/PartnerCard';
 
 // ─── Treffer-Zustaende (EN-Launch Schritt 2) ─────────────────────────────────
 // Figma: Section 3634:2866 — A1 3634:2867 (mehrere, mit Konto), B3 3634:2931
@@ -211,7 +212,9 @@ export function OneMatchGuest({ provider: p, requestedMarkets, onReview }: {
           <div className="min-w-0">
             <p className="text-body-sm font-bold text-fg">{t('results:snapshot.verifiedPartner')}</p>
             <p className="text-body-3xs text-fg-secondary">{beschreibung({ areaCodes: p.area_codes, region: p.descriptor_region, fallback: p.descriptor })}</p>
-            <p className="mt-1.5 text-body-md font-bold text-fg-brand">{t('results:partners.match', { pct: `${p.match}%` })}</p>
+            {coverageLine(p.match_basis, t) && (
+              <p className="mt-1.5 text-body-xs font-bold text-fg-brand">{coverageLine(p.match_basis, t)}</p>
+            )}
           </div>
         </div>
         <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">

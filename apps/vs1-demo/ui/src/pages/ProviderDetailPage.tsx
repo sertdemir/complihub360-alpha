@@ -226,7 +226,6 @@ function Detail({ p, ctx, areaLabel, reviews, slots, booking, entered, locale, o
   );
   const markets = ctx?.markets ?? [];
   const coveredCount = markets.filter((m) => covered.has(m)).length;
-  const match = ctx?.self?.match ?? null;
   const basis = ctx?.self?.match_basis;
   const domainsMatched = basis ? basis.domains_matched.length : null;
   const domainsRequested = basis ? basis.domains_requested.length : null;
@@ -311,11 +310,6 @@ function Detail({ p, ctx, areaLabel, reviews, slots, booking, entered, locale, o
       {/* 1B · Kopf */}
       <div className="flex items-start justify-between gap-6">
         <div className="flex min-w-0 items-start gap-3.5">
-          {match !== null && (
-            <span className="grid h-[40px] w-[40px] shrink-0 place-items-center rounded-[10px] bg-accent text-body-xs font-extrabold text-primary-950 dark:text-fg">
-              {match}
-            </span>
-          )}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="font-copy text-[23px] font-bold leading-tight text-fg">
@@ -365,21 +359,11 @@ function Detail({ p, ctx, areaLabel, reviews, slots, booking, entered, locale, o
         )}
       </div>
 
-      {/* 1B · Drei Ringe. Jeder nur, wenn seine Zahl existiert. */}
-      {reviews !== null && (match !== null || rating !== null || confirm !== null) && (
+      {/* 1B · Ringe. Jeder nur, wenn seine Zahl existiert. Der Match-Ring ist
+          seit 10.12.2026 weg: der Prozentwert der Suche steht auf keiner
+          Flaeche mehr (siehe coverageLine in PartnerCard.tsx). */}
+      {reviews !== null && (rating !== null || confirm !== null) && (
         <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-3">
-          {match !== null && (
-            <KpiRing
-              on={entered}
-              title={t('detail.ringMatch')}
-              value={match}
-              format={pct}
-              sub={domainsMatched !== null && domainsRequested !== null && domainsRequested > 1
-                ? t('detail.ringMatchSub', { matched: domainsMatched, total: domainsRequested, markets: markets.join(' · ') || '—' })
-                : markets.join(' · ') || '—'}
-              segs={[{ frac: match / 100, cls: 'text-accent' }]}
-            />
-          )}
           {rating !== null && ratingCount > 0 && (
             <KpiRing
               on={entered}

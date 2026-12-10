@@ -32,7 +32,7 @@ import { OutsideFitProviders, type OutsideProvider } from '../components/results
 import { AnswersDrawer } from '../components/user/AnswersDrawer';
 import { AreaInfoNeeded, type AreaHint } from '../components/results/AreaInfoNeeded';
 import type { StepKey } from '../components/home/AnimatedWizard';
-import { MatchBasis } from '../components/user/PartnerCard';
+import { MatchBasis, coverageLine } from '../components/user/PartnerCard';
 import { PartnerDrawer } from '../components/user/PartnerDrawer';
 import { loadBookingsByKey, type BookingByKey } from '../components/user/DomainProviders';
 import { generateRiskMapPdf, type PdfObligation, type PdfSection } from '../lib/riskMapPdf';
@@ -1481,7 +1481,9 @@ export function ResultsRiskMap() {
                         <div className="mx-auto h-2.5 w-3/4 rounded-full bg-neutral-200" />
                         <div className="mx-auto h-2.5 w-1/2 rounded-full bg-neutral-200" />
                       </div>
-                      <span className="text-body-md font-bold text-fg-brand">{t('partners.match', { pct: `${p.match}%` })}</span>
+                      {coverageLine(p.match_basis, t) && (
+                        <span className="text-center text-body-xs font-bold text-fg-brand">{coverageLine(p.match_basis, t)}</span>
+                      )}
                     </div>
                   ))}
                 </div>

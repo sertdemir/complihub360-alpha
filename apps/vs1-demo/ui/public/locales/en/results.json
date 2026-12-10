@@ -328,7 +328,9 @@
     "partNone": "No approval on file: {{markets}}.",
     "serviceNone": "No approval on file for this service.",
     "confirmedCount": "{{n}} of {{total}} services confirmed",
-    "confirmedCountMarkets": "{{n}} of {{total}} services confirmed in all of your markets"
+    "confirmedCountMarkets": "{{n}} of {{total}} services confirmed in all of your markets",
+    "confirmedCountOne": "{{n}} of 1 service confirmed",
+    "confirmedCountMarketsOne": "{{n}} of 1 service confirmed in all of your markets"
   },
   "snapshot": {
     "fallbackTitle": "Your Risk Map",
