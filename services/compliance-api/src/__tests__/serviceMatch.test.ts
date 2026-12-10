@@ -14,12 +14,20 @@ test('jeder zugeordnete Code steht im Leistungskatalog und im Bereich seiner Kar
     }
 });
 
-test('genannte Leistungen: Code nur bei eindeutiger Zuordnung, "not_sure" ist keine Leistung', () => {
+test('genannte Leistungen: Code nur bei bestaetigter Zuordnung, "not_sure" ist keine Leistung', () => {
+    // Sammelantworten wie "Register, update or close" sind nicht bestaetigt:
+    // sie bleiben ohne Code, bis die konkrete Folgeantwort entscheidet.
     const asks = requestedServices(['product-packaging'], { E06: ['register_update_or_close', 'reporting_and_fees', 'not_sure'] });
     expect(asks).toEqual([
-        { area: 'product-packaging', card: 'E06', option: 'register_update_or_close', code: 'product-packaging.packaging' },
+        { area: 'product-packaging', card: 'E06', option: 'register_update_or_close', code: null },
         { area: 'product-packaging', card: 'E06', option: 'reporting_and_fees', code: null },
     ]);
+});
+
+test('bestaetigt ist genau eine Zuordnung (Fachpruefung, 10.12.2026)', () => {
+    expect(OPTION_TO_CODE).toEqual({ T01: { tax_registration: 'tax-vat.registrations' } });
+    const asks = requestedServices(['tax-vat'], { T01: ['tax_registration', 'returns_and_ongoing_support'], T03: ['vat_gst'] });
+    expect(asks.map((a) => a.code)).toEqual(['tax-vat.registrations', null]);
 });
 
 test('Antworten eines nicht gewaehlten Bereichs zaehlen nicht', () => {
@@ -45,7 +53,12 @@ test('unbrauchbare Antworten werfen nicht', () => {
 });
 
 test('Passung je Leistung und Markt: eine Freigabe im Bereich ist keine Freigabe der Leistung', () => {
-    const asks = requestedServices(['tax-vat'], { T01: ['tax_registration', 'returns_and_ongoing_support'], T03: ['vat_gst'] });
+    // Zwei Codes von Hand: die Rechnung traegt mehrere Leistungen, auch wenn
+    // heute nur eine Zuordnung bestaetigt ist.
+    const asks = [
+        { area: 'tax-vat', card: 'T01', option: 'tax_registration', code: 'tax-vat.registrations' },
+        { area: 'tax-vat', card: 'T01', option: 'returns_and_ongoing_support', code: 'tax-vat.returns' },
+    ];
     const fit = providerFit([row('DE', 'tax-vat.returns'), row('FR', 'tax-vat.registrations')], ['DE', 'FR'], ['tax-vat'], asks);
     expect(fit.markets_covered).toEqual(['DE', 'FR']);
     expect(fit.items).toEqual([
@@ -93,7 +106,7 @@ test('kein bekanntes Land: kein Marktanteil, Bereich zaehlt wie bisher', () => {
     expect(relevanceOf(none, [], true)).toBe(0.4 * 0.5);
 });
 
-test('Bereichsfreigabe ohne bestaetigte Leistung: eigener Zustand, halbe Zelle', () => {
+test('Bereichsfreigabe ohne bestaetigte Leistung: eigener Zustand, zaehlt nicht als bestaetigt', () => {
     const asks = requestedServices(['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst'] });
     const areaRow = { provider_key: 'p', country_code: 'DE', service_code: 'tax-vat', area_code: 'tax-vat' };
     const fit = providerFit([areaRow, row('FR', 'tax-vat.registrations')], ['DE', 'FR', 'NL'], ['tax-vat'], asks);
@@ -101,7 +114,12 @@ test('Bereichsfreigabe ohne bestaetigte Leistung: eigener Zustand, halbe Zelle',
         { kind: 'service', area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: ['FR'], area_markets: ['DE'] },
     ]);
     expect(fit.cells_total).toBe(3);
-    expect(fit.cells_covered).toBe(1.5);
+    expect(fit.cells_covered).toBe(1);
+    // Nur Bereich in DE, sonst nichts: derselbe Wert wie ohne jede Freigabe
+    // der Leistung — nie ein voller Treffer.
+    const onlyArea = providerFit([areaRow], ['DE'], ['tax-vat'], asks);
+    expect(onlyArea.items[0]).toMatchObject({ markets: [], area_markets: ['DE'] });
+    expect(relevanceOf(onlyArea, ['DE'], true)).toBe(0.6);
 });
 
 test('eine andere Leistung desselben Bereichs ist keine Bereichsfreigabe', () => {

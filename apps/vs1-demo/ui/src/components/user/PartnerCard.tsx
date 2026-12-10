@@ -288,8 +288,13 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
   // wo nicht. Bei einem Markt sagt das der Haken allein.
   // `viaArea`: fuer den Bereich freigegeben, die Leistung nicht einzeln
   // bestaetigt — ein eigener Satz, nie unter "freigegeben" gemischt.
-  const scope = (markets: string[], viaArea: string[]) => {
-    if (!several) return viaArea.length ? t('matchBasis.cellAreaOnly') : null;
+  // Fehlt die Freigabe einer genannten Leistung, steht das als Satz da: es
+  // ist keine gespeicherte Ablehnung, nur keine hinterlegte Freigabe.
+  const scope = (markets: string[], viaArea: string[], isService: boolean) => {
+    if (!several) {
+      if (viaArea.length) return t('matchBasis.cellAreaOnly');
+      return isService && requested.length === 1 && markets.length === 0 ? t('matchBasis.serviceNone') : null;
+    }
     if (markets.length === requested.length) return t('matchBasis.cellAll');
     const none = requested.filter((m) => !markets.includes(m) && !viaArea.includes(m));
     if (markets.length === 0 && viaArea.length === 0) return t('matchBasis.cellNone');
@@ -300,6 +305,12 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
     ].filter(Boolean).join(' ');
   };
   const unverified = basis.unverified ?? [];
+  // "1 von 2 Leistungen bestaetigt": gezaehlt werden alle genannten Leistungen,
+  // auch die ohne Leistungscode. Bestaetigt ist eine Leistung nur mit Freigabe
+  // in jedem angefragten Markt — eine Bereichsfreigabe zaehlt nicht.
+  const serviceItems = basis.items.filter((i) => i.kind === 'service');
+  const named = serviceItems.length + unverified.length;
+  const confirmed = requested.length ? serviceItems.filter((i) => i.markets.length === requested.length).length : 0;
 
   return (
     <div className="flex flex-col gap-2.5 text-body-xs" data-testid="match-basis">
@@ -311,6 +322,11 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
           </Row>
         ))}
       </ul>
+      {named >= 2 && (
+        <p className="font-semibold text-fg-secondary" data-testid="match-confirmed-count">
+          {t(several ? 'matchBasis.confirmedCountMarkets' : 'matchBasis.confirmedCount', { n: confirmed, total: named })}
+        </p>
+      )}
       <ul className="flex flex-col gap-1.5">
         {basis.items.map((it) => {
           const viaArea = it.area_markets ?? [];
@@ -318,7 +334,7 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
           const partial = !full && it.markets.length > 0;
           // Nur ueber den Bereich: offener Punkt — kein Haken, kein Strich.
           const open = !full && !partial && viaArea.length > 0;
-          const where = scope(it.markets, viaArea);
+          const where = scope(it.markets, viaArea, it.kind === 'service');
           return (
             <Row key={`${it.area}:${it.card ?? ''}:${it.option ?? ''}`} hit={full} partial={partial} open={open}>
               {it.kind === 'service' && it.card && it.option

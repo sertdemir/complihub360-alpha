@@ -163,6 +163,23 @@ describe('MatchBasis · je Leistung und Markt', () => {
     expect(rows[2].textContent).toContain('matchBasis.cellNone');
   });
 
+  it('zaehlt die bestaetigten unter allen genannten Leistungen', () => {
+    // Drei genannte Leistungen (zwei mit Code, eine ohne), eine in allen Maerkten bestaetigt.
+    render(<MatchBasis basis={basis} />);
+    const line = screen.getByTestId('match-confirmed-count');
+    expect(line.textContent).toContain('matchBasis.confirmedCountMarkets');
+    expect(line.textContent).toContain('"n":1');
+    expect(line.textContent).toContain('"total":3');
+  });
+
+  it('eine genannte Leistung ohne Freigabe: "keine Freigabe hinterlegt", keine Zaehlzeile', () => {
+    const item = { kind: 'service' as const, area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: [], area_markets: [] };
+    render(<MatchBasis basis={{ ...basis, markets_requested: ['DE'], markets_covered: ['DE'], items: [item], unverified: [] }} />);
+    const row = screen.getByTestId('match-basis').querySelectorAll('ul')[1].querySelector('li')!;
+    expect(row.textContent).toContain('matchBasis.serviceNone');
+    expect(screen.queryByTestId('match-confirmed-count')).toBeNull();
+  });
+
   it('eine Leistung ohne Code steht getrennt und nie als Zeile mit Haken', () => {
     render(<MatchBasis basis={basis} />);
     const box = screen.getByTestId('match-unverified');

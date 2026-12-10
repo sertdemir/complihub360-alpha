@@ -319,13 +319,16 @@
     "marketNotIn": "Keine Freigabe: {{country}}",
     "service": "{{area}}: {{service}}",
     "cellAll": "In allen Ihren Märkten",
-    "cellNone": "In Ihren Märkten nicht freigegeben",
+    "cellNone": "In Ihren Märkten keine Freigabe hinterlegt",
     "unverifiedTitle": "Nicht einzeln geprüft",
     "unverifiedSub": "Für diese Angaben ist bei uns noch keine einzeln freigegebene Leistung hinterlegt. Sie zählen weder als abgedeckt noch als Lücke. Ob diese Fachperson sie übernimmt, klären Sie im Gespräch.",
     "cellAreaOnly": "Für den Bereich freigegeben. Diese Leistung ist nicht einzeln bestätigt.",
     "partApproved": "Freigegeben: {{markets}}.",
     "partArea": "Nur für den Bereich freigegeben, Leistung nicht einzeln bestätigt: {{markets}}.",
-    "partNone": "Nicht freigegeben: {{markets}}."
+    "partNone": "Keine Freigabe hinterlegt: {{markets}}.",
+    "serviceNone": "Keine Freigabe für diese Leistung hinterlegt.",
+    "confirmedCount": "{{n}} von {{total}} Leistungen bestätigt",
+    "confirmedCountMarkets": "{{n}} von {{total}} Leistungen in allen Ihren Märkten bestätigt"
   },
   "snapshot": {
     "fallbackTitle": "Ihre Risk Map",

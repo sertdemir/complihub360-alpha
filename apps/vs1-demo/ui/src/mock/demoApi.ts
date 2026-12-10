@@ -476,13 +476,12 @@ const DEFAULT_REQUEST = ['tax-vat', 'product-packaging', 'data-privacy'];
 // eine Fixture: welche Antworten als einzeln pruefbar gelten und was die drei
 // Demo-Anbieter davon je Markt freigegeben haben.
 const DEMO_SERVICE_CARD: Record<string, string> = { 'tax-vat': 'T01', 'product-packaging': 'E06', 'data-privacy': 'D01' };
+// Wie im Server: bestaetigt ist nur die eine Zuordnung (serviceMatch.ts).
 const DEMO_CODED: Record<string, string[]> = {
-  T01: ['tax_registration', 'returns_and_ongoing_support'],
-  E06: ['register_update_or_close', 'take_back_or_recycling', 'authorized_representative'],
-  D01: ['privacy_review_and_advice', 'data_breach_or_suspected_incident'],
+  T01: ['tax_registration'],
 };
 const DEMO_APPROVED: Record<string, Record<string, string[]>> = {
-  'studio-bianchi': { 'T01:tax_registration': ['IT', 'DE'], 'T01:returns_and_ongoing_support': ['IT'] },
+  'studio-bianchi': { 'T01:tax_registration': ['IT'], 'T01:returns_and_ongoing_support': ['IT'] },
   'schmidt-partner': { 'T01:tax_registration': ['DE'], 'T01:returns_and_ongoing_support': ['DE', 'NL'], 'E06:register_update_or_close': ['DE'], 'D01:privacy_review_and_advice': ['DE'] },
   'madrid-tax': { 'T01:returns_and_ongoing_support': ['ES'] },
 };
