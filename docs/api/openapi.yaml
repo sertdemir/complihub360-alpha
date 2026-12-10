@@ -2510,7 +2510,42 @@ components:
         is_verified: { type: boolean }
         match: { type: integer }
         match_tier: { type: string, enum: [high, strong, moderate] }
-        match_basis: { type: object }
+        match_basis:
+          type: object
+          description: >-
+            Woraus `match` besteht: 60 % Anteil der geprueften Maerkte mit
+            Freigabe, 40 % Anteil der abgedeckten Zellen aus Angefragtem ×
+            Maerkten. Angefragt ist je Bereich die genannte Leistung, wenn sie
+            einen Leistungscode hat, sonst der Bereich.
+          properties:
+            country: { type: string, nullable: true }
+            country_covered: { type: boolean }
+            domains_requested: { type: array, items: { type: string } }
+            domains_matched: { type: array, items: { type: string } }
+            markets_requested: { type: array, items: { type: string } }
+            markets_covered: { type: array, items: { type: string } }
+            items:
+              type: array
+              description: Je angefragter Leistung oder je Bereich die Maerkte mit Freigabe.
+              items:
+                type: object
+                properties:
+                  kind: { type: string, enum: [service, area] }
+                  area: { type: string }
+                  card: { type: string }
+                  option: { type: string }
+                  markets: { type: array, items: { type: string } }
+            unverified:
+              type: array
+              description: >-
+                Genannte Leistungen ohne Leistungscode. Weder abgedeckt noch
+                Luecke; sie gehen nicht in `match` ein.
+              items:
+                type: object
+                properties:
+                  area: { type: string }
+                  card: { type: string }
+                  option: { type: string }
         rank_basis: { $ref: '#/components/schemas/RankBasis' }
         price_range:
           type: object

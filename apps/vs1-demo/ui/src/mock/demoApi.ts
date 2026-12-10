@@ -471,6 +471,37 @@ const COVERS: Record<string, string[]> = {
   'madrid-tax': ['tax-vat'],
 };
 const DEFAULT_REQUEST = ['tax-vat', 'product-packaging', 'data-privacy'];
+// Build 2 (Demo): Passung je Leistung und Markt. Der Server rechnet das aus
+// service_code × country_code der Freigabe-View (serviceMatch.ts). Hier ist es
+// eine Fixture: welche Antworten als einzeln pruefbar gelten und was die drei
+// Demo-Anbieter davon je Markt freigegeben haben.
+const DEMO_SERVICE_CARD: Record<string, string> = { 'tax-vat': 'T01', 'product-packaging': 'E06', 'data-privacy': 'D01' };
+const DEMO_CODED: Record<string, string[]> = {
+  T01: ['tax_registration', 'returns_and_ongoing_support'],
+  E06: ['register_update_or_close', 'take_back_or_recycling', 'authorized_representative'],
+  D01: ['privacy_review_and_advice', 'data_breach_or_suspected_incident'],
+};
+const DEMO_APPROVED: Record<string, Record<string, string[]>> = {
+  'studio-bianchi': { 'T01:tax_registration': ['IT', 'DE'], 'T01:returns_and_ongoing_support': ['IT'] },
+  'schmidt-partner': { 'T01:tax_registration': ['DE'], 'T01:returns_and_ongoing_support': ['DE', 'NL'], 'E06:register_update_or_close': ['DE'], 'D01:privacy_review_and_advice': ['DE'] },
+  'madrid-tax': { 'T01:returns_and_ongoing_support': ['ES'] },
+};
+function demoFit(key: string, areas: string[], markets: string[], details: unknown) {
+  const answers = ((details as { domainAnswers?: Record<string, unknown> } | undefined)?.domainAnswers ?? {}) as Record<string, unknown>;
+  const own = (PROVIDER_DETAIL[key]?.markets ?? []) as string[];
+  const covers = COVERS[key] ?? [];
+  const items: Array<{ kind: 'service' | 'area'; area: string; card?: string; option?: string; markets: string[] }> = [];
+  const unverified: Array<{ area: string; card: string; option: string }> = [];
+  for (const area of areas) {
+    const card = DEMO_SERVICE_CARD[area];
+    const chosen = (card && Array.isArray(answers[card]) ? (answers[card] as string[]) : []).filter((o) => o !== 'not_sure');
+    const coded = chosen.filter((o) => DEMO_CODED[card]?.includes(o));
+    for (const o of chosen) if (!coded.includes(o)) unverified.push({ area, card, option: o });
+    if (coded.length) for (const o of coded) items.push({ kind: 'service', area, card, option: o, markets: markets.filter((m) => own.includes(m) && (DEMO_APPROVED[key]?.[`${card}:${o}`] ?? []).includes(m)) });
+    else items.push({ kind: 'area', area, markets: covers.includes(area) ? markets.filter((m) => own.includes(m)) : [] });
+  }
+  return { markets_requested: markets, markets_covered: markets.filter((m) => own.includes(m)), items, unverified };
+}
 const BASIS = (matched: string[]) => ({ country: 'DE', country_covered: true, domains_requested: DEFAULT_REQUEST, domains_matched: matched });
 // Die drei Anbieter der Suche. Titel und Beschreibung entstehen wie im
 // Backend: der Buchstabe ist die Position in der Liste, die Beschreibung
@@ -552,6 +583,7 @@ function search(body: unknown) {
         country_covered: (PROVIDER_DETAIL[p._key]?.markets ?? []).includes(country),
         domains_requested: requested,
         domains_matched: requested.filter((d) => covers.includes(d)),
+        ...demoFit(p._key, requested, knownMarkets, req.structured_answers?.details),
       },
     };
   });

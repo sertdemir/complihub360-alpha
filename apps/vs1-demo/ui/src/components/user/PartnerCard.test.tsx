@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import { PartnerCard } from './PartnerCard';
+import { PartnerCard, MatchBasis } from './PartnerCard';
 import { prioritiesCoveredBy } from '../../pages/ResultsRiskMap';
 import type { AnonProvider, SearchLaw } from '../../api/search';
 
@@ -124,5 +124,61 @@ describe('prioritiesCoveredBy', () => {
 
   it('ohne match_basis: nichts', () => {
     expect(prioritiesCoveredBy(laws, laws.map(() => ({})), { match_basis: undefined })).toEqual({});
+  });
+});
+
+// ─── Match-Basis · Wizard Build 2 ────────────────────────────────────────────
+// Je geprueftem Markt und je angefragter Leistung. Eine Freigabe im Bereich
+// ist keine Freigabe der Leistung, Teilabdeckung steht als solche da, und eine
+// Leistung ohne Leistungscode ist weder abgedeckt noch Luecke.
+describe('MatchBasis · je Leistung und Markt', () => {
+  const basis = {
+    country: 'DE', country_covered: true, domains_requested: ['tax-vat', 'data-privacy'], domains_matched: ['tax-vat'],
+    markets_requested: ['DE', 'FR'], markets_covered: ['DE'],
+    items: [
+      { kind: 'service', area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: ['DE', 'FR'] },
+      { kind: 'service', area: 'tax-vat', card: 'T01', option: 'returns_and_ongoing_support', markets: ['DE'] },
+      { kind: 'area', area: 'data-privacy', markets: [] },
+    ],
+    unverified: [{ area: 'tax-vat', card: 'T01', option: 'review_and_advice' }],
+  } as NonNullable<AnonProvider['match_basis']>;
+
+  it('nennt jeden Markt einzeln, mit und ohne Freigabe', () => {
+    render(<MatchBasis basis={basis} />);
+    expect(screen.getByText(/matchBasis\.marketIn/)).toBeInTheDocument();
+    expect(screen.getByText(/matchBasis\.marketNotIn/)).toBeInTheDocument();
+  });
+
+  it('volle, teilweise und fehlende Abdeckung sind drei verschiedene Zeilen', () => {
+    render(<MatchBasis basis={basis} />);
+    const rows = screen.getByTestId('match-basis').querySelectorAll('ul')[1].querySelectorAll('li');
+    expect(rows).toHaveLength(3);
+    expect(rows[0].textContent).toContain('✓');
+    expect(rows[0].textContent).toContain('matchBasis.cellAll');
+    expect(rows[1].querySelector('[data-state="partial"]')).not.toBeNull();
+    expect(rows[1].textContent).not.toContain('✓');
+    expect(rows[1].textContent).toContain('matchBasis.cellSome');
+    expect(rows[2].textContent).toContain('–');
+    expect(rows[2].textContent).toContain('matchBasis.cellNone');
+  });
+
+  it('eine Leistung ohne Code steht getrennt und nie als Zeile mit Haken', () => {
+    render(<MatchBasis basis={basis} />);
+    const box = screen.getByTestId('match-unverified');
+    expect(box.textContent).toContain('q_T01_review_and_advice');
+    expect(box.textContent).toContain('matchBasis.unverifiedSub');
+    expect(box.textContent).not.toContain('✓');
+  });
+
+  it('ein Markt: kein Zusatz unter der Zeile, der Haken sagt es allein', () => {
+    render(<MatchBasis basis={{ ...basis, markets_requested: ['DE'], markets_covered: ['DE'], items: [{ kind: 'area', area: 'tax-vat', markets: ['DE'] }], unverified: [] }} />);
+    expect(screen.queryByText(/matchBasis\.cell/)).toBeNull();
+    expect(screen.queryByTestId('match-unverified')).toBeNull();
+  });
+
+  it('aeltere Antwort ohne Aufschluesselung: Markt und Bereiche wie bisher', () => {
+    render(<MatchBasis basis={{ country: 'DE', country_covered: true, domains_requested: ['tax-vat'], domains_matched: ['tax-vat'] }} />);
+    expect(screen.getByText(/matchBasis\.market\{/)).toBeInTheDocument();
+    expect(screen.queryByTestId('match-basis')).toBeNull();
   });
 });

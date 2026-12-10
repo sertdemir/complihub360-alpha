@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRequestContext } from '../../lib/requestContext';
 import { DOMAIN_BY_SLUG } from '../../lib/domains';
+import { qAnswerLabel } from '../home/wizardDomainCards';
 import { Check, Bookmark, BookmarkCheck } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { usePriceText } from '../results/ProviderStates';
@@ -231,9 +232,13 @@ export function OriginLine({ letter, title, session, className = '' }: { letter?
   );
 }
 
-const Row = ({ hit, children, value }: { hit: boolean; children: ReactNode; value?: ReactNode }) => (
+const Row = ({ hit, partial = false, children, value }: { hit: boolean; partial?: boolean; children: ReactNode; value?: ReactNode }) => (
   <li className="flex items-baseline gap-2">
-    <span aria-hidden className={hit ? 'text-fg-brand' : 'text-fg-tertiary'}>{hit ? '✓' : '–'}</span>
+    {partial
+      // Teilabdeckung: halb gefuellter Punkt. Gezeichnet statt als Zeichen —
+      // die Schrift fuehrt keinen Halbkreis und schnitt ihn ab.
+      ? <span aria-hidden data-state="partial" className="inline-block h-[9px] w-[9px] shrink-0 translate-y-[1px] rounded-full border border-current text-fg-secondary" style={{ background: 'linear-gradient(90deg, currentColor 50%, transparent 50%)' }} />
+      : <span aria-hidden className={hit ? 'text-fg-brand' : 'text-fg-tertiary'}>{hit ? '✓' : '–'}</span>}
     <span className={'min-w-0 flex-1 ' + (hit ? 'text-fg-secondary' : 'text-fg-tertiary')}>{children}</span>
     {value !== undefined && <span className="shrink-0 font-semibold tabular-nums text-fg">{value}</span>}
   </li>
@@ -243,24 +248,84 @@ const Row = ({ hit, children, value }: { hit: boolean; children: ReactNode; valu
  *  Bereich ein Haken oder Strich. Nur der Aufrufer weiss, was der Nutzer
  *  angefragt hat — deshalb kommt `basis` von aussen. */
 export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_basis']> }) {
-  const { t } = useTranslation('results');
+  // home traegt die Antworttexte des Wizards.
+  const { t } = useTranslation(['results', 'home']);
+  const { markt } = useRequestContext();
   const matched = new Set(basis.domains_matched);
   // Kein eigenes Slug→Key-Verzeichnis mehr: lib/domains.ts ist die Quelle.
   // Die frühere Kopie blieb bei acht und zeigte für Umwelt den rohen Slug.
   const label = (slug: string) =>
     t(`domains.${DOMAIN_BY_SLUG[slug]?.i18nKey ?? slug}`, { defaultValue: slug });
 
+  // Aeltere Antworten ohne Aufschluesselung: Markt und Bereiche wie bisher.
+  if (!basis.items) {
+    return (
+      <ul className="flex flex-col gap-1.5 text-body-xs">
+        <Row hit={basis.country_covered}>
+          {basis.country_covered
+            ? t('matchBasis.market', { country: basis.country ?? '' })
+            : t('matchBasis.marketMissing')}
+        </Row>
+        {basis.domains_requested.map((slug) => (
+          <Row key={slug} hit={matched.has(slug)}>{label(slug)}</Row>
+        ))}
+      </ul>
+    );
+  }
+
+  // Build 2: je geprueftem Markt und je angefragter Leistung. Ein Haken nur
+  // bei einer Freigabe fuer genau diese Leistung in jedem Markt; Teilabdeckung
+  // steht als solche da. Genannte Leistungen ohne Leistungscode stehen
+  // getrennt — weder als abgedeckt noch als Luecke.
+  const requested = basis.markets_requested ?? [];
+  const covered = new Set(basis.markets_covered ?? []);
+  const several = requested.length > 1;
+  const names = (codes: string[]) => codes.map((c) => markt(c)).join(', ');
+  // Bei mehreren Maerkten steht unter jeder Zeile, wo die Freigabe gilt und
+  // wo nicht. Bei einem Markt sagt das der Haken allein.
+  const scope = (markets: string[]) => {
+    if (!several) return null;
+    if (markets.length === requested.length) return t('matchBasis.cellAll');
+    if (markets.length === 0) return t('matchBasis.cellNone');
+    return t('matchBasis.cellSome', { covered: names(markets), missing: names(requested.filter((m) => !markets.includes(m))) });
+  };
+  const unverified = basis.unverified ?? [];
+
   return (
-    <ul className="flex flex-col gap-1.5 text-body-xs">
-      <Row hit={basis.country_covered}>
-        {basis.country_covered
-          ? t('matchBasis.market', { country: basis.country ?? '' })
-          : t('matchBasis.marketMissing')}
-      </Row>
-      {basis.domains_requested.map((slug) => (
-        <Row key={slug} hit={matched.has(slug)}>{label(slug)}</Row>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-2.5 text-body-xs" data-testid="match-basis">
+      <ul className="flex flex-col gap-1.5">
+        {requested.length === 0 && <Row hit={false}>{t('matchBasis.marketMissing')}</Row>}
+        {requested.map((m) => (
+          <Row key={m} hit={covered.has(m)}>
+            {covered.has(m) ? t('matchBasis.marketIn', { country: markt(m) }) : t('matchBasis.marketNotIn', { country: markt(m) })}
+          </Row>
+        ))}
+      </ul>
+      <ul className="flex flex-col gap-1.5">
+        {basis.items.map((it) => {
+          const full = requested.length > 0 && it.markets.length === requested.length;
+          const partial = !full && it.markets.length > 0;
+          const where = scope(it.markets);
+          return (
+            <Row key={`${it.area}:${it.card ?? ''}:${it.option ?? ''}`} hit={full} partial={partial}>
+              {it.kind === 'service' && it.card && it.option
+                ? t('matchBasis.service', { area: label(it.area), service: qAnswerLabel(t, it.card, it.option, 'home:') })
+                : label(it.area)}
+              {where && <span className="block text-[11px] text-fg-tertiary">{where}</span>}
+            </Row>
+          );
+        })}
+      </ul>
+      {unverified.length > 0 && (
+        <div className="rounded-md bg-surface-tertiary px-2.5 py-2" data-testid="match-unverified">
+          <p className="font-semibold text-fg-secondary">{t('matchBasis.unverifiedTitle')}</p>
+          <p className="mt-0.5 text-fg-secondary">
+            {unverified.map((u) => qAnswerLabel(t, u.card, u.option, 'home:')).join(' · ')}
+          </p>
+          <p className="mt-1 text-[11px] leading-snug text-fg-tertiary">{t('matchBasis.unverifiedSub')}</p>
+        </div>
+      )}
+    </div>
   );
 }
 

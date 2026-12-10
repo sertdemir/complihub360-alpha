@@ -812,6 +812,37 @@ describe('POST /api/v1/search', () => {
         expect(r.body.market_phase).toEqual({});
     });
 
+    it('Build 2: Passung je Leistung und Markt — Bereich allein ist keine Leistung, zweiter Markt zaehlt', async () => {
+        seedProvider({ depth: 'independent' });
+        const view = db.matchable_provider_services as any[];
+        // Der Anbieter hat "VAT returns" in DE und "VAT registrations" in FR.
+        view.length = 0;
+        view.push(
+            { service_id: 's1', provider_key: 'test-kanzlei', service_code: 'tax-vat.returns', service_name: 'VAT returns', area_code: 'tax-vat', country_code: 'DE' },
+            { service_id: 's2', provider_key: 'test-kanzlei', service_code: 'tax-vat.registrations', service_name: 'VAT registrations', area_code: 'tax-vat', country_code: 'FR' },
+        );
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'DE', structured_answers: {
+                markets: ['DE', 'FR'], domains: ['tax-vat'],
+                details: { domainAnswers: { T01: ['tax_registration', 'review_and_advice'], T03: ['vat_gst'] } },
+            } }),
+        });
+        expect(r.status).toBe(200);
+        const p = r.body.providers[0];
+        expect(p.match_basis.markets_requested).toEqual(['DE', 'FR']);
+        expect(p.match_basis.markets_covered).toEqual(['DE', 'FR']);
+        // Registrierung: nur FR. DE hat die Freigabe im Bereich, aber nicht fuer diese Leistung.
+        expect(p.match_basis.items).toEqual([
+            { kind: 'service', area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: ['FR'] },
+        ]);
+        // Ohne Code: weder abgedeckt noch Luecke.
+        expect(p.match_basis.unverified).toEqual([{ area: 'tax-vat', card: 'T01', option: 'review_and_advice' }]);
+        // 60 × (2/2 Maerkte) + 40 × (1/2 Zellen)
+        expect(p.match).toBe(80);
+        expect(p.provider_key).toBeUndefined();
+    });
+
     it('matches a wizard slug against an APPROVED service and anonymizes the result', async () => {
         seedProvider({ depth: 'independent' });
         const r = await api('/api/v1/search', {

@@ -58,6 +58,15 @@ export interface AnonProvider {
     country_covered: boolean;
     domains_requested: string[];   // the caller's own domain slugs
     domains_matched: string[];     // subset this provider actually covers
+    /** Build 2: die geprueften Maerkte der Anfrage und die, in denen dieser
+     *  Anbieter eine Freigabe hat. Fehlen bei aelteren Antworten. */
+    markets_requested?: string[];
+    markets_covered?: string[];
+    /** Je angefragter Leistung (oder je Bereich, wenn dort keine einzeln
+     *  pruefbare Leistung genannt ist) die Maerkte mit Freigabe. */
+    items?: MatchItem[];
+    /** Genannte Leistungen ohne Leistungscode: weder abgedeckt noch Luecke. */
+    unverified?: Array<{ area: string; card: string; option: string }>;
   };
   rank_basis?: RankBasis;
   /** Spanne ueber die freigegebenen Leistungen in den angefragten Bereichen
@@ -69,6 +78,14 @@ export interface AnonProvider {
   timeline_days?: { min: number; max: number } | null;
   /** Die angefragten Maerkte, in denen dieser Anbieter freigegeben ist. */
   markets_covered?: string[];
+}
+
+export interface MatchItem {
+  kind: 'service' | 'area';
+  area: string;
+  card?: string;
+  option?: string;
+  markets: string[];
 }
 
 export interface PriceRange {

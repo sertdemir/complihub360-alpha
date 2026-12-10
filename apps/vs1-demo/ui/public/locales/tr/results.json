@@ -314,7 +314,15 @@
     "marketMissing": "Pazarınızı kapsamıyor",
     "areas": "{{total}} alanınızdan {{matched}} tanesi",
     "how": "Yüzde, pazar kapsamı ile talep ettiklerinizin bu uzman tarafından gerçekten karşılanan kısmının toplamıdır.",
-    "groupFit": "Talebinize uyuyor"
+    "groupFit": "Talebinize uyuyor",
+    "marketIn": "Onay var: {{country}}",
+    "marketNotIn": "Onay yok: {{country}}",
+    "service": "{{area}}: {{service}}",
+    "cellAll": "Tüm pazarlarınızda",
+    "cellNone": "Pazarlarınızda onaylı değil",
+    "cellSome": "Onaylı: {{covered}}. Onaylı değil: {{missing}}.",
+    "unverifiedTitle": "Ayrı ayrı kontrol edilmedi",
+    "unverifiedSub": "Bunlar için sistemimizde henüz ayrı onaylanmış bir hizmet kayıtlı değil. Ne karşılanmış ne de eksik sayılır. Bu uzmanın bunları üstlenip üstlenmeyeceğini görüşmede netleştirin."
   },
   "snapshot": {
     "fallbackTitle": "Risk Map'iniz",
