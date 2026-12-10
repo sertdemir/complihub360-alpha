@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import { ObligationClusters, settledByWizard, splitRows, type ClusterRow } from './ObligationClusters';
+import { ObligationClusters, areaHints, bestWizardQuestion, settledByWizard, splitRows, type ClusterRow } from './ObligationClusters';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -118,6 +118,26 @@ describe('ObligationClusters', () => {
 
   it('EPR facts only count when the wizard asks them (EPR & Packaging chosen)', () => {
     expect(settledByWizard([weee, battery], { fullWizard: true, profile: { categories: ['environment'] } })).toBe(0);
+  });
+
+  it('an answered customer and channel question is not promised again', () => {
+    const online = row({ evidence: 'open', decides: ['online_sales'] });
+    const answered = { details: { customers: 'consumers', channels: ['marketplaces'], offering: ['physical'] } };
+    expect(bestWizardQuestion([consumer, online], { fullWizard: true, profile: answered })).toEqual({ count: 0, step: null });
+    expect(areaHints([{ ...online, area: 'legal-advisory' }], { fullWizard: true, profile: answered })).toEqual([]);
+  });
+
+  it('"Not sure" or "Still deciding" keeps the question open, and the hint names it', () => {
+    const unsure = { details: { customers: 'not-sure', channels: ['marketplaces'], offering: ['physical'] } };
+    expect(bestWizardQuestion([consumer], { fullWizard: true, profile: unsure })).toEqual({ count: 1, step: 'customers' });
+    const deciding = { details: { customers: 'consumers', channels: ['deciding'], offering: ['physical'] } };
+    expect(bestWizardQuestion([consumer], { fullWizard: true, profile: deciding }).step).toBe('customers');
+  });
+
+  it('an answered offering is not promised again; an open one is', () => {
+    const base = { customers: 'consumers', channels: ['own-site'] };
+    expect(settledByWizard([physical], { fullWizard: true, profile: { details: { ...base, offering: ['digital'] } } })).toBe(0);
+    expect(bestWizardQuestion([physical], { fullWizard: true, profile: { details: { ...base, offering: ['not-sure'] } } })).toEqual({ count: 1, step: 'offering' });
   });
 
   it('an answered seat is not promised again', () => {

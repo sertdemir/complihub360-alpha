@@ -370,18 +370,34 @@ type AnswerContext = {
    *  Maerkte, Taetigkeit und Bereiche kennt. */
   fullWizard?: boolean;
   /** Das Profil, mit dem gesucht wurde. */
-  profile?: { categories?: string[]; details?: { establishment?: string[] } } | null;
+  profile?: {
+    categories?: string[];
+    details?: { establishment?: string[]; offering?: string[]; customers?: string; channels?: string[] };
+  } | null;
 };
+
+/** Eine Antwort, die die Frage offen laesst: nichts gewaehlt, "Not sure" oder
+ *  "Still deciding". Nur dann kann dieselbe Frage noch etwas klaeren. */
+const OPEN_ANSWER = new Set(['', 'not-sure', 'deciding']);
+const leftOpen = (answers: readonly string[] | undefined) => !answers?.length || answers.every((a) => OPEN_ANSWER.has(a));
 
 /** Die Wizard-Frage, die einen Fakt klaert — damit "Add answer" genau sie oeffnet. */
 export type AnswerStep = 'customers' | 'offering' | 'establishment' | 'eprProducts';
 type Question = { facts: Set<string>; step: AnswerStep };
 
 function answerableQuestions({ fullWizard = false, profile }: AnswerContext): Question[] {
-  const questions: Question[] = [{ facts: WIZARD_ANSWERABLE, step: 'customers' }];
+  // Eine Frage zaehlt nur, solange ihre Antwort offen ist. Ist sie
+  // beantwortet und eine Pflicht bleibt trotzdem offen, klaert dieselbe Frage
+  // sie nicht mehr — der Hinweis stuende sonst fuer immer da und fuehrte zu
+  // einer Frage, die der Nutzer schon beantwortet hat (Feedback 10.12.2026).
+  // Ohne Profil ist nichts bekannt, also ist alles offen.
+  const d = profile?.details;
+  const questions: Question[] = [];
+  // Kundengruppe und Vertriebskanal stehen auf derselben Seite.
+  if (!d || leftOpen(d.customers ? [d.customers] : []) || leftOpen(d.channels)) questions.push({ facts: WIZARD_ANSWERABLE, step: 'customers' });
   if (!fullWizard) return questions;
-  // Angebot (S04) fragt der Wizard immer.
-  questions.push({ facts: new Set(['physical_goods']), step: 'offering' });
+  // Angebot (S04).
+  if (!d || leftOpen(d.offering)) questions.push({ facts: new Set(['physical_goods']), step: 'offering' });
   // Sitz (S03) nur, solange er offen ist: bei teilweiser Ueberdeckung bleibt
   // der Fakt nach der Antwort unbekannt, der Hinweis stuende fuer immer da.
   if (!profile?.details?.establishment?.length) questions.push({ facts: new Set(['established_in_market']), step: 'establishment' });

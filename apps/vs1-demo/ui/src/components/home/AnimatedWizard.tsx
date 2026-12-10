@@ -1011,6 +1011,14 @@ export function AnimatedWizard({
   // "Answer Questions" an der Risk Map oeffnet die Seite eines Bereichs. Von
   // dort geht es direkt zurueck zur Risk Map — nicht durch die uebrigen
   // Seiten und die Zusammenfassung (Vorgabe 10.12.2026).
+  // Mit einer Zielfrage geoeffnet ("Answer Questions"): die Frage steht oft
+  // unter anderen derselben Seite — einmal zu ihr springen.
+  useEffect(() => {
+    if (!interactive || !initialStep) return;
+    const el = document.getElementById(`wizard-q-${initialStep}`);
+    if (el && el.previousElementSibling) el.scrollIntoView?.({ block: 'start' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const returnsToMap = interactive && !isReview && !!initialStep && isQStep(initialStep)
     && page.includes(initialStep as StepKey) && !!onComplete;
   const goNext = () => {
@@ -1404,7 +1412,7 @@ export function AnimatedWizard({
               </button>
             );
             return (
-              <section key={k} className={qi > 0 ? 'mt-10 border-t border-stroke-subtle pt-9' : undefined}>
+              <section key={k} id={`wizard-q-${k}`} className={(qi > 0 ? 'mt-10 border-t border-stroke-subtle pt-9 ' : '') + 'scroll-mt-24'}>
                 {heading(
                   isQStep(def.key) ? qTitle(t, def.key.slice(2)) : t(`wizard.steps.${def.key}.title`),
                   // Sitz (3B) nennt die eigenen Maerkte im Untertitel.
