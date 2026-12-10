@@ -487,7 +487,8 @@
       },
       "q_J03": {
         "title": "Bir sağlayıcının ne yapmasını istersiniz?",
-        "subtitle": "Hukuki Destek. Çoklu seçim."
+        "subtitle": "Hukuki Destek. Çoklu seçim.",
+        "titleFor": "{{topic}}: Bir sağlayıcının ne yapmasını istersiniz?"
       },
       "q_H01": {
         "title": "Hangi ürünler veya malzemeler için destek gerekiyor?",
@@ -1967,7 +1968,8 @@
       "storageTitle": "Depolama yerleri kaydedildi, henüz değerlendirilmiyor",
       "storageText": "Risk Map’iniz bunları açık nokta olarak gösterir. Oradaki depolama hakkında bir beyanda bulunmaz.",
       "toConfirm": "(doğrulanacak)",
-      "support": "{{area}} · istenen destek"
+      "support": "{{area}} · istenen destek",
+      "topicAnswer": "{{topic}}: {{answer}}"
     },
     "skipHint": "Emin değil misiniz? En uygun olanı seçin — haritanızı oluşturmadan önce her yanıtı değiştirebilirsiniz.",
     "needsMarket": "Bugün nerede satış yaptığınızı seçin — ya da henüz satış yapmadığınızı belirtin.",

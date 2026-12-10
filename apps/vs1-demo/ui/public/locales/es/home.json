@@ -487,7 +487,8 @@
       },
       "q_J03": {
         "title": "¿Qué le gustaría que hiciera un proveedor?",
-        "subtitle": "Apoyo jurídico. Selección múltiple."
+        "subtitle": "Apoyo jurídico. Selección múltiple.",
+        "titleFor": "{{topic}}: ¿qué le gustaría que hiciera un proveedor?"
       },
       "q_H01": {
         "title": "¿Para qué productos o materiales necesita apoyo?",
@@ -1967,7 +1968,8 @@
       "storageTitle": "Las ubicaciones de almacenamiento están registradas, pero aún no se evalúan",
       "storageText": "Su Risk Map las indica como punto abierto. No afirma nada sobre el almacenamiento allí.",
       "toConfirm": "(por confirmar)",
-      "support": "{{area}} · apoyo necesario"
+      "support": "{{area}} · apoyo necesario",
+      "topicAnswer": "{{topic}}: {{answer}}"
     },
     "skipHint": "¿No está seguro? Elija lo que mejor encaje: puede cambiar cada respuesta antes de crear su mapa.",
     "needsMarket": "Elija dónde vende hoy, o indique que todavía no vende.",
