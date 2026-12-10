@@ -1,0 +1,94 @@
+import { expect, test } from 'vitest';
+import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD } from '../serviceMatch';
+import { SERVICE_KEYWORDS } from '../serviceCatalog';
+
+const row = (country: string, code: string) => ({ provider_key: 'p', country_code: country, service_code: code, area_code: code.split('.')[0] });
+
+test('jeder zugeordnete Code steht im Leistungskatalog und im Bereich seiner Karte', () => {
+    const areaOfCard = Object.fromEntries(Object.entries(SERVICE_CARD).map(([area, card]) => [card, area]));
+    for (const [card, map] of Object.entries(OPTION_TO_CODE)) {
+        for (const code of Object.values(map)) {
+            expect(code in SERVICE_KEYWORDS, `${code} fehlt im Katalog`).toBe(true);
+            expect(code.split('.')[0], `${code} gehoert nicht zum Bereich von ${card}`).toBe(areaOfCard[card]);
+        }
+    }
+});
+
+test('genannte Leistungen: Code nur bei eindeutiger Zuordnung, "not_sure" ist keine Leistung', () => {
+    const asks = requestedServices(['product-packaging'], { E06: ['register_update_or_close', 'reporting_and_fees', 'not_sure'] });
+    expect(asks).toEqual([
+        { area: 'product-packaging', card: 'E06', option: 'register_update_or_close', code: 'product-packaging.packaging' },
+        { area: 'product-packaging', card: 'E06', option: 'reporting_and_fees', code: null },
+    ]);
+});
+
+test('Antworten eines nicht gewaehlten Bereichs zaehlen nicht', () => {
+    expect(requestedServices(['tax-vat'], { E06: ['authorized_representative'] })).toEqual([]);
+});
+
+test('Tax: Code nur, wenn T03 Umsatzsteuer nennt', () => {
+    const vat = requestedServices(['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst', 'payroll_taxes'] });
+    expect(vat[0].code).toBe('tax-vat.registrations');
+    expect(requestedServices(['tax-vat'], { T01: ['tax_registration'], T03: ['business_income_tax'] })[0].code).toBe(null);
+    expect(requestedServices(['tax-vat'], { T01: ['tax_registration'] })[0].code).toBe(null);
+});
+
+test('Legal hat keine Codes: jedes Thema bleibt nicht einzeln pruefbar', () => {
+    const asks = requestedServices(['legal-advisory'], { J01: ['contracts_and_agreements'] });
+    expect(asks.map((a) => a.code)).toEqual([null]);
+});
+
+test('unbrauchbare Antworten werfen nicht', () => {
+    expect(requestedServices(['tax-vat'], null)).toEqual([]);
+    expect(requestedServices(['tax-vat'], { T01: 'tax_registration' })).toEqual([]);
+    expect(requestedServices(['tax-vat'], { T01: [1, null, 'tax_registration'], T03: ['vat_gst'] }).length).toEqual(1);
+});
+
+test('Passung je Leistung und Markt: eine Freigabe im Bereich ist keine Freigabe der Leistung', () => {
+    const asks = requestedServices(['tax-vat'], { T01: ['tax_registration', 'returns_and_ongoing_support'], T03: ['vat_gst'] });
+    const fit = providerFit([row('DE', 'tax-vat.returns'), row('FR', 'tax-vat.registrations')], ['DE', 'FR'], ['tax-vat'], asks);
+    expect(fit.markets_covered).toEqual(['DE', 'FR']);
+    expect(fit.items).toEqual([
+        { kind: 'service', area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: ['FR'] },
+        { kind: 'service', area: 'tax-vat', card: 'T01', option: 'returns_and_ongoing_support', markets: ['DE'] },
+    ]);
+    expect(fit.cells_total).toBe(4);
+    expect(fit.cells_covered).toBe(2);
+    expect(relevanceOf(fit, ['DE', 'FR'], true)).toBe(0.6 * 1 + 0.4 * 0.5);
+});
+
+test('ein Anbieter nur fuer einen von zwei Maerkten ist Teilabdeckung, kein voller Treffer', () => {
+    const fit = providerFit([row('GB', 'logistics-customs.warehousing')], ['GB', 'US'], ['logistics-customs'], []);
+    expect(fit.markets_covered).toEqual(['GB']);
+    expect(fit.items).toEqual([{ kind: 'area', area: 'logistics-customs', markets: ['GB'] }]);
+    expect(relevanceOf(fit, ['GB', 'US'], true)).toBe(0.6 * 0.5 + 0.4 * 0.5);
+});
+
+test('Leistung ohne Code: weder abgedeckt noch Luecke, der Bereich zaehlt', () => {
+    const asks = requestedServices(['product-packaging'], { E06: ['reporting_and_fees'] });
+    const fit = providerFit([row('DE', 'product-packaging.packaging')], ['DE'], ['product-packaging'], asks);
+    expect(fit.unverified).toEqual([{ area: 'product-packaging', card: 'E06', option: 'reporting_and_fees' }]);
+    expect(fit.items).toEqual([{ kind: 'area', area: 'product-packaging', markets: ['DE'] }]);
+});
+
+test('ein Markt, keine genannte Leistung: die Rechnung von vorher', () => {
+    const fit = providerFit([row('DE', 'tax-vat.returns')], ['DE'], ['tax-vat', 'data-privacy'], []);
+    // 0.6 × Markt + 0.4 × (1 von 2 Bereichen)
+    expect(relevanceOf(fit, ['DE'], true)).toBe(0.6 + 0.4 * 0.5);
+});
+
+test('Zeilen anderer Maerkte zaehlen nicht', () => {
+    const fit = providerFit([row('IT', 'tax-vat.returns')], ['DE'], ['tax-vat'], []);
+    expect(fit.markets_covered).toEqual([]);
+    expect(fit.cells_covered).toBe(0);
+    expect(relevanceOf(fit, ['DE'], true)).toBe(0);
+});
+
+test('kein bekanntes Land: kein Marktanteil, Bereich zaehlt wie bisher', () => {
+    const fit = providerFit([row('DE', 'tax-vat.returns')], [], ['tax-vat'], []);
+    expect(fit.markets_covered).toEqual([]);
+    expect(fit.items).toEqual([{ kind: 'area', area: 'tax-vat', markets: [] }]);
+    expect(relevanceOf(fit, [], true)).toBe(0.4);
+    const none = providerFit([row('DE', 'tax-vat.returns')], [], [], []);
+    expect(relevanceOf(none, [], true)).toBe(0.4 * 0.5);
+});

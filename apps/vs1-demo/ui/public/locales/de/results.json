@@ -314,7 +314,15 @@
     "marketMissing": "Deckt Ihren Markt nicht ab",
     "areas": "{{matched}} von {{total}} Ihrer Bereiche",
     "how": "Der Prozentwert ist die Marktabdeckung plus der Anteil dessen, was Sie angefragt haben und diese Fachperson tatsächlich abdeckt.",
-    "groupFit": "Passt zu Ihrer Anfrage"
+    "groupFit": "Passt zu Ihrer Anfrage",
+    "marketIn": "Freigabe vorhanden: {{country}}",
+    "marketNotIn": "Keine Freigabe: {{country}}",
+    "service": "{{area}}: {{service}}",
+    "cellAll": "In allen Ihren Märkten",
+    "cellNone": "In Ihren Märkten nicht freigegeben",
+    "cellSome": "Freigegeben: {{covered}}. Nicht freigegeben: {{missing}}.",
+    "unverifiedTitle": "Nicht einzeln geprüft",
+    "unverifiedSub": "Für diese Angaben ist bei uns noch keine einzeln freigegebene Leistung hinterlegt. Sie zählen weder als abgedeckt noch als Lücke. Ob diese Fachperson sie übernimmt, klären Sie im Gespräch."
   },
   "snapshot": {
     "fallbackTitle": "Ihre Risk Map",

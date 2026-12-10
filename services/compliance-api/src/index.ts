@@ -1,3 +1,4 @@
+import { requestedServices, providerFit, relevanceOf } from './serviceMatch.js';
 import { searchCoverage, priceRangeOf, timelineRangeOf } from './searchCoverage.js';
 import { buildSharedSnapshot, providerSharedView, sharedPreview } from './sharedSnapshot.js';
 import { findSameSession } from './sessionReuse.js';
@@ -3656,10 +3657,20 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // `partner_status` und `countries_supported` entscheiden ab hier
                 // nichts mehr. Sie bleiben Anzeige- und Ranking-Merkmale (Verified-
                 // Badge, Watchdog-Abzug), bis sie entfallen.
-                const matchable = (await supabaseApi.select(
+                //
+                // Wizard Build 2 (10.12.2026): nicht mehr nur der erste Markt.
+                // Die Passung wird je geprueftem Markt und je angefragter
+                // Leistung gerechnet (serviceMatch.ts); deshalb liest die Suche
+                // die Zeilen ALLER geprueften Maerkte. Ohne bekanntes Land in der
+                // Pruefung bleibt es beim einen Land wie bisher.
+                const fitMarkets: string[] = engineCountries.length ? engineCountries.map(String) : (country ? [country] : []);
+                const matchable = ((await supabaseApi.select(
                     'matchable_provider_services',
-                    country ? { country_code: country } : {},
-                )) as any[];
+                    fitMarkets.length === 1 ? { country_code: fitMarkets[0] } : {},
+                )) as any[]).filter((r: any) => !fitMarkets.length || fitMarkets.includes(r.country_code));
+                // Was der Nutzer je Bereich als Leistung genannt hat. Antworten
+                // ohne Leistungscode bleiben "nicht einzeln pruefbar".
+                const serviceAsks = requestedServices(rawCats, requestData.structured_answers?.details?.domainAnswers);
 
                 // Je Anbieter: die freigegebenen Bereiche und die freigegebenen
                 // Leistungsnamen. `area_code` rollt eine Unterkategorie auf den
@@ -3720,7 +3731,8 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     // Die View ist bereits nach `country` gefiltert: wer hier steht,
                     // hat eine gueltige Freigabe fuer diesen Markt. Ohne Land in der
                     // Anfrage gibt es nichts zu treffen.
-                    const countryMatch = country ? 1 : 0;
+                    const fit = providerFit(viewByKey.get(p.provider_key) ?? [], fitMarkets, rawCats, serviceAsks);
+                    const countryMatch = country && (!fitMarkets.length || fit.markets_covered.includes(country)) ? 1 : 0;
                     const areas = approvedAreas.get(p.provider_key) ?? new Set<string>();
                     // Welche der ANGEFRAGTEN Bereiche dieser Anbieter freigegeben hat —
                     // nicht, welche er von sich behauptet. Als Indizes auf rawCats,
@@ -3728,10 +3740,10 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     const coveredIdx = rawCats
                         .map((slug, i) => (areas.has(slug) ? i : -1))
                         .filter((i) => i >= 0);
-                    const catOverlap = rawCats.length
-                        ? coveredIdx.length / rawCats.length
-                        : (areas.size ? 0.5 : 0);
-                    const relevance = 0.6 * countryMatch + 0.4 * catOverlap;
+                    // 60 % Markt, 40 % Angefragtes — je Markt und je Leistung
+                    // gezaehlt. Mit einem Markt und ohne genannte Leistung ist
+                    // das die Rechnung von vorher.
+                    const relevance = relevanceOf(fit, fitMarkets, areas.size > 0);
 
                     const ownReviews = reviewsAll.filter((r: any) => r.provider_key === p.provider_key);
                     const ratingFromBookings = ownReviews.length
@@ -3758,7 +3770,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         rating: ratingFromBookings != null ? Math.round(ratingFromBookings * 10) / 10 : null, reviews_count: ownReviews.length,
                         completed, bookings: ownBookings.length, incidents: ownIncidents.length, window_days: perfPolicy.windowDays, neutral: q.neutral,
                     });
-                    return { relevance, total, countryMatch, coveredIdx, basis };
+                    return { relevance, total, countryMatch, coveredIdx, basis, fit };
                 };
                 const tierOf = (pct: number) => pct >= 90 ? 'high' : pct >= 75 ? 'strong' : 'moderate';
 
@@ -3769,10 +3781,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // ueber alle Maerkte, die die Engine kennt — Unbekannte (BR) haben
                 // ihre eigene Flaeche (I1 · J1 · K3).
                 const coverageMarkets = engineCountries.map(String);
-                const allMatchable = coverageMarkets.length > 1
-                    ? ((await supabaseApi.select('matchable_provider_services', {})) as any[])
-                        .filter((r: any) => coverageMarkets.includes(r.country_code))
-                    : matchable;
+                const allMatchable = matchable;
                 const coverage = searchCoverage(allMatchable, coverageMarkets, rawCats);
 
                 // Wizard-Audit F2 (23.10.2026): Wer keinen der angefragten Bereiche
@@ -3788,7 +3797,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 const outside = fitting.length ? [] : scored.filter(({ s }) => outsideFit(s));
 
                 const anonymize = ({ p, s }: { p: any; s: ReturnType<typeof scoreOf> }) => {
-                        const { relevance, total, countryMatch, coveredIdx, basis } = s;
+                        const { relevance, total, countryMatch, coveredIdx, basis, fit } = s;
                         const match = Math.round(relevance * 100);
                         return {
                             // Nur Felder der Klasse anonymous (Register §13) plus
@@ -3818,6 +3827,17 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                                 country_covered: countryMatch === 1,
                                 domains_requested: rawCats,
                                 domains_matched: coveredIdx.map((i: number) => rawCats[i]),
+                                // Build 2: dieselbe Zahl, aufgeschluesselt je
+                                // Markt und je angefragter Leistung. `items`
+                                // traegt je Leistung (oder je Bereich, wenn dort
+                                // keine pruefbare Leistung genannt ist) die
+                                // Maerkte mit Freigabe; `unverified` die
+                                // genannten Leistungen ohne Code — weder
+                                // abgedeckt noch Luecke.
+                                markets_requested: fitMarkets,
+                                markets_covered: fit.markets_covered,
+                                items: fit.items,
+                                unverified: fit.unverified,
                             },
                             // Die Fakten hinter der REIHENFOLGE — Verifikationstiefe,
                             // Antwortzeit, Bestaetigungsrate, Bewertungen aus Buchungen.

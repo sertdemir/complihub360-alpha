@@ -314,7 +314,15 @@
     "marketMissing": "No cubre su mercado",
     "areas": "{{matched}} de {{total}} de sus áreas",
     "how": "El porcentaje es la cobertura de mercado más la parte de lo que usted solicitó que este especialista cubre realmente.",
-    "groupFit": "Encaja con su solicitud"
+    "groupFit": "Encaja con su solicitud",
+    "marketIn": "Con aprobación: {{country}}",
+    "marketNotIn": "Sin aprobación: {{country}}",
+    "service": "{{area}}: {{service}}",
+    "cellAll": "En todos sus mercados",
+    "cellNone": "No aprobado en sus mercados",
+    "cellSome": "Aprobado: {{covered}}. No aprobado: {{missing}}.",
+    "unverifiedTitle": "No comprobado individualmente",
+    "unverifiedSub": "Todavía no tenemos registrado un servicio aprobado específico para esto. No cuenta como cubierto ni como carencia. Si este especialista lo asume es algo que debe confirmar en la llamada."
   },
   "snapshot": {
     "fallbackTitle": "Su Risk Map",
