@@ -861,5 +861,10 @@
     "open": "Nicht sicher: {{question}}",
     "edit": "Bearbeiten",
     "editFor": "Antworten für {{area}} bearbeiten"
+  },
+  "addArea": {
+    "title": "Bereich zur Auswahl hinzufügen",
+    "sub": "Diese Bereiche liegen außerhalb Ihrer Auswahl. Wenn Sie dazu Unterstützung wünschen, nehmen Sie den Bereich in Ihre Auswahl auf und beantworten Sie seine Fragen. Das ist freiwillig; ob eine Pflicht gilt, hängt nicht davon ab.",
+    "add": "{{area}} hinzufügen"
   }
 }

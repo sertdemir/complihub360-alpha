@@ -861,5 +861,10 @@
     "open": "No estoy seguro: {{question}}",
     "edit": "Editar",
     "editFor": "Editar respuestas de {{area}}"
+  },
+  "addArea": {
+    "title": "Añadir un área a su selección",
+    "sub": "Estas áreas están fuera de lo que eligió. Si desea apoyo en alguna, añádala a su selección y responda a sus preguntas. Es opcional; que una obligación se aplique no depende de ello.",
+    "add": "Añadir {{area}}"
   }
 }

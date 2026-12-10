@@ -313,7 +313,7 @@ function GroupCard({ testId, label, sub, count, rows, entered, offset, taskOf, s
 }
 
 export function SessionSnapshot({
-  rows, providers, sessionId, title, meta, kpis, matchBasis, providerPriorities, savedRefs, saveFailed, onToggleSave, onExportPdf, onEditAnswers, onProviderDetails, onProviderBook, answersDrawer, partnerDrawer, bookings, emptyState, providersEmptyState, providersTop, rowsTop,
+  rows, providers, sessionId, title, meta, kpis, matchBasis, providerPriorities, savedRefs, saveFailed, onToggleSave, onExportPdf, onEditAnswers, onProviderDetails, onProviderBook, answersDrawer, partnerDrawer, bookings, emptyState, providersEmptyState, providersTop, rowsTop, rowsBottom,
 }: {
   rows: SnapshotRow[];
   providers: AnonProvider[];
@@ -364,6 +364,8 @@ export function SessionSnapshot({
   /** Steht ueber den Pflichten-Gruppen: offene Fachfragen je Bereich und die
    *  gewuenschte Unterstuetzung (Question Bank, 10.12.2026). */
   rowsTop?: React.ReactNode;
+  /** Unter den Abschnitten der Pflichten (z. B. "Bereich hinzufuegen"). */
+  rowsBottom?: React.ReactNode;
 }) {
   const { t, i18n } = useTranslation('results');
   const { t: tw } = useTranslation('userws');
@@ -553,6 +555,7 @@ export function SessionSnapshot({
                     busyId={taskBusy}
                   />
                 ))}
+                {rowsBottom}
               </motion.div>
 
               <motion.aside variants={ITEM} className="flex w-full shrink-0 flex-col gap-3.5 xl:w-[330px]">

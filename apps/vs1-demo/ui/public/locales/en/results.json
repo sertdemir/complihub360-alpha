@@ -861,5 +861,10 @@
     "open": "Not sure: {{question}}",
     "edit": "Edit",
     "editFor": "Edit answers for {{area}}"
+  },
+  "addArea": {
+    "title": "Add an area to your selection",
+    "sub": "These areas are outside what you chose. If you would like support with one, add it to your selection and answer its questions. This is optional; whether an obligation applies does not depend on it.",
+    "add": "Add {{area}}"
   }
 }

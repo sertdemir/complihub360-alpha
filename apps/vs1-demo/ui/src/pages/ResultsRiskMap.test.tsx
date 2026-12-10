@@ -1367,6 +1367,36 @@ describe('ResultsRiskMap · More information needed per area (5A)', () => {
     expect(await screen.findByTestId('probe')).toHaveTextContent('/en/wizard?refine=1&step=q_J01');
   });
 
+  it('offers to add an area outside the selection, and only on the user\'s click', async () => {
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['tax-vat'], details: { domainAnswers: { T01: ['not_sure'] } } }));
+    runSearch.mockResolvedValue({ providers: [], laws: [
+      law({ id: 'vat', title: 'VAT return', due: inDays(10), domain: 'TAX', focus: true }),
+      law({ id: 'data-privacy', title: 'Privacy', due: inDays(20), domain: 'DATA', focus: false }),
+    ] });
+    const Probe = () => { const l = useLocation(); return <p data-testid="probe">{l.pathname + l.search}</p>; };
+    render(
+      <MemoryRouter initialEntries={['/en/results']}>
+        <Routes>
+          <Route path="/en/results" element={<ResultsRiskMap />} />
+          <Route path="/en/wizard" element={<Probe />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    const block = within(await screen.findByTestId('add-areas'));
+    // Nur der Bereich ausserhalb der Auswahl, nicht der gewaehlte.
+    expect(block.getAllByRole('button')).toHaveLength(1);
+    fireEvent.click(block.getByRole('button'));
+    expect(await screen.findByTestId('probe')).toHaveTextContent('/en/wizard?refine=1&add=data-privacy');
+  });
+
+  it('shows no "add an area" block when every area with rows is chosen', async () => {
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['tax-vat'], details: { domainAnswers: { T01: ['not_sure'] } } }));
+    runSearch.mockResolvedValue({ providers: [], laws: [law({ id: 'vat', title: 'VAT return', due: inDays(10), domain: 'TAX', focus: true })] });
+    renderPage();
+    await screen.findByTestId('requested-support');
+    expect(screen.queryByTestId('add-areas')).not.toBeInTheDocument();
+  });
+
   it('shows the support the user asked for as their own statement, with "Not sure" kept open', async () => {
     localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['tax-vat'], details: { domainAnswers: { T01: ['returns_and_ongoing_support'], T03: ['vat_gst'], T05: ['not_sure'] } } }));
     runSearch.mockResolvedValue({ providers: [], laws: [settled] });

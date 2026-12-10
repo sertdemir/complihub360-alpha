@@ -861,5 +861,10 @@
     "open": "Emin değilim: {{question}}",
     "edit": "Düzenle",
     "editFor": "{{area}} yanıtlarını düzenle"
+  },
+  "addArea": {
+    "title": "Seçiminize bir alan ekleyin",
+    "sub": "Bu alanlar seçiminizin dışında. Birinde destek isterseniz alanı seçiminize ekleyip sorularını yanıtlayın. Bu isteğe bağlıdır; bir yükümlülüğün geçerli olup olmadığı buna bağlı değildir.",
+    "add": "{{area}} alanını ekle"
   }
 }
