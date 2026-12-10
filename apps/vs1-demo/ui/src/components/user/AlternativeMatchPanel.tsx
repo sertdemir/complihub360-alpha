@@ -4,6 +4,7 @@ import { Button, outlineBrandClass } from '../ui/Button';
 import { VerifiedProviderBadge } from '../ui/VerifiedProviderBadge';
 import { useRequestContext } from '../../lib/requestContext';
 import type { AnonProvider } from '../../api/search';
+import { coverageLine } from './PartnerCard';
 
 // ─── Alternative available (11A, Canvas-Wahl 28.11.2026, Figma 4416:6844) ────
 // Der abgenommene Zustand 11 aus der Acceptance-Checklist. Er erscheint erst,
@@ -34,9 +35,9 @@ export function AlternativeMatchPanel({ provider, onReview, onKeep }: {
               {beschreibung({ areaCodes: provider.area_codes, region: provider.descriptor_region, fallback: provider.descriptor })}
             </p>
           </div>
-          <span className="grid h-[40px] w-[40px] shrink-0 place-items-center rounded-[10px] bg-brand-light text-body-xs font-extrabold text-fg-brand">
-            {provider.match}
-          </span>
+          {coverageLine(provider.match_basis, t) && (
+            <span className="shrink-0 text-right text-[11px] font-semibold leading-snug text-fg-brand">{coverageLine(provider.match_basis, t)}</span>
+          )}
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button size="sm" onClick={onReview}>{t('common:states.actions.reviewAlternative')}</Button>

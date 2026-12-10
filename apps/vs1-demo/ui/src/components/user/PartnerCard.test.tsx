@@ -172,11 +172,18 @@ describe('MatchBasis · je Leistung und Markt', () => {
     expect(line.textContent).toContain('"total":3');
   });
 
-  it('eine genannte Leistung ohne Freigabe: "keine Freigabe hinterlegt", keine Zaehlzeile', () => {
+  it('eine genannte Leistung ohne Freigabe: "keine Freigabe hinterlegt", Zaehlzeile "0 von 1"', () => {
     const item = { kind: 'service' as const, area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: [], area_markets: [] };
     render(<MatchBasis basis={{ ...basis, markets_requested: ['DE'], markets_covered: ['DE'], items: [item], unverified: [] }} />);
     const row = screen.getByTestId('match-basis').querySelectorAll('ul')[1].querySelector('li')!;
     expect(row.textContent).toContain('matchBasis.serviceNone');
+    const line = screen.getByTestId('match-confirmed-count');
+    expect(line.textContent).toContain('matchBasis.confirmedCountOne');
+    expect(line.textContent).toContain('"n":0');
+  });
+
+  it('ohne genannte Leistung gibt es keine Zaehlzeile', () => {
+    render(<MatchBasis basis={{ ...basis, items: [{ kind: 'area', area: 'tax-vat', markets: ['DE'] }], unverified: [] }} />);
     expect(screen.queryByTestId('match-confirmed-count')).toBeNull();
   });
 

@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRequestContext } from '../../lib/requestContext';
@@ -29,7 +30,7 @@ import { PRIORITY_LEVELS, type Priority } from '../../lib/priority';
 //
 // Die Verified-Pille entfaellt auf der Karte: sie steckt im Titel, und wer in
 // der Liste steht, ist verifiziert — sonst stuende er nicht drin. Der goldene
-// Match-Kasten bleibt dem besten Match (`top`) vorbehalten.
+// Den Match-Kasten gibt es seit 10.12.2026 nicht mehr; `top` bleibt als Prop der Aufrufer, wirkt aber nicht.
 
 const CARD = 'rounded-xl border border-stroke-subtle bg-surface shadow-[0_1px_2px_rgba(11,21,18,0.04),0_8px_24px_-18px_rgba(11,21,18,0.12)]';
 
@@ -48,7 +49,7 @@ export function Monogram({ letter, size = 40, className = '' }: { letter: string
   );
 }
 
-export function PartnerCard({ provider: p, top, basis, rankBasis, onDetails, onBook, priorities, saved, onToggleSave, saveFailed, booking, className = '' }: {
+export function PartnerCard({ provider: p, basis, rankBasis, onDetails, onBook, priorities, saved, onToggleSave, saveFailed, booking, className = '' }: {
   provider: AnonProvider;
   /** Bester Match: goldener Match-Kasten. */
   top?: boolean;
@@ -116,12 +117,6 @@ export function PartnerCard({ provider: p, top, basis, rankBasis, onDetails, onB
             <p className="text-[10.5px] leading-snug text-fg-secondary">{beschreibung({ areaCodes: p.area_codes, region: p.descriptor_region, fallback: p.descriptor })}</p>
           )}
         </div>
-        <span
-          className={'grid h-[40px] w-[40px] shrink-0 place-items-center rounded-[10px] text-body-xs font-extrabold '
-            + (top ? 'bg-accent text-primary-950 dark:text-fg' : 'bg-brand-light text-fg-brand')}
-        >
-          {p.match}
-        </span>
       </div>
       {booking && (
         <p className="mt-2.5 text-[10.5px] font-bold text-fg-brand">{t('snapshot.bookedOn', { when })}</p>
@@ -250,6 +245,30 @@ const Row = ({ hit, partial = false, open = false, children, value }: { hit: boo
 /** Woraus der Match besteht: Markt abgedeckt oder nicht, dann je angefragtem
  *  Bereich ein Haken oder Strich. Nur der Aufrufer weiss, was der Nutzer
  *  angefragt hat — deshalb kommt `basis` von aussen. */
+/**
+ * Bestaetigte Abdeckung als Satz: "1 von 2 Leistungen bestaetigt".
+ *
+ * Seit 10.12.2026 steht auf keiner Flaeche mehr der Prozentwert der Suche.
+ * Er mischt Marktabdeckung (60 %) und bestaetigten Anteil (40 %) und las sich
+ * als "bestaetigter Anteil" — ein Anbieter ohne Freigabe der angefragten
+ * Leistung stand so bei 60 (Befund der Fachpruefung). Der Wert sortiert
+ * weiter die Liste; gezeigt wird nur, was bestaetigt ist.
+ *
+ * Gezaehlt werden alle genannten Leistungen, auch die ohne Leistungscode.
+ * Bestaetigt ist eine Leistung nur mit Freigabe in jedem angefragten Markt —
+ * eine Bereichsfreigabe zaehlt nicht. Ohne genannte Leistung: null.
+ */
+export function coverageLine(basis: AnonProvider['match_basis'] | null | undefined, t: TFunction): string | null {
+  if (!basis?.items) return null;
+  const requested = basis.markets_requested ?? [];
+  const services = basis.items.filter((i) => i.kind === 'service');
+  const total = services.length + (basis.unverified?.length ?? 0);
+  if (total === 0) return null;
+  const n = requested.length ? services.filter((i) => i.markets.length === requested.length).length : 0;
+  const key = (requested.length > 1 ? 'confirmedCountMarkets' : 'confirmedCount') + (total === 1 ? 'One' : '');
+  return t(`results:matchBasis.${key}`, { n, total });
+}
+
 export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_basis']> }) {
   // home traegt die Antworttexte des Wizards.
   const { t } = useTranslation(['results', 'home']);
@@ -305,12 +324,7 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
     ].filter(Boolean).join(' ');
   };
   const unverified = basis.unverified ?? [];
-  // "1 von 2 Leistungen bestaetigt": gezaehlt werden alle genannten Leistungen,
-  // auch die ohne Leistungscode. Bestaetigt ist eine Leistung nur mit Freigabe
-  // in jedem angefragten Markt — eine Bereichsfreigabe zaehlt nicht.
-  const serviceItems = basis.items.filter((i) => i.kind === 'service');
-  const named = serviceItems.length + unverified.length;
-  const confirmed = requested.length ? serviceItems.filter((i) => i.markets.length === requested.length).length : 0;
+  const counted = coverageLine(basis, t);
 
   return (
     <div className="flex flex-col gap-2.5 text-body-xs" data-testid="match-basis">
@@ -322,10 +336,8 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
           </Row>
         ))}
       </ul>
-      {named >= 2 && (
-        <p className="font-semibold text-fg-secondary" data-testid="match-confirmed-count">
-          {t(several ? 'matchBasis.confirmedCountMarkets' : 'matchBasis.confirmedCount', { n: confirmed, total: named })}
-        </p>
+      {counted && (
+        <p className="font-semibold text-fg-secondary" data-testid="match-confirmed-count">{counted}</p>
       )}
       <ul className="flex flex-col gap-1.5">
         {basis.items.map((it) => {
