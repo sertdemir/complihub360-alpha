@@ -6,8 +6,9 @@ import { Button } from '../ui/Button';
 import { Banner } from '../ui/Banner';
 import {
   STEPS, selectionFromProfile, buildProfile, flowFor, stepDefFor, toggleAnswer, ownMarketsOf, isOthers,
-  COUNTRY_PREFIX, isCountryStep, isCountryCard, plannedMarketsOf, type StepKey, type StepDef, type CountryStep, type CountryExtras,
+  COUNTRY_PREFIX, isCountryStep, isCountryCard, plannedMarketsOf, isOpenAnswer, type StepKey, type StepDef, type CountryStep, type CountryExtras,
 } from '../home/AnimatedWizard';
+import { isQStep } from '../home/wizardDomainCards';
 import { WizardDrawerLayer } from '../home/MarketsDrawer';
 import { isCountryCode, countryName } from '../../lib/countries';
 import type { SearchProfile } from '../wizard/WizardContext';
@@ -138,6 +139,8 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
   const errFor = (k: StepKey) => errors.find((e) => e.id === `answers-${k}`)?.message;
 
   function stepTitle(k: StepKey): string {
+    // Fachfragen tragen ihren Fragetext selbst (Question Bank).
+    if (isQStep(k)) return th(`wizard.steps.${k}.title`);
     return k === 'markets' || k === 'operations' || k === 'domains'
       ? th(`wizard.review.${k}`)
       : t(`answersDrawer.steps.${k}`);
@@ -161,7 +164,7 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
   };
   const isNotSure = (k: StepKey, id: string) => {
     const c = defOf(k).cards.find((x) => x.id === id);
-    return c?.key === 'notSure' || c?.key === 'sitNotSure';
+    return !!c && isOpenAnswer(c);
   };
 
   const toggle = (k: StepKey, id: string) => {
@@ -281,7 +284,9 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
     <Drawer open={open} onClose={drawerFor ? () => {} : onClose} size="xl" fixedHeight eyebrow={sessionLabel} title={t('answersDrawer.title')} footer={footer} className="relative">
       <div className="space-y-2.5">
         {GROUPS.map((g) => {
-          const steps = g.steps.filter((k) => flow.includes(k));
+          // Die Fachfragen der gewaehlten Bereiche stehen hinter den festen
+          // Schritten, in der Reihenfolge des Wizards.
+          const steps = [...g.steps.filter((k) => flow.includes(k)), ...(g.rail === 'domains' ? flow.filter(isQStep) : [])];
           return (
             <div key={g.rail} className="space-y-2.5">
               <p className="pt-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-fg-tertiary">{th(`wizard.rail.${g.rail}`)}</p>

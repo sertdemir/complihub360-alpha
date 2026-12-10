@@ -23,11 +23,14 @@ import { Button } from '../components/ui/Button';
 import { Banner } from '../components/ui/Banner';
 import { SessionSnapshot, type SnapshotRow } from '../components/user/SessionSnapshot';
 import { ObligationClusters, bestWizardQuestion, areaHints, classificationOf, type ClusterRow } from '../components/results/ObligationClusters';
+import { RequestedSupport } from '../components/results/RequestedSupport';
+import { openDomainSteps, answeredDomainSteps } from '../components/home/wizardDomainCards';
 import { bySection } from '../lib/riskMapSections';
 import type { ObligationStatus } from '../api/obligations';
 import { OutsideFitProviders, type OutsideProvider } from '../components/results/OutsideFitProviders';
 import { AnswersDrawer } from '../components/user/AnswersDrawer';
-import { AreaInfoNeeded } from '../components/results/AreaInfoNeeded';
+import { AreaInfoNeeded, type AreaHint } from '../components/results/AreaInfoNeeded';
+import type { StepKey } from '../components/home/AnimatedWizard';
 import { MatchBasis } from '../components/user/PartnerCard';
 import { PartnerDrawer } from '../components/user/PartnerDrawer';
 import { loadBookingsByKey, type BookingByKey } from '../components/user/DomainProviders';
@@ -503,6 +506,8 @@ export function ResultsRiskMap() {
   // Nach "Als Variante kopieren" landet man hier auf der Kopie mit
   // openAnswers im Router-State — die Schublade geht sofort auf.
   const [answersOpen, setAnswersOpen] = useState<boolean>(!!location.state?.openAnswers);
+  // Die Frage, die "Answer Questions" eines Bereichs in der Schublade aufklappt.
+  const [answerFocus, setAnswerFocus] = useState<string | null>(null);
   // Partner oeffnen als Schublade ueber der Sitzung (Canvas 1C, 2026-09-15) —
   // wie auf der Bereichsseite. Kein Seitenwechsel, die Ergebnisse bleiben stehen.
   const [partnerOpen, setPartnerOpen] = useState<AnonProvider | null>(null);
@@ -869,7 +874,24 @@ export function ResultsRiskMap() {
   // oeffnet genau sie statt der Uebersicht (Feedback CW-F06).
   const bestQuestion = bestWizardQuestion(clusterRows, { fullWizard: true, profile: searchData.query });
   // 5A: derselbe Massstab je Bereich.
-  const areaInfo = areaHints(clusterRows, { fullWizard: true, profile: searchData.query });
+  const factHints = areaHints(clusterRows, { fullWizard: true, profile: searchData.query });
+  // Fachfragen der gewaehlten Bereiche (Question Bank). Sind dort Fragen
+  // offen, fuehrt "Answer Questions" zur ersten offenen Frage DIESES Bereichs
+  // — nicht zu einer allgemeinen Frage. Erst wenn sie beantwortet sind, steht
+  // dort wieder der Hinweis, welche allgemeine Antwort Pflichten klaert.
+  const domainAnswers = (searchData.query?.details as { domainAnswers?: Record<string, string[]> } | undefined)?.domainAnswers;
+  const serviceOpen = openDomainSteps(searchData.query?.categories, domainAnswers);
+  const supportAreas = answeredDomainSteps(searchData.query?.categories, domainAnswers);
+  const areaInfo: AreaHint[] = [
+    ...serviceOpen.map((s) => ({ area: s.area, count: s.open.length, step: s.open[0], kind: 'service' as const })),
+    ...factHints.filter((h) => !serviceOpen.some((s) => s.area === h.area)),
+  ];
+  // Welche Frage die Antworten-Schublade aufklappt: die des angeklickten
+  // Bereichs, sonst die eine, die am meisten klaert.
+  const answerQuestion = (step: string) => {
+    if (canReviewAnswers) { setAnswerFocus(step); setAnswersOpen(true); }
+    else navigate(`/${locale}/wizard?refine=1&step=${step}`);
+  };
 
   // Zurueck zur Marktwahl: mit gespeicherter Sitzung die Antworten-Schublade,
   // sonst der Wizard (wie "Edit answers" im Snapshot).
@@ -1088,10 +1110,10 @@ export function ResultsRiskMap() {
         answersDrawer={sessionId && session ? (
           <AnswersDrawer
             open={answersOpen}
-            onClose={() => setAnswersOpen(false)}
+            onClose={() => { setAnswersOpen(false); setAnswerFocus(null); }}
             sessionId={sessionId}
             sessionLabel={session.label || t('snapshot.fallbackTitle')}
-            focusStep={bestQuestion.step}
+            focusStep={(answerFocus ?? bestQuestion.step) as StepKey | null}
             profile={{
               country: session.country ?? '',
               markets: session.markets ?? [],
@@ -1319,17 +1341,20 @@ export function ResultsRiskMap() {
             <AreaInfoNeeded
               hints={areaInfo}
               mapKey={sessionId ?? 'guest'}
-              onAnswer={(step) => (canReviewAnswers
-                ? setAnswersOpen(true)
-                : navigate(`/${locale}/wizard?refine=1&step=${step}`))}
+              onAnswer={answerQuestion}
             />
+          </div>
+        )}
+        {supportAreas.length > 0 && (
+          <div className={areaInfo.length > 0 ? 'mt-3' : 'mt-10'}>
+            <RequestedSupport areas={supportAreas} onEdit={answerQuestion} />
           </div>
         )}
 
         {/* 4A · 1C · 2B (Canvas 23.10.2026, Figma 3881:6782): die Pflichten
             nach Beleg in drei auf- und zuklappbaren Cards. Die Stufe steht im
             Kartenkopf, nicht mehr als Spalte. */}
-        <div className={`${partial.length > 0 || areaInfo.length > 0 ? 'mt-5' : 'mt-12'}`}>
+        <div className={`${partial.length > 0 || areaInfo.length > 0 || supportAreas.length > 0 ? 'mt-5' : 'mt-12'}`}>
           {/* Lagerorte stehen am Ergebnis, nicht nur im Kopf (Folgeauftrag Lagerung). */}
           <StorageLocations storage={searchData.assessment?.storage} />
           <RowAnswersContext.Provider value={{ inputs: (searchData.query?.details?.ruleInputs ?? {}) as Record<string, string>, save: saveRowAnswer, firstRowFor: firstRowsFor(clusterRows) }}>

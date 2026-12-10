@@ -506,7 +506,13 @@
   },
   "areaHint": {
     "later_one": "{{area}}: Ob {{count}} Pflicht gilt, ist noch offen.",
-    "later_other": "{{area}}: Ob {{count}} Pflichten gelten, ist noch offen."
+    "later_other": "{{area}}: Ob {{count}} Pflichten gelten, ist noch offen.",
+    "serviceTitle": "Sagen Sie uns, welche Unterstützung Sie brauchen",
+    "service_one": "{{count}} Frage zur gewünschten Unterstützung in diesem Bereich ist noch offen.",
+    "service_other": "{{count}} Fragen zur gewünschten Unterstützung in diesem Bereich sind noch offen.",
+    "serviceNote": "Ihre Antworten beschreiben Ihr Anliegen. Sie ändern nicht, welche Pflichten angezeigt werden.",
+    "serviceLater_one": "{{area}}: {{count}} Frage zur gewünschten Unterstützung ist noch offen.",
+    "serviceLater_other": "{{area}}: {{count}} Fragen zur gewünschten Unterstützung sind noch offen."
   },
   "outside": {
     "title": "Verified Provider in {{market}} für andere Bereiche",
@@ -848,5 +854,12 @@
     "sub": "Der Versandweg entscheidet, welche Umsatzsteuer-Prüfpunkte wir für einen Markt zeigen. Solange er offen ist, ist dazu noch nichts geklärt.",
     "confirm": "Versandweg bestätigen: {{country}}",
     "stillOpen": "Versandweg noch offen: {{country}}"
+  },
+  "support": {
+    "title": "Gewünschte Unterstützung",
+    "sub": "Laut Ihren Angaben. Ob eine Pflicht gilt, entscheiden diese Antworten nicht.",
+    "open": "Nicht sicher: {{question}}",
+    "edit": "Bearbeiten",
+    "editFor": "Antworten für {{area}} bearbeiten"
   }
 }

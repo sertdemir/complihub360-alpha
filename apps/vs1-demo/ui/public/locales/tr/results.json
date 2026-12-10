@@ -506,7 +506,13 @@
   },
   "areaHint": {
     "later_one": "{{area}}: {{count}} yükümlülüğün geçerli olup olmadığı henüz belli değil.",
-    "later_other": "{{area}}: {{count}} yükümlülüğün geçerli olup olmadığı henüz belli değil."
+    "later_other": "{{area}}: {{count}} yükümlülüğün geçerli olup olmadığı henüz belli değil.",
+    "serviceTitle": "Hangi desteğe ihtiyacınız olduğunu belirtin",
+    "service_one": "Bu alanda aradığınız destekle ilgili {{count}} soru hâlâ açık.",
+    "service_other": "Bu alanda aradığınız destekle ilgili {{count}} soru hâlâ açık.",
+    "serviceNote": "Yanıtlarınız talebinizi tanımlar. Gösterilen yükümlülükleri değiştirmez.",
+    "serviceLater_one": "{{area}}: ihtiyacınız olan destekle ilgili {{count}} soru hâlâ açık.",
+    "serviceLater_other": "{{area}}: ihtiyacınız olan destekle ilgili {{count}} soru hâlâ açık."
   },
   "outside": {
     "title": "{{market}} pazarında diğer alanlar için Verified Provider’lar",
@@ -848,5 +854,12 @@
     "sub": "Gönderim yolu, bir pazar için hangi KDV kontrollerini göstereceğimizi belirler. Açık kaldığı sürece bu konuda henüz hiçbir şey netleşmiş değildir.",
     "confirm": "{{country}} için gönderim yolunu onaylayın",
     "stillOpen": "{{country}} için gönderim yolu hâlâ açık"
+  },
+  "support": {
+    "title": "İstediğiniz destek",
+    "sub": "Yanıtlarınıza göre. Bir yükümlülüğün geçerli olup olmadığına bu yanıtlar karar vermez.",
+    "open": "Emin değilim: {{question}}",
+    "edit": "Düzenle",
+    "editFor": "{{area}} yanıtlarını düzenle"
   }
 }

@@ -1,0 +1,178 @@
+// ─── Fachfragen je Bereich (Question Bank v1.0, Build 1) ─────────────────────
+// Quelle: docs/wizard/CompliHub360_Wizard_Question_Bank_v1.0_2026-10-20.json.
+// Frage-IDs, Antworten und Reihenfolge der Antworten stammen von dort; die
+// Texte stehen in den Sprachdateien (home: wizard.steps.q_<ID>, wizard.cards.
+// q_<ID>_<antwort>).
+//
+// Build 1 traegt je Bereich die Leistungsfrage und ihre direkten Folgefragen.
+// Eine Folgefrage erscheint erst, wenn die Antwort gewaehlt ist, an der sie
+// haengt (`when`) — "Ask only what matters". Nicht enthalten: Laender-, Sprach-
+// und Streckenkarten sowie Karten "je Steuer und Land" (T04, G09); sie brauchen
+// eine Auswahl je Zeile und kommen mit dem Matching je Leistung und Land.
+//
+// Die Antworten beschreiben das Anliegen. Sie entscheiden nicht, ob eine
+// Pflicht gilt, und aendern die Auswertung der Engine nicht.
+//
+// Abweichungen von der Question Bank, bewusst:
+//   - R02 zeigt die fuenf Gruppen hinter "More product types" direkt als
+//     Karten. "More" ist dort ein Aufklapp-Schalter, keine gespeicherte Antwort.
+//   - J03 zeigt alle Taetigkeiten, nicht nur die zum Thema passenden: die
+//     Zuordnung Thema → Taetigkeit steht nicht in der Question Bank.
+
+export type DomainArea =
+  | 'tax-vat' | 'product-packaging' | 'data-privacy' | 'marketing-seo' | 'corporate-structure'
+  | 'product-compliance' | 'logistics-customs' | 'legal-advisory' | 'environment';
+
+export type DomainCard = {
+  /** Frage-ID der Question Bank. */
+  id: string;
+  area: DomainArea;
+  /** "Choose one" statt "Choose all that apply". */
+  single: boolean;
+  /** Antwort-Schluessel in der Reihenfolge der Question Bank. */
+  options: readonly string[];
+  /** Antworten, die alle anderen der Frage ausschliessen. */
+  exclusive: readonly string[];
+  /** Die Frage erscheint nur, wenn bei `card` eine dieser Antworten gewaehlt
+   *  ist. null: sie gehoert fest zum Bereich. */
+  when: { card: string; any: readonly string[] } | null;
+};
+
+export type QStep = `q_${string}`;
+export const qStep = (id: string): QStep => `q_${id}`;
+export const isQStep = (k: string): k is QStep => k.startsWith('q_');
+/** Karten-Id einer Antwort, wie sie in der Auswahl des Wizards steht. */
+export const qAnswerId = (id: string, option: string) => `q_${id}:${option}`;
+
+export const DOMAIN_CARDS: readonly DomainCard[] = [
+  { id: 'T01', area: 'tax-vat', single: false, options: ['tax_registration', 'returns_and_ongoing_support', 'review_and_advice', 'notice_or_existing_issue', 'update_or_close_a_registration', 'not_sure'], exclusive: ['not_sure'], when: null },
+  { id: 'T03', area: 'tax-vat', single: false, options: ['vat_gst', 'sales_tax', 'business_income_tax', 'payroll_taxes', 'not_sure'], exclusive: ['not_sure'], when: { card: 'T01', any: ['tax_registration', 'returns_and_ongoing_support', 'review_and_advice', 'notice_or_existing_issue', 'update_or_close_a_registration'] } },
+  { id: 'T05', area: 'tax-vat', single: false, options: ['upcoming_returns', 'overdue_returns', 'correcting_past_returns', 'not_sure'], exclusive: ['not_sure'], when: { card: 'T01', any: ['returns_and_ongoing_support'] } },
+  { id: 'T06', area: 'tax-vat', single: false, options: ['authority_notice', 'audit_or_investigation', 'penalty_or_payment_issue', 'registration_or_filing_issue', 'delayed_refund', 'not_sure'], exclusive: ['not_sure'], when: { card: 'T01', any: ['notice_or_existing_issue'] } },
+  { id: 'T07', area: 'tax-vat', single: false, options: ['registration_requirements', 'tax_on_sales_or_purchases', 'existing_setup', 'business_change_or_expansion', 'tax_planning', 'not_sure'], exclusive: ['not_sure'], when: { card: 'T01', any: ['review_and_advice'] } },
+  { id: 'T08', area: 'tax-vat', single: false, options: ['business_details', 'tax_vat_scheme_or_status', 'close_a_registration', 'not_sure'], exclusive: ['not_sure'], when: { card: 'T01', any: ['update_or_close_a_registration'] } },
+  { id: 'E06', area: 'product-packaging', single: false, options: ['check_requirements', 'register_update_or_close', 'reporting_and_fees', 'take_back_or_recycling', 'authorized_representative', 'notice_or_existing_issue', 'not_sure'], exclusive: ['not_sure'], when: null },
+  { id: 'E08', area: 'product-packaging', single: false, options: ['start_or_complete_a_registration', 'update_a_registration', 'close_a_registration', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['register_update_or_close'] } },
+  { id: 'E09', area: 'product-packaging', single: false, options: ['upcoming_reporting', 'overdue_reporting', 'correct_past_reporting', 'calculate_quantities_or_fees', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['reporting_and_fees'] } },
+  { id: 'E10', area: 'product-packaging', single: false, options: ['registration', 'reporting', 'fees_or_penalties', 'take_back_or_recycling', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['notice_or_existing_issue'] } },
+  { id: 'D01', area: 'data-privacy', single: false, options: ['privacy_review_and_advice', 'policies_and_agreements', 'ongoing_privacy_support', 'request_complaint_or_authority_notice', 'data_breach_or_suspected_incident', 'not_sure'], exclusive: ['not_sure'], when: null },
+  { id: 'D10', area: 'data-privacy', single: false, options: ['request_from_an_individual', 'privacy_complaint', 'authority_notice', 'not_sure'], exclusive: ['not_sure'], when: { card: 'D01', any: ['request_complaint_or_authority_notice'] } },
+  { id: 'D11', area: 'data-privacy', single: false, options: ['assess_a_suspected_incident', 'respond_to_an_incident', 'review_a_past_incident', 'not_sure'], exclusive: ['not_sure'], when: { card: 'D01', any: ['data_breach_or_suspected_incident'] } },
+  { id: 'D07', area: 'data-privacy', single: false, options: ['website_or_app_privacy_notice', 'staff_or_recruitment_privacy_notice', 'client_or_supplier_data_agreements', 'internal_privacy_policies', 'not_sure'], exclusive: ['not_sure'], when: { card: 'D01', any: ['policies_and_agreements'] } },
+  { id: 'D08', area: 'data-privacy', single: false, options: ['create_new_documents', 'review_existing_documents', 'update_existing_documents', 'not_sure'], exclusive: ['not_sure'], when: { card: 'D01', any: ['policies_and_agreements'] } },
+  { id: 'D09', area: 'data-privacy', single: false, options: ['day_to_day_privacy_advice', 'privacy_officer_dpo_support', 'review_and_maintain_policies_and', 'staff_training', 'not_sure'], exclusive: ['not_sure'], when: { card: 'D01', any: ['ongoing_privacy_support'] } },
+  { id: 'D12', area: 'data-privacy', single: false, options: ['understand_privacy_requirements', 'review_current_privacy_practices', 'sharing_data_with_other_organizations', 'using_data_across_countries', 'new_product_or_project', 'not_sure'], exclusive: ['not_sure'], when: { card: 'D01', any: ['privacy_review_and_advice'] } },
+  { id: 'D02', area: 'data-privacy', single: false, options: ['customers_or_potential_customers', 'website_or_app_users', 'employees_or_job_applicants', 'business_contacts_or_suppliers', 'people_whose_information_we_handle', 'other_people', 'not_sure'], exclusive: ['not_sure'], when: { card: 'D01', any: ['privacy_review_and_advice', 'policies_and_agreements', 'ongoing_privacy_support', 'request_complaint_or_authority_notice', 'data_breach_or_suspected_incident'] } },
+  { id: 'M01', area: 'marketing-seo', single: false, options: ['cookies_and_tracking', 'email_sms_marketing', 'advertising_and_product_claims', 'influencers_affiliates_and_reviews', 'consent_and_opt_out_processes', 'search_and_ai_visibility_seo', 'notice_or_existing_issue', 'not_sure'], exclusive: ['not_sure'], when: null },
+  { id: 'M09', area: 'marketing-seo', single: false, options: ['authority_notice', 'complaint_or_legal_demand', 'platform_warning_or_restriction', 'another_marketing_issue', 'not_sure'], exclusive: ['not_sure'], when: { card: 'M01', any: ['notice_or_existing_issue'] } },
+  { id: 'M04', area: 'marketing-seo', single: true, options: ['website', 'app', 'both', 'not_sure'], exclusive: ['not_sure'], when: { card: 'M01', any: ['cookies_and_tracking'] } },
+  { id: 'M05', area: 'marketing-seo', single: true, options: ['email', 'sms_text_messages', 'both', 'not_sure'], exclusive: ['not_sure'], when: { card: 'M01', any: ['email_sms_marketing'] } },
+  { id: 'M06', area: 'marketing-seo', single: false, options: ['ads_and_social_media_content', 'claims_about_your_products', 'prices_discounts_and_offers', 'not_sure'], exclusive: ['not_sure'], when: { card: 'M01', any: ['advertising_and_product_claims'] } },
+  { id: 'M07', area: 'marketing-seo', single: false, options: ['influencer_promotions', 'affiliate_marketing', 'customer_reviews_or_testimonials', 'not_sure'], exclusive: ['not_sure'], when: { card: 'M01', any: ['influencers_affiliates_and_reviews'] } },
+  { id: 'M08', area: 'marketing-seo', single: false, options: ['collecting_consent', 'recording_or_managing_consent_choices', 'unsubscribes_or_opt_outs', 'not_sure'], exclusive: ['not_sure'], when: { card: 'M01', any: ['consent_and_opt_out_processes'] } },
+  { id: 'M10', area: 'marketing-seo', single: true, options: ['search_engines_seo', 'ai_answers_geo', 'both', 'not_sure'], exclusive: ['not_sure'], when: { card: 'M01', any: ['search_and_ai_visibility_seo'] } },
+  { id: 'M02', area: 'marketing-seo', single: false, options: ['review_and_advice', 'setup_and_improvements', 'ongoing_support', 'issue_or_notice', 'not_sure'], exclusive: ['not_sure'], when: { card: 'M01', any: ['cookies_and_tracking', 'email_sms_marketing', 'advertising_and_product_claims', 'influencers_affiliates_and_reviews', 'consent_and_opt_out_processes', 'search_and_ai_visibility_seo', 'notice_or_existing_issue'] } },
+  { id: 'C01', area: 'corporate-structure', single: false, options: ['new_company_formation', 'register_an_existing_company_in', 'update_company_details_or_structure', 'company_filings_and_ongoing_support', 'close_a_company', 'not_sure'], exclusive: ['not_sure'], when: null },
+  { id: 'C08', area: 'corporate-structure', single: true, options: ['not_started', 'in_progress', 'already_registered', 'not_sure'], exclusive: ['not_sure'], when: { card: 'C01', any: ['register_an_existing_company_in'] } },
+  { id: 'C09', area: 'corporate-structure', single: false, options: ['registered_name_or_address', 'ownership_or_shares', 'directors_or_management', 'company_type_or_structure', 'other_company_details', 'not_sure'], exclusive: ['not_sure'], when: { card: 'C01', any: ['update_company_details_or_structure'] } },
+  { id: 'C10', area: 'corporate-structure', single: false, options: ['ongoing_filings', 'company_records_or_registers', 'registered_address_or_agent_services', 'company_administration_secretarial_support', 'not_sure'], exclusive: ['not_sure'], when: { card: 'C01', any: ['company_filings_and_ongoing_support'] } },
+  { id: 'C14', area: 'corporate-structure', single: true, options: ['a_company', 'a_branch_or_local_registration', 'not_sure'], exclusive: ['not_sure'], when: { card: 'C01', any: ['close_a_company'] } },
+  { id: 'R01', area: 'product-compliance', single: false, options: ['review_and_advice', 'testing_certification_and_approvals', 'product_registrations_and_compliance_documents', 'labels_warnings_and_instructions', 'responsible_person_local_representative', 'product_issue_notice_or_recall', 'not_sure'], exclusive: ['not_sure'], when: null },
+  { id: 'R02', area: 'product-compliance', single: false, options: ['electrical_or_electronic_products', 'batteries', 'toys_or_children_s_products', 'cosmetics_or_personal_care', 'food_drinks_or_supplements', 'clothing_textiles_or_footwear', 'household_products_or_furniture', 'chemicals_or_cleaning_products', 'machinery_or_industrial_products', 'medical_or_healthcare_products', 'other_products', 'not_sure'], exclusive: ['not_sure'], when: { card: 'R01', any: ['review_and_advice', 'testing_certification_and_approvals', 'product_registrations_and_compliance_documents', 'labels_warnings_and_instructions', 'responsible_person_local_representative', 'product_issue_notice_or_recall'] } },
+  { id: 'R10', area: 'product-compliance', single: false, options: ['safety_concern_or_reported_incident', 'authority_notice_or_investigation', 'marketplace_compliance_request_or_restriction', 'withdrawal_or_recall', 'another_product_issue', 'not_sure'], exclusive: ['not_sure'], when: { card: 'R01', any: ['product_issue_notice_or_recall'] } },
+  { id: 'R06', area: 'product-compliance', single: false, options: ['identify_required_tests_or_approvals', 'arrange_or_carry_out_testing', 'review_existing_reports_or_certificates', 'certification_or_approval_applications', 'not_sure'], exclusive: ['not_sure'], when: { card: 'R01', any: ['testing_certification_and_approvals'] } },
+  { id: 'R07', area: 'product-compliance', single: false, options: ['new_product_registrations', 'update_or_renew_registrations', 'create_compliance_documents', 'review_or_update_documents', 'change_provider_take_over_existing', 'resolve_an_issue', 'not_sure'], exclusive: ['not_sure'], when: { card: 'R01', any: ['product_registrations_and_compliance_documents'] } },
+  { id: 'R08', area: 'product-compliance', single: false, options: ['create_new_labels_or_instructions', 'review_or_update_existing_ones', 'translate_or_adapt_for_another', 'not_sure'], exclusive: ['not_sure'], when: { card: 'R01', any: ['labels_warnings_and_instructions'] } },
+  { id: 'R09', area: 'product-compliance', single: false, options: ['check_whether_one_is_needed', 'appoint_a_new_representative', 'change_an_existing_representative', 'review_current_arrangements', 'not_sure'], exclusive: ['not_sure'], when: { card: 'R01', any: ['responsible_person_local_representative'] } },
+  { id: 'R11', area: 'product-compliance', single: false, options: ['understand_requirements', 'review_current_compliance', 'assess_product_or_material_changes', 'prepare_for_another_market', 'not_sure'], exclusive: ['not_sure'], when: { card: 'R01', any: ['review_and_advice'] } },
+  { id: 'G01', area: 'logistics-customs', single: false, options: ['customs_clearance', 'import_export_review_and_advice', 'duties_product_classification_or_origin', 'shipping_freight', 'warehousing_fulfillment', 'shipment_or_customs_issue', 'not_sure'], exclusive: ['not_sure'], when: null },
+  { id: 'G12', area: 'logistics-customs', single: false, options: ['shipment_delayed_or_held', 'missing_or_rejected_documents', 'disputed_duties_or_charges', 'customs_notice_inspection_or_penalty', 'lost_or_damaged_goods', 'another_issue', 'not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['shipment_or_customs_issue'] } },
+  { id: 'G03', area: 'logistics-customs', single: true, options: ['one_off_shipment', 'recurring_shipments', 'both', 'not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['customs_clearance', 'shipping_freight'] } },
+  { id: 'G04', area: 'logistics-customs', single: true, options: ['parcel_courier', 'freight', 'both', 'not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['shipping_freight'] } },
+  { id: 'G06', area: 'logistics-customs', single: false, options: ['storage', 'order_fulfillment', 'marketplace_preparation', 'returns_handling', 'not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['warehousing_fulfillment'] } },
+  { id: 'G10', area: 'logistics-customs', single: false, options: ['customs_product_codes_hs_codes', 'customs_duties_and_import_tax', 'customs_value', 'origin_or_trade_agreements', 'duty_relief_or_refunds', 'not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['duties_product_classification_or_origin'] } },
+  { id: 'G11', area: 'logistics-customs', single: false, options: ['requirements', 'registrations_licenses_or_permits', 'documents_or_processes', 'local_importer_exporter_support', 'review_current_arrangements', 'not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['import_export_review_and_advice'] } },
+  { id: 'J01', area: 'legal-advisory', single: false, options: ['trademarks_and_intellectual_property', 'contracts_and_agreements', 'employment_workplace', 'business_disputes_or_claims', 'company_transactions_or_ownership', 'commercial_property_or_leases', 'regulatory_advice_or_authority_notices', 'notary_services_and_document_authentication', 'not_sure'], exclusive: ['not_sure'], when: null },
+  { id: 'J04', area: 'legal-advisory', single: false, options: ['trademarks_names_logos_or_brands', 'patents_inventions', 'design_rights_product_appearance', 'copyright_content_or_software', 'trade_secrets_confidential_know_how', 'other_intellectual_property', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['trademarks_and_intellectual_property'] } },
+  { id: 'J06', area: 'legal-advisory', single: false, options: ['customer_or_supplier', 'employment_or_contractor', 'distribution_agency_or_franchise', 'confidentiality_or_intellectual_property', 'company_ownership_or_investment', 'website_or_app_terms', 'other_agreements', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['contracts_and_agreements'] } },
+  { id: 'J07', area: 'legal-advisory', single: false, options: ['contracts_or_policies', 'employee_or_contractor_arrangements', 'dismissal_or_restructuring', 'workplace_complaints_or_disputes', 'cross_border_or_remote_work', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['employment_workplace'] } },
+  { id: 'J08', area: 'legal-advisory', single: false, options: ['discussions_or_negotiations', 'formal_demand_or_complaint', 'mediation_or_arbitration', 'court_or_tribunal_proceedings', 'no_steps_taken_yet', 'not_sure'], exclusive: ['not_sure', 'no_steps_taken_yet'], when: { card: 'J01', any: ['business_disputes_or_claims'] } },
+  { id: 'J09', area: 'legal-advisory', single: true, options: ['pursue_a_claim', 'respond_to_a_claim', 'both', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['business_disputes_or_claims'] } },
+  { id: 'J10', area: 'legal-advisory', single: false, options: ['buy_or_sell_a_business', 'investment_or_fundraising', 'shareholder_or_owner_arrangements', 'restructure_or_reorganize', 'directors_responsibilities_or_company_decisions', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['company_transactions_or_ownership'] } },
+  { id: 'J11', area: 'legal-advisory', single: false, options: ['lease_or_rent_premises', 'buy_or_sell_property', 'development_or_permitted_use', 'property_dispute', 'other_commercial_property_work', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['commercial_property_or_leases'] } },
+  { id: 'J12', area: 'legal-advisory', single: false, options: ['understand_or_review_requirements', 'licenses_permits_or_authorizations', 'authority_notice', 'inspection_or_investigation', 'enforcement_or_appeal', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['regulatory_advice_or_authority_notices'] } },
+  { id: 'J13', area: 'legal-advisory', single: false, options: ['notarize_signatures_or_documents', 'certify_copies', 'notarial_deeds_or_transactions', 'apostille_or_legalization_support', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['notary_services_and_document_authentication'] } },
+  { id: 'J03', area: 'legal-advisory', single: false, options: ['advice_or_review', 'prepare_or_update_documents', 'applications_or_registrations', 'help_with_a_dispute_or', 'ongoing_legal_support', 'change_provider_take_over_existing', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['trademarks_and_intellectual_property', 'contracts_and_agreements', 'employment_workplace', 'business_disputes_or_claims', 'company_transactions_or_ownership', 'commercial_property_or_leases', 'regulatory_advice_or_authority_notices', 'notary_services_and_document_authentication'] } },
+  { id: 'H01', area: 'environment', single: false, options: ['chemicals_or_raw_materials', 'formulated_products', 'finished_products_or_components', 'not_sure'], exclusive: ['not_sure'], when: null },
+  { id: 'H03', area: 'environment', single: false, options: ['review_and_advice', 'registrations_or_notifications', 'substance_restrictions_or_product_checks', 'safety_data_sheets_hazard_labels', 'local_representative', 'ongoing_reporting_or_updates', 'authority_notice_or_existing_issue', 'not_sure'], exclusive: ['not_sure'], when: null },
+  { id: 'H11', area: 'environment', single: false, options: ['registration_or_reporting', 'safety_data_sheet_or_label', 'restricted_substance_concern', 'authority_notice_inspection_or_investigation', 'product_or_shipment_restriction', 'another_chemical_issue', 'not_sure'], exclusive: ['not_sure'], when: { card: 'H03', any: ['authority_notice_or_existing_issue'] } },
+  { id: 'H05', area: 'environment', single: false, options: ['new_filing', 'continue_work_in_progress', 'update_or_maintain_a_filing', 'change_provider_take_over_existing', 'resolve_an_issue', 'not_sure'], exclusive: ['not_sure'], when: { card: 'H03', any: ['registrations_or_notifications'] } },
+  { id: 'H06', area: 'environment', single: false, options: ['check_applicable_restrictions', 'review_supplier_documents_or_declarations', 'arrange_testing_or_review_results', 'assess_product_or_material_changes', 'not_sure'], exclusive: ['not_sure'], when: { card: 'H03', any: ['substance_restrictions_or_product_checks'] } },
+  { id: 'H07', area: 'environment', single: true, options: ['safety_data_sheets', 'hazard_labels', 'both', 'not_sure'], exclusive: ['not_sure'], when: { card: 'H03', any: ['safety_data_sheets_hazard_labels'] } },
+  { id: 'H08', area: 'environment', single: false, options: ['create_new_materials', 'review_or_update_existing_materials', 'translate_or_adapt_for_another', 'not_sure'], exclusive: ['not_sure'], when: { card: 'H07', any: ['safety_data_sheets', 'hazard_labels', 'both', 'not_sure'] } },
+  { id: 'H09', area: 'environment', single: false, options: ['check_whether_one_is_needed', 'appoint_a_new_representative', 'change_an_existing_representative', 'review_current_arrangements', 'not_sure'], exclusive: ['not_sure'], when: { card: 'H03', any: ['local_representative'] } },
+  { id: 'H10', area: 'environment', single: false, options: ['filings_or_reporting', 'registration_updates', 'safety_data_sheet_or_label', 'supplier_or_customer_compliance_requests', 'monitor_rule_changes_or_ongoing', 'not_sure'], exclusive: ['not_sure'], when: { card: 'H03', any: ['ongoing_reporting_or_updates'] } },
+  { id: 'H12', area: 'environment', single: false, options: ['understand_requirements', 'review_current_arrangements', 'new_or_changed_product_or', 'new_market', 'not_sure'], exclusive: ['not_sure'], when: { card: 'H03', any: ['review_and_advice'] } },
+];
+
+const BY_ID = new Map(DOMAIN_CARDS.map((c) => [c.id, c]));
+export const domainCard = (step: string): DomainCard | undefined => BY_ID.get(step.replace(/^q_/, ''));
+
+/** Die Fachfragen eines Bereichs, die nach der bisherigen Auswahl gestellt
+ *  werden — in der Reihenfolge der Seite. Eine Folgefrage zaehlt nur, wenn
+ *  ihre Ausgangsfrage selbst gestellt wird. */
+export function domainStepsFor(area: string, selected: ReadonlySet<string>): QStep[] {
+  const asked = new Set<string>();
+  for (const c of DOMAIN_CARDS) {
+    if (c.area !== area) continue;
+    const w = c.when;
+    if (!w || (asked.has(w.card) && w.any.some((o) => selected.has(qAnswerId(w.card, o))))) asked.add(c.id);
+  }
+  return [...asked].map(qStep);
+}
+
+/** Gespeicherte Antworten (`details.domainAnswers`) als Auswahl des Wizards. */
+export function selectionOfDomainAnswers(answers: Record<string, string[]> | undefined): Set<string> {
+  const out = new Set<string>();
+  for (const [id, values] of Object.entries(answers ?? {})) {
+    const card = BY_ID.get(id);
+    if (!card || !Array.isArray(values)) continue;
+    for (const v of values) if (card.options.includes(v)) out.add(qAnswerId(id, v));
+  }
+  return out;
+}
+
+/** Je gewaehltem Bereich: welche seiner Fachfragen noch ohne Antwort sind.
+ *  Bereiche ohne offene Frage fehlen. Reihenfolge wie `categories`. */
+export function openDomainSteps(
+  categories: readonly string[] | undefined,
+  answers: Record<string, string[]> | undefined,
+): Array<{ area: string; open: QStep[] }> {
+  const selected = selectionOfDomainAnswers(answers);
+  const out: Array<{ area: string; open: QStep[] }> = [];
+  for (const area of categories ?? []) {
+    const open = domainStepsFor(area, selected).filter((k) => {
+      const card = domainCard(k)!;
+      return !card.options.some((o) => selected.has(qAnswerId(card.id, o)));
+    });
+    if (open.length) out.push({ area, open });
+  }
+  return out;
+}
+
+/** Je gewaehltem Bereich die beantworteten Fachfragen mit ihren Antworten. */
+export function answeredDomainSteps(
+  categories: readonly string[] | undefined,
+  answers: Record<string, string[]> | undefined,
+): Array<{ area: string; cards: Array<{ id: string; options: string[] }> }> {
+  const selected = selectionOfDomainAnswers(answers);
+  const out: Array<{ area: string; cards: Array<{ id: string; options: string[] }> }> = [];
+  for (const area of categories ?? []) {
+    const cards = domainStepsFor(area, selected)
+      .map((k) => domainCard(k)!)
+      .map((c) => ({ id: c.id, options: c.options.filter((o) => selected.has(qAnswerId(c.id, o))) }))
+      .filter((c) => c.options.length > 0);
+    if (cards.length) out.push({ area, cards });
+  }
+  return out;
+}

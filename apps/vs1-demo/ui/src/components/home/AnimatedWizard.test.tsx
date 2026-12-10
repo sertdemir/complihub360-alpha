@@ -408,7 +408,9 @@ describe('Handover v1.1 · acceptance', () => {
     fireEvent.click(card('helpIdentify'));
     expect(card('eprPackaging')).toHaveAttribute('aria-pressed', 'true');
     expect(card('vatTax')).toHaveAttribute('aria-pressed', 'true');
-    nextTimes(4); // Produkte → Verpackung → Verkaufsverpackung → Review
+    // Tax (T01) → Produkte → Verpackung → Verkaufsverpackung → EPR (E06)
+    // → Product Compliance (R01) → Review
+    nextTimes(7);
     const profile = done(onComplete);
     expect(profile.categories).toEqual(['tax-vat', 'product-packaging', 'product-compliance']);
     expect(profile.details?.helpIdentify).toBe(false);
@@ -440,7 +442,16 @@ describe('Handover v1.1 · acceptance', () => {
     expect(heading('salesPackagingShipping')).toBeInTheDocument();
     fireEvent.click(card('spsYes'));
     nextTimes(1);
+    // Nach den Verpackungsfragen fragt EPR, welche Unterstuetzung gebraucht wird (E06).
+    expect(heading('q_E06')).toBeInTheDocument();
+    fireEvent.click(card('q_E06_reporting_and_fees'));
+    // Die Folgefrage (E09) erscheint auf derselben Seite, erst mit dieser Antwort.
+    expect(heading('q_E09')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'wizard.steps.q_E08.title' })).toBeNull();
+    fireEvent.click(card('q_E09_overdue_reporting'));
+    nextTimes(1);
     const profile = done(onComplete);
+    expect(profile.details?.domainAnswers).toEqual({ E06: ['reporting_and_fees'], E09: ['overdue_reporting'] });
     expect(profile.details?.eprProducts).toEqual(['batteries-inside', 'no-electronics']);
     expect(profile.details?.salesPackaging).toBe('fill');
     expect(profile.details?.salesPackagingAlsoShipping).toBe('yes');

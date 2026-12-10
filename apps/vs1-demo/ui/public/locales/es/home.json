@@ -256,6 +256,278 @@
       "salesPackagingShipping": {
         "title": "¿Se utiliza el mismo envase también para el envío?",
         "subtitle": "EPR y envases. Por ejemplo, cuando el producto se envía en su envase de venta sin una caja adicional."
+      },
+      "q_T01": {
+        "title": "¿Qué apoyo necesita en impuestos e IVA?",
+        "subtitle": "Impuestos e IVA. Selección múltiple."
+      },
+      "q_T03": {
+        "title": "¿Con qué impuestos necesita ayuda?",
+        "subtitle": "Impuestos e IVA. Selección múltiple."
+      },
+      "q_T05": {
+        "title": "¿Para qué declaraciones necesita apoyo?",
+        "subtitle": "Impuestos e IVA. Selección múltiple."
+      },
+      "q_T06": {
+        "title": "¿Qué tipo de incidencia de impuestos e IVA es?",
+        "subtitle": "Impuestos e IVA. Selección múltiple."
+      },
+      "q_T07": {
+        "title": "¿Qué le gustaría que se revisara?",
+        "subtitle": "Impuestos e IVA. Selección múltiple."
+      },
+      "q_T08": {
+        "title": "¿Qué hay que actualizar?",
+        "subtitle": "Impuestos e IVA. Selección múltiple."
+      },
+      "q_E06": {
+        "title": "¿Qué apoyo necesita?",
+        "subtitle": "EPR y envases. Selección múltiple."
+      },
+      "q_E08": {
+        "title": "¿Qué apoyo necesita con el registro?",
+        "subtitle": "EPR y envases. Selección múltiple."
+      },
+      "q_E09": {
+        "title": "¿Qué apoyo necesita con informes o tasas?",
+        "subtitle": "EPR y envases. Selección múltiple."
+      },
+      "q_E10": {
+        "title": "¿Qué tipo de incidencia es?",
+        "subtitle": "EPR y envases. Selección múltiple."
+      },
+      "q_D01": {
+        "title": "¿Qué apoyo necesita en materia de privacidad?",
+        "subtitle": "Datos y privacidad. Selección múltiple."
+      },
+      "q_D10": {
+        "title": "¿A qué hay que responder?",
+        "subtitle": "Datos y privacidad. Selección múltiple. Por ejemplo, una solicitud de acceso, rectificación o supresión de información."
+      },
+      "q_D11": {
+        "title": "¿Qué apoyo necesita con el incidente?",
+        "subtitle": "Datos y privacidad. Selección múltiple."
+      },
+      "q_D07": {
+        "title": "¿Para qué documentos necesita apoyo?",
+        "subtitle": "Datos y privacidad. Selección múltiple."
+      },
+      "q_D08": {
+        "title": "¿Qué desea que se haga con estos documentos?",
+        "subtitle": "Datos y privacidad. Selección múltiple."
+      },
+      "q_D09": {
+        "title": "¿Qué apoyo continuo necesita?",
+        "subtitle": "Datos y privacidad. Selección múltiple. DPO significa delegado de protección de datos."
+      },
+      "q_D12": {
+        "title": "¿Qué le gustaría que se revisara?",
+        "subtitle": "Datos y privacidad. Selección múltiple."
+      },
+      "q_D02": {
+        "title": "¿De quién son los datos personales que trata su empresa?",
+        "subtitle": "Datos y privacidad. Selección múltiple."
+      },
+      "q_M01": {
+        "title": "¿Qué apoyo necesita en marketing?",
+        "subtitle": "Compliance de marketing. Selección múltiple. SEO / GEO significa que le encuentren en buscadores y en respuestas de IA."
+      },
+      "q_M09": {
+        "title": "¿Qué tipo de incidencia de marketing es?",
+        "subtitle": "Compliance de marketing. Selección múltiple."
+      },
+      "q_M04": {
+        "title": "¿Dónde necesita apoyo con cookies o seguimiento?",
+        "subtitle": "Compliance de marketing. Elija una opción."
+      },
+      "q_M05": {
+        "title": "¿Para qué canales de mensajería necesita apoyo?",
+        "subtitle": "Compliance de marketing. Elija una opción."
+      },
+      "q_M06": {
+        "title": "¿Qué hay que comprobar?",
+        "subtitle": "Compliance de marketing. Selección múltiple."
+      },
+      "q_M07": {
+        "title": "¿Para qué actividades necesita apoyo?",
+        "subtitle": "Compliance de marketing. Selección múltiple."
+      },
+      "q_M08": {
+        "title": "¿Para qué procesos de consentimiento o exclusión necesita apoyo?",
+        "subtitle": "Compliance de marketing. Selección múltiple."
+      },
+      "q_M10": {
+        "title": "¿Dónde quiere mejorar su visibilidad?",
+        "subtitle": "Compliance de marketing. Elija una opción."
+      },
+      "q_M02": {
+        "title": "¿Con qué le gustaría que le ayudara un proveedor?",
+        "subtitle": "Compliance de marketing. Selección múltiple."
+      },
+      "q_C01": {
+        "title": "¿Qué apoyo necesita para su empresa?",
+        "subtitle": "Constitución y presentaciones. Selección múltiple."
+      },
+      "q_C08": {
+        "title": "¿En qué fase está el registro?",
+        "subtitle": "Constitución y presentaciones. Elija una opción."
+      },
+      "q_C09": {
+        "title": "¿Qué hay que cambiar?",
+        "subtitle": "Constitución y presentaciones. Selección múltiple."
+      },
+      "q_C10": {
+        "title": "¿Qué apoyo continuo necesita?",
+        "subtitle": "Constitución y presentaciones. Selección múltiple."
+      },
+      "q_C14": {
+        "title": "¿Qué le gustaría cerrar?",
+        "subtitle": "Constitución y presentaciones. Elija una opción."
+      },
+      "q_R01": {
+        "title": "¿Qué apoyo necesita en conformidad de producto?",
+        "subtitle": "Conformidad de producto. Selección múltiple."
+      },
+      "q_R02": {
+        "title": "¿Para qué productos necesita apoyo?",
+        "subtitle": "Conformidad de producto. Selección múltiple."
+      },
+      "q_R10": {
+        "title": "¿Qué tipo de incidencia de producto es?",
+        "subtitle": "Conformidad de producto. Selección múltiple."
+      },
+      "q_R06": {
+        "title": "¿Qué apoyo necesita con ensayos o aprobaciones?",
+        "subtitle": "Conformidad de producto. Selección múltiple."
+      },
+      "q_R07": {
+        "title": "¿Qué apoyo necesita con registros o documentos?",
+        "subtitle": "Conformidad de producto. Selección múltiple."
+      },
+      "q_R08": {
+        "title": "¿Qué apoyo necesita con etiquetas o instrucciones?",
+        "subtitle": "Conformidad de producto. Selección múltiple."
+      },
+      "q_R09": {
+        "title": "¿Qué apoyo necesita con el representante?",
+        "subtitle": "Conformidad de producto. Selección múltiple."
+      },
+      "q_R11": {
+        "title": "¿Qué le gustaría que se revisara?",
+        "subtitle": "Conformidad de producto. Selección múltiple."
+      },
+      "q_G01": {
+        "title": "¿Qué apoyo necesita en logística o aduanas?",
+        "subtitle": "Logística y aduanas. Selección múltiple. Los aranceles incluyen cargos aduaneros, códigos de producto y reglas de origen."
+      },
+      "q_G12": {
+        "title": "¿Qué tipo de incidencia de envío o de aduanas es?",
+        "subtitle": "Logística y aduanas. Selección múltiple."
+      },
+      "q_G03": {
+        "title": "¿Es para un envío puntual o para envíos recurrentes?",
+        "subtitle": "Logística y aduanas. Elija una opción."
+      },
+      "q_G04": {
+        "title": "¿Qué tipo de envío necesita?",
+        "subtitle": "Logística y aduanas. Elija una opción. El transporte de mercancías incluye palés, contenedores o mercancía a granel."
+      },
+      "q_G06": {
+        "title": "¿Qué servicios de almacén o fulfillment necesita?",
+        "subtitle": "Logística y aduanas. Selección múltiple. Fulfillment significa preparar, embalar y expedir pedidos. La preparación para marketplaces significa preparar la mercancía para los centros logísticos de los marketplaces."
+      },
+      "q_G10": {
+        "title": "¿Para qué temas de aranceles o clasificación necesita apoyo?",
+        "subtitle": "Logística y aduanas. Selección múltiple."
+      },
+      "q_G11": {
+        "title": "¿Para qué temas de importación o exportación necesita apoyo?",
+        "subtitle": "Logística y aduanas. Selección múltiple."
+      },
+      "q_J01": {
+        "title": "¿Qué apoyo jurídico necesita?",
+        "subtitle": "Apoyo jurídico. Selección múltiple."
+      },
+      "q_J04": {
+        "title": "¿Para qué propiedad intelectual necesita apoyo?",
+        "subtitle": "Apoyo jurídico. Selección múltiple."
+      },
+      "q_J06": {
+        "title": "¿Para qué contratos o acuerdos necesita apoyo?",
+        "subtitle": "Apoyo jurídico. Selección múltiple."
+      },
+      "q_J07": {
+        "title": "¿Para qué temas laborales necesita apoyo?",
+        "subtitle": "Apoyo jurídico. Selección múltiple."
+      },
+      "q_J08": {
+        "title": "¿En qué fase está la disputa?",
+        "subtitle": "Apoyo jurídico. Selección múltiple."
+      },
+      "q_J09": {
+        "title": "¿Para qué necesita ayuda?",
+        "subtitle": "Apoyo jurídico. Elija una opción."
+      },
+      "q_J10": {
+        "title": "¿Para qué asuntos jurídicos de la empresa necesita apoyo?",
+        "subtitle": "Apoyo jurídico. Selección múltiple."
+      },
+      "q_J11": {
+        "title": "¿Para qué asuntos de inmuebles comerciales necesita apoyo?",
+        "subtitle": "Apoyo jurídico. Selección múltiple."
+      },
+      "q_J12": {
+        "title": "¿Qué apoyo regulatorio necesita?",
+        "subtitle": "Apoyo jurídico. Selección múltiple."
+      },
+      "q_J13": {
+        "title": "¿Qué servicios notariales o de autenticación necesita?",
+        "subtitle": "Apoyo jurídico. Selección múltiple."
+      },
+      "q_J03": {
+        "title": "¿Qué le gustaría que hiciera un proveedor?",
+        "subtitle": "Apoyo jurídico. Selección múltiple."
+      },
+      "q_H01": {
+        "title": "¿Para qué productos o materiales necesita apoyo?",
+        "subtitle": "Cumplimiento ambiental y químico. Selección múltiple. Los productos formulados son, por ejemplo, limpiadores, pinturas y adhesivos."
+      },
+      "q_H03": {
+        "title": "¿Qué apoyo necesita con productos químicos o sustancias?",
+        "subtitle": "Cumplimiento ambiental y químico. Selección múltiple."
+      },
+      "q_H11": {
+        "title": "¿Qué tipo de incidencia de productos químicos o sustancias es?",
+        "subtitle": "Cumplimiento ambiental y químico. Selección múltiple."
+      },
+      "q_H05": {
+        "title": "¿Qué apoyo necesita con registros o notificaciones?",
+        "subtitle": "Cumplimiento ambiental y químico. Selección múltiple."
+      },
+      "q_H06": {
+        "title": "¿Qué comprobaciones de restricciones o de producto necesita?",
+        "subtitle": "Cumplimiento ambiental y químico. Selección múltiple."
+      },
+      "q_H07": {
+        "title": "¿Para qué materiales necesita apoyo?",
+        "subtitle": "Cumplimiento ambiental y químico. Elija una opción. SDS significa ficha de datos de seguridad (FDS)."
+      },
+      "q_H08": {
+        "title": "¿Qué apoyo necesita con fichas de datos de seguridad o etiquetas de peligro?",
+        "subtitle": "Cumplimiento ambiental y químico. Selección múltiple."
+      },
+      "q_H09": {
+        "title": "¿Qué apoyo necesita con el representante local?",
+        "subtitle": "Cumplimiento ambiental y químico. Selección múltiple."
+      },
+      "q_H10": {
+        "title": "¿Qué apoyo continuo necesita?",
+        "subtitle": "Cumplimiento ambiental y químico. Selección múltiple."
+      },
+      "q_H12": {
+        "title": "¿Qué le gustaría que se revisara?",
+        "subtitle": "Cumplimiento ambiental y químico. Selección múltiple."
       }
     },
     "cards": {
@@ -533,6 +805,1125 @@
       "spsNo": {
         "title": "No, lo enviamos en un embalaje separado",
         "desc": "Lo envolvemos en una caja o un sobre de envío"
+      },
+      "q_T01_tax_registration": {
+        "title": "Registro fiscal"
+      },
+      "q_T01_returns_and_ongoing_support": {
+        "title": "Declaraciones y apoyo continuo"
+      },
+      "q_T01_review_and_advice": {
+        "title": "Revisión y asesoramiento"
+      },
+      "q_T01_notice_or_existing_issue": {
+        "title": "Notificación o incidencia existente"
+      },
+      "q_T01_update_or_close_a_registration": {
+        "title": "Actualizar o dar de baja un registro"
+      },
+      "q_T01_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_T03_vat_gst": {
+        "title": "IVA / GST"
+      },
+      "q_T03_sales_tax": {
+        "title": "Impuesto sobre las ventas (sales tax)"
+      },
+      "q_T03_business_income_tax": {
+        "title": "Impuesto sobre la renta empresarial"
+      },
+      "q_T03_payroll_taxes": {
+        "title": "Impuestos sobre nóminas"
+      },
+      "q_T03_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_T05_upcoming_returns": {
+        "title": "Próximas declaraciones"
+      },
+      "q_T05_overdue_returns": {
+        "title": "Declaraciones atrasadas"
+      },
+      "q_T05_correcting_past_returns": {
+        "title": "Corregir declaraciones anteriores"
+      },
+      "q_T05_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_T06_authority_notice": {
+        "title": "Notificación de una autoridad"
+      },
+      "q_T06_audit_or_investigation": {
+        "title": "Inspección fiscal o investigación"
+      },
+      "q_T06_penalty_or_payment_issue": {
+        "title": "Sanción o incidencia de pago"
+      },
+      "q_T06_registration_or_filing_issue": {
+        "title": "Incidencia de registro o de presentación"
+      },
+      "q_T06_delayed_refund": {
+        "title": "Devolución con retraso"
+      },
+      "q_T06_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_T07_registration_requirements": {
+        "title": "Requisitos de registro"
+      },
+      "q_T07_tax_on_sales_or_purchases": {
+        "title": "Impuestos sobre ventas o compras"
+      },
+      "q_T07_existing_setup": {
+        "title": "Configuración existente"
+      },
+      "q_T07_business_change_or_expansion": {
+        "title": "Cambio o expansión de la empresa"
+      },
+      "q_T07_tax_planning": {
+        "title": "Planificación fiscal"
+      },
+      "q_T07_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_T08_business_details": {
+        "title": "Datos de la empresa"
+      },
+      "q_T08_tax_vat_scheme_or_status": {
+        "title": "Régimen o situación de impuestos e IVA"
+      },
+      "q_T08_close_a_registration": {
+        "title": "Dar de baja un registro"
+      },
+      "q_T08_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_E06_check_requirements": {
+        "title": "Comprobar los requisitos"
+      },
+      "q_E06_register_update_or_close": {
+        "title": "Registrar, actualizar o dar de baja"
+      },
+      "q_E06_reporting_and_fees": {
+        "title": "Informes y tasas"
+      },
+      "q_E06_take_back_or_recycling": {
+        "title": "Recogida o reciclaje"
+      },
+      "q_E06_authorized_representative": {
+        "title": "Representante autorizado"
+      },
+      "q_E06_notice_or_existing_issue": {
+        "title": "Notificación o incidencia existente"
+      },
+      "q_E06_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_E08_start_or_complete_a_registration": {
+        "title": "Iniciar o completar un registro"
+      },
+      "q_E08_update_a_registration": {
+        "title": "Actualizar un registro"
+      },
+      "q_E08_close_a_registration": {
+        "title": "Dar de baja un registro"
+      },
+      "q_E08_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_E09_upcoming_reporting": {
+        "title": "Próximos informes"
+      },
+      "q_E09_overdue_reporting": {
+        "title": "Informes atrasados"
+      },
+      "q_E09_correct_past_reporting": {
+        "title": "Corregir informes anteriores"
+      },
+      "q_E09_calculate_quantities_or_fees": {
+        "title": "Calcular cantidades o tasas"
+      },
+      "q_E09_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_E10_registration": {
+        "title": "Registro"
+      },
+      "q_E10_reporting": {
+        "title": "Informes"
+      },
+      "q_E10_fees_or_penalties": {
+        "title": "Tasas o sanciones"
+      },
+      "q_E10_take_back_or_recycling": {
+        "title": "Recogida o reciclaje"
+      },
+      "q_E10_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_D01_privacy_review_and_advice": {
+        "title": "Revisión y asesoramiento en privacidad"
+      },
+      "q_D01_policies_and_agreements": {
+        "title": "Políticas y acuerdos"
+      },
+      "q_D01_ongoing_privacy_support": {
+        "title": "Apoyo continuo en privacidad"
+      },
+      "q_D01_request_complaint_or_authority_notice": {
+        "title": "Solicitud, reclamación o notificación de una autoridad"
+      },
+      "q_D01_data_breach_or_suspected_incident": {
+        "title": "Brecha de datos o posible incidente"
+      },
+      "q_D01_not_sure": {
+        "title": "No estoy seguro — oriénteme"
+      },
+      "q_D10_request_from_an_individual": {
+        "title": "Solicitud de una persona"
+      },
+      "q_D10_privacy_complaint": {
+        "title": "Reclamación de privacidad"
+      },
+      "q_D10_authority_notice": {
+        "title": "Notificación de una autoridad"
+      },
+      "q_D10_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_D11_assess_a_suspected_incident": {
+        "title": "Evaluar un posible incidente"
+      },
+      "q_D11_respond_to_an_incident": {
+        "title": "Responder a un incidente"
+      },
+      "q_D11_review_a_past_incident": {
+        "title": "Revisar un incidente anterior"
+      },
+      "q_D11_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_D07_website_or_app_privacy_notice": {
+        "title": "Aviso de privacidad del sitio web o la app"
+      },
+      "q_D07_staff_or_recruitment_privacy_notice": {
+        "title": "Aviso de privacidad para personal o selección"
+      },
+      "q_D07_client_or_supplier_data_agreements": {
+        "title": "Acuerdos de datos con clientes o proveedores"
+      },
+      "q_D07_internal_privacy_policies": {
+        "title": "Políticas internas de privacidad"
+      },
+      "q_D07_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_D08_create_new_documents": {
+        "title": "Crear documentos nuevos"
+      },
+      "q_D08_review_existing_documents": {
+        "title": "Revisar documentos existentes"
+      },
+      "q_D08_update_existing_documents": {
+        "title": "Actualizar documentos existentes"
+      },
+      "q_D08_not_sure": {
+        "title": "No estoy seguro — oriénteme"
+      },
+      "q_D09_day_to_day_privacy_advice": {
+        "title": "Asesoramiento de privacidad en el día a día"
+      },
+      "q_D09_privacy_officer_dpo_support": {
+        "title": "Apoyo de responsable de privacidad / DPO"
+      },
+      "q_D09_review_and_maintain_policies_and": {
+        "title": "Revisar y mantener políticas y registros"
+      },
+      "q_D09_staff_training": {
+        "title": "Formación del personal"
+      },
+      "q_D09_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_D12_understand_privacy_requirements": {
+        "title": "Entender los requisitos de privacidad"
+      },
+      "q_D12_review_current_privacy_practices": {
+        "title": "Revisar las prácticas de privacidad actuales"
+      },
+      "q_D12_sharing_data_with_other_organizations": {
+        "title": "Compartir datos con otras organizaciones"
+      },
+      "q_D12_using_data_across_countries": {
+        "title": "Usar datos entre países"
+      },
+      "q_D12_new_product_or_project": {
+        "title": "Nuevo producto o proyecto"
+      },
+      "q_D12_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_D02_customers_or_potential_customers": {
+        "title": "Clientes o clientes potenciales"
+      },
+      "q_D02_website_or_app_users": {
+        "title": "Usuarios del sitio web o la app"
+      },
+      "q_D02_employees_or_job_applicants": {
+        "title": "Empleados o candidatos"
+      },
+      "q_D02_business_contacts_or_suppliers": {
+        "title": "Contactos comerciales o proveedores"
+      },
+      "q_D02_people_whose_information_we_handle": {
+        "title": "Personas cuyos datos tratamos para clientes"
+      },
+      "q_D02_other_people": {
+        "title": "Otras personas"
+      },
+      "q_D02_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_M01_cookies_and_tracking": {
+        "title": "Cookies y seguimiento"
+      },
+      "q_M01_email_sms_marketing": {
+        "title": "Marketing por correo electrónico / SMS"
+      },
+      "q_M01_advertising_and_product_claims": {
+        "title": "Publicidad y afirmaciones sobre productos"
+      },
+      "q_M01_influencers_affiliates_and_reviews": {
+        "title": "Influencers, afiliados y reseñas"
+      },
+      "q_M01_consent_and_opt_out_processes": {
+        "title": "Procesos de consentimiento y exclusión"
+      },
+      "q_M01_search_and_ai_visibility_seo": {
+        "title": "Visibilidad en buscadores e IA (SEO / GEO)"
+      },
+      "q_M01_notice_or_existing_issue": {
+        "title": "Notificación o incidencia existente"
+      },
+      "q_M01_not_sure": {
+        "title": "No estoy seguro — oriénteme"
+      },
+      "q_M09_authority_notice": {
+        "title": "Notificación de una autoridad"
+      },
+      "q_M09_complaint_or_legal_demand": {
+        "title": "Reclamación o requerimiento legal"
+      },
+      "q_M09_platform_warning_or_restriction": {
+        "title": "Aviso o restricción de una plataforma"
+      },
+      "q_M09_another_marketing_issue": {
+        "title": "Otra incidencia de marketing"
+      },
+      "q_M09_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_M04_website": {
+        "title": "Sitio web"
+      },
+      "q_M04_app": {
+        "title": "App"
+      },
+      "q_M04_both": {
+        "title": "Ambos"
+      },
+      "q_M04_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_M05_email": {
+        "title": "Correo electrónico"
+      },
+      "q_M05_sms_text_messages": {
+        "title": "SMS / mensajes de texto"
+      },
+      "q_M05_both": {
+        "title": "Ambos"
+      },
+      "q_M05_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_M06_ads_and_social_media_content": {
+        "title": "Anuncios y contenido en redes sociales"
+      },
+      "q_M06_claims_about_your_products": {
+        "title": "Afirmaciones sobre sus productos"
+      },
+      "q_M06_prices_discounts_and_offers": {
+        "title": "Precios, descuentos y ofertas"
+      },
+      "q_M06_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_M07_influencer_promotions": {
+        "title": "Promociones con influencers"
+      },
+      "q_M07_affiliate_marketing": {
+        "title": "Marketing de afiliación"
+      },
+      "q_M07_customer_reviews_or_testimonials": {
+        "title": "Reseñas o testimonios de clientes"
+      },
+      "q_M07_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_M08_collecting_consent": {
+        "title": "Obtener el consentimiento"
+      },
+      "q_M08_recording_or_managing_consent_choices": {
+        "title": "Registrar o gestionar las preferencias de consentimiento"
+      },
+      "q_M08_unsubscribes_or_opt_outs": {
+        "title": "Bajas o exclusiones"
+      },
+      "q_M08_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_M10_search_engines_seo": {
+        "title": "Buscadores — SEO"
+      },
+      "q_M10_ai_answers_geo": {
+        "title": "Respuestas de IA — GEO"
+      },
+      "q_M10_both": {
+        "title": "Ambos"
+      },
+      "q_M10_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_M02_review_and_advice": {
+        "title": "Revisión y asesoramiento"
+      },
+      "q_M02_setup_and_improvements": {
+        "title": "Configuración y mejoras"
+      },
+      "q_M02_ongoing_support": {
+        "title": "Apoyo continuo"
+      },
+      "q_M02_issue_or_notice": {
+        "title": "Incidencia o notificación"
+      },
+      "q_M02_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_C01_new_company_formation": {
+        "title": "Constitución de una nueva empresa"
+      },
+      "q_C01_register_an_existing_company_in": {
+        "title": "Registrar una empresa existente en otro lugar"
+      },
+      "q_C01_update_company_details_or_structure": {
+        "title": "Actualizar los datos o la estructura de la empresa"
+      },
+      "q_C01_company_filings_and_ongoing_support": {
+        "title": "Presentaciones de la empresa y apoyo continuo"
+      },
+      "q_C01_close_a_company": {
+        "title": "Cerrar una empresa"
+      },
+      "q_C01_not_sure": {
+        "title": "No estoy seguro — oriénteme"
+      },
+      "q_C08_not_started": {
+        "title": "Sin iniciar"
+      },
+      "q_C08_in_progress": {
+        "title": "En curso"
+      },
+      "q_C08_already_registered": {
+        "title": "Ya registrada"
+      },
+      "q_C08_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_C09_registered_name_or_address": {
+        "title": "Nombre o domicilio registrados"
+      },
+      "q_C09_ownership_or_shares": {
+        "title": "Titularidad o participaciones"
+      },
+      "q_C09_directors_or_management": {
+        "title": "Administradores o dirección"
+      },
+      "q_C09_company_type_or_structure": {
+        "title": "Tipo o estructura de la empresa"
+      },
+      "q_C09_other_company_details": {
+        "title": "Otros datos de la empresa"
+      },
+      "q_C09_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_C10_ongoing_filings": {
+        "title": "Presentaciones periódicas"
+      },
+      "q_C10_company_records_or_registers": {
+        "title": "Registros o libros de la empresa"
+      },
+      "q_C10_registered_address_or_agent_services": {
+        "title": "Servicios de domicilio registrado o de agente"
+      },
+      "q_C10_company_administration_secretarial_support": {
+        "title": "Administración de la empresa / apoyo de secretaría"
+      },
+      "q_C10_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_C14_a_company": {
+        "title": "Una empresa"
+      },
+      "q_C14_a_branch_or_local_registration": {
+        "title": "Una sucursal o un registro local"
+      },
+      "q_C14_not_sure": {
+        "title": "No estoy seguro — necesito asesoramiento"
+      },
+      "q_R01_review_and_advice": {
+        "title": "Revisión y asesoramiento"
+      },
+      "q_R01_testing_certification_and_approvals": {
+        "title": "Ensayos, certificación y aprobaciones"
+      },
+      "q_R01_product_registrations_and_compliance_documents": {
+        "title": "Registros de producto y documentos de conformidad"
+      },
+      "q_R01_labels_warnings_and_instructions": {
+        "title": "Etiquetas, advertencias e instrucciones"
+      },
+      "q_R01_responsible_person_local_representative": {
+        "title": "Persona responsable / representante local"
+      },
+      "q_R01_product_issue_notice_or_recall": {
+        "title": "Incidencia, notificación o retirada de producto"
+      },
+      "q_R01_not_sure": {
+        "title": "No estoy seguro — oriénteme"
+      },
+      "q_R02_electrical_or_electronic_products": {
+        "title": "Productos eléctricos o electrónicos"
+      },
+      "q_R02_batteries": {
+        "title": "Baterías"
+      },
+      "q_R02_toys_or_children_s_products": {
+        "title": "Juguetes o productos infantiles"
+      },
+      "q_R02_cosmetics_or_personal_care": {
+        "title": "Cosméticos o cuidado personal"
+      },
+      "q_R02_food_drinks_or_supplements": {
+        "title": "Alimentos, bebidas o complementos"
+      },
+      "q_R02_clothing_textiles_or_footwear": {
+        "title": "Ropa, textiles o calzado"
+      },
+      "q_R02_household_products_or_furniture": {
+        "title": "Productos para el hogar o muebles"
+      },
+      "q_R02_chemicals_or_cleaning_products": {
+        "title": "Productos químicos o de limpieza"
+      },
+      "q_R02_machinery_or_industrial_products": {
+        "title": "Maquinaria o productos industriales"
+      },
+      "q_R02_medical_or_healthcare_products": {
+        "title": "Productos médicos o sanitarios"
+      },
+      "q_R02_other_products": {
+        "title": "Otros productos"
+      },
+      "q_R02_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_R10_safety_concern_or_reported_incident": {
+        "title": "Cuestión de seguridad o incidente comunicado"
+      },
+      "q_R10_authority_notice_or_investigation": {
+        "title": "Notificación o investigación de una autoridad"
+      },
+      "q_R10_marketplace_compliance_request_or_restriction": {
+        "title": "Solicitud de cumplimiento o restricción de un marketplace"
+      },
+      "q_R10_withdrawal_or_recall": {
+        "title": "Retirada del mercado o recuperación de producto"
+      },
+      "q_R10_another_product_issue": {
+        "title": "Otra incidencia de producto"
+      },
+      "q_R10_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_R06_identify_required_tests_or_approvals": {
+        "title": "Identificar los ensayos o aprobaciones necesarios"
+      },
+      "q_R06_arrange_or_carry_out_testing": {
+        "title": "Organizar o realizar ensayos"
+      },
+      "q_R06_review_existing_reports_or_certificates": {
+        "title": "Revisar informes o certificados existentes"
+      },
+      "q_R06_certification_or_approval_applications": {
+        "title": "Solicitudes de certificación o aprobación"
+      },
+      "q_R06_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_R07_new_product_registrations": {
+        "title": "Nuevos registros de producto"
+      },
+      "q_R07_update_or_renew_registrations": {
+        "title": "Actualizar o renovar registros"
+      },
+      "q_R07_create_compliance_documents": {
+        "title": "Crear documentos de conformidad"
+      },
+      "q_R07_review_or_update_documents": {
+        "title": "Revisar o actualizar documentos"
+      },
+      "q_R07_change_provider_take_over_existing": {
+        "title": "Cambiar de proveedor / asumir trabajo existente"
+      },
+      "q_R07_resolve_an_issue": {
+        "title": "Resolver una incidencia"
+      },
+      "q_R07_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_R08_create_new_labels_or_instructions": {
+        "title": "Crear etiquetas o instrucciones nuevas"
+      },
+      "q_R08_review_or_update_existing_ones": {
+        "title": "Revisar o actualizar las existentes"
+      },
+      "q_R08_translate_or_adapt_for_another": {
+        "title": "Traducir o adaptar para otro mercado"
+      },
+      "q_R08_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_R09_check_whether_one_is_needed": {
+        "title": "Comprobar si se necesita uno"
+      },
+      "q_R09_appoint_a_new_representative": {
+        "title": "Designar un nuevo representante"
+      },
+      "q_R09_change_an_existing_representative": {
+        "title": "Cambiar un representante existente"
+      },
+      "q_R09_review_current_arrangements": {
+        "title": "Revisar los acuerdos actuales"
+      },
+      "q_R09_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_R11_understand_requirements": {
+        "title": "Entender los requisitos"
+      },
+      "q_R11_review_current_compliance": {
+        "title": "Revisar el cumplimiento actual"
+      },
+      "q_R11_assess_product_or_material_changes": {
+        "title": "Evaluar cambios de producto o de material"
+      },
+      "q_R11_prepare_for_another_market": {
+        "title": "Prepararse para otro mercado"
+      },
+      "q_R11_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_G01_customs_clearance": {
+        "title": "Despacho de aduanas"
+      },
+      "q_G01_import_export_review_and_advice": {
+        "title": "Revisión y asesoramiento de importación / exportación"
+      },
+      "q_G01_duties_product_classification_or_origin": {
+        "title": "Aranceles, clasificación de productos u origen"
+      },
+      "q_G01_shipping_freight": {
+        "title": "Envíos / transporte de mercancías"
+      },
+      "q_G01_warehousing_fulfillment": {
+        "title": "Almacenamiento / fulfillment"
+      },
+      "q_G01_shipment_or_customs_issue": {
+        "title": "Incidencia de envío o de aduanas"
+      },
+      "q_G01_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_G12_shipment_delayed_or_held": {
+        "title": "Envío retrasado o retenido"
+      },
+      "q_G12_missing_or_rejected_documents": {
+        "title": "Documentos que faltan o rechazados"
+      },
+      "q_G12_disputed_duties_or_charges": {
+        "title": "Aranceles o cargos en disputa"
+      },
+      "q_G12_customs_notice_inspection_or_penalty": {
+        "title": "Notificación, inspección o sanción aduanera"
+      },
+      "q_G12_lost_or_damaged_goods": {
+        "title": "Mercancía perdida o dañada"
+      },
+      "q_G12_another_issue": {
+        "title": "Otra incidencia"
+      },
+      "q_G12_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_G03_one_off_shipment": {
+        "title": "Envío puntual"
+      },
+      "q_G03_recurring_shipments": {
+        "title": "Envíos recurrentes"
+      },
+      "q_G03_both": {
+        "title": "Ambos"
+      },
+      "q_G03_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_G04_parcel_courier": {
+        "title": "Paquetería / mensajería"
+      },
+      "q_G04_freight": {
+        "title": "Transporte de mercancías"
+      },
+      "q_G04_both": {
+        "title": "Ambos"
+      },
+      "q_G04_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_G06_storage": {
+        "title": "Almacenamiento"
+      },
+      "q_G06_order_fulfillment": {
+        "title": "Fulfillment de pedidos"
+      },
+      "q_G06_marketplace_preparation": {
+        "title": "Preparación para marketplaces"
+      },
+      "q_G06_returns_handling": {
+        "title": "Gestión de devoluciones"
+      },
+      "q_G06_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_G10_customs_product_codes_hs_codes": {
+        "title": "Códigos aduaneros de producto — códigos HS"
+      },
+      "q_G10_customs_duties_and_import_tax": {
+        "title": "Aranceles, impuestos e IVA a la importación"
+      },
+      "q_G10_customs_value": {
+        "title": "Valor en aduana"
+      },
+      "q_G10_origin_or_trade_agreements": {
+        "title": "Origen o acuerdos comerciales"
+      },
+      "q_G10_duty_relief_or_refunds": {
+        "title": "Exenciones o devoluciones de aranceles"
+      },
+      "q_G10_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_G11_requirements": {
+        "title": "Requisitos"
+      },
+      "q_G11_registrations_licenses_or_permits": {
+        "title": "Registros, licencias o permisos"
+      },
+      "q_G11_documents_or_processes": {
+        "title": "Documentos o procesos"
+      },
+      "q_G11_local_importer_exporter_support": {
+        "title": "Apoyo de importador / exportador local"
+      },
+      "q_G11_review_current_arrangements": {
+        "title": "Revisar los acuerdos actuales"
+      },
+      "q_G11_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_J01_trademarks_and_intellectual_property": {
+        "title": "Marcas y propiedad intelectual"
+      },
+      "q_J01_contracts_and_agreements": {
+        "title": "Contratos y acuerdos"
+      },
+      "q_J01_employment_workplace": {
+        "title": "Empleo / entorno laboral"
+      },
+      "q_J01_business_disputes_or_claims": {
+        "title": "Disputas o reclamaciones empresariales"
+      },
+      "q_J01_company_transactions_or_ownership": {
+        "title": "Operaciones o titularidad de la empresa"
+      },
+      "q_J01_commercial_property_or_leases": {
+        "title": "Inmuebles comerciales o arrendamientos"
+      },
+      "q_J01_regulatory_advice_or_authority_notices": {
+        "title": "Asesoramiento regulatorio o notificaciones de autoridades"
+      },
+      "q_J01_notary_services_and_document_authentication": {
+        "title": "Servicios notariales y autenticación de documentos"
+      },
+      "q_J01_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_J04_trademarks_names_logos_or_brands": {
+        "title": "Marcas — nombres, logotipos o marcas comerciales"
+      },
+      "q_J04_patents_inventions": {
+        "title": "Patentes — invenciones"
+      },
+      "q_J04_design_rights_product_appearance": {
+        "title": "Derechos de diseño — apariencia del producto"
+      },
+      "q_J04_copyright_content_or_software": {
+        "title": "Derechos de autor — contenido o software"
+      },
+      "q_J04_trade_secrets_confidential_know_how": {
+        "title": "Secretos empresariales — conocimientos confidenciales"
+      },
+      "q_J04_other_intellectual_property": {
+        "title": "Otra propiedad intelectual"
+      },
+      "q_J04_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_J06_customer_or_supplier": {
+        "title": "Clientes o proveedores"
+      },
+      "q_J06_employment_or_contractor": {
+        "title": "Empleo o contratistas"
+      },
+      "q_J06_distribution_agency_or_franchise": {
+        "title": "Distribución, agencia o franquicia"
+      },
+      "q_J06_confidentiality_or_intellectual_property": {
+        "title": "Confidencialidad o propiedad intelectual"
+      },
+      "q_J06_company_ownership_or_investment": {
+        "title": "Titularidad de la empresa o inversión"
+      },
+      "q_J06_website_or_app_terms": {
+        "title": "Condiciones del sitio web o la app"
+      },
+      "q_J06_other_agreements": {
+        "title": "Otros acuerdos"
+      },
+      "q_J06_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_J07_contracts_or_policies": {
+        "title": "Contratos o políticas"
+      },
+      "q_J07_employee_or_contractor_arrangements": {
+        "title": "Relaciones con empleados o contratistas"
+      },
+      "q_J07_dismissal_or_restructuring": {
+        "title": "Despido o reestructuración"
+      },
+      "q_J07_workplace_complaints_or_disputes": {
+        "title": "Quejas o conflictos laborales"
+      },
+      "q_J07_cross_border_or_remote_work": {
+        "title": "Trabajo transfronterizo o remoto"
+      },
+      "q_J07_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_J08_discussions_or_negotiations": {
+        "title": "Conversaciones o negociaciones"
+      },
+      "q_J08_formal_demand_or_complaint": {
+        "title": "Requerimiento o reclamación formal"
+      },
+      "q_J08_mediation_or_arbitration": {
+        "title": "Mediación o arbitraje"
+      },
+      "q_J08_court_or_tribunal_proceedings": {
+        "title": "Procedimiento ante un juzgado o tribunal"
+      },
+      "q_J08_no_steps_taken_yet": {
+        "title": "Aún no se ha dado ningún paso"
+      },
+      "q_J08_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_J09_pursue_a_claim": {
+        "title": "Presentar una reclamación"
+      },
+      "q_J09_respond_to_a_claim": {
+        "title": "Responder a una reclamación"
+      },
+      "q_J09_both": {
+        "title": "Ambos"
+      },
+      "q_J09_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_J10_buy_or_sell_a_business": {
+        "title": "Comprar o vender un negocio"
+      },
+      "q_J10_investment_or_fundraising": {
+        "title": "Inversión o captación de fondos"
+      },
+      "q_J10_shareholder_or_owner_arrangements": {
+        "title": "Acuerdos entre accionistas o propietarios"
+      },
+      "q_J10_restructure_or_reorganize": {
+        "title": "Reestructurar o reorganizar"
+      },
+      "q_J10_directors_responsibilities_or_company_decisions": {
+        "title": "Responsabilidades de los administradores o decisiones de la empresa"
+      },
+      "q_J10_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_J11_lease_or_rent_premises": {
+        "title": "Arrendar o alquilar locales"
+      },
+      "q_J11_buy_or_sell_property": {
+        "title": "Comprar o vender inmuebles"
+      },
+      "q_J11_development_or_permitted_use": {
+        "title": "Promoción o uso permitido"
+      },
+      "q_J11_property_dispute": {
+        "title": "Disputa inmobiliaria"
+      },
+      "q_J11_other_commercial_property_work": {
+        "title": "Otros asuntos de inmuebles comerciales"
+      },
+      "q_J11_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_J12_understand_or_review_requirements": {
+        "title": "Entender o revisar los requisitos"
+      },
+      "q_J12_licenses_permits_or_authorizations": {
+        "title": "Licencias, permisos o autorizaciones"
+      },
+      "q_J12_authority_notice": {
+        "title": "Notificación de una autoridad"
+      },
+      "q_J12_inspection_or_investigation": {
+        "title": "Inspección o investigación"
+      },
+      "q_J12_enforcement_or_appeal": {
+        "title": "Medidas de ejecución o recurso"
+      },
+      "q_J12_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_J13_notarize_signatures_or_documents": {
+        "title": "Legitimar firmas o documentos ante notario"
+      },
+      "q_J13_certify_copies": {
+        "title": "Certificar copias"
+      },
+      "q_J13_notarial_deeds_or_transactions": {
+        "title": "Escrituras u operaciones notariales"
+      },
+      "q_J13_apostille_or_legalization_support": {
+        "title": "Apoyo con apostilla o legalización"
+      },
+      "q_J13_not_sure": {
+        "title": "No estoy seguro — necesito asesoramiento"
+      },
+      "q_J03_advice_or_review": {
+        "title": "Asesoramiento o revisión"
+      },
+      "q_J03_prepare_or_update_documents": {
+        "title": "Preparar o actualizar documentos"
+      },
+      "q_J03_applications_or_registrations": {
+        "title": "Solicitudes o registros"
+      },
+      "q_J03_help_with_a_dispute_or": {
+        "title": "Ayuda con una disputa o un procedimiento"
+      },
+      "q_J03_ongoing_legal_support": {
+        "title": "Apoyo jurídico continuo"
+      },
+      "q_J03_change_provider_take_over_existing": {
+        "title": "Cambiar de proveedor / asumir trabajo existente"
+      },
+      "q_J03_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_H01_chemicals_or_raw_materials": {
+        "title": "Productos químicos o materias primas"
+      },
+      "q_H01_formulated_products": {
+        "title": "Productos formulados"
+      },
+      "q_H01_finished_products_or_components": {
+        "title": "Productos acabados o componentes"
+      },
+      "q_H01_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_H03_review_and_advice": {
+        "title": "Revisión y asesoramiento"
+      },
+      "q_H03_registrations_or_notifications": {
+        "title": "Registros o notificaciones"
+      },
+      "q_H03_substance_restrictions_or_product_checks": {
+        "title": "Restricciones de sustancias o comprobaciones de producto"
+      },
+      "q_H03_safety_data_sheets_hazard_labels": {
+        "title": "Fichas de datos de seguridad / etiquetas de peligro"
+      },
+      "q_H03_local_representative": {
+        "title": "Representante local"
+      },
+      "q_H03_ongoing_reporting_or_updates": {
+        "title": "Informes o actualizaciones periódicos"
+      },
+      "q_H03_authority_notice_or_existing_issue": {
+        "title": "Notificación de una autoridad o incidencia existente"
+      },
+      "q_H03_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_H11_registration_or_reporting": {
+        "title": "Registro o informes"
+      },
+      "q_H11_safety_data_sheet_or_label": {
+        "title": "Ficha de datos de seguridad o etiqueta"
+      },
+      "q_H11_restricted_substance_concern": {
+        "title": "Duda sobre sustancias restringidas"
+      },
+      "q_H11_authority_notice_inspection_or_investigation": {
+        "title": "Notificación, inspección o investigación de una autoridad"
+      },
+      "q_H11_product_or_shipment_restriction": {
+        "title": "Restricción de producto o de envío"
+      },
+      "q_H11_another_chemical_issue": {
+        "title": "Otra incidencia de productos químicos"
+      },
+      "q_H11_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_H05_new_filing": {
+        "title": "Nueva presentación"
+      },
+      "q_H05_continue_work_in_progress": {
+        "title": "Continuar un trabajo en curso"
+      },
+      "q_H05_update_or_maintain_a_filing": {
+        "title": "Actualizar o mantener una presentación"
+      },
+      "q_H05_change_provider_take_over_existing": {
+        "title": "Cambiar de proveedor / asumir trabajo existente"
+      },
+      "q_H05_resolve_an_issue": {
+        "title": "Resolver una incidencia"
+      },
+      "q_H05_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_H06_check_applicable_restrictions": {
+        "title": "Comprobar las restricciones aplicables"
+      },
+      "q_H06_review_supplier_documents_or_declarations": {
+        "title": "Revisar documentos o declaraciones de proveedores"
+      },
+      "q_H06_arrange_testing_or_review_results": {
+        "title": "Organizar ensayos o revisar resultados"
+      },
+      "q_H06_assess_product_or_material_changes": {
+        "title": "Evaluar cambios de producto o de material"
+      },
+      "q_H06_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_H07_safety_data_sheets": {
+        "title": "Fichas de datos de seguridad"
+      },
+      "q_H07_hazard_labels": {
+        "title": "Etiquetas de peligro"
+      },
+      "q_H07_both": {
+        "title": "Ambos"
+      },
+      "q_H07_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_H08_create_new_materials": {
+        "title": "Crear materiales nuevos"
+      },
+      "q_H08_review_or_update_existing_materials": {
+        "title": "Revisar o actualizar materiales existentes"
+      },
+      "q_H08_translate_or_adapt_for_another": {
+        "title": "Traducir o adaptar para otro mercado"
+      },
+      "q_H08_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_H09_check_whether_one_is_needed": {
+        "title": "Comprobar si se necesita uno"
+      },
+      "q_H09_appoint_a_new_representative": {
+        "title": "Designar un nuevo representante"
+      },
+      "q_H09_change_an_existing_representative": {
+        "title": "Cambiar un representante existente"
+      },
+      "q_H09_review_current_arrangements": {
+        "title": "Revisar los acuerdos actuales"
+      },
+      "q_H09_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_H10_filings_or_reporting": {
+        "title": "Presentaciones o informes"
+      },
+      "q_H10_registration_updates": {
+        "title": "Actualizaciones de registros"
+      },
+      "q_H10_safety_data_sheet_or_label": {
+        "title": "Actualizaciones de fichas de datos de seguridad o etiquetas"
+      },
+      "q_H10_supplier_or_customer_compliance_requests": {
+        "title": "Solicitudes de cumplimiento de proveedores o clientes"
+      },
+      "q_H10_monitor_rule_changes_or_ongoing": {
+        "title": "Seguimiento de cambios normativos o asesoramiento continuo"
+      },
+      "q_H10_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_H12_understand_requirements": {
+        "title": "Entender los requisitos"
+      },
+      "q_H12_review_current_arrangements": {
+        "title": "Revisar los acuerdos actuales"
+      },
+      "q_H12_new_or_changed_product_or": {
+        "title": "Producto o material nuevo o modificado"
+      },
+      "q_H12_new_market": {
+        "title": "Nuevo mercado"
+      },
+      "q_H12_not_sure": {
+        "title": "No estoy seguro"
       }
     },
     "footer": {
@@ -571,7 +1962,8 @@
       "checkOutside": "no forma parte de esta revisión: {{countries}}",
       "storageTitle": "Las ubicaciones de almacenamiento están registradas, pero aún no se evalúan",
       "storageText": "Su Risk Map las indica como punto abierto. No afirma nada sobre el almacenamiento allí.",
-      "toConfirm": "(por confirmar)"
+      "toConfirm": "(por confirmar)",
+      "support": "{{area}} · apoyo necesario"
     },
     "skipHint": "¿No está seguro? Elija lo que mejor encaje: puede cambiar cada respuesta antes de crear su mapa.",
     "needsMarket": "Elija dónde vende hoy, o indique que todavía no vende.",
