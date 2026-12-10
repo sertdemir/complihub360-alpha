@@ -24,7 +24,8 @@ import { Banner } from '../components/ui/Banner';
 import { SessionSnapshot, type SnapshotRow } from '../components/user/SessionSnapshot';
 import { ObligationClusters, bestWizardQuestion, areaHints, classificationOf, type ClusterRow } from '../components/results/ObligationClusters';
 import { RequestedSupport } from '../components/results/RequestedSupport';
-import { openDomainSteps, answeredDomainSteps } from '../components/home/wizardDomainCards';
+import { openDomainSteps, answeredDomainSteps, domainStepsFor } from '../components/home/wizardDomainCards';
+import { AddAreas } from '../components/results/AddAreas';
 import { bySection } from '../lib/riskMapSections';
 import type { ObligationStatus } from '../api/obligations';
 import { OutsideFitProviders, type OutsideProvider } from '../components/results/OutsideFitProviders';
@@ -893,6 +894,19 @@ export function ResultsRiskMap() {
     else navigate(`/${locale}/wizard?refine=1&step=${step}`);
   };
 
+  // Bereiche ausserhalb der Auswahl, zu denen die Risk Map Zeilen zeigt und
+  // fuer die es Fachfragen gibt. Der Nutzer nimmt einen Bereich ausdruecklich
+  // auf; mit gespeicherter Sitzung in der Antworten-Schublade (Bereiche),
+  // sonst im Wizard, der mit dem Bereich und dessen erster Fachfrage oeffnet.
+  // Uebernommen wird er erst, wenn der Nutzer dort bestaetigt.
+  const chosenAreas = new Set<string>(searchData.query?.categories ?? []);
+  const addableAreas = [...new Set(clusterRows.filter((r) => r.outside && r.area).map((r) => r.area as string))]
+    .filter((a) => !chosenAreas.has(a) && domainStepsFor(a, new Set()).length > 0);
+  const addArea = (area: string) => {
+    if (canReviewAnswers) { setAnswerFocus('domains'); setAnswersOpen(true); }
+    else navigate(`/${locale}/wizard?refine=1&add=${area}`);
+  };
+
   // Zurueck zur Marktwahl: mit gespeicherter Sitzung die Antworten-Schublade,
   // sonst der Wizard (wie "Edit answers" im Snapshot).
   const exploreOtherMarkets = () => (canReviewAnswers ? setAnswersOpen(true) : navigate(`/${locale}/wizard`));
@@ -1066,6 +1080,7 @@ export function ResultsRiskMap() {
             {providerHead}
           </>
         ) : undefined}
+        rowsBottom={addableAreas.length > 0 ? <AddAreas areas={addableAreas} onAdd={addArea} /> : undefined}
         rowsTop={areaInfo.length > 0 || supportAreas.length > 0 ? (
           <>
             {areaInfo.length > 0 && (
@@ -1369,6 +1384,7 @@ export function ResultsRiskMap() {
             <RouteQuestions route={searchData.assessment?.vat?.route} />
             <ObligationClusters rows={clusterRows} />
           </RowAnswersContext.Provider>
+          {addableAreas.length > 0 && <div className="mt-4"><AddAreas areas={addableAreas} onAdd={addArea} /></div>}
           {/* Am Ende der Risk Map: das bestehende Geschaeft ist ein Angebot, keine
               stille Zugabe. Erst nach dem Klick kommt seine Pruefung dazu. */}
           {!reviewExisting && (searchData.assessment?.existing_not_assessed?.length ?? 0) > 0 && (
