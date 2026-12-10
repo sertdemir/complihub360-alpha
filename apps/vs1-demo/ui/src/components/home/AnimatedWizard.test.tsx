@@ -118,6 +118,21 @@ describe('AnimatedWizard · pages', () => {
     expect(heading('establishment')).toBeInTheDocument();
   });
 
+  // Vorgabe 10.12.2026: "Answer Questions" fuehrt zur Fachfrage des Bereichs
+  // und von dort direkt zurueck zur Risk Map, mit den uebrigen Antworten.
+  it('a service question opened from the Risk Map returns straight to it', () => {
+    const { onComplete } = setup({
+      initialProfile: { country: 'DE', markets: ['DE'], categories: ['tax-vat', 'legal-advisory'], details: { situation: 'existing', domainAnswers: { T01: ['review_and_advice'] } } } as unknown as SearchProfile,
+      initialStep: 'q_J01',
+    });
+    fireEvent.click(card('q_J01_contracts_and_agreements'));
+    fireEvent.click(screen.getByRole('button', { name: /wizard\.footer\.backToMap/ }));
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    const p = onComplete.mock.calls[0][0] as SearchProfile;
+    expect((p.details as { domainAnswers?: Record<string, string[]> }).domainAnswers).toMatchObject({ T01: ['review_and_advice'], J01: ['contracts_and_agreements'] });
+    expect(p.markets).toEqual(['DE']);
+  });
+
   it('an unknown step falls back to the review', () => {
     setup({ initialProfile: { markets: ['DE'], categories: ['tax-vat'] } as SearchProfile, initialStep: 'nonsense' });
     expect(generate()).toBeInTheDocument();

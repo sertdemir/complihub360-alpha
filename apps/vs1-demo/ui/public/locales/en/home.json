@@ -1927,7 +1927,8 @@
       }
     },
     "footer": {
-      "next": "Continue"
+      "next": "Continue",
+      "backToMap": "Back to my Risk Map"
     },
     "review": {
       "title": "Your situation, summarized.",

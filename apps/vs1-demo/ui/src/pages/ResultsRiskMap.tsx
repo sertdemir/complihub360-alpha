@@ -1066,6 +1066,14 @@ export function ResultsRiskMap() {
             {providerHead}
           </>
         ) : undefined}
+        rowsTop={areaInfo.length > 0 || supportAreas.length > 0 ? (
+          <>
+            {areaInfo.length > 0 && (
+              <AreaInfoNeeded hints={areaInfo} mapKey={sessionId ?? 'guest'} onAnswer={answerQuestion} />
+            )}
+            {supportAreas.length > 0 && <RequestedSupport areas={supportAreas} onEdit={answerQuestion} />}
+          </>
+        ) : undefined}
         sessionId={sessionId}
         title={session?.label || t('snapshot.fallbackTitle')}
         meta={metaLine}

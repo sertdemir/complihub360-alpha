@@ -1927,7 +1927,8 @@
       }
     },
     "footer": {
-      "next": "Devam"
+      "next": "Devam",
+      "backToMap": "Risk Map’e dön"
     },
     "review": {
       "title": "Durumunuz, özetlendi.",

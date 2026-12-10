@@ -105,6 +105,16 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
     setTried(false);
   }, [open, initial, focusStep]);
 
+  // Die angesteuerte Frage steht oft unter dem Falz (Fachfragen stehen am
+  // Ende). Ohne Rollen saehe der Nutzer nur den Anfang der Liste.
+  useEffect(() => {
+    if (!open || !focusStep) return;
+    const id = window.setTimeout(() => {
+      document.getElementById(`answers-${focusStep}`)?.scrollIntoView?.({ block: 'start', behavior: 'auto' });
+    }, 80);
+    return () => window.clearTimeout(id);
+  }, [open, focusStep]);
+
   const flow = flowFor(selected);
   const initialFlow = useMemo(() => flowFor(initial.selected), [initial]);
   const own = ownMarketsOf(selected, extra);

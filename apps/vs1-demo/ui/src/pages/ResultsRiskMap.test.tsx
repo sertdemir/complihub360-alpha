@@ -1378,19 +1378,20 @@ describe('ResultsRiskMap · More information needed per area (5A)', () => {
     expect(screen.queryByText('areaHint.serviceTitle')).not.toBeInTheDocument();
   });
 
-  // Angemeldete sehen die Sitzungsansicht (SessionSnapshot); dort fuehrt
-  // "Edit answers" zu den Antworten, ein Hinweis steht dort nicht.
-  it('the signed-in snapshot shows no area state', async () => {
+  // Angemeldete sehen die Sitzungsansicht (SessionSnapshot). Seit 10.12.2026
+  // stehen die offenen Fachfragen und die gewuenschte Unterstuetzung auch dort.
+  it('the signed-in snapshot shows open service questions and the requested support', async () => {
     auth.isLoggedIn = true;
     fetchSessions.mockResolvedValue([{
-      id: 's1', country: 'DE', markets: ['DE'], categories: ['product-compliance'], label: 'Germany',
-      answers: null, status: 'active', risk_summary: null,
+      id: 's1', country: 'DE', markets: ['DE'], categories: ['tax-vat', 'legal-advisory'], label: 'Germany',
+      answers: { details: { domainAnswers: { T01: ['review_and_advice'] } } }, status: 'active', risk_summary: null,
       created_at: '2026-09-01T00:00:00Z', updated_at: '2026-09-01T00:00:00Z',
     }]);
-    runSearch.mockResolvedValue({ providers: [], laws: [physical] });
+    runSearch.mockResolvedValue({ providers: [], laws: [settled] });
     renderPage('/en/results?session=s1');
-    expect(await screen.findByText('Product safety')).toBeInTheDocument();
-    expect(screen.queryByText('common:states.moreInfoNeeded.heading')).not.toBeInTheDocument();
+    expect(await screen.findAllByText('areaHint.serviceTitle')).toHaveLength(2);
+    const block = screen.getByTestId('requested-support');
+    expect(within(block).getByText('home:wizard.cards.q_T01_review_and_advice.title')).toBeInTheDocument();
   });
 });
 

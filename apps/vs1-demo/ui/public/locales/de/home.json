@@ -1927,7 +1927,8 @@
       }
     },
     "footer": {
-      "next": "Weiter"
+      "next": "Weiter",
+      "backToMap": "Zurück zur Risk Map"
     },
     "review": {
       "title": "Ihre Situation, zusammengefasst.",

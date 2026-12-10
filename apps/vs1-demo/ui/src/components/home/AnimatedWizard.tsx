@@ -1003,8 +1003,18 @@ export function AnimatedWizard({
     setStepKey(k === 'review' ? k : pages.find((p) => p.includes(k))?.[0] ?? k);
     setActive(null);
   };
+  // "Answer Questions" an der Risk Map oeffnet die Seite eines Bereichs. Von
+  // dort geht es direkt zurueck zur Risk Map — nicht durch die uebrigen
+  // Seiten und die Zusammenfassung (Vorgabe 10.12.2026).
+  const returnsToMap = interactive && !isReview && !!initialStep && isQStep(initialStep)
+    && page.includes(initialStep as StepKey) && !!onComplete;
   const goNext = () => {
     if (blocked) return;
+    if (returnsToMap) {
+      completedRef.current = true;
+      onComplete?.(buildProfile(selected, extraMarkets, countryExtras));
+      return;
+    }
     if (!isReview) {
       go(pages[pageIndex + 1]?.[0] ?? 'review');
     } else {
@@ -1690,7 +1700,7 @@ export function AnimatedWizard({
                 ' btn-action-edge bg-action text-fg-on-action'
               }
             >
-              {isReview ? t('wizard.generate') : t('wizard.footer.next')} <ArrowRight size={sp ? 16 : 14} />
+              {isReview ? t('wizard.generate') : returnsToMap ? t('wizard.footer.backToMap') : t('wizard.footer.next')} <ArrowRight size={sp ? 16 : 14} />
             </button>
           </>
         ) : (

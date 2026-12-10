@@ -313,7 +313,7 @@ function GroupCard({ testId, label, sub, count, rows, entered, offset, taskOf, s
 }
 
 export function SessionSnapshot({
-  rows, providers, sessionId, title, meta, kpis, matchBasis, providerPriorities, savedRefs, saveFailed, onToggleSave, onExportPdf, onEditAnswers, onProviderDetails, onProviderBook, answersDrawer, partnerDrawer, bookings, emptyState, providersEmptyState, providersTop,
+  rows, providers, sessionId, title, meta, kpis, matchBasis, providerPriorities, savedRefs, saveFailed, onToggleSave, onExportPdf, onEditAnswers, onProviderDetails, onProviderBook, answersDrawer, partnerDrawer, bookings, emptyState, providersEmptyState, providersTop, rowsTop,
 }: {
   rows: SnapshotRow[];
   providers: AnonProvider[];
@@ -361,6 +361,9 @@ export function SessionSnapshot({
   /** Steht ueber den Anbieter-Karten — K3: ein angefragter Markt, den die
    *  Engine nicht geprueft hat. Die Anbieter bleiben darunter stehen. */
   providersTop?: React.ReactNode;
+  /** Steht ueber den Pflichten-Gruppen: offene Fachfragen je Bereich und die
+   *  gewuenschte Unterstuetzung (Question Bank, 10.12.2026). */
+  rowsTop?: React.ReactNode;
 }) {
   const { t, i18n } = useTranslation('results');
   const { t: tw } = useTranslation('userws');
@@ -524,6 +527,7 @@ export function SessionSnapshot({
             {/* Pflichten + Verlauf, beide Spalten enden auf einer Kante */}
             <div className="mt-[18px] flex flex-col items-stretch gap-[18px] xl:flex-row">
               <motion.div variants={ITEM} className="flex min-w-0 flex-1 flex-col gap-3.5">
+                {rowsTop}
                 {groups.length === 0 && emptyState}
                 {/* Zwei Fragen, die bis 06.12.2026 ineinander liefen: greift
                     die Pflicht, und wie weit ist der Nutzer mit ihr. */}
