@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { DOMAIN_CARDS, answeredDomainSteps, domainStepsFor, openDomainSteps, qAnswerId } from './wizardDomainCards';
+import { DOMAIN_CARDS, answeredDomainSteps, domainStepsFor, openDomainSteps, qAnswerId, selectionOfDomainAnswers } from './wizardDomainCards';
 import { buildProfile, flowFor, pagesFor, selectionFromProfile } from './AnimatedWizard';
 
 const bank = JSON.parse(readFileSync(resolve(__dirname, '../../../../../../docs/wizard/CompliHub360_Wizard_Question_Bank_v1.0_2026-10-20.json'), 'utf8')) as {
@@ -9,14 +9,14 @@ const bank = JSON.parse(readFileSync(resolve(__dirname, '../../../../../../docs/
 };
 const bankCard = (id: string) => bank.groups.flatMap((g) => g.cards.map((c) => ({ ...c, group: g.id }))).find((c) => c.id === id)!;
 const en = JSON.parse(readFileSync(resolve(__dirname, '../../../public/locales/en/home.json'), 'utf8')).wizard as {
-  steps: Record<string, { title: string }>; cards: Record<string, { title: string }>;
+  steps: Record<string, { title: string; titleFor?: string }>; cards: Record<string, { title: string }>;
 };
 const extras = { establishment: [], planned: [], check: [], expand: [], stock: [], plannedStock: [] };
 
 describe('domain cards · Question Bank v1.0', () => {
   it('every card exists in the Question Bank, in its group, with the same mode', () => {
     for (const c of DOMAIN_CARDS) {
-      const b = bankCard(c.id);
+      const b = bankCard(c.copy ?? c.id);
       expect(b, c.id).toBeTruthy();
       expect(b.group, c.id).toBe(c.area);
       expect(b.mode === 'Choose one', c.id).toBe(c.single);
@@ -25,16 +25,23 @@ describe('domain cards · Question Bank v1.0', () => {
 
   it('keeps the number and order of answers (R02 opens "More product types")', () => {
     for (const c of DOMAIN_CARDS) {
-      const b = bankCard(c.id);
+      const b = bankCard(c.copy ?? c.id);
       if (c.id === 'R02') { expect(c.options).toHaveLength(12); continue; }
+      // J03 je Rechtsthema: eine Teilmenge der Antworten, in derselben Reihenfolge.
+      if (c.copy) { expect(c.options.length, c.id).toBeLessThanOrEqual(b.options.length); continue; }
       expect(c.options, c.id).toHaveLength(b.options.length);
     }
   });
 
   it('has a question text and a text for every answer', () => {
     for (const c of DOMAIN_CARDS) {
-      expect(en.steps[`q_${c.id}`]?.title, c.id).toBeTruthy();
-      for (const o of c.options) expect(en.cards[`q_${c.id}_${o}`]?.title, `${c.id}/${o}`).toBeTruthy();
+      const copy = c.copy ?? c.id;
+      expect(en.steps[`q_${copy}`]?.title, c.id).toBeTruthy();
+      if (c.topic) {
+        expect(en.steps[`q_${copy}`]?.titleFor, c.id).toContain('{{topic}}');
+        expect(en.cards[`q_${c.topic.card}_${c.topic.option}`]?.title, c.id).toBeTruthy();
+      }
+      for (const o of c.options) expect(en.cards[`q_${copy}_${o}`]?.title, `${c.id}/${o}`).toBeTruthy();
     }
   });
 
@@ -74,6 +81,77 @@ describe('domain cards · which questions are asked', () => {
   it('warehousing and customs are asked separately (G06 only with warehousing)', () => {
     expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'customs_clearance')]))).toEqual(['q_G01', 'q_G03']);
     expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'warehousing_fulfillment')]))).toEqual(['q_G01', 'q_G06']);
+  });
+});
+
+describe('domain cards · J03 per legal topic', () => {
+  const J = (t: string) => `q_J03_${t}`;
+  const all = ['advice_or_review', 'prepare_or_update_documents', 'applications_or_registrations', 'help_with_a_dispute_or', 'ongoing_legal_support', 'change_provider_take_over_existing', 'not_sure'];
+  const without = (...drop: string[]) => all.filter((o) => !drop.includes(o));
+  const optionsOf = (t: string) => DOMAIN_CARDS.find((c) => c.id === `J03_${t}`)!.options;
+
+  it('shows only the actions that fit the topic', () => {
+    expect(optionsOf('trademarks_and_intellectual_property')).toEqual(all);
+    expect(optionsOf('contracts_and_agreements')).toEqual(without('applications_or_registrations'));
+    expect(optionsOf('employment_workplace')).toEqual(without('applications_or_registrations'));
+    expect(optionsOf('business_disputes_or_claims')).toEqual(without('applications_or_registrations', 'ongoing_legal_support'));
+    expect(optionsOf('company_transactions_or_ownership')).toEqual(without('help_with_a_dispute_or'));
+    expect(optionsOf('commercial_property_or_leases')).toEqual(without('applications_or_registrations'));
+    expect(optionsOf('regulatory_advice_or_authority_notices')).toEqual(all);
+  });
+
+  it('every topic keeps advice, taking over existing work and "Not sure"', () => {
+    for (const c of DOMAIN_CARDS.filter((x) => x.copy === 'J03')) {
+      expect(c.options, c.id).toEqual(expect.arrayContaining(['advice_or_review', 'change_provider_take_over_existing', 'not_sure']));
+    }
+  });
+
+  it('asks the action once per chosen topic, after the topic\'s own question', () => {
+    const sel = new Set([qAnswerId('J01', 'contracts_and_agreements'), qAnswerId('J01', 'business_disputes_or_claims')]);
+    expect(domainStepsFor('legal-advisory', sel)).toEqual([
+      'q_J01', 'q_J06', J('contracts_and_agreements'), 'q_J08', 'q_J09', J('business_disputes_or_claims'),
+    ]);
+  });
+
+  it('notary asks J13 only, and "Not sure" in J01 asks no action at all', () => {
+    expect(domainStepsFor('legal-advisory', new Set([qAnswerId('J01', 'notary_services_and_document_authentication')]))).toEqual(['q_J01', 'q_J13']);
+    expect(domainStepsFor('legal-advisory', new Set([qAnswerId('J01', 'not_sure')]))).toEqual(['q_J01']);
+  });
+
+  it('stores the action per topic', () => {
+    const answers = {
+      J01: ['contracts_and_agreements', 'business_disputes_or_claims'],
+      J03_contracts_and_agreements: ['ongoing_legal_support'],
+      J03_business_disputes_or_claims: ['help_with_a_dispute_or'],
+    };
+    expect(answeredDomainSteps(['legal-advisory'], answers)).toEqual([{
+      area: 'legal-advisory',
+      cards: [
+        { id: 'J01', options: ['contracts_and_agreements', 'business_disputes_or_claims'] },
+        { id: 'J03_contracts_and_agreements', options: ['ongoing_legal_support'] },
+        { id: 'J03_business_disputes_or_claims', options: ['help_with_a_dispute_or'] },
+      ],
+    }]);
+  });
+
+  it('carries an answer saved before the split to each chosen topic that allows it', () => {
+    const sel = selectionOfDomainAnswers({
+      J01: ['contracts_and_agreements', 'business_disputes_or_claims', 'notary_services_and_document_authentication'],
+      J03: ['ongoing_legal_support', 'advice_or_review'],
+    });
+    expect(sel.has(qAnswerId('J03_contracts_and_agreements', 'ongoing_legal_support'))).toBe(true);
+    expect(sel.has(qAnswerId('J03_contracts_and_agreements', 'advice_or_review'))).toBe(true);
+    // Geschaeftliche Streitfaelle kennen keine laufende Betreuung.
+    expect(sel.has(qAnswerId('J03_business_disputes_or_claims', 'ongoing_legal_support'))).toBe(false);
+    expect(sel.has(qAnswerId('J03_business_disputes_or_claims', 'advice_or_review'))).toBe(true);
+    expect([...sel].some((id) => id.startsWith('q_J03_notary'))).toBe(false);
+  });
+
+  it('a topic\'s own answer wins over the answer saved before the split', () => {
+    const sel = selectionOfDomainAnswers({
+      J01: ['contracts_and_agreements'], J03: ['advice_or_review'], J03_contracts_and_agreements: ['prepare_or_update_documents'],
+    });
+    expect(sel.has(qAnswerId('J03_contracts_and_agreements', 'advice_or_review'))).toBe(false);
   });
 });
 

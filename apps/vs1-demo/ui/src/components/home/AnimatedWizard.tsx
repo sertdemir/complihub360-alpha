@@ -35,7 +35,7 @@ import { isCountryCode, countryName } from '../../lib/countries';
 import { isKnownCountry, storageQuestionsFor, vatQuestionsFor, STORAGE_RULES } from '@complihub/compliance-engine';
 import { rulePreviewEnabled } from '../../lib/rulePreview';
 import { track } from '../../lib/analytics';
-import { domainCard, domainStepsFor, isQStep, qAnswerId, selectionOfDomainAnswers, type QStep } from './wizardDomainCards';
+import { domainCard, domainStepsFor, isQStep, qAnswerId, qAnswerLabel, qCopyId, qStep, qTitle, selectionOfDomainAnswers, type QStep } from './wizardDomainCards';
 
 // ─── AnimatedWizard — auto-playing hero key-visual ───────────────────────────
 // A fake cursor moves across the wizard, clicks option cards (they select), then
@@ -537,7 +537,7 @@ function domainStep(k: QStep): StepDef {
   return {
     rail: 2,
     key: k,
-    cards: card.options.map((o) => ({ id: qAnswerId(card.id, o), key: `${k}_${o}` })),
+    cards: card.options.map((o) => ({ id: qAnswerId(card.id, o), key: `q_${card.copy ?? card.id}_${o}` })),
     picks: [],
     footerKey: 'next',
     single: card.single,
@@ -1166,7 +1166,8 @@ export function AnimatedWizard({
         .filter((c) => c.id !== HELP_IDENTIFY)
         .map((c) => (isOpenAnswer(c)
           ? { text: t('wizard.review.notSure'), muted: true }
-          : { text: cardTitle(c) })),
+          // Fachfrage je Thema (J03): in der Uebersicht steht das Thema davor.
+          : { text: isQStep(k) ? qAnswerLabel(t, k.slice(2), c.id.slice(c.id.indexOf(':') + 1)) : cardTitle(c) })),
       ...(def.cards.some((c) => isOthers(c.id) && selected.has(c.id)) ? extrasFor(k).map((m) => ({ text: countryLabel(m) })) : []),
     ];
   };
@@ -1405,9 +1406,9 @@ export function AnimatedWizard({
             return (
               <section key={k} className={qi > 0 ? 'mt-10 border-t border-stroke-subtle pt-9' : undefined}>
                 {heading(
-                  t(`wizard.steps.${def.key}.title`),
+                  isQStep(def.key) ? qTitle(t, def.key.slice(2)) : t(`wizard.steps.${def.key}.title`),
                   // Sitz (3B) nennt die eigenen Maerkte im Untertitel.
-                  t(`wizard.steps.${def.key}.subtitle`, { markets: ownMarkets.map(countryLabel).join(', ') }),
+                  t(`wizard.steps.${isQStep(def.key) ? qStep(qCopyId(def.key.slice(2))) : def.key}.subtitle`, { markets: ownMarkets.map(countryLabel).join(', ') }),
                 )}
               <div className={'grid ' + (sp ? 'mt-5 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'mt-5 grid-cols-3 gap-3')}>
                 {shown.flatMap((c) => {

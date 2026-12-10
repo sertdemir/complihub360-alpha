@@ -487,7 +487,8 @@
       },
       "q_J03": {
         "title": "What would you like a Provider to do?",
-        "subtitle": "Legal Support. Multi-select."
+        "subtitle": "Legal Support. Multi-select.",
+        "titleFor": "{{topic}}: what would you like a Provider to do?"
       },
       "q_H01": {
         "title": "Which products or materials need support?",
@@ -1967,7 +1968,8 @@
       "storageTitle": "Storage locations are recorded, not assessed yet",
       "storageText": "Your Risk Map names them as an open point. It makes no statement about storage there.",
       "toConfirm": "(to confirm)",
-      "support": "{{area}} · support needed"
+      "support": "{{area}} · support needed",
+      "topicAnswer": "{{topic}}: {{answer}}"
     },
     "skipHint": "Not sure? Choose what fits best — you can change every answer before you create your map.",
     "needsMarket": "Choose where you sell today — or say that you don’t sell yet.",

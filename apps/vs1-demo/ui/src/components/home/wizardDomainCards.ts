@@ -16,8 +16,12 @@
 // Abweichungen von der Question Bank, bewusst:
 //   - R02 zeigt die fuenf Gruppen hinter "More product types" direkt als
 //     Karten. "More" ist dort ein Aufklapp-Schalter, keine gespeicherte Antwort.
-//   - J03 zeigt alle Taetigkeiten, nicht nur die zum Thema passenden: die
-//     Zuordnung Thema → Taetigkeit steht nicht in der Question Bank.
+//
+// J03 (Legal Support) wird je gewaehltem Rechtsthema aus J01 einmal gefragt
+// (Karten `J03_<thema>`), jeweils nur mit den Taetigkeiten, die zum Thema
+// passen — Zuordnung von Demet, 2026-12-10. Notarleistungen fragen nur J13;
+// bei "Not sure" in J01 erscheint J03 nicht, und es wird kein Rechtsbereich
+// abgeleitet. Die Texte stammen von J03 (`copy`), der Titel nennt das Thema.
 
 export type DomainArea =
   | 'tax-vat' | 'product-packaging' | 'data-privacy' | 'marketing-seo' | 'corporate-structure'
@@ -39,6 +43,10 @@ export type DomainCard = {
   /** Die Frage erscheint nur, wenn bei `card` eine dieser Antworten gewaehlt
    *  ist. null: sie gehoert fest zum Bereich. */
   when: { card: string; any: readonly string[] } | null;
+  /** Frage-ID, deren Texte diese Karte nutzt (J03 je Rechtsthema). */
+  copy?: string;
+  /** Die Antwort, fuer die diese Karte gefragt wird; der Titel nennt sie. */
+  topic?: { card: string; option: string };
 };
 
 export type QStep = `q_${string}`;
@@ -97,15 +105,21 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   { id: 'G11', area: 'logistics-customs', single: false, options: ['requirements', 'registrations_licenses_or_permits', 'documents_or_processes', 'local_importer_exporter_support', 'review_current_arrangements', 'not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['import_export_review_and_advice'] } },
   { id: 'J01', area: 'legal-advisory', single: false, options: ['trademarks_and_intellectual_property', 'contracts_and_agreements', 'employment_workplace', 'business_disputes_or_claims', 'company_transactions_or_ownership', 'commercial_property_or_leases', 'regulatory_advice_or_authority_notices', 'notary_services_and_document_authentication', 'not_sure'], exclusive: ['not_sure'], when: null },
   { id: 'J04', area: 'legal-advisory', single: false, options: ['trademarks_names_logos_or_brands', 'patents_inventions', 'design_rights_product_appearance', 'copyright_content_or_software', 'trade_secrets_confidential_know_how', 'other_intellectual_property', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['trademarks_and_intellectual_property'] } },
+  { id: 'J03_trademarks_and_intellectual_property', area: 'legal-advisory', single: false, options: ['advice_or_review', 'prepare_or_update_documents', 'applications_or_registrations', 'help_with_a_dispute_or', 'ongoing_legal_support', 'change_provider_take_over_existing', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['trademarks_and_intellectual_property'] }, copy: 'J03', topic: { card: 'J01', option: 'trademarks_and_intellectual_property' } },
   { id: 'J06', area: 'legal-advisory', single: false, options: ['customer_or_supplier', 'employment_or_contractor', 'distribution_agency_or_franchise', 'confidentiality_or_intellectual_property', 'company_ownership_or_investment', 'website_or_app_terms', 'other_agreements', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['contracts_and_agreements'] } },
+  { id: 'J03_contracts_and_agreements', area: 'legal-advisory', single: false, options: ['advice_or_review', 'prepare_or_update_documents', 'help_with_a_dispute_or', 'ongoing_legal_support', 'change_provider_take_over_existing', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['contracts_and_agreements'] }, copy: 'J03', topic: { card: 'J01', option: 'contracts_and_agreements' } },
   { id: 'J07', area: 'legal-advisory', single: false, options: ['contracts_or_policies', 'employee_or_contractor_arrangements', 'dismissal_or_restructuring', 'workplace_complaints_or_disputes', 'cross_border_or_remote_work', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['employment_workplace'] } },
+  { id: 'J03_employment_workplace', area: 'legal-advisory', single: false, options: ['advice_or_review', 'prepare_or_update_documents', 'help_with_a_dispute_or', 'ongoing_legal_support', 'change_provider_take_over_existing', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['employment_workplace'] }, copy: 'J03', topic: { card: 'J01', option: 'employment_workplace' } },
   { id: 'J08', area: 'legal-advisory', single: false, options: ['discussions_or_negotiations', 'formal_demand_or_complaint', 'mediation_or_arbitration', 'court_or_tribunal_proceedings', 'no_steps_taken_yet', 'not_sure'], exclusive: ['not_sure', 'no_steps_taken_yet'], when: { card: 'J01', any: ['business_disputes_or_claims'] } },
   { id: 'J09', area: 'legal-advisory', single: true, options: ['pursue_a_claim', 'respond_to_a_claim', 'both', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['business_disputes_or_claims'] } },
+  { id: 'J03_business_disputes_or_claims', area: 'legal-advisory', single: false, options: ['advice_or_review', 'prepare_or_update_documents', 'help_with_a_dispute_or', 'change_provider_take_over_existing', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['business_disputes_or_claims'] }, copy: 'J03', topic: { card: 'J01', option: 'business_disputes_or_claims' } },
   { id: 'J10', area: 'legal-advisory', single: false, options: ['buy_or_sell_a_business', 'investment_or_fundraising', 'shareholder_or_owner_arrangements', 'restructure_or_reorganize', 'directors_responsibilities_or_company_decisions', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['company_transactions_or_ownership'] } },
+  { id: 'J03_company_transactions_or_ownership', area: 'legal-advisory', single: false, options: ['advice_or_review', 'prepare_or_update_documents', 'applications_or_registrations', 'ongoing_legal_support', 'change_provider_take_over_existing', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['company_transactions_or_ownership'] }, copy: 'J03', topic: { card: 'J01', option: 'company_transactions_or_ownership' } },
   { id: 'J11', area: 'legal-advisory', single: false, options: ['lease_or_rent_premises', 'buy_or_sell_property', 'development_or_permitted_use', 'property_dispute', 'other_commercial_property_work', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['commercial_property_or_leases'] } },
+  { id: 'J03_commercial_property_or_leases', area: 'legal-advisory', single: false, options: ['advice_or_review', 'prepare_or_update_documents', 'help_with_a_dispute_or', 'ongoing_legal_support', 'change_provider_take_over_existing', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['commercial_property_or_leases'] }, copy: 'J03', topic: { card: 'J01', option: 'commercial_property_or_leases' } },
   { id: 'J12', area: 'legal-advisory', single: false, options: ['understand_or_review_requirements', 'licenses_permits_or_authorizations', 'authority_notice', 'inspection_or_investigation', 'enforcement_or_appeal', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['regulatory_advice_or_authority_notices'] } },
+  { id: 'J03_regulatory_advice_or_authority_notices', area: 'legal-advisory', single: false, options: ['advice_or_review', 'prepare_or_update_documents', 'applications_or_registrations', 'help_with_a_dispute_or', 'ongoing_legal_support', 'change_provider_take_over_existing', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['regulatory_advice_or_authority_notices'] }, copy: 'J03', topic: { card: 'J01', option: 'regulatory_advice_or_authority_notices' } },
   { id: 'J13', area: 'legal-advisory', single: false, options: ['notarize_signatures_or_documents', 'certify_copies', 'notarial_deeds_or_transactions', 'apostille_or_legalization_support', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['notary_services_and_document_authentication'] } },
-  { id: 'J03', area: 'legal-advisory', single: false, options: ['advice_or_review', 'prepare_or_update_documents', 'applications_or_registrations', 'help_with_a_dispute_or', 'ongoing_legal_support', 'change_provider_take_over_existing', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['trademarks_and_intellectual_property', 'contracts_and_agreements', 'employment_workplace', 'business_disputes_or_claims', 'company_transactions_or_ownership', 'commercial_property_or_leases', 'regulatory_advice_or_authority_notices', 'notary_services_and_document_authentication'] } },
   { id: 'H01', area: 'environment', single: false, options: ['chemicals_or_raw_materials', 'formulated_products', 'finished_products_or_components', 'not_sure'], exclusive: ['not_sure'], when: null },
   { id: 'H03', area: 'environment', single: false, options: ['review_and_advice', 'registrations_or_notifications', 'substance_restrictions_or_product_checks', 'safety_data_sheets_hazard_labels', 'local_representative', 'ongoing_reporting_or_updates', 'authority_notice_or_existing_issue', 'not_sure'], exclusive: ['not_sure'], when: null },
   { id: 'H11', area: 'environment', single: false, options: ['registration_or_reporting', 'safety_data_sheet_or_label', 'restricted_substance_concern', 'authority_notice_inspection_or_investigation', 'product_or_shipment_restriction', 'another_chemical_issue', 'not_sure'], exclusive: ['not_sure'], when: { card: 'H03', any: ['authority_notice_or_existing_issue'] } },
@@ -120,6 +134,26 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
 
 const BY_ID = new Map(DOMAIN_CARDS.map((c) => [c.id, c]));
 export const domainCard = (step: string): DomainCard | undefined => BY_ID.get(step.replace(/^q_/, ''));
+
+/** Frage-ID, unter der die Texte einer Karte stehen. */
+export const qCopyId = (id: string): string => BY_ID.get(id)?.copy ?? id;
+
+type Translate = (key: string, options?: Record<string, unknown>) => string;
+/** Fragetext einer Fachfrage. `ns` ist ein Namensraum-Praefix wie "home:". */
+export function qTitle(t: Translate, id: string, ns = ''): string {
+  const card = BY_ID.get(id);
+  const copy = card?.copy ?? id;
+  if (!card?.topic) return t(`${ns}wizard.steps.q_${copy}.title`);
+  return t(`${ns}wizard.steps.q_${copy}.titleFor`, { topic: t(`${ns}wizard.cards.q_${card.topic.card}_${card.topic.option}.title`) });
+}
+/** Antworttext einer Fachfrage; bei Karten je Thema mit dem Thema davor,
+ *  damit gleiche Antworten zweier Themen unterscheidbar bleiben. */
+export function qAnswerLabel(t: Translate, id: string, option: string, ns = ''): string {
+  const card = BY_ID.get(id);
+  const answer = t(`${ns}wizard.cards.q_${card?.copy ?? id}_${option}.title`);
+  if (!card?.topic) return answer;
+  return t(`${ns}wizard.review.topicAnswer`, { topic: t(`${ns}wizard.cards.q_${card.topic.card}_${card.topic.option}.title`), answer });
+}
 
 /** Die Fachfragen eines Bereichs, die nach der bisherigen Auswahl gestellt
  *  werden — in der Reihenfolge der Seite. Eine Folgefrage zaehlt nur, wenn
@@ -141,6 +175,17 @@ export function selectionOfDomainAnswers(answers: Record<string, string[]> | und
     const card = BY_ID.get(id);
     if (!card || !Array.isArray(values)) continue;
     for (const v of values) if (card.options.includes(v)) out.add(qAnswerId(id, v));
+  }
+  // Bis Build 1 gab es J03 einmal fuer alle Themen. Eine so gespeicherte
+  // Antwort gilt fuer jedes gewaehlte Thema weiter, soweit sie dort zulaessig
+  // ist und das Thema noch keine eigene Antwort hat.
+  const legacy = answers?.J03;
+  if (Array.isArray(legacy)) {
+    for (const card of DOMAIN_CARDS) {
+      if (card.copy !== 'J03' || !card.topic || answers?.[card.id]) continue;
+      if (!out.has(qAnswerId(card.topic.card, card.topic.option))) continue;
+      for (const v of legacy) if (card.options.includes(v)) out.add(qAnswerId(card.id, v));
+    }
   }
   return out;
 }

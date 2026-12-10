@@ -487,7 +487,8 @@
       },
       "q_J03": {
         "title": "Was soll ein Anbieter für Sie tun?",
-        "subtitle": "Rechtliche Unterstützung. Mehrfachauswahl."
+        "subtitle": "Rechtliche Unterstützung. Mehrfachauswahl.",
+        "titleFor": "{{topic}}: Was soll ein Anbieter für Sie tun?"
       },
       "q_H01": {
         "title": "Welche Produkte oder Materialien brauchen Unterstützung?",
@@ -1967,7 +1968,8 @@
       "storageTitle": "Lagerorte sind erfasst, aber noch nicht ausgewertet",
       "storageText": "Ihre Risk Map nennt sie als offenen Punkt. Sie trifft keine Aussage zur Lagerung dort.",
       "toConfirm": "(zu bestätigen)",
-      "support": "{{area}} · gewünschte Unterstützung"
+      "support": "{{area}} · gewünschte Unterstützung",
+      "topicAnswer": "{{topic}}: {{answer}}"
     },
     "skipHint": "Unsicher? Wählen Sie, was am ehesten passt — jede Antwort lässt sich vor dem Erstellen noch ändern.",
     "needsMarket": "Wählen Sie, wo Sie heute verkaufen — oder geben Sie an, dass Sie noch nicht verkaufen.",

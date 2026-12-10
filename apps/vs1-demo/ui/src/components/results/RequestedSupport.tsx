@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { SLUG_TO_I18N } from '../../lib/requestContext';
-import { qStep } from '../home/wizardDomainCards';
+import { qAnswerLabel, qStep, qTitle } from '../home/wizardDomainCards';
 
 // ─── Gewuenschte Unterstuetzung je Bereich (Question Bank, Build 1) ─────────
 // Zeigt in der Risk Map, was der Nutzer zu den Fachfragen seiner Bereiche
@@ -36,8 +36,8 @@ export function RequestedSupport({ areas, onEdit }: {
                       + (o === 'not_sure' ? 'bg-surface-tertiary font-semibold text-fg-secondary' : 'bg-brand-light font-semibold text-fg-brand')}
                   >
                     {o === 'not_sure'
-                      ? t('support.open', { question: t(`home:wizard.steps.q_${c.id}.title`) })
-                      : t(`home:wizard.cards.q_${c.id}_${o}.title`)}
+                      ? t('support.open', { question: qTitle(t, c.id, 'home:') })
+                      : qAnswerLabel(t, c.id, o, 'home:')}
                   </span>
                 )))}
               </div>

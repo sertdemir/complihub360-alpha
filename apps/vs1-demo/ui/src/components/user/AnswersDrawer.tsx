@@ -8,7 +8,7 @@ import {
   STEPS, selectionFromProfile, buildProfile, flowFor, stepDefFor, toggleAnswer, ownMarketsOf, isOthers,
   COUNTRY_PREFIX, isCountryStep, isCountryCard, plannedMarketsOf, isOpenAnswer, type StepKey, type StepDef, type CountryStep, type CountryExtras,
 } from '../home/AnimatedWizard';
-import { isQStep } from '../home/wizardDomainCards';
+import { isQStep, qCopyId, qStep, qTitle } from '../home/wizardDomainCards';
 import { WizardDrawerLayer } from '../home/MarketsDrawer';
 import { isCountryCode, countryName } from '../../lib/countries';
 import type { SearchProfile } from '../wizard/WizardContext';
@@ -151,7 +151,7 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
 
   function stepTitle(k: StepKey): string {
     // Fachfragen tragen ihren Fragetext selbst (Question Bank).
-    if (isQStep(k)) return th(`wizard.steps.${k}.title`);
+    if (isQStep(k)) return qTitle(th, k.slice(2));
     return k === 'markets' || k === 'operations' || k === 'domains'
       ? th(`wizard.review.${k}`)
       : t(`answersDrawer.steps.${k}`);
@@ -354,7 +354,7 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
                     {isOpen && (
                       <div className="border-t border-stroke-subtle px-4 pb-4 pt-3.5">
                         <p className="mb-2.5 text-[11px] text-fg-tertiary">
-                          {th(`wizard.steps.${k}.subtitle`, { markets: own.map(countryLabel).join(', ') })}
+                          {th(`wizard.steps.${isQStep(k) ? qStep(qCopyId(k.slice(2))) : k}.subtitle`, { markets: own.map(countryLabel).join(', ') })}
                         </p>
                         <div
                           role="group"
