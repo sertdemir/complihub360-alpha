@@ -1924,6 +1924,9 @@
       },
       "q_H12_not_sure": {
         "title": "No estoy seguro"
+      },
+      "q_R02_more": {
+        "title": "Más tipos de producto"
       }
     },
     "footer": {

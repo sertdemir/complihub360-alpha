@@ -133,6 +133,23 @@ describe('AnimatedWizard · pages', () => {
     expect(p.markets).toEqual(['DE']);
   });
 
+  // Question Bank R02: "More product types" ist ein Aufklapper, keine Antwort.
+  it('keeps the further product groups behind "More product types"', () => {
+    const { onComplete } = setup({
+      initialProfile: { country: 'DE', markets: ['DE'], categories: ['product-compliance'], details: { situation: 'existing', domainAnswers: { R01: ['review_and_advice'] } } } as unknown as SearchProfile,
+      initialStep: 'q_R02',
+    });
+    expect(screen.queryByText('wizard.cards.q_R02_other_products.title')).not.toBeInTheDocument();
+    const more = screen.getByRole('button', { name: 'wizard.cards.q_R02_more.title' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(more);
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(card('q_R02_other_products'));
+    fireEvent.click(screen.getByRole('button', { name: /wizard\.footer\.backToMap/ }));
+    const p = onComplete.mock.calls[0][0] as SearchProfile;
+    expect((p.details as { domainAnswers?: Record<string, string[]> }).domainAnswers?.R02).toEqual(['other_products']);
+  });
+
   it('an unknown step falls back to the review', () => {
     setup({ initialProfile: { markets: ['DE'], categories: ['tax-vat'] } as SearchProfile, initialStep: 'nonsense' });
     expect(generate()).toBeInTheDocument();

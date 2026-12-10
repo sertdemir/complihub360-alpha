@@ -24,7 +24,7 @@ import {
   Leaf,
   type LucideIcon,
 } from 'lucide-react';
-import { X } from 'lucide-react';
+import { X, ChevronDown } from 'lucide-react';
 import { Logo } from '../ui/Logo';
 import { WizardDrawerLayer, COUNTRY_INFO } from './MarketsDrawer';
 import type { SearchProfile, WizardCategory, BusinessType, WizardDetails } from '../wizard/WizardContext';
@@ -77,6 +77,8 @@ export type StepDef = {
    *  Schritts zu beruehren: ein ausdrueckliches Nein und das Ja derselben
    *  Kategorie. Beide Richtungen eintragen. */
   conflicts?: Record<string, string[]>;
+  /** Karten hinter einem Aufklapper (Question Bank R02). */
+  more?: string[];
 };
 
 const RAIL = ['business', 'markets', 'domains', 'review'] as const;
@@ -540,6 +542,7 @@ function domainStep(k: QStep): StepDef {
     footerKey: 'next',
     single: card.single,
     exclusive: card.exclusive.map((o) => qAnswerId(card.id, o)),
+    more: card.more?.map((o) => qAnswerId(card.id, o)),
   };
 }
 /** "Not sure" einer Fachfrage — in der Uebersicht sichtbar offen wie bei den
@@ -997,6 +1000,8 @@ export function AnimatedWizard({
   const anyCountry = isReview && buildProfile(selected, extraMarkets, countryExtras).country !== '';
   const needsCountry = interactive && isReview && !anyCountry;
   const blocked = needsMarket || needsCountry;
+  // Aufgeklappte "More …"-Gruppen (R02). Kein Antwortwert, nur Anzeige.
+  const [moreOpen, setMoreOpen] = useState<ReadonlySet<string>>(new Set());
   const completedRef = useRef(false);
   const go = (k: StepKey | 'review') => {
     // Immer die erste Frage der Seite: "Edit" kann auf die zweite zeigen.
@@ -1372,6 +1377,31 @@ export function AnimatedWizard({
             // Die Demo im Hero (compact) zeigt 6 Karten. Wer selbst waehlt, sieht
             // immer alle — sonst waere eine Antwort nicht erreichbar.
             const cards = sp || interactive ? def.cards : def.cards.slice(0, 6);
+            // R02: die weiteren Gruppen stehen hinter "More product types" und
+            // erscheinen erst beim Aufklappen — ausser eine ist schon gewaehlt.
+            const more = def.more ?? [];
+            const moreShown = more.length > 0 && (moreOpen.has(def.key) || more.some((id) => selected.has(id)));
+            const moreLocked = more.some((id) => selected.has(id));
+            const shown = more.length > 0 && !moreShown ? cards.filter((c) => !more.includes(c.id)) : cards;
+            const toggleBefore = more.length === 0 ? null
+              : moreShown ? more[0] : cards[cards.findIndex((c) => c.id === more[0]) + more.length]?.id ?? null;
+            const flipMore = () => setMoreOpen((prev) => { const n = new Set(prev); if (n.has(def.key)) n.delete(def.key); else n.add(def.key); return n; });
+            const moreToggle = (
+              <button
+                key={`${def.key}:more`}
+                type="button"
+                aria-expanded={moreShown}
+                disabled={moreLocked}
+                onClick={flipMore}
+                className={
+                  'flex items-center justify-between gap-2 rounded-xl border border-dashed border-stroke bg-surface text-left font-semibold text-fg transition-colors duration-200 hover:border-stroke-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus disabled:cursor-default disabled:opacity-70 ' +
+                  (sp ? 'p-[18px] text-body-md' : 'p-3.5 text-body-xs')
+                }
+              >
+                {t(`wizard.cards.${def.key}_more.title`)}
+                <ChevronDown size={18} className={'shrink-0 text-fg-tertiary transition-transform ' + (moreShown ? 'rotate-180' : '')} />
+              </button>
+            );
             return (
               <section key={k} className={qi > 0 ? 'mt-10 border-t border-stroke-subtle pt-9' : undefined}>
                 {heading(
@@ -1380,12 +1410,12 @@ export function AnimatedWizard({
                   t(`wizard.steps.${def.key}.subtitle`, { markets: ownMarkets.map(countryLabel).join(', ') }),
                 )}
               <div className={'grid ' + (sp ? 'mt-5 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'mt-5 grid-cols-3 gap-3')}>
-                {cards.map((c) => {
+                {shown.flatMap((c) => {
                   const on = selected.has(c.id);
                   const others = isOthers(c.id);
                   const openDrawer = () => setDrawerFor(def.key === 'markets' ? 'markets' : (def.key as CountryStep));
                   const cardExtras = others ? extrasFor(def.key) : [];
-                  return (
+                  const el = (
                     <div
                       key={c.id}
                       ref={setTarget(c.id)}
@@ -1478,7 +1508,9 @@ export function AnimatedWizard({
                       )}
                     </div>
                   );
+                  return c.id === toggleBefore ? [moreToggle, el] : [el];
                 })}
+                {more.length > 0 && toggleBefore === null && moreToggle}
               </div>
 
                 {/* Lager: je benanntem Land, ob der Standort feststeht. Ein Land

@@ -83,6 +83,7 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
   const [extra, setExtra] = useState<string[]>(initial.extraMarkets);
   const [countryExtras, setCountryExtras] = useState<CountryExtras>(initial.countryExtras);
   const [openStep, setOpenStep] = useState<StepKey | null>(null);
+  const [moreOpen, setMoreOpen] = useState<ReadonlySet<string>>(new Set());
   const [drawerFor, setDrawerFor] = useState<CountryStep | null>(null);
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
   // Regel V2 (11.10.2026): "Speichern" bleibt aktiv, sobald es etwas zu
@@ -362,9 +363,27 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
                           aria-describedby={err ? `answers-${k}-error` : undefined}
                           className="flex flex-wrap gap-2"
                         >
-                          {def.cards.filter((c) => !isOthers(c.id)).map((c) => {
+                          {def.cards.filter((c) => !isOthers(c.id)).flatMap((c) => {
                             const on = selected.has(c.id);
-                            return (
+                            // R02: weitere Gruppen erst nach dem Aufklappen.
+                            const more = def.more ?? [];
+                            const moreShown = more.length > 0 && (moreOpen.has(k) || more.some((id) => selected.has(id)));
+                            if (more.includes(c.id) && !moreShown) return [];
+                            const toggleBefore = more.length === 0 ? null
+                              : moreShown ? more[0] : def.cards[def.cards.findIndex((x) => x.id === more[0]) + more.length]?.id ?? null;
+                            const toggleEl = c.id === toggleBefore ? [(
+                              <button
+                                key={`${k}:more`}
+                                type="button"
+                                aria-expanded={moreShown}
+                                disabled={more.some((id) => selected.has(id))}
+                                onClick={() => setMoreOpen((prev) => { const n = new Set(prev); if (n.has(k)) n.delete(k); else n.add(k); return n; })}
+                                className={chipClass(false) + ' border-dashed'}
+                              >
+                                {th(`wizard.cards.${k}_more.title`)}
+                              </button>
+                            )] : [];
+                            const el = (
                               <button
                                 key={c.id}
                                 type="button"
@@ -377,6 +396,7 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
                                 {cardLabel(k, c.id)}
                               </button>
                             );
+                            return [...toggleEl, el];
                           })}
                           {extras.map((name) => (
                             <span key={name} className={chipClass(true)}>
