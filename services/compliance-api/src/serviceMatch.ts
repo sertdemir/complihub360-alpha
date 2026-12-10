@@ -20,13 +20,13 @@
 // ist in dem Markt fuer den BEREICH freigegeben (Zeile mit dem Code des
 // Bereichs), aber nicht fuer die einzelne Leistung. Das ist weder ein Haken
 // noch eine Luecke: "fuer den Bereich freigegeben, Leistung nicht einzeln
-// bestaetigt". In die Zahl geht eine solche Zelle halb ein. Eine Freigabe
-// fuer eine ANDERE Leistung desselben Bereichs zaehlt dafuer nicht.
+// bestaetigt". In die Zahl geht eine solche Zelle NICHT als bestaetigt ein
+// (Vorgabe der Fachpruefung, 10.12.2026): der Wert misst den bestaetigten
+// Anteil des Angefragten. Dass es keine bestaetigte Luecke ist, sagt die
+// Oberflaeche. Eine Freigabe fuer eine ANDERE Leistung desselben Bereichs
+// zaehlt dafuer nicht.
 //
-// ZUORDNUNG ANTWORT → CODE: ein ENTWURF. Aufgenommen sind nur Antworten, die
-// einem Code dem Namen nach eins zu eins entsprechen. Antworten, die zwei
-// Codes umspannen ("Reporting and fees") oder keinem klar entsprechen
-// ("Review and advice"), bleiben ohne Code, bis die Fachpruefung sie zuordnet.
+// ZUORDNUNG ANTWORT → CODE: nur von der Fachpruefung bestaetigte Eintraege.
 // Die Datei ist die einzige Stelle dieser Zuordnung.
 
 export interface ServiceAsk {
@@ -56,39 +56,16 @@ export const SERVICE_CARD: Record<string, string> = {
 /** Antworten, die keine Leistung nennen. */
 const NO_SERVICE = new Set(['not_sure']);
 
+// Stand 10.12.2026 (Rueckmeldung der Fachpruefung): bestaetigt ist genau
+// EINE Zuordnung. Alle anderen Antworten bleiben ohne Code und erscheinen als
+// "nicht einzeln geprueft" — bei Sammelantworten entscheidet erst die konkrete
+// Folgeantwort (eine neue Verpackungsregistrierung ist keine Aenderung oder
+// Schliessung, eine Produktmeldung kein Rueckruf, eine Ursprungsfrage keine
+// Zolltarifklassifizierung). Neue Eintraege nur nach Bestaetigung.
 export const OPTION_TO_CODE: Record<string, Record<string, string>> = {
   T01: {
+    // Nur wenn T03 ausdruecklich VAT/GST nennt (siehe taxIsVat).
     tax_registration: 'tax-vat.registrations',
-    returns_and_ongoing_support: 'tax-vat.returns',
-  },
-  E06: {
-    register_update_or_close: 'product-packaging.packaging',
-    take_back_or_recycling: 'product-packaging.take-back',
-    authorized_representative: 'product-packaging.authorized-rep',
-  },
-  D01: {
-    privacy_review_and_advice: 'data-privacy.assessments',
-    data_breach_or_suspected_incident: 'data-privacy.breach-support',
-  },
-  M01: {
-    cookies_and_tracking: 'marketing-seo.cookies',
-    email_sms_marketing: 'marketing-seo.email-sms',
-    advertising_and_product_claims: 'marketing-seo.advertising-claims',
-    influencers_affiliates_and_reviews: 'marketing-seo.influencer-affiliate',
-  },
-  C01: {
-    new_company_formation: 'corporate-structure.formation',
-    register_an_existing_company_in: 'corporate-structure.qualification',
-    close_a_company: 'corporate-structure.closure',
-  },
-  R01: {
-    labels_warnings_and_instructions: 'product-compliance.labeling',
-    responsible_person_local_representative: 'product-compliance.responsible-person',
-    product_issue_notice_or_recall: 'product-compliance.recalls',
-  },
-  G01: {
-    import_export_review_and_advice: 'logistics-customs.import-export',
-    duties_product_classification_or_origin: 'logistics-customs.classification',
   },
 };
 
@@ -177,8 +154,9 @@ export function providerFit(rows: Row[], markets: string[], areas: string[], ask
     }
   }
   const cells_total = items.length * cols.length;
-  // Bereichsfreigabe ohne bestaetigte Leistung: halbe Zelle.
-  const cells_covered = items.reduce((n, i) => n + i.markets.length + 0.5 * (i.area_markets?.length ?? 0), 0);
+  // Nur bestaetigte Zellen zaehlen. Eine Bereichsfreigabe ohne bestaetigte
+  // Leistung zaehlt nicht mit.
+  const cells_covered = items.reduce((n, i) => n + i.markets.length, 0);
   return {
     markets_covered: anyMarket ? [] : markets.filter((m) => inScope.some((r) => r.country_code === m)),
     items: anyMarket ? items.map((i) => ({ ...i, markets: [], ...(i.area_markets ? { area_markets: [] } : {}) })) : items,
@@ -193,9 +171,10 @@ export function providerFit(rows: Row[], markets: string[], areas: string[], ask
  * nur je Markt und je Leistung gezaehlt statt "erster Markt" und "Bereich":
  *
  *   0.6 × (abgedeckte Maerkte / angefragte Maerkte)
- * + 0.4 × (abgedeckte Zellen / alle Zellen aus Angefragtem × Maerkten)
+ * + 0.4 × (bestaetigte Zellen / alle Zellen aus Angefragtem × Maerkten)
  *
- * Eine Zelle mit Bereichsfreigabe, aber ohne bestaetigte Leistung zaehlt halb.
+ * Eine Zelle mit Bereichsfreigabe, aber ohne bestaetigte Leistung zaehlt nicht
+ * als bestaetigt.
  *
  * Mit einem Markt und ohne genannte Leistung ist das exakt die alte Rechnung.
  * Ohne angefragten Bereich bleibt es beim alten halben Anteil fuer "hat
