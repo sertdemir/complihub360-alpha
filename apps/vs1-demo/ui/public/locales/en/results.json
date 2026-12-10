@@ -320,9 +320,12 @@
     "service": "{{area}}: {{service}}",
     "cellAll": "In all of your markets",
     "cellNone": "Not approved in your markets",
-    "cellSome": "Approved: {{covered}}. Not approved: {{missing}}.",
     "unverifiedTitle": "Not checked individually",
-    "unverifiedSub": "We do not yet hold a specific approved service for these. They count neither as covered nor as a gap. Whether this specialist takes them on is something to confirm in your call."
+    "unverifiedSub": "We do not yet hold a specific approved service for these. They count neither as covered nor as a gap. Whether this specialist takes them on is something to confirm in your call.",
+    "cellAreaOnly": "Approved for the area. This service is not confirmed individually.",
+    "partApproved": "Approved: {{markets}}.",
+    "partArea": "Approved for the area only, service not confirmed individually: {{markets}}.",
+    "partNone": "Not approved: {{markets}}."
   },
   "snapshot": {
     "fallbackTitle": "Your Risk Map",

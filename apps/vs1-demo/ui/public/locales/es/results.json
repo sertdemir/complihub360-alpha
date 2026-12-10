@@ -320,9 +320,12 @@
     "service": "{{area}}: {{service}}",
     "cellAll": "En todos sus mercados",
     "cellNone": "No aprobado en sus mercados",
-    "cellSome": "Aprobado: {{covered}}. No aprobado: {{missing}}.",
     "unverifiedTitle": "No comprobado individualmente",
-    "unverifiedSub": "Todavía no tenemos registrado un servicio aprobado específico para esto. No cuenta como cubierto ni como carencia. Si este especialista lo asume es algo que debe confirmar en la llamada."
+    "unverifiedSub": "Todavía no tenemos registrado un servicio aprobado específico para esto. No cuenta como cubierto ni como carencia. Si este especialista lo asume es algo que debe confirmar en la llamada.",
+    "cellAreaOnly": "Aprobado para el área. Este servicio no está confirmado individualmente.",
+    "partApproved": "Aprobado: {{markets}}.",
+    "partArea": "Aprobado solo para el área, servicio no confirmado individualmente: {{markets}}.",
+    "partNone": "No aprobado: {{markets}}."
   },
   "snapshot": {
     "fallbackTitle": "Su Risk Map",

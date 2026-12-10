@@ -16,6 +16,13 @@
 //     die Oberflaeche sagt das dazu. Eine Laenderfreigabe allein ist nie eine
 //     bestaetigte Leistung (Vorgabe der Fachpruefung, 10.12.2026).
 //
+// Dazu ein vierter Fall je Zelle (Befund auf Staging 30bc279d): der Anbieter
+// ist in dem Markt fuer den BEREICH freigegeben (Zeile mit dem Code des
+// Bereichs), aber nicht fuer die einzelne Leistung. Das ist weder ein Haken
+// noch eine Luecke: "fuer den Bereich freigegeben, Leistung nicht einzeln
+// bestaetigt". In die Zahl geht eine solche Zelle halb ein. Eine Freigabe
+// fuer eine ANDERE Leistung desselben Bereichs zaehlt dafuer nicht.
+//
 // ZUORDNUNG ANTWORT → CODE: ein ENTWURF. Aufgenommen sind nur Antworten, die
 // einem Code dem Namen nach eins zu eins entsprechen. Antworten, die zwei
 // Codes umspannen ("Reporting and fees") oder keinem klar entsprechen
@@ -129,6 +136,9 @@ export interface FitItem {
   option?: string;
   /** Die angefragten Maerkte, in denen der Anbieter das freigegeben hat. */
   markets: string[];
+  /** Nur bei 'service': Maerkte mit Freigabe fuer den Bereich, aber nicht
+   *  fuer diese Leistung. Nie zugleich in `markets`. */
+  area_markets?: string[];
 }
 
 export interface ProviderFit {
@@ -158,17 +168,20 @@ export function providerFit(rows: Row[], markets: string[], areas: string[], ask
     const coded = asks.filter((a) => a.area === area && a.code);
     if (coded.length) {
       for (const a of coded) {
-        items.push({ kind: 'service', area, card: a.card, option: a.option, markets: cols.filter((m) => hit(m, (r) => r.service_code === a.code)) });
+        const own = cols.filter((m) => hit(m, (r) => r.service_code === a.code));
+        const viaArea = cols.filter((m) => !own.includes(m) && hit(m, (r) => r.service_code === area));
+        items.push({ kind: 'service', area, card: a.card, option: a.option, markets: own, area_markets: viaArea });
       }
     } else {
       items.push({ kind: 'area', area, markets: cols.filter((m) => hit(m, (r) => r.area_code === area)) });
     }
   }
   const cells_total = items.length * cols.length;
-  const cells_covered = items.reduce((n, i) => n + i.markets.length, 0);
+  // Bereichsfreigabe ohne bestaetigte Leistung: halbe Zelle.
+  const cells_covered = items.reduce((n, i) => n + i.markets.length + 0.5 * (i.area_markets?.length ?? 0), 0);
   return {
     markets_covered: anyMarket ? [] : markets.filter((m) => inScope.some((r) => r.country_code === m)),
-    items: anyMarket ? items.map((i) => ({ ...i, markets: [] })) : items,
+    items: anyMarket ? items.map((i) => ({ ...i, markets: [], ...(i.area_markets ? { area_markets: [] } : {}) })) : items,
     unverified: asks.filter((a) => !a.code).map(({ area, card, option }) => ({ area, card, option })),
     cells_total,
     cells_covered,
@@ -181,6 +194,8 @@ export function providerFit(rows: Row[], markets: string[], areas: string[], ask
  *
  *   0.6 × (abgedeckte Maerkte / angefragte Maerkte)
  * + 0.4 × (abgedeckte Zellen / alle Zellen aus Angefragtem × Maerkten)
+ *
+ * Eine Zelle mit Bereichsfreigabe, aber ohne bestaetigte Leistung zaehlt halb.
  *
  * Mit einem Markt und ohne genannte Leistung ist das exakt die alte Rechnung.
  * Ohne angefragten Bereich bleibt es beim alten halben Anteil fuer "hat

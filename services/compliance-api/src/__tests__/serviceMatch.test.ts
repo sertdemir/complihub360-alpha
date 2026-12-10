@@ -49,8 +49,8 @@ test('Passung je Leistung und Markt: eine Freigabe im Bereich ist keine Freigabe
     const fit = providerFit([row('DE', 'tax-vat.returns'), row('FR', 'tax-vat.registrations')], ['DE', 'FR'], ['tax-vat'], asks);
     expect(fit.markets_covered).toEqual(['DE', 'FR']);
     expect(fit.items).toEqual([
-        { kind: 'service', area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: ['FR'] },
-        { kind: 'service', area: 'tax-vat', card: 'T01', option: 'returns_and_ongoing_support', markets: ['DE'] },
+        { kind: 'service', area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: ['FR'], area_markets: [] },
+        { kind: 'service', area: 'tax-vat', card: 'T01', option: 'returns_and_ongoing_support', markets: ['DE'], area_markets: [] },
     ]);
     expect(fit.cells_total).toBe(4);
     expect(fit.cells_covered).toBe(2);
@@ -91,4 +91,29 @@ test('kein bekanntes Land: kein Marktanteil, Bereich zaehlt wie bisher', () => {
     expect(relevanceOf(fit, [], true)).toBe(0.4);
     const none = providerFit([row('DE', 'tax-vat.returns')], [], [], []);
     expect(relevanceOf(none, [], true)).toBe(0.4 * 0.5);
+});
+
+test('Bereichsfreigabe ohne bestaetigte Leistung: eigener Zustand, halbe Zelle', () => {
+    const asks = requestedServices(['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst'] });
+    const areaRow = { provider_key: 'p', country_code: 'DE', service_code: 'tax-vat', area_code: 'tax-vat' };
+    const fit = providerFit([areaRow, row('FR', 'tax-vat.registrations')], ['DE', 'FR', 'NL'], ['tax-vat'], asks);
+    expect(fit.items).toEqual([
+        { kind: 'service', area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: ['FR'], area_markets: ['DE'] },
+    ]);
+    expect(fit.cells_total).toBe(3);
+    expect(fit.cells_covered).toBe(1.5);
+});
+
+test('eine andere Leistung desselben Bereichs ist keine Bereichsfreigabe', () => {
+    const asks = requestedServices(['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst'] });
+    const fit = providerFit([row('DE', 'tax-vat.returns')], ['DE'], ['tax-vat'], asks);
+    expect(fit.items[0]).toMatchObject({ markets: [], area_markets: [] });
+    expect(fit.cells_covered).toBe(0);
+});
+
+test('Freigabe fuer Leistung UND Bereich im selben Markt: bestaetigt, nicht doppelt', () => {
+    const asks = requestedServices(['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst'] });
+    const fit = providerFit([row('DE', 'tax-vat.registrations'), { provider_key: 'p', country_code: 'DE', service_code: 'tax-vat', area_code: 'tax-vat' }], ['DE'], ['tax-vat'], asks);
+    expect(fit.items[0]).toMatchObject({ markets: ['DE'], area_markets: [] });
+    expect(fit.cells_covered).toBe(1);
 });

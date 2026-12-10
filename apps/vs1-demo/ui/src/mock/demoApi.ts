@@ -486,18 +486,24 @@ const DEMO_APPROVED: Record<string, Record<string, string[]>> = {
   'schmidt-partner': { 'T01:tax_registration': ['DE'], 'T01:returns_and_ongoing_support': ['DE', 'NL'], 'E06:register_update_or_close': ['DE'], 'D01:privacy_review_and_advice': ['DE'] },
   'madrid-tax': { 'T01:returns_and_ongoing_support': ['ES'] },
 };
+const DEMO_AREA_ONLY = ['studio-bianchi'];
 function demoFit(key: string, areas: string[], markets: string[], details: unknown) {
   const answers = ((details as { domainAnswers?: Record<string, unknown> } | undefined)?.domainAnswers ?? {}) as Record<string, unknown>;
   const own = (PROVIDER_DETAIL[key]?.markets ?? []) as string[];
   const covers = COVERS[key] ?? [];
-  const items: Array<{ kind: 'service' | 'area'; area: string; card?: string; option?: string; markets: string[] }> = [];
+  const items: Array<{ kind: 'service' | 'area'; area: string; card?: string; option?: string; markets: string[]; area_markets?: string[] }> = [];
   const unverified: Array<{ area: string; card: string; option: string }> = [];
   for (const area of areas) {
     const card = DEMO_SERVICE_CARD[area];
     const chosen = (card && Array.isArray(answers[card]) ? (answers[card] as string[]) : []).filter((o) => o !== 'not_sure');
     const coded = chosen.filter((o) => DEMO_CODED[card]?.includes(o));
     for (const o of chosen) if (!coded.includes(o)) unverified.push({ area, card, option: o });
-    if (coded.length) for (const o of coded) items.push({ kind: 'service', area, card, option: o, markets: markets.filter((m) => own.includes(m) && (DEMO_APPROVED[key]?.[`${card}:${o}`] ?? []).includes(m)) });
+    if (coded.length) for (const o of coded) {
+      const ok = markets.filter((m) => own.includes(m) && (DEMO_APPROVED[key]?.[`${card}:${o}`] ?? []).includes(m));
+      // Demo: Anbieter aus DEMO_AREA_ONLY sind dort, wo die Leistung fehlt, nur fuer den Bereich freigegeben.
+      const viaArea = DEMO_AREA_ONLY.includes(key) && covers.includes(area) ? markets.filter((m) => own.includes(m) && !ok.includes(m)) : [];
+      items.push({ kind: 'service', area, card, option: o, markets: ok, area_markets: viaArea });
+    }
     else items.push({ kind: 'area', area, markets: covers.includes(area) ? markets.filter((m) => own.includes(m)) : [] });
   }
   return { markets_requested: markets, markets_covered: markets.filter((m) => own.includes(m)), items, unverified };
