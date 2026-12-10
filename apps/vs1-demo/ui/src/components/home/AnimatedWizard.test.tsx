@@ -118,6 +118,38 @@ describe('AnimatedWizard · pages', () => {
     expect(heading('establishment')).toBeInTheDocument();
   });
 
+  // Vorgabe 10.12.2026: "Answer Questions" fuehrt zur Fachfrage des Bereichs
+  // und von dort direkt zurueck zur Risk Map, mit den uebrigen Antworten.
+  it('a service question opened from the Risk Map returns straight to it', () => {
+    const { onComplete } = setup({
+      initialProfile: { country: 'DE', markets: ['DE'], categories: ['tax-vat', 'legal-advisory'], details: { situation: 'existing', domainAnswers: { T01: ['review_and_advice'] } } } as unknown as SearchProfile,
+      initialStep: 'q_J01',
+    });
+    fireEvent.click(card('q_J01_contracts_and_agreements'));
+    fireEvent.click(screen.getByRole('button', { name: /wizard\.footer\.backToMap/ }));
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    const p = onComplete.mock.calls[0][0] as SearchProfile;
+    expect((p.details as { domainAnswers?: Record<string, string[]> }).domainAnswers).toMatchObject({ T01: ['review_and_advice'], J01: ['contracts_and_agreements'] });
+    expect(p.markets).toEqual(['DE']);
+  });
+
+  // Question Bank R02: "More product types" ist ein Aufklapper, keine Antwort.
+  it('keeps the further product groups behind "More product types"', () => {
+    const { onComplete } = setup({
+      initialProfile: { country: 'DE', markets: ['DE'], categories: ['product-compliance'], details: { situation: 'existing', domainAnswers: { R01: ['review_and_advice'] } } } as unknown as SearchProfile,
+      initialStep: 'q_R02',
+    });
+    expect(screen.queryByText('wizard.cards.q_R02_other_products.title')).not.toBeInTheDocument();
+    const more = screen.getByRole('button', { name: 'wizard.cards.q_R02_more.title' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(more);
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(card('q_R02_other_products'));
+    fireEvent.click(screen.getByRole('button', { name: /wizard\.footer\.backToMap/ }));
+    const p = onComplete.mock.calls[0][0] as SearchProfile;
+    expect((p.details as { domainAnswers?: Record<string, string[]> }).domainAnswers?.R02).toEqual(['other_products']);
+  });
+
   it('an unknown step falls back to the review', () => {
     setup({ initialProfile: { markets: ['DE'], categories: ['tax-vat'] } as SearchProfile, initialStep: 'nonsense' });
     expect(generate()).toBeInTheDocument();
@@ -408,7 +440,9 @@ describe('Handover v1.1 · acceptance', () => {
     fireEvent.click(card('helpIdentify'));
     expect(card('eprPackaging')).toHaveAttribute('aria-pressed', 'true');
     expect(card('vatTax')).toHaveAttribute('aria-pressed', 'true');
-    nextTimes(4); // Produkte → Verpackung → Verkaufsverpackung → Review
+    // Tax (T01) → Produkte → Verpackung → Verkaufsverpackung → EPR (E06)
+    // → Product Compliance (R01) → Review
+    nextTimes(7);
     const profile = done(onComplete);
     expect(profile.categories).toEqual(['tax-vat', 'product-packaging', 'product-compliance']);
     expect(profile.details?.helpIdentify).toBe(false);
@@ -440,7 +474,16 @@ describe('Handover v1.1 · acceptance', () => {
     expect(heading('salesPackagingShipping')).toBeInTheDocument();
     fireEvent.click(card('spsYes'));
     nextTimes(1);
+    // Nach den Verpackungsfragen fragt EPR, welche Unterstuetzung gebraucht wird (E06).
+    expect(heading('q_E06')).toBeInTheDocument();
+    fireEvent.click(card('q_E06_reporting_and_fees'));
+    // Die Folgefrage (E09) erscheint auf derselben Seite, erst mit dieser Antwort.
+    expect(heading('q_E09')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'wizard.steps.q_E08.title' })).toBeNull();
+    fireEvent.click(card('q_E09_overdue_reporting'));
+    nextTimes(1);
     const profile = done(onComplete);
+    expect(profile.details?.domainAnswers).toEqual({ E06: ['reporting_and_fees'], E09: ['overdue_reporting'] });
     expect(profile.details?.eprProducts).toEqual(['batteries-inside', 'no-electronics']);
     expect(profile.details?.salesPackaging).toBe('fill');
     expect(profile.details?.salesPackagingAlsoShipping).toBe('yes');

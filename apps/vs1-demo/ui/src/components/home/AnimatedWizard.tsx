@@ -24,7 +24,7 @@ import {
   Leaf,
   type LucideIcon,
 } from 'lucide-react';
-import { X } from 'lucide-react';
+import { X, ChevronDown } from 'lucide-react';
 import { Logo } from '../ui/Logo';
 import { WizardDrawerLayer, COUNTRY_INFO } from './MarketsDrawer';
 import type { SearchProfile, WizardCategory, BusinessType, WizardDetails } from '../wizard/WizardContext';
@@ -35,6 +35,7 @@ import { isCountryCode, countryName } from '../../lib/countries';
 import { isKnownCountry, storageQuestionsFor, vatQuestionsFor, STORAGE_RULES } from '@complihub/compliance-engine';
 import { rulePreviewEnabled } from '../../lib/rulePreview';
 import { track } from '../../lib/analytics';
+import { domainCard, domainStepsFor, isQStep, qAnswerId, selectionOfDomainAnswers, type QStep } from './wizardDomainCards';
 
 // ─── AnimatedWizard — auto-playing hero key-visual ───────────────────────────
 // A fake cursor moves across the wizard, clicks option cards (they select), then
@@ -58,7 +59,9 @@ export type Card = { id: string; key: string; icon?: LucideIcon; title?: string;
 export type StepKey =
   | 'situation' | 'reason' | 'operations' | 'offering' | 'customers' | 'channels'
   | 'markets' | 'establishment' | 'planned' | 'check' | 'expand' | 'stock' | 'plannedStock'
-  | 'domains' | 'eprProducts' | 'packaging' | 'salesPackaging' | 'salesPackagingShipping';
+  | 'domains' | 'eprProducts' | 'packaging' | 'salesPackaging' | 'salesPackagingShipping'
+  // Fachfragen je Bereich (Question Bank): q_<Frage-ID>, siehe wizardDomainCards.
+  | QStep;
 
 export type StepDef = {
   rail: number;
@@ -74,6 +77,8 @@ export type StepDef = {
    *  Schritts zu beruehren: ein ausdrueckliches Nein und das Ja derselben
    *  Kategorie. Beide Richtungen eintragen. */
   conflicts?: Record<string, string[]>;
+  /** Karten hinter einem Aufklapper (Question Bank R02). */
+  more?: string[];
 };
 
 const RAIL = ['business', 'markets', 'domains', 'review'] as const;
@@ -463,15 +468,21 @@ export function pagesFor(selected: Set<string>): StepKey[][] {
     // Lager heute und geplant stehen zusammen, auch ohne Expansionsziel.
     ...(selected.has('off:physical') ? [['stock', 'plannedStock'] as StepKey[]] : []),
     ['domains'],
-    ...(selected.has('EPR & Packaging')
-      ? [
-          ['eprProducts'] as StepKey[],
-          ['packaging'] as StepKey[],
-          ...(asksSalesPackaging(selected)
-            ? [['salesPackaging', ...(selected.has('sp:fill') || selected.has('sp:both') ? ['salesPackagingShipping'] : [])] as StepKey[]]
-            : []),
-        ]
-      : []),
+    // Je gewaehltem Bereich eine Seite mit seinen Fachfragen, in der
+    // Reihenfolge der Bereichskarten. EPR stellt zuerst seine Produkt- und
+    // Verpackungsfragen, dann die Leistungsfrage (E06).
+    ...DOMAINS.cards.filter((c) => selected.has(c.id)).flatMap((c): StepKey[][] => [
+      ...(c.id === 'EPR & Packaging'
+        ? [
+            ['eprProducts'] as StepKey[],
+            ['packaging'] as StepKey[],
+            ...(asksSalesPackaging(selected)
+              ? [['salesPackaging', ...(selected.has('sp:fill') || selected.has('sp:both') ? ['salesPackagingShipping'] : [])] as StepKey[]]
+              : []),
+          ]
+        : []),
+      ...(domainStepsFor(CATEGORY_CODE[c.id], selected).length ? [domainStepsFor(CATEGORY_CODE[c.id], selected) as StepKey[]] : []),
+    ]),
   ];
 }
 export function flowFor(selected: Set<string>): StepKey[] {
@@ -497,7 +508,7 @@ export function stepDefFor(k: StepKey, ownMarkets: string[], plannedMarkets: str
     case 'packaging': return PACKAGING;
     case 'salesPackaging': return SALES_PACKAGING;
     case 'salesPackagingShipping': return SALES_PACKAGING_SHIPPING;
-    default: return countryStep(k, ownMarkets, plannedMarkets);
+    default: return isQStep(k) ? domainStep(k) : countryStep(k, ownMarkets, plannedMarkets);
   }
 }
 
@@ -517,6 +528,26 @@ export function toggleAnswer(def: StepDef, prev: Set<string>, id: string): Set<s
   n.add(id);
   return n;
 }
+
+/** Eine Fachfrage als Schritt: Karten-Ids `q_<ID>:<antwort>`, Texte unter
+ *  wizard.steps.q_<ID> und wizard.cards.q_<ID>_<antwort>. */
+function domainStep(k: QStep): StepDef {
+  const card = domainCard(k);
+  if (!card) return { rail: 2, key: k, cards: [], picks: [], footerKey: 'next' };
+  return {
+    rail: 2,
+    key: k,
+    cards: card.options.map((o) => ({ id: qAnswerId(card.id, o), key: `${k}_${o}` })),
+    picks: [],
+    footerKey: 'next',
+    single: card.single,
+    exclusive: card.exclusive.map((o) => qAnswerId(card.id, o)),
+    more: card.more?.map((o) => qAnswerId(card.id, o)),
+  };
+}
+/** "Not sure" einer Fachfrage — in der Uebersicht sichtbar offen wie bei den
+ *  uebrigen Fragen. */
+export const isOpenAnswer = (c: Card) => c.key === 'notSure' || c.key === 'sitNotSure' || c.id.endsWith(':not_sure');
 
 const FOOTER = '__footer';
 
@@ -619,6 +650,7 @@ export function selectionFromProfile(p: SearchProfile): {
       for (const [code, v] of Object.entries(status ?? {})) if (v === 'confirmed') sel.add(STORAGE_OK[key] + (NAME_OF[code] ?? code));
     }
     for (const [k, v] of Object.entries(d.ruleInputs ?? {})) if (typeof v === 'string' && v) sel.add(`${RULE_INPUT}${k}=${v}`);
+    for (const id of selectionOfDomainAnswers(d.domainAnswers)) sel.add(id);
     if (d.checkScope?.mode === 'all-current') sel.add('chk:all-current');
     else if (d.checkScope?.mode === 'unknown') sel.add('chk:not-sure');
     else restore('check', d.checkScope?.countries ?? [], planned);
@@ -675,6 +707,16 @@ function detailsOf(selected: Set<string>, extraMarkets: string[], extras: Countr
         }
       : {}),
     helpIdentify: selected.has(HELP_IDENTIFY),
+    // Fachfragen: nur, was im Ablauf steht und beantwortet ist. Faellt die
+    // Antwort weg, an der eine Folgefrage haengt, faellt sie hier mit weg.
+    ...(() => {
+      const answers = Object.fromEntries(
+        flow.filter(isQStep)
+          .map((k) => [k.slice(2), strip(domainStep(k))] as const)
+          .filter(([, v]) => v.length > 0),
+      );
+      return Object.keys(answers).length ? { domainAnswers: answers } : {};
+    })(),
     eprProducts: flow.includes('eprProducts') ? strip(EPR_PRODUCTS) : [],
     packaging: flow.includes('packaging') ? strip(PACKAGING) : [],
     // Nur wenn gefragt: nicht gefragt heisst leer, nie "nein".
@@ -958,14 +1000,26 @@ export function AnimatedWizard({
   const anyCountry = isReview && buildProfile(selected, extraMarkets, countryExtras).country !== '';
   const needsCountry = interactive && isReview && !anyCountry;
   const blocked = needsMarket || needsCountry;
+  // Aufgeklappte "More …"-Gruppen (R02). Kein Antwortwert, nur Anzeige.
+  const [moreOpen, setMoreOpen] = useState<ReadonlySet<string>>(new Set());
   const completedRef = useRef(false);
   const go = (k: StepKey | 'review') => {
     // Immer die erste Frage der Seite: "Edit" kann auf die zweite zeigen.
     setStepKey(k === 'review' ? k : pages.find((p) => p.includes(k))?.[0] ?? k);
     setActive(null);
   };
+  // "Answer Questions" an der Risk Map oeffnet die Seite eines Bereichs. Von
+  // dort geht es direkt zurueck zur Risk Map — nicht durch die uebrigen
+  // Seiten und die Zusammenfassung (Vorgabe 10.12.2026).
+  const returnsToMap = interactive && !isReview && !!initialStep && isQStep(initialStep)
+    && page.includes(initialStep as StepKey) && !!onComplete;
   const goNext = () => {
     if (blocked) return;
+    if (returnsToMap) {
+      completedRef.current = true;
+      onComplete?.(buildProfile(selected, extraMarkets, countryExtras));
+      return;
+    }
     if (!isReview) {
       go(pages[pageIndex + 1]?.[0] ?? 'review');
     } else {
@@ -1110,7 +1164,7 @@ export function AnimatedWizard({
       ...def.cards
         .filter((c) => selected.has(c.id) && !isOthers(c.id))
         .filter((c) => c.id !== HELP_IDENTIFY)
-        .map((c) => (c.key === 'notSure' || c.key === 'sitNotSure'
+        .map((c) => (isOpenAnswer(c)
           ? { text: t('wizard.review.notSure'), muted: true }
           : { text: cardTitle(c) })),
       ...(def.cards.some((c) => isOthers(c.id) && selected.has(c.id)) ? extrasFor(k).map((m) => ({ text: countryLabel(m) })) : []),
@@ -1188,6 +1242,14 @@ export function AnimatedWizard({
         ...(flow.includes('eprProducts')
           ? [row('epr', 'wizard.review.epr', [...segsOf('eprProducts'), ...segsOf('packaging'), ...(flow.includes('salesPackaging') ? segsOf('salesPackaging') : []), ...(flow.includes('salesPackagingShipping') ? segsOf('salesPackagingShipping') : [])], 'eprProducts')]
           : []),
+        // Fachfragen: je Bereich eine Zeile mit allen Antworten; "Bearbeiten"
+        // fuehrt zur ersten Frage des Bereichs.
+        ...DOMAINS.cards.filter((c) => selected.has(c.id)).flatMap((c) => {
+          const steps = flow.filter((k) => isQStep(k) && domainCard(k)?.area === CATEGORY_CODE[c.id]);
+          if (!steps.length) return [];
+          const value = steps.flatMap(segsOf);
+          return [{ id: `q-${CATEGORY_CODE[c.id]}`, label: t('wizard.review.support', { area: t(`wizard.cards.${c.key}.title`) }), value, edit: steps[0] }];
+        }),
       ]
     : [
         row('markets', 'wizard.review.markets', segsOf('markets'), 'markets'),
@@ -1315,6 +1377,31 @@ export function AnimatedWizard({
             // Die Demo im Hero (compact) zeigt 6 Karten. Wer selbst waehlt, sieht
             // immer alle — sonst waere eine Antwort nicht erreichbar.
             const cards = sp || interactive ? def.cards : def.cards.slice(0, 6);
+            // R02: die weiteren Gruppen stehen hinter "More product types" und
+            // erscheinen erst beim Aufklappen — ausser eine ist schon gewaehlt.
+            const more = def.more ?? [];
+            const moreShown = more.length > 0 && (moreOpen.has(def.key) || more.some((id) => selected.has(id)));
+            const moreLocked = more.some((id) => selected.has(id));
+            const shown = more.length > 0 && !moreShown ? cards.filter((c) => !more.includes(c.id)) : cards;
+            const toggleBefore = more.length === 0 ? null
+              : moreShown ? more[0] : cards[cards.findIndex((c) => c.id === more[0]) + more.length]?.id ?? null;
+            const flipMore = () => setMoreOpen((prev) => { const n = new Set(prev); if (n.has(def.key)) n.delete(def.key); else n.add(def.key); return n; });
+            const moreToggle = (
+              <button
+                key={`${def.key}:more`}
+                type="button"
+                aria-expanded={moreShown}
+                disabled={moreLocked}
+                onClick={flipMore}
+                className={
+                  'flex items-center justify-between gap-2 rounded-xl border border-dashed border-stroke bg-surface text-left font-semibold text-fg transition-colors duration-200 hover:border-stroke-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus disabled:cursor-default disabled:opacity-70 ' +
+                  (sp ? 'p-[18px] text-body-md' : 'p-3.5 text-body-xs')
+                }
+              >
+                {t(`wizard.cards.${def.key}_more.title`)}
+                <ChevronDown size={18} className={'shrink-0 text-fg-tertiary transition-transform ' + (moreShown ? 'rotate-180' : '')} />
+              </button>
+            );
             return (
               <section key={k} className={qi > 0 ? 'mt-10 border-t border-stroke-subtle pt-9' : undefined}>
                 {heading(
@@ -1323,12 +1410,12 @@ export function AnimatedWizard({
                   t(`wizard.steps.${def.key}.subtitle`, { markets: ownMarkets.map(countryLabel).join(', ') }),
                 )}
               <div className={'grid ' + (sp ? 'mt-5 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'mt-5 grid-cols-3 gap-3')}>
-                {cards.map((c) => {
+                {shown.flatMap((c) => {
                   const on = selected.has(c.id);
                   const others = isOthers(c.id);
                   const openDrawer = () => setDrawerFor(def.key === 'markets' ? 'markets' : (def.key as CountryStep));
                   const cardExtras = others ? extrasFor(def.key) : [];
-                  return (
+                  const el = (
                     <div
                       key={c.id}
                       ref={setTarget(c.id)}
@@ -1421,7 +1508,9 @@ export function AnimatedWizard({
                       )}
                     </div>
                   );
+                  return c.id === toggleBefore ? [moreToggle, el] : [el];
                 })}
+                {more.length > 0 && toggleBefore === null && moreToggle}
               </div>
 
                 {/* Lager: je benanntem Land, ob der Standort feststeht. Ein Land
@@ -1643,7 +1732,7 @@ export function AnimatedWizard({
                 ' btn-action-edge bg-action text-fg-on-action'
               }
             >
-              {isReview ? t('wizard.generate') : t('wizard.footer.next')} <ArrowRight size={sp ? 16 : 14} />
+              {isReview ? t('wizard.generate') : returnsToMap ? t('wizard.footer.backToMap') : t('wizard.footer.next')} <ArrowRight size={sp ? 16 : 14} />
             </button>
           </>
         ) : (

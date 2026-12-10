@@ -40,7 +40,7 @@ export function recordWrites(page: Page) {
 }
 
 /** Der Wizard bis zur Risk Map (Kernablauf nach dem Handover v1.1:
- *  Ausgangslage · Angebot · Heutiger Stand · Bereiche · Review) — ein
+ *  Ausgangslage · Angebot · Heutiger Stand · Bereiche · Fachfragen · Review) — ein
  *  Vertriebsweg, ein heutiger Markt, ein Bereich. Ohne das Ziel "Expansion"
  *  und ohne physische Produkte fallen Expansion, Lager und EPR-Fragen weg. */
 export async function runWizard(page: Page, picks = { market: /Germany/, channel: /Own website/, domain: /Tax & VAT/ }) {
@@ -60,6 +60,11 @@ export async function runWizard(page: Page, picks = { market: /Germany/, channel
   await next();
   await expect(page.getByRole('heading', { name: 'What do you need help with?' })).toBeVisible();
   await page.getByRole('button', { name: picks.domain }).first().click();
+  await next();
+  // Seit 10.12.2026 folgt je gewaehltem Bereich eine Seite mit Fachfragen
+  // (Question Bank). Sie sind freiwillig — der Kernablauf geht weiter.
+  await expect(page.getByRole('heading', { name: 'What do you need help with?' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /support do you need\?$/ })).toBeVisible();
   await next();
   await expect(page.getByRole('heading', { name: 'Your situation, summarized.' })).toBeVisible();
   await page.getByRole('button', { name: /Create My Risk Map/ }).click();

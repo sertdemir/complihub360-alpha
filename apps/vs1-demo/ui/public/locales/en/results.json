@@ -542,7 +542,13 @@
   },
   "areaHint": {
     "later_one": "{{area}}: whether {{count}} obligation applies is still open.",
-    "later_other": "{{area}}: whether {{count}} obligations apply is still open."
+    "later_other": "{{area}}: whether {{count}} obligations apply is still open.",
+    "serviceTitle": "Tell us which support you need",
+    "service_one": "{{count}} question about the support you are looking for in this area is still open.",
+    "service_other": "{{count}} questions about the support you are looking for in this area are still open.",
+    "serviceNote": "Your answers describe your request. They do not change which obligations are shown.",
+    "serviceLater_one": "{{area}}: {{count}} question about the support you need is still open.",
+    "serviceLater_other": "{{area}}: {{count}} questions about the support you need are still open."
   },
   "outside": {
     "title": "Verified Providers in {{market}} for other areas",
@@ -848,5 +854,12 @@
     "sub": "The shipping route decides which VAT checks we show for a market. While it is open, nothing has been settled on that yet.",
     "confirm": "Confirm the shipping route for {{country}}",
     "stillOpen": "The shipping route for {{country}} is still open"
+  },
+  "support": {
+    "title": "Support you asked for",
+    "sub": "As you stated in your answers. Whether an obligation applies is not decided by these answers.",
+    "open": "Not sure: {{question}}",
+    "edit": "Edit",
+    "editFor": "Edit answers for {{area}}"
   }
 }

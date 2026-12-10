@@ -688,7 +688,9 @@
       "planned": "Planlanan yer",
       "check": "Uyumluluk kontrolü kapsamı",
       "expand": "Planlanan genişleme",
-      "plannedStock": "Planlanan stok"
+      "plannedStock": "Planlanan stok",
+      "salesPackaging": "EPR · Satış ambalajı",
+      "salesPackagingShipping": "EPR · Satış ambalajıyla gönderim"
     },
     "otherCountry": "+ Başka ülke…",
     "removes": {

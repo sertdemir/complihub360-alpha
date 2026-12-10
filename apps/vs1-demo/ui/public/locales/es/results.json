@@ -506,7 +506,13 @@
   },
   "areaHint": {
     "later_one": "{{area}}: aún no está claro si se aplica {{count}} obligación.",
-    "later_other": "{{area}}: aún no está claro si se aplican {{count}} obligaciones."
+    "later_other": "{{area}}: aún no está claro si se aplican {{count}} obligaciones.",
+    "serviceTitle": "Indíquenos qué apoyo necesita",
+    "service_one": "Queda {{count}} pregunta abierta sobre el apoyo que busca en esta área.",
+    "service_other": "Quedan {{count}} preguntas abiertas sobre el apoyo que busca en esta área.",
+    "serviceNote": "Sus respuestas describen su solicitud. No cambian las obligaciones que se muestran.",
+    "serviceLater_one": "{{area}}: queda {{count}} pregunta abierta sobre el apoyo que necesita.",
+    "serviceLater_other": "{{area}}: quedan {{count}} preguntas abiertas sobre el apoyo que necesita."
   },
   "outside": {
     "title": "Verified Providers en {{market}} para otras áreas",
@@ -848,5 +854,12 @@
     "sub": "La ruta de envío decide qué comprobaciones de IVA mostramos para un mercado. Mientras esté abierta, aún no hay nada aclarado al respecto.",
     "confirm": "Confirmar la ruta de envío para {{country}}",
     "stillOpen": "La ruta de envío para {{country}} sigue abierta"
+  },
+  "support": {
+    "title": "Apoyo solicitado",
+    "sub": "Según sus respuestas. Estas respuestas no deciden si una obligación se aplica.",
+    "open": "No estoy seguro: {{question}}",
+    "edit": "Editar",
+    "editFor": "Editar respuestas de {{area}}"
   }
 }

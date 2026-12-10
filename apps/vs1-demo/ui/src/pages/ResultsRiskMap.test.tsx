@@ -1320,18 +1320,21 @@ describe('ResultsRiskMap · More information needed per area (5A)', () => {
   beforeEach(() => localStorage.clear());
 
   it('a guest sees one state per area that a wizard question settles — not for settled areas', async () => {
-    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['product-compliance', 'tax-vat', 'data-privacy'] }));
+    // Die Fachfragen der Bereiche sind beantwortet — sonst stuende dort zuerst ihr Hinweis.
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['product-compliance', 'tax-vat', 'data-privacy'], details: { domainAnswers: { R01: ['not_sure'], T01: ['not_sure'], D01: ['not_sure'] } } }));
     runSearch.mockResolvedValue({ providers: [], laws: [physical, vat, settled] });
     renderPage();
     expect(await screen.findByText('Product safety')).toBeInTheDocument();
     expect(screen.getAllByText('common:states.moreInfoNeeded.heading')).toHaveLength(2);
-    expect(screen.getByText('userws:domain.productCompliance')).toBeInTheDocument();
-    expect(screen.getByText('userws:domain.taxVat')).toBeInTheDocument();
-    expect(screen.queryByText('userws:domain.dataPrivacy')).not.toBeInTheDocument();
+    // Die Bereichsnamen stehen auch im Block "gewuenschte Unterstuetzung" — gezaehlt wird im Hinweis.
+    const hints = within(screen.getByTestId('area-info-needed'));
+    expect(hints.getByText('userws:domain.productCompliance')).toBeInTheDocument();
+    expect(hints.getByText('userws:domain.taxVat')).toBeInTheDocument();
+    expect(hints.queryByText('userws:domain.dataPrivacy')).not.toBeInTheDocument();
   });
 
   it('"Do This Later" folds the area to one line that keeps the way to the question', async () => {
-    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['product-compliance'] }));
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['product-compliance'], details: { domainAnswers: { R01: ['not_sure'], T01: ['not_sure'], D01: ['not_sure'] } } }));
     runSearch.mockResolvedValue({ providers: [], laws: [physical] });
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: 'common:states.actions.doThisLater' }));
@@ -1340,19 +1343,55 @@ describe('ResultsRiskMap · More information needed per area (5A)', () => {
     expect(screen.getByRole('button', { name: 'common:states.actions.answerQuestions' })).toBeInTheDocument();
   });
 
-  // Angemeldete sehen die Sitzungsansicht (SessionSnapshot); dort fuehrt
-  // "Edit answers" zu den Antworten, ein Hinweis steht dort nicht.
-  it('the signed-in snapshot shows no area state', async () => {
+  // Fachfragen (Question Bank, Build 1): Ist in einem gewaehlten Bereich die
+  // Leistungsfrage offen, fuehrt "Answer Questions" zu IHR — nicht zu einer
+  // allgemeinen Frage — und die Copy verspricht keine genauere Pruefung.
+  it('an area whose service question is open asks for it first and opens that question', async () => {
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['legal-advisory', 'tax-vat'], details: { domainAnswers: { T01: ['not_sure'] } } }));
+    runSearch.mockResolvedValue({ providers: [], laws: [vat] });
+    const Probe = () => { const l = useLocation(); return <p data-testid="probe">{l.pathname + l.search}</p>; };
+    render(
+      <MemoryRouter initialEntries={['/en/results']}>
+        <Routes>
+          <Route path="/en/results" element={<ResultsRiskMap />} />
+          <Route path="/en/wizard" element={<Probe />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('areaHint.serviceTitle')).toBeInTheDocument();
+    expect(screen.getByText('areaHint.service#1')).toBeInTheDocument();
+    expect(screen.getByText('areaHint.serviceNote')).toBeInTheDocument();
+    // Tax: Fachfrage beantwortet → dort steht wieder der Hinweis zur allgemeinen Frage.
+    expect(screen.getAllByText('common:states.moreInfoNeeded.heading')).toHaveLength(1);
+    fireEvent.click(screen.getAllByRole('button', { name: 'common:states.actions.answerQuestions' })[0]);
+    expect(await screen.findByTestId('probe')).toHaveTextContent('/en/wizard?refine=1&step=q_J01');
+  });
+
+  it('shows the support the user asked for as their own statement, with "Not sure" kept open', async () => {
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['tax-vat'], details: { domainAnswers: { T01: ['returns_and_ongoing_support'], T03: ['vat_gst'], T05: ['not_sure'] } } }));
+    runSearch.mockResolvedValue({ providers: [], laws: [settled] });
+    renderPage();
+    const block = await screen.findByTestId('requested-support');
+    expect(within(block).getByText('home:wizard.cards.q_T01_returns_and_ongoing_support.title')).toBeInTheDocument();
+    expect(within(block).getByText('home:wizard.cards.q_T03_vat_gst.title')).toBeInTheDocument();
+    expect(within(block).getByText(/^support\.open/)).toBeInTheDocument();
+    expect(screen.queryByText('areaHint.serviceTitle')).not.toBeInTheDocument();
+  });
+
+  // Angemeldete sehen die Sitzungsansicht (SessionSnapshot). Seit 10.12.2026
+  // stehen die offenen Fachfragen und die gewuenschte Unterstuetzung auch dort.
+  it('the signed-in snapshot shows open service questions and the requested support', async () => {
     auth.isLoggedIn = true;
     fetchSessions.mockResolvedValue([{
-      id: 's1', country: 'DE', markets: ['DE'], categories: ['product-compliance'], label: 'Germany',
-      answers: null, status: 'active', risk_summary: null,
+      id: 's1', country: 'DE', markets: ['DE'], categories: ['tax-vat', 'legal-advisory'], label: 'Germany',
+      answers: { details: { domainAnswers: { T01: ['review_and_advice'] } } }, status: 'active', risk_summary: null,
       created_at: '2026-09-01T00:00:00Z', updated_at: '2026-09-01T00:00:00Z',
     }]);
-    runSearch.mockResolvedValue({ providers: [], laws: [physical] });
+    runSearch.mockResolvedValue({ providers: [], laws: [settled] });
     renderPage('/en/results?session=s1');
-    expect(await screen.findByText('Product safety')).toBeInTheDocument();
-    expect(screen.queryByText('common:states.moreInfoNeeded.heading')).not.toBeInTheDocument();
+    expect(await screen.findAllByText('areaHint.serviceTitle')).toHaveLength(2);
+    const block = screen.getByTestId('requested-support');
+    expect(within(block).getByText('home:wizard.cards.q_T01_review_and_advice.title')).toBeInTheDocument();
   });
 });
 

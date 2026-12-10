@@ -688,7 +688,9 @@
       "planned": "Geplant in",
       "check": "Compliance-Prüfung für",
       "expand": "Geplante Expansion",
-      "plannedStock": "Geplantes Lager"
+      "plannedStock": "Geplantes Lager",
+      "salesPackaging": "EPR · Verkaufsverpackung",
+      "salesPackagingShipping": "EPR · Versand in der Verkaufsverpackung"
     },
     "otherCountry": "+ Weiteres Land …",
     "removes": {
