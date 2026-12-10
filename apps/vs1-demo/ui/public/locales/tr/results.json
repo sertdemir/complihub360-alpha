@@ -320,9 +320,12 @@
     "service": "{{area}}: {{service}}",
     "cellAll": "Tüm pazarlarınızda",
     "cellNone": "Pazarlarınızda onaylı değil",
-    "cellSome": "Onaylı: {{covered}}. Onaylı değil: {{missing}}.",
     "unverifiedTitle": "Ayrı ayrı kontrol edilmedi",
-    "unverifiedSub": "Bunlar için sistemimizde henüz ayrı onaylanmış bir hizmet kayıtlı değil. Ne karşılanmış ne de eksik sayılır. Bu uzmanın bunları üstlenip üstlenmeyeceğini görüşmede netleştirin."
+    "unverifiedSub": "Bunlar için sistemimizde henüz ayrı onaylanmış bir hizmet kayıtlı değil. Ne karşılanmış ne de eksik sayılır. Bu uzmanın bunları üstlenip üstlenmeyeceğini görüşmede netleştirin.",
+    "cellAreaOnly": "Alan için onaylı. Bu hizmet ayrıca teyit edilmedi.",
+    "partApproved": "Onaylı: {{markets}}.",
+    "partArea": "Yalnızca alan için onaylı, hizmet ayrıca teyit edilmedi: {{markets}}.",
+    "partNone": "Onaylı değil: {{markets}}."
   },
   "snapshot": {
     "fallbackTitle": "Risk Map'iniz",

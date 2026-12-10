@@ -834,7 +834,7 @@ describe('POST /api/v1/search', () => {
         expect(p.match_basis.markets_covered).toEqual(['DE', 'FR']);
         // Registrierung: nur FR. DE hat die Freigabe im Bereich, aber nicht fuer diese Leistung.
         expect(p.match_basis.items).toEqual([
-            { kind: 'service', area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: ['FR'] },
+            { kind: 'service', area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: ['FR'], area_markets: [] },
         ]);
         // Ohne Code: weder abgedeckt noch Luecke.
         expect(p.match_basis.unverified).toEqual([{ area: 'tax-vat', card: 'T01', option: 'review_and_advice' }]);

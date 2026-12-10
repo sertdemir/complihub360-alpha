@@ -232,9 +232,12 @@ export function OriginLine({ letter, title, session, className = '' }: { letter?
   );
 }
 
-const Row = ({ hit, partial = false, children, value }: { hit: boolean; partial?: boolean; children: ReactNode; value?: ReactNode }) => (
+const Row = ({ hit, partial = false, open = false, children, value }: { hit: boolean; partial?: boolean; open?: boolean; children: ReactNode; value?: ReactNode }) => (
   <li className="flex items-baseline gap-2">
-    {partial
+    {open
+      // Fuer den Bereich freigegeben, Leistung nicht einzeln bestaetigt.
+      ? <span aria-hidden data-state="unconfirmed" className="inline-block h-[9px] w-[9px] shrink-0 translate-y-[1px] rounded-full border border-current text-fg-secondary" />
+      : partial
       // Teilabdeckung: halb gefuellter Punkt. Gezeichnet statt als Zeichen —
       // die Schrift fuehrt keinen Halbkreis und schnitt ihn ab.
       ? <span aria-hidden data-state="partial" className="inline-block h-[9px] w-[9px] shrink-0 translate-y-[1px] rounded-full border border-current text-fg-secondary" style={{ background: 'linear-gradient(90deg, currentColor 50%, transparent 50%)' }} />
@@ -283,11 +286,18 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
   const names = (codes: string[]) => codes.map((c) => markt(c)).join(', ');
   // Bei mehreren Maerkten steht unter jeder Zeile, wo die Freigabe gilt und
   // wo nicht. Bei einem Markt sagt das der Haken allein.
-  const scope = (markets: string[]) => {
-    if (!several) return null;
+  // `viaArea`: fuer den Bereich freigegeben, die Leistung nicht einzeln
+  // bestaetigt — ein eigener Satz, nie unter "freigegeben" gemischt.
+  const scope = (markets: string[], viaArea: string[]) => {
+    if (!several) return viaArea.length ? t('matchBasis.cellAreaOnly') : null;
     if (markets.length === requested.length) return t('matchBasis.cellAll');
-    if (markets.length === 0) return t('matchBasis.cellNone');
-    return t('matchBasis.cellSome', { covered: names(markets), missing: names(requested.filter((m) => !markets.includes(m))) });
+    const none = requested.filter((m) => !markets.includes(m) && !viaArea.includes(m));
+    if (markets.length === 0 && viaArea.length === 0) return t('matchBasis.cellNone');
+    return [
+      markets.length ? t('matchBasis.partApproved', { markets: names(markets) }) : null,
+      viaArea.length ? t('matchBasis.partArea', { markets: names(viaArea) }) : null,
+      none.length ? t('matchBasis.partNone', { markets: names(none) }) : null,
+    ].filter(Boolean).join(' ');
   };
   const unverified = basis.unverified ?? [];
 
@@ -303,11 +313,14 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
       </ul>
       <ul className="flex flex-col gap-1.5">
         {basis.items.map((it) => {
+          const viaArea = it.area_markets ?? [];
           const full = requested.length > 0 && it.markets.length === requested.length;
           const partial = !full && it.markets.length > 0;
-          const where = scope(it.markets);
+          // Nur ueber den Bereich: offener Punkt — kein Haken, kein Strich.
+          const open = !full && !partial && viaArea.length > 0;
+          const where = scope(it.markets, viaArea);
           return (
-            <Row key={`${it.area}:${it.card ?? ''}:${it.option ?? ''}`} hit={full} partial={partial}>
+            <Row key={`${it.area}:${it.card ?? ''}:${it.option ?? ''}`} hit={full} partial={partial} open={open}>
               {it.kind === 'service' && it.card && it.option
                 ? t('matchBasis.service', { area: label(it.area), service: qAnswerLabel(t, it.card, it.option, 'home:') })
                 : label(it.area)}

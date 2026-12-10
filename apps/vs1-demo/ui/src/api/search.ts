@@ -86,6 +86,9 @@ export interface MatchItem {
   card?: string;
   option?: string;
   markets: string[];
+  /** Nur bei 'service': Maerkte mit Freigabe fuer den Bereich, aber nicht
+   *  fuer diese Leistung. */
+  area_markets?: string[];
 }
 
 export interface PriceRange {

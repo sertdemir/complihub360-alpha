@@ -320,9 +320,12 @@
     "service": "{{area}}: {{service}}",
     "cellAll": "In allen Ihren Märkten",
     "cellNone": "In Ihren Märkten nicht freigegeben",
-    "cellSome": "Freigegeben: {{covered}}. Nicht freigegeben: {{missing}}.",
     "unverifiedTitle": "Nicht einzeln geprüft",
-    "unverifiedSub": "Für diese Angaben ist bei uns noch keine einzeln freigegebene Leistung hinterlegt. Sie zählen weder als abgedeckt noch als Lücke. Ob diese Fachperson sie übernimmt, klären Sie im Gespräch."
+    "unverifiedSub": "Für diese Angaben ist bei uns noch keine einzeln freigegebene Leistung hinterlegt. Sie zählen weder als abgedeckt noch als Lücke. Ob diese Fachperson sie übernimmt, klären Sie im Gespräch.",
+    "cellAreaOnly": "Für den Bereich freigegeben. Diese Leistung ist nicht einzeln bestätigt.",
+    "partApproved": "Freigegeben: {{markets}}.",
+    "partArea": "Nur für den Bereich freigegeben, Leistung nicht einzeln bestätigt: {{markets}}.",
+    "partNone": "Nicht freigegeben: {{markets}}."
   },
   "snapshot": {
     "fallbackTitle": "Ihre Risk Map",

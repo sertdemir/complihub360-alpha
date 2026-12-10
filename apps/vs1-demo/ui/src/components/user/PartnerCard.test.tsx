@@ -157,7 +157,8 @@ describe('MatchBasis · je Leistung und Markt', () => {
     expect(rows[0].textContent).toContain('matchBasis.cellAll');
     expect(rows[1].querySelector('[data-state="partial"]')).not.toBeNull();
     expect(rows[1].textContent).not.toContain('✓');
-    expect(rows[1].textContent).toContain('matchBasis.cellSome');
+    expect(rows[1].textContent).toContain('matchBasis.partApproved');
+    expect(rows[1].textContent).toContain('matchBasis.partNone');
     expect(rows[2].textContent).toContain('–');
     expect(rows[2].textContent).toContain('matchBasis.cellNone');
   });
@@ -168,6 +169,22 @@ describe('MatchBasis · je Leistung und Markt', () => {
     expect(box.textContent).toContain('q_T01_review_and_advice');
     expect(box.textContent).toContain('matchBasis.unverifiedSub');
     expect(box.textContent).not.toContain('✓');
+  });
+
+  it('Bereichsfreigabe ohne bestaetigte Leistung: eigener Zustand, kein Haken und kein Strich', () => {
+    const item = { kind: 'service' as const, area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: [], area_markets: ['DE'] };
+    const { unmount } = render(<MatchBasis basis={{ ...basis, items: [item], unverified: [] }} />);
+    let row = screen.getByTestId('match-basis').querySelectorAll('ul')[1].querySelector('li')!;
+    expect(row.querySelector('[data-state="unconfirmed"]')).not.toBeNull();
+    expect(row.textContent).not.toContain('✓');
+    expect(row.textContent).toContain('matchBasis.partArea');
+    expect(row.textContent).toContain('matchBasis.partNone');
+    unmount();
+    // Ein Markt: der Satz steht ohne Laenderliste.
+    render(<MatchBasis basis={{ ...basis, markets_requested: ['DE'], markets_covered: ['DE'], items: [item], unverified: [] }} />);
+    row = screen.getByTestId('match-basis').querySelectorAll('ul')[1].querySelector('li')!;
+    expect(row.textContent).toContain('matchBasis.cellAreaOnly');
+    expect(row.querySelector('[data-state="unconfirmed"]')).not.toBeNull();
   });
 
   it('ein Markt: kein Zusatz unter der Zeile, der Haken sagt es allein', () => {
