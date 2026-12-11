@@ -60,7 +60,14 @@ describe('domain cards · Question Bank v1.0', () => {
     const ids = (area: string, sel: string[]) => domainStepsFor(area, new Set(sel)); 
     expect(ids('corporate-structure', [qAnswerId('C01', 'new_company_formation')])).toContain('q_C05');
     expect(ids('corporate-structure', [qAnswerId('C01', 'new_company_formation')])).not.toContain('q_C06');
-    expect(ids('corporate-structure', [qAnswerId('C01', 'new_company_formation'), qAnswerId('C05', 'companies_or_organizations')])).toContain('q_C06');
+    // C06 braucht Inhabertyp UND ein bestaetigtes Gruendungsland (Befund 11.12.2026).
+    expect(ids('corporate-structure', [qAnswerId('C01', 'new_company_formation'), qAnswerId('C05', 'companies_or_organizations')])).not.toContain('q_C06');
+    expect(ids('corporate-structure', [qAnswerId('C01', 'new_company_formation'), qAnswerId('C05', 'companies_or_organizations'), qAnswerId('C02', 'not_decided_yet')])).not.toContain('q_C06');
+    expect(ids('corporate-structure', [qAnswerId('C01', 'new_company_formation'), qAnswerId('C05', 'companies_or_organizations'), 'q_C02:@DE'])).toContain('q_C06');
+    // C15 nur, wenn feststeht, dass eine Gesellschaft geschlossen wird.
+    expect(ids('corporate-structure', [qAnswerId('C01', 'close_a_company'), qAnswerId('C14', 'a_company')])).toContain('q_C15');
+    expect(ids('corporate-structure', [qAnswerId('C01', 'close_a_company'), qAnswerId('C14', 'not_sure')])).not.toContain('q_C15');
+    expect(ids('corporate-structure', [qAnswerId('C01', 'close_a_company'), qAnswerId('C14', 'a_branch_or_local_registration')])).not.toContain('q_C15');
     expect(ids('corporate-structure', [qAnswerId('C01', 'new_company_formation'), qAnswerId('C05', 'not_decided_yet')])).not.toContain('q_C06');
     expect(ids('tax-vat', [qAnswerId('T01', 'tax_registration'), qAnswerId('T03', 'vat_gst')])).not.toContain('q_T10');
     expect(ids('tax-vat', [qAnswerId('T01', 'tax_registration'), qAnswerId('T03', 'business_income_tax')])).toContain('q_T10');
@@ -69,7 +76,7 @@ describe('domain cards · Question Bank v1.0', () => {
   it('a follow-up points at an earlier card of the same area and at answers that exist', () => {
     const seen = new Map<string, (typeof DOMAIN_CARDS)[number]>();
     for (const c of DOMAIN_CARDS) {
-      for (const w of conditionsOf(c)) {
+      for (const w of [...conditionsOf(c), ...(c.also ? [c.also] : [])]) {
         const src = seen.get(w.card);
         expect(src?.area, c.id).toBe(c.area);
         for (const o of w.any) expect(src!.options, `${c.id} → ${o}`).toContain(o);

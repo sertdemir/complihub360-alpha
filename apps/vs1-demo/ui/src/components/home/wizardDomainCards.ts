@@ -32,7 +32,8 @@ export type DomainArea =
 /** Eine Laenderantwort einer Laenderfrage: `@` und der Laendercode. */
 export const isCountryOption = (o: string): boolean => /^@[A-Z]{2}$/.test(o);
 
-export type DomainCondition = { card: string; any: readonly string[] };
+/** `country`: erfuellt, sobald bei `card` (einer Laenderfrage) ein Land gewaehlt ist. */
+export type DomainCondition = { card: string; any: readonly string[]; country?: true };
 
 export type DomainCard = {
   /** Frage-ID der Question Bank. */
@@ -51,6 +52,8 @@ export type DomainCard = {
    *  ist. Mehrere Bedingungen gelten als ODER (D06). null: sie gehoert fest
    *  zum Bereich. */
   when: DomainCondition | readonly DomainCondition[] | null;
+  /** Muss zusaetzlich zu `when` gelten (UND). C06: Inhabertyp UND Gruendungsland. */
+  also?: DomainCondition;
   /** Laenderfrage: neben `options` (Antworten ohne Land) sind Laender waehlbar,
    *  gespeichert als `@<Code>` (z. B. `@DE`). */
   countries?: true;
@@ -107,7 +110,7 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   { id: 'C02', area: 'corporate-structure', single: false, options: ['need_advice_on_where_to_establish', 'not_decided_yet'], exclusive: ['need_advice_on_where_to_establish', 'not_decided_yet'], when: { card: 'C01', any: ['new_company_formation'] }, countries: true },
   { id: 'C04', area: 'corporate-structure', single: false, options: ['not_decided_yet'], exclusive: ['not_decided_yet'], when: { card: 'C02', any: ['need_advice_on_where_to_establish', 'not_decided_yet'] }, countries: true },
   { id: 'C05', area: 'corporate-structure', single: true, options: ['individuals_one_or_more_people', 'companies_or_organizations', 'both_individuals_and_organizations', 'not_decided_yet'], exclusive: [], when: { card: 'C01', any: ['new_company_formation'] } },
-  { id: 'C06', area: 'corporate-structure', single: true, options: ['yes', 'no', 'not_sure'], exclusive: [], when: { card: 'C05', any: ['individuals_one_or_more_people', 'companies_or_organizations', 'both_individuals_and_organizations'] } },
+  { id: 'C06', area: 'corporate-structure', single: true, options: ['yes', 'no', 'not_sure'], exclusive: [], when: { card: 'C05', any: ['individuals_one_or_more_people', 'companies_or_organizations', 'both_individuals_and_organizations'] }, also: { card: 'C02', any: [], country: true } },
   { id: 'C07', area: 'corporate-structure', single: false, options: ['need_advice_on_where_to_register', 'not_decided_yet'], exclusive: ['need_advice_on_where_to_register', 'not_decided_yet'], when: { card: 'C01', any: ['register_an_existing_company_in'] }, countries: true },
   { id: 'C08', area: 'corporate-structure', single: true, options: ['not_started', 'in_progress', 'already_registered', 'not_sure'], exclusive: ['not_sure'], when: { card: 'C01', any: ['register_an_existing_company_in'] } },
   { id: 'C09', area: 'corporate-structure', single: false, options: ['registered_name_or_address', 'ownership_or_shares', 'directors_or_management', 'company_type_or_structure', 'other_company_details', 'not_sure'], exclusive: ['not_sure'], when: { card: 'C01', any: ['update_company_details_or_structure'] } },
@@ -116,7 +119,7 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   { id: 'C12', area: 'corporate-structure', single: false, options: ['late_or_missed_filing', 'incorrect_or_rejected_filing', 'notice_or_penalty', 'not_sure'], exclusive: ['not_sure'], when: { card: 'C11', any: ['resolve_a_filing_issue'] } },
   { id: 'C13', area: 'corporate-structure', single: true, options: ['registered_address', 'registered_agent', 'both', 'not_sure'], exclusive: [], when: { card: 'C10', any: ['registered_address_or_agent_services'] } },
   { id: 'C14', area: 'corporate-structure', single: true, options: ['a_company', 'a_branch_or_local_registration', 'not_sure'], exclusive: ['not_sure'], when: { card: 'C01', any: ['close_a_company'] } },
-  { id: 'C15', area: 'corporate-structure', single: true, options: ['yes', 'no', 'not_sure'], exclusive: [], when: { card: 'C14', any: ['a_company', 'not_sure'] } },
+  { id: 'C15', area: 'corporate-structure', single: true, options: ['yes', 'no', 'not_sure'], exclusive: [], when: { card: 'C14', any: ['a_company'] } },
   { id: 'R01', area: 'product-compliance', single: false, options: ['review_and_advice', 'testing_certification_and_approvals', 'product_registrations_and_compliance_documents', 'labels_warnings_and_instructions', 'responsible_person_local_representative', 'product_issue_notice_or_recall', 'not_sure'], exclusive: ['not_sure'], when: null },
   { id: 'R02', area: 'product-compliance', single: false, options: ['electrical_or_electronic_products', 'batteries', 'toys_or_children_s_products', 'cosmetics_or_personal_care', 'food_drinks_or_supplements', 'clothing_textiles_or_footwear', 'household_products_or_furniture', 'chemicals_or_cleaning_products', 'machinery_or_industrial_products', 'medical_or_healthcare_products', 'other_products', 'not_sure'], more: ['household_products_or_furniture', 'chemicals_or_cleaning_products', 'machinery_or_industrial_products', 'medical_or_healthcare_products', 'other_products'], exclusive: ['not_sure'], when: { card: 'R01', any: ['review_and_advice', 'testing_certification_and_approvals', 'product_registrations_and_compliance_documents', 'labels_warnings_and_instructions', 'responsible_person_local_representative', 'product_issue_notice_or_recall'] } },
   { id: 'R03', area: 'product-compliance', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'R01', any: ['review_and_advice', 'testing_certification_and_approvals', 'product_registrations_and_compliance_documents', 'labels_warnings_and_instructions', 'responsible_person_local_representative', 'product_issue_notice_or_recall'] }, countries: true },
@@ -224,7 +227,9 @@ export function domainStepsFor(area: string, selected: ReadonlySet<string>): QSt
   for (const c of DOMAIN_CARDS) {
     if (c.area !== area) continue;
     const ws = conditionsOf(c);
-    if (!ws.length || ws.some((w) => asked.has(w.card) && w.any.some((o) => selected.has(qAnswerId(w.card, o))))) asked.add(c.id);
+    const holds = (w: DomainCondition) => asked.has(w.card) && (w.any.some((o) => selected.has(qAnswerId(w.card, o)))
+      || (!!w.country && [...selected].some((id) => id.startsWith(qAnswerId(w.card, '@')))));
+    if ((!ws.length || ws.some(holds)) && (!c.also || holds(c.also))) asked.add(c.id);
   }
   return [...asked].map(qStep);
 }
