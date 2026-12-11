@@ -2562,10 +2562,19 @@
       "main": "Main markets",
       "footNote": "Used only for this answer — your markets stay as they are.",
       "header": "Countries",
-      "count": "{{selected}} selected · {{total}} countries"
+      "count": "{{selected}} selected · {{total}} countries",
+      "apply_one": "Apply selected country",
+      "apply_other": "Apply selected countries"
     },
     "allOthers": "All other countries",
-    "allOthersNote": "We don’t assess these yet. You can still add them: they stay in your request and your Risk Map marks them as not covered."
+    "allOthersNote": "We don’t assess these yet. You can still add them: they stay in your request and your Risk Map marks them as not covered.",
+    "leave": {
+      "title": "Your selection has not been applied yet.",
+      "body": "Apply the selected countries or discard the selection.",
+      "apply": "Apply",
+      "discard": "Discard",
+      "stay": "Keep choosing"
+    }
   },
   "countryInfo": {
     "header": "Market",

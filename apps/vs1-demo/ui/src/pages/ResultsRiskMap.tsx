@@ -1491,6 +1491,13 @@ export function ResultsRiskMap() {
                   <LimitedCoverageCard coverage={searchData.coverage} asGuest onReviewMatch={() => setSaveOpen(true)} />
                 )}
                 </div>
+                {/* Beta-Feedback 2026-12-11: die Zeile darueber nennt alle Treffer,
+                    der Teaser zeigt drei. Die Differenz steht da, statt zu fehlen. */}
+                {anonProviders.length > 3 && (
+                  <p data-testid="teaser-shown" className="mt-3 text-body-xs text-fg-secondary">
+                    {t('partners.shown', { shown: 3, count: anonProviders.length })}
+                  </p>
+                )}
               </>
             )}
           </div>

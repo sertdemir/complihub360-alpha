@@ -86,7 +86,8 @@
     "unlocked": "Eşleşmeler kaydedildi",
     "unlockCta": "En iyi eşleşmelerinizi ücretsiz bir hesapla görün",
     "match": "{{pct}} uyum",
-    "requestQuote": "Teklif isteyin"
+    "requestQuote": "Teklif isteyin",
+    "shown": "{{count}} eşleşmeden {{shown}} tanesi gösteriliyor. Diğerlerini ücretsiz bir hesapla görebilirsiniz."
   },
   "cta": {
     "title": "Bu haritayı kaydedin. Eşleşmelerinizi saklayın.",

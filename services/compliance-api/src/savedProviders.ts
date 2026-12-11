@@ -1,3 +1,4 @@
+import { visibleServiceName } from './serviceCatalog.js';
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { structuredLog } from "@complihub360/types";
 import { supabaseApi } from "./supabase.js";
@@ -84,7 +85,7 @@ export function buildSavedList(
         const view = views.get(row.provider_key) ?? [];
         if (!p || !view.length) return { available: false, public_ref: p?.public_ref ?? null, saved_at: row.created_at };
         const areas = [...new Set(view.map((r: any) => r.area_code).filter(Boolean) as string[])].sort();
-        const specializations = [...new Set(view.map((r: any) => r.service_name).filter(Boolean) as string[])].sort();
+        const specializations = [...new Set(view.map((r: any) => visibleServiceName(r)).filter(Boolean) as string[])].sort();
         const region = typeof p.region === 'string' ? maskIdentity(p.region, identityCtx(p)) : null;
         const title = publicTitle(i++, areas.map((a) => labels.get(a) ?? a), region);
         return {

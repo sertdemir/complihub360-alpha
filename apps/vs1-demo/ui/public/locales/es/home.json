@@ -2562,10 +2562,19 @@
       "main": "Mercados principales",
       "footNote": "Solo se usa para esta respuesta: sus mercados no cambian.",
       "header": "Países",
-      "count": "{{selected}} seleccionados · {{total}} países"
+      "count": "{{selected}} seleccionados · {{total}} países",
+      "apply_one": "Aplicar el país seleccionado",
+      "apply_other": "Aplicar los países seleccionados"
     },
     "allOthers": "Todos los demás países",
-    "allOthersNote": "Aún no los evaluamos. Puede añadirlos igualmente: permanecen en su solicitud y su Risk Map los marca como no cubiertos."
+    "allOthersNote": "Aún no los evaluamos. Puede añadirlos igualmente: permanecen en su solicitud y su Risk Map los marca como no cubiertos.",
+    "leave": {
+      "title": "Su selección aún no se ha aplicado.",
+      "body": "Aplique los países seleccionados o descarte la selección.",
+      "apply": "Aplicar",
+      "discard": "Descartar",
+      "stay": "Seguir eligiendo"
+    }
   },
   "countryInfo": {
     "header": "Mercado",

@@ -86,7 +86,8 @@
     "unlocked": "Matches gespeichert",
     "unlockCta": "Meine besten Matches mit kostenlosem Konto ansehen",
     "match": "{{pct}} Übereinstimmung",
-    "requestQuote": "Angebot anfordern"
+    "requestQuote": "Angebot anfordern",
+    "shown": "{{shown}} von {{count}} Treffern angezeigt. Die übrigen sehen Sie mit einem kostenlosen Konto."
   },
   "cta": {
     "title": "Karte speichern. Treffer behalten.",

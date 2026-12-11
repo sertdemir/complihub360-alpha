@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { catalogFrom, SERVICE_KEYWORDS, type CategoryRow } from '../serviceCatalog.js';
+import { catalogFrom, visibleServiceName, SERVICE_KEYWORDS, type CategoryRow } from '../serviceCatalog.js';
 
 // ─── Leistungskatalog fuer die Auswahl (Befund P01, 28.11.2026) ──────────────
 // Die Auswahl zeigt Namen, gespeichert wird der Katalogcode. Suchbegriffe
@@ -57,5 +57,20 @@ describe('Suchbegriffe', () => {
             expect(words.filter((w) => w !== w.toLowerCase()), code).toEqual([]);
             expect(new Set(words).size, code).toBe(words.length);
         }
+    });
+});
+
+describe('visibleServiceName · nie ein Code in der Oberflaeche', () => {
+    const labels = new Map([['tax-vat.returns', 'VAT returns']]);
+    it('laesst einen echten Namen stehen', () => {
+        expect(visibleServiceName({ service_name: 'EU VAT filing', service_code: 'tax-vat.returns' }, labels)).toBe('EU VAT filing');
+    });
+    it('ersetzt einen Namen, der nur den Code wiederholt, durch die Bezeichnung der Taxonomie', () => {
+        expect(visibleServiceName({ service_name: 'tax-vat.returns', service_code: 'tax-vat.returns' }, labels)).toBe('VAT returns');
+    });
+    it('laesst den Eintrag fallen, wenn es keine lesbare Bezeichnung gibt', () => {
+        expect(visibleServiceName({ service_name: 'tax-vat.returns', service_code: 'tax-vat.returns' })).toBeNull();
+        expect(visibleServiceName({ service_name: 'epr.take-back', service_code: 'other' }, labels)).toBeNull();
+        expect(visibleServiceName({ service_name: '', service_code: 'tax-vat.returns' }, new Map([['tax-vat.returns', 'tax-vat.returns']]))).toBeNull();
     });
 });

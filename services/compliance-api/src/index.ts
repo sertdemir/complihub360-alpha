@@ -23,7 +23,7 @@ import { handleAuthAdopt } from "./adoption.js";
 import { handleDashboard, focusDomainsFor } from "./dashboard.js";
 import { checkMarketRequest, mergeMarketRequest } from "./marketRequests.js";
 import { handleContact, resendSender, contactRateLimited } from "./contact.js";
-import { handleServiceCatalog } from "./serviceCatalog.js";
+import { handleServiceCatalog, visibleServiceName } from "./serviceCatalog.js";
 import { handleProviderInvites, applicationRowOf, supabaseUserCreator, INVITE_PUBLIC_ROUTES } from "./providerInvites.js";
 import { hostedAuthConfigured, signState, verifyState, authUrl, exchangeCode, revokeGrant, settingsUrl } from "./nylasAuth.js";
 import { notify, notifyProviderMembers, handleNotificationsList, handleNotificationsRead } from "./notifications.js";
@@ -206,10 +206,23 @@ function maskDossier(p: any) {
 }
 
 /** Freigegebene Bereichs- und Leistungsnamen eines Anbieters aus der View. */
-function approvedNamesOf(rows: any[]): { areas: string[]; services: string[] } {
+function approvedNamesOf(rows: any[], serviceLabels?: ReadonlyMap<string, string>): { areas: string[]; services: string[] } {
     const areas = new Set<string>(); const services = new Set<string>();
-    for (const r of rows) { if (r.area_code) areas.add(r.area_code); if (r.service_name) services.add(r.service_name); }
+    for (const r of rows) {
+        if (r.area_code) areas.add(r.area_code);
+        const name = visibleServiceName(r, serviceLabels);
+        if (name) services.add(name);
+    }
     return { areas: [...areas], services: [...services].sort() };
+}
+
+/** Bezeichnung je Leistungscode aus der Taxonomie — fuer Zeilen, deren Name
+ *  nur den Code wiederholt (visibleServiceName). */
+async function serviceLabelMap(): Promise<Map<string, string>> {
+    const out = new Map<string, string>();
+    const cats = (await supabaseApi.select('service_categories', {}, { limit: 500 })) as any[];
+    for (const c of cats) if (c.parent_code != null && c.code && c.label_en) out.set(c.code, c.label_en);
+    return out;
 }
 
 /** Bereichsname aus der Taxonomie; faellt auf den Code zurueck. */
@@ -1135,7 +1148,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     : [];
                 const revealed = ownBookings.some((b: any) => b.identity_revealed === true);
                 const reg = await visibilityRegister();
-                const { areas, services: specializations } = approvedNamesOf(view);
+                const { areas, services: specializations } = approvedNamesOf(view, await serviceLabelMap());
                 const labels = await areaLabels(areas);
                 const evidence = (await supabaseApi.select('provider_evidence', { provider_key: providerKey }, { limit: 200 })) as any[];
                 const { required, usable } = depthFor(view, evidence);
@@ -3679,6 +3692,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // die Zuordnung lebt in `service_categories`, an einer Stelle.
                 const approvedAreas = new Map<string, Set<string>>();
                 const approvedNames = new Map<string, Set<string>>();
+                const serviceLabels = matchable.length ? await serviceLabelMap() : new Map<string, string>();
                 for (const row of matchable) {
                     const key = row.provider_key as string;
                     if (!approvedAreas.has(key)) {
@@ -3686,7 +3700,8 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         approvedNames.set(key, new Set<string>());
                     }
                     if (row.area_code) approvedAreas.get(key)!.add(row.area_code);
-                    if (row.service_name) approvedNames.get(key)!.add(row.service_name);
+                    const visibleName = visibleServiceName(row, serviceLabels);
+                    if (visibleName) approvedNames.get(key)!.add(visibleName);
                 }
 
                 // Bewertung, Reaktionszeit und Region haengen weiter am Anbieter,
