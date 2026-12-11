@@ -1,4 +1,4 @@
-import { PAGE_TITLE } from '../../components/ui/PageHeader';
+import { PAGE_TITLE, SECTION_TITLE } from '../../components/ui/PageHeader';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -222,7 +222,7 @@ function DomainView({ slug }: { slug: DomainSlug }) {
               {/* 2C · Matrix Pflicht × Markt */}
               {data && !empty && (
                 <section className="mt-0">
-                  <h2 className="mb-3 text-body-md font-bold text-fg">
+                  <h2 className={`mb-3 ${SECTION_TITLE}`}>
                     {t('domainPage.matrixTitle')} <span className="text-fg-brand">{open.length}</span>
                   </h2>
                   <div className="overflow-x-auto rounded-xl border border-stroke-subtle bg-surface px-[18px] py-3.5 shadow-[0_1px_2px_rgba(11,21,18,0.04),0_8px_24px_-18px_rgba(11,21,18,0.12)]">

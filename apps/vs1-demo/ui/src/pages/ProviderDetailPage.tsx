@@ -16,6 +16,7 @@ import { AnonNotice, RankBasis } from '../components/user/PartnerCard';
 import { loadProviderContext, type ContextDuty, type ProviderContext } from '../lib/providerContext';
 import { DOMAINS } from '../lib/domains';
 import { SLUG_TO_I18N } from './user/AnfragenTab';
+import { SECTION_TITLE } from '../components/ui/PageHeader';
 
 // ─── Partnerseite ────────────────────────────────────────────────────────────
 // Canvas "Partnerseite", Nutzer-Wahl 2026-09-15 (1B · 2C · 3B · 4C · 5B · 6B).
@@ -425,7 +426,7 @@ function Matrix({ ctx, covered }: { ctx: ProviderContext | null; covered: Set<st
   if (!ctx) {
     return (
       <section>
-        <h2 className="mb-3 text-body-md font-bold text-fg">{t('detail.matrixTitle')}</h2>
+        <h2 className={`mb-3 ${SECTION_TITLE}`}>{t('detail.matrixTitle')}</h2>
         <div className={`${CARD} px-[18px] py-5`}>
           <p className="text-body-xs leading-relaxed text-fg-tertiary">{t('detail.matrixNoContext')}</p>
         </div>
@@ -438,7 +439,7 @@ function Matrix({ ctx, covered }: { ctx: ProviderContext | null; covered: Set<st
 
   return (
     <section>
-      <h2 className="mb-3 text-body-md font-bold text-fg">
+      <h2 className={`mb-3 ${SECTION_TITLE}`}>
         {t('detail.matrixTitle')}{' '}
         <span className="text-fg-brand">{t('detail.matrixCovered', { covered: coveredCount, total: markets.length, count: markets.length })}</span>
       </h2>
@@ -502,7 +503,7 @@ function Dossier({ p, ctx, covered }: { p: ProviderDetail; ctx: ProviderContext 
 
   return (
     <section>
-      <h2 className="mb-3 text-body-md font-bold text-fg">{t('detail.dossierTitle')}</h2>
+      <h2 className={`mb-3 ${SECTION_TITLE}`}>{t('detail.dossierTitle')}</h2>
       <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
         {/* Leistungen */}
         <div className={`${CARD} p-5`}>
@@ -623,7 +624,7 @@ function Packages({ p }: { p: ProviderDetail }) {
   const money = (v: number | null, cur: string | null) => v == null ? '—' : new Intl.NumberFormat(locale, { style: 'currency', currency: cur || 'EUR', maximumFractionDigits: 0 }).format(v);
   return (
     <section>
-      <h2 className="mb-1 text-body-md font-bold text-fg">{t('detail.pricingTitle')}</h2>
+      <h2 className={`mb-1 ${SECTION_TITLE}`}>{t('detail.pricingTitle')}</h2>
       <p className="mb-3 text-body-3xs text-fg-tertiary">
         {t('detail.billing')}: {t(`snapshot.billing.${p.billing_model}`)} · {t('detail.pricingSub')}
       </p>
@@ -674,7 +675,7 @@ function Reviews({ data, p, confirm, locale }: {
 
   return (
     <section>
-      <h2 className="mb-3 text-body-md font-bold text-fg">
+      <h2 className={`mb-3 ${SECTION_TITLE}`}>
         {t('detail.reviewsTitle')}{' '}
         {data && data.count > 0 && <span className="text-fg-brand">{data.count}</span>}
       </h2>

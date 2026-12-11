@@ -1,4 +1,4 @@
-import { START_TITLE } from '../../components/ui/PageHeader';
+import { START_TITLE, SECTION_TITLE } from '../../components/ui/PageHeader';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { CalendarPlus, Compass } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -427,7 +427,7 @@ export function UserHomePage() {
                   falsch. Bereiche ueberschneiden sich nicht. */}
               <div className={CARD + ' p-6'}>
                 <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <h2 className="text-body-md font-bold text-fg">
+                  <h2 className={SECTION_TITLE}>
                     {chartView === 'markets' ? t('home.dutiesByMarket') : t('home.dutiesByArea')}
                   </h2>
                   <span className="order-last flex basis-full gap-1.5 sm:order-none sm:ml-2 sm:basis-auto">
