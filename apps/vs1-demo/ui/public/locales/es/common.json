@@ -1509,7 +1509,7 @@
       "log-intrastat": "Declaraciones Intrastat",
       "mktg-consent": "Consentimiento de marketing (opt-in)",
       "mktg-health-claims": "Declaraciones de salud",
-      "monitor-kyb": "Know Your Business (KYB)",
+      "monitor-kyb": "Verificación de socios comerciales (Know Your Business)",
       "prod-epr": "Responsabilidad ampliada del productor (EPR)",
       "prod-epr-system-participation": "Contrato de participación en un sistema para envases",
       "prod-epr-volume-reporting": "Declaración de cantidades de envases",
@@ -1614,6 +1614,9 @@
       },
       "tax-vat-registration": {
         "US": "Sales tax de EE. UU. (nivel estatal)"
+      },
+      "corp-registration": {
+        "formation": "Constituir su empresa"
       }
     }
   },

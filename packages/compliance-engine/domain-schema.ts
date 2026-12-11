@@ -235,7 +235,7 @@ export const DomainTemplateLibrary: Record<ComplianceDomain, ComplianceSubdomain
     [ComplianceDomain.ONGOING_MONITORING]: [
         {
             id: 'monitor-kyb',
-            label: 'Know Your Business (KYB)',
+            label: 'Verifying business partners (Know Your Business)',
             description: 'Ongoing verification of business partners and beneficial owners.',
             triggerTags: ['b2b', 'finance', 'high_value'],
             applicableBusinessModels: ['SAAS_SUBSCRIPTION', 'AGENCY', 'MARKETPLACE_SELLER'],

@@ -1509,7 +1509,7 @@
       "log-intrastat": "Intrastat Declarations",
       "mktg-consent": "Marketing Consent (Opt-in)",
       "mktg-health-claims": "Health & Medical Claims",
-      "monitor-kyb": "Know Your Business (KYB)",
+      "monitor-kyb": "Verifying business partners (Know Your Business)",
       "prod-epr": "Extended Producer Responsibility (EPR)",
       "prod-epr-system-participation": "System participation contract for packaging",
       "prod-epr-volume-reporting": "Packaging volume reporting",
@@ -1614,6 +1614,9 @@
       },
       "tax-vat-registration": {
         "US": "US Sales Tax (state level)"
+      },
+      "corp-registration": {
+        "formation": "Set up your company"
       }
     }
   },

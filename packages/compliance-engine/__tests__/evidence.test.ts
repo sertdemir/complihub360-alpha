@@ -847,3 +847,85 @@ describe('German packaging EPR: the follow-up answers at the row (decision table
   });
 
 });
+
+// ─── Beta-Feedback 11.12.2026: Relevanzfilter, Marktplatz, Gruendung ─────────
+describe('relevance filter, marketplace and planned formation (Beta feedback 11.12.2026)', () => {
+  const rows = (a: { country?: string; markets: string[]; details: Record<string, unknown> }) => {
+    const ph = countryPhases(a);
+    const phase: Record<string, 'current' | 'planned'> = {};
+    for (const c of [...ph.current, ...ph.planned]) phase[c] = ph.current.includes(c) ? 'current' : 'planned';
+    for (const c of ph.seat) phase[c] ??= 'current';
+    return generateRelevantSubdomains({
+      countries: Object.keys(phase) as never, focusDomains: Object.values(ComplianceDomain), facts: factsFromAnswers(a),
+      perCountry: { phase, factsFor: (cs) => factsFromAnswers(a, cs), row: answeredQuestions(a.details), seat: ph.seat },
+    });
+  };
+  const GOODS = ['prod-safety', 'prod-epr', 'prod-packaging-conformity', 'env-batteries-epr', 'env-weee-registration', 'env-reach-substances', 'log-eori', 'log-customs-classification', 'log-intrastat'];
+  const ids = (rs: ReturnType<typeof rows>) => new Set(rs.map((r) => r.id));
+
+  it.each([['digital'], ['services'], ['digital', 'services']])('offering %s only: no packaging, battery, WEEE or customs row', (...offering) => {
+    const got = ids(rows({ markets: ['DE'], details: { offering, customers: 'consumers', channels: ['own-site', 'marketplaces'] } }));
+    for (const id of GOODS) expect(got.has(id), id).toBe(false);
+    // Was nicht an Ware haengt, bleibt.
+    expect(got.has('tax-vat-registration')).toBe(true);
+  });
+
+  it('physical or mixed offering keeps the goods rows; an undecided offering keeps them open', () => {
+    for (const offering of [['physical'], ['physical', 'digital']]) {
+      const got = ids(rows({ markets: ['DE'], details: { offering, customers: 'consumers', channels: ['own-site'] } }));
+      expect(got.has('log-customs-classification'), offering.join()).toBe(true);
+      expect(got.has('prod-safety'), offering.join()).toBe(true);
+    }
+    const undecided = rows({ markets: ['DE'], details: { offering: ['digital', 'deciding'], customers: 'consumers', channels: ['own-site'] } });
+    const customs = undecided.find((r) => r.id === 'log-customs-classification')!;
+    expect(customs.evidence.state).toBe('open');
+    expect(customs.evidence.decides).toContain('physical_goods');
+  });
+
+  it('selling on marketplaces is not operating one', () => {
+    const seller = factsFromAnswers({ markets: ['DE'], details: { offering: ['digital'], channels: ['marketplaces'] } });
+    expect(seller.marketplace_operator).toBe(false);
+    // Der Marktplatzkanal allein macht keinen Warenfall.
+    expect(seller.physical_goods).toBe(false);
+    expect(factsFromAnswers({ markets: ['DE'], details: { channels: ['operating', 'own-site'] } }).marketplace_operator).toBe(true);
+    for (const channels of [[], ['own-site', 'deciding'], ['not-sure']]) {
+      expect(factsFromAnswers({ markets: ['DE'], details: { channels } }).marketplace_operator, channels.join()).toBeUndefined();
+    }
+  });
+
+  it('the operator row: likely for operators, absent for sellers, open while undecided', () => {
+    const kyb = (channels: string[]) => rows({ markets: ['DE'], details: { offering: ['digital'], customers: 'businesses', channels } }).filter((r) => r.id === 'monitor-kyb');
+    expect(kyb(['marketplaces', 'own-site'])).toHaveLength(0);
+    const operator = kyb(['operating']);
+    expect(operator).toHaveLength(1);
+    expect(operator[0].evidence.supports).toContain('marketplace_operator');
+    // Der Betrieb allein bestaetigt nichts: der Umfang der Pruefungen ist offen.
+    expect([operator[0].evidence.state, operator[0].evidence.decides]).toEqual(['likely', ['partner_checks_scope']]);
+    expect(operator[0].label).toBe('Verifying business partners (Know Your Business)');
+    const undecided = kyb(['deciding']);
+    expect(undecided).toHaveLength(1);
+    expect(undecided[0].evidence.decides).toContain('marketplace_operator');
+  });
+
+  describe('planned formation', () => {
+    const founder = { markets: [], details: { situation: 'starting', establishment: ['not-yet'], plannedEstablishment: ['DE'], offering: ['services'], customers: 'businesses', channels: ['direct'] } };
+    it('"Set up your company" is a planned step, not an open check', () => {
+      const reg = rows(founder).filter((r) => r.id === 'corp-registration');
+      expect(reg).toHaveLength(1);
+      const r = reg[0];
+      expect([r.label, r.labelKey, r.phase, r.markets]).toEqual(['Set up your company', 'corp-registration.formation', 'planned', ['DE']]);
+      expect(r.evidence).toEqual({ state: 'likely', supports: ['planned_formation'], decides: ['legal_form_and_place'] });
+      // Ort und Rechtsform sind offen: kein konkreter Schritt, also weder
+      // Quelle noch Frist noch Bussgeld.
+      expect([r.source, r.scope, r.penalty, r.appliesFrom, r.sourceUrl]).toEqual([undefined, undefined, undefined, undefined, undefined]);
+    });
+    it('one row for several formation countries; a country without a plan keeps the register row', () => {
+      const two = rows({ ...founder, details: { ...founder.details, plannedEstablishment: ['DE', 'US'] } }).filter((r) => r.id === 'corp-registration');
+      expect(two.map((r) => [r.labelKey, r.markets])).toEqual([['corp-registration.formation', ['DE', 'US']]]);
+      const established = rows({ markets: ['DE'], details: { establishment: ['DE'], offering: ['services'], customers: 'businesses', channels: ['direct'] } }).filter((r) => r.id === 'corp-registration');
+      expect(established).toHaveLength(1);
+      expect(established[0].labelKey).toBeUndefined();
+      expect(established[0].label).toBe('Commercial Register');
+    });
+  });
+});

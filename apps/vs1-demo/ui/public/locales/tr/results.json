@@ -472,7 +472,8 @@
       "epr_system_service": "servis ambalajı sisteme katılım yükümlülüğüne tabidir. Açık olan yalnızca, tedarikçinizin teslim ettiği servis ambalajlarını bir sisteme zaten kaydettirip kaydettirmediğidir",
       "epr_micro_exception": "kendi markanızı taşıyan gönderim ambalajı için mikro işletmelere yönelik dar istisna geçerli; bu ambalaj için rol tedarikçidedir. Bu, ambalaj EPR’sinden genel bir muafiyet değildir",
       "epr_reg_in_place": "yanıtınıza göre bu, Almanya için zaten düzenlenmiş",
-      "epr_reg_handover": "başka bir sağlayıcı devralacak; o zamana kadar olduğu gibi kalır"
+      "epr_reg_handover": "başka bir sağlayıcı devralacak; o zamana kadar olduğu gibi kalır",
+      "planned_formation": "burada bir şirket kurmayı planlıyorsunuz"
     },
     "ask": {
       "consumer_sales": "tüketicilere satış yapıp yapmadığınız",
@@ -505,7 +506,9 @@
       "packaging_classification": "bu ambalajın, sisteme katılım yükümlülüğü olan ambalajlara ilişkin ZSVR kataloğunda nasıl sınıflandırıldığı",
       "shipping_same_packaging": "gönderim ambalajına ilişkin iki yanıtınızın aynı ambalajı tarif edip etmediği",
       "micro_enterprise_status": "işletmenizin AB tanımına göre mikro işletme sayılıp sayılmadığı",
-      "supplier_member_state": "kendi markanızı taşıyan gönderim ambalajının tedarikçisinin işletmenizle aynı AB üye devletinde yerleşik olup olmadığı"
+      "supplier_member_state": "kendi markanızı taşıyan gönderim ambalajının tedarikçisinin işletmenizle aynı AB üye devletinde yerleşik olup olmadığı",
+      "legal_form_and_place": "hukuki yapı ve şirketin tescil edileceği yer",
+      "partner_checks_scope": "hukukun pazaryerinizden satıcılar ve iş ortakları için hangi kontrolleri istediği"
     },
     "factPlanned": {
       "eu_market": "AB’ye satış yapmayı planlıyorsunuz"

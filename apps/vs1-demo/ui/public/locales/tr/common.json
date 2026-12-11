@@ -1509,7 +1509,7 @@
       "log-intrastat": "Intrastat beyanları",
       "mktg-consent": "Pazarlama izni (opt-in)",
       "mktg-health-claims": "Sağlık beyanları",
-      "monitor-kyb": "Know Your Business (KYB)",
+      "monitor-kyb": "İş ortaklarının doğrulanması (Know Your Business)",
       "prod-epr": "Genişletilmiş üretici sorumluluğu (EPR)",
       "prod-epr-system-participation": "Ambalajlar için sisteme katılım sözleşmesi",
       "prod-epr-volume-reporting": "Ambalaj miktarlarının bildirimi",
@@ -1614,6 +1614,9 @@
       },
       "tax-vat-registration": {
         "US": "ABD satış vergisi (eyalet düzeyi)"
+      },
+      "corp-registration": {
+        "formation": "Şirketinizi kurun"
       }
     }
   },

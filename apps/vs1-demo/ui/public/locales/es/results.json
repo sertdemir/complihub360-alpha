@@ -472,7 +472,8 @@
       "epr_system_service": "el envase de servicio está sujeto a participación en un sistema. Solo queda por aclarar si su proveedor ya ha registrado en un sistema los envases de servicio entregados",
       "epr_micro_exception": "a su embalaje de envío de marca propia se le aplica la excepción limitada para microempresas, por lo que el papel corresponde al proveedor. No es una exención general de la RAP de envases",
       "epr_reg_in_place": "según su respuesta, esto ya está resuelto para Alemania",
-      "epr_reg_handover": "otro proveedor debe asumirlo; hasta entonces se queda como está"
+      "epr_reg_handover": "otro proveedor debe asumirlo; hasta entonces se queda como está",
+      "planned_formation": "tiene previsto constituir aquí una empresa"
     },
     "ask": {
       "consumer_sales": "si vende a consumidores",
@@ -505,7 +506,9 @@
       "packaging_classification": "cómo se clasifica este envase en el catálogo de la ZSVR de envases sujetos a participación en un sistema",
       "shipping_same_packaging": "si sus dos respuestas sobre el embalaje de envío describen el mismo embalaje",
       "micro_enterprise_status": "si su empresa se considera microempresa según la definición de la UE",
-      "supplier_member_state": "si el proveedor de su embalaje de envío de marca propia tiene su sede en el mismo Estado miembro de la UE que su empresa"
+      "supplier_member_state": "si el proveedor de su embalaje de envío de marca propia tiene su sede en el mismo Estado miembro de la UE que su empresa",
+      "legal_form_and_place": "la forma jurídica y el lugar donde se registrará la empresa",
+      "partner_checks_scope": "qué comprobaciones de vendedores y socios comerciales exige la ley a su marketplace"
     },
     "factPlanned": {
       "eu_market": "usted planea vender en la UE"
