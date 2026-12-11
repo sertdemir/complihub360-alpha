@@ -97,6 +97,40 @@ export function requestedServices(areas: string[], answers: Answers): ServiceAsk
   return out;
 }
 
+/** Je Bereich die Laenderfrage(n) der Question Bank: "In welchen Laendern
+ *  brauchen Sie das?" Nennt der Nutzer dort Laender, wird die Leistung dieses
+ *  Bereichs gegen DIESE Laender geprueft statt gegen die Maerkte der Anfrage
+ *  (Beta-Feedback 11.12.2026: Lager im einen Land, Registrierung im anderen).
+ *  Ein Eintrag mit `prefix` meint alle Karten, deren Kennung so beginnt
+ *  (Recht: eine Laenderfrage je Thema).
+ *
+ *  Logistik fehlt bewusst: G07 fragt nur nach dem Lagerland und sagt nichts
+ *  ueber Zoll oder Transport; solange es dort keine einzeln pruefbare
+ *  Leistung gibt, bleibt der Bereich bei den Maerkten der Anfrage. */
+export const AREA_COUNTRY_CARDS: Record<string, Array<{ card: string; prefix?: true }>> = {
+  'tax-vat': [{ card: 'T02' }],
+  'product-packaging': [{ card: 'E05' }],
+  'data-privacy': [{ card: 'D04' }],
+  'marketing-seo': [{ card: 'M03' }],
+  'corporate-structure': [{ card: 'C02' }, { card: 'C07' }],
+  'product-compliance': [{ card: 'R03' }],
+  'legal-advisory': [{ card: 'J02_', prefix: true }],
+  'environment': [{ card: 'H02' }],
+};
+
+/** Die je Bereich ausdruecklich genannten Laender (`@DE`). Bereiche ohne
+ *  genanntes Land fehlen. */
+export function namedCountries(areas: string[], answers: Answers): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  const all = answers && typeof answers === 'object' ? Object.keys(answers as Record<string, unknown>) : [];
+  for (const area of areas) {
+    const cards = (AREA_COUNTRY_CARDS[area] ?? []).flatMap((c) => (c.prefix ? all.filter((k) => k.startsWith(c.card)) : [c.card]));
+    const codes = [...new Set(cards.flatMap((c) => optionsOf(answers, c)).filter((o) => /^@[A-Z]{2}$/.test(o)).map((o) => o.slice(1)))];
+    if (codes.length) out[area] = codes;
+  }
+  return out;
+}
+
 interface Row {
   provider_key: string;
   country_code: string | null;
@@ -116,6 +150,10 @@ export interface FitItem {
   /** Nur bei 'service': Maerkte mit Freigabe fuer den Bereich, aber nicht
    *  fuer diese Leistung. Nie zugleich in `markets`. */
   area_markets?: string[];
+  /** Die Laender, gegen die dieser Eintrag geprueft wurde — nur gesetzt, wenn
+   *  der Nutzer fuer den Bereich eigene Laender genannt hat und sie von den
+   *  Maerkten der Anfrage abweichen. */
+  asked?: string[];
 }
 
 export interface ProviderFit {
@@ -133,33 +171,43 @@ export interface ProviderFit {
  * `markets` leer (kein bekanntes Land in der Anfrage): es gibt keinen Markt
  * zu treffen; geprueft wird dann nur, ob es die Freigabe irgendwo gibt.
  */
-export function providerFit(rows: Row[], markets: string[], areas: string[], asks: ServiceAsk[]): ProviderFit {
+export function providerFit(rows: Row[], markets: string[], areas: string[], asks: ServiceAsk[], perArea: Record<string, string[]> = {}): ProviderFit {
   const anyMarket = markets.length === 0;
-  const inScope = rows.filter((r) => anyMarket || (r.country_code != null && markets.includes(r.country_code)));
-  const cols = anyMarket ? ['*'] : markets;
+  const named = new Set(Object.values(perArea).flat());
+  const inScope = rows.filter((r) => anyMarket || (r.country_code != null && (markets.includes(r.country_code) || named.has(r.country_code))));
+  const base = anyMarket ? ['*'] : markets;
   const hit = (m: string, test: (r: Row) => boolean) =>
     inScope.some((r) => (m === '*' || r.country_code === m) && test(r));
+  const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
   const items: FitItem[] = [];
+  let cells_total = 0;
   for (const area of areas) {
+    // Eigene Laender des Bereichs gehen vor die Maerkte der Anfrage.
+    const own_ = perArea[area];
+    const cols = own_?.length ? own_ : base;
+    const asked = own_?.length && !same(own_, markets) ? { asked: own_ } : {};
     const coded = asks.filter((a) => a.area === area && a.code);
     if (coded.length) {
       for (const a of coded) {
         const own = cols.filter((m) => hit(m, (r) => r.service_code === a.code));
         const viaArea = cols.filter((m) => !own.includes(m) && hit(m, (r) => r.service_code === area));
-        items.push({ kind: 'service', area, card: a.card, option: a.option, markets: own, area_markets: viaArea });
+        items.push({ kind: 'service', area, card: a.card, option: a.option, markets: own, area_markets: viaArea, ...asked });
+        cells_total += cols.length;
       }
     } else {
-      items.push({ kind: 'area', area, markets: cols.filter((m) => hit(m, (r) => r.area_code === area)) });
+      items.push({ kind: 'area', area, markets: cols.filter((m) => hit(m, (r) => r.area_code === area)), ...asked });
+      cells_total += cols.length;
     }
   }
-  const cells_total = items.length * cols.length;
   // Nur bestaetigte Zellen zaehlen. Eine Bereichsfreigabe ohne bestaetigte
   // Leistung zaehlt nicht mit.
   const cells_covered = items.reduce((n, i) => n + i.markets.length, 0);
   return {
     markets_covered: anyMarket ? [] : markets.filter((m) => inScope.some((r) => r.country_code === m)),
-    items: anyMarket ? items.map((i) => ({ ...i, markets: [], ...(i.area_markets ? { area_markets: [] } : {}) })) : items,
+    // Ohne bekanntes Land gibt es keinen Markt zu nennen — ausser der Nutzer
+    // hat fuer den Bereich selbst Laender genannt.
+    items: anyMarket ? items.map((i) => (i.asked ? i : { ...i, markets: [], ...(i.area_markets ? { area_markets: [] } : {}) })) : items,
     unverified: asks.filter((a) => !a.code).map(({ area, card, option }) => ({ area, card, option })),
     cells_total,
     cells_covered,

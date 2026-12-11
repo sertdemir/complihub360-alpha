@@ -89,6 +89,9 @@ export interface MatchItem {
   /** Nur bei 'service': Maerkte mit Freigabe fuer den Bereich, aber nicht
    *  fuer diese Leistung. */
   area_markets?: string[];
+  /** Die Laender, gegen die dieser Eintrag geprueft wurde — nur gesetzt, wenn
+   *  der Nutzer fuer den Bereich eigene Laender genannt hat. */
+  asked?: string[];
 }
 
 export interface PriceRange {

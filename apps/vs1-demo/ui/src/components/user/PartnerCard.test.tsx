@@ -182,6 +182,22 @@ describe('MatchBasis · je Leistung und Markt', () => {
     expect(line.textContent).toContain('"n":0');
   });
 
+  it('eigene Laender des Bereichs: geprueft wird gegen sie, und sie stehen beim Namen', () => {
+    // Anfrage-Markt DE, Registrierung aber fuer FR gefragt: die Freigabe in DE bestaetigt nichts.
+    const missing = { kind: 'service' as const, area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: [], area_markets: [], asked: ['FR'] };
+    const { unmount } = render(<MatchBasis basis={{ ...basis, markets_requested: ['DE'], markets_covered: ['DE'], items: [missing], unverified: [] }} />);
+    let row = screen.getByTestId('match-basis').querySelectorAll('ul')[1].querySelector('li')!;
+    expect(row.textContent).toContain('matchBasis.partNone');
+    expect(row.textContent).not.toContain('matchBasis.serviceNone');
+    expect(screen.getByTestId('match-confirmed-count').textContent).toContain('"n":0');
+    unmount();
+    const there = { ...missing, markets: ['FR'] };
+    render(<MatchBasis basis={{ ...basis, markets_requested: ['DE'], markets_covered: ['DE'], items: [there], unverified: [] }} />);
+    row = screen.getByTestId('match-basis').querySelectorAll('ul')[1].querySelector('li')!;
+    expect(row.textContent).toContain('matchBasis.partApproved');
+    expect(screen.getByTestId('match-confirmed-count').textContent).toContain('"n":1');
+  });
+
   it('ohne genannte Leistung gibt es keine Zaehlzeile', () => {
     render(<MatchBasis basis={{ ...basis, items: [{ kind: 'area', area: 'tax-vat', markets: ['DE'] }], unverified: [] }} />);
     expect(screen.queryByTestId('match-confirmed-count')).toBeNull();

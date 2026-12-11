@@ -1,5 +1,5 @@
-import { expect, test } from 'vitest';
-import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD } from '../serviceMatch';
+import { describe, expect, it, test } from 'vitest';
+import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD, namedCountries } from '../serviceMatch';
 import { SERVICE_KEYWORDS } from '../serviceCatalog';
 
 const row = (country: string, code: string) => ({ provider_key: 'p', country_code: country, service_code: code, area_code: code.split('.')[0] });
@@ -134,4 +134,43 @@ test('Freigabe fuer Leistung UND Bereich im selben Markt: bestaetigt, nicht dopp
     const fit = providerFit([row('DE', 'tax-vat.registrations'), { provider_key: 'p', country_code: 'DE', service_code: 'tax-vat', area_code: 'tax-vat' }], ['DE'], ['tax-vat'], asks);
     expect(fit.items[0]).toMatchObject({ markets: ['DE'], area_markets: [] });
     expect(fit.cells_covered).toBe(1);
+});
+
+// ─── Land je Leistung (Beta-Feedback 11.12.2026) ─────────────────────────────
+describe('countries named for an area go before the request markets', () => {
+  const answers = { T01: ['tax_registration'], T03: ['vat_gst'], T02: ['@FR'], D04: ['@US', '@DE'], J02_contracts_and_agreements: ['@NL'], J02_employment_workplace: ['@NL', '@ES'], G07: ['@GB'] };
+  it('reads the countries per area; logistics stays with the request markets', () => {
+    expect(namedCountries(['tax-vat', 'data-privacy', 'legal-advisory', 'logistics-customs', 'marketing-seo'], answers)).toEqual({
+      'tax-vat': ['FR'], 'data-privacy': ['US', 'DE'], 'legal-advisory': ['NL', 'ES'],
+    });
+    expect(namedCountries(['tax-vat'], { T02: ['need_guidance_on_the_countries'] })).toEqual({});
+  });
+  const rows = [
+    { provider_key: 'p', country_code: 'DE', area_code: 'tax-vat', service_code: 'tax-vat.registrations' },
+    { provider_key: 'p', country_code: 'FR', area_code: 'tax-vat', service_code: 'tax-vat.returns' },
+    { provider_key: 'p', country_code: 'US', area_code: 'data-privacy', service_code: 'data-privacy.notices' },
+  ];
+  const areas = ['tax-vat', 'data-privacy'];
+  const asks = requestedServices(areas, answers);
+  it('a registration approved in Germany does not confirm one asked for France', () => {
+    const fit = providerFit(rows, ['DE'], areas, asks, namedCountries(areas, answers));
+    const tax = fit.items.find((i) => i.area === 'tax-vat')!;
+    expect([tax.kind, tax.asked, tax.markets, tax.area_markets]).toEqual(['service', ['FR'], [], []]);
+    const privacy = fit.items.find((i) => i.area === 'data-privacy')!;
+    expect([privacy.kind, privacy.asked, privacy.markets]).toEqual(['area', ['US', 'DE'], ['US']]);
+    // 1 Zelle Steuer (FR) + 2 Zellen Datenschutz (US, DE); bestaetigt ist eine.
+    expect([fit.cells_total, fit.cells_covered]).toEqual([3, 1]);
+    // Die Maerkte der Anfrage bleiben, was sie sind.
+    expect(fit.markets_covered).toEqual(['DE']);
+  });
+  it('without named countries nothing changes, and equal countries carry no extra field', () => {
+    const plain = providerFit(rows, ['DE'], areas, asks);
+    expect(plain.items.map((i) => [i.area, i.markets, i.asked])).toEqual([['tax-vat', ['DE'], undefined], ['data-privacy', [], undefined]]);
+    const equal = providerFit(rows, ['DE'], ['tax-vat'], asks, { 'tax-vat': ['DE'] });
+    expect(equal.items[0].asked).toBeUndefined();
+  });
+  it('no request market but a named country: the item is still checked', () => {
+    const fit = providerFit(rows, [], ['tax-vat'], asks, { 'tax-vat': ['DE'] });
+    expect([fit.items[0].asked, fit.items[0].markets]).toEqual([['DE'], ['DE']]);
+  });
 });
