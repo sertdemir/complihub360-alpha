@@ -1458,7 +1458,7 @@ export function AnimatedWizard({
             return (
               <section key={k} id={`wizard-q-${k}`} className={(qi > 0 ? 'mt-10 border-t border-stroke-subtle pt-9 ' : '') + 'scroll-mt-24'}>
                 {heading(
-                  isQStep(def.key) ? qTitle(t, def.key.slice(2)) : t(`wizard.steps.${def.key}.title`),
+                  isQStep(def.key) ? qTitle(t, def.key.slice(2), '', selected) : t(`wizard.steps.${def.key}.title`),
                   // Sitz (3B) nennt die eigenen Maerkte im Untertitel.
                   t(`wizard.steps.${isQStep(def.key) ? qStep(qCopyId(def.key.slice(2))) : def.key}.subtitle`, { markets: ownMarkets.map(countryLabel).join(', ') }),
                 )}

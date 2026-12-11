@@ -552,7 +552,8 @@
       },
       "q_C06": {
         "title": "Sahiplerden herhangi biri kuruluş ülkesinin dışında mı bulunacak?",
-        "subtitle": "Şirket Kuruluşu ve Bildirimler. Birini seçin. Kişiler için yaşadıkları yer, şirketler için kayıtlı oldukları yer esas alınır. Yanıt, kuruluşun mümkün olup olmadığını belirlemez."
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Birini seçin. Kişiler için yaşadıkları yer, şirketler için kayıtlı oldukları yer esas alınır. Yanıt, kuruluşun mümkün olup olmadığını belirlemez.",
+        "titleIn": "Sahiplerden herhangi biri kuruluş ülkesinin ({{countries}}) dışında mı bulunacak?"
       },
       "q_C11": {
         "title": "Bildirimlerle ilgili hangi desteğe ihtiyacınız var?",
