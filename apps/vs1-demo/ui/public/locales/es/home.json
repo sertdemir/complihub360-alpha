@@ -529,6 +529,90 @@
       "q_H12": {
         "title": "¿Qué le gustaría que se revisara?",
         "subtitle": "Cumplimiento ambiental y químico. Selección múltiple."
+      },
+      "q_T10": {
+        "title": "¿Qué forma jurídica tiene la empresa?",
+        "subtitle": "Impuestos e IVA. Elija una opción. «Sociedad» abarca formas locales como la sociedad limitada o la corporation."
+      },
+      "q_D03": {
+        "title": "¿Incluye información sobre personas menores de 18 años?",
+        "subtitle": "Datos y privacidad. Elija una opción. Solo ayuda a encontrar al especialista adecuado. Las normas locales sobre la edad las evalúa el especialista."
+      },
+      "q_D05": {
+        "title": "¿Para qué utiliza la información personal?",
+        "subtitle": "Datos y privacidad. Selección múltiple."
+      },
+      "q_D06": {
+        "title": "¿Quién decide por qué y cómo se utiliza la información?",
+        "subtitle": "Datos y privacidad. Selección múltiple. Pueden aplicarse varias respuestas a actividades distintas."
+      },
+      "q_C05": {
+        "title": "¿Quién será propietario de la nueva empresa?",
+        "subtitle": "Constitución y presentaciones. Elija una opción."
+      },
+      "q_C06": {
+        "title": "¿Algún propietario estará establecido fuera del país de constitución?",
+        "subtitle": "Constitución y presentaciones. Elija una opción. Para las personas cuenta dónde residen; para las empresas, dónde están registradas. La respuesta no decide si la constitución es posible."
+      },
+      "q_C11": {
+        "title": "¿Qué apoyo necesita con las presentaciones?",
+        "subtitle": "Constitución y presentaciones. Selección múltiple."
+      },
+      "q_C12": {
+        "title": "¿Qué problema de presentación necesita apoyo?",
+        "subtitle": "Constitución y presentaciones. Selección múltiple."
+      },
+      "q_C13": {
+        "title": "¿Qué servicio registrado necesita?",
+        "subtitle": "Constitución y presentaciones. Elija una opción. Un domicilio registrado no es lo mismo que un agente registrado. Lo que se aplica depende del país."
+      },
+      "q_C15": {
+        "title": "¿Tiene la empresa dificultades para pagar sus deudas?",
+        "subtitle": "Constitución y presentaciones. Elija una opción. No se necesitan importes. La respuesta ayuda a encontrar al especialista adecuado; no determina la insolvencia ni el procedimiento de cierre aplicable."
+      },
+      "q_R04": {
+        "title": "¿Cuál es su papel con estos productos?",
+        "subtitle": "Conformidad de producto. Selección múltiple."
+      },
+      "q_R05": {
+        "title": "¿Ya se venden estos productos?",
+        "subtitle": "Conformidad de producto. Elija una opción."
+      },
+      "q_R12": {
+        "title": "¿Qué productos médicos o sanitarios están implicados?",
+        "subtitle": "Conformidad de producto. Selección múltiple. Son descripciones, no clasificaciones legales."
+      },
+      "q_R13": {
+        "title": "¿Qué alimentos o piensos están implicados?",
+        "subtitle": "Conformidad de producto. Selección múltiple."
+      },
+      "q_R14": {
+        "title": "¿Algún producto seleccionado hace estas declaraciones?",
+        "subtitle": "Conformidad de producto. Selección múltiple. Ejemplos de afecciones: acné o caspa. La respuesta no clasifica el producto."
+      },
+      "q_R15": {
+        "title": "¿Qué productos infantiles están implicados?",
+        "subtitle": "Conformidad de producto. Selección múltiple."
+      },
+      "q_R16": {
+        "title": "¿Alguno de estos productos tiene funciones inalámbricas o de radio?",
+        "subtitle": "Conformidad de producto. Elija una opción. Ejemplos: wifi, Bluetooth o conectividad móvil."
+      },
+      "q_G05": {
+        "title": "¿Qué modos de transporte necesita?",
+        "subtitle": "Logística y aduanas. Selección múltiple."
+      },
+      "q_G08": {
+        "title": "¿Necesita la mercancía alguno de estos tratamientos?",
+        "subtitle": "Logística y aduanas. Selección múltiple. El especialista confirma la clasificación para el transporte."
+      },
+      "q_H04": {
+        "title": "¿Cuál es su papel con estos productos o materiales?",
+        "subtitle": "Cumplimiento ambiental y químico. Selección múltiple."
+      },
+      "q_J15": {
+        "title": "¿Cómo prefiere la cita notarial?",
+        "subtitle": "Apoyo jurídico. Elija una opción. El especialista confirma si la cita en línea está disponible y se acepta en el país de destino."
       }
     },
     "cards": {
@@ -1928,6 +2012,297 @@
       },
       "q_R02_more": {
         "title": "Más tipos de producto"
+      },
+      "q_T10_company_llc": {
+        "title": "Sociedad / LLC"
+      },
+      "q_T10_sole_trader": {
+        "title": "Empresario individual"
+      },
+      "q_T10_partnership": {
+        "title": "Sociedad de personas"
+      },
+      "q_T10_another_structure": {
+        "title": "Otra forma jurídica"
+      },
+      "q_T10_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_D03_yes": {
+        "title": "Sí"
+      },
+      "q_D03_no": {
+        "title": "No"
+      },
+      "q_D03_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_D05_sales_or_customer_service": {
+        "title": "Ventas o atención al cliente"
+      },
+      "q_D05_staff_or_recruitment": {
+        "title": "Personal o selección"
+      },
+      "q_D05_marketing_or_advertising": {
+        "title": "Marketing o publicidad"
+      },
+      "q_D05_website_or_app_analytics": {
+        "title": "Analítica de sitio web o aplicación"
+      },
+      "q_D05_client_services": {
+        "title": "Servicios a clientes"
+      },
+      "q_D05_other_activities": {
+        "title": "Otras actividades"
+      },
+      "q_D05_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_D06_our_business": {
+        "title": "Nuestra empresa"
+      },
+      "q_D06_our_clients": {
+        "title": "Nuestros clientes"
+      },
+      "q_D06_jointly_with_another_organization": {
+        "title": "Conjuntamente con otra organización"
+      },
+      "q_D06_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_C05_individuals_one_or_more_people": {
+        "title": "Personas físicas: una o varias"
+      },
+      "q_C05_companies_or_organizations": {
+        "title": "Empresas u organizaciones"
+      },
+      "q_C05_both_individuals_and_organizations": {
+        "title": "Personas físicas y organizaciones"
+      },
+      "q_C05_not_decided_yet": {
+        "title": "Aún no decidido"
+      },
+      "q_C06_yes": {
+        "title": "Sí"
+      },
+      "q_C06_no": {
+        "title": "No"
+      },
+      "q_C06_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_C11_start_or_add_filing_support": {
+        "title": "Iniciar o ampliar el apoyo con las presentaciones"
+      },
+      "q_C11_change_provider_take_over_filings": {
+        "title": "Cambiar de proveedor / asumir las presentaciones"
+      },
+      "q_C11_resolve_a_filing_issue": {
+        "title": "Resolver un problema con una presentación"
+      },
+      "q_C11_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_C12_late_or_missed_filing": {
+        "title": "Presentación tardía u omitida"
+      },
+      "q_C12_incorrect_or_rejected_filing": {
+        "title": "Presentación incorrecta o rechazada"
+      },
+      "q_C12_notice_or_penalty": {
+        "title": "Notificación o sanción"
+      },
+      "q_C12_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_C13_registered_address": {
+        "title": "Domicilio registrado"
+      },
+      "q_C13_registered_agent": {
+        "title": "Agente registrado"
+      },
+      "q_C13_both": {
+        "title": "Ambos"
+      },
+      "q_C13_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_C15_yes": {
+        "title": "Sí"
+      },
+      "q_C15_no": {
+        "title": "No"
+      },
+      "q_C15_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_R04_sell_other_brands": {
+        "title": "Vender otras marcas"
+      },
+      "q_R04_sell_under_our_own_brand": {
+        "title": "Vender con nuestra propia marca"
+      },
+      "q_R04_manufacture_products": {
+        "title": "Fabricar productos"
+      },
+      "q_R04_source_products_from_another_country": {
+        "title": "Adquirir productos de otro país"
+      },
+      "q_R04_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_R05_all_of_them": {
+        "title": "Todos"
+      },
+      "q_R05_some_of_them": {
+        "title": "Algunos"
+      },
+      "q_R05_none_of_them": {
+        "title": "Ninguno"
+      },
+      "q_R05_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_R12_medical_devices_or_equipment": {
+        "title": "Productos o equipos médicos"
+      },
+      "q_R12_tests_or_diagnostic_kits": {
+        "title": "Pruebas o kits de diagnóstico"
+      },
+      "q_R12_medical_software_or_apps": {
+        "title": "Software o aplicaciones médicas"
+      },
+      "q_R12_medicines_or_pharmaceuticals": {
+        "title": "Medicamentos o productos farmacéuticos"
+      },
+      "q_R12_protective_equipment": {
+        "title": "Equipos de protección"
+      },
+      "q_R12_other_healthcare_products": {
+        "title": "Otros productos sanitarios"
+      },
+      "q_R12_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_R13_general_food_or_drinks": {
+        "title": "Alimentos o bebidas en general"
+      },
+      "q_R13_food_dietary_supplements": {
+        "title": "Complementos alimenticios"
+      },
+      "q_R13_infant_foods_or_specialist_nutrition": {
+        "title": "Alimentos infantiles o nutrición especializada"
+      },
+      "q_R13_pet_food_or_animal_feed": {
+        "title": "Alimentos para mascotas o piensos"
+      },
+      "q_R13_other_food_or_feed_products": {
+        "title": "Otros alimentos o piensos"
+      },
+      "q_R13_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_R14_sun_protection_spf": {
+        "title": "Protección solar / FPS"
+      },
+      "q_R14_treating_or_preventing_a_condition": {
+        "title": "Tratar o prevenir una afección"
+      },
+      "q_R14_neither": {
+        "title": "Ninguna de las dos"
+      },
+      "q_R14_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_R15_toys_or_games": {
+        "title": "Juguetes o juegos"
+      },
+      "q_R15_baby_care_or_nursery_products": {
+        "title": "Productos de puericultura"
+      },
+      "q_R15_children_s_furniture_or_equipment": {
+        "title": "Mobiliario o equipamiento infantil"
+      },
+      "q_R15_children_s_clothing_or_accessories": {
+        "title": "Ropa o accesorios infantiles"
+      },
+      "q_R15_other_children_s_products": {
+        "title": "Otros productos infantiles"
+      },
+      "q_R15_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_R16_yes": {
+        "title": "Sí"
+      },
+      "q_R16_no": {
+        "title": "No"
+      },
+      "q_R16_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_G05_air": {
+        "title": "Aéreo"
+      },
+      "q_G05_sea": {
+        "title": "Marítimo"
+      },
+      "q_G05_ground": {
+        "title": "Carretera"
+      },
+      "q_G05_rail": {
+        "title": "Ferrocarril"
+      },
+      "q_G05_need_advice_on_transport": {
+        "title": "Necesito asesoramiento sobre el transporte"
+      },
+      "q_G08_batteries_or_battery_powered_products": {
+        "title": "Baterías o productos con batería"
+      },
+      "q_G08_chemicals_aerosols_or_flammable_liquids": {
+        "title": "Productos químicos, aerosoles o líquidos inflamables"
+      },
+      "q_G08_temperature_controlled_handling": {
+        "title": "Manipulación a temperatura controlada"
+      },
+      "q_G08_oversized_or_heavy_goods": {
+        "title": "Mercancía sobredimensionada o pesada"
+      },
+      "q_G08_none_of_these": {
+        "title": "Ninguno de estos"
+      },
+      "q_G08_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_H04_produce_chemicals_or_raw_materials": {
+        "title": "Producir sustancias químicas o materias primas"
+      },
+      "q_H04_blend_or_formulate_products": {
+        "title": "Mezclar o formular productos"
+      },
+      "q_H04_make_finished_products_or_components": {
+        "title": "Fabricar productos acabados o componentes"
+      },
+      "q_H04_source_from_another_country": {
+        "title": "Adquirir de otro país"
+      },
+      "q_H04_sell_or_distribute": {
+        "title": "Vender o distribuir"
+      },
+      "q_H04_use_in_our_own_operations": {
+        "title": "Utilizar en nuestras propias operaciones"
+      },
+      "q_H04_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_J15_in_person": {
+        "title": "En persona"
+      },
+      "q_J15_online_where_available": {
+        "title": "En línea, donde esté disponible"
+      },
+      "q_J15_no_preference": {
+        "title": "Sin preferencia"
       }
     },
     "footer": {
