@@ -36,7 +36,13 @@ describe('storage rules · register', () => {
   });
   it('holds one released rule — the German one, with reviewer ID and date — and every rule is formally valid', () => {
     expect(STORAGE_RULES.filter((r) => r.review.status === 'released').map((r) => [r.id, r.review.reviewer, r.review.reviewed_on])).toEqual([['de-vat-local-stock-consumers', 'REV-001', '2026-11-28']]);
-    expect(STORAGE_RULES.map((r) => r.id)).toEqual(['de-vat-local-stock-consumers']);
+    expect(STORAGE_RULES.map((r) => r.id)).toEqual([
+      'de-vat-local-stock-consumers',
+      'uk-vat-local-stock', 'uk-eori-stock', 'uk-commodity-code-stock',
+      'de-eori-stock', 'de-customs-classification-stock', 'de-intrastat-stock',
+    ]);
+    // Alles ausser der ersten deutschen Regel ist Entwurf.
+    expect(STORAGE_RULES.filter((r) => r.review.status !== 'released').every((r) => r.review.status === 'draft')).toBe(true);
     for (const r of STORAGE_RULES) expect(validateStorageRule(r), r.id).toEqual([]);
   });
   it('rejects a released rule without reviewer, an unofficial link form and a condition on an undeclared input', () => {
@@ -350,5 +356,74 @@ describe('first German rule · released', () => {
     expect(storageQuestionsFor(seller(withStock), [draft])).toEqual([]);
     expect(storageQuestionsFor(seller(withStock), [draft], { includeDrafts: true })).toHaveLength(1);
     expect(storageQuestionsFor(seller(withStock))).toHaveLength(1);
+  });
+});
+
+// Beta-Feedback 2026-12-11: UK-Lagerpruefung, EORI, Warentarifnummer und
+// Intrastat als eigene Zeilen je Land — als ENTWURF im Register.
+describe('drafts of 2026-12-11 · stock and customs', () => {
+  // US-Seller mit geplantem Lager in DE und UK, verkauft dort geplant.
+  const usSeller = (details: Record<string, unknown> = {}) => ({
+    markets: ['US'],
+    details: {
+      establishment: ['US'], offering: ['physical'], customers: 'consumers', channels: ['own-site'],
+      plannedMarkets: ['DE', 'UK'], stock: ['US'], stockStatus: { US: 'confirmed' },
+      plannedStock: ['DE', 'UK'], plannedStockStatus: { DE: 'confirmed', UK: 'confirmed' }, ...details,
+    },
+  });
+  // So schaltet die lokale Vorschau Entwuerfe frei (mock/demoApi.ts).
+  const asReleased = STORAGE_RULES.map((r): StorageRule => ({ ...r, review: { status: 'released', reviewer: 'PREVIEW', reviewed_on: '2026-12-11' } }));
+  const checks = (a: ReturnType<typeof usSeller>, rules?: StorageRule[]) =>
+    assessmentOf(a, rules).storage.locations.flatMap((l) => l.checks.map((c) => `${c.rule_id}@${c.country}:${c.phase}:${c.state}`));
+
+  it('a draft does not act: the register yields only the released German rule, and asks only its question', () => {
+    expect(checks(usSeller())).toEqual(['de-vat-local-stock-consumers@DE:planned:open']);
+    expect(storageQuestionsFor(usSeller()).map((q) => q.rule_id)).toEqual(['de-vat-local-stock-consumers']);
+  });
+
+  it('previewed: DE and UK get their own rows, a plan is never more than likely or open', () => {
+    const out = checks(usSeller(), asReleased);
+    // Ohne Zusatzangaben bleibt jede Zeile offen und nennt ihre Frage.
+    expect(out).toEqual([
+      'de-vat-local-stock-consumers@DE:planned:open', 'de-eori-stock@DE:planned:open',
+      'de-customs-classification-stock@DE:planned:open', 'de-intrastat-stock@DE:planned:open',
+      'uk-vat-local-stock@UK:planned:open', 'uk-eori-stock@UK:planned:open', 'uk-commodity-code-stock@UK:planned:open',
+    ]);
+    const answered = checks(usSeller({ ruleInputs: {
+      'uk-vat-local-stock.ships_from_local_stock': 'planned', 'uk-eori-stock.importer': 'own_name', 'uk-commodity-code-stock.classified': 'no',
+      'de-vat-local-stock-consumers.ships_from_local_stock': 'planned', 'de-eori-stock.importer': 'own_name',
+      'de-customs-classification-stock.classified': 'yes', 'de-intrastat-stock.eu_movements': 'yes',
+    } }), asReleased);
+    expect(answered.every((c) => c.endsWith(':planned:likely'))).toBe(true);
+    expect(answered).toHaveLength(7);
+  });
+
+  it('previewed: an open row names its question, and an answer can remove the row', () => {
+    const loc = assessmentOf(usSeller(), asReleased).storage.locations.find((l) => l.country === 'UK')!;
+    const eori = loc.checks.find((c) => c.rule_id === 'uk-eori-stock')!;
+    expect(eori.open).toEqual([expect.objectContaining({ kind: 'input', text: 'Who brings the goods for your UK stock into Great Britain?' })]);
+    expect(eori.source.url).toBe('https://www.gov.uk/eori');
+    const gone = checks(usSeller({ ruleInputs: { 'uk-eori-stock.importer': 'domestic', 'de-intrastat-stock.eu_movements': 'no', 'uk-vat-local-stock.ships_from_local_stock': 'no' } }), asReleased);
+    expect(gone.filter((c) => /uk-eori|intrastat|uk-vat/.test(c))).toEqual([]);
+    // Jemand anderes fuehrt ein: offen, mit dem Satz dazu — nie "likely".
+    const other = assessmentOf(usSeller({ ruleInputs: { 'de-eori-stock.importer': 'other_party' } }), asReleased).storage.locations
+      .find((l) => l.country === 'DE')!.checks.find((c) => c.rule_id === 'de-eori-stock')!;
+    expect(other).toMatchObject({ state: 'open', explanation: 'Someone else brings the goods into the EU. Confirm with them who lodges the customs declaration.' });
+  });
+
+  it('previewed: nothing for purely digital offers or services, and no customs row for an EU seller in Germany', () => {
+    expect(checks(usSeller({ offering: ['digital'] }), asReleased)).toEqual([]);
+    expect(checks(usSeller({ offering: ['services'] }), asReleased)).toEqual([]);
+    const eu = checks(usSeller({ establishment: ['FR'] }), asReleased).filter((c) => c.includes('@DE'));
+    expect(eu.map((c) => c.split('@')[0])).toEqual(['de-intrastat-stock']);
+  });
+
+  it('the Intrastat draft says in its record that its source was not read, and quotes no threshold', () => {
+    const r = STORAGE_RULES.find((x) => x.id === 'de-intrastat-stock')!;
+    expect([r.source.url, r.source.last_checked]).toEqual(['', '']);
+    expect(JSON.stringify(r.result)).not.toMatch(/€|EUR|\d{3}/);
+    // Als Entwurf formal gueltig; freigeben liesse er sich so nicht.
+    expect(validateStorageRule(r)).toEqual([]);
+    expect(validateStorageRule({ ...r, review: { status: 'released', reviewer: 'X', reviewed_on: '2026-12-11' } }).length).toBeGreaterThan(0);
   });
 });
