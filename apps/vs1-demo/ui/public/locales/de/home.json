@@ -2562,10 +2562,19 @@
       "main": "Hauptmärkte",
       "footNote": "Gilt nur für diese Antwort — Ihre Märkte bleiben unverändert.",
       "header": "Länder",
-      "count": "{{selected}} ausgewählt · {{total}} Länder"
+      "count": "{{selected}} ausgewählt · {{total}} Länder",
+      "apply_one": "Ausgewähltes Land übernehmen",
+      "apply_other": "Ausgewählte Länder übernehmen"
     },
     "allOthers": "Alle weiteren Länder",
-    "allOthersNote": "Diese werten wir noch nicht aus. Sie können sie trotzdem hinzufügen: Sie bleiben in Ihrer Anfrage, und Ihre Risk Map weist sie als nicht abgedeckt aus."
+    "allOthersNote": "Diese werten wir noch nicht aus. Sie können sie trotzdem hinzufügen: Sie bleiben in Ihrer Anfrage, und Ihre Risk Map weist sie als nicht abgedeckt aus.",
+    "leave": {
+      "title": "Ihre Auswahl ist noch nicht übernommen.",
+      "body": "Übernehmen Sie die gewählten Länder oder verwerfen Sie die Auswahl.",
+      "apply": "Übernehmen",
+      "discard": "Verwerfen",
+      "stay": "Weiter auswählen"
+    }
   },
   "countryInfo": {
     "header": "Markt",

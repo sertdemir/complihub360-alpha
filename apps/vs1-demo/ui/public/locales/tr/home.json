@@ -2562,10 +2562,19 @@
       "main": "Ana pazarlar",
       "footNote": "Yalnızca bu yanıt için kullanılır — pazarlarınız değişmez.",
       "header": "Ülkeler",
-      "count": "{{selected}} seçildi · {{total}} ülke"
+      "count": "{{selected}} seçildi · {{total}} ülke",
+      "apply_one": "Seçilen ülkeyi uygula",
+      "apply_other": "Seçilen ülkeleri uygula"
     },
     "allOthers": "Diğer tüm ülkeler",
-    "allOthersNote": "Bunları henüz değerlendirmiyoruz. Yine de ekleyebilirsiniz: talebinizde kalırlar ve Risk Map'iniz bunları kapsanmıyor olarak gösterir."
+    "allOthersNote": "Bunları henüz değerlendirmiyoruz. Yine de ekleyebilirsiniz: talebinizde kalırlar ve Risk Map'iniz bunları kapsanmıyor olarak gösterir.",
+    "leave": {
+      "title": "Seçiminiz henüz uygulanmadı.",
+      "body": "Seçilen ülkeleri uygulayın veya seçimi iptal edin.",
+      "apply": "Uygula",
+      "discard": "Vazgeç",
+      "stay": "Seçmeye devam et"
+    }
   },
   "countryInfo": {
     "header": "Pazar",
