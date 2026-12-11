@@ -232,7 +232,18 @@ jobs:
         run: |
           set -uo pipefail
           url=https://beta.complihub360.com
-          hdr=$(curl -sS --max-time 20 -D - -o /dev/null "$url") || { echo "::error::$url nicht erreichbar"; exit 1; }
+          # Direkt nach dem Deploy antwortet die Beta manchmal 20 Sekunden lang
+          # nicht (Laeufe 99 und 103, 2026-12): ein einzelner Versuch machte
+          # daraus einen roten Lauf, obwohl Build und Deploy gruen waren. Bis zu
+          # fuenf Minuten nachfragen; erst dann gilt sie als nicht erreichbar.
+          hdr=""
+          for i in $(seq 1 15); do
+            if hdr=$(curl -sS --max-time 20 -D - -o /dev/null "$url"); then break; fi
+            hdr=""
+            echo "Versuch $i: $url antwortet noch nicht"
+            sleep 20
+          done
+          [ -n "$hdr" ] || { echo "::error::$url nicht erreichbar"; exit 1; }
           code=$(printf '%s\n' "$hdr" | awk 'toupper($1) ~ /^HTTP/ { c = $2 } END { print c }')
           if [ "$code" != "401" ]; then
             echo "::error::$url antwortet $code statt 401 — die Beta ist nicht geschlossen"
@@ -242,7 +253,16 @@ jobs:
           printf '%s\n' "$hdr" | grep -qi '^x-robots-tag:.*noindex' || { echo "::error::Kein X-Robots-Tag: noindex"; exit 1; }
           echo "✓ noindex steht"
           if [ -n "${VERIFY_AUTH:-}" ]; then
-            sha=$(curl -s --max-time 20 -u "$VERIFY_AUTH" "$url/build-info.json" | tr -d ' \n' | sed -n 's/.*"sha":"\([0-9a-f]*\)".*/\1/p')
+            # Der neue Stand braucht nach dem Deploy einen Moment, bis er
+            # ausgeliefert wird; ein alter oder fehlender Stand wird deshalb
+            # ebenfalls bis zu fuenf Minuten lang erneut gelesen.
+            sha=""
+            for i in $(seq 1 15); do
+              sha=$(curl -s --max-time 20 -u "$VERIFY_AUTH" "$url/build-info.json" | tr -d ' \n' | sed -n 's/.*"sha":"\([0-9a-f]*\)".*/\1/p')
+              [ "$sha" = "$WANT" ] && break
+              echo "Versuch $i: ausgeliefert ist ${sha:-<keine build-info.json>}"
+              sleep 20
+            done
             [ "$sha" = "$WANT" ] || { echo "::error::Ausgeliefert ist ${sha:-<keine build-info.json>}, erwartet $WANT"; exit 1; }
             echo "✓ Ausgelieferter Build ist ${WANT:0:8}"
           else
