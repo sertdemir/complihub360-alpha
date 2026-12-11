@@ -1509,7 +1509,7 @@
       "log-intrastat": "Intrastat-Meldungen",
       "mktg-consent": "Marketing-Einwilligung (Opt-in)",
       "mktg-health-claims": "Gesundheitsbezogene Angaben",
-      "monitor-kyb": "Know Your Business (KYB)",
+      "monitor-kyb": "Überprüfung von Geschäftspartnern (Know Your Business)",
       "prod-epr": "Erweiterte Herstellerverantwortung (EPR)",
       "prod-epr-system-participation": "Systembeteiligungsvertrag für Verpackungen",
       "prod-epr-volume-reporting": "Mengenmeldung für Verpackungen",
@@ -1614,6 +1614,9 @@
       },
       "tax-vat-registration": {
         "US": "US-Sales-Tax (Bundesstaaten)"
+      },
+      "corp-registration": {
+        "formation": "Unternehmen gründen"
       }
     }
   },

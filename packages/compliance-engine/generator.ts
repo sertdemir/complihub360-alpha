@@ -23,7 +23,7 @@ export interface GeneratorContext {
         /** Die Fakten fuer genau diese Laender (factsFromAnswers mit Ausschnitt). */
         factsFor: (countries: CountryCode[]) => Facts;
         /** Schon beantwortete Fragen und "keine Verpackung". */
-        row?: Pick<RowContext, 'answered' | 'packagingNone' | 'packagingAnswers' | 'salesPackaging' | 'salesPackagingAlsoShipping' | 'eprDe'>;
+        row?: Pick<RowContext, 'answered' | 'packagingNone' | 'packagingAnswers' | 'salesPackaging' | 'salesPackagingAlsoShipping' | 'eprDe' | 'formation'>;
         /** Laender, die NUR als Sitz geprueft werden — kein Absatzmarkt
          *  (Beta-QA 29.11.2026, T02). Sie bekommen allein die Pruefungen, die
          *  am Sitz haengen, und ihre Zeilen tragen `basis: 'establishment'`. */
@@ -300,10 +300,31 @@ function capRowDropped(templateId: string, row: PackagingRow): boolean {
 /** Ein ausdrueckliches Nein laesst die Zeile entfallen (WEEE, Batterien).
  *  Ein unbekannter Fakt nie: dann bleibt sie als offener Punkt stehen. */
 const DROPPED_ON_EXPLICIT_NO: Record<string, keyof Facts> = { 'env-weee-registration': 'electronics', 'env-batteries-epr': 'batteries' };
+/** Relevanzfilter (Beta-Feedback 11.12.2026): Wer ausdruecklich nur digitale
+ *  Produkte oder Dienstleistungen anbietet, bekommt keine Zeile, die an
+ *  physischer Ware haengt — auch keine Elektro- oder Batteriezeile. Wer
+ *  ausdruecklich keinen Marktplatz betreibt, keine Betreiberzeile. Wie oben:
+ *  nur das ausdrueckliche Nein, ein unbekannter Fakt laesst die Zeile offen. */
+const NO_GOODS_NO_ROW = new Set(['env-weee-registration', 'env-batteries-epr']);
 function explicitlyExcluded(templateId: string, facts: Facts | undefined): boolean {
+    if (!facts) return false;
     const fact = DROPPED_ON_EXPLICIT_NO[templateId];
-    return !!fact && facts?.[fact] === false;
+    if (fact && facts[fact] === false) return true;
+    if (facts.physical_goods === false && NO_GOODS_NO_ROW.has(templateId)) return true;
+    const requires = EVIDENCE_RULES[templateId]?.requires ?? [];
+    return requires.some((r) => (r === 'physical_goods' || r === 'marketplace_operator') && facts[r] === false);
 }
+
+/** "Unternehmen gruenden" (Beta-Feedback 11.12.2026): In einem Land, in dem
+ *  das Unternehmen erst gegruendet werden soll, ist die Registereintragung
+ *  keine offene Pruefung, sondern Teil eines geplanten Schritts. Die Zeile
+ *  heisst dort so, steht unter den geplanten Schritten und nennt weder
+ *  Quelle noch Frist noch Bussgeld: welcher staatliche oder lokale Schritt
+ *  es wird, haengt an Ort und Rechtsform, und die sind noch nicht geklaert. */
+const FORMATION_ROW = {
+    label: 'Set up your company',
+    description: 'Choose the legal form and the place of registration. The concrete registration step follows from both.',
+};
 
 /** Eine Zeile ohne hinterlegte Rechtsquelle fuer ihr Land behauptet nichts:
  *  Sie ist hoechstens "open" — auch wenn die Antworten des Nutzers die
@@ -341,7 +362,8 @@ function rowsPerSource(
     const entries = ObligationEnrichmentMap[template.id] ?? {};
     const fallback = entries.default;
     const fallbackScope = fallback ? fallback.scope ?? 'eu' : undefined;
-    type Group = { key: CountryCode | 'default' | null; entry: ObligationEnrichment | null; phase: 'current' | 'planned'; countries: CountryCode[]; bySeat: boolean };
+    type Group = { key: CountryCode | 'default' | null; entry: ObligationEnrichment | null; phase: 'current' | 'planned'; countries: CountryCode[]; bySeat: boolean; formation: boolean };
+    const formationIn = new Set(template.id === 'corp-registration' ? (per.row?.formation ?? []).map((x) => x.toUpperCase()) : []);
     const groups = new Map<string, Group>();
     const seat = new Set(per.seat ?? []);
     for (const c of countries) {
@@ -368,12 +390,30 @@ function rowsPerSource(
         // Gleicher Inhalt = gleiche Zeile: mehrere Vorlagen fuehren unter 'DE'
         // woertlich den EU-Eintrag. Ein eigener Landesname trennt immer.
         const named = MARKET_LABELS[template.id]?.[c] ? c : '';
-        const sig = [entry ? `${entry.source}|${entry.penalty}` : 'none', phase, inEu ? 'eu' : 'non-eu', named, bySeat ? 'seat' : ''].join('#');
+        // Eine geplante Gruendung ist ein eigener Schritt, gleich in welchem Land.
+        const formation = phase === 'planned' && formationIn.has(c);
+        const sig = formation ? 'formation' : [entry ? `${entry.source}|${entry.penalty}` : 'none', phase, inEu ? 'eu' : 'non-eu', named, bySeat ? 'seat' : ''].join('#');
         const g = groups.get(sig);
         if (g) g.countries.push(c);
-        else groups.set(sig, { key, entry, phase, countries: [c], bySeat });
+        else groups.set(sig, { key, entry, phase, countries: [c], bySeat, formation });
     }
     return [...groups.values()].map((g) => {
+        if (g.formation) {
+            return {
+                id: template.id,
+                key: `${template.id}@${g.countries.join('+')}:formation`,
+                label: FORMATION_ROW.label,
+                labelKey: `${template.id}.formation`,
+                description: FORMATION_ROW.description,
+                domain,
+                severity: severityFromRiskWeight(template.riskWeight),
+                riskWeight: template.riskWeight,
+                markets: g.countries,
+                phase: 'planned' as const,
+                focus: isFocus,
+                evidence: { state: 'likely' as const, supports: ['planned_formation' as const], decides: ['legal_form_and_place' as const] },
+            };
+        }
         const inEu = EU27.has(g.countries[0]);
         const scope = !g.entry ? 'placeholder' as const : g.key === 'default' ? g.entry.scope ?? 'eu' : undefined;
         const named = g.countries.length === 1 ? MARKET_LABELS[template.id]?.[g.countries[0]] : undefined;

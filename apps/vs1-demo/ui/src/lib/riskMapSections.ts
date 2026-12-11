@@ -28,7 +28,13 @@ export type Sectionable = {
   phase?: 'current' | 'planned';
   area?: string;
   severity: 'critical' | 'high' | 'medium' | 'low';
+  rowKey?: string;
 };
+
+/** "Unternehmen gruenden" ist der erste geplante Schritt: ohne Unternehmen
+ *  gibt es die uebrigen nicht (Beta-Feedback 11.12.2026). Die Engine kennzeichnet
+ *  die Zeile im Schluessel. */
+const isFormation = (r: Sectionable) => !!r.rowKey?.endsWith(':formation');
 
 export function sectionOf(r: Sectionable): SectionKey {
   if (r.evidence === 'open') return 'open';
@@ -45,11 +51,11 @@ const RANK = { critical: 0, high: 1, medium: 2, low: 3 } as const;
  *  die Engine sie sortiert hat. */
 export function sortInSection<T extends Sectionable>(rows: T[]): T[] {
   const areaPos = new Map<string, number>();
-  for (const r of rows) if (r.area && !areaPos.has(r.area)) areaPos.set(r.area, areaPos.size);
+  for (const r of [...rows.filter(isFormation), ...rows]) if (r.area && !areaPos.has(r.area)) areaPos.set(r.area, areaPos.size);
   const pos = (r: T) => (r.area ? areaPos.get(r.area)! : areaPos.size);
   return rows
     .map((r, i) => ({ r, i }))
-    .sort((a, b) => pos(a.r) - pos(b.r) || RANK[a.r.severity] - RANK[b.r.severity] || a.i - b.i)
+    .sort((a, b) => Number(isFormation(b.r)) - Number(isFormation(a.r)) || pos(a.r) - pos(b.r) || RANK[a.r.severity] - RANK[b.r.severity] || a.i - b.i)
     .map((x) => x.r);
 }
 

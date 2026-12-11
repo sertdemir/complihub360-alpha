@@ -508,7 +508,8 @@
       "epr_system_service": "service packaging is subject to system participation. Still open is only whether your supplier has already registered the service packaging it delivered with a system",
       "epr_micro_exception": "for your own-brand shipping packaging, the narrow exception for micro-enterprises applies, so the supplier holds the role for it. This is not a general exemption from packaging EPR",
       "epr_reg_in_place": "you told us this is already in place for Germany",
-      "epr_reg_handover": "you want a different provider to take this over; until then it stays as it is"
+      "epr_reg_handover": "you want a different provider to take this over; until then it stays as it is",
+      "planned_formation": "you plan to set up a company here"
     },
     "ask": {
       "consumer_sales": "whether you sell to consumers",
@@ -541,7 +542,9 @@
       "packaging_classification": "how this packaging is classified in the ZSVR catalog of packaging subject to system participation",
       "shipping_same_packaging": "whether your two answers on the shipping packaging describe the same packaging",
       "micro_enterprise_status": "whether your business counts as a micro-enterprise under the EU definition",
-      "supplier_member_state": "whether the supplier of your own-brand shipping packaging is based in the same EU member state as your business"
+      "supplier_member_state": "whether the supplier of your own-brand shipping packaging is based in the same EU member state as your business",
+      "legal_form_and_place": "the legal form and the place where the company will be registered",
+      "partner_checks_scope": "which checks on sellers and other businesses the law requires of your marketplace"
     },
     "factPlanned": {
       "eu_market": "you plan to sell into the EU"

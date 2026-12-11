@@ -54,6 +54,11 @@ export type DecidingQuestion =
   /** Sitz bzw. Verpackungs-Taetigkeit sind beantwortet; offen ist, was das
    *  Recht des Marktes daraus macht. Keine Wizard-Frage. */
   | 'establishment_assessment'
+  /** Geplante Gruendung: Ort und Rechtsform bestimmen den konkreten Schritt. */
+  | 'legal_form_and_place'
+  /** Marktplatzbetreiber: welche Pruefungen von Verkaeufern und
+   *  Geschaeftspartnern verlangt sind. */
+  | 'partner_checks_scope'
   | 'packaging_assessment'
   /** Deutsche Verpackungs-EPR und PPWR Art. 24 Abs. 4 (Klarstellung der
    *  Mitgruenderin, 06.12.2026): die eine Angabe, die genau diese Pflicht
@@ -113,7 +118,9 @@ export type EprSupport =
   | 'epr_micro_exception' | 'epr_system_shipping' | 'epr_system_service' | 'epr_direct_sales' | 'epr_via_reseller'
   // Bestehende Registrierung: eine Angabe des Nutzers, kein Beleg. Sie aendert
   // die Einordnung der Pflicht nicht.
-  | 'epr_reg_in_place' | 'epr_reg_handover';
+  | 'epr_reg_in_place' | 'epr_reg_handover'
+  // Geplante Gruendung in diesem Land (Angabe des Nutzers).
+  | 'planned_formation';
 
 interface Rule {
   /** Alle muessen bekannt und wahr sein, damit die Pflicht bestaetigt ist. */
@@ -160,7 +167,10 @@ export const EVIDENCE_RULES: Record<string, Rule> = {
   'data-privacy': { requires: ['online_sales', 'consumer_sales', 'eu_market'] },
   'data-hosting': { requires: ['online_sales'], question: 'data_location' },
   'corp-registration': { requires: ['established_in_market'] },
-  'monitor-kyb': { requires: ['marketplace_operator'] },
+  // Der Betrieb eines Marktplatzes allein bestaetigt die Zeile nicht: welche
+  // Pruefungen das Recht vom Betreiber verlangt, ist fachlich nicht geprueft
+  // (Stand 11.12.2026). Die Zeile bleibt deshalb "likely" und nennt das.
+  'monitor-kyb': { requires: ['marketplace_operator'], question: 'partner_checks_scope' },
   'log-eori': { requires: ['physical_goods'], question: 'cross_border_shipping' },
   'log-customs-classification': { requires: ['physical_goods'], question: 'cross_border_shipping' },
   'log-intrastat': { requires: ['physical_goods', 'eu_market'], question: 'intra_eu_volume' },
@@ -194,6 +204,9 @@ export interface RowContext {
   salesPackagingAlsoShipping?: boolean;
   /** Antworten auf die Rueckfragen zur deutschen Verpackungs-EPR. */
   eprDe?: EprDeAnswers;
+  /** Laender, in denen der Nutzer ein Unternehmen erst gruenden will
+   *  (`details.plannedEstablishment`). */
+  formation?: readonly string[];
 }
 
 /** Gibt es nach den Antworten eine separate Versandverpackung? */
@@ -335,7 +348,7 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
 
 /** Welche entscheidenden Fragen die Antworten schon beantworten. "Nicht
  *  sicher" ist keine Antwort. */
-export function answeredQuestions(details: unknown): { answered: Set<DecidingQuestion>; packagingNone: boolean; packagingAnswers: PackagingAnswer[]; salesPackaging?: SalesPackaging; salesPackagingAlsoShipping?: boolean; eprDe: EprDeAnswers } {
+export function answeredQuestions(details: unknown): { answered: Set<DecidingQuestion>; packagingNone: boolean; packagingAnswers: PackagingAnswer[]; salesPackaging?: SalesPackaging; salesPackagingAlsoShipping?: boolean; eprDe: EprDeAnswers; formation: string[] } {
   const d = (details && typeof details === 'object' && !Array.isArray(details) ? details : {}) as Record<string, unknown>;
   const answered = new Set<DecidingQuestion>();
   const est = list(d.establishment);
@@ -346,6 +359,7 @@ export function answeredQuestions(details: unknown): { answered: Set<DecidingQue
   return {
     answered, packagingNone: pkg.includes('none'), packagingAnswers: pkg.map((x) => PACKAGING_ANSWERS[x]).filter((x): x is PackagingAnswer => !!x),
     eprDe: eprDeAnswersOf(d),
+    formation: [...new Set(list(d.plannedEstablishment).filter((x) => /^[A-Za-z]{2}$/.test(x)).map((x) => x.toUpperCase()))],
     ...(sales ? { salesPackaging: sales } : {}),
     // Nur ein ausdrueckliches Ja zaehlt, und nur zusammen mit "befuellt selbst".
     ...((sales === 'fill' || sales === 'both') && d.salesPackagingAlsoShipping === 'yes' ? { salesPackagingAlsoShipping: true } : {}),
@@ -697,6 +711,13 @@ function factsFromDetails(details: unknown, markets: string[]): Facts {
   if (d.customers === 'businesses' || d.customers === 'both') facts.business_sales = true;
   const channels = list(d.channels);
   if (channels.includes('own-site') || channels.includes('marketplaces')) facts.online_sales = true;
+  // Marktplatz (Beta-Feedback 11.12.2026): Betreiber und Verkaeufer sind
+  // zweierlei. "Operating" ist das Ja. Ein Nein ist es nur, wenn der
+  // Vertriebsweg abschliessend beantwortet ist — ohne "Still deciding" und
+  // "Not sure" — und "Operating" nicht dabei ist. Wer auf Marktplaetzen
+  // verkauft, betreibt damit keinen.
+  if (channels.includes('operating')) facts.marketplace_operator = true;
+  else if (channels.length > 0 && !channels.includes('deciding') && !channels.includes('not-sure')) facts.marketplace_operator = false;
 
   // EPR 1/2 (E01 + E02): nur angeklickte Karten zaehlen. Wer keine
   // Batterie-Karte waehlt, hat nicht "keine Batterien" gesagt.

@@ -472,7 +472,8 @@
       "epr_system_service": "Serviceverpackung ist systembeteiligungspflichtig. Offen ist nur, ob Ihr Lieferant die gelieferten Serviceverpackungen bereits an einem System beteiligt hat",
       "epr_micro_exception": "für Ihre Versandverpackung unter eigener Marke greift die enge Ausnahme für Kleinstunternehmen, die Rolle liegt dafür beim Lieferanten. Das ist keine pauschale Befreiung von der Verpackungs-EPR",
       "epr_reg_in_place": "nach Ihrer Angabe ist das für Deutschland bereits geregelt",
-      "epr_reg_handover": "ein anderer Anbieter soll das übernehmen; bis dahin bleibt es, wie es ist"
+      "epr_reg_handover": "ein anderer Anbieter soll das übernehmen; bis dahin bleibt es, wie es ist",
+      "planned_formation": "Sie planen, hier ein Unternehmen zu gründen"
     },
     "ask": {
       "consumer_sales": "ob Sie an Verbraucher verkaufen",
@@ -505,7 +506,9 @@
       "packaging_classification": "wie diese Verpackung im ZSVR-Katalog systembeteiligungspflichtiger Verpackungen eingeordnet ist",
       "shipping_same_packaging": "ob Ihre beiden Angaben zur Versandverpackung dieselbe Verpackung beschreiben",
       "micro_enterprise_status": "ob Ihr Unternehmen nach der EU-Definition als Kleinstunternehmen gilt",
-      "supplier_member_state": "ob der Lieferant Ihrer Versandverpackung unter eigener Marke im selben EU-Mitgliedstaat sitzt wie Ihr Unternehmen"
+      "supplier_member_state": "ob der Lieferant Ihrer Versandverpackung unter eigener Marke im selben EU-Mitgliedstaat sitzt wie Ihr Unternehmen",
+      "legal_form_and_place": "die Rechtsform und der Ort, an dem das Unternehmen eingetragen wird",
+      "partner_checks_scope": "welche Prüfungen von Verkäufern und Geschäftspartnern das Recht von Ihrem Marktplatz verlangt"
     },
     "factPlanned": {
       "eu_market": "Sie planen, in die EU zu verkaufen"
