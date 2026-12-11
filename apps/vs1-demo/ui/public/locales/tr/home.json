@@ -529,6 +529,90 @@
       "q_H12": {
         "title": "Neyin incelenmesini istersiniz?",
         "subtitle": "Çevresel ve Kimyasal Uyum. Çoklu seçim."
+      },
+      "q_T10": {
+        "title": "İşletmenin yapısı nedir?",
+        "subtitle": "Vergi ve KDV. Birini seçin. “Şirket / LLC”, limited şirket veya anonim şirket gibi yerel türleri kapsar."
+      },
+      "q_D03": {
+        "title": "Bu, 18 yaşından küçük kişilere ait bilgileri de kapsıyor mu?",
+        "subtitle": "Veri ve Gizlilik. Birini seçin. Bu yalnızca doğru uzmanı bulmaya yardımcı olur. Yerel yaş kurallarını uzman değerlendirir."
+      },
+      "q_D05": {
+        "title": "Kişisel bilgileri ne için kullanıyorsunuz?",
+        "subtitle": "Veri ve Gizlilik. Çoklu seçim."
+      },
+      "q_D06": {
+        "title": "Bilgilerin neden ve nasıl kullanılacağına kim karar veriyor?",
+        "subtitle": "Veri ve Gizlilik. Çoklu seçim. Farklı faaliyetler için birden fazla yanıt geçerli olabilir."
+      },
+      "q_C05": {
+        "title": "Yeni şirketin sahibi kim olacak?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Birini seçin."
+      },
+      "q_C06": {
+        "title": "Sahiplerden herhangi biri kuruluş ülkesinin dışında mı bulunacak?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Birini seçin. Kişiler için yaşadıkları yer, şirketler için kayıtlı oldukları yer esas alınır. Yanıt, kuruluşun mümkün olup olmadığını belirlemez."
+      },
+      "q_C11": {
+        "title": "Bildirimlerle ilgili hangi desteğe ihtiyacınız var?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Çoklu seçim."
+      },
+      "q_C12": {
+        "title": "Hangi bildirim sorunu için destek gerekiyor?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Çoklu seçim."
+      },
+      "q_C13": {
+        "title": "Hangi kayıtlı hizmete ihtiyacınız var?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Birini seçin. Kayıtlı adres, kayıtlı temsilci ile aynı şey değildir. Hangisinin geçerli olduğu ülkeye bağlıdır."
+      },
+      "q_C15": {
+        "title": "Şirket borçlarını ödemekte zorlanıyor mu?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Birini seçin. Tutar gerekmez. Yanıt doğru uzmanı bulmaya yardımcı olur; iflas durumunu veya hangi kapanış usulünün geçerli olduğunu belirlemez."
+      },
+      "q_R04": {
+        "title": "Bu ürünlerde rolünüz nedir?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim."
+      },
+      "q_R05": {
+        "title": "Bu ürünler hâlihazırda satılıyor mu?",
+        "subtitle": "Ürün Uygunluğu. Birini seçin."
+      },
+      "q_R12": {
+        "title": "Hangi tıbbi veya sağlık ürünleri söz konusu?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim. Bunlar tanımlamadır, hukuki sınıflandırma değildir."
+      },
+      "q_R13": {
+        "title": "Hangi gıda veya yem ürünleri söz konusu?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim."
+      },
+      "q_R14": {
+        "title": "Seçilen ürünlerden herhangi biri bu beyanlarda bulunuyor mu?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim. Rahatsızlık örnekleri: akne veya kepek. Yanıt ürünü sınıflandırmaz."
+      },
+      "q_R15": {
+        "title": "Hangi çocuk ürünleri söz konusu?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim."
+      },
+      "q_R16": {
+        "title": "Bu ürünlerden herhangi birinde kablosuz veya radyo işlevi var mı?",
+        "subtitle": "Ürün Uygunluğu. Birini seçin. Örnekler: Wi-Fi, Bluetooth veya mobil bağlantı."
+      },
+      "q_G05": {
+        "title": "Hangi taşıma türlerine ihtiyacınız var?",
+        "subtitle": "Lojistik ve Gümrük. Çoklu seçim."
+      },
+      "q_G08": {
+        "title": "Malların bu elleçleme türlerinden birine ihtiyacı var mı?",
+        "subtitle": "Lojistik ve Gümrük. Çoklu seçim. Taşıma sınıflandırmasını uzman teyit eder."
+      },
+      "q_H04": {
+        "title": "Bu ürün veya malzemelerde rolünüz nedir?",
+        "subtitle": "Çevresel ve Kimyasal Uyum. Çoklu seçim."
+      },
+      "q_J15": {
+        "title": "Noter randevusunu nasıl tercih edersiniz?",
+        "subtitle": "Hukuki Destek. Birini seçin. Çevrim içi randevunun mümkün olup olmadığını ve varış ülkesinde kabul edilip edilmediğini uzman teyit eder."
       }
     },
     "cards": {
@@ -1928,6 +2012,297 @@
       },
       "q_R02_more": {
         "title": "Diğer ürün türleri"
+      },
+      "q_T10_company_llc": {
+        "title": "Şirket / LLC"
+      },
+      "q_T10_sole_trader": {
+        "title": "Şahıs işletmesi"
+      },
+      "q_T10_partnership": {
+        "title": "Ortaklık"
+      },
+      "q_T10_another_structure": {
+        "title": "Başka bir yapı"
+      },
+      "q_T10_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_D03_yes": {
+        "title": "Evet"
+      },
+      "q_D03_no": {
+        "title": "Hayır"
+      },
+      "q_D03_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_D05_sales_or_customer_service": {
+        "title": "Satış veya müşteri hizmetleri"
+      },
+      "q_D05_staff_or_recruitment": {
+        "title": "Personel veya işe alım"
+      },
+      "q_D05_marketing_or_advertising": {
+        "title": "Pazarlama veya reklam"
+      },
+      "q_D05_website_or_app_analytics": {
+        "title": "Web sitesi veya uygulama analitiği"
+      },
+      "q_D05_client_services": {
+        "title": "Müşterilere sunulan hizmetler"
+      },
+      "q_D05_other_activities": {
+        "title": "Diğer faaliyetler"
+      },
+      "q_D05_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_D06_our_business": {
+        "title": "İşletmemiz"
+      },
+      "q_D06_our_clients": {
+        "title": "Müşterilerimiz"
+      },
+      "q_D06_jointly_with_another_organization": {
+        "title": "Başka bir kuruluşla birlikte"
+      },
+      "q_D06_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_C05_individuals_one_or_more_people": {
+        "title": "Gerçek kişiler: bir veya birden fazla"
+      },
+      "q_C05_companies_or_organizations": {
+        "title": "Şirketler veya kuruluşlar"
+      },
+      "q_C05_both_individuals_and_organizations": {
+        "title": "Hem gerçek kişiler hem kuruluşlar"
+      },
+      "q_C05_not_decided_yet": {
+        "title": "Henüz karar verilmedi"
+      },
+      "q_C06_yes": {
+        "title": "Evet"
+      },
+      "q_C06_no": {
+        "title": "Hayır"
+      },
+      "q_C06_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_C11_start_or_add_filing_support": {
+        "title": "Bildirim desteğini başlatmak veya genişletmek"
+      },
+      "q_C11_change_provider_take_over_filings": {
+        "title": "Sağlayıcı değiştirmek / bildirimleri devralmak"
+      },
+      "q_C11_resolve_a_filing_issue": {
+        "title": "Bir bildirim sorununu çözmek"
+      },
+      "q_C11_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_C12_late_or_missed_filing": {
+        "title": "Geciken veya kaçırılan bildirim"
+      },
+      "q_C12_incorrect_or_rejected_filing": {
+        "title": "Hatalı veya reddedilen bildirim"
+      },
+      "q_C12_notice_or_penalty": {
+        "title": "Tebligat veya ceza"
+      },
+      "q_C12_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_C13_registered_address": {
+        "title": "Kayıtlı adres"
+      },
+      "q_C13_registered_agent": {
+        "title": "Kayıtlı temsilci"
+      },
+      "q_C13_both": {
+        "title": "Her ikisi"
+      },
+      "q_C13_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_C15_yes": {
+        "title": "Evet"
+      },
+      "q_C15_no": {
+        "title": "Hayır"
+      },
+      "q_C15_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R04_sell_other_brands": {
+        "title": "Başka markaları satmak"
+      },
+      "q_R04_sell_under_our_own_brand": {
+        "title": "Kendi markamızla satmak"
+      },
+      "q_R04_manufacture_products": {
+        "title": "Ürün üretmek"
+      },
+      "q_R04_source_products_from_another_country": {
+        "title": "Ürünleri başka bir ülkeden tedarik etmek"
+      },
+      "q_R04_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R05_all_of_them": {
+        "title": "Hepsi"
+      },
+      "q_R05_some_of_them": {
+        "title": "Bazıları"
+      },
+      "q_R05_none_of_them": {
+        "title": "Hiçbiri"
+      },
+      "q_R05_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R12_medical_devices_or_equipment": {
+        "title": "Tıbbi cihazlar veya ekipman"
+      },
+      "q_R12_tests_or_diagnostic_kits": {
+        "title": "Testler veya tanı kitleri"
+      },
+      "q_R12_medical_software_or_apps": {
+        "title": "Tıbbi yazılım veya uygulamalar"
+      },
+      "q_R12_medicines_or_pharmaceuticals": {
+        "title": "İlaçlar"
+      },
+      "q_R12_protective_equipment": {
+        "title": "Koruyucu ekipman"
+      },
+      "q_R12_other_healthcare_products": {
+        "title": "Diğer sağlık ürünleri"
+      },
+      "q_R12_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R13_general_food_or_drinks": {
+        "title": "Genel gıda veya içecekler"
+      },
+      "q_R13_food_dietary_supplements": {
+        "title": "Gıda takviyeleri"
+      },
+      "q_R13_infant_foods_or_specialist_nutrition": {
+        "title": "Bebek mamaları veya özel beslenme ürünleri"
+      },
+      "q_R13_pet_food_or_animal_feed": {
+        "title": "Evcil hayvan maması veya hayvan yemi"
+      },
+      "q_R13_other_food_or_feed_products": {
+        "title": "Diğer gıda veya yem ürünleri"
+      },
+      "q_R13_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R14_sun_protection_spf": {
+        "title": "Güneş koruması / SPF"
+      },
+      "q_R14_treating_or_preventing_a_condition": {
+        "title": "Bir rahatsızlığı tedavi etme veya önleme"
+      },
+      "q_R14_neither": {
+        "title": "Hiçbiri"
+      },
+      "q_R14_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R15_toys_or_games": {
+        "title": "Oyuncaklar veya oyunlar"
+      },
+      "q_R15_baby_care_or_nursery_products": {
+        "title": "Bebek bakım veya bebek odası ürünleri"
+      },
+      "q_R15_children_s_furniture_or_equipment": {
+        "title": "Çocuk mobilyası veya ekipmanı"
+      },
+      "q_R15_children_s_clothing_or_accessories": {
+        "title": "Çocuk giyimi veya aksesuarları"
+      },
+      "q_R15_other_children_s_products": {
+        "title": "Diğer çocuk ürünleri"
+      },
+      "q_R15_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R16_yes": {
+        "title": "Evet"
+      },
+      "q_R16_no": {
+        "title": "Hayır"
+      },
+      "q_R16_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_G05_air": {
+        "title": "Hava"
+      },
+      "q_G05_sea": {
+        "title": "Deniz"
+      },
+      "q_G05_ground": {
+        "title": "Kara"
+      },
+      "q_G05_rail": {
+        "title": "Demiryolu"
+      },
+      "q_G05_need_advice_on_transport": {
+        "title": "Taşıma konusunda danışmanlığa ihtiyacım var"
+      },
+      "q_G08_batteries_or_battery_powered_products": {
+        "title": "Piller veya pilli ürünler"
+      },
+      "q_G08_chemicals_aerosols_or_flammable_liquids": {
+        "title": "Kimyasallar, aerosoller veya yanıcı sıvılar"
+      },
+      "q_G08_temperature_controlled_handling": {
+        "title": "Sıcaklık kontrollü elleçleme"
+      },
+      "q_G08_oversized_or_heavy_goods": {
+        "title": "Büyük boyutlu veya ağır mallar"
+      },
+      "q_G08_none_of_these": {
+        "title": "Bunların hiçbiri"
+      },
+      "q_G08_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_H04_produce_chemicals_or_raw_materials": {
+        "title": "Kimyasal veya ham madde üretmek"
+      },
+      "q_H04_blend_or_formulate_products": {
+        "title": "Ürünleri karıştırmak veya formüle etmek"
+      },
+      "q_H04_make_finished_products_or_components": {
+        "title": "Bitmiş ürün veya bileşen üretmek"
+      },
+      "q_H04_source_from_another_country": {
+        "title": "Başka bir ülkeden tedarik etmek"
+      },
+      "q_H04_sell_or_distribute": {
+        "title": "Satmak veya dağıtmak"
+      },
+      "q_H04_use_in_our_own_operations": {
+        "title": "Kendi faaliyetlerimizde kullanmak"
+      },
+      "q_H04_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J15_in_person": {
+        "title": "Yüz yüze"
+      },
+      "q_J15_online_where_available": {
+        "title": "Mümkünse çevrim içi"
+      },
+      "q_J15_no_preference": {
+        "title": "Tercihim yok"
       }
     },
     "footer": {

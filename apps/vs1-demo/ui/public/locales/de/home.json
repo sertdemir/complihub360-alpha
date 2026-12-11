@@ -529,6 +529,90 @@
       "q_H12": {
         "title": "Was möchten Sie prüfen lassen?",
         "subtitle": "Umwelt- & Chemikalien-Compliance. Mehrfachauswahl."
+      },
+      "q_T10": {
+        "title": "Welche Rechtsform hat das Unternehmen?",
+        "subtitle": "Steuern & USt. Wählen Sie eine Antwort. „Kapitalgesellschaft\" meint lokale Formen wie GmbH, Limited oder Corporation."
+      },
+      "q_D03": {
+        "title": "Geht es dabei auch um Daten von Personen unter 18 Jahren?",
+        "subtitle": "Daten & Datenschutz. Wählen Sie eine Antwort. Die Angabe hilft nur bei der Auswahl der Fachperson. Örtliche Altersgrenzen prüft die Fachperson."
+      },
+      "q_D05": {
+        "title": "Wofür nutzen Sie personenbezogene Daten?",
+        "subtitle": "Daten & Datenschutz. Mehrfachauswahl."
+      },
+      "q_D06": {
+        "title": "Wer entscheidet, wozu und wie die Daten genutzt werden?",
+        "subtitle": "Daten & Datenschutz. Mehrfachauswahl. Für verschiedene Tätigkeiten können mehrere Antworten zutreffen."
+      },
+      "q_C05": {
+        "title": "Wem wird das neue Unternehmen gehören?",
+        "subtitle": "Gründung & Meldungen. Wählen Sie eine Antwort."
+      },
+      "q_C06": {
+        "title": "Sitzt ein Inhaber außerhalb des Gründungslandes?",
+        "subtitle": "Gründung & Meldungen. Wählen Sie eine Antwort. Bei Personen zählt der Wohnsitz, bei Unternehmen der Registersitz. Die Antwort entscheidet nicht darüber, ob die Gründung möglich ist."
+      },
+      "q_C11": {
+        "title": "Welche Unterstützung bei Meldungen brauchen Sie?",
+        "subtitle": "Gründung & Meldungen. Mehrfachauswahl."
+      },
+      "q_C12": {
+        "title": "Um welches Problem mit einer Meldung geht es?",
+        "subtitle": "Gründung & Meldungen. Mehrfachauswahl."
+      },
+      "q_C13": {
+        "title": "Welche Leistung brauchen Sie?",
+        "subtitle": "Gründung & Meldungen. Wählen Sie eine Antwort. Eine eingetragene Geschäftsadresse ist nicht dasselbe wie ein Registered Agent. Was gilt, hängt vom Land ab."
+      },
+      "q_C15": {
+        "title": "Hat das Unternehmen Schwierigkeiten, seine Schulden zu begleichen?",
+        "subtitle": "Gründung & Meldungen. Wählen Sie eine Antwort. Beträge sind nicht nötig. Die Antwort hilft bei der Auswahl der Fachperson; sie stellt keine Insolvenz fest und legt kein Schließungsverfahren fest."
+      },
+      "q_R04": {
+        "title": "Welche Rolle haben Sie bei diesen Produkten?",
+        "subtitle": "Produkt-Compliance. Mehrfachauswahl."
+      },
+      "q_R05": {
+        "title": "Werden diese Produkte bereits verkauft?",
+        "subtitle": "Produkt-Compliance. Wählen Sie eine Antwort."
+      },
+      "q_R12": {
+        "title": "Um welche Medizin- oder Gesundheitsprodukte geht es?",
+        "subtitle": "Produkt-Compliance. Mehrfachauswahl. Das sind Beschreibungen, keine rechtlichen Einstufungen."
+      },
+      "q_R13": {
+        "title": "Um welche Lebens- oder Futtermittel geht es?",
+        "subtitle": "Produkt-Compliance. Mehrfachauswahl."
+      },
+      "q_R14": {
+        "title": "Machen die gewählten Produkte eine dieser Aussagen?",
+        "subtitle": "Produkt-Compliance. Mehrfachauswahl. Beispiele für Beschwerden: Akne oder Schuppen. Die Antwort stuft das Produkt nicht ein."
+      },
+      "q_R15": {
+        "title": "Um welche Kinderprodukte geht es?",
+        "subtitle": "Produkt-Compliance. Mehrfachauswahl."
+      },
+      "q_R16": {
+        "title": "Hat eines dieser Produkte Funkfunktionen?",
+        "subtitle": "Produkt-Compliance. Wählen Sie eine Antwort. Beispiele: WLAN, Bluetooth oder Mobilfunk."
+      },
+      "q_G05": {
+        "title": "Welche Transportwege brauchen Sie?",
+        "subtitle": "Logistik & Zoll. Mehrfachauswahl."
+      },
+      "q_G08": {
+        "title": "Brauchen die Waren eine dieser Behandlungen?",
+        "subtitle": "Logistik & Zoll. Mehrfachauswahl. Die Transporteinstufung bestätigt die Fachperson."
+      },
+      "q_H04": {
+        "title": "Welche Rolle haben Sie bei diesen Produkten oder Stoffen?",
+        "subtitle": "Umwelt- & Chemikalien-Compliance. Mehrfachauswahl."
+      },
+      "q_J15": {
+        "title": "Wie möchten Sie den Notartermin wahrnehmen?",
+        "subtitle": "Rechtliche Unterstützung. Wählen Sie eine Antwort. Ob ein Online-Termin möglich ist und im Zielland anerkannt wird, bestätigt die Fachperson."
       }
     },
     "cards": {
@@ -1928,6 +2012,297 @@
       },
       "q_R02_more": {
         "title": "Weitere Produktarten"
+      },
+      "q_T10_company_llc": {
+        "title": "Kapitalgesellschaft / LLC"
+      },
+      "q_T10_sole_trader": {
+        "title": "Einzelunternehmen"
+      },
+      "q_T10_partnership": {
+        "title": "Personengesellschaft"
+      },
+      "q_T10_another_structure": {
+        "title": "Eine andere Rechtsform"
+      },
+      "q_T10_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_D03_yes": {
+        "title": "Ja"
+      },
+      "q_D03_no": {
+        "title": "Nein"
+      },
+      "q_D03_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_D05_sales_or_customer_service": {
+        "title": "Vertrieb oder Kundenservice"
+      },
+      "q_D05_staff_or_recruitment": {
+        "title": "Personal oder Recruiting"
+      },
+      "q_D05_marketing_or_advertising": {
+        "title": "Marketing oder Werbung"
+      },
+      "q_D05_website_or_app_analytics": {
+        "title": "Website- oder App-Analyse"
+      },
+      "q_D05_client_services": {
+        "title": "Leistungen für Kunden"
+      },
+      "q_D05_other_activities": {
+        "title": "Andere Tätigkeiten"
+      },
+      "q_D05_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_D06_our_business": {
+        "title": "Unser Unternehmen"
+      },
+      "q_D06_our_clients": {
+        "title": "Unsere Kunden"
+      },
+      "q_D06_jointly_with_another_organization": {
+        "title": "Gemeinsam mit einer anderen Organisation"
+      },
+      "q_D06_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_C05_individuals_one_or_more_people": {
+        "title": "Privatpersonen – eine oder mehrere"
+      },
+      "q_C05_companies_or_organizations": {
+        "title": "Unternehmen oder Organisationen"
+      },
+      "q_C05_both_individuals_and_organizations": {
+        "title": "Privatpersonen und Organisationen"
+      },
+      "q_C05_not_decided_yet": {
+        "title": "Noch nicht entschieden"
+      },
+      "q_C06_yes": {
+        "title": "Ja"
+      },
+      "q_C06_no": {
+        "title": "Nein"
+      },
+      "q_C06_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_C11_start_or_add_filing_support": {
+        "title": "Unterstützung bei Meldungen beginnen oder erweitern"
+      },
+      "q_C11_change_provider_take_over_filings": {
+        "title": "Anbieter wechseln / Meldungen übernehmen"
+      },
+      "q_C11_resolve_a_filing_issue": {
+        "title": "Ein Problem mit einer Meldung klären"
+      },
+      "q_C11_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_C12_late_or_missed_filing": {
+        "title": "Verspätete oder versäumte Meldung"
+      },
+      "q_C12_incorrect_or_rejected_filing": {
+        "title": "Fehlerhafte oder zurückgewiesene Meldung"
+      },
+      "q_C12_notice_or_penalty": {
+        "title": "Bescheid oder Sanktion"
+      },
+      "q_C12_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_C13_registered_address": {
+        "title": "Eingetragene Geschäftsadresse"
+      },
+      "q_C13_registered_agent": {
+        "title": "Registered Agent"
+      },
+      "q_C13_both": {
+        "title": "Beides"
+      },
+      "q_C13_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_C15_yes": {
+        "title": "Ja"
+      },
+      "q_C15_no": {
+        "title": "Nein"
+      },
+      "q_C15_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_R04_sell_other_brands": {
+        "title": "Fremde Marken verkaufen"
+      },
+      "q_R04_sell_under_our_own_brand": {
+        "title": "Unter eigener Marke verkaufen"
+      },
+      "q_R04_manufacture_products": {
+        "title": "Produkte herstellen"
+      },
+      "q_R04_source_products_from_another_country": {
+        "title": "Produkte aus einem anderen Land beziehen"
+      },
+      "q_R04_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_R05_all_of_them": {
+        "title": "Alle"
+      },
+      "q_R05_some_of_them": {
+        "title": "Einige"
+      },
+      "q_R05_none_of_them": {
+        "title": "Keines"
+      },
+      "q_R05_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_R12_medical_devices_or_equipment": {
+        "title": "Medizinprodukte oder -geräte"
+      },
+      "q_R12_tests_or_diagnostic_kits": {
+        "title": "Tests oder Diagnostik-Kits"
+      },
+      "q_R12_medical_software_or_apps": {
+        "title": "Medizinische Software oder Apps"
+      },
+      "q_R12_medicines_or_pharmaceuticals": {
+        "title": "Arzneimittel"
+      },
+      "q_R12_protective_equipment": {
+        "title": "Schutzausrüstung"
+      },
+      "q_R12_other_healthcare_products": {
+        "title": "Andere Gesundheitsprodukte"
+      },
+      "q_R12_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_R13_general_food_or_drinks": {
+        "title": "Allgemeine Lebensmittel oder Getränke"
+      },
+      "q_R13_food_dietary_supplements": {
+        "title": "Nahrungsergänzungsmittel"
+      },
+      "q_R13_infant_foods_or_specialist_nutrition": {
+        "title": "Säuglingsnahrung oder Spezialernährung"
+      },
+      "q_R13_pet_food_or_animal_feed": {
+        "title": "Heimtierfutter oder Futtermittel"
+      },
+      "q_R13_other_food_or_feed_products": {
+        "title": "Andere Lebens- oder Futtermittel"
+      },
+      "q_R13_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_R14_sun_protection_spf": {
+        "title": "Sonnenschutz / LSF"
+      },
+      "q_R14_treating_or_preventing_a_condition": {
+        "title": "Behandlung oder Vorbeugung einer Beschwerde"
+      },
+      "q_R14_neither": {
+        "title": "Keine von beiden"
+      },
+      "q_R14_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_R15_toys_or_games": {
+        "title": "Spielzeug oder Spiele"
+      },
+      "q_R15_baby_care_or_nursery_products": {
+        "title": "Babypflege- oder Kinderzimmerprodukte"
+      },
+      "q_R15_children_s_furniture_or_equipment": {
+        "title": "Kindermöbel oder -ausstattung"
+      },
+      "q_R15_children_s_clothing_or_accessories": {
+        "title": "Kinderkleidung oder Accessoires"
+      },
+      "q_R15_other_children_s_products": {
+        "title": "Andere Kinderprodukte"
+      },
+      "q_R15_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_R16_yes": {
+        "title": "Ja"
+      },
+      "q_R16_no": {
+        "title": "Nein"
+      },
+      "q_R16_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_G05_air": {
+        "title": "Luft"
+      },
+      "q_G05_sea": {
+        "title": "See"
+      },
+      "q_G05_ground": {
+        "title": "Straße"
+      },
+      "q_G05_rail": {
+        "title": "Schiene"
+      },
+      "q_G05_need_advice_on_transport": {
+        "title": "Ich brauche Beratung zum Transport"
+      },
+      "q_G08_batteries_or_battery_powered_products": {
+        "title": "Batterien oder batteriebetriebene Produkte"
+      },
+      "q_G08_chemicals_aerosols_or_flammable_liquids": {
+        "title": "Chemikalien, Aerosole oder brennbare Flüssigkeiten"
+      },
+      "q_G08_temperature_controlled_handling": {
+        "title": "Temperaturgeführte Behandlung"
+      },
+      "q_G08_oversized_or_heavy_goods": {
+        "title": "Übergroße oder schwere Waren"
+      },
+      "q_G08_none_of_these": {
+        "title": "Keine davon"
+      },
+      "q_G08_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_H04_produce_chemicals_or_raw_materials": {
+        "title": "Chemikalien oder Rohstoffe herstellen"
+      },
+      "q_H04_blend_or_formulate_products": {
+        "title": "Produkte mischen oder formulieren"
+      },
+      "q_H04_make_finished_products_or_components": {
+        "title": "Fertige Produkte oder Bauteile herstellen"
+      },
+      "q_H04_source_from_another_country": {
+        "title": "Aus einem anderen Land beziehen"
+      },
+      "q_H04_sell_or_distribute": {
+        "title": "Verkaufen oder vertreiben"
+      },
+      "q_H04_use_in_our_own_operations": {
+        "title": "Im eigenen Betrieb verwenden"
+      },
+      "q_H04_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_J15_in_person": {
+        "title": "Vor Ort"
+      },
+      "q_J15_online_where_available": {
+        "title": "Online, wo möglich"
+      },
+      "q_J15_no_preference": {
+        "title": "Keine Präferenz"
       }
     },
     "footer": {

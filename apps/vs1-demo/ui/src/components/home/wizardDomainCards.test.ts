@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { DOMAIN_CARDS, answeredDomainSteps, domainStepsFor, openDomainSteps, qAnswerId, selectionOfDomainAnswers } from './wizardDomainCards';
+import { DOMAIN_CARDS, answeredDomainSteps, conditionsOf, domainStepsFor, openDomainSteps, qAnswerId, selectionOfDomainAnswers } from './wizardDomainCards';
 import { buildProfile, flowFor, pagesFor, selectionFromProfile } from './AnimatedWizard';
 
 const bank = JSON.parse(readFileSync(resolve(__dirname, '../../../../../../docs/wizard/CompliHub360_Wizard_Question_Bank_v1.0_2026-10-20.json'), 'utf8')) as {
@@ -45,13 +45,30 @@ describe('domain cards · Question Bank v1.0', () => {
     }
   });
 
+  it('D06 erscheint ueber jede seiner beiden Bedingungen (ODER)', () => {
+    const ids = (sel: string[]) => domainStepsFor('data-privacy', new Set(sel)); 
+    expect(ids([qAnswerId('D01', 'policies_and_agreements')])).not.toContain('q_D06');
+    expect(ids([qAnswerId('D01', 'policies_and_agreements'), qAnswerId('D05', 'client_services')])).toContain('q_D06');
+    expect(ids([qAnswerId('D01', 'request_complaint_or_authority_notice'), qAnswerId('D02', 'people_whose_information_we_handle')])).toContain('q_D06');
+  });
+
+  it('eine Folgefrage zweiter Ebene erscheint erst nach ihrer Ausgangsantwort', () => {
+    const ids = (area: string, sel: string[]) => domainStepsFor(area, new Set(sel)); 
+    expect(ids('corporate-structure', [qAnswerId('C01', 'new_company_formation')])).toContain('q_C05');
+    expect(ids('corporate-structure', [qAnswerId('C01', 'new_company_formation')])).not.toContain('q_C06');
+    expect(ids('corporate-structure', [qAnswerId('C01', 'new_company_formation'), qAnswerId('C05', 'companies_or_organizations')])).toContain('q_C06');
+    expect(ids('corporate-structure', [qAnswerId('C01', 'new_company_formation'), qAnswerId('C05', 'not_decided_yet')])).not.toContain('q_C06');
+    expect(ids('tax-vat', [qAnswerId('T01', 'tax_registration'), qAnswerId('T03', 'vat_gst')])).not.toContain('q_T10');
+    expect(ids('tax-vat', [qAnswerId('T01', 'tax_registration'), qAnswerId('T03', 'business_income_tax')])).toContain('q_T10');
+  });
+
   it('a follow-up points at an earlier card of the same area and at answers that exist', () => {
     const seen = new Map<string, (typeof DOMAIN_CARDS)[number]>();
     for (const c of DOMAIN_CARDS) {
-      if (c.when) {
-        const src = seen.get(c.when.card);
+      for (const w of conditionsOf(c)) {
+        const src = seen.get(w.card);
         expect(src?.area, c.id).toBe(c.area);
-        for (const o of c.when.any) expect(src!.options, `${c.id} → ${o}`).toContain(o);
+        for (const o of w.any) expect(src!.options, `${c.id} → ${o}`).toContain(o);
       }
       for (const o of c.exclusive) expect(c.options, c.id).toContain(o);
       seen.set(c.id, c);
@@ -80,7 +97,7 @@ describe('domain cards · which questions are asked', () => {
 
   it('warehousing and customs are asked separately (G06 only with warehousing)', () => {
     expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'customs_clearance')]))).toEqual(['q_G01', 'q_G03']);
-    expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'warehousing_fulfillment')]))).toEqual(['q_G01', 'q_G06']);
+    expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'warehousing_fulfillment')]))).toEqual(['q_G01', 'q_G06', 'q_G08']);
   });
 });
 

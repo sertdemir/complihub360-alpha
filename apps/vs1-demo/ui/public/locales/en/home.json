@@ -529,6 +529,90 @@
       "q_H12": {
         "title": "What would you like reviewed?",
         "subtitle": "Environmental & Chemical Compliance. Multi-select."
+      },
+      "q_T10": {
+        "title": "What is the business structure?",
+        "subtitle": "Tax & VAT. Choose one. Company / LLC covers local forms such as a corporation or a limited company."
+      },
+      "q_D03": {
+        "title": "Does this include information about anyone under 18?",
+        "subtitle": "Data & Privacy. Choose one. This only helps find the right specialist. Local age rules are assessed by the specialist."
+      },
+      "q_D05": {
+        "title": "What do you use personal information for?",
+        "subtitle": "Data & Privacy. Multi-select."
+      },
+      "q_D06": {
+        "title": "Who decides why and how the information is used?",
+        "subtitle": "Data & Privacy. Multi-select. Several answers can apply to different activities."
+      },
+      "q_C05": {
+        "title": "Who will own the new company?",
+        "subtitle": "Company Setup & Filings. Choose one."
+      },
+      "q_C06": {
+        "title": "Will any owners be based outside the formation country?",
+        "subtitle": "Company Setup & Filings. Choose one. For people, this means where they live; for companies, where they are registered. The answer does not decide whether the formation is possible."
+      },
+      "q_C11": {
+        "title": "What filing support do you need?",
+        "subtitle": "Company Setup & Filings. Multi-select."
+      },
+      "q_C12": {
+        "title": "What filing issue needs support?",
+        "subtitle": "Company Setup & Filings. Multi-select."
+      },
+      "q_C13": {
+        "title": "Which registered service do you need?",
+        "subtitle": "Company Setup & Filings. Choose one. A registered address is not the same as a registered agent. What applies depends on the country."
+      },
+      "q_C15": {
+        "title": "Is the company having difficulty paying its debts?",
+        "subtitle": "Company Setup & Filings. Choose one. No amounts needed. The answer helps find the right specialist; it does not determine insolvency or which closure procedure applies."
+      },
+      "q_R04": {
+        "title": "How are you involved with these products?",
+        "subtitle": "Product Compliance. Multi-select."
+      },
+      "q_R05": {
+        "title": "Are these products already being sold?",
+        "subtitle": "Product Compliance. Choose one."
+      },
+      "q_R12": {
+        "title": "Which medical or healthcare products are involved?",
+        "subtitle": "Product Compliance. Multi-select. These are descriptions, not legal classifications."
+      },
+      "q_R13": {
+        "title": "Which food or feed products are involved?",
+        "subtitle": "Product Compliance. Multi-select."
+      },
+      "q_R14": {
+        "title": "Do any selected products make these claims?",
+        "subtitle": "Product Compliance. Multi-select. Examples of conditions: acne or dandruff. The answer does not classify the product."
+      },
+      "q_R15": {
+        "title": "Which children’s products are involved?",
+        "subtitle": "Product Compliance. Multi-select."
+      },
+      "q_R16": {
+        "title": "Do any of these products have wireless or radio functions?",
+        "subtitle": "Product Compliance. Choose one. Examples: Wi-Fi, Bluetooth or mobile connectivity."
+      },
+      "q_G05": {
+        "title": "Which transport modes do you need?",
+        "subtitle": "Logistics & Customs. Multi-select."
+      },
+      "q_G08": {
+        "title": "Do the goods need any of this handling?",
+        "subtitle": "Logistics & Customs. Multi-select. The specialist confirms the transport classification."
+      },
+      "q_H04": {
+        "title": "How are you involved with these products or materials?",
+        "subtitle": "Environmental & Chemical Compliance. Multi-select."
+      },
+      "q_J15": {
+        "title": "How would you prefer the notary appointment?",
+        "subtitle": "Legal Support. Choose one. Whether an online appointment is available and accepted in the receiving country is confirmed by the specialist."
       }
     },
     "cards": {
@@ -1928,6 +2012,297 @@
       },
       "q_R02_more": {
         "title": "More product types"
+      },
+      "q_T10_company_llc": {
+        "title": "Company / LLC"
+      },
+      "q_T10_sole_trader": {
+        "title": "Sole trader"
+      },
+      "q_T10_partnership": {
+        "title": "Partnership"
+      },
+      "q_T10_another_structure": {
+        "title": "Another structure"
+      },
+      "q_T10_not_sure": {
+        "title": "Not sure"
+      },
+      "q_D03_yes": {
+        "title": "Yes"
+      },
+      "q_D03_no": {
+        "title": "No"
+      },
+      "q_D03_not_sure": {
+        "title": "Not sure"
+      },
+      "q_D05_sales_or_customer_service": {
+        "title": "Sales or customer service"
+      },
+      "q_D05_staff_or_recruitment": {
+        "title": "Staff or recruitment"
+      },
+      "q_D05_marketing_or_advertising": {
+        "title": "Marketing or advertising"
+      },
+      "q_D05_website_or_app_analytics": {
+        "title": "Website or app analytics"
+      },
+      "q_D05_client_services": {
+        "title": "Client services"
+      },
+      "q_D05_other_activities": {
+        "title": "Other activities"
+      },
+      "q_D05_not_sure": {
+        "title": "Not sure"
+      },
+      "q_D06_our_business": {
+        "title": "Our business"
+      },
+      "q_D06_our_clients": {
+        "title": "Our clients"
+      },
+      "q_D06_jointly_with_another_organization": {
+        "title": "Jointly with another organization"
+      },
+      "q_D06_not_sure": {
+        "title": "Not sure"
+      },
+      "q_C05_individuals_one_or_more_people": {
+        "title": "Individuals — one or more people"
+      },
+      "q_C05_companies_or_organizations": {
+        "title": "Companies or organizations"
+      },
+      "q_C05_both_individuals_and_organizations": {
+        "title": "Both individuals and organizations"
+      },
+      "q_C05_not_decided_yet": {
+        "title": "Not decided yet"
+      },
+      "q_C06_yes": {
+        "title": "Yes"
+      },
+      "q_C06_no": {
+        "title": "No"
+      },
+      "q_C06_not_sure": {
+        "title": "Not sure"
+      },
+      "q_C11_start_or_add_filing_support": {
+        "title": "Start or add filing support"
+      },
+      "q_C11_change_provider_take_over_filings": {
+        "title": "Change provider / take over filings"
+      },
+      "q_C11_resolve_a_filing_issue": {
+        "title": "Resolve a filing issue"
+      },
+      "q_C11_not_sure": {
+        "title": "Not sure"
+      },
+      "q_C12_late_or_missed_filing": {
+        "title": "Late or missed filing"
+      },
+      "q_C12_incorrect_or_rejected_filing": {
+        "title": "Incorrect or rejected filing"
+      },
+      "q_C12_notice_or_penalty": {
+        "title": "Notice or penalty"
+      },
+      "q_C12_not_sure": {
+        "title": "Not sure"
+      },
+      "q_C13_registered_address": {
+        "title": "Registered address"
+      },
+      "q_C13_registered_agent": {
+        "title": "Registered agent"
+      },
+      "q_C13_both": {
+        "title": "Both"
+      },
+      "q_C13_not_sure": {
+        "title": "Not sure"
+      },
+      "q_C15_yes": {
+        "title": "Yes"
+      },
+      "q_C15_no": {
+        "title": "No"
+      },
+      "q_C15_not_sure": {
+        "title": "Not sure"
+      },
+      "q_R04_sell_other_brands": {
+        "title": "Sell other brands"
+      },
+      "q_R04_sell_under_our_own_brand": {
+        "title": "Sell under our own brand"
+      },
+      "q_R04_manufacture_products": {
+        "title": "Manufacture products"
+      },
+      "q_R04_source_products_from_another_country": {
+        "title": "Source products from another country"
+      },
+      "q_R04_not_sure": {
+        "title": "Not sure"
+      },
+      "q_R05_all_of_them": {
+        "title": "All of them"
+      },
+      "q_R05_some_of_them": {
+        "title": "Some of them"
+      },
+      "q_R05_none_of_them": {
+        "title": "None of them"
+      },
+      "q_R05_not_sure": {
+        "title": "Not sure"
+      },
+      "q_R12_medical_devices_or_equipment": {
+        "title": "Medical devices or equipment"
+      },
+      "q_R12_tests_or_diagnostic_kits": {
+        "title": "Tests or diagnostic kits"
+      },
+      "q_R12_medical_software_or_apps": {
+        "title": "Medical software or apps"
+      },
+      "q_R12_medicines_or_pharmaceuticals": {
+        "title": "Medicines or pharmaceuticals"
+      },
+      "q_R12_protective_equipment": {
+        "title": "Protective equipment"
+      },
+      "q_R12_other_healthcare_products": {
+        "title": "Other healthcare products"
+      },
+      "q_R12_not_sure": {
+        "title": "Not sure"
+      },
+      "q_R13_general_food_or_drinks": {
+        "title": "General food or drinks"
+      },
+      "q_R13_food_dietary_supplements": {
+        "title": "Food / dietary supplements"
+      },
+      "q_R13_infant_foods_or_specialist_nutrition": {
+        "title": "Infant foods or specialist nutrition"
+      },
+      "q_R13_pet_food_or_animal_feed": {
+        "title": "Pet food or animal feed"
+      },
+      "q_R13_other_food_or_feed_products": {
+        "title": "Other food or feed products"
+      },
+      "q_R13_not_sure": {
+        "title": "Not sure"
+      },
+      "q_R14_sun_protection_spf": {
+        "title": "Sun protection / SPF"
+      },
+      "q_R14_treating_or_preventing_a_condition": {
+        "title": "Treating or preventing a condition"
+      },
+      "q_R14_neither": {
+        "title": "Neither"
+      },
+      "q_R14_not_sure": {
+        "title": "Not sure"
+      },
+      "q_R15_toys_or_games": {
+        "title": "Toys or games"
+      },
+      "q_R15_baby_care_or_nursery_products": {
+        "title": "Baby-care or nursery products"
+      },
+      "q_R15_children_s_furniture_or_equipment": {
+        "title": "Children’s furniture or equipment"
+      },
+      "q_R15_children_s_clothing_or_accessories": {
+        "title": "Children’s clothing or accessories"
+      },
+      "q_R15_other_children_s_products": {
+        "title": "Other children’s products"
+      },
+      "q_R15_not_sure": {
+        "title": "Not sure"
+      },
+      "q_R16_yes": {
+        "title": "Yes"
+      },
+      "q_R16_no": {
+        "title": "No"
+      },
+      "q_R16_not_sure": {
+        "title": "Not sure"
+      },
+      "q_G05_air": {
+        "title": "Air"
+      },
+      "q_G05_sea": {
+        "title": "Sea"
+      },
+      "q_G05_ground": {
+        "title": "Ground"
+      },
+      "q_G05_rail": {
+        "title": "Rail"
+      },
+      "q_G05_need_advice_on_transport": {
+        "title": "Need advice on transport"
+      },
+      "q_G08_batteries_or_battery_powered_products": {
+        "title": "Batteries or battery-powered products"
+      },
+      "q_G08_chemicals_aerosols_or_flammable_liquids": {
+        "title": "Chemicals, aerosols or flammable liquids"
+      },
+      "q_G08_temperature_controlled_handling": {
+        "title": "Temperature-controlled handling"
+      },
+      "q_G08_oversized_or_heavy_goods": {
+        "title": "Oversized or heavy goods"
+      },
+      "q_G08_none_of_these": {
+        "title": "None of these"
+      },
+      "q_G08_not_sure": {
+        "title": "Not sure"
+      },
+      "q_H04_produce_chemicals_or_raw_materials": {
+        "title": "Produce chemicals or raw materials"
+      },
+      "q_H04_blend_or_formulate_products": {
+        "title": "Blend or formulate products"
+      },
+      "q_H04_make_finished_products_or_components": {
+        "title": "Make finished products or components"
+      },
+      "q_H04_source_from_another_country": {
+        "title": "Source from another country"
+      },
+      "q_H04_sell_or_distribute": {
+        "title": "Sell or distribute"
+      },
+      "q_H04_use_in_our_own_operations": {
+        "title": "Use in our own operations"
+      },
+      "q_H04_not_sure": {
+        "title": "Not sure"
+      },
+      "q_J15_in_person": {
+        "title": "In person"
+      },
+      "q_J15_online_where_available": {
+        "title": "Online where available"
+      },
+      "q_J15_no_preference": {
+        "title": "No preference"
       }
     },
     "footer": {
