@@ -654,6 +654,18 @@
         "title": "Which countries do you need legal support in?",
         "titleFor": "{{topic}}: which countries do you need support in?",
         "subtitle": "Legal Support. Choose one or more countries. The specialist confirms governing law and place of jurisdiction."
+      },
+      "q_C02": {
+        "title": "Where would you like to form your company?",
+        "subtitle": "Company Setup & Filings. Choose one or more countries. You do not need to name a location you are unsure about."
+      },
+      "q_C04": {
+        "title": "Where will you mainly run the business from?",
+        "subtitle": "Company Setup & Filings. Choose one or more countries. This does not decide where the company is formed."
+      },
+      "q_C07": {
+        "title": "Where do you need registration support?",
+        "subtitle": "Company Setup & Filings. Choose one or more countries. This can also be another location in your home country."
       }
     },
     "cards": {
@@ -2380,6 +2392,21 @@
       },
       "q_J02_not_sure": {
         "title": "Not sure"
+      },
+      "q_C02_need_advice_on_where_to_establish": {
+        "title": "Need advice on where to establish"
+      },
+      "q_C02_not_decided_yet": {
+        "title": "Not decided yet"
+      },
+      "q_C04_not_decided_yet": {
+        "title": "Not decided yet"
+      },
+      "q_C07_need_advice_on_where_to_register": {
+        "title": "Need advice on where to register"
+      },
+      "q_C07_not_decided_yet": {
+        "title": "Not decided yet"
       }
     },
     "footer": {

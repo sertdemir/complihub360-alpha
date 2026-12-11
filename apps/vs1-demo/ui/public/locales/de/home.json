@@ -654,6 +654,18 @@
         "title": "In welchen Ländern brauchen Sie rechtliche Unterstützung?",
         "titleFor": "{{topic}}: In welchen Ländern brauchen Sie Unterstützung?",
         "subtitle": "Rechtliche Unterstützung. Wählen Sie ein oder mehrere Länder. Anwendbares Recht und Gerichtsstand bestätigt die Fachperson."
+      },
+      "q_C02": {
+        "title": "Wo möchten Sie Ihr Unternehmen gründen?",
+        "subtitle": "Gründung & Meldungen. Wählen Sie ein oder mehrere Länder. Sie müssen keinen Ort nennen, bei dem Sie unsicher sind."
+      },
+      "q_C04": {
+        "title": "Von wo aus werden Sie das Geschäft hauptsächlich führen?",
+        "subtitle": "Gründung & Meldungen. Wählen Sie ein oder mehrere Länder. Das legt nicht fest, wo das Unternehmen gegründet wird."
+      },
+      "q_C07": {
+        "title": "Wo brauchen Sie Unterstützung bei der Registrierung?",
+        "subtitle": "Gründung & Meldungen. Wählen Sie ein oder mehrere Länder. Das kann auch ein weiterer Ort in Ihrem Heimatland sein."
       }
     },
     "cards": {
@@ -2380,6 +2392,21 @@
       },
       "q_J02_not_sure": {
         "title": "Nicht sicher"
+      },
+      "q_C02_need_advice_on_where_to_establish": {
+        "title": "Ich brauche Beratung zum Gründungsort"
+      },
+      "q_C02_not_decided_yet": {
+        "title": "Noch nicht entschieden"
+      },
+      "q_C04_not_decided_yet": {
+        "title": "Noch nicht entschieden"
+      },
+      "q_C07_need_advice_on_where_to_register": {
+        "title": "Ich brauche Beratung zum Registrierungsort"
+      },
+      "q_C07_not_decided_yet": {
+        "title": "Noch nicht entschieden"
       }
     },
     "footer": {

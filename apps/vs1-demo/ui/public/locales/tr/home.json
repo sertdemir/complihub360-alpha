@@ -654,6 +654,18 @@
         "title": "Hangi ülkelerde hukuki desteğe ihtiyacınız var?",
         "titleFor": "{{topic}}: Hangi ülkelerde desteğe ihtiyacınız var?",
         "subtitle": "Hukuki Destek. Bir veya birden fazla ülke seçin. Uygulanacak hukuku ve yetkili mahkemeyi uzman teyit eder."
+      },
+      "q_C02": {
+        "title": "Şirketinizi nerede kurmak istiyorsunuz?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Bir veya birden fazla ülke seçin. Emin olmadığınız bir yeri belirtmeniz gerekmez."
+      },
+      "q_C04": {
+        "title": "İşi ağırlıklı olarak nereden yürüteceksiniz?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Bir veya birden fazla ülke seçin. Bu, şirketin nerede kurulacağını belirlemez."
+      },
+      "q_C07": {
+        "title": "Kayıt desteğine nerede ihtiyacınız var?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Bir veya birden fazla ülke seçin. Bu, kendi ülkenizdeki başka bir yer de olabilir."
       }
     },
     "cards": {
@@ -2380,6 +2392,21 @@
       },
       "q_J02_not_sure": {
         "title": "Emin değilim"
+      },
+      "q_C02_need_advice_on_where_to_establish": {
+        "title": "Nerede kurulacağı konusunda danışmanlığa ihtiyacım var"
+      },
+      "q_C02_not_decided_yet": {
+        "title": "Henüz karar verilmedi"
+      },
+      "q_C04_not_decided_yet": {
+        "title": "Henüz karar verilmedi"
+      },
+      "q_C07_need_advice_on_where_to_register": {
+        "title": "Nerede kayıt yaptıracağım konusunda danışmanlığa ihtiyacım var"
+      },
+      "q_C07_not_decided_yet": {
+        "title": "Henüz karar verilmedi"
       }
     },
     "footer": {
