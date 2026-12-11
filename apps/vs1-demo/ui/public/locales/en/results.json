@@ -544,7 +544,7 @@
       "micro_enterprise_status": "whether your business counts as a micro-enterprise under the EU definition",
       "supplier_member_state": "whether the supplier of your own-brand shipping packaging is based in the same EU member state as your business",
       "legal_form_and_place": "the legal form and the place where the company will be registered",
-      "partner_checks_scope": "which checks on sellers and business partners the law requires of your marketplace"
+      "partner_checks_scope": "which checks on sellers and other businesses the law requires of your marketplace"
     },
     "factPlanned": {
       "eu_market": "you plan to sell into the EU"

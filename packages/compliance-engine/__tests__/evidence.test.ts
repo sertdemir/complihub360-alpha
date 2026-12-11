@@ -901,7 +901,7 @@ describe('relevance filter, marketplace and planned formation (Beta feedback 11.
     expect(operator[0].evidence.supports).toContain('marketplace_operator');
     // Der Betrieb allein bestaetigt nichts: der Umfang der Pruefungen ist offen.
     expect([operator[0].evidence.state, operator[0].evidence.decides]).toEqual(['likely', ['partner_checks_scope']]);
-    expect(operator[0].label).toBe('Verifying business partners (Know Your Business)');
+    expect(operator[0].label).toBe('Verifying the businesses you work with (Know Your Business)');
     const undecided = kyb(['deciding']);
     expect(undecided).toHaveLength(1);
     expect(undecided[0].evidence.decides).toContain('marketplace_operator');
