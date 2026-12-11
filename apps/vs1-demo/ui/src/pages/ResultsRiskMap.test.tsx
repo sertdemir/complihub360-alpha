@@ -196,6 +196,7 @@ describe('ResultsRiskMap provider teaser', () => {
     expect(await screen.findByText('partners.eyebrow#2')).toBeInTheDocument();
     const cards = screen.getAllByTestId('teaser-card');
     expect(cards).toHaveLength(2);
+    expect(screen.queryByTestId('teaser-shown')).not.toBeInTheDocument();
     expect(within(cards[0]).queryByText(/partners\.match/)).not.toBeInTheDocument();
     expect(within(cards[1]).queryByText(/87|60/)).not.toBeInTheDocument();
     expect(screen.queryByText('partners.none')).not.toBeInTheDocument();
@@ -210,6 +211,8 @@ describe('ResultsRiskMap provider teaser', () => {
 
     expect(await screen.findByText('partners.eyebrow#5')).toBeInTheDocument();
     expect(screen.getAllByTestId('teaser-card')).toHaveLength(3);
+    // Die Differenz zwischen Zaehlung und Karten steht ausdruecklich da.
+    expect(screen.getByTestId('teaser-shown')).toBeInTheDocument();
   });
 
   it('claims nothing when the engine did not answer — the fixture is not a match', async () => {

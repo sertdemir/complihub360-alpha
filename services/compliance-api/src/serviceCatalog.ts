@@ -76,6 +76,24 @@ export interface CategoryRow { code: string; parent_code: string | null; label_e
 export interface CatalogService { code: string; area_code: string; area_label: string; label: string; keywords: string[] }
 export interface Catalog { areas: Array<{ code: string; label: string }>; services: CatalogService[] }
 
+const CODE_SHAPE = /^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+(-[a-z0-9]+)*)+$/;
+
+/** Der Name, unter dem eine freigegebene Leistung erscheinen darf — nie ein
+ *  Code. Traegt eine Zeile den Code auch als Namen (Beta-Befund 2026-12-11:
+ *  "tax-vat.returns" stand als Fachgebiet auf der Anbieterkarte), gilt die
+ *  Bezeichnung aus der Taxonomie. Fehlt auch die, entfaellt der Eintrag:
+ *  lieber ein Fachgebiet weniger als ein interner Schluessel in der Oberflaeche. */
+export function visibleServiceName(
+    row: { service_name?: string | null; service_code?: string | null },
+    labelByCode?: ReadonlyMap<string, string>,
+): string | null {
+    const looksLikeCode = (v: string) => v === row.service_code || CODE_SHAPE.test(v);
+    const name = (row.service_name ?? '').trim();
+    if (name && !looksLikeCode(name)) return name;
+    const label = (row.service_code ? labelByCode?.get(row.service_code) ?? '' : '').trim();
+    return label && !looksLikeCode(label) ? label : null;
+}
+
 /** Rein: aus den Zeilen der Taxonomie wird die Liste fuer die Auswahl.
  *  Nur aktive Unterkategorien unter einem aktiven Bereich, in Katalogreihenfolge. */
 export function catalogFrom(rows: CategoryRow[], keywords: Record<string, string[]> = SERVICE_KEYWORDS): Catalog {

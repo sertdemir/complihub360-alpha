@@ -86,7 +86,8 @@
     "unlocked": "Coincidencias guardadas",
     "unlockCta": "Vea sus mejores coincidencias con una cuenta gratuita",
     "match": "{{pct}} de coincidencia",
-    "requestQuote": "Solicitar presupuesto"
+    "requestQuote": "Solicitar presupuesto",
+    "shown": "Se muestran {{shown}} de {{count}} coincidencias. Las demás aparecen con una cuenta gratuita."
   },
   "cta": {
     "title": "Guarde este mapa. Conserve sus coincidencias.",

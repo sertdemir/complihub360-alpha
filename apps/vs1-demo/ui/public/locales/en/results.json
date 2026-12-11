@@ -86,7 +86,8 @@
     "unlocked": "Matches saved",
     "unlockCta": "See my best matches with a free account",
     "match": "{{pct}} match",
-    "requestQuote": "Request quote"
+    "requestQuote": "Request quote",
+    "shown": "Showing {{shown}} of {{count}} matches. The others appear with a free account."
   },
   "cta": {
     "title": "Save this map. Keep your matches.",
