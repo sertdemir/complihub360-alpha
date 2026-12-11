@@ -195,9 +195,18 @@ export const qCopyId = (id: string): string => BY_ID.get(id)?.copy ?? id;
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 /** Fragetext einer Fachfrage. `ns` ist ein Namensraum-Praefix wie "home:". */
-export function qTitle(t: Translate, id: string, ns = ''): string {
+export function qTitle(t: Translate, id: string, ns = '', selected?: ReadonlySet<string>): string {
   const card = BY_ID.get(id);
   const copy = card?.copy ?? id;
+  // Haengt die Frage an einem zuvor gewaehlten Land (C06: Gruendungsland),
+  // nennt der Titel es — "das Gruendungsland" allein laesst offen, welches.
+  // Ohne Auswahl (Zusammenfassung an der Risk Map) bleibt der neutrale Titel.
+  if (card?.also?.country && selected) {
+    const prefix = `q_${card.also.card}:@`;
+    const names = [...selected].filter((x) => x.startsWith(prefix))
+      .map((x) => countryName(x.slice(prefix.length), i18n.resolvedLanguage || 'en'));
+    if (names.length) return t(`${ns}wizard.steps.q_${copy}.titleIn`, { countries: names.join(', ') });
+  }
   if (!card?.topic) return t(`${ns}wizard.steps.q_${copy}.title`);
   return t(`${ns}wizard.steps.q_${copy}.titleFor`, { topic: t(`${ns}wizard.cards.q_${card.topic.card}_${card.topic.option}.title`) });
 }

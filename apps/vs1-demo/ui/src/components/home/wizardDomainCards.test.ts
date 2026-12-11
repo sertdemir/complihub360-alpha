@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { DOMAIN_CARDS, answeredDomainSteps, conditionsOf, domainStepsFor, openDomainSteps, qAnswerId, selectionOfDomainAnswers } from './wizardDomainCards';
+import { DOMAIN_CARDS, answeredDomainSteps, conditionsOf, domainStepsFor, openDomainSteps, qAnswerId, qTitle, selectionOfDomainAnswers } from './wizardDomainCards';
 import { applyQCountries, buildProfile, flowFor, pagesFor, qCountryExtras, selectionFromProfile, stepDefFor, toggleStepAnswer } from './AnimatedWizard';
 
 const bank = JSON.parse(readFileSync(resolve(__dirname, '../../../../../../docs/wizard/CompliHub360_Wizard_Question_Bank_v1.0_2026-10-20.json'), 'utf8')) as {
@@ -285,5 +285,16 @@ describe('domain cards · Laenderfragen', () => {
     expect(ids(['q_C02:@DE'])).not.toContain('q_C04');
     expect(ids([qAnswerId('C02', 'not_decided_yet')])).toContain('q_C04');
     expect(domainStepsFor('corporate-structure', new Set([qAnswerId('C01', 'register_an_existing_company_in')]))).toEqual(['q_C01', 'q_C07', 'q_C08']);
+  });
+});
+
+describe('domain cards · C06 nennt das Gruendungsland', () => {
+  const t = (key: string, o?: Record<string, unknown>) => (o?.countries ? `${key}#${String(o.countries)}` : key);
+  it('nennt das gewaehlte Land im Titel', () => {
+    expect(qTitle(t, 'C06', '', new Set(['q_C02:@DE']))).toMatch(/^wizard\.steps\.q_C06\.titleIn#/);
+  });
+  it('bleibt ohne Auswahl beim neutralen Titel', () => {
+    expect(qTitle(t, 'C06')).toBe('wizard.steps.q_C06.title');
+    expect(qTitle(t, 'C06', '', new Set(['q_C05:companies_or_organizations']))).toBe('wizard.steps.q_C06.title');
   });
 });

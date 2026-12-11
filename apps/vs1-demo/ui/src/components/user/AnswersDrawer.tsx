@@ -155,7 +155,7 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
 
   function stepTitle(k: StepKey): string {
     // Fachfragen tragen ihren Fragetext selbst (Question Bank).
-    if (isQStep(k)) return qTitle(th, k.slice(2));
+    if (isQStep(k)) return qTitle(th, k.slice(2), '', selected);
     return k === 'markets' || k === 'operations' || k === 'domains'
       ? th(`wizard.review.${k}`)
       : t(`answersDrawer.steps.${k}`);

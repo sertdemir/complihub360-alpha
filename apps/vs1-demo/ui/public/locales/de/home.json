@@ -552,7 +552,8 @@
       },
       "q_C06": {
         "title": "Sitzt ein Inhaber außerhalb des Gründungslandes?",
-        "subtitle": "Gründung & Meldungen. Wählen Sie eine Antwort. Bei Personen zählt der Wohnsitz, bei Unternehmen der Registersitz. Die Antwort entscheidet nicht darüber, ob die Gründung möglich ist."
+        "subtitle": "Gründung & Meldungen. Wählen Sie eine Antwort. Bei Personen zählt der Wohnsitz, bei Unternehmen der Registersitz. Die Antwort entscheidet nicht darüber, ob die Gründung möglich ist.",
+        "titleIn": "Sitzt ein Inhaber außerhalb des Gründungslandes ({{countries}})?"
       },
       "q_C11": {
         "title": "Welche Unterstützung bei Meldungen brauchen Sie?",

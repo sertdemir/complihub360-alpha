@@ -552,7 +552,8 @@
       },
       "q_C06": {
         "title": "Will any owners be based outside the formation country?",
-        "subtitle": "Company Setup & Filings. Choose one. For people, this means where they live; for companies, where they are registered. The answer does not decide whether the formation is possible."
+        "subtitle": "Company Setup & Filings. Choose one. For people, this means where they live; for companies, where they are registered. The answer does not decide whether the formation is possible.",
+        "titleIn": "Will any owners be based outside the formation country ({{countries}})?"
       },
       "q_C11": {
         "title": "What filing support do you need?",

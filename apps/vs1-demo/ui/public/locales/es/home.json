@@ -552,7 +552,8 @@
       },
       "q_C06": {
         "title": "¿Algún propietario estará establecido fuera del país de constitución?",
-        "subtitle": "Constitución y presentaciones. Elija una opción. Para las personas cuenta dónde residen; para las empresas, dónde están registradas. La respuesta no decide si la constitución es posible."
+        "subtitle": "Constitución y presentaciones. Elija una opción. Para las personas cuenta dónde residen; para las empresas, dónde están registradas. La respuesta no decide si la constitución es posible.",
+        "titleIn": "¿Algún propietario estará establecido fuera del país de constitución ({{countries}})?"
       },
       "q_C11": {
         "title": "¿Qué apoyo necesita con las presentaciones?",
