@@ -508,7 +508,7 @@ export function stepDefFor(k: StepKey, ownMarkets: string[], plannedMarkets: str
     case 'packaging': return PACKAGING;
     case 'salesPackaging': return SALES_PACKAGING;
     case 'salesPackagingShipping': return SALES_PACKAGING_SHIPPING;
-    default: return isQStep(k) ? domainStep(k) : countryStep(k, ownMarkets, plannedMarkets);
+    default: return isQStep(k) ? domainStep(k, qMarketCodes(ownMarkets, plannedMarkets)) : countryStep(k, ownMarkets, plannedMarkets);
   }
 }
 
@@ -531,13 +531,50 @@ export function toggleAnswer(def: StepDef, prev: Set<string>, id: string): Set<s
 
 /** Eine Fachfrage als Schritt: Karten-Ids `q_<ID>:<antwort>`, Texte unter
  *  wizard.steps.q_<ID> und wizard.cards.q_<ID>_<antwort>. */
-function domainStep(k: QStep): StepDef {
+/** Fachfrage mit Laenderauswahl (Question Bank "Choose countries"). */
+export const isQCountryStep = (k: string): k is QStep => isQStep(k) && !!domainCard(k)?.countries;
+/** Die Laendercodes, die als eigene Karte in einer Laender-Fachfrage stehen:
+ *  die heutigen und geplanten Maerkte des Nutzers — als Angebot, nie
+ *  vorausgewaehlt (Question Bank: "do not assume"). */
+export const qMarketCodes = (ownMarkets: string[], plannedMarkets: string[]): string[] =>
+  [...new Set([...ownMarkets, ...plannedMarkets].map(codeOf))].filter((c) => /^[A-Z]{2}$/.test(c));
+/** Alle in einer Laender-Fachfrage gewaehlten Laendercodes. */
+export const qCountryCodes = (k: QStep, selected: ReadonlySet<string>): string[] =>
+  [...selected].filter((id) => id.startsWith(k + ':@')).map((id) => id.slice(k.length + 2));
+/** Die gewaehlten Laender ohne eigene Karte, als Ids des Laender-Drawers. */
+export const qCountryExtras = (k: QStep, selected: ReadonlySet<string>, marketCodes: string[]): string[] =>
+  qCountryCodes(k, selected).filter((c) => !marketCodes.includes(c)).map((c) => NAME_OF[c] ?? c);
+/** Setzt die Laender ohne eigene Karte (Auswahl des Drawers). Ein Land hebt
+ *  die Antworten ohne Land auf. */
+export function applyQCountries(k: QStep, selected: ReadonlySet<string>, marketCodes: string[], drawerIds: string[]): Set<string> {
+  const n = new Set(selected);
+  for (const c of qCountryCodes(k, selected)) if (!marketCodes.includes(c)) n.delete(`${k}:@${c}`);
+  for (const id of drawerIds) n.add(`${k}:@${codeOf(id)}`);
+  if (drawerIds.length) for (const o of domainCard(k)?.exclusive ?? []) n.delete(`${k}:${o}`);
+  return n;
+}
+/** Wie `toggleAnswer`; eine Antwort ohne Land ("Not sure") nimmt in einer
+ *  Laender-Fachfrage auch die Laender ohne eigene Karte mit. */
+export function toggleStepAnswer(def: StepDef, prev: Set<string>, id: string): Set<string> {
+  const next = toggleAnswer(def, prev, id);
+  if (isQCountryStep(def.key) && def.exclusive?.includes(id) && next.has(id)) {
+    for (const x of prev) if (x.startsWith(def.key + ':@')) next.delete(x);
+  }
+  return next;
+}
+/** Landesname einer Laenderkarte einer Fachfrage als Drawer-/Karten-Id. */
+export const qCountryNameId = (cardId: string): string => { const c = cardId.slice(cardId.indexOf(':@') + 2); return NAME_OF[c] ?? c; };
+
+function domainStep(k: QStep, marketCodes: string[] = []): StepDef {
   const card = domainCard(k);
   if (!card) return { rail: 2, key: k, cards: [], picks: [], footerKey: 'next' };
   return {
     rail: 2,
     key: k,
-    cards: card.options.map((o) => ({ id: qAnswerId(card.id, o), key: `q_${card.copy ?? card.id}_${o}` })),
+    cards: [
+      ...(card.countries ? [...marketCodes.map((c) => ({ id: `${k}:@${c}`, key: 'qMarket' })), { id: `${k}:Others`, key: 'others' }] : []),
+      ...card.options.map((o) => ({ id: qAnswerId(card.id, o), key: `q_${card.copy ?? card.id}_${o}` })),
+    ],
     picks: [],
     footerKey: 'next',
     single: card.single,
@@ -712,7 +749,7 @@ function detailsOf(selected: Set<string>, extraMarkets: string[], extras: Countr
     ...(() => {
       const answers = Object.fromEntries(
         flow.filter(isQStep)
-          .map((k) => [k.slice(2), strip(domainStep(k))] as const)
+          .map((k): [string, string[]] => [k.slice(2), [...qCountryCodes(k, selected).map((c) => '@' + c), ...strip(domainStep(k)).filter((o) => o !== 'Others')]])
           .filter(([, v]) => v.length > 0),
       );
       return Object.keys(answers).length ? { domainAnswers: answers } : {};
@@ -933,7 +970,7 @@ export function AnimatedWizard({
   const [cursor, setCursor] = useState({ x: 120, y: 60 });
   const [pulse, setPulse] = useState(0);
   // Welcher Schritt den Laender-Drawer geoeffnet hat: Maerkte, Sitz oder Lager.
-  const [drawerFor, setDrawerFor] = useState<'markets' | CountryStep | null>(null);
+  const [drawerFor, setDrawerFor] = useState<'markets' | CountryStep | QStep | null>(null);
   const [extraMarkets, setExtraMarkets] = useState<string[]>(() => prefill?.extraMarkets ?? []);
   const [countryExtras, setCountryExtras] = useState<CountryExtras>(
     () => prefill?.countryExtras ?? emptyExtras(),
@@ -959,7 +996,9 @@ export function AnimatedWizard({
   const step = stepOf(isReview ? flow[flow.length - 1] : stepKey);
 
   // Commit the drawer's picks; the "Others" card of that step reflects them.
-  const applyExtra = (target: 'markets' | CountryStep, v: string[]) => {
+  const qCodes = qMarketCodes(ownMarkets, plannedMarkets);
+  const applyExtra = (target: 'markets' | CountryStep | QStep, v: string[]) => {
+    if (isQStep(target)) { setSelected((prev) => applyQCountries(target, prev, qCodes, v)); return; }
     const others = target === 'markets' ? 'Others' : COUNTRY_PREFIX[target] + 'Others';
     if (target === 'markets') setExtraMarkets(v);
     else setCountryExtras((prev) => ({ ...prev, [target]: v }));
@@ -974,13 +1013,13 @@ export function AnimatedWizard({
     });
   };
   const extrasFor = (k: StepKey) =>
-    k === 'markets' ? extraMarkets : isCountryStep(k) ? countryExtras[k] : [];
+    k === 'markets' ? extraMarkets : isCountryStep(k) ? countryExtras[k] : isQCountryStep(k) ? qCountryExtras(k, selected, qCodes) : [];
 
   // Interactive handlers (no-ops in auto-play mode). Einzelwahl ersetzt die
   // bisherige Antwort; eine exklusive Antwort (Not sure, None …) ersetzt alle
   // anderen des Schritts, jede andere Antwort hebt die exklusive auf.
   const toggle = (def: StepDef, id: string) => {
-    const next = toggleAnswer(def, selected, id);
+    const next = toggleStepAnswer(def, selected, id);
     // Hat eine exklusive Antwort "Others" abgewaehlt, gehen dessen Laender mit.
     if (isCountryStep(def.key) && !next.has(COUNTRY_PREFIX[def.key] + 'Others')) {
       setCountryExtras((p) => ({ ...p, [def.key]: [] }));
@@ -1138,6 +1177,7 @@ export function AnimatedWizard({
   const cardTitle = (c: Card) => {
     const pre = Object.values(COUNTRY_PREFIX).find((x) => c.id.startsWith(x)) ?? '';
     if (pre && isCountryCard(c)) return countryLabel(c.id.slice(pre.length));
+    if (c.key === 'qMarket') return countryLabel(qCountryNameId(c.id));
     return t(`wizard.cards.${c.key}.title`);
   };
 
@@ -1176,7 +1216,9 @@ export function AnimatedWizard({
           ? { text: t('wizard.review.notSure'), muted: true }
           // Fachfrage je Thema (J03): in der Uebersicht steht das Thema davor.
           : { text: isQStep(k) ? qAnswerLabel(t, k.slice(2), c.id.slice(c.id.indexOf(':') + 1)) : cardTitle(c) })),
-      ...(def.cards.some((c) => isOthers(c.id) && selected.has(c.id)) ? extrasFor(k).map((m) => ({ text: countryLabel(m) })) : []),
+      ...(isQCountryStep(k)
+        ? extrasFor(k).map((m) => ({ text: qAnswerLabel(t, k.slice(2), '@' + codeOf(m)) }))
+        : def.cards.some((c) => isOthers(c.id) && selected.has(c.id)) ? extrasFor(k).map((m) => ({ text: countryLabel(m) })) : []),
     ];
   };
   // Sitz und Lager: Laender mit Vorsatz ("established in Germany"), eine
@@ -1269,7 +1311,9 @@ export function AnimatedWizard({
   // Laender-Drawer fuer Sitz und Lager: Hauptlaender, die keine eigene Karte
   // sind, oben; eigene Maerkte fallen aus der Liste.
   const drawerShown = drawerFor && drawerFor !== 'markets'
-    ? stepOf(drawerFor).cards.filter((c) => !isOthers(c.id)).map((c) => c.id.slice(COUNTRY_PREFIX[drawerFor].length))
+    ? isQStep(drawerFor)
+      ? qCodes.map((c) => NAME_OF[c] ?? c)
+      : stepOf(drawerFor).cards.filter((c) => !isOthers(c.id)).map((c) => c.id.slice(COUNTRY_PREFIX[drawerFor].length))
     : [];
   const drawerPrimary =
     drawerFor && drawerFor !== 'markets'
@@ -1420,10 +1464,11 @@ export function AnimatedWizard({
                 )}
               <div className={'grid ' + (sp ? 'mt-5 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'mt-5 grid-cols-3 gap-3')}>
                 {shown.flatMap((c) => {
-                  const on = selected.has(c.id);
                   const others = isOthers(c.id);
-                  const openDrawer = () => setDrawerFor(def.key === 'markets' ? 'markets' : (def.key as CountryStep));
+                  const openDrawer = () => setDrawerFor(def.key === 'markets' ? 'markets' : (def.key as CountryStep | QStep));
                   const cardExtras = others ? extrasFor(def.key) : [];
+                  // Laender-Fachfrage: "Weitere" gilt als gewaehlt, sobald ein Land darunter steht.
+                  const on = selected.has(c.id) || (others && isQCountryStep(def.key) && cardExtras.length > 0);
                   const el = (
                     <div
                       key={c.id}
@@ -1471,7 +1516,7 @@ export function AnimatedWizard({
                                     aria-label={t('wizard.removeMarket', { market: marketLabel(id) })}
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      applyExtra(def.key === 'markets' ? 'markets' : (def.key as CountryStep), cardExtras.filter((x) => x !== id));
+                                      applyExtra(def.key === 'markets' ? 'markets' : (def.key as CountryStep | QStep), cardExtras.filter((x) => x !== id));
                                     }}
                                     className="-mr-0.5 text-fg-brand/70 transition-colors hover:text-fg-brand"
                                   >
@@ -1792,7 +1837,7 @@ export function AnimatedWizard({
         <WizardDrawerLayer
           marketsOpen={drawerFor !== null}
           onMarketsClose={() => setDrawerFor(null)}
-          value={drawerFor && drawerFor !== 'markets' ? countryExtras[drawerFor] : extraMarkets}
+          value={drawerFor && drawerFor !== 'markets' ? (isQStep(drawerFor) ? qCountryExtras(drawerFor, selected, qCodes) : countryExtras[drawerFor]) : extraMarkets}
           onChange={(v) => drawerFor && applyExtra(drawerFor, v)}
           primary={drawerPrimary}
           exclude={drawerFor && drawerFor !== 'markets' ? drawerShown : undefined}

@@ -613,6 +613,47 @@
       "q_J15": {
         "title": "How would you prefer the notary appointment?",
         "subtitle": "Legal Support. Choose one. Whether an online appointment is available and accepted in the receiving country is confirmed by the specialist."
+      },
+      "q_T02": {
+        "title": "Which countries do you need Tax/VAT support in?",
+        "subtitle": "Tax & VAT. Choose one or more countries. This is where the service is needed, which can differ from where you sell."
+      },
+      "q_T09": {
+        "title": "Where do your employees work?",
+        "subtitle": "Tax & VAT. Choose one or more countries. Include remote work locations."
+      },
+      "q_E05": {
+        "title": "Which countries do you need support in?",
+        "subtitle": "EPR & Packaging. Choose one or more countries."
+      },
+      "q_D04": {
+        "title": "Where are these people located?",
+        "subtitle": "Data & Privacy. Choose one or more countries. This can differ from your sales markets and from where data is stored."
+      },
+      "q_M03": {
+        "title": "Which countries do you need support in?",
+        "subtitle": "Marketing Compliance. Choose one or more countries."
+      },
+      "q_R03": {
+        "title": "Which countries do these products need support in?",
+        "subtitle": "Product Compliance. Choose one or more countries."
+      },
+      "q_G07": {
+        "title": "Where do you need warehouse or fulfillment support?",
+        "subtitle": "Logistics & Customs. Choose one or more countries. Your markets are offered as a starting point; choose the locations you actually need."
+      },
+      "q_J16": {
+        "title": "Where will the person signing be located during the online appointment?",
+        "subtitle": "Legal Support. Choose one or more countries. Several countries are possible for different signers. No names or identity documents are needed."
+      },
+      "q_H02": {
+        "title": "Which countries do you need support in?",
+        "subtitle": "Environmental & Chemical Compliance. Choose one or more countries."
+      },
+      "q_J02": {
+        "title": "Which countries do you need legal support in?",
+        "titleFor": "{{topic}}: which countries do you need support in?",
+        "subtitle": "Legal Support. Choose one or more countries. The specialist confirms governing law and place of jurisdiction."
       }
     },
     "cards": {
@@ -2303,6 +2344,42 @@
       },
       "q_J15_no_preference": {
         "title": "No preference"
+      },
+      "q_T02_need_guidance_on_the_countries": {
+        "title": "Need guidance on the countries"
+      },
+      "q_T02_not_sure": {
+        "title": "Not sure"
+      },
+      "q_T09_no_employees_yet": {
+        "title": "No employees yet"
+      },
+      "q_T09_not_sure": {
+        "title": "Not sure"
+      },
+      "q_E05_not_sure": {
+        "title": "Not sure"
+      },
+      "q_D04_not_sure": {
+        "title": "Not sure"
+      },
+      "q_M03_not_sure": {
+        "title": "Not sure"
+      },
+      "q_R03_not_sure": {
+        "title": "Not sure"
+      },
+      "q_G07_not_sure": {
+        "title": "Not sure"
+      },
+      "q_J16_not_sure_yet": {
+        "title": "Not sure yet"
+      },
+      "q_H02_not_sure": {
+        "title": "Not sure"
+      },
+      "q_J02_not_sure": {
+        "title": "Not sure"
       }
     },
     "footer": {

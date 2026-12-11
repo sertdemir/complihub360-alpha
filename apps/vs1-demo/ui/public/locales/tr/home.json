@@ -613,6 +613,47 @@
       "q_J15": {
         "title": "Noter randevusunu nasıl tercih edersiniz?",
         "subtitle": "Hukuki Destek. Birini seçin. Çevrim içi randevunun mümkün olup olmadığını ve varış ülkesinde kabul edilip edilmediğini uzman teyit eder."
+      },
+      "q_T02": {
+        "title": "Hangi ülkelerde vergi/KDV desteğine ihtiyacınız var?",
+        "subtitle": "Vergi ve KDV. Bir veya birden fazla ülke seçin. Hizmetin gerekli olduğu yer kastedilir; satış yaptığınız yerden farklı olabilir."
+      },
+      "q_T09": {
+        "title": "Çalışanlarınız nerede çalışıyor?",
+        "subtitle": "Vergi ve KDV. Bir veya birden fazla ülke seçin. Uzaktan çalışma yerlerini de belirtin."
+      },
+      "q_E05": {
+        "title": "Hangi ülkelerde desteğe ihtiyacınız var?",
+        "subtitle": "EPR ve Ambalaj. Bir veya birden fazla ülke seçin."
+      },
+      "q_D04": {
+        "title": "Bu kişiler nerede bulunuyor?",
+        "subtitle": "Veri ve Gizlilik. Bir veya birden fazla ülke seçin. Bu, satış pazarlarınızdan ve verilerin saklandığı yerden farklı olabilir."
+      },
+      "q_M03": {
+        "title": "Hangi ülkelerde desteğe ihtiyacınız var?",
+        "subtitle": "Pazarlama Uyumu. Bir veya birden fazla ülke seçin."
+      },
+      "q_R03": {
+        "title": "Bu ürünler için hangi ülkelerde desteğe ihtiyaç var?",
+        "subtitle": "Ürün Uygunluğu. Bir veya birden fazla ülke seçin."
+      },
+      "q_G07": {
+        "title": "Depo veya sipariş karşılama desteğine nerede ihtiyacınız var?",
+        "subtitle": "Lojistik ve Gümrük. Bir veya birden fazla ülke seçin. Pazarlarınız başlangıç olarak sunulur; gerçekten ihtiyaç duyduğunuz yerleri seçin."
+      },
+      "q_J16": {
+        "title": "İmzalayan kişi çevrim içi randevu sırasında nerede bulunacak?",
+        "subtitle": "Hukuki Destek. Bir veya birden fazla ülke seçin. Farklı imzalayanlar için birden fazla ülke seçilebilir. İsim veya kimlik belgesi gerekmez."
+      },
+      "q_H02": {
+        "title": "Hangi ülkelerde desteğe ihtiyacınız var?",
+        "subtitle": "Çevresel ve Kimyasal Uyum. Bir veya birden fazla ülke seçin."
+      },
+      "q_J02": {
+        "title": "Hangi ülkelerde hukuki desteğe ihtiyacınız var?",
+        "titleFor": "{{topic}}: Hangi ülkelerde desteğe ihtiyacınız var?",
+        "subtitle": "Hukuki Destek. Bir veya birden fazla ülke seçin. Uygulanacak hukuku ve yetkili mahkemeyi uzman teyit eder."
       }
     },
     "cards": {
@@ -2303,6 +2344,42 @@
       },
       "q_J15_no_preference": {
         "title": "Tercihim yok"
+      },
+      "q_T02_need_guidance_on_the_countries": {
+        "title": "Ülkeler konusunda yönlendirmeye ihtiyacım var"
+      },
+      "q_T02_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_T09_no_employees_yet": {
+        "title": "Henüz çalışan yok"
+      },
+      "q_T09_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_E05_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_D04_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_M03_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R03_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_G07_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J16_not_sure_yet": {
+        "title": "Henüz emin değilim"
+      },
+      "q_H02_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J02_not_sure": {
+        "title": "Emin değilim"
       }
     },
     "footer": {

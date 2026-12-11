@@ -613,6 +613,47 @@
       "q_J15": {
         "title": "Wie möchten Sie den Notartermin wahrnehmen?",
         "subtitle": "Rechtliche Unterstützung. Wählen Sie eine Antwort. Ob ein Online-Termin möglich ist und im Zielland anerkannt wird, bestätigt die Fachperson."
+      },
+      "q_T02": {
+        "title": "In welchen Ländern brauchen Sie Unterstützung bei Steuern/USt?",
+        "subtitle": "Steuern & USt. Wählen Sie ein oder mehrere Länder. Gemeint ist, wo die Leistung gebraucht wird. Das kann von Ihren Absatzmärkten abweichen."
+      },
+      "q_T09": {
+        "title": "Wo arbeiten Ihre Beschäftigten?",
+        "subtitle": "Steuern & USt. Wählen Sie ein oder mehrere Länder. Bitte auch Orte mit Remote-Arbeit angeben."
+      },
+      "q_E05": {
+        "title": "In welchen Ländern brauchen Sie Unterstützung?",
+        "subtitle": "EPR & Verpackung. Wählen Sie ein oder mehrere Länder."
+      },
+      "q_D04": {
+        "title": "Wo befinden sich diese Personen?",
+        "subtitle": "Daten & Datenschutz. Wählen Sie ein oder mehrere Länder. Das kann von Ihren Absatzmärkten und vom Speicherort der Daten abweichen."
+      },
+      "q_M03": {
+        "title": "In welchen Ländern brauchen Sie Unterstützung?",
+        "subtitle": "Marketing-Compliance. Wählen Sie ein oder mehrere Länder."
+      },
+      "q_R03": {
+        "title": "In welchen Ländern brauchen diese Produkte Unterstützung?",
+        "subtitle": "Produkt-Compliance. Wählen Sie ein oder mehrere Länder."
+      },
+      "q_G07": {
+        "title": "Wo brauchen Sie Unterstützung bei Lager oder Fulfillment?",
+        "subtitle": "Logistik & Zoll. Wählen Sie ein oder mehrere Länder. Ihre Märkte stehen als Vorschlag da; wählen Sie die Orte, die Sie tatsächlich brauchen."
+      },
+      "q_J16": {
+        "title": "Wo befindet sich die unterzeichnende Person während des Online-Termins?",
+        "subtitle": "Rechtliche Unterstützung. Wählen Sie ein oder mehrere Länder. Für verschiedene Unterzeichnende sind mehrere Länder möglich. Namen oder Ausweisdokumente sind nicht nötig."
+      },
+      "q_H02": {
+        "title": "In welchen Ländern brauchen Sie Unterstützung?",
+        "subtitle": "Umwelt- & Chemikalien-Compliance. Wählen Sie ein oder mehrere Länder."
+      },
+      "q_J02": {
+        "title": "In welchen Ländern brauchen Sie rechtliche Unterstützung?",
+        "titleFor": "{{topic}}: In welchen Ländern brauchen Sie Unterstützung?",
+        "subtitle": "Rechtliche Unterstützung. Wählen Sie ein oder mehrere Länder. Anwendbares Recht und Gerichtsstand bestätigt die Fachperson."
       }
     },
     "cards": {
@@ -2303,6 +2344,42 @@
       },
       "q_J15_no_preference": {
         "title": "Keine Präferenz"
+      },
+      "q_T02_need_guidance_on_the_countries": {
+        "title": "Ich brauche Orientierung zu den Ländern"
+      },
+      "q_T02_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_T09_no_employees_yet": {
+        "title": "Noch keine Beschäftigten"
+      },
+      "q_T09_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_E05_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_D04_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_M03_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_R03_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_G07_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_J16_not_sure_yet": {
+        "title": "Noch nicht sicher"
+      },
+      "q_H02_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_J02_not_sure": {
+        "title": "Nicht sicher"
       }
     },
     "footer": {

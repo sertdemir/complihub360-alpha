@@ -613,6 +613,47 @@
       "q_J15": {
         "title": "¿Cómo prefiere la cita notarial?",
         "subtitle": "Apoyo jurídico. Elija una opción. El especialista confirma si la cita en línea está disponible y se acepta en el país de destino."
+      },
+      "q_T02": {
+        "title": "¿En qué países necesita apoyo fiscal/de IVA?",
+        "subtitle": "Impuestos e IVA. Elija uno o varios países. Se refiere a dónde se necesita el servicio, que puede diferir de dónde vende."
+      },
+      "q_T09": {
+        "title": "¿Dónde trabajan sus empleados?",
+        "subtitle": "Impuestos e IVA. Elija uno o varios países. Incluya los lugares de trabajo a distancia."
+      },
+      "q_E05": {
+        "title": "¿En qué países necesita apoyo?",
+        "subtitle": "EPR y envases. Elija uno o varios países."
+      },
+      "q_D04": {
+        "title": "¿Dónde se encuentran estas personas?",
+        "subtitle": "Datos y privacidad. Elija uno o varios países. Puede diferir de sus mercados de venta y de dónde se almacenan los datos."
+      },
+      "q_M03": {
+        "title": "¿En qué países necesita apoyo?",
+        "subtitle": "Compliance de marketing. Elija uno o varios países."
+      },
+      "q_R03": {
+        "title": "¿En qué países necesitan apoyo estos productos?",
+        "subtitle": "Conformidad de producto. Elija uno o varios países."
+      },
+      "q_G07": {
+        "title": "¿Dónde necesita apoyo de almacén o logística de pedidos?",
+        "subtitle": "Logística y aduanas. Elija uno o varios países. Sus mercados se ofrecen como punto de partida; elija las ubicaciones que realmente necesita."
+      },
+      "q_J16": {
+        "title": "¿Dónde se encontrará la persona firmante durante la cita en línea?",
+        "subtitle": "Apoyo jurídico. Elija uno o varios países. Son posibles varios países para distintos firmantes. No se necesitan nombres ni documentos de identidad."
+      },
+      "q_H02": {
+        "title": "¿En qué países necesita apoyo?",
+        "subtitle": "Cumplimiento ambiental y químico. Elija uno o varios países."
+      },
+      "q_J02": {
+        "title": "¿En qué países necesita apoyo jurídico?",
+        "titleFor": "{{topic}}: ¿en qué países necesita apoyo?",
+        "subtitle": "Apoyo jurídico. Elija uno o varios países. El especialista confirma la ley aplicable y el fuero."
       }
     },
     "cards": {
@@ -2303,6 +2344,42 @@
       },
       "q_J15_no_preference": {
         "title": "Sin preferencia"
+      },
+      "q_T02_need_guidance_on_the_countries": {
+        "title": "Necesito orientación sobre los países"
+      },
+      "q_T02_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_T09_no_employees_yet": {
+        "title": "Aún no hay empleados"
+      },
+      "q_T09_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_E05_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_D04_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_M03_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_R03_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_G07_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_J16_not_sure_yet": {
+        "title": "Aún no estoy seguro"
+      },
+      "q_H02_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_J02_not_sure": {
+        "title": "No estoy seguro"
       }
     },
     "footer": {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DOMAIN_CARDS, answeredDomainSteps, conditionsOf, domainStepsFor, openDomainSteps, qAnswerId, selectionOfDomainAnswers } from './wizardDomainCards';
-import { buildProfile, flowFor, pagesFor, selectionFromProfile } from './AnimatedWizard';
+import { applyQCountries, buildProfile, flowFor, pagesFor, qCountryExtras, selectionFromProfile, stepDefFor, toggleStepAnswer } from './AnimatedWizard';
 
 const bank = JSON.parse(readFileSync(resolve(__dirname, '../../../../../../docs/wizard/CompliHub360_Wizard_Question_Bank_v1.0_2026-10-20.json'), 'utf8')) as {
   groups: Array<{ id: string; cards: Array<{ id: string; options: string[]; mode: string }> }>;
@@ -29,6 +29,8 @@ describe('domain cards · Question Bank v1.0', () => {
       if (c.id === 'R02') { expect(c.options).toHaveLength(12); continue; }
       // J03 je Rechtsthema: eine Teilmenge der Antworten, in derselben Reihenfolge.
       if (c.copy) { expect(c.options.length, c.id).toBeLessThanOrEqual(b.options.length); continue; }
+      // Laenderfrage: die Laenderauswahl der Question Bank ist keine gespeicherte Antwort.
+      if (c.countries) { expect(b.mode, c.id).toBe('Choose countries'); expect(c.options, c.id).toHaveLength(b.options.length - 1); continue; }
       expect(c.options, c.id).toHaveLength(b.options.length);
     }
   });
@@ -80,7 +82,7 @@ describe('domain cards · which questions are asked', () => {
   it('asks only the service question until an answer opens a follow-up', () => {
     expect(domainStepsFor('tax-vat', new Set())).toEqual(['q_T01']);
     const sel = new Set([qAnswerId('T01', 'returns_and_ongoing_support')]);
-    expect(domainStepsFor('tax-vat', sel)).toEqual(['q_T01', 'q_T03', 'q_T05']);
+    expect(domainStepsFor('tax-vat', sel)).toEqual(['q_T01', 'q_T02', 'q_T03', 'q_T05']);
   });
 
   it('"Not sure" on the service question opens no follow-up', () => {
@@ -97,7 +99,7 @@ describe('domain cards · which questions are asked', () => {
 
   it('warehousing and customs are asked separately (G06 only with warehousing)', () => {
     expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'customs_clearance')]))).toEqual(['q_G01', 'q_G03']);
-    expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'warehousing_fulfillment')]))).toEqual(['q_G01', 'q_G06', 'q_G08']);
+    expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'warehousing_fulfillment')]))).toEqual(['q_G01', 'q_G06', 'q_G07', 'q_G08']);
   });
 });
 
@@ -126,12 +128,13 @@ describe('domain cards · J03 per legal topic', () => {
   it('asks the action once per chosen topic, after the topic\'s own question', () => {
     const sel = new Set([qAnswerId('J01', 'contracts_and_agreements'), qAnswerId('J01', 'business_disputes_or_claims')]);
     expect(domainStepsFor('legal-advisory', sel)).toEqual([
-      'q_J01', 'q_J06', J('contracts_and_agreements'), 'q_J08', 'q_J09', J('business_disputes_or_claims'),
+      'q_J01', 'q_J06', J('contracts_and_agreements'), 'q_J02_contracts_and_agreements',
+      'q_J08', 'q_J09', J('business_disputes_or_claims'), 'q_J02_business_disputes_or_claims',
     ]);
   });
 
   it('notary asks J13 only, and "Not sure" in J01 asks no action at all', () => {
-    expect(domainStepsFor('legal-advisory', new Set([qAnswerId('J01', 'notary_services_and_document_authentication')]))).toEqual(['q_J01', 'q_J13']);
+    expect(domainStepsFor('legal-advisory', new Set([qAnswerId('J01', 'notary_services_and_document_authentication')]))).toEqual(['q_J01', 'q_J13', 'q_J02_notary_services_and_document_authentication']);
     expect(domainStepsFor('legal-advisory', new Set([qAnswerId('J01', 'not_sure')]))).toEqual(['q_J01']);
   });
 
@@ -215,13 +218,55 @@ describe('domain cards · Risk Map', () => {
 
   it('moves on to the open follow-up and drops an area once everything is answered', () => {
     const answers = { T01: ['returns_and_ongoing_support'], T03: ['vat_gst'] };
-    expect(openDomainSteps(['tax-vat'], answers)).toEqual([{ area: 'tax-vat', open: ['q_T05'] }]);
-    expect(openDomainSteps(['tax-vat'], { ...answers, T05: ['not_sure'] })).toEqual([]);
+    expect(openDomainSteps(['tax-vat'], answers)).toEqual([{ area: 'tax-vat', open: ['q_T02', 'q_T05'] }]);
+    // Ein Land beantwortet die Laenderfrage; sie steht dann mit dem Land in der Liste.
+    expect(openDomainSteps(['tax-vat'], { ...answers, T02: ['@DE'], T05: ['not_sure'] })).toEqual([]);
+    expect(answeredDomainSteps(['tax-vat'], { ...answers, T02: ['@DE', 'nonsense'] })[0].cards[1]).toEqual({ id: 'T02', options: ['@DE'] });
   });
 
   it('lists what was answered, per area, and ignores unknown answers', () => {
     expect(answeredDomainSteps(['tax-vat', 'environment'], { T01: ['tax_registration', 'nonsense'], X99: ['a'] })).toEqual([
       { area: 'tax-vat', cards: [{ id: 'T01', options: ['tax_registration'] }] },
     ]);
+  });
+});
+
+describe('domain cards · Laenderfragen', () => {
+  const base = { country: 'DE', markets: ['DE', 'FR'], categories: ['tax-vat'], details: { situation: 'existing', domainAnswers: { T01: ['tax_registration'] } } };
+  const start = () => selectionFromProfile(base as never);
+
+  it('bietet die Maerkte des Nutzers als Karten an, waehlt aber keine vor', () => {
+    const { selected } = start();
+    const def = stepDefFor('q_T02', ['Germany', 'France'], []);
+    expect(def.cards.map((c) => c.id)).toEqual(['q_T02:@DE', 'q_T02:@FR', 'q_T02:Others', 'q_T02:need_guidance_on_the_countries', 'q_T02:not_sure']);
+    expect([...selected].filter((id) => id.startsWith('q_T02:'))).toEqual([]);
+  });
+
+  it('speichert Laender als @Code und stellt sie wieder her, auch ohne eigene Karte', () => {
+    const { selected, extraMarkets, countryExtras } = start();
+    let sel = toggleStepAnswer(stepDefFor('q_T02', ['Germany', 'France'], []), selected, 'q_T02:@DE');
+    sel = applyQCountries('q_T02', sel, ['DE', 'FR'], ['Switzerland', 'JP']);
+    const profile = buildProfile(sel, extraMarkets, countryExtras);
+    expect(profile.details?.domainAnswers?.T02).toEqual(['@DE', '@CH', '@JP']);
+    const again = selectionFromProfile(profile as never).selected;
+    expect(qCountryExtras('q_T02', again, ['DE', 'FR'])).toEqual(['Switzerland', 'JP']);
+    expect(again.has('q_T02:@DE')).toBe(true);
+  });
+
+  it('"Nicht sicher" ersetzt alle Laender, ein Land hebt "Nicht sicher" auf', () => {
+    const { selected } = start();
+    const def = stepDefFor('q_T02', ['Germany', 'France'], []);
+    let sel = applyQCountries('q_T02', toggleStepAnswer(def, selected, 'q_T02:@DE'), ['DE', 'FR'], ['JP']);
+    sel = toggleStepAnswer(def, sel, 'q_T02:not_sure');
+    expect([...sel].filter((id) => id.startsWith('q_T02:'))).toEqual(['q_T02:not_sure']);
+    sel = applyQCountries('q_T02', sel, ['DE', 'FR'], ['JP']);
+    expect([...sel].filter((id) => id.startsWith('q_T02:'))).toEqual(['q_T02:@JP']);
+  });
+
+  it('J02 wird je Rechtsthema gefragt, auch fuer Notar', () => {
+    const steps = domainStepsFor('legal-advisory', new Set([qAnswerId('J01', 'contracts_and_agreements'), qAnswerId('J01', 'notary_services_and_document_authentication')]));
+    expect(steps).toContain('q_J02_contracts_and_agreements');
+    expect(steps).toContain('q_J02_notary_services_and_document_authentication');
+    expect(steps).not.toContain('q_J02_employment_workplace');
   });
 });
