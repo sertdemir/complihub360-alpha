@@ -19,7 +19,8 @@ describe('domain cards · Question Bank v1.0', () => {
       const b = bankCard(c.copy ?? c.id);
       expect(b, c.id).toBeTruthy();
       expect(b.group, c.id).toBe(c.area);
-      expect(b.mode === 'Choose one', c.id).toBe(c.single);
+      // Ortsfragen (C02, C07) sind in der Question Bank "Choose one"; der Ort wird als Land gewaehlt.
+      if (!c.countries) expect(b.mode === 'Choose one', c.id).toBe(c.single);
     }
   });
 
@@ -30,7 +31,8 @@ describe('domain cards · Question Bank v1.0', () => {
       // J03 je Rechtsthema: eine Teilmenge der Antworten, in derselben Reihenfolge.
       if (c.copy) { expect(c.options.length, c.id).toBeLessThanOrEqual(b.options.length); continue; }
       // Laenderfrage: die Laenderauswahl der Question Bank ist keine gespeicherte Antwort.
-      if (c.countries) { expect(b.mode, c.id).toBe('Choose countries'); expect(c.options, c.id).toHaveLength(b.options.length - 1); continue; }
+      // C02/C07 ("Choose a location") und C04 ("Multiple countries"): das Land selbst ist die Antwort.
+      if (c.countries) { expect(c.options.length, c.id).toBeLessThanOrEqual(b.options.length - 1); continue; }
       expect(c.options, c.id).toHaveLength(b.options.length);
     }
   });
@@ -268,5 +270,13 @@ describe('domain cards · Laenderfragen', () => {
     expect(steps).toContain('q_J02_contracts_and_agreements');
     expect(steps).toContain('q_J02_notary_services_and_document_authentication');
     expect(steps).not.toContain('q_J02_employment_workplace');
+  });
+
+  it('C04 erscheint nur, wenn der Gruendungsort offen ist', () => {
+    const ids = (sel: string[]) => domainStepsFor('corporate-structure', new Set([qAnswerId('C01', 'new_company_formation'), ...sel]));
+    expect(ids([])).toContain('q_C02');
+    expect(ids(['q_C02:@DE'])).not.toContain('q_C04');
+    expect(ids([qAnswerId('C02', 'not_decided_yet')])).toContain('q_C04');
+    expect(domainStepsFor('corporate-structure', new Set([qAnswerId('C01', 'register_an_existing_company_in')]))).toEqual(['q_C01', 'q_C07', 'q_C08']);
   });
 });

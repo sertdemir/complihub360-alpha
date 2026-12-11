@@ -654,6 +654,18 @@
         "title": "¿En qué países necesita apoyo jurídico?",
         "titleFor": "{{topic}}: ¿en qué países necesita apoyo?",
         "subtitle": "Apoyo jurídico. Elija uno o varios países. El especialista confirma la ley aplicable y el fuero."
+      },
+      "q_C02": {
+        "title": "¿Dónde desea constituir su empresa?",
+        "subtitle": "Constitución y presentaciones. Elija uno o varios países. No tiene que indicar una ubicación de la que no esté seguro."
+      },
+      "q_C04": {
+        "title": "¿Desde dónde dirigirá principalmente el negocio?",
+        "subtitle": "Constitución y presentaciones. Elija uno o varios países. Esto no determina dónde se constituye la empresa."
+      },
+      "q_C07": {
+        "title": "¿Dónde necesita apoyo para el registro?",
+        "subtitle": "Constitución y presentaciones. Elija uno o varios países. También puede ser otra ubicación en su país de origen."
       }
     },
     "cards": {
@@ -2380,6 +2392,21 @@
       },
       "q_J02_not_sure": {
         "title": "No estoy seguro"
+      },
+      "q_C02_need_advice_on_where_to_establish": {
+        "title": "Necesito asesoramiento sobre dónde establecerme"
+      },
+      "q_C02_not_decided_yet": {
+        "title": "Aún no decidido"
+      },
+      "q_C04_not_decided_yet": {
+        "title": "Aún no decidido"
+      },
+      "q_C07_need_advice_on_where_to_register": {
+        "title": "Necesito asesoramiento sobre dónde registrarme"
+      },
+      "q_C07_not_decided_yet": {
+        "title": "Aún no decidido"
       }
     },
     "footer": {
