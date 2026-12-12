@@ -1,4 +1,4 @@
-import { requestedServices, providerFit, relevanceOf, namedCountries } from './serviceMatch.js';
+import { requestedServices, providerFit, relevanceOf, namedCountries, uncheckedAttributes } from './serviceMatch.js';
 import { searchCoverage, priceRangeOf, timelineRangeOf } from './searchCoverage.js';
 import { buildSharedSnapshot, providerSharedView, sharedPreview } from './sharedSnapshot.js';
 import { findSameSession } from './sessionReuse.js';
@@ -3869,6 +3869,10 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                                 markets_covered: fit.markets_covered,
                                 items: fit.items,
                                 unverified: fit.unverified,
+                                // Angaben, die Anbieter nicht hinterlegen
+                                // (Personengruppe, Dokumentart, Produktgruppe):
+                                // nicht pruefbar, getrennt gezeigt.
+                                unchecked: uncheckedAttributes(rawCats, requestData.structured_answers?.details?.domainAnswers),
                             },
                             // Die Fakten hinter der REIHENFOLGE — Verifikationstiefe,
                             // Antwortzeit, Bestaetigungsrate, Bewertungen aus Buchungen.

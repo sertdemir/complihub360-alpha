@@ -398,6 +398,11 @@ export const ObligationEnrichmentMap: EnrichmentMap = {
         US: { source: 'State incorporation + foreign qualification', penalty: 'loss of good standing + back fees', penaltyMaxEur: 5000, due: 'One-off', dueDays: 30, penaltyCeiling: { kind: 'subnational', level: 'states50AndDc', basis: 'Gesellschaftsrecht der Einzelstaaten, z.B. Del. Code tit. 8 § 502 Buchst. c', note: 'Die Gründung und die Registrierung einer auswärtigen Gesellschaft sind Landesrecht; der Bund kennt dafür keine Vorschrift. Die Folge ist zudem meist nicht eine Buße, sondern der Verlust des good standing und die Nachzahlung rückständiger Gebühren.' } },
         default: { source: 'National commercial register act', penalty: 'administrative fines', penaltyMaxEur: 5000, due: 'One-off', dueDays: 30, scope: 'placeholder' },
     },
+    // Digital Services Act Art. 30 (Traceability of traders), gelesen am
+    // 12.12.2026. Kein Betrag: die Sanktionen legen die Mitgliedstaaten fest.
+    'monitor-trader-traceability': {
+        default: { source: 'Digital Services Act (EU) 2022/2065 Art. 30', penalty: '', due: 'Ongoing', scope: 'eu' },
+    },
     'monitor-kyb': {
         DE: { source: 'GwG §10 / §20 (Transparenzregister)', penalty: '€1,000–€5,000, serious cases up to €1M', penaltyMaxEur: 1000000, due: 'Ongoing', penaltyCeiling: { kind: 'amount', value: 1000000, currency: 'EUR', basis: 'GwG § 56 Abs. 3 Satz 1 Nr. 1', basisNote: 'seriousRepeated', asOf: '2026-09-17' } },
         FR: {

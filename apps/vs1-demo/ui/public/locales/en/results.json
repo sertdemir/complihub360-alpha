@@ -331,7 +331,12 @@
     "confirmedCount": "{{n}} of {{total}} services confirmed",
     "confirmedCountMarkets": "{{n}} of {{total}} services confirmed in all of your markets",
     "confirmedCountOne": "{{n}} of 1 service confirmed",
-    "confirmedCountMarketsOne": "{{n}} of 1 service confirmed in all of your markets"
+    "confirmedCountMarketsOne": "{{n}} of 1 service confirmed in all of your markets",
+    "unverifiedIn": "{{service}} ({{countries}})",
+    "unverifiedCountryOpen": "{{service}} (country still open)",
+    "unverifiedRoute": "{{service}} (route not checked)",
+    "uncheckedTitle": "Details we cannot check",
+    "uncheckedSub": "These professionals do not record these details with us, so we cannot check them. A confirmed service says nothing about them. Clarify this in your first conversation."
   },
   "snapshot": {
     "fallbackTitle": "Your Risk Map",
@@ -509,7 +514,9 @@
       "epr_micro_exception": "for your own-brand shipping packaging, the narrow exception for micro-enterprises applies, so the supplier holds the role for it. This is not a general exemption from packaging EPR",
       "epr_reg_in_place": "you told us this is already in place for Germany",
       "epr_reg_handover": "you want a different provider to take this over; until then it stays as it is",
-      "planned_formation": "you plan to set up a company here"
+      "planned_formation": "you plan to set up a company here",
+      "consumer_trader_contracts": "consumers can conclude contracts with traders through your platform",
+      "aml_obliged": "your activity falls under anti-money-laundering law"
     },
     "ask": {
       "consumer_sales": "whether you sell to consumers",
@@ -544,7 +551,9 @@
       "micro_enterprise_status": "whether your business counts as a micro-enterprise under the EU definition",
       "supplier_member_state": "whether the supplier of your own-brand shipping packaging is based in the same EU member state as your business",
       "legal_form_and_place": "the legal form and the place where the company will be registered",
-      "partner_checks_scope": "which checks on sellers and other businesses the law requires of your marketplace"
+      "consumer_trader_contracts": "whether consumers can conclude contracts with traders through your platform",
+      "small_platform_exception": "whether the exception for micro and small enterprises applies to your platform",
+      "aml_obliged": "whether your activity falls under anti-money-laundering law"
     },
     "factPlanned": {
       "eu_market": "you plan to sell into the EU"

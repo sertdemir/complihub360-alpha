@@ -16,6 +16,9 @@ const extras = { establishment: [], planned: [], check: [], expand: [], stock: [
 describe('domain cards · Question Bank v1.0', () => {
   it('every card exists in the Question Bank, in its group, with the same mode', () => {
     for (const c of DOMAIN_CARDS) {
+      // Land je Logistikleistung: nicht in der Question Bank v1.0, von der
+      // Fachpruefung am 12.12.2026 vorgegeben.
+      if (c.copy === 'GL') { expect([c.area, c.countries, c.topic?.card === 'G01' || c.topic?.card === 'G06']).toEqual(['logistics-customs', true, true]); continue; }
       const b = bankCard(c.copy ?? c.id);
       expect(b, c.id).toBeTruthy();
       expect(b.group, c.id).toBe(c.area);
@@ -26,6 +29,7 @@ describe('domain cards · Question Bank v1.0', () => {
 
   it('keeps the number and order of answers (R02 opens "More product types")', () => {
     for (const c of DOMAIN_CARDS) {
+      if (c.copy === 'GL') { expect(c.options).toEqual(['not_sure']); continue; }
       const b = bankCard(c.copy ?? c.id);
       if (c.id === 'R02') { expect(c.options).toHaveLength(12); continue; }
       // J03 je Rechtsthema: eine Teilmenge der Antworten, in derselben Reihenfolge.
@@ -107,8 +111,20 @@ describe('domain cards · which questions are asked', () => {
   });
 
   it('warehousing and customs are asked separately (G06 only with warehousing)', () => {
-    expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'customs_clearance')]))).toEqual(['q_G01', 'q_G03']);
+    expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'customs_clearance')]))).toEqual(['q_G01', 'q_G03', 'q_GL_customs_clearance']);
     expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'warehousing_fulfillment')]))).toEqual(['q_G01', 'q_G06', 'q_G07', 'q_G08']);
+  });
+
+  it('every logistics service asks its own country; storage keeps G07, parcel and freight ask none', () => {
+    const steps = domainStepsFor('logistics-customs', new Set([
+      qAnswerId('G01', 'warehousing_fulfillment'), qAnswerId('G06', 'storage'), qAnswerId('G06', 'order_fulfillment'), qAnswerId('G06', 'returns_handling'),
+    ]));
+    expect(steps).toContain('q_G07');
+    expect(steps).toContain('q_GL_order_fulfillment');
+    expect(steps).toContain('q_GL_returns_handling');
+    expect(steps.some((x) => x === 'q_GL_storage')).toBe(false);
+    const freight = domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'shipping_freight')]));
+    expect(freight.some((x) => x.startsWith('q_GL_'))).toBe(false);
   });
 });
 

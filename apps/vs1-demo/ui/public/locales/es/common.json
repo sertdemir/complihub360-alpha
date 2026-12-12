@@ -1526,7 +1526,8 @@
       "tax-vat-registration": "Registro y presentación del IVA",
       "env-weee-registration": "Registro de productores RAEE",
       "env-batteries-epr": "Pilas y baterías: responsabilidad del productor",
-      "env-reach-substances": "REACH: sustancias en artículos"
+      "env-reach-substances": "REACH: sustancias en artículos",
+      "monitor-trader-traceability": "Verificar a los comerciantes de su marketplace"
     },
     "obligationDesc": {
       "corp-registration": "Inscripción obligatoria en el registro mercantil local.",
@@ -1556,7 +1557,8 @@
       "tax-vat-registration": "Obligaciones de registro y declaración del IVA en función de los umbrales de ventas.",
       "env-weee-registration": "Inscripción en el registro nacional de aparatos eléctricos y electrónicos antes de su comercialización, además de las obligaciones de información y recogida al final de su vida útil.",
       "env-batteries-epr": "Registro de productores y responsabilidad ampliada del productor para pilas y baterías, incluidos los aparatos con celdas integradas. Independiente de la RAP de envases y de RAEE.",
-      "env-reach-substances": "Obligaciones sobre sustancias en productos comercializados en el mercado de la UE: registro o notificación cuando se superan los umbrales, y el deber de informar a los destinatarios sobre las sustancias extremadamente preocupantes."
+      "env-reach-substances": "Obligaciones sobre sustancias en productos comercializados en el mercado de la UE: registro o notificación cuando se superan los umbrales, y el deber de informar a los destinatarios sobre las sustancias extremadamente preocupantes.",
+      "monitor-trader-traceability": "Las plataformas en línea que permiten a los consumidores celebrar contratos a distancia con comerciantes deben recabar y comprobar los datos de cada comerciante antes de que pueda ofrecer allí productos o servicios."
     },
     "regions": {
       "eyebrow": "Regiones",

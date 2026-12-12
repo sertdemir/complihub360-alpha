@@ -1526,7 +1526,8 @@
       "tax-vat-registration": "KDV kaydı ve beyanı",
       "env-weee-registration": "AEEE üretici kaydı",
       "env-batteries-epr": "Piller — üretici sorumluluğu",
-      "env-reach-substances": "REACH — eşyalardaki maddeler"
+      "env-reach-substances": "REACH — eşyalardaki maddeler",
+      "monitor-trader-traceability": "Pazaryerinizdeki satıcıları doğrulayın"
     },
     "obligationDesc": {
       "corp-registration": "Yerel ticaret siciline zorunlu kayıt.",
@@ -1556,7 +1557,8 @@
       "tax-vat-registration": "Satış eşiklerine bağlı KDV kaydı ve beyan yükümlülükleri.",
       "env-weee-registration": "Elektrikli ve elektronik ürünleri piyasaya arz etmeden önce ulusal sicile kayıt olmanız; kullanım ömrü sonunda bildirim ve geri alma yükümlülüklerini yerine getirmeniz gerekebilir.",
       "env-batteries-epr": "Piller için üretici kaydı ve genişletilmiş üretici sorumluluğu; yerleşik hücreli cihazlar dahil. Ambalaj EPR’sinden ve AEEE’den ayrıdır.",
-      "env-reach-substances": "AB pazarına sürülen ürünlerdeki maddelere ilişkin yükümlülükler: eşikler aşıldığında kayıt veya bildirim ve çok yüksek önem arz eden maddeler için alıcılara bilgi verme yükümlülüğü."
+      "env-reach-substances": "AB pazarına sürülen ürünlerdeki maddelere ilişkin yükümlülükler: eşikler aşıldığında kayıt veya bildirim ve çok yüksek önem arz eden maddeler için alıcılara bilgi verme yükümlülüğü.",
+      "monitor-trader-traceability": "Tüketicilerin satıcılarla mesafeli sözleşme kurmasına imkân veren çevrimiçi platformlar, satıcı orada ürün veya hizmet sunmadan önce satıcı bilgilerini toplamak ve kontrol etmek zorundadır."
     },
     "regions": {
       "eyebrow": "Bölgeler",

@@ -1526,7 +1526,8 @@
       "tax-vat-registration": "USt-Registrierung & -Meldung",
       "env-weee-registration": "WEEE-Herstellerregistrierung",
       "env-batteries-epr": "Batterien — Herstellerverantwortung",
-      "env-reach-substances": "REACH — Stoffe in Erzeugnissen"
+      "env-reach-substances": "REACH — Stoffe in Erzeugnissen",
+      "monitor-trader-traceability": "Händler auf dem Marktplatz überprüfen"
     },
     "obligationDesc": {
       "corp-registration": "Pflichteintragung im örtlichen Handelsregister.",
@@ -1556,7 +1557,8 @@
       "tax-vat-registration": "Pflichten zur Registrierung und Meldung der Umsatzsteuer, abhängig von den Umsatzschwellen.",
       "env-weee-registration": "Eintragung in das nationale Register für Elektro- und Elektronikgeräte vor dem Inverkehrbringen, dazu Melde- und Rücknahmepflichten am Ende der Lebensdauer.",
       "env-batteries-epr": "Herstellerregistrierung und erweiterte Herstellerverantwortung für Batterien, auch für Geräte mit eingebauten Zellen. Getrennt von der Verpackungs-EPR und von WEEE.",
-      "env-reach-substances": "Pflichten für Stoffe in Waren, die auf den EU-Markt gebracht werden: Registrierung oder Anmeldung ab den Mengenschwellen und die Informationspflicht gegenüber Abnehmern bei besonders besorgniserregenden Stoffen."
+      "env-reach-substances": "Pflichten für Stoffe in Waren, die auf den EU-Markt gebracht werden: Registrierung oder Anmeldung ab den Mengenschwellen und die Informationspflicht gegenüber Abnehmern bei besonders besorgniserregenden Stoffen.",
+      "monitor-trader-traceability": "Online-Plattformen, über die Verbraucher Fernabsatzverträge mit Händlern schließen können, müssen Angaben der Händler einholen und prüfen, bevor diese dort Produkte oder Dienstleistungen anbieten."
     },
     "regions": {
       "eyebrow": "Regionen",

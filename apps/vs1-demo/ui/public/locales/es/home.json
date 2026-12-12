@@ -667,6 +667,11 @@
       "q_C07": {
         "title": "¿Dónde necesita apoyo para el registro?",
         "subtitle": "Constitución y presentaciones. Elija uno o varios países. También puede ser otra ubicación en su país de origen."
+      },
+      "q_GL": {
+        "title": "¿En qué países necesita apoyo logístico?",
+        "titleFor": "{{topic}}: ¿En qué países lo necesita?",
+        "subtitle": "Logística y aduanas. Elija uno o varios países. La pregunta se hace para cada servicio por separado."
       }
     },
     "cards": {
@@ -2408,6 +2413,9 @@
       },
       "q_C07_not_decided_yet": {
         "title": "Aún no decidido"
+      },
+      "q_GL_not_sure": {
+        "title": "No estoy seguro"
       }
     },
     "footer": {

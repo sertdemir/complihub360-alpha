@@ -667,6 +667,11 @@
       "q_C07": {
         "title": "Where do you need registration support?",
         "subtitle": "Company Setup & Filings. Choose one or more countries. This can also be another location in your home country."
+      },
+      "q_GL": {
+        "title": "In which countries do you need logistics support?",
+        "titleFor": "{{topic}}: In which countries do you need this?",
+        "subtitle": "Logistics and customs. Choose one or more countries. This is asked for each service on its own."
       }
     },
     "cards": {
@@ -2408,6 +2413,9 @@
       },
       "q_C07_not_decided_yet": {
         "title": "Not decided yet"
+      },
+      "q_GL_not_sure": {
+        "title": "Not sure"
       }
     },
     "footer": {

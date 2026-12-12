@@ -38,7 +38,23 @@ export interface ServiceAsk {
   option: string;
   /** Leistungscode aus `service_categories`; null = nicht einzeln pruefbar. */
   code: string | null;
+  /** Logistik: die fuer GENAU diese Leistung genannten Laender. */
+  countries?: string[];
+  /** Logistik: die Leistung hat eine eigene Laenderfrage, und sie ist offen. */
+  country_open?: true;
+  /** Paket und Fracht: es zaehlt die Strecke, und Anbieter hinterlegen
+   *  Herkunft und Ziel nicht — nie als bestaetigt anzeigen. */
+  route?: true;
 }
+
+/** Logistik (Vorgabe der Fachpruefung, 12.12.2026): jede Leistung hat ihr
+ *  eigenes Land. G07 ist das Lagerland; jede weitere Leistung fragt ueber
+ *  `GL_<antwort>`. Nichts wird vom Lagerland oder von den Maerkten uebernommen. */
+const LOGISTICS_COUNTRY_CARD = (card: string, option: string): string | null => {
+  if (card === 'G01' && option === 'shipping_freight') return null;
+  if ((card === 'G01' && option === 'warehousing_fulfillment') || (card === 'G06' && option === 'storage')) return 'G07';
+  return `GL_${option}`;
+};
 
 /** Je Bereich die Karte, die nach der gewuenschten Leistung fragt. */
 export const SERVICE_CARD: Record<string, string> = {
@@ -91,7 +107,17 @@ export function requestedServices(areas: string[], answers: Answers): ServiceAsk
       if (NO_SERVICE.has(option)) continue;
       let code: string | null = OPTION_TO_CODE[card]?.[option] ?? null;
       if (card === 'T01' && code && !taxIsVat(answers)) code = null;
-      out.push({ area, card, option, code });
+      if (area !== 'logistics-customs') { out.push({ area, card, option, code }); continue; }
+      // "Warehousing/fulfillment" ist eine Sammelantwort: nennt G06 die
+      // einzelnen Leistungen, zaehlen sie — jede mit ihrem eigenen Land.
+      const parts = option === 'warehousing_fulfillment' ? optionsOf(answers, 'G06').filter((o) => !NO_SERVICE.has(o)) : [];
+      const list = parts.length ? parts.map((o) => ({ card: 'G06', option: o })) : [{ card, option }];
+      for (const it of list) {
+        const cc = LOGISTICS_COUNTRY_CARD(it.card, it.option);
+        if (!cc) { out.push({ area, ...it, code: null, route: true }); continue; }
+        const countries = optionsOf(answers, cc).filter((o) => /^@[A-Z]{2}$/.test(o)).map((o) => o.slice(1));
+        out.push({ area, ...it, code: null, ...(countries.length ? { countries } : { country_open: true as const }) });
+      }
     }
   }
   return out;
@@ -104,9 +130,9 @@ export function requestedServices(areas: string[], answers: Answers): ServiceAsk
  *  Ein Eintrag mit `prefix` meint alle Karten, deren Kennung so beginnt
  *  (Recht: eine Laenderfrage je Thema).
  *
- *  Logistik fehlt bewusst: G07 fragt nur nach dem Lagerland und sagt nichts
- *  ueber Zoll oder Transport; solange es dort keine einzeln pruefbare
- *  Leistung gibt, bleibt der Bereich bei den Maerkten der Anfrage. */
+ *  Logistik: das Lagerland (G07) und die Laender der einzelnen Leistungen
+ *  (`GL_…`). Der Bereich wird gegen alle genannten Laender geprueft, damit
+ *  ein Anbieter mit Freigabe nur im Lagerland nicht als vollstaendig gilt. */
 export const AREA_COUNTRY_CARDS: Record<string, Array<{ card: string; prefix?: true }>> = {
   'tax-vat': [{ card: 'T02' }],
   'product-packaging': [{ card: 'E05' }],
@@ -115,6 +141,7 @@ export const AREA_COUNTRY_CARDS: Record<string, Array<{ card: string; prefix?: t
   'corporate-structure': [{ card: 'C02' }, { card: 'C07' }],
   'product-compliance': [{ card: 'R03' }],
   'legal-advisory': [{ card: 'J02_', prefix: true }],
+  'logistics-customs': [{ card: 'G07' }, { card: 'GL_', prefix: true }],
   'environment': [{ card: 'H02' }],
 };
 
@@ -127,6 +154,26 @@ export function namedCountries(areas: string[], answers: Answers): Record<string
     const cards = (AREA_COUNTRY_CARDS[area] ?? []).flatMap((c) => (c.prefix ? all.filter((k) => k.startsWith(c.card)) : [c.card]));
     const codes = [...new Set(cards.flatMap((c) => optionsOf(answers, c)).filter((o) => /^@[A-Z]{2}$/.test(o)).map((o) => o.slice(1)))];
     if (codes.length) out[area] = codes;
+  }
+  return out;
+}
+
+/** Angaben, die der Nutzer macht und die Anbieter bei uns nicht hinterlegen:
+ *  Personengruppe, Dokumentart, Produktgruppe, Vertragsart. Sie lassen sich
+ *  nicht pruefen und stehen deshalb getrennt — eine bestaetigte Leistung sagt
+ *  nichts darueber, und daraus entsteht kein vollstaendiger Treffer. */
+export const UNCHECKED_CARDS: Record<string, string[]> = {
+  'data-privacy': ['D02', 'D07'],
+  'product-compliance': ['R02'],
+  'environment': ['H01'],
+  'legal-advisory': ['J06'],
+};
+const NO_ATTRIBUTE = new Set(['not_sure', 'more_product_types']);
+export function uncheckedAttributes(areas: string[], answers: Answers): Array<{ area: string; card: string; options: string[] }> {
+  const out: Array<{ area: string; card: string; options: string[] }> = [];
+  for (const area of areas) for (const card of UNCHECKED_CARDS[area] ?? []) {
+    const options = optionsOf(answers, card).filter((o) => !NO_ATTRIBUTE.has(o));
+    if (options.length) out.push({ area, card, options });
   }
   return out;
 }
@@ -161,7 +208,7 @@ export interface ProviderFit {
   markets_covered: string[];
   items: FitItem[];
   /** Genannte Leistungen ohne Code: weder abgedeckt noch Luecke. */
-  unverified: Array<{ area: string; card: string; option: string }>;
+  unverified: Array<{ area: string; card: string; option: string; countries?: string[]; country_open?: true; route?: true }>;
   cells_total: number;
   cells_covered: number;
 }
@@ -208,7 +255,7 @@ export function providerFit(rows: Row[], markets: string[], areas: string[], ask
     // Ohne bekanntes Land gibt es keinen Markt zu nennen — ausser der Nutzer
     // hat fuer den Bereich selbst Laender genannt.
     items: anyMarket ? items.map((i) => (i.asked ? i : { ...i, markets: [], ...(i.area_markets ? { area_markets: [] } : {}) })) : items,
-    unverified: asks.filter((a) => !a.code).map(({ area, card, option }) => ({ area, card, option })),
+    unverified: asks.filter((a) => !a.code).map(({ code: _code, ...rest }) => rest),
     cells_total,
     cells_covered,
   };

@@ -1,5 +1,5 @@
 import { describe, expect, it, test } from 'vitest';
-import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD, namedCountries } from '../serviceMatch';
+import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD, namedCountries, uncheckedAttributes } from '../serviceMatch';
 import { SERVICE_KEYWORDS } from '../serviceCatalog';
 
 const row = (country: string, code: string) => ({ provider_key: 'p', country_code: country, service_code: code, area_code: code.split('.')[0] });
@@ -139,9 +139,9 @@ test('Freigabe fuer Leistung UND Bereich im selben Markt: bestaetigt, nicht dopp
 // ─── Land je Leistung (Beta-Feedback 11.12.2026) ─────────────────────────────
 describe('countries named for an area go before the request markets', () => {
   const answers = { T01: ['tax_registration'], T03: ['vat_gst'], T02: ['@FR'], D04: ['@US', '@DE'], J02_contracts_and_agreements: ['@NL'], J02_employment_workplace: ['@NL', '@ES'], G07: ['@GB'] };
-  it('reads the countries per area; logistics stays with the request markets', () => {
+  it('reads the countries per area', () => {
     expect(namedCountries(['tax-vat', 'data-privacy', 'legal-advisory', 'logistics-customs', 'marketing-seo'], answers)).toEqual({
-      'tax-vat': ['FR'], 'data-privacy': ['US', 'DE'], 'legal-advisory': ['NL', 'ES'],
+      'tax-vat': ['FR'], 'data-privacy': ['US', 'DE'], 'legal-advisory': ['NL', 'ES'], 'logistics-customs': ['GB'],
     });
     expect(namedCountries(['tax-vat'], { T02: ['need_guidance_on_the_countries'] })).toEqual({});
   });
@@ -172,5 +172,41 @@ describe('countries named for an area go before the request markets', () => {
   it('no request market but a named country: the item is still checked', () => {
     const fit = providerFit(rows, [], ['tax-vat'], asks, { 'tax-vat': ['DE'] });
     expect([fit.items[0].asked, fit.items[0].markets]).toEqual([['DE'], ['DE']]);
+  });
+});
+
+// ─── Logistik je Leistung und nicht pruefbare Angaben (12.12.2026) ───────────
+describe('logistics: every service has its own country', () => {
+  const answers = {
+    G01: ['warehousing_fulfillment', 'customs_clearance', 'shipping_freight'],
+    G06: ['storage', 'order_fulfillment', 'returns_handling'],
+    G07: ['@GB'], GL_order_fulfillment: ['@US'], GL_returns_handling: ['@US'],
+  };
+  const asks = requestedServices(['logistics-customs'], answers);
+  it('storage keeps the warehouse country; fulfilment and returns carry their own; nothing is inherited', () => {
+    expect(asks.map((a) => [a.card, a.option, a.countries, a.country_open, a.route])).toEqual([
+      ['G06', 'storage', ['GB'], undefined, undefined],
+      ['G06', 'order_fulfillment', ['US'], undefined, undefined],
+      ['G06', 'returns_handling', ['US'], undefined, undefined],
+      // Kein Land genannt: offen — nicht das Lagerland, nicht die Maerkte.
+      ['G01', 'customs_clearance', undefined, true, undefined],
+      // Paket und Fracht: die Strecke zaehlt und ist nicht pruefbar.
+      ['G01', 'shipping_freight', undefined, undefined, true],
+    ]);
+    expect(asks.every((a) => a.code === null)).toBe(true);
+  });
+  it('a provider approved only in the warehouse country is not a full match', () => {
+    const rows = [{ provider_key: 'p', country_code: 'GB', area_code: 'logistics-customs', service_code: 'logistics-customs.warehousing' }];
+    const fit = providerFit(rows, ['DE'], ['logistics-customs'], asks, namedCountries(['logistics-customs'], answers));
+    expect([fit.items[0].kind, fit.items[0].asked, fit.items[0].markets]).toEqual(['area', ['GB', 'US'], ['GB']]);
+    expect([fit.cells_total, fit.cells_covered]).toEqual([2, 1]);
+    expect(fit.unverified).toHaveLength(5);
+  });
+  it('details providers do not record are listed, never matched', () => {
+    expect(uncheckedAttributes(['data-privacy', 'product-compliance', 'tax-vat'], { D02: ['employees_or_job_applicants', 'not_sure'], D07: ['internal_privacy_policies'], R02: ['batteries', 'more_product_types'] })).toEqual([
+      { area: 'data-privacy', card: 'D02', options: ['employees_or_job_applicants'] },
+      { area: 'data-privacy', card: 'D07', options: ['internal_privacy_policies'] },
+      { area: 'product-compliance', card: 'R02', options: ['batteries'] },
+    ]);
   });
 });

@@ -36,6 +36,8 @@ export type Fact =
   | 'batteries'           // Batterien, einzeln oder in Geraeten
   | 'health_claims'       // Werbeaussagen zu Gesundheit
   | 'marketplace_operator'// betreibt selbst einen Marktplatz
+  | 'consumer_trader_contracts' // Verbraucher koennen ueber die Plattform Fernabsatzvertraege mit Haendlern schliessen
+  | 'aml_obliged'         // die Taetigkeit faellt unter das Geldwaescherecht (z. B. § 2 GwG)
   | 'established_in_market'; // Unternehmen sitzt in einem der Zielmaerkte
 
 /** Die eine Angabe, die eine "likely"-Pflicht noch entscheidet. Schluessel,
@@ -56,9 +58,9 @@ export type DecidingQuestion =
   | 'establishment_assessment'
   /** Geplante Gruendung: Ort und Rechtsform bestimmen den konkreten Schritt. */
   | 'legal_form_and_place'
-  /** Marktplatzbetreiber: welche Pruefungen von Verkaeufern und
-   *  Geschaeftspartnern verlangt sind. */
-  | 'partner_checks_scope'
+  /** Marktplatzbetreiber: greift die Ausnahme fuer Kleinst- und
+   *  Kleinunternehmen (DSA Art. 29)? */
+  | 'small_platform_exception'
   | 'packaging_assessment'
   /** Deutsche Verpackungs-EPR und PPWR Art. 24 Abs. 4 (Klarstellung der
    *  Mitgruenderin, 06.12.2026): die eine Angabe, die genau diese Pflicht
@@ -125,6 +127,9 @@ export type EprSupport =
 interface Rule {
   /** Alle muessen bekannt und wahr sein, damit die Pflicht bestaetigt ist. */
   requires: Fact[];
+  /** Ein Teil der Fakten macht die Pflicht nicht "likely": bis alle wahr
+   *  sind, bleibt die Zeile offen. */
+  allRequired?: true;
   /** Eine Frage, die auch bei erfuellten Fakten noch entscheidet. */
   question?: DecidingQuestion;
   /** Was genau diese Pflicht entscheidet, wo eine fachliche Vorgabe das
@@ -167,10 +172,18 @@ export const EVIDENCE_RULES: Record<string, Rule> = {
   'data-privacy': { requires: ['online_sales', 'consumer_sales', 'eu_market'] },
   'data-hosting': { requires: ['online_sales'], question: 'data_location' },
   'corp-registration': { requires: ['established_in_market'] },
-  // Der Betrieb eines Marktplatzes allein bestaetigt die Zeile nicht: welche
-  // Pruefungen das Recht vom Betreiber verlangt, ist fachlich nicht geprueft
-  // (Stand 11.12.2026). Die Zeile bleibt deshalb "likely" und nennt das.
-  'monitor-kyb': { requires: ['marketplace_operator'], question: 'partner_checks_scope' },
+  // Vorgabe der Fachpruefung (12.12.2026): Geldwaeschepflichten haengen nicht
+  // am Betrieb eines Marktplatzes, sondern daran, ob die konkrete Taetigkeit
+  // unter das Geldwaescherecht faellt. Das fragt heute keine Karte; die Zeile
+  // erscheint auf der Risk Map deshalb nur bei einem ausdruecklichen Ja
+  // (generator: ONLY_ON_EXPLICIT_YES).
+  'monitor-kyb': { requires: ['aml_obliged'] },
+  // Digital Services Act Art. 30: trifft Plattformen, ueber die Verbraucher
+  // Fernabsatzvertraege mit Haendlern schliessen koennen. "Operating" allein
+  // genuegt nicht — solange der Vertragsabschluss offen ist, bleibt die Zeile
+  // "open" und nennt ihn, dazu die Ausnahme fuer Kleinst- und
+  // Kleinunternehmen nach Art. 29.
+  'monitor-trader-traceability': { requires: ['marketplace_operator', 'consumer_trader_contracts', 'eu_market'], question: 'small_platform_exception', allRequired: true },
   'log-eori': { requires: ['physical_goods'], question: 'cross_border_shipping' },
   'log-customs-classification': { requires: ['physical_goods'], question: 'cross_border_shipping' },
   'log-intrastat': { requires: ['physical_goods', 'eu_market'], question: 'intra_eu_volume' },
@@ -342,6 +355,9 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
   // Verpackungs- oder Datenschutzpflicht wahrscheinlich, solange nichts ueber
   // das Geschaeft bekannt ist.
   if (!facts_.some((f) => !SCOPE_FACTS.has(f))) return withAsk({ state: 'open', supports, decides }, false);
+  // Wo die Vorgabe es verlangt, traegt ein einzelner Fakt die Zeile nicht:
+  // sie bleibt offen, bis alle Fakten der Regel bekannt und wahr sind.
+  if (rule.allRequired && missing.length > 0) return withAsk({ state: 'open', supports, decides }, false);
   if (missing.length === 0 && (!rule.question || (!!sp && questions.length === 0))) return withAsk({ state: 'confirmed', supports, decides: [] });
   return withAsk({ state: 'likely', supports, decides });
 }

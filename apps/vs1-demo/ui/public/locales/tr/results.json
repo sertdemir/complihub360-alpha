@@ -331,7 +331,12 @@
     "confirmedCount": "{{total}} hizmetten {{n}} tanesi teyit edildi",
     "confirmedCountMarkets": "{{total}} hizmetten {{n}} tanesi tüm pazarlarınızda teyit edildi",
     "confirmedCountOne": "1 hizmetten {{n}} tanesi teyit edildi",
-    "confirmedCountMarketsOne": "1 hizmetten {{n}} tanesi tüm pazarlarınızda teyit edildi"
+    "confirmedCountMarketsOne": "1 hizmetten {{n}} tanesi tüm pazarlarınızda teyit edildi",
+    "unverifiedIn": "{{service}} ({{countries}})",
+    "unverifiedCountryOpen": "{{service}} (ülke henüz belli değil)",
+    "unverifiedRoute": "{{service}} (güzergâh kontrol edilmedi)",
+    "uncheckedTitle": "Kontrol edemediğimiz bilgiler",
+    "uncheckedSub": "Uzmanlar bu bilgileri bizde kayıtlı tutmuyor, bu yüzden kontrol edemiyoruz. Onaylanmış bir hizmet bu bilgiler hakkında bir şey söylemez. Bunu ilk görüşmede netleştirin."
   },
   "snapshot": {
     "fallbackTitle": "Risk Map'iniz",
@@ -473,7 +478,9 @@
       "epr_micro_exception": "kendi markanızı taşıyan gönderim ambalajı için mikro işletmelere yönelik dar istisna geçerli; bu ambalaj için rol tedarikçidedir. Bu, ambalaj EPR’sinden genel bir muafiyet değildir",
       "epr_reg_in_place": "yanıtınıza göre bu, Almanya için zaten düzenlenmiş",
       "epr_reg_handover": "başka bir sağlayıcı devralacak; o zamana kadar olduğu gibi kalır",
-      "planned_formation": "burada bir şirket kurmayı planlıyorsunuz"
+      "planned_formation": "burada bir şirket kurmayı planlıyorsunuz",
+      "consumer_trader_contracts": "tüketiciler platformunuz üzerinden satıcılarla sözleşme kurabiliyor",
+      "aml_obliged": "faaliyetiniz kara para aklamayı önleme mevzuatına giriyor"
     },
     "ask": {
       "consumer_sales": "tüketicilere satış yapıp yapmadığınız",
@@ -508,7 +515,9 @@
       "micro_enterprise_status": "işletmenizin AB tanımına göre mikro işletme sayılıp sayılmadığı",
       "supplier_member_state": "kendi markanızı taşıyan gönderim ambalajının tedarikçisinin işletmenizle aynı AB üye devletinde yerleşik olup olmadığı",
       "legal_form_and_place": "hukuki yapı ve şirketin tescil edileceği yer",
-      "partner_checks_scope": "hukukun pazaryerinizden satıcılar ve iş ortakları için hangi kontrolleri istediği"
+      "consumer_trader_contracts": "tüketicilerin platformunuz üzerinden satıcılarla sözleşme kurup kuramadığı",
+      "small_platform_exception": "mikro ve küçük işletme istisnasının platformunuz için geçerli olup olmadığı",
+      "aml_obliged": "faaliyetinizin kara para aklamayı önleme mevzuatına girip girmediği"
     },
     "factPlanned": {
       "eu_market": "AB’ye satış yapmayı planlıyorsunuz"

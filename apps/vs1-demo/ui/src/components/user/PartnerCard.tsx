@@ -372,9 +372,25 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
         <div className="rounded-md bg-surface-tertiary px-2.5 py-2" data-testid="match-unverified">
           <p className="font-semibold text-fg-secondary">{t('matchBasis.unverifiedTitle')}</p>
           <p className="mt-0.5 text-fg-secondary">
-            {unverified.map((u) => qAnswerLabel(t, u.card, u.option, 'home:')).join(' · ')}
+            {unverified.map((u) => {
+              const service = qAnswerLabel(t, u.card, u.option, 'home:');
+              // Logistik: jede Leistung mit ihrem eigenen Land — oder der
+              // Auskunft, dass es offen ist bzw. die Strecke nicht pruefbar.
+              if (u.route) return t('matchBasis.unverifiedRoute', { service });
+              if (u.country_open) return t('matchBasis.unverifiedCountryOpen', { service });
+              return u.countries?.length ? t('matchBasis.unverifiedIn', { service, countries: names(u.countries) }) : service;
+            }).join(' · ')}
           </p>
           <p className="mt-1 text-[11px] leading-snug text-fg-tertiary">{t('matchBasis.unverifiedSub')}</p>
+        </div>
+      )}
+      {(basis.unchecked?.length ?? 0) > 0 && (
+        <div className="rounded-md bg-surface-tertiary px-2.5 py-2" data-testid="match-unchecked">
+          <p className="font-semibold text-fg-secondary">{t('matchBasis.uncheckedTitle')}</p>
+          <p className="mt-0.5 text-fg-secondary">
+            {basis.unchecked!.flatMap((u) => u.options.map((o) => qAnswerLabel(t, u.card, o, 'home:'))).join(' · ')}
+          </p>
+          <p className="mt-1 text-[11px] leading-snug text-fg-tertiary">{t('matchBasis.uncheckedSub')}</p>
         </div>
       )}
     </div>

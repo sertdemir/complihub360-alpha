@@ -331,7 +331,12 @@
     "confirmedCount": "{{n}} de {{total}} servicios confirmados",
     "confirmedCountMarkets": "{{n}} de {{total}} servicios confirmados en todos sus mercados",
     "confirmedCountOne": "{{n}} de 1 servicio confirmado",
-    "confirmedCountMarketsOne": "{{n}} de 1 servicio confirmado en todos sus mercados"
+    "confirmedCountMarketsOne": "{{n}} de 1 servicio confirmado en todos sus mercados",
+    "unverifiedIn": "{{service}} ({{countries}})",
+    "unverifiedCountryOpen": "{{service}} (país aún por definir)",
+    "unverifiedRoute": "{{service}} (ruta no comprobada)",
+    "uncheckedTitle": "Datos que no podemos comprobar",
+    "uncheckedSub": "Estos profesionales no registran estos datos con nosotros, por lo que no podemos comprobarlos. Un servicio confirmado no dice nada sobre ellos. Aclárelo en la primera conversación."
   },
   "snapshot": {
     "fallbackTitle": "Su Risk Map",
@@ -473,7 +478,9 @@
       "epr_micro_exception": "a su embalaje de envío de marca propia se le aplica la excepción limitada para microempresas, por lo que el papel corresponde al proveedor. No es una exención general de la RAP de envases",
       "epr_reg_in_place": "según su respuesta, esto ya está resuelto para Alemania",
       "epr_reg_handover": "otro proveedor debe asumirlo; hasta entonces se queda como está",
-      "planned_formation": "tiene previsto constituir aquí una empresa"
+      "planned_formation": "tiene previsto constituir aquí una empresa",
+      "consumer_trader_contracts": "los consumidores pueden celebrar contratos con comerciantes a través de su plataforma",
+      "aml_obliged": "su actividad está sujeta a la normativa contra el blanqueo de capitales"
     },
     "ask": {
       "consumer_sales": "si vende a consumidores",
@@ -508,7 +515,9 @@
       "micro_enterprise_status": "si su empresa se considera microempresa según la definición de la UE",
       "supplier_member_state": "si el proveedor de su embalaje de envío de marca propia tiene su sede en el mismo Estado miembro de la UE que su empresa",
       "legal_form_and_place": "la forma jurídica y el lugar donde se registrará la empresa",
-      "partner_checks_scope": "qué comprobaciones de vendedores y socios comerciales exige la ley a su marketplace"
+      "consumer_trader_contracts": "si los consumidores pueden celebrar contratos con comerciantes a través de su plataforma",
+      "small_platform_exception": "si a su plataforma se le aplica la excepción para microempresas y pequeñas empresas",
+      "aml_obliged": "si su actividad está sujeta a la normativa contra el blanqueo de capitales"
     },
     "factPlanned": {
       "eu_market": "usted planea vender en la UE"
