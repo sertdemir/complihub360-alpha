@@ -709,7 +709,7 @@
       "q_TXL": {
         "title": "¿Para qué países lo necesita?",
         "titleFor": "{{topic}}: ¿Para qué países lo necesita?",
-        "subtitle": "Impuestos e IVA. Puede elegir entre los países que indicó para impuestos. No tomamos ninguno automáticamente."
+        "subtitle": "Impuestos e IVA. Puede elegir entre los países que indicó para impuestos o cualquier otro en «Otros». No trasladamos ninguno automáticamente."
       },
       "q_RX_consumer": {
         "title": "¿Los productos están destinados a consumidores o es probable que también los usen consumidores?",
@@ -719,6 +719,11 @@
         "title": "¿En qué rutas se envía la mercancía?",
         "titleFor": "{{topic}}: ¿En qué rutas?",
         "subtitle": "Logística y aduanas. Una ruta tiene un país de salida y un país de destino. Añada cada ruta por separado; la ida y la vuelta son dos rutas. Las rutas previstas también cuentan."
+      },
+      "q_TXS": {
+        "title": "¿De qué se trata exactamente?",
+        "titleFor": "{{topic}}: ¿de qué se trata exactamente?",
+        "subtitle": "Impuestos e IVA. Selección múltiple. Su selección solo indica en qué desea apoyo. No decide si se aplica una obligación."
       }
     },
     "cards": {
@@ -2578,6 +2583,28 @@
         "title": "No estoy seguro"
       },
       "q_G02R_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_TXS_import_vat": {
+        "title": "IVA a la importación",
+        "desc": "Representación en la importación de mercancías"
+      },
+      "q_TXS_distance_sales": {
+        "title": "Ventas a distancia",
+        "desc": "Representación en ventas a clientes de otro país"
+      },
+      "q_TXS_eu_vat_thresholds": {
+        "title": "Umbrales de IVA en la UE",
+        "desc": "Por ejemplo, el umbral de ventas a distancia"
+      },
+      "q_TXS_us_sales_tax_nexus": {
+        "title": "Nexo de sales tax en EE. UU.",
+        "desc": "Umbrales de los estados de EE. UU."
+      },
+      "q_TXS_other": {
+        "title": "Otra cosa"
+      },
+      "q_TXS_not_sure": {
         "title": "No estoy seguro"
       }
     },

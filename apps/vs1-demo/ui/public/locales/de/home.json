@@ -709,7 +709,7 @@
       "q_TXL": {
         "title": "Für welche Länder brauchen Sie das?",
         "titleFor": "{{topic}}: Für welche Länder brauchen Sie das?",
-        "subtitle": "Steuern & USt. Zur Auswahl stehen die Länder, die Sie für Steuern genannt haben. Wir übernehmen keines automatisch."
+        "subtitle": "Steuern & USt. Zur Auswahl stehen die Länder, die Sie für Steuern genannt haben, und über „Weitere“ alle anderen. Wir übernehmen keines automatisch."
       },
       "q_RX_consumer": {
         "title": "Sind die Produkte für Verbraucher bestimmt oder werden sie voraussichtlich auch von Verbrauchern genutzt?",
@@ -719,6 +719,11 @@
         "title": "Auf welchen Strecken werden die Waren versendet?",
         "titleFor": "{{topic}}: Auf welchen Strecken?",
         "subtitle": "Logistik & Zoll. Eine Strecke hat ein Abgangsland und ein Zielland. Fügen Sie jede Strecke einzeln hinzu; Hin- und Rückrichtung sind zwei Strecken. Geplante Strecken zählen auch."
+      },
+      "q_TXS": {
+        "title": "Worum geht es dabei genau?",
+        "titleFor": "{{topic}}: Worum geht es dabei genau?",
+        "subtitle": "Steuern & USt. Mehrfachauswahl. Die Auswahl sagt nur, wobei Sie Unterstützung möchten. Ob eine Pflicht gilt, entscheidet sie nicht."
       }
     },
     "cards": {
@@ -2578,6 +2583,28 @@
         "title": "Nicht sicher"
       },
       "q_G02R_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_TXS_import_vat": {
+        "title": "Einfuhrumsatzsteuer",
+        "desc": "Vertretung bei der Einfuhr von Waren"
+      },
+      "q_TXS_distance_sales": {
+        "title": "Fernverkäufe",
+        "desc": "Vertretung bei Verkäufen an Kunden in einem anderen Land"
+      },
+      "q_TXS_eu_vat_thresholds": {
+        "title": "Umsatzsteuer-Schwellen in der EU",
+        "desc": "Zum Beispiel die Schwelle für Fernverkäufe"
+      },
+      "q_TXS_us_sales_tax_nexus": {
+        "title": "Sales-Tax-Nexus in den USA",
+        "desc": "Schwellen der US-Bundesstaaten"
+      },
+      "q_TXS_other": {
+        "title": "Etwas anderes"
+      },
+      "q_TXS_not_sure": {
         "title": "Nicht sicher"
       }
     },

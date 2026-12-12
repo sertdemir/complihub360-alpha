@@ -101,11 +101,17 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   // fuehrt zu einem vorhandenen Leistungscode, zu dem bisher keine Karte fuehrte.
   // Die Antwort erfasst den Unterstuetzungsbedarf und loest keine Pflicht aus.
   { id: 'TX_schemes', area: 'tax-vat', single: false, options: ['union_oss', 'ioss', 'fiscal_representation', 'threshold_monitoring', 'none_of_these', 'not_sure'], exclusive: ['none_of_these', 'not_sure'], when: { card: 'T03', any: ['vat_gst'] }, extra: true },
-  // Land je Leistung (Fachpruefung, 12.12.2026): stehen bei T02 mehrere
-  // Laender, bestaetigt der Nutzer je Leistung, fuer welche er sie braucht.
-  // Angeboten werden nur die T02-Laender; uebernommen wird keines.
-  { id: 'TXL_fiscal_representation', area: 'tax-vat', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'TX_schemes', any: ['fiscal_representation'] }, also: { card: 'T02', any: [], atLeast: 2 }, countries: true, pick: 'T02', extra: true, copy: 'TXL', topic: { card: 'TX_schemes', option: 'fiscal_representation' } },
-  { id: 'TXL_threshold_monitoring', area: 'tax-vat', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'TX_schemes', any: ['threshold_monitoring'] }, also: { card: 'T02', any: [], atLeast: 2 }, countries: true, pick: 'T02', extra: true, copy: 'TXL', topic: { card: 'TX_schemes', option: 'threshold_monitoring' } },
+  // Land je Leistung (Fachpruefung, 12.12.2026): der Nutzer bestaetigt je
+  // Leistung, fuer welche Laender er sie braucht — auch mit einem oder ohne
+  // T02-Land. Angeboten werden die T02-Laender und "Weitere"; uebernommen
+  // wird keines.
+  { id: 'TXL_fiscal_representation', area: 'tax-vat', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'TX_schemes', any: ['fiscal_representation'] }, countries: true, pick: 'T02', extra: true, copy: 'TXL', topic: { card: 'TX_schemes', option: 'fiscal_representation' } },
+  { id: 'TXL_threshold_monitoring', area: 'tax-vat', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'TX_schemes', any: ['threshold_monitoring'] }, countries: true, pick: 'T02', extra: true, copy: 'TXL', topic: { card: 'TX_schemes', option: 'threshold_monitoring' } },
+  // Umfang je Leistung (Fachpruefung, 12.12.2026): Einfuhrumsatzsteuer ist
+  // kein Fernverkauf, US-Nexus keine EU-Schwellenueberwachung. Die Antwort
+  // erfasst den Unterstuetzungsbedarf und loest keine Pflicht aus.
+  { id: 'TXS_fiscal_representation', area: 'tax-vat', single: false, options: ['import_vat', 'distance_sales', 'other', 'not_sure'], exclusive: ['not_sure'], when: { card: 'TX_schemes', any: ['fiscal_representation'] }, extra: true, copy: 'TXS', topic: { card: 'TX_schemes', option: 'fiscal_representation' } },
+  { id: 'TXS_threshold_monitoring', area: 'tax-vat', single: false, options: ['eu_vat_thresholds', 'us_sales_tax_nexus', 'other', 'not_sure'], exclusive: ['not_sure'], when: { card: 'TX_schemes', any: ['threshold_monitoring'] }, extra: true, copy: 'TXS', topic: { card: 'TX_schemes', option: 'threshold_monitoring' } },
   { id: 'T09', area: 'tax-vat', single: false, options: ['no_employees_yet', 'not_sure'], exclusive: ['no_employees_yet', 'not_sure'], when: { card: 'T03', any: ['payroll_taxes'] }, countries: true },
   { id: 'T05', area: 'tax-vat', single: false, options: ['upcoming_returns', 'overdue_returns', 'correcting_past_returns', 'not_sure'], exclusive: ['not_sure'], when: { card: 'T01', any: ['returns_and_ongoing_support'] } },
   { id: 'T06', area: 'tax-vat', single: false, options: ['authority_notice', 'audit_or_investigation', 'penalty_or_payment_issue', 'registration_or_filing_issue', 'delayed_refund', 'not_sure'], exclusive: ['not_sure'], when: { card: 'T01', any: ['notice_or_existing_issue'] } },

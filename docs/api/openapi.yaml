@@ -91,7 +91,7 @@ paths:
                       bekommt keinen Prozentwert.
                   test_mode:
                     type: boolean
-                    description: "Nur gesetzt (true) im isolierten Testmodus: die Liste enthaelt ausschliesslich fiktive Testprofile, und es gelten vorbereitete, nicht freigegebene Zuordnungen. Gilt nie fuer Gaeste, normale Konten oder Produktions-Builds."
+                    description: "Nur gesetzt (true) im isolierten Testmodus: die Liste enthaelt ausschliesslich fiktive Testprofile, und es gelten vorbereitete, nicht freigegebene Zuordnungen. Gilt nie fuer Gaeste, normale Konten oder Produktions-Builds. Im Testmodus steht auch in der Liste, wer eine angefragte Leistung in deren eigenem Land freigegeben hat oder eine angefragte Streckenleistung fuehrt, selbst wenn der allgemeine Markt oder Bereich ein anderer ist."
                   providers_outside:
                     type: array
                     items: { $ref: '#/components/schemas/AnonProviderCard' }

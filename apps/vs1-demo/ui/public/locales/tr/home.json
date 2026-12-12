@@ -709,7 +709,7 @@
       "q_TXL": {
         "title": "Buna hangi ülkeler için ihtiyacınız var?",
         "titleFor": "{{topic}}: Buna hangi ülkeler için ihtiyacınız var?",
-        "subtitle": "Vergi ve KDV. Vergi için belirttiğiniz ülkeler arasından seçebilirsiniz. Hiçbirini otomatik olarak almıyoruz."
+        "subtitle": "Vergi ve KDV. Vergi için belirttiğiniz ülkelerden veya “Diğerleri” altında başka bir ülkeden seçebilirsiniz. Hiçbirini otomatik olarak aktarmıyoruz."
       },
       "q_RX_consumer": {
         "title": "Ürünler tüketicilere mi yönelik, yoksa tüketiciler tarafından da kullanılması muhtemel mi?",
@@ -719,6 +719,11 @@
         "title": "Mallar hangi güzergâhlarda gönderiliyor?",
         "titleFor": "{{topic}}: Hangi güzergâhlarda?",
         "subtitle": "Lojistik ve Gümrük. Bir güzergâhın bir çıkış ülkesi ve bir varış ülkesi vardır. Her güzergâhı ayrı ekleyin; gidiş ve dönüş iki ayrı güzergâhtır. Planlanan güzergâhlar da sayılır."
+      },
+      "q_TXS": {
+        "title": "Tam olarak ne ile ilgili?",
+        "titleFor": "{{topic}}: Tam olarak ne ile ilgili?",
+        "subtitle": "Vergi ve KDV. Çoklu seçim. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
       }
     },
     "cards": {
@@ -2578,6 +2583,28 @@
         "title": "Emin değilim"
       },
       "q_G02R_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_TXS_import_vat": {
+        "title": "İthalat KDV'si",
+        "desc": "Mal ithalatında temsil"
+      },
+      "q_TXS_distance_sales": {
+        "title": "Mesafeli satışlar",
+        "desc": "Başka bir ülkedeki müşterilere satışlarda temsil"
+      },
+      "q_TXS_eu_vat_thresholds": {
+        "title": "AB'deki KDV eşikleri",
+        "desc": "Örneğin mesafeli satış eşiği"
+      },
+      "q_TXS_us_sales_tax_nexus": {
+        "title": "ABD'de sales tax nexus",
+        "desc": "ABD eyaletlerinin eşikleri"
+      },
+      "q_TXS_other": {
+        "title": "Başka bir şey"
+      },
+      "q_TXS_not_sure": {
         "title": "Emin değilim"
       }
     },

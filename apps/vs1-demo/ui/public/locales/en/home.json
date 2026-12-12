@@ -709,7 +709,7 @@
       "q_TXL": {
         "title": "For which countries do you need this?",
         "titleFor": "{{topic}}: For which countries do you need this?",
-        "subtitle": "Tax & VAT. You can choose from the countries you named for tax. We do not carry any over automatically."
+        "subtitle": "Tax & VAT. You can choose from the countries you named for tax, or any other under “Others”. We do not carry any over automatically."
       },
       "q_RX_consumer": {
         "title": "Are the products intended for consumers, or likely to be used by consumers as well?",
@@ -719,6 +719,11 @@
         "title": "On which routes are the goods shipped?",
         "titleFor": "{{topic}}: On which routes?",
         "subtitle": "Logistics & Customs. A route has a departure country and a destination country. Add each route on its own; outbound and return are two routes. Planned routes count too."
+      },
+      "q_TXS": {
+        "title": "What exactly is this about?",
+        "titleFor": "{{topic}}: What exactly is this about?",
+        "subtitle": "Tax & VAT. Multi-select. Your selection only tells us what you want support with. It does not decide whether a requirement applies."
       }
     },
     "cards": {
@@ -2578,6 +2583,28 @@
         "title": "Not sure"
       },
       "q_G02R_not_sure": {
+        "title": "Not sure"
+      },
+      "q_TXS_import_vat": {
+        "title": "Import VAT",
+        "desc": "Representation when importing goods"
+      },
+      "q_TXS_distance_sales": {
+        "title": "Distance sales",
+        "desc": "Representation for sales to customers in another country"
+      },
+      "q_TXS_eu_vat_thresholds": {
+        "title": "VAT thresholds in the EU",
+        "desc": "For example the distance-selling threshold"
+      },
+      "q_TXS_us_sales_tax_nexus": {
+        "title": "Sales tax nexus in the US",
+        "desc": "Thresholds of the US states"
+      },
+      "q_TXS_other": {
+        "title": "Something else"
+      },
+      "q_TXS_not_sure": {
         "title": "Not sure"
       }
     },

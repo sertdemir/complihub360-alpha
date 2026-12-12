@@ -238,8 +238,9 @@ function preparedAsks(area: string, card: string, option: string, answers: Answe
  *  HANDLUNG. Ein Code bestaetigt die Basisleistung, nicht "Einrichten statt
  *  Beraten" oder "Pruefen statt Erstellen". */
 const PREPARED_UNCHECKED: Record<string, Array<{ card: string; prefix?: true }>> = {
+  'tax-vat': [{ card: 'TXS_', prefix: true }],
   'data-privacy': [{ card: 'D08' }],
-  'marketing-seo': [{ card: 'M02' }],
+  'marketing-seo': [{ card: 'M02' }, { card: 'M05' }],
   'product-compliance': [{ card: 'R08' }],
   'environment': [{ card: 'H08' }],
   'legal-advisory': [{ card: 'J03_', prefix: true }],
@@ -271,12 +272,27 @@ function companyAsks(area: string, card: string, option: string, answers: Answer
   return out;
 }
 
+/** Fiskalvertretung und Schwellenueberwachung (Fachpruefung, 12.12.2026): je
+ *  eine eigene Leistung mit eigenem Land. Das Land wird nie aus T02
+ *  uebernommen — ohne Antwort auf die Laenderfrage bleibt es offen. */
+const PREPARED_VAT_SCHEMES: Record<string, string> = {
+  fiscal_representation: 'tax-vat.fiscal-representation',
+  threshold_monitoring: 'tax-vat.threshold-monitoring',
+};
+function vatSchemeAsks(answers: Answers): ServiceAsk[] {
+  if (!taxIsVat(answers)) return [];
+  return optionsOf(answers, 'TX_schemes')
+    .filter((o) => o in PREPARED_VAT_SCHEMES)
+    .map((o) => ({ area: 'tax-vat', card: 'TX_schemes', option: o, code: PREPARED_VAT_SCHEMES[o], ...ownCountry(answers, `TXL_${o}`) }));
+}
+
 /** Was der Nutzer je gewaehltem Bereich als Leistung genannt hat. */
 export function requestedServices(areas: string[], answers: Answers, opts: MatchOptions = {}): ServiceAsk[] {
   const out: ServiceAsk[] = [];
   for (const area of areas) {
     const card = SERVICE_CARD[area];
     if (!card) continue;
+    if (opts.prepared && area === 'tax-vat') out.push(...vatSchemeAsks(answers));
     for (const option of optionsOf(answers, card)) {
       if (NO_SERVICE.has(option)) continue;
       let code: string | null = OPTION_TO_CODE[card]?.[option] ?? null;
@@ -363,7 +379,8 @@ export function uncheckedAttributes(areas: string[], answers: Answers, opts: Mat
   const all = answers && typeof answers === 'object' ? Object.keys(answers as Record<string, unknown>) : [];
   const extra = (area: string) => (opts.prepared ? (PREPARED_UNCHECKED[area] ?? []).flatMap((c) => (c.prefix ? all.filter((k) => k.startsWith(c.card)) : [c.card])) : []);
   for (const area of areas) for (const card of [...(UNCHECKED_CARDS[area] ?? []), ...extra(area)]) {
-    const options = optionsOf(answers, card).filter((o) => !NO_ATTRIBUTE.has(o));
+    // "Both" bei den Kanaelen meint beide einzeln — nie einen eigenen Wert.
+    const options = optionsOf(answers, card).flatMap((o) => (card === 'M05' && o === 'both' ? ['email', 'sms_text_messages'] : [o])).filter((o) => !NO_ATTRIBUTE.has(o));
     if (options.length) out.push({ area, card, options });
   }
   return out;
@@ -422,7 +439,7 @@ export interface ProviderFit {
  */
 export function providerFit(rows: Row[], markets: string[], areas: string[], asks: ServiceAsk[], perArea: Record<string, string[]> = {}, extras: ProviderExtras = {}): ProviderFit {
   const anyMarket = markets.length === 0;
-  const named = new Set(Object.values(perArea).flat());
+  const named = new Set([...Object.values(perArea).flat(), ...asks.flatMap((a) => a.countries ?? [])]);
   const inScope = rows.filter((r) => anyMarket || (r.country_code != null && (markets.includes(r.country_code) || named.has(r.country_code))));
   const base = anyMarket ? ['*'] : markets;
   const hit = (m: string, test: (r: Row) => boolean) =>
