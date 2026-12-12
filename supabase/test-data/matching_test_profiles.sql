@@ -47,7 +47,9 @@ INSERT INTO public.providers (provider_key, name, is_test, partner_status, lifec
   ('test-fiktiv-agent-us', 'TEST · Agent US', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-agent-adresse-us', 'TEST · Agent und Adresse US', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-verpackung-de', 'TEST · Verpackung DE', true, 'active', 'active', 'Testregion', false),
-  ('test-fiktiv-weee-batterien-de', 'TEST · WEEE und Batterien DE', true, 'active', 'active', 'Testregion', false);
+  ('test-fiktiv-weee-batterien-de', 'TEST · WEEE und Batterien DE', true, 'active', 'active', 'Testregion', false),
+  ('test-fiktiv-sdb-de', 'TEST · Sicherheitsdatenblatt DE', true, 'active', 'active', 'Testregion', false),
+  ('test-fiktiv-sdb-etikett-de', 'TEST · Datenblatt und Etikett DE', true, 'active', 'active', 'Testregion', false);
 
 INSERT INTO public.provider_services (provider_key, service_code, service_name, status, description, actions, people_groups, document_types, product_groups)
 SELECT v.provider_key, v.code, sc.label_en, 'approved', 'Fiktive Testleistung fuer die Abnahme des Matchings', v.actions, v.people_groups, v.document_types, v.product_groups
@@ -86,7 +88,10 @@ FROM (VALUES
   ('test-fiktiv-agent-adresse-us', 'corporate-structure.registered-address', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
   ('test-fiktiv-verpackung-de', 'product-packaging.packaging', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
   ('test-fiktiv-weee-batterien-de', 'environment.weee', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
-  ('test-fiktiv-weee-batterien-de', 'environment.batteries', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[])
+  ('test-fiktiv-weee-batterien-de', 'environment.batteries', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-sdb-de', 'environment.safety-data-sheets', ARRAY['review_or_update_existing_materials']::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-sdb-etikett-de', 'environment.safety-data-sheets', ARRAY['create_new_materials','review_or_update_existing_materials']::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-sdb-etikett-de', 'environment.hazard-labels', ARRAY['create_new_materials','review_or_update_existing_materials']::text[], '{}'::text[], '{}'::text[], '{}'::text[])
 ) AS v(provider_key, code, actions, people_groups, document_types, product_groups)
 JOIN public.service_categories sc ON sc.code = v.code;
 
@@ -127,7 +132,10 @@ FROM public.provider_services s JOIN (VALUES
   ('test-fiktiv-agent-adresse-us', 'corporate-structure.registered-address', 'US'),
   ('test-fiktiv-verpackung-de', 'product-packaging.packaging', 'DE'),
   ('test-fiktiv-weee-batterien-de', 'environment.weee', 'DE'),
-  ('test-fiktiv-weee-batterien-de', 'environment.batteries', 'DE')
+  ('test-fiktiv-weee-batterien-de', 'environment.batteries', 'DE'),
+  ('test-fiktiv-sdb-de', 'environment.safety-data-sheets', 'DE'),
+  ('test-fiktiv-sdb-etikett-de', 'environment.safety-data-sheets', 'DE'),
+  ('test-fiktiv-sdb-etikett-de', 'environment.hazard-labels', 'DE')
 ) AS v(provider_key, code, country) ON v.provider_key = s.provider_key AND v.code = s.service_code;
 
 -- Strecken: gerichtet. DE → UK ist nicht UK → DE.

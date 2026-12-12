@@ -462,6 +462,22 @@ describe('isolierter Testmodus: vorbereitete Zuordnungen (Fachpruefung, 12.12.20
         expect(uncheckedAttributes(['legal-advisory'], answers, PREP)).toEqual([{ area: 'legal-advisory', card: 'J03_contracts_and_agreements', options: ['review'] }]);
     });
 
+    it('Umwelt: Sicherheitsdatenblatt und Gefahrenkennzeichnung sind zwei Leistungen', () => {
+        const ask = (h07: string[]) => requestedServices(['environment'], { H03: ['safety_data_sheets_hazard_labels'], H07: h07 }, PREP);
+        expect(ask(['safety_data_sheets']).map((a) => a.code)).toEqual(['environment.safety-data-sheets']);
+        expect(ask(['both']).map((a) => [a.card, a.option, a.code])).toEqual([
+            ['H07', 'safety_data_sheets', 'environment.safety-data-sheets'],
+            ['H07', 'hazard_labels', 'environment.hazard-labels'],
+        ]);
+        // Ohne Antwort oder "Nicht sicher": keine Zuordnung.
+        expect(ask([]).map((a) => a.code)).toEqual([null]);
+        expect(ask(['not_sure']).map((a) => a.code)).toEqual([null]);
+        // Nur das Datenblatt bestaetigt "Both" nicht vollstaendig.
+        const fit = providerFit([row('DE', 'environment.safety-data-sheets')], ['DE'], ['environment'], ask(['both']));
+        expect(isConfirmedMatch(fit)).toBe(true);
+        expect(isFullMatch(fit, ['DE'])).toBe(false);
+    });
+
     it('Umwelt: "Anderes" und "Nicht sicher" loesen keinen der drei Codes aus', () => {
         const asks = requestedServices(['environment'], { H03: ['registrations_or_notifications', 'safety_data_sheets_hazard_labels'], HX_topic: ['reach', 'other', 'not_sure'] }, PREP);
         expect(asks.map((a) => [a.option, a.code])).toEqual([['reach', 'environment.reach'], ['other', null], ['safety_data_sheets_hazard_labels', null]]);

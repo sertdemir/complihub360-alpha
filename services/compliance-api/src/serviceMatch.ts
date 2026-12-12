@@ -218,6 +218,14 @@ function preparedAsks(area: string, card: string, option: string, answers: Answe
     const topics = namedOptions(answers, 'HX_topic');
     return topics.length ? topics.map((o) => ({ area, card: 'HX_topic', option: o, code: PREPARED_ENV_TOPIC[o] ?? null })) : null;
   }
+  if (area === 'environment' && option === 'safety_data_sheets_hazard_labels') {
+    // Sicherheitsdatenblatt und Gefahrenkennzeichnung sind zwei Leistungen
+    // (H07). "Both" sind beide, einzeln zu bestaetigen; ohne Antwort keine.
+    const which = optionsOf(answers, 'H07')[0];
+    const list = which === 'both' ? ['safety_data_sheets', 'hazard_labels'] : which === 'safety_data_sheets' || which === 'hazard_labels' ? [which] : [];
+    const CODE: Record<string, string> = { safety_data_sheets: 'environment.safety-data-sheets', hazard_labels: 'environment.hazard-labels' };
+    return list.length ? list.map((o) => ({ area, card: 'H07', option: o, code: CODE[o] })) : null;
+  }
   if (area === 'logistics-customs' && option === 'customs_clearance') {
     // Anmeldung und Vertretung sind zwei Leistungen; ohne Folgeantwort keine.
     const kinds = namedOptions(answers, 'GX_clearance');
