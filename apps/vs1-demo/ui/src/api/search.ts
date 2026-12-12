@@ -68,6 +68,9 @@ export interface AnonProvider {
     /** Treffer nur mit mindestens einer bestaetigten angefragten Leistung;
      *  sonst ist der Anbieter eine Option im Bereich. Fehlt bei aelteren Antworten. */
     confirmed?: boolean;
+    /** Vollstaendiger Treffer: jede angefragte Leistung in jedem dafuer
+     *  genannten Land bestaetigt, nichts Genanntes ungeprueft. */
+    full?: boolean;
     /** Genannte Leistungen ohne Leistungscode: weder abgedeckt noch Luecke. */
     unverified?: Array<{ area: string; card: string; option: string; countries?: string[]; country_open?: boolean; route?: boolean; from?: string[]; to?: string[] }>;
     /** Angaben des Nutzers, die Anbieter nicht hinterlegen (Personengruppe,

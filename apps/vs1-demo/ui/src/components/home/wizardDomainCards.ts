@@ -37,7 +37,14 @@ export const isCountryOption = (o: string): boolean => /^@[A-Z]{2}$/.test(o);
 
 /** `country`: erfuellt, sobald bei `card` (einer Laenderfrage) ein Land gewaehlt ist. */
 /** `eu`: erfuellt, sobald bei `card` ein EU-Mitgliedstaat gewaehlt ist. */
-export type DomainCondition = { card: string; any: readonly string[]; country?: true; eu?: true };
+export type DomainCondition = {
+  card: string; any: readonly string[]; country?: true; eu?: true;
+  /** Erfuellt erst, wenn bei der Karte mindestens so viele Laender stehen. */
+  atLeast?: number;
+  /** Zusaetzlich muss eine dieser allgemeinen Antworten gewaehlt sein
+   *  (Ids des Wizards, z. B. `cu:consumers`). */
+  fact?: readonly string[];
+};
 
 export type DomainCard = {
   /** Frage-ID der Question Bank. */
@@ -63,6 +70,12 @@ export type DomainCard = {
   countries?: true;
   /** Zusatzfrage ausserhalb der Question Bank (Vorgabe der Fachpruefung). */
   extra?: true;
+  /** Laenderfrage, die nur die bei dieser Karte gewaehlten Laender anbietet
+   *  (keine freie Auswahl, nichts vorausgewaehlt). */
+  pick?: string;
+  /** Die Frage entfaellt, wenn eine dieser allgemeinen Antworten gewaehlt ist
+   *  — die Antwort steht dann schon fest und wird wiederverwendet. */
+  unlessFact?: readonly string[];
   /** Frage-ID, deren Texte diese Karte nutzt (J03 je Rechtsthema). */
   copy?: string;
   /** Die Antwort, fuer die diese Karte gefragt wird; der Titel nennt sie. */
@@ -83,6 +96,11 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   // fuehrt zu einem vorhandenen Leistungscode, zu dem bisher keine Karte fuehrte.
   // Die Antwort erfasst den Unterstuetzungsbedarf und loest keine Pflicht aus.
   { id: 'TX_schemes', area: 'tax-vat', single: false, options: ['union_oss', 'ioss', 'fiscal_representation', 'threshold_monitoring', 'none_of_these', 'not_sure'], exclusive: ['none_of_these', 'not_sure'], when: { card: 'T03', any: ['vat_gst'] }, extra: true },
+  // Land je Leistung (Fachpruefung, 12.12.2026): stehen bei T02 mehrere
+  // Laender, bestaetigt der Nutzer je Leistung, fuer welche er sie braucht.
+  // Angeboten werden nur die T02-Laender; uebernommen wird keines.
+  { id: 'TXL_fiscal_representation', area: 'tax-vat', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'TX_schemes', any: ['fiscal_representation'] }, also: { card: 'T02', any: [], atLeast: 2 }, countries: true, pick: 'T02', extra: true, copy: 'TXL', topic: { card: 'TX_schemes', option: 'fiscal_representation' } },
+  { id: 'TXL_threshold_monitoring', area: 'tax-vat', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'TX_schemes', any: ['threshold_monitoring'] }, also: { card: 'T02', any: [], atLeast: 2 }, countries: true, pick: 'T02', extra: true, copy: 'TXL', topic: { card: 'TX_schemes', option: 'threshold_monitoring' } },
   { id: 'T09', area: 'tax-vat', single: false, options: ['no_employees_yet', 'not_sure'], exclusive: ['no_employees_yet', 'not_sure'], when: { card: 'T03', any: ['payroll_taxes'] }, countries: true },
   { id: 'T05', area: 'tax-vat', single: false, options: ['upcoming_returns', 'overdue_returns', 'correcting_past_returns', 'not_sure'], exclusive: ['not_sure'], when: { card: 'T01', any: ['returns_and_ongoing_support'] } },
   { id: 'T06', area: 'tax-vat', single: false, options: ['authority_notice', 'audit_or_investigation', 'penalty_or_payment_issue', 'registration_or_filing_issue', 'delayed_refund', 'not_sure'], exclusive: ['not_sure'], when: { card: 'T01', any: ['notice_or_existing_issue'] } },
@@ -154,7 +172,12 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   // Die Antwort erfasst den Unterstuetzungsbedarf und loest keine Pflicht aus.
   // Nur, wenn bei R03 ein EU-Land gewaehlt ist; dass es um Verbraucherprodukte
   // geht, sagt der Fragetext.
-  { id: 'RX_gpsr', area: 'product-compliance', single: true, options: ['yes', 'no', 'not_sure'], exclusive: [], when: { card: 'R03', any: [], eu: true }, extra: true },
+  // GPSR (Fachpruefung, 12.12.2026): ein EU-Land allein reicht nicht. Steht
+  // aus der Kundengruppe fest, dass an Verbraucher verkauft wird, gilt das;
+  // sonst klaert eine Vorfrage die Verbrauchernutzung. "Nicht sicher" fuehrt
+  // nicht zur GPSR-Frage.
+  { id: 'RX_consumer', area: 'product-compliance', single: true, options: ['yes', 'no', 'not_sure'], exclusive: [], when: { card: 'R03', any: [], eu: true }, unlessFact: ['cu:consumers', 'cu:both'], extra: true },
+  { id: 'RX_gpsr', area: 'product-compliance', single: true, options: ['yes', 'no', 'not_sure'], exclusive: [], when: [{ card: 'RX_consumer', any: ['yes'] }, { card: 'R03', any: [], eu: true, fact: ['cu:consumers', 'cu:both'] }], extra: true },
   { id: 'R04', area: 'product-compliance', single: false, options: ['sell_other_brands', 'sell_under_our_own_brand', 'manufacture_products', 'source_products_from_another_country', 'not_sure'], exclusive: ['not_sure'], when: { card: 'R01', any: ['review_and_advice', 'testing_certification_and_approvals', 'product_registrations_and_compliance_documents', 'labels_warnings_and_instructions', 'responsible_person_local_representative', 'product_issue_notice_or_recall'] } },
   { id: 'R05', area: 'product-compliance', single: true, options: ['all_of_them', 'some_of_them', 'none_of_them', 'not_sure'], exclusive: [], when: { card: 'R01', any: ['review_and_advice', 'testing_certification_and_approvals', 'product_registrations_and_compliance_documents', 'labels_warnings_and_instructions', 'responsible_person_local_representative', 'product_issue_notice_or_recall'] } },
   { id: 'R10', area: 'product-compliance', single: false, options: ['safety_concern_or_reported_incident', 'authority_notice_or_investigation', 'marketplace_compliance_request_or_restriction', 'withdrawal_or_recall', 'another_product_issue', 'not_sure'], exclusive: ['not_sure'], when: { card: 'R01', any: ['product_issue_notice_or_recall'] } },
@@ -302,9 +325,14 @@ export function domainStepsFor(area: string, selected: ReadonlySet<string>): QSt
   for (const c of DOMAIN_CARDS) {
     if (c.area !== area) continue;
     const ws = conditionsOf(c);
-    const holds = (w: DomainCondition) => asked.has(w.card) && (w.any.some((o) => selected.has(qAnswerId(w.card, o)))
-      || (!!w.country && [...selected].some((id) => id.startsWith(qAnswerId(w.card, '@'))))
-      || (!!w.eu && [...selected].some((id) => id.startsWith(qAnswerId(w.card, '@')) && EU27.has(id.slice(qAnswerId(w.card, '@').length)))));
+    const codesAt = (card: string) => { const pre = qAnswerId(card, '@'); return [...selected].filter((id) => id.startsWith(pre)).map((id) => id.slice(pre.length)); };
+    const holds = (w: DomainCondition) => asked.has(w.card)
+      && (!w.fact || w.fact.some((f) => selected.has(f)))
+      && (w.any.some((o) => selected.has(qAnswerId(w.card, o)))
+        || (!!w.country && codesAt(w.card).length > 0)
+        || (!!w.atLeast && codesAt(w.card).length >= w.atLeast)
+        || (!!w.eu && codesAt(w.card).some((code) => EU27.has(code))));
+    if (c.unlessFact?.some((f) => selected.has(f))) continue;
     if ((!ws.length || ws.some(holds)) && (!c.also || holds(c.also))) asked.add(c.id);
   }
   return [...asked].map(qStep);
@@ -345,8 +373,9 @@ function pickedOptions(card: DomainCard, selected: ReadonlySet<string>): string[
 export function openDomainSteps(
   categories: readonly string[] | undefined,
   answers: Record<string, string[]> | undefined,
+  facts: readonly string[] = [],
 ): Array<{ area: string; open: QStep[] }> {
-  const selected = selectionOfDomainAnswers(answers);
+  const selected = new Set([...selectionOfDomainAnswers(answers), ...facts]);
   const out: Array<{ area: string; open: QStep[] }> = [];
   for (const area of categories ?? []) {
     const open = domainStepsFor(area, selected).filter((k) => {
@@ -362,8 +391,9 @@ export function openDomainSteps(
 export function answeredDomainSteps(
   categories: readonly string[] | undefined,
   answers: Record<string, string[]> | undefined,
+  facts: readonly string[] = [],
 ): Array<{ area: string; cards: Array<{ id: string; options: string[] }> }> {
-  const selected = selectionOfDomainAnswers(answers);
+  const selected = new Set([...selectionOfDomainAnswers(answers), ...facts]);
   const out: Array<{ area: string; cards: Array<{ id: string; options: string[] }> }> = [];
   for (const area of categories ?? []) {
     const cards = domainStepsFor(area, selected)

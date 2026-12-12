@@ -1,4 +1,4 @@
-import { requestedServices, providerFit, relevanceOf, namedCountries, uncheckedAttributes, isConfirmedMatch } from './serviceMatch.js';
+import { requestedServices, providerFit, relevanceOf, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch } from './serviceMatch.js';
 import { searchCoverage, priceRangeOf, timelineRangeOf } from './searchCoverage.js';
 import { buildSharedSnapshot, providerSharedView, sharedPreview } from './sharedSnapshot.js';
 import { findSameSession } from './sessionReuse.js';
@@ -3871,6 +3871,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                                 // angefragte Leistung bestaetigt hat. Alle
                                 // anderen sind Optionen im Bereich.
                                 confirmed: isConfirmedMatch(fit),
+                                // Vollstaendig: jede angefragte Leistung in
+                                // jedem dafuer genannten Land. Sonst Teiltreffer.
+                                full: isFullMatch(fit, fitMarkets),
                                 items: fit.items,
                                 unverified: fit.unverified,
                                 // Angaben, die Anbieter nicht hinterlegen
@@ -3891,15 +3894,15 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             timeline_days: timelineRangeOf(viewByKey.get(p.provider_key) ?? [], rawCats),
                             markets_covered: coverage.marketsOf(p.provider_key),
                             _rank: total,
-                            _confirmed: isConfirmedMatch(fit),
+                            _confirmed: isFullMatch(fit, fitMarkets) ? 2 : isConfirmedMatch(fit) ? 1 : 0,
                             _areas: Array.from(approvedAreas.get(p.provider_key) ?? []),
                             _region: p.region ?? null,
                         };
                 };
                 const listOf = (rows: typeof scored) => rows
                     .map(anonymize)
-                    // Bestaetigte Treffer stehen vor den Optionen im Bereich;
-                    // innerhalb beider Gruppen entscheidet der Rang.
+                    // Vollstaendige Treffer vor Teiltreffern vor den Optionen im
+                    // Bereich; innerhalb der Gruppen entscheidet der Rang.
                     .sort((a: any, b: any) => (Number(b._confirmed) - Number(a._confirmed)) || (b._rank - a._rank))
                     // Der Buchstabe ist die Position in DIESER Liste (A, B, C …);
                     // die Beschreibung kommt aus freigegebenen Bereichen und Region.

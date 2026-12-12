@@ -713,6 +713,15 @@
       "q_GX_clearance": {
         "title": "Wobei brauchen Sie Unterstützung bei der Zollabfertigung?",
         "subtitle": "Logistik & Zoll. Mehrfachauswahl. Die Auswahl sagt nur, wobei Sie Unterstützung möchten. Ob eine Pflicht gilt, entscheidet sie nicht."
+      },
+      "q_TXL": {
+        "title": "Für welche Länder brauchen Sie das?",
+        "titleFor": "{{topic}}: Für welche Länder brauchen Sie das?",
+        "subtitle": "Steuern & USt. Zur Auswahl stehen die Länder, die Sie für Steuern genannt haben. Wir übernehmen keines automatisch."
+      },
+      "q_RX_consumer": {
+        "title": "Sind die Produkte für Verbraucher bestimmt oder werden sie voraussichtlich auch von Verbrauchern genutzt?",
+        "subtitle": "Produkt-Compliance. Eine Antwort."
       }
     },
     "cards": {
@@ -2563,6 +2572,18 @@
         "desc": "Jemand vertritt Sie gegenüber dem Zoll."
       },
       "q_GX_clearance_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_TXL_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_RX_consumer_yes": {
+        "title": "Ja"
+      },
+      "q_RX_consumer_no": {
+        "title": "Nein"
+      },
+      "q_RX_consumer_not_sure": {
         "title": "Nicht sicher"
       }
     },

@@ -351,7 +351,41 @@ describe('domain cards · Zusatzfragen der Fachpruefung (12.12.2026)', () => {
     const r01 = qAnswerId('R01', 'review_and_advice');
     expect(domainStepsFor('product-compliance', new Set([r01, qAnswerId('R03', '@US')]))).not.toContain('q_RX_gpsr');
     expect(domainStepsFor('product-compliance', new Set([r01, qAnswerId('R03', 'not_sure')]))).not.toContain('q_RX_gpsr');
-    expect(domainStepsFor('product-compliance', new Set([r01, qAnswerId('R03', '@US'), qAnswerId('R03', '@FR')]))).toContain('q_RX_gpsr');
+    // Ein EU-Land allein reicht nicht: erst die Verbrauchernutzung.
+    const eu = [r01, qAnswerId('R03', '@US'), qAnswerId('R03', '@FR')];
+    const steps = domainStepsFor('product-compliance', new Set(eu));
+    expect(steps).toContain('q_RX_consumer');
+    expect(steps).not.toContain('q_RX_gpsr');
+    expect(domainStepsFor('product-compliance', new Set([...eu, qAnswerId('RX_consumer', 'yes')]))).toContain('q_RX_gpsr');
+    for (const o of ['no', 'not_sure']) expect(domainStepsFor('product-compliance', new Set([...eu, qAnswerId('RX_consumer', o)]))).not.toContain('q_RX_gpsr');
+  });
+
+  it('GPSR: steht die Verbrauchernutzung aus der Kundengruppe fest, entfaellt die Vorfrage', () => {
+    const eu = [qAnswerId('R01', 'review_and_advice'), qAnswerId('R03', '@FR')];
+    for (const fact of ['cu:consumers', 'cu:both']) {
+      const steps = domainStepsFor('product-compliance', new Set([...eu, fact]));
+      expect(steps, fact).not.toContain('q_RX_consumer');
+      expect(steps, fact).toContain('q_RX_gpsr');
+    }
+    const b2b = domainStepsFor('product-compliance', new Set([...eu, 'cu:businesses']));
+    expect(b2b).toContain('q_RX_consumer');
+    expect(b2b).not.toContain('q_RX_gpsr');
+    // Aus gespeicherten Antworten: die Kundengruppe geht als Fakt mit.
+    const open = openDomainSteps(['product-compliance'], { R01: ['review_and_advice'], R03: ['@FR'] }, ['cu:consumers']);
+    expect(open[0].open).not.toContain('q_RX_consumer');
+  });
+
+  it('Fiskalvertretung und Schwellenueberwachung fragen ihre Laender je Leistung, nur aus T02', () => {
+    const base = [qAnswerId('T01', 'tax_registration'), qAnswerId('T03', 'vat_gst'), qAnswerId('TX_schemes', 'fiscal_representation'), qAnswerId('TX_schemes', 'threshold_monitoring')];
+    const one = domainStepsFor('tax-vat', new Set([...base, qAnswerId('T02', '@DE')]));
+    expect(one.some((k) => k.startsWith('q_TXL_'))).toBe(false);
+    const two = domainStepsFor('tax-vat', new Set([...base, qAnswerId('T02', '@DE'), qAnswerId('T02', '@FR')]));
+    expect(two).toEqual(expect.arrayContaining(['q_TXL_fiscal_representation', 'q_TXL_threshold_monitoring']));
+    const sel = new Set([...base, qAnswerId('T02', '@DE'), qAnswerId('T02', '@FR')]);
+    const def = stepDefFor('q_TXL_fiscal_representation', ['DE', 'FR', 'IT'], [], sel);
+    expect(def.cards.map((c) => c.id)).toEqual(['q_TXL_fiscal_representation:@DE', 'q_TXL_fiscal_representation:@FR', 'q_TXL_fiscal_representation:not_sure']);
+    // Nichts ist vorausgewaehlt.
+    expect(def.cards.some((c) => sel.has(c.id))).toBe(false);
   });
 
   it('das Verarbeitungsverzeichnis wird nur im Zweig Dokumente gefragt', () => {

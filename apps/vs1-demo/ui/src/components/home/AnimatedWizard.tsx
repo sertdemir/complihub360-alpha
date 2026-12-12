@@ -494,7 +494,7 @@ const DEMO_FLOW: StepKey[] = ['channels', 'markets', 'domains'];
 /** Die Karten eines Schritts. Die Laenderfragen haengen an den heutigen und
  *  geplanten Maerkten. Wizard und Antworten-Schublade teilen sich diese
  *  Definition. */
-export function stepDefFor(k: StepKey, ownMarkets: string[], plannedMarkets: string[] = []): StepDef {
+export function stepDefFor(k: StepKey, ownMarkets: string[], plannedMarkets: string[] = [], selected: ReadonlySet<string> = new Set()): StepDef {
   switch (k) {
     case 'markets': return MARKETS;
     case 'operations': return OPERATIONS;
@@ -508,7 +508,7 @@ export function stepDefFor(k: StepKey, ownMarkets: string[], plannedMarkets: str
     case 'packaging': return PACKAGING;
     case 'salesPackaging': return SALES_PACKAGING;
     case 'salesPackagingShipping': return SALES_PACKAGING_SHIPPING;
-    default: return isQStep(k) ? domainStep(k, qMarketCodes(ownMarkets, plannedMarkets)) : countryStep(k, ownMarkets, plannedMarkets);
+    default: return isQStep(k) ? domainStep(k, qMarketCodes(ownMarkets, plannedMarkets), selected) : countryStep(k, ownMarkets, plannedMarkets);
   }
 }
 
@@ -565,9 +565,19 @@ export function toggleStepAnswer(def: StepDef, prev: Set<string>, id: string): S
 /** Landesname einer Laenderkarte einer Fachfrage als Drawer-/Karten-Id. */
 export const qCountryNameId = (cardId: string): string => { const c = cardId.slice(cardId.indexOf(':@') + 2); return NAME_OF[c] ?? c; };
 
-function domainStep(k: QStep, marketCodes: string[] = []): StepDef {
+function domainStep(k: QStep, marketCodes: string[] = [], selected: ReadonlySet<string> = new Set()): StepDef {
   const card = domainCard(k);
   if (!card) return { rail: 2, key: k, cards: [], picks: [], footerKey: 'next' };
+  // `pick`: nur die bei der genannten Karte gewaehlten Laender, ohne "Weitere".
+  if (card.pick) {
+    const from = qCountryCodes(qStep(card.pick), selected);
+    return {
+      rail: 2, key: k,
+      cards: [...from.map((c) => ({ id: `${k}:@${c}`, key: 'qMarket' })), ...card.options.map((o) => ({ id: qAnswerId(card.id, o), key: `q_${card.copy ?? card.id}_${o}` }))],
+      picks: [], footerKey: 'next', single: card.single,
+      exclusive: card.exclusive.map((o) => qAnswerId(card.id, o)),
+    };
+  }
   return {
     rail: 2,
     key: k,
@@ -991,7 +1001,7 @@ export function AnimatedWizard({
   const stepOf = (k: StepKey): StepDef => {
     if (interactive && k === 'markets') return MARKETS_ASK;
     if (interactive && k === 'domains') return DOMAINS_ASK;
-    return stepDefFor(k, ownMarkets, plannedMarkets);
+    return stepDefFor(k, ownMarkets, plannedMarkets, selected);
   };
   const step = stepOf(isReview ? flow[flow.length - 1] : stepKey);
 

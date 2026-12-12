@@ -266,7 +266,10 @@ export function coverageLine(basis: AnonProvider['match_basis'] | null | undefin
   if (total === 0) return null;
   const n = services.filter((i) => { const req = i.asked ?? requested; return req.length > 0 && i.markets.length === req.length; }).length;
   const key = (requested.length > 1 ? 'confirmedCountMarkets' : 'confirmedCount') + (total === 1 ? 'One' : '');
-  return t(`results:matchBasis.${key}`, { n, total });
+  // Teilweise bestaetigt: in mindestens einem, aber nicht in jedem Land.
+  const partly = services.filter((i) => { const req = i.asked ?? requested; return i.markets.length > 0 && i.markets.length < req.length; }).length;
+  const line = t(`results:matchBasis.${key}`, { n, total });
+  return partly > 0 ? `${line} · ${t('results:matchBasis.partlyCount', { count: partly })}` : line;
 }
 
 export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_basis']> }) {

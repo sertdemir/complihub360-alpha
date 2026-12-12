@@ -713,6 +713,15 @@
       "q_GX_clearance": {
         "title": "Gümrük işlemlerinde hangi konuda desteğe ihtiyacınız var?",
         "subtitle": "Lojistik ve Gümrük. Birden fazla seçebilirsiniz. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_TXL": {
+        "title": "Buna hangi ülkeler için ihtiyacınız var?",
+        "titleFor": "{{topic}}: Buna hangi ülkeler için ihtiyacınız var?",
+        "subtitle": "Vergi ve KDV. Vergi için belirttiğiniz ülkeler arasından seçebilirsiniz. Hiçbirini otomatik olarak almıyoruz."
+      },
+      "q_RX_consumer": {
+        "title": "Ürünler tüketicilere mi yönelik, yoksa tüketiciler tarafından da kullanılması muhtemel mi?",
+        "subtitle": "Ürün uyumluluğu. Tek yanıt."
       }
     },
     "cards": {
@@ -2563,6 +2572,18 @@
         "desc": "Biri sizi gümrük karşısında temsil eder."
       },
       "q_GX_clearance_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_TXL_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_RX_consumer_yes": {
+        "title": "Evet"
+      },
+      "q_RX_consumer_no": {
+        "title": "Hayır"
+      },
+      "q_RX_consumer_not_sure": {
         "title": "Emin değilim"
       }
     },

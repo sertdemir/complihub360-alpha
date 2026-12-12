@@ -1,5 +1,5 @@
 import { describe, expect, it, test } from 'vitest';
-import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD, namedCountries, uncheckedAttributes, isConfirmedMatch } from '../serviceMatch';
+import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch } from '../serviceMatch';
 import { SERVICE_KEYWORDS } from '../serviceCatalog';
 
 const row = (country: string, code: string) => ({ provider_key: 'p', country_code: country, service_code: code, area_code: code.split('.')[0] });
@@ -254,5 +254,21 @@ describe('Befund auf Beta ed410e4b (12.12.2026): Treffer, "Both", Strecke', () =
   it('ohne konkret genannte Leistung ist niemand ein Treffer', () => {
     const fit = providerFit([{ provider_key: 'p', country_code: 'GB', area_code: 'marketing-seo', service_code: 'marketing-seo.email' }], ['GB'], ['marketing-seo'], requestedServices(['marketing-seo'], { M01: ['not_sure'] }));
     expect(isConfirmedMatch(fit)).toBe(false);
+  });
+});
+
+describe('Teiltreffer (Fachpruefung, 12.12.2026)', () => {
+  const asks = requestedServices(['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst'] });
+  const row = (country_code: string) => ({ provider_key: 'p', country_code, area_code: 'tax-vat', service_code: 'tax-vat.registrations' });
+  it('in jedem angefragten Land bestaetigt ist vollstaendig, in einem davon ein Teiltreffer', () => {
+    const both = providerFit([row('DE'), row('FR')], ['DE', 'FR'], ['tax-vat'], asks);
+    const one = providerFit([row('DE')], ['DE', 'FR'], ['tax-vat'], asks);
+    expect([isConfirmedMatch(both), isFullMatch(both, ['DE', 'FR'])]).toEqual([true, true]);
+    expect([isConfirmedMatch(one), isFullMatch(one, ['DE', 'FR'])]).toEqual([true, false]);
+  });
+  it('eine ungepruefte genannte Leistung verhindert den vollstaendigen Treffer', () => {
+    const mixed = requestedServices(['tax-vat'], { T01: ['tax_registration', 'review_and_advice'], T03: ['vat_gst'] });
+    const fit = providerFit([row('DE')], ['DE'], ['tax-vat'], mixed);
+    expect([isConfirmedMatch(fit), isFullMatch(fit, ['DE'])]).toEqual([true, false]);
   });
 });

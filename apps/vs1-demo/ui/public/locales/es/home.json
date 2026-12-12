@@ -713,6 +713,15 @@
       "q_GX_clearance": {
         "title": "¿En qué necesita apoyo para el despacho de aduanas?",
         "subtitle": "Logística y aduanas. Selección múltiple. Su elección solo indica en qué desea apoyo. No decide si se aplica una obligación."
+      },
+      "q_TXL": {
+        "title": "¿Para qué países lo necesita?",
+        "titleFor": "{{topic}}: ¿Para qué países lo necesita?",
+        "subtitle": "Impuestos e IVA. Puede elegir entre los países que indicó para impuestos. No tomamos ninguno automáticamente."
+      },
+      "q_RX_consumer": {
+        "title": "¿Los productos están destinados a consumidores o es probable que también los usen consumidores?",
+        "subtitle": "Cumplimiento de producto. Una respuesta."
       }
     },
     "cards": {
@@ -2563,6 +2572,18 @@
         "desc": "Alguien le representa ante la aduana."
       },
       "q_GX_clearance_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_TXL_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_RX_consumer_yes": {
+        "title": "Sí"
+      },
+      "q_RX_consumer_no": {
+        "title": "No"
+      },
+      "q_RX_consumer_not_sure": {
         "title": "No estoy seguro"
       }
     },

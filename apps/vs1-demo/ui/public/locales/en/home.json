@@ -713,6 +713,15 @@
       "q_GX_clearance": {
         "title": "What do you need support with for customs clearance?",
         "subtitle": "Logistics & Customs. Choose all that apply. Your choice only says what you want support with. It does not decide whether an obligation applies."
+      },
+      "q_TXL": {
+        "title": "For which countries do you need this?",
+        "titleFor": "{{topic}}: For which countries do you need this?",
+        "subtitle": "Tax & VAT. You can choose from the countries you named for tax. We do not carry any over automatically."
+      },
+      "q_RX_consumer": {
+        "title": "Are the products intended for consumers, or likely to be used by consumers as well?",
+        "subtitle": "Product Compliance. Choose one."
       }
     },
     "cards": {
@@ -2563,6 +2572,18 @@
         "desc": "Someone represents you before customs."
       },
       "q_GX_clearance_not_sure": {
+        "title": "Not sure"
+      },
+      "q_TXL_not_sure": {
+        "title": "Not sure"
+      },
+      "q_RX_consumer_yes": {
+        "title": "Yes"
+      },
+      "q_RX_consumer_no": {
+        "title": "No"
+      },
+      "q_RX_consumer_not_sure": {
         "title": "Not sure"
       }
     },

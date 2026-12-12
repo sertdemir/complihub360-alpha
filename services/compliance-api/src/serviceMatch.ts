@@ -323,3 +323,13 @@ export function relevanceOf(fit: ProviderFit, markets: string[], hasAnyArea: boo
  *  Bereich allein ist kein Treffer, sondern eine Option. */
 export const isConfirmedMatch = (fit: ProviderFit): boolean =>
   fit.items.some((i) => i.kind === 'service' && i.markets.length > 0);
+
+/** Vollstaendiger Treffer: JEDE konkret angefragte Leistung ist in JEDEM dafuer
+ *  genannten Land bestaetigt, und es bleibt keine genannte Leistung ungeprueft.
+ *  Alles andere mit mindestens einer bestaetigten Zelle ist ein Teiltreffer
+ *  (Vorgabe der Fachpruefung, 12.12.2026). */
+export function isFullMatch(fit: ProviderFit, markets: string[]): boolean {
+  const services = fit.items.filter((i) => i.kind === 'service');
+  if (!services.length || fit.unverified.length) return false;
+  return services.every((i) => { const req = i.asked ?? markets; return req.length > 0 && i.markets.length === req.length; });
+}
