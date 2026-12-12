@@ -1,4 +1,4 @@
-import { requestedServices, providerFit, relevanceOf, namedCountries, uncheckedAttributes } from './serviceMatch.js';
+import { requestedServices, providerFit, relevanceOf, namedCountries, uncheckedAttributes, isConfirmedMatch } from './serviceMatch.js';
 import { searchCoverage, priceRangeOf, timelineRangeOf } from './searchCoverage.js';
 import { buildSharedSnapshot, providerSharedView, sharedPreview } from './sharedSnapshot.js';
 import { findSameSession } from './sessionReuse.js';
@@ -3867,6 +3867,10 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                                 // abgedeckt noch Luecke.
                                 markets_requested: fitMarkets,
                                 markets_covered: fit.markets_covered,
+                                // Treffer nur, wer mindestens eine konkret
+                                // angefragte Leistung bestaetigt hat. Alle
+                                // anderen sind Optionen im Bereich.
+                                confirmed: isConfirmedMatch(fit),
                                 items: fit.items,
                                 unverified: fit.unverified,
                                 // Angaben, die Anbieter nicht hinterlegen
@@ -3887,16 +3891,19 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             timeline_days: timelineRangeOf(viewByKey.get(p.provider_key) ?? [], rawCats),
                             markets_covered: coverage.marketsOf(p.provider_key),
                             _rank: total,
+                            _confirmed: isConfirmedMatch(fit),
                             _areas: Array.from(approvedAreas.get(p.provider_key) ?? []),
                             _region: p.region ?? null,
                         };
                 };
                 const listOf = (rows: typeof scored) => rows
                     .map(anonymize)
-                    .sort((a: any, b: any) => b._rank - a._rank)
+                    // Bestaetigte Treffer stehen vor den Optionen im Bereich;
+                    // innerhalb beider Gruppen entscheidet der Rang.
+                    .sort((a: any, b: any) => (Number(b._confirmed) - Number(a._confirmed)) || (b._rank - a._rank))
                     // Der Buchstabe ist die Position in DIESER Liste (A, B, C …);
                     // die Beschreibung kommt aus freigegebenen Bereichen und Region.
-                    .map(({ _rank, _areas, _region, ...pub }: any, i: number) => {
+                    .map(({ _rank, _confirmed, _areas, _region, ...pub }: any, i: number) => {
                         const title = publicTitle(i, _areas.map((a: string) => labels.get(a) ?? a), pub.region ?? _region);
                         return { ...pub, title: title.label, letter: title.letter, descriptor: title.descriptor, area_codes: [..._areas].sort(), descriptor_region: pub.region ?? _region };
                     });

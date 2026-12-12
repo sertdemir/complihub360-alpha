@@ -87,7 +87,27 @@
     "unlockCta": "Meine besten Matches mit kostenlosem Konto ansehen",
     "match": "{{pct}} Übereinstimmung",
     "requestQuote": "Angebot anfordern",
-    "shown": "{{shown}} von {{count}} Treffern angezeigt. Die übrigen sehen Sie mit einem kostenlosen Konto."
+    "shown": "{{shown}} von {{count}} Verified Providern angezeigt. Die übrigen sehen Sie mit einem kostenlosen Konto.",
+    "eyebrowArea_one": "{{count}} Verified Provider für den Bereich freigegeben",
+    "eyebrowArea_other": "{{count}} Verified Provider für den Bereich freigegeben",
+    "others_one": "{{count}} weiterer Verified Provider ist für den Bereich freigegeben. Die angefragte Leistung ist dort nicht bestätigt.",
+    "others_other": "{{count}} weitere Verified Provider sind für den Bereich freigegeben. Die angefragte Leistung ist dort nicht bestätigt.",
+    "state": {
+      "none": {
+        "heading": "Noch kein Verified Provider hat diese Leistung bestätigt",
+        "message": "Die Verified Provider unten sind für den Bereich freigegeben. Keiner hat die angefragte Leistung bestätigt, deshalb zählen wir sie nicht als Treffer. Sie können sie trotzdem anfragen."
+      },
+      "unchecked": {
+        "heading": "Diese Leistung können wir noch nicht einzeln prüfen",
+        "message": "Die Verified Provider unten sind für den Bereich freigegeben. Ob sie die genannte Leistung übernehmen, ist bei uns nicht bestätigt, deshalb zählen wir sie nicht als Treffer. Klären Sie das im ersten Gespräch."
+      },
+      "open": {
+        "heading": "Sagen Sie uns, wobei Sie Unterstützung brauchen",
+        "message": "Sie haben noch keine konkrete Leistung genannt. Bis dahin zeigen wir Verified Provider, die für den Bereich freigegeben sind, keine Treffer.",
+        "cta": "Leistung nennen"
+      }
+    },
+    "unlockCtaArea": "Diese Verified Provider mit kostenlosem Konto ansehen"
   },
   "cta": {
     "title": "Karte speichern. Treffer behalten.",
@@ -336,7 +356,8 @@
     "unverifiedCountryOpen": "{{service}} (Land noch offen)",
     "unverifiedRoute": "{{service}} (Strecke nicht geprüft)",
     "uncheckedTitle": "Angaben, die wir nicht prüfen können",
-    "uncheckedSub": "Diese Angaben hinterlegen Fachpersonen bei uns nicht, deshalb können wir sie nicht prüfen. Eine bestätigte Leistung sagt darüber nichts. Klären Sie das im ersten Gespräch."
+    "uncheckedSub": "Diese Angaben hinterlegen Fachpersonen bei uns nicht, deshalb können wir sie nicht prüfen. Eine bestätigte Leistung sagt darüber nichts. Klären Sie das im ersten Gespräch.",
+    "unverifiedRouteFromTo": "{{service}}, von {{from}} nach {{to}} (Strecke nicht geprüft)"
   },
   "snapshot": {
     "fallbackTitle": "Ihre Risk Map",

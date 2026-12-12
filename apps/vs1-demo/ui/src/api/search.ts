@@ -65,8 +65,11 @@ export interface AnonProvider {
     /** Je angefragter Leistung (oder je Bereich, wenn dort keine einzeln
      *  pruefbare Leistung genannt ist) die Maerkte mit Freigabe. */
     items?: MatchItem[];
+    /** Treffer nur mit mindestens einer bestaetigten angefragten Leistung;
+     *  sonst ist der Anbieter eine Option im Bereich. Fehlt bei aelteren Antworten. */
+    confirmed?: boolean;
     /** Genannte Leistungen ohne Leistungscode: weder abgedeckt noch Luecke. */
-    unverified?: Array<{ area: string; card: string; option: string; countries?: string[]; country_open?: boolean; route?: boolean }>;
+    unverified?: Array<{ area: string; card: string; option: string; countries?: string[]; country_open?: boolean; route?: boolean; from?: string[]; to?: string[] }>;
     /** Angaben des Nutzers, die Anbieter nicht hinterlegen (Personengruppe,
      *  Dokumentart, Produktgruppe): nicht pruefbar, getrennt gezeigt. */
     unchecked?: Array<{ area: string; card: string; options: string[] }>;

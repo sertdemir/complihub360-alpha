@@ -9,6 +9,7 @@ import { requestMarket } from '../../api/marketRequests';
 import { fetchSlots } from '../../api/bookings';
 import type { AnonProvider, PriceRange, SearchCoverage } from '../../api/search';
 import { coverageLine } from '../user/PartnerCard';
+import type { MatchSummary } from '../../lib/matchSummary';
 
 // ─── Treffer-Zustaende (EN-Launch Schritt 2) ─────────────────────────────────
 // Figma: Section 3634:2866 — A1 3634:2867 (mehrere, mit Konto), B3 3634:2931
@@ -46,16 +47,40 @@ export function usePriceText() {
 
 /** A1 — Kopf der Anbieter-Spalte mit Konto. Ein Treffer: der Singular
  *  (Checklist: "One active provider returns the singular one-match state"). */
-export function ProviderStateHead({ count }: { count: number }) {
+export function ProviderStateHead({ summary, variant = 'account', onClarify }: {
+  summary: MatchSummary;
+  variant?: 'account' | 'guest';
+  /** Fuehrt zur Frage nach der gewuenschten Leistung (Zustand `open`). */
+  onClarify?: () => void;
+}) {
   const { t } = useTranslation(['common', 'results']);
-  const key = count === 1 ? 'oneProviderMatch' : 'multipleProviderMatches';
+  const matched = summary.state === 'confirmed' || summary.state === 'legacy';
+  const key = summary.confirmed === 1 ? 'oneProviderMatch' : 'multipleProviderMatches';
+  const guest = variant === 'guest';
+  // Beta-Befund 12.12.2026: gezaehlt werden nur bestaetigte Treffer. Wer nur
+  // fuer den Bereich freigegeben ist, steht als Option da — mit eigenem Kopf,
+  // wenn es keinen bestaetigten Treffer gibt.
   return (
-    <div className="flex flex-col gap-2 px-0.5 pb-1">
-      <span className="text-body-2xs font-semibold uppercase tracking-[0.14em] text-fg-tertiary">
-        {t('results:partners.eyebrow', { count })}
+    <div className={guest ? 'max-w-[720px]' : 'flex flex-col gap-2 px-0.5 pb-1'} data-testid="match-head" data-state={summary.state}>
+      <span className={`text-body-2xs font-semibold uppercase tracking-[0.14em] ${guest ? 'text-fg-brand' : 'text-fg-tertiary'}`}>
+        {matched ? t('results:partners.eyebrow', { count: summary.confirmed }) : t('results:partners.eyebrowArea', { count: summary.options })}
       </span>
-      <h2 className="font-copy text-[20px] font-bold leading-[1.22] text-fg">{t(`common:states.${key}.heading`)}</h2>
-      <p className="text-body-xs leading-[1.5] text-fg-secondary">{t(`common:states.${key}.message`)}</p>
+      <h2 className={guest ? 'mt-2 font-copy text-[1.75rem] font-bold leading-tight text-fg' : 'font-copy text-[20px] font-bold leading-[1.22] text-fg'}>
+        {matched ? t(`common:states.${key}.heading`) : t(`results:partners.state.${summary.state}.heading`)}
+      </h2>
+      <p className={guest ? 'mt-1.5 text-body-sm leading-relaxed text-fg-secondary' : 'text-body-xs leading-[1.5] text-fg-secondary'}>
+        {matched ? t(`common:states.${key}.message`) : t(`results:partners.state.${summary.state}.message`)}
+      </p>
+      {summary.state === 'confirmed' && summary.options > 0 && (
+        <p data-testid="match-head-options" className={`${guest ? 'mt-1.5 text-body-sm' : 'text-body-xs'} leading-[1.5] text-fg-secondary`}>
+          {t('results:partners.others', { count: summary.options })}
+        </p>
+      )}
+      {summary.state === 'open' && onClarify && (
+        <button type="button" onClick={onClarify} className={`${guest ? 'mt-3' : 'mt-1'} inline-flex items-center gap-1.5 self-start text-body-sm font-semibold text-fg-brand transition-colors hover:text-brand`}>
+          {t('results:partners.state.open.cta')} <ArrowRight size={14} />
+        </button>
+      )}
     </div>
   );
 }

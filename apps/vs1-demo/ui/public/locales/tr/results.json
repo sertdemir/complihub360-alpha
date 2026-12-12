@@ -87,7 +87,27 @@
     "unlockCta": "En iyi eşleşmelerinizi ücretsiz bir hesapla görün",
     "match": "{{pct}} uyum",
     "requestQuote": "Teklif isteyin",
-    "shown": "{{count}} eşleşmeden {{shown}} tanesi gösteriliyor. Diğerlerini ücretsiz bir hesapla görebilirsiniz."
+    "shown": "{{count}} Verified Provider’dan {{shown}} tanesi gösteriliyor. Diğerlerini ücretsiz bir hesapla görebilirsiniz.",
+    "eyebrowArea_one": "{{count}} Verified Provider bu alan için onaylı",
+    "eyebrowArea_other": "{{count}} Verified Provider bu alan için onaylı",
+    "others_one": "{{count}} Verified Provider daha bu alan için onaylı. İstediğiniz hizmet orada teyit edilmedi.",
+    "others_other": "{{count}} Verified Provider daha bu alan için onaylı. İstediğiniz hizmet orada teyit edilmedi.",
+    "state": {
+      "none": {
+        "heading": "Henüz hiçbir Verified Provider bu hizmeti teyit etmedi",
+        "message": "Aşağıdaki Verified Provider’lar bu alan için onaylı. Hiçbiri istediğiniz hizmeti teyit etmedi, bu yüzden onları eşleşme saymıyoruz. Yine de kendilerine sorabilirsiniz."
+      },
+      "unchecked": {
+        "heading": "Bu hizmeti henüz tek tek kontrol edemiyoruz",
+        "message": "Aşağıdaki Verified Provider’lar bu alan için onaylı. Belirttiğiniz hizmeti üstlenip üstlenmedikleri bizde teyitli değil, bu yüzden onları eşleşme saymıyoruz. Bunu ilk görüşmede netleştirin."
+      },
+      "open": {
+        "heading": "Hangi konuda desteğe ihtiyacınız olduğunu söyleyin",
+        "message": "Henüz belirli bir hizmet belirtmediniz. O zamana kadar eşleşmeleri değil, bu alan için onaylı Verified Provider’ları gösteriyoruz.",
+        "cta": "Hizmeti belirtin"
+      }
+    },
+    "unlockCtaArea": "Bu Verified Provider’ları ücretsiz bir hesapla görün"
   },
   "cta": {
     "title": "Bu haritayı kaydedin. Eşleşmelerinizi saklayın.",
@@ -336,7 +356,8 @@
     "unverifiedCountryOpen": "{{service}} (ülke henüz belli değil)",
     "unverifiedRoute": "{{service}} (güzergâh kontrol edilmedi)",
     "uncheckedTitle": "Kontrol edemediğimiz bilgiler",
-    "uncheckedSub": "Uzmanlar bu bilgileri bizde kayıtlı tutmuyor, bu yüzden kontrol edemiyoruz. Onaylanmış bir hizmet bu bilgiler hakkında bir şey söylemez. Bunu ilk görüşmede netleştirin."
+    "uncheckedSub": "Uzmanlar bu bilgileri bizde kayıtlı tutmuyor, bu yüzden kontrol edemiyoruz. Onaylanmış bir hizmet bu bilgiler hakkında bir şey söylemez. Bunu ilk görüşmede netleştirin.",
+    "unverifiedRouteFromTo": "{{service}}, {{from}} → {{to}} (güzergâh kontrol edilmedi)"
   },
   "snapshot": {
     "fallbackTitle": "Risk Map'iniz",

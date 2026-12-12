@@ -688,6 +688,19 @@
       "q_HX_topic": {
         "title": "Which topics is this about?",
         "subtitle": "Environmental & Chemical Compliance. Multi-select."
+      },
+      "q_CL": {
+        "title": "In which countries do you need this?",
+        "titleFor": "{{topic}}: In which country do you need this?",
+        "subtitle": "Company Setup & Filings. Choose one or more countries. This is asked for each service on its own; we do not carry a country over from another answer."
+      },
+      "q_G02_from": {
+        "title": "Which country are the goods shipped from?",
+        "subtitle": "Logistics & Customs. Choose one or more departure countries. Planned routes count too."
+      },
+      "q_G02_to": {
+        "title": "Which country are the goods going to?",
+        "subtitle": "Logistics & Customs. Choose one or more destination countries. Outbound and return are separate routes."
       }
     },
     "cards": {
@@ -2493,6 +2506,15 @@
       },
       "q_J03_update_existing_documents": {
         "title": "Change existing documents"
+      },
+      "q_CL_not_sure": {
+        "title": "Not sure"
+      },
+      "q_G02_from_not_sure": {
+        "title": "Not sure"
+      },
+      "q_G02_to_not_sure": {
+        "title": "Not sure"
       }
     },
     "footer": {

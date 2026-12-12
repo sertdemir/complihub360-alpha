@@ -45,6 +45,9 @@ export interface ServiceAsk {
   /** Paket und Fracht: es zaehlt die Strecke, und Anbieter hinterlegen
    *  Herkunft und Ziel nicht — nie als bestaetigt anzeigen. */
   route?: true;
+  /** Strecke: die genannten Abgangs- und Ziellaender (G02). */
+  from?: string[];
+  to?: string[];
 }
 
 /** Logistik (Vorgabe der Fachpruefung, 12.12.2026): jede Leistung hat ihr
@@ -97,6 +100,34 @@ const optionsOf = (answers: Answers, card: string): string[] => {
  *  auf T03 bleibt die Steuerart offen — auch dann kein Code. */
 const taxIsVat = (answers: Answers) => optionsOf(answers, 'T03').includes('vat_gst');
 
+const countriesOf = (answers: Answers, card: string): string[] =>
+  optionsOf(answers, card).filter((o) => /^@[A-Z]{2}$/.test(o)).map((o) => o.slice(1));
+
+/** Company (Vorgabe der Fachpruefung, 12.12.2026): Registrierungsadresse und
+ *  Registered Agent sind ZWEI Leistungen mit je eigenem Land — "Both" zaehlt
+ *  nie als eine. Auch die Schliessung traegt ihr eigenes Land. Kein Land wird
+ *  von einer anderen Leistung uebernommen. Codes bleiben offen, bis die
+ *  Zuordnung bestaetigt ist. */
+function companyAsks(area: string, card: string, option: string, answers: Answers): ServiceAsk[] {
+  const own = (c: string, o: string, cc: string): ServiceAsk => {
+    const countries = countriesOf(answers, cc);
+    return { area, card: c, option: o, code: null, ...(countries.length ? { countries } : { country_open: true as const }) };
+  };
+  if (option === 'close_a_company') return [own(card, option, 'CL_close_a_company')];
+  if (option !== 'company_filings_and_ongoing_support') return [{ area, card, option, code: null }];
+  const parts = optionsOf(answers, 'C10').filter((o) => !NO_SERVICE.has(o));
+  if (!parts.length) return [{ area, card, option, code: null }];
+  const out: ServiceAsk[] = [];
+  for (const part of parts) {
+    if (part !== 'registered_address_or_agent_services') { out.push({ area, card: 'C10', option: part, code: null }); continue; }
+    const which = optionsOf(answers, 'C13')[0];
+    const list = which === 'both' ? ['registered_address', 'registered_agent'] : which === 'registered_address' || which === 'registered_agent' ? [which] : [];
+    if (!list.length) { out.push({ area, card: 'C10', option: part, code: null }); continue; }
+    for (const o of list) out.push(own('C13', o, `CL_${o}`));
+  }
+  return out;
+}
+
 /** Was der Nutzer je gewaehltem Bereich als Leistung genannt hat. */
 export function requestedServices(areas: string[], answers: Answers): ServiceAsk[] {
   const out: ServiceAsk[] = [];
@@ -107,6 +138,7 @@ export function requestedServices(areas: string[], answers: Answers): ServiceAsk
       if (NO_SERVICE.has(option)) continue;
       let code: string | null = OPTION_TO_CODE[card]?.[option] ?? null;
       if (card === 'T01' && code && !taxIsVat(answers)) code = null;
+      if (area === 'corporate-structure') { out.push(...companyAsks(area, card, option, answers)); continue; }
       if (area !== 'logistics-customs') { out.push({ area, card, option, code }); continue; }
       // "Warehousing/fulfillment" ist eine Sammelantwort: nennt G06 die
       // einzelnen Leistungen, zaehlen sie — jede mit ihrem eigenen Land.
@@ -114,8 +146,12 @@ export function requestedServices(areas: string[], answers: Answers): ServiceAsk
       const list = parts.length ? parts.map((o) => ({ card: 'G06', option: o })) : [{ card, option }];
       for (const it of list) {
         const cc = LOGISTICS_COUNTRY_CARD(it.card, it.option);
-        if (!cc) { out.push({ area, ...it, code: null, route: true }); continue; }
-        const countries = optionsOf(answers, cc).filter((o) => /^@[A-Z]{2}$/.test(o)).map((o) => o.slice(1));
+        if (!cc) {
+          const from = countriesOf(answers, 'G02_from'), to = countriesOf(answers, 'G02_to');
+          out.push({ area, ...it, code: null, route: true, ...(from.length ? { from } : {}), ...(to.length ? { to } : {}) });
+          continue;
+        }
+        const countries = countriesOf(answers, cc);
         out.push({ area, ...it, code: null, ...(countries.length ? { countries } : { country_open: true as const }) });
       }
     }
@@ -138,7 +174,7 @@ export const AREA_COUNTRY_CARDS: Record<string, Array<{ card: string; prefix?: t
   'product-packaging': [{ card: 'E05' }],
   'data-privacy': [{ card: 'D04' }],
   'marketing-seo': [{ card: 'M03' }],
-  'corporate-structure': [{ card: 'C02' }, { card: 'C07' }],
+  'corporate-structure': [{ card: 'C02' }, { card: 'C07' }, { card: 'CL_', prefix: true }],
   'product-compliance': [{ card: 'R03' }],
   'legal-advisory': [{ card: 'J02_', prefix: true }],
   'logistics-customs': [{ card: 'G07' }, { card: 'GL_', prefix: true }],
@@ -208,7 +244,7 @@ export interface ProviderFit {
   markets_covered: string[];
   items: FitItem[];
   /** Genannte Leistungen ohne Code: weder abgedeckt noch Luecke. */
-  unverified: Array<{ area: string; card: string; option: string; countries?: string[]; country_open?: true; route?: true }>;
+  unverified: Array<{ area: string; card: string; option: string; countries?: string[]; country_open?: true; route?: true; from?: string[]; to?: string[] }>;
   cells_total: number;
   cells_covered: number;
 }
@@ -280,3 +316,10 @@ export function relevanceOf(fit: ProviderFit, markets: string[], hasAnyArea: boo
   const overlap = fit.cells_total ? fit.cells_covered / fit.cells_total : (hasAnyArea ? 0.5 : 0);
   return 0.6 * marketShare + 0.4 * overlap;
 }
+
+/** Ein bestaetigter Treffer (Vorgabe der Fachpruefung, 12.12.2026): der
+ *  Anbieter hat mindestens EINE konkret angefragte Leistung in mindestens
+ *  einem der dafuer genannten Laender freigegeben. Eine Freigabe fuer den
+ *  Bereich allein ist kein Treffer, sondern eine Option. */
+export const isConfirmedMatch = (fit: ProviderFit): boolean =>
+  fit.items.some((i) => i.kind === 'service' && i.markets.length > 0);

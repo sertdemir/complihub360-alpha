@@ -87,7 +87,27 @@
     "unlockCta": "See my best matches with a free account",
     "match": "{{pct}} match",
     "requestQuote": "Request quote",
-    "shown": "Showing {{shown}} of {{count}} matches. The others appear with a free account."
+    "shown": "Showing {{shown}} of {{count}} Verified Providers. The others appear with a free account.",
+    "eyebrowArea_one": "{{count}} Verified Provider approved for the area",
+    "eyebrowArea_other": "{{count}} Verified Providers approved for the area",
+    "others_one": "{{count}} more Verified Provider is approved for the area. The service you asked for is not confirmed there.",
+    "others_other": "{{count}} more Verified Providers are approved for the area. The service you asked for is not confirmed there.",
+    "state": {
+      "none": {
+        "heading": "No Verified Provider has confirmed this service yet",
+        "message": "The Verified Providers below are approved for the area. None of them has confirmed the service you asked for, so we do not count them as matches. You can still ask them."
+      },
+      "unchecked": {
+        "heading": "We cannot check this service individually yet",
+        "message": "The Verified Providers below are approved for the area. Whether they take on the service you named is not confirmed with us, so we do not count them as matches. Clarify it in your first conversation."
+      },
+      "open": {
+        "heading": "Tell us what you need support with",
+        "message": "You have not named a specific service yet. Until you do, we show Verified Providers approved for the area, not matches.",
+        "cta": "Name the service"
+      }
+    },
+    "unlockCtaArea": "See these Verified Providers with a free account"
   },
   "cta": {
     "title": "Save this map. Keep your matches.",
@@ -336,7 +356,8 @@
     "unverifiedCountryOpen": "{{service}} (country still open)",
     "unverifiedRoute": "{{service}} (route not checked)",
     "uncheckedTitle": "Details we cannot check",
-    "uncheckedSub": "These professionals do not record these details with us, so we cannot check them. A confirmed service says nothing about them. Clarify this in your first conversation."
+    "uncheckedSub": "These professionals do not record these details with us, so we cannot check them. A confirmed service says nothing about them. Clarify this in your first conversation.",
+    "unverifiedRouteFromTo": "{{service}}, from {{from}} to {{to}} (route not checked)"
   },
   "snapshot": {
     "fallbackTitle": "Your Risk Map",

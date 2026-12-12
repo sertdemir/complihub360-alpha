@@ -688,6 +688,19 @@
       "q_HX_topic": {
         "title": "¿De qué temas se trata?",
         "subtitle": "Cumplimiento ambiental y químico. Selección múltiple."
+      },
+      "q_CL": {
+        "title": "¿En qué países lo necesita?",
+        "titleFor": "{{topic}}: ¿En qué país lo necesita?",
+        "subtitle": "Constitución y trámites. Elija uno o varios países. La pregunta se hace para cada servicio por separado; no tomamos el país de otra respuesta."
+      },
+      "q_G02_from": {
+        "title": "¿Desde qué país se envía la mercancía?",
+        "subtitle": "Logística y aduanas. Elija uno o varios países de salida. Las rutas previstas también cuentan."
+      },
+      "q_G02_to": {
+        "title": "¿A qué país va la mercancía?",
+        "subtitle": "Logística y aduanas. Elija uno o varios países de destino. La ida y la vuelta son rutas distintas."
       }
     },
     "cards": {
@@ -2493,6 +2506,15 @@
       },
       "q_J03_update_existing_documents": {
         "title": "Modificar documentos existentes"
+      },
+      "q_CL_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_G02_from_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_G02_to_not_sure": {
+        "title": "No estoy seguro"
       }
     },
     "footer": {
