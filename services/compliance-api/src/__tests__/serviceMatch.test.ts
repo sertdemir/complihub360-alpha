@@ -289,3 +289,129 @@ describe('Teiltreffer (Fachpruefung, 12.12.2026)', () => {
     expect([isConfirmedMatch(fit), isFullMatch(fit, ['DE'])]).toEqual([true, false]);
   });
 });
+
+describe('isolierter Testmodus: vorbereitete Zuordnungen (Fachpruefung, 12.12.2026)', () => {
+    const PREP = { prepared: true };
+
+    it('ohne Testmodus aendert sich nichts: keine der vorbereiteten Zuordnungen greift', () => {
+        const answers = {
+            M01: ['email_sms_marketing'], G01: ['warehousing_fulfillment'], G06: ['storage'], G07: ['@UK'],
+            J01: ['contracts_and_agreements'], J02_contracts_and_agreements: ['@UK'],
+            C01: ['company_filings_and_ongoing_support'], C10: ['registered_address_or_agent_services'], C13: ['both'],
+        };
+        const asks = requestedServices(['marketing-seo', 'logistics-customs', 'legal-advisory', 'corporate-structure'], answers);
+        expect(asks.every((a) => a.code === null)).toBe(true);
+    });
+
+    it('UK-Lager bestaetigt weder US-Fulfilment noch US-Retouren', () => {
+        const answers = {
+            G01: ['warehousing_fulfillment'], G06: ['storage', 'order_fulfillment', 'returns_handling'],
+            G07: ['@UK'], GL_order_fulfillment: ['@US'], GL_returns_handling: ['@US'],
+        };
+        const asks = requestedServices(['logistics-customs'], answers, PREP);
+        expect(asks.map((a) => [a.option, a.code, a.countries])).toEqual([
+            ['storage', 'logistics-customs.warehousing', ['UK']],
+            ['order_fulfillment', 'logistics-customs.fulfillment', ['US']],
+            ['returns_handling', 'logistics-customs.returns', ['US']],
+        ]);
+        const per = namedCountries(['logistics-customs'], answers);
+        // Der Anbieter hat Lager, Fulfilment und Retouren — aber alles nur im UK.
+        const ukOnly = [row('UK', 'logistics-customs.warehousing'), row('UK', 'logistics-customs.fulfillment'), row('UK', 'logistics-customs.returns')];
+        const fit = providerFit(ukOnly, ['UK'], ['logistics-customs'], asks, per);
+        expect(fit.items.map((i) => [i.option, i.markets])).toEqual([['storage', ['UK']], ['order_fulfillment', []], ['returns_handling', []]]);
+        expect(isConfirmedMatch(fit)).toBe(true);
+        expect(isFullMatch(fit, ['UK'])).toBe(false);
+        // Mit US-Freigaben fuer beide ist es vollstaendig.
+        const all = [...ukOnly, row('US', 'logistics-customs.fulfillment'), row('US', 'logistics-customs.returns')];
+        expect(isFullMatch(providerFit(all, ['UK'], ['logistics-customs'], asks, per), ['UK'])).toBe(true);
+    });
+
+    it('"3PL" als Oberbegriff bestaetigt keine der Leistungen', () => {
+        const answers = { G01: ['warehousing_fulfillment'], G06: ['order_fulfillment'], GL_order_fulfillment: ['@US'] };
+        const asks = requestedServices(['logistics-customs'], answers, PREP);
+        const fit = providerFit([row('US', 'logistics-customs.3pl')], ['US'], ['logistics-customs'], asks, namedCountries(['logistics-customs'], answers));
+        expect(isConfirmedMatch(fit)).toBe(false);
+    });
+
+    it('Zollabfertigung: Anmeldung und Vertretung getrennt; ohne Folgeantwort kein Code', () => {
+        expect(requestedServices(['logistics-customs'], { G01: ['customs_clearance'] }, PREP).map((a) => a.code)).toEqual([null]);
+        const answers = { G01: ['customs_clearance'], GX_clearance: ['customs_declarations', 'customs_representation'], GL_customs_clearance: ['@DE'] };
+        const asks = requestedServices(['logistics-customs'], answers, PREP);
+        expect(asks.map((a) => a.code)).toEqual(['logistics-customs.declarations', 'logistics-customs.broker']);
+        const fit = providerFit([row('DE', 'logistics-customs.declarations')], ['DE'], ['logistics-customs'], asks, namedCountries(['logistics-customs'], answers));
+        expect(fit.items.map((i) => i.markets)).toEqual([['DE'], []]);
+        expect(isFullMatch(fit, ['DE'])).toBe(false);
+    });
+
+    it('Paket und Fracht bekommen keinen Code: Strecken bleiben ungeprueft', () => {
+        const asks = requestedServices(['logistics-customs'], { G01: ['shipping_freight'], G04: ['parcel_courier'], G02_parcel: ['@DE>UK'] }, PREP);
+        expect(asks).toEqual([{ area: 'logistics-customs', card: 'G04', option: 'parcel_courier', code: null, route: true, routes: [{ from: 'DE', to: 'UK' }] }]);
+    });
+
+    it('"Both": nur Registered Agent ergibt einen Teiltreffer, nie einen vollstaendigen', () => {
+        const answers = {
+            C01: ['company_filings_and_ongoing_support'], C10: ['registered_address_or_agent_services'], C13: ['both'],
+            CL_registered_address: ['@US'], CL_registered_agent: ['@US'],
+        };
+        const asks = requestedServices(['corporate-structure'], answers, PREP);
+        expect(asks.map((a) => a.code)).toEqual(['corporate-structure.registered-address', 'corporate-structure.registered-agent']);
+        const per = namedCountries(['corporate-structure'], answers);
+        const agentOnly = providerFit([row('US', 'corporate-structure.registered-agent')], ['US'], ['corporate-structure'], asks, per);
+        expect(isConfirmedMatch(agentOnly)).toBe(true);
+        expect(isFullMatch(agentOnly, ['US'])).toBe(false);
+        const both = providerFit([row('US', 'corporate-structure.registered-agent'), row('US', 'corporate-structure.registered-address')], ['US'], ['corporate-structure'], asks, per);
+        expect(isFullMatch(both, ['US'])).toBe(true);
+    });
+
+    it('eine Leistung mit offener eigener Laenderfrage wird nicht gegen ein geerbtes Land geprueft', () => {
+        const answers = { C01: ['close_a_company'], C02: ['@DE'] };
+        const asks = requestedServices(['corporate-structure'], answers, PREP);
+        expect(asks).toEqual([{ area: 'corporate-structure', card: 'C01', option: 'close_a_company', code: 'corporate-structure.closure', country_open: true }]);
+        const fit = providerFit([row('DE', 'corporate-structure.closure')], ['DE'], ['corporate-structure'], asks, namedCountries(['corporate-structure'], answers));
+        expect(isConfirmedMatch(fit)).toBe(false);
+        expect(fit.unverified).toEqual([{ area: 'corporate-structure', card: 'C01', option: 'close_a_company', country_open: true }]);
+    });
+
+    it('Verpackungsregistrierung bestaetigt weder WEEE noch Batterien; nur eine NEUE Registrierung zaehlt', () => {
+        const base = { E06: ['register_update_or_close'], E08: ['start_or_complete_a_registration'] };
+        const asks = requestedServices(['product-packaging'], { ...base, EX_registration: ['packaging', 'weee', 'batteries', 'other'] }, PREP);
+        expect(asks.map((a) => a.code)).toEqual(['product-packaging.packaging', 'environment.weee', 'environment.batteries', null]);
+        const fit = providerFit([row('DE', 'product-packaging.packaging')], ['DE'], ['product-packaging'], asks);
+        expect(fit.items.map((i) => [i.option, i.markets])).toEqual([['packaging', ['DE']], ['weee', []], ['batteries', []]]);
+        expect(isFullMatch(fit, ['DE'])).toBe(false);
+        // Aendern oder Abmelden: kein Code. Ohne genannte Registrierung: kein Code.
+        expect(requestedServices(['product-packaging'], { E06: ['register_update_or_close'], E08: ['update_a_registration'], EX_registration: ['packaging'] }, PREP).map((a) => a.code)).toEqual([null]);
+        expect(requestedServices(['product-packaging'], base, PREP).map((a) => a.code)).toEqual([null]);
+    });
+
+    it('Umsatzsteuer: nur anstehende Erklaerungen; verspaetete und Korrekturen bleiben ungeprueft', () => {
+        const asks = requestedServices(['tax-vat'], { T01: ['returns_and_ongoing_support'], T03: ['vat_gst'], T05: ['upcoming_returns', 'overdue_returns', 'correcting_past_returns'] }, PREP);
+        expect(asks.map((a) => a.code)).toEqual(['tax-vat.returns', null, null]);
+        // Andere Steuerart: gar keine Umsatzsteuer-Zuordnung.
+        expect(requestedServices(['tax-vat'], { T01: ['returns_and_ongoing_support'], T03: ['sales_tax'], T05: ['upcoming_returns'] }, PREP).map((a) => a.code)).toEqual([null]);
+    });
+
+    it('Datenschutz: ein Hinweis ist kein Auftragsverarbeitungsvertrag; Dokument, Handlung und Personengruppe bleiben ungeprueft', () => {
+        const answers = { D01: ['policies_and_agreements'], D07: ['staff_or_recruitment_privacy_notice', 'client_or_supplier_data_agreements'], D08: ['review_existing_documents'], D02: ['employees'] };
+        const asks = requestedServices(['data-privacy'], answers, PREP);
+        expect(asks.map((a) => a.code)).toEqual(['data-privacy.notices', null]);
+        expect(uncheckedAttributes(['data-privacy'], answers, PREP).map((u) => u.card)).toEqual(['D02', 'D07', 'D08']);
+        // Ohne Testmodus steht die Handlung nicht bei den ungeprueften Angaben.
+        expect(uncheckedAttributes(['data-privacy'], answers).map((u) => u.card)).toEqual(['D02', 'D07']);
+    });
+
+    it('Recht: das Thema traegt den Code mit eigenem Land, die Handlung steht getrennt', () => {
+        const answers = { J01: ['contracts_and_agreements', 'notary_services_and_document_authentication'], J02_contracts_and_agreements: ['@UK'], J03_contracts_and_agreements: ['review'] };
+        const asks = requestedServices(['legal-advisory'], answers, PREP);
+        expect(asks).toEqual([
+            { area: 'legal-advisory', card: 'J01', option: 'contracts_and_agreements', code: 'legal-advisory.contracts', countries: ['UK'] },
+            { area: 'legal-advisory', card: 'J01', option: 'notary_services_and_document_authentication', code: null },
+        ]);
+        expect(uncheckedAttributes(['legal-advisory'], answers, PREP)).toEqual([{ area: 'legal-advisory', card: 'J03_contracts_and_agreements', options: ['review'] }]);
+    });
+
+    it('Umwelt: "Anderes" und "Nicht sicher" loesen keinen der drei Codes aus', () => {
+        const asks = requestedServices(['environment'], { H03: ['registrations_or_notifications', 'safety_data_sheets_hazard_labels'], HX_topic: ['reach', 'other', 'not_sure'] }, PREP);
+        expect(asks.map((a) => [a.option, a.code])).toEqual([['reach', 'environment.reach'], ['other', null], ['safety_data_sheets_hazard_labels', null]]);
+    });
+});

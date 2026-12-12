@@ -87,6 +87,12 @@ export const OPTION_TO_CODE: Record<string, Record<string, string>> = {
   },
 };
 
+/** Isolierter Testmodus (Vorgabe der Fachpruefung, 12.12.2026): die neuen
+ *  Codes und Zuordnungen gelten NICHT fuer normale Anfragen. `prepared` setzt
+ *  allein die Suche eines gekennzeichneten Testkontos in einem Test-Build
+ *  (MATCH_TEST_MODE=1); sie liest dann auch nur fiktive Anbieter. */
+export interface MatchOptions { prepared?: boolean }
+
 type Answers = Record<string, unknown> | null | undefined;
 
 const optionsOf = (answers: Answers, card: string): string[] => {
@@ -106,18 +112,139 @@ const routesOf = (answers: Answers, card: string): Array<{ from: string; to: str
 const countriesOf = (answers: Answers, card: string): string[] =>
   optionsOf(answers, card).filter((o) => /^@[A-Z]{2}$/.test(o)).map((o) => o.slice(1));
 
+// ─── Vorbereitete Zuordnungen — NUR im isolierten Testmodus ─────────────────
+//
+// Nicht freigegeben. Jede Zeile folgt der Durchsicht der Fachpruefung vom
+// 12.12.2026: es zaehlt die konkrete Folgeantwort, nie die Sammelantwort.
+// Was dort als unsicher steht oder eine weitere Frage braucht, hat hier
+// keinen Code und bleibt "nicht einzeln geprueft".
+const PREPARED_SIMPLE: Record<string, Record<string, string>> = {
+  'data-privacy': { data_breach_or_suspected_incident: 'data-privacy.breach-support' },
+  'marketing-seo': {
+    cookies_and_tracking: 'marketing-seo.cookies',
+    email_sms_marketing: 'marketing-seo.email-sms',
+    advertising_and_product_claims: 'marketing-seo.advertising-claims',
+    consent_and_opt_out_processes: 'marketing-seo.consent',
+  },
+  'product-compliance': { labels_warnings_and_instructions: 'product-compliance.labeling' },
+};
+const PREPARED_LEGAL: Record<string, string> = {
+  trademarks_and_intellectual_property: 'legal-advisory.intellectual-property',
+  contracts_and_agreements: 'legal-advisory.contracts',
+  employment_workplace: 'legal-advisory.employment',
+  business_disputes_or_claims: 'legal-advisory.disputes',
+  company_transactions_or_ownership: 'legal-advisory.transactions',
+  commercial_property_or_leases: 'legal-advisory.commercial-property',
+  regulatory_advice_or_authority_notices: 'legal-advisory.regulatory',
+};
+const PREPARED_COMPANY: Record<string, string> = {
+  new_company_formation: 'corporate-structure.formation',
+  register_an_existing_company_in: 'corporate-structure.qualification',
+  close_a_company: 'corporate-structure.closure',
+  registered_address: 'corporate-structure.registered-address',
+  registered_agent: 'corporate-structure.registered-agent',
+};
+const PREPARED_LOGISTICS: Record<string, string> = {
+  storage: 'logistics-customs.warehousing',
+  order_fulfillment: 'logistics-customs.fulfillment',
+  returns_handling: 'logistics-customs.returns',
+};
+const PREPARED_CLEARANCE: Record<string, string> = {
+  customs_declarations: 'logistics-customs.declarations',
+  customs_representation: 'logistics-customs.broker',
+};
+const PREPARED_REGISTRATION: Record<string, string> = {
+  packaging: 'product-packaging.packaging',
+  weee: 'environment.weee',
+  batteries: 'environment.batteries',
+};
+const PREPARED_ENV_TOPIC: Record<string, string> = {
+  weee: 'environment.weee',
+  batteries: 'environment.batteries',
+  reach: 'environment.reach',
+};
+
+/** Die Leistung hat ihre eigene Laenderfrage: genannt oder offen, nie geerbt. */
+const ownCountry = (answers: Answers, card: string): Pick<ServiceAsk, 'countries' | 'country_open'> => {
+  const countries = countriesOf(answers, card);
+  return countries.length ? { countries } : { country_open: true as const };
+};
+const namedOptions = (answers: Answers, card: string) => optionsOf(answers, card).filter((o) => !NO_SERVICE.has(o));
+
+/** Testmodus: loest eine Antwort der Leistungskarte ueber ihre Folgeantworten
+ *  auf. `null` = hier gibt es nichts Vorbereitetes, es gilt der normale Weg. */
+function preparedAsks(area: string, card: string, option: string, answers: Answers): ServiceAsk[] | null {
+  const simple = PREPARED_SIMPLE[area]?.[option];
+  if (simple) return [{ area, card, option, code: simple }];
+  if (area === 'tax-vat' && option === 'returns_and_ongoing_support' && taxIsVat(answers)) {
+    // Nur anstehende Erklaerungen sind die Basisleistung; verspaetete und
+    // Korrekturen brauchen eine eigene Bestaetigung des Anbieters.
+    const kinds = namedOptions(answers, 'T05');
+    return kinds.length ? kinds.map((o) => ({ area, card: 'T05', option: o, code: o === 'upcoming_returns' ? 'tax-vat.returns' : null })) : null;
+  }
+  if (area === 'product-packaging' && option === 'register_update_or_close') {
+    // Nur eine NEUE Registrierung, und nur fuer das, was der Nutzer als
+    // Registrierung nennt — nie aus Produktangaben abgeleitet.
+    const what = namedOptions(answers, 'E08');
+    const kinds = namedOptions(answers, 'EX_registration');
+    if (!what.includes('start_or_complete_a_registration') || !kinds.length) return null;
+    return [
+      ...kinds.map((o) => ({ area, card: 'EX_registration', option: o, code: PREPARED_REGISTRATION[o] ?? null })),
+      ...what.filter((o) => o !== 'start_or_complete_a_registration').map((o) => ({ area, card: 'E08', option: o, code: null })),
+    ];
+  }
+  if (area === 'product-packaging' && option === 'take_back_or_recycling') {
+    const kinds = namedOptions(answers, 'EX_take_back');
+    return kinds.length ? kinds.map((o) => ({ area, card: 'EX_take_back', option: o, code: o === 'take_back' ? 'product-packaging.take-back' : null })) : null;
+  }
+  if (area === 'data-privacy' && option === 'policies_and_agreements') {
+    // Ein Datenschutzhinweis ist kein Auftragsverarbeitungsvertrag: nur die
+    // beiden Hinweis-Antworten tragen den Code. Dokumentart, Handlung und
+    // Personengruppe bleiben getrennt ungeprueft.
+    const docs = namedOptions(answers, 'D07');
+    const notice = new Set(['website_or_app_privacy_notice', 'staff_or_recruitment_privacy_notice']);
+    return docs.length ? docs.map((o) => ({ area, card: 'D07', option: o, code: notice.has(o) ? 'data-privacy.notices' : null })) : null;
+  }
+  if (area === 'legal-advisory' && PREPARED_LEGAL[option]) {
+    // Das Thema nennt die Leistung, die Handlung (J03) bleibt ungeprueft.
+    return [{ area, card, option, code: PREPARED_LEGAL[option], ...ownCountry(answers, `J02_${option}`) }];
+  }
+  if (area === 'environment' && option === 'registrations_or_notifications') {
+    const topics = namedOptions(answers, 'HX_topic');
+    return topics.length ? topics.map((o) => ({ area, card: 'HX_topic', option: o, code: PREPARED_ENV_TOPIC[o] ?? null })) : null;
+  }
+  if (area === 'logistics-customs' && option === 'customs_clearance') {
+    // Anmeldung und Vertretung sind zwei Leistungen; ohne Folgeantwort keine.
+    const kinds = namedOptions(answers, 'GX_clearance');
+    return kinds.length ? kinds.map((o) => ({ area, card: 'GX_clearance', option: o, code: PREPARED_CLEARANCE[o] ?? null, ...ownCountry(answers, 'GL_customs_clearance') })) : null;
+  }
+  return null;
+}
+
+/** Angaben, die im Testmodus zusaetzlich getrennt als ungeprueft stehen: die
+ *  HANDLUNG. Ein Code bestaetigt die Basisleistung, nicht "Einrichten statt
+ *  Beraten" oder "Pruefen statt Erstellen". */
+const PREPARED_UNCHECKED: Record<string, Array<{ card: string; prefix?: true }>> = {
+  'data-privacy': [{ card: 'D08' }],
+  'marketing-seo': [{ card: 'M02' }],
+  'product-compliance': [{ card: 'R08' }],
+  'environment': [{ card: 'H08' }],
+  'legal-advisory': [{ card: 'J03_', prefix: true }],
+};
+
 /** Company (Vorgabe der Fachpruefung, 12.12.2026): Registrierungsadresse und
  *  Registered Agent sind ZWEI Leistungen mit je eigenem Land — "Both" zaehlt
  *  nie als eine. Auch die Schliessung traegt ihr eigenes Land. Kein Land wird
  *  von einer anderen Leistung uebernommen. Codes bleiben offen, bis die
  *  Zuordnung bestaetigt ist. */
-function companyAsks(area: string, card: string, option: string, answers: Answers): ServiceAsk[] {
+function companyAsks(area: string, card: string, option: string, answers: Answers, prepared = false): ServiceAsk[] {
+  const codeOf = (o: string) => (prepared ? PREPARED_COMPANY[o] ?? null : null);
   const own = (c: string, o: string, cc: string): ServiceAsk => {
     const countries = countriesOf(answers, cc);
-    return { area, card: c, option: o, code: null, ...(countries.length ? { countries } : { country_open: true as const }) };
+    return { area, card: c, option: o, code: codeOf(o), ...(countries.length ? { countries } : { country_open: true as const }) };
   };
   if (option === 'close_a_company') return [own(card, option, 'CL_close_a_company')];
-  if (option !== 'company_filings_and_ongoing_support') return [{ area, card, option, code: null }];
+  if (option !== 'company_filings_and_ongoing_support') return [{ area, card, option, code: codeOf(option) }];
   const parts = optionsOf(answers, 'C10').filter((o) => !NO_SERVICE.has(o));
   if (!parts.length) return [{ area, card, option, code: null }];
   const out: ServiceAsk[] = [];
@@ -132,7 +259,7 @@ function companyAsks(area: string, card: string, option: string, answers: Answer
 }
 
 /** Was der Nutzer je gewaehltem Bereich als Leistung genannt hat. */
-export function requestedServices(areas: string[], answers: Answers): ServiceAsk[] {
+export function requestedServices(areas: string[], answers: Answers, opts: MatchOptions = {}): ServiceAsk[] {
   const out: ServiceAsk[] = [];
   for (const area of areas) {
     const card = SERVICE_CARD[area];
@@ -141,7 +268,11 @@ export function requestedServices(areas: string[], answers: Answers): ServiceAsk
       if (NO_SERVICE.has(option)) continue;
       let code: string | null = OPTION_TO_CODE[card]?.[option] ?? null;
       if (card === 'T01' && code && !taxIsVat(answers)) code = null;
-      if (area === 'corporate-structure') { out.push(...companyAsks(area, card, option, answers)); continue; }
+      if (area === 'corporate-structure') { out.push(...companyAsks(area, card, option, answers, opts.prepared)); continue; }
+      if (opts.prepared) {
+        const ready = preparedAsks(area, card, option, answers);
+        if (ready) { out.push(...ready); continue; }
+      }
       if (area !== 'logistics-customs') { out.push({ area, card, option, code }); continue; }
       // "Warehousing/fulfillment" ist eine Sammelantwort: nennt G06 die
       // einzelnen Leistungen, zaehlen sie — jede mit ihrem eigenen Land.
@@ -161,7 +292,7 @@ export function requestedServices(areas: string[], answers: Answers): ServiceAsk
           continue;
         }
         const countries = countriesOf(answers, cc);
-        out.push({ area, ...it, code: null, ...(countries.length ? { countries } : { country_open: true as const }) });
+        out.push({ area, ...it, code: opts.prepared ? PREPARED_LOGISTICS[it.option] ?? null : null, ...(countries.length ? { countries } : { country_open: true as const }) });
       }
     }
   }
@@ -214,9 +345,11 @@ export const UNCHECKED_CARDS: Record<string, string[]> = {
   'legal-advisory': ['J06'],
 };
 const NO_ATTRIBUTE = new Set(['not_sure', 'more_product_types']);
-export function uncheckedAttributes(areas: string[], answers: Answers): Array<{ area: string; card: string; options: string[] }> {
+export function uncheckedAttributes(areas: string[], answers: Answers, opts: MatchOptions = {}): Array<{ area: string; card: string; options: string[] }> {
   const out: Array<{ area: string; card: string; options: string[] }> = [];
-  for (const area of areas) for (const card of UNCHECKED_CARDS[area] ?? []) {
+  const all = answers && typeof answers === 'object' ? Object.keys(answers as Record<string, unknown>) : [];
+  const extra = (area: string) => (opts.prepared ? (PREPARED_UNCHECKED[area] ?? []).flatMap((c) => (c.prefix ? all.filter((k) => k.startsWith(c.card)) : [c.card])) : []);
+  for (const area of areas) for (const card of [...(UNCHECKED_CARDS[area] ?? []), ...extra(area)]) {
     const options = optionsOf(answers, card).filter((o) => !NO_ATTRIBUTE.has(o));
     if (options.length) out.push({ area, card, options });
   }
@@ -279,13 +412,19 @@ export function providerFit(rows: Row[], markets: string[], areas: string[], ask
     const own_ = perArea[area];
     const cols = own_?.length ? own_ : base;
     const asked = own_?.length && !same(own_, markets) ? { asked: own_ } : {};
-    const coded = asks.filter((a) => a.area === area && a.code);
+    // Eine Leistung mit eigener, noch offener Laenderfrage laesst sich nicht
+    // pruefen: sie steht bei den ungeprueften, nie als Zeile mit geerbtem Land.
+    const coded = asks.filter((a) => a.area === area && a.code && !a.country_open);
     if (coded.length) {
       for (const a of coded) {
-        const own = cols.filter((m) => hit(m, (r) => r.service_code === a.code));
-        const viaArea = cols.filter((m) => !own.includes(m) && hit(m, (r) => r.service_code === area));
-        items.push({ kind: 'service', area, card: a.card, option: a.option, markets: own, area_markets: viaArea, ...asked });
-        cells_total += cols.length;
+        // Das eigene Land der Leistung geht vor das des Bereichs: ein Lager im
+        // einen Land bestaetigt kein Fulfilment im anderen.
+        const mine = a.countries?.length ? a.countries : cols;
+        const askedOwn = a.countries?.length ? (same(a.countries, markets) ? {} : { asked: a.countries }) : asked;
+        const own = mine.filter((m) => hit(m, (r) => r.service_code === a.code));
+        const viaArea = mine.filter((m) => !own.includes(m) && hit(m, (r) => r.service_code === area));
+        items.push({ kind: 'service', area, card: a.card, option: a.option, markets: own, area_markets: viaArea, ...askedOwn });
+        cells_total += mine.length;
       }
     } else {
       items.push({ kind: 'area', area, markets: cols.filter((m) => hit(m, (r) => r.area_code === area)), ...asked });
@@ -300,7 +439,7 @@ export function providerFit(rows: Row[], markets: string[], areas: string[], ask
     // Ohne bekanntes Land gibt es keinen Markt zu nennen — ausser der Nutzer
     // hat fuer den Bereich selbst Laender genannt.
     items: anyMarket ? items.map((i) => (i.asked ? i : { ...i, markets: [], ...(i.area_markets ? { area_markets: [] } : {}) })) : items,
-    unverified: asks.filter((a) => !a.code).map(({ code: _code, ...rest }) => rest),
+    unverified: asks.filter((a) => !a.code || a.country_open).map(({ code: _code, ...rest }) => rest),
     cells_total,
     cells_covered,
   };

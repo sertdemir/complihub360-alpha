@@ -116,6 +116,9 @@ export function PartnerCard({ provider: p, basis, rankBasis, onDetails, onBook, 
           ) : (
             <p className="text-[10.5px] leading-snug text-fg-secondary">{beschreibung({ areaCodes: p.area_codes, region: p.descriptor_region, fallback: p.descriptor })}</p>
           )}
+          {p.test_label && (
+            <p className="mt-0.5 text-[10.5px] font-semibold leading-snug text-fg-secondary" data-testid="test-profile">{t('partners.testProfile', { name: p.test_label })}</p>
+          )}
         </div>
       </div>
       {booking && (

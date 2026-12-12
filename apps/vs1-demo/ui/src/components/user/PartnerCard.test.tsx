@@ -89,6 +89,16 @@ describe('PartnerCard · Felder', () => {
   });
 });
 
+describe('PartnerCard · isolierter Testmodus', () => {
+  it('nennt den Namen des fiktiven Testprofils — und sonst nichts dergleichen', () => {
+    const { unmount } = render(<PartnerCard provider={{ ...BASE, test_label: 'TEST · Fiktiv Mail' }} onDetails={() => {}} />);
+    expect(screen.getByTestId('test-profile').textContent).toContain('TEST · Fiktiv Mail');
+    unmount();
+    render(<PartnerCard provider={BASE} onDetails={() => {}} />);
+    expect(screen.queryByTestId('test-profile')).toBeNull();
+  });
+});
+
 describe('prioritiesCoveredBy', () => {
   const law = (domain: string, severity: SearchLaw['severity']) => ({ domain, severity } as SearchLaw);
   const laws = [law('tax-vat', 'critical'), law('tax-vat', 'critical'), law('tax-vat', 'high'), law('data-privacy', 'critical'), law('tax-vat', 'low')];

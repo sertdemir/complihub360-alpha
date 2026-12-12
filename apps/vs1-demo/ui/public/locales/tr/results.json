@@ -115,7 +115,8 @@
     "eyebrowFull_one": "{{count}} tam eşleşme",
     "eyebrowFull_other": "{{count}} tam eşleşme",
     "eyebrowPartial_one": "{{count}} kısmi eşleşme",
-    "eyebrowPartial_other": "{{count}} kısmi eşleşme"
+    "eyebrowPartial_other": "{{count}} kısmi eşleşme",
+    "testProfile": "Test profili (kurgusal): {{name}}"
   },
   "cta": {
     "title": "Bu haritayı kaydedin. Eşleşmelerinizi saklayın.",
