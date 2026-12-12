@@ -1,6 +1,6 @@
 # Testprofile für die Matching-Abnahme (isolierter Testmodus)
 
-Stand 13.12.2026. Alle Profile sind **fiktiv**, in den Daten als Test gekennzeichnet und nicht buchbar. Sie erscheinen nur in der Suche eines gekennzeichneten Testkontos auf Staging und Beta. Normale Anfragen, auch als Gast, sehen sie nie; echte Profile sind nicht geändert.
+Stand 12.12.2026. Alle Profile sind **fiktiv**, in den Daten als Test gekennzeichnet und nicht buchbar. Sie erscheinen nur in der Suche eines gekennzeichneten Testkontos auf Staging und Beta. Normale Anfragen, auch als Gast, sehen sie nie; echte Profile sind nicht geändert.
 
 Auf der Anbieterkarte steht im Testmodus „Testprofil (fiktiv): <Name>".
 

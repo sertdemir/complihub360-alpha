@@ -10,7 +10,7 @@
 -- Kontaktadresse, keine Website — es gibt niemanden, den eine Nachricht
 -- erreichen koennte.
 --
--- Dieselbe Liste steht lesbar in docs/wizard/testprofile-matching-2026-12-13.md.
+-- Dieselbe Liste steht lesbar in docs/wizard/testprofile-matching-2026-12-12.md.
 
 BEGIN;
 

@@ -906,7 +906,7 @@ describe('POST /api/v1/search', () => {
     });
 
     // Die Liste der Testprofile und die erwarteten Ergebnisse aus
-    // docs/wizard/testprofile-matching-2026-12-13.md, als Test. Wer hier etwas
+    // docs/wizard/testprofile-matching-2026-12-12.md, als Test. Wer hier etwas
     // aendert, aendert auch die Liste und supabase/test-data/.
     describe('Testprofile der Matching-Abnahme: erwartete Ergebnisse', () => {
         const PROFILES: Record<string, Array<[string, string]>> = {
