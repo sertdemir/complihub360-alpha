@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'http';
+import { detailPatchFrom } from './serviceDetails.js';
 import { createHash } from 'node:crypto';
 import { structuredLog } from '@complihub360/types';
 import { supabaseApi } from './supabase.js';
@@ -531,6 +532,14 @@ function servicePatchFrom(d: any): Record<string, unknown> {
     return p;
 }
 
+/** Eine Angabe, die fuer den Bereich nicht vorgesehen ist, wird benannt und
+ *  abgelehnt — nicht still verworfen. `true`, wenn geantwortet wurde. */
+function rejectDetails(res: ServerResponse, correlationId: string, rejected: Array<{ field: string; value: string }>): boolean {
+    if (!rejected.length) return false;
+    json(res, 422, { errorCode: 'SERVICE_DETAIL_INVALID', message: 'A service detail is not available for this service', rejected, correlationId });
+    return true;
+}
+
 /**
  * Das Kategorie-Kontingent (Spec B): Essential eine Hauptkategorie, Growth
  * bis fuenf, Global alle. Gemessen an den Bereichen der nicht stillgelegten
@@ -578,6 +587,11 @@ async function createService(req: IncomingMessage, res: ServerResponse, correlat
     }
     const patch = servicePatchFrom(d);
     {
+        const details = detailPatchFrom(areaCodeOf(code), d);
+        if (rejectDetails(res, correlationId, details.rejected)) return;
+        Object.assign(patch, details.patch);
+    }
+    {
         const own = (await supabaseApi.select('providers', { provider_key: providerKey }, { limit: 1 })) as any[];
         if (rejectIdentity(res, correlationId, scanFields(serviceTexts(patch), identityCtx(own[0])))) return;
     }
@@ -607,6 +621,11 @@ async function patchService(req: IncomingMessage, res: ServerResponse, correlati
         json(res, 422, { errorCode: 'SERVICE_CODE_FIXED', message: 'Retire this service and add a new one to change its category', correlationId }); return;
     }
     const patch = servicePatchFrom(d);
+    {
+        const details = detailPatchFrom(areaCodeOf(s.service_code), d);
+        if (rejectDetails(res, correlationId, details.rejected)) return;
+        Object.assign(patch, details.patch);
+    }
     if (!Object.keys(patch).length) { json(res, 400, { errorCode: 'VALIDATION_ERROR', message: 'No valid service fields', correlationId }); return; }
     {
         const own = (await supabaseApi.select('providers', { provider_key: providerKey }, { limit: 1 })) as any[];

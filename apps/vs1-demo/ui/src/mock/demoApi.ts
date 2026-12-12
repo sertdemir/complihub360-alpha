@@ -1215,6 +1215,10 @@ function serviceChange(serviceId: string, body: Record<string, unknown>) {
     if (lower) (at && k !== 'response_time_hours' ? scheduled : review).push(f);
     else held.push(f);
   }
+  // Angaben je Leistung warten bei einer freigegebenen Leistung immer auf die Pruefung.
+  for (const k of ['actions', 'people_groups', 'document_types', 'product_groups', 'subtopics', 'delivery_modes', 'transport_modes']) {
+    if (k in body) held.push({ field: k, old: svc?.[k] ?? [], new: body[k], change_type: 'services' });
+  }
   const names = (xs: unknown[]) => (xs as Array<{ field: string }>).map((f) => f.field);
   if (body.dry_run === true) return { ok: true, dry_run: true, instant, review, held, scheduled, effective_at: at };
   return { ok: true, updated: names(review), held: names(held), scheduled: names(scheduled), effective_at: at, change_request_ids: [] };
@@ -1777,6 +1781,16 @@ function mockServiceCatalog() {
     ok: true,
     areas: Object.entries(area).map(([code, label]) => ({ code, label })),
     services: rows.map(([code, label, keywords]) => { const a = code.split('.')[0]; return { code, area_code: a, area_label: area[a], label, keywords }; }),
+    // Ausschnitt aus services/compliance-api/src/serviceDetails.ts — die Bereiche,
+    // die der Demo-Anbieter fuehrt.
+    detail_fields: {
+      'data-privacy': [
+        { field: 'people_groups', card: 'D02', options: ['customers_or_potential_customers', 'website_or_app_users', 'employees_or_job_applicants', 'business_contacts_or_suppliers', 'people_whose_information_we_handle', 'other_people'] },
+        { field: 'document_types', card: 'D07', options: ['website_or_app_privacy_notice', 'staff_or_recruitment_privacy_notice', 'client_or_supplier_data_agreements', 'internal_privacy_policies'] },
+        { field: 'actions', card: 'D08', options: ['create_new_documents', 'review_existing_documents', 'update_existing_documents'] },
+      ],
+      'logistics-customs': [{ field: 'transport_modes', card: 'G05', options: ['air', 'sea', 'ground', 'rail'] }],
+    },
   };
 }
 function inviteRead(token: string | null) {

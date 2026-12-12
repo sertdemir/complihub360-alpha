@@ -100,8 +100,10 @@ Land je Leistung: C02 bei Gründung, C07 bei Registrierung an weiterem Ort. Für
 | C01 Register an existing company in … | `corporate-structure.qualification` | Freigabe |
 | C01 Close a company + C14 A company | `corporate-structure.closure` | Freigabe; Frage: Land |
 | C14 A branch or local registration | keiner | unsicher, ob `.closure` passt; Frage: Land |
-| C01 Filings and ongoing support + C10 Registered address or agent + C13 Registered agent / Both | `corporate-structure.registered-agent` | Freigabe; Frage: Land |
-| C13 Registered address | `corporate-structure.registered-agent` | unsicher; Frage: Land |
+| C01 Filings and ongoing support + C10 Registered address or agent + C13 Registered agent | `corporate-structure.registered-agent` | Freigabe; Frage: Land |
+| C13 Registered address | keiner | Code (Registrierungsadresse ist eine eigene Leistung); Frage: Land |
+| C13 Both | `corporate-structure.registered-agent` und der neue Code | beide einzeln bestätigen; Frage: Land |
+| C13 Not sure | keiner | bleibt ungeprüft |
 | C10 Ongoing filings (+ C11, C12) | `corporate-structure.annual-filings` | unsicher: „laufende Meldungen" ist breiter als der Jahresabschluss; Frage: Land |
 | C10 Company records or registers | `corporate-structure.ownership-filings` | unsicher; Frage: Land |
 | C10 Company administration | keiner | Code |

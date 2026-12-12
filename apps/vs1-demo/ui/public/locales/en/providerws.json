@@ -980,7 +980,14 @@
         "required_user_documents": "Documents needed",
         "uses_subcontractors": "Subcontractors",
         "service_name": "Service name",
-        "description": "Description"
+        "description": "Description",
+        "actions": "Activities",
+        "people_groups": "Groups of people",
+        "document_types": "Document types",
+        "product_groups": "Product groups",
+        "subtopics": "Sub-areas",
+        "delivery_modes": "Delivery",
+        "transport_modes": "Transport modes"
       },
       "whenLabel": "When does the change apply?",
       "whenNow": "Right away",
@@ -1032,6 +1039,25 @@
       "countryError": "Please enter the two-letter code of the issuing country, for example DE, TR or US.",
       "numberError": "Please enter the full number.",
       "sendError": "That did not go through. Nothing was saved. Please try again."
+    },
+    "details": {
+      "title": "What you cover with this service",
+      "sub": "Select only what you actually cover with this service. We review these details before we use them to match requests.",
+      "edit": "Edit details",
+      "save": "Save",
+      "none": "Nothing listed yet",
+      "failed": "The details could not be saved. Please try again.",
+      "loadFailed": "The options could not be loaded.",
+      "retry": "Load again",
+      "field": {
+        "actions": "Activities",
+        "people_groups": "Groups of people",
+        "document_types": "Document types",
+        "product_groups": "Product groups",
+        "subtopics": "Sub-areas",
+        "delivery_modes": "Delivery",
+        "transport_modes": "Transport modes"
+      }
     }
   },
   "verification": {

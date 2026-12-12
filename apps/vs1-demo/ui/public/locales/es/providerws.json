@@ -980,7 +980,14 @@
         "required_user_documents": "Documentos necesarios",
         "uses_subcontractors": "Subcontratistas",
         "service_name": "Nombre del servicio",
-        "description": "Descripción"
+        "description": "Descripción",
+        "actions": "Actividades",
+        "people_groups": "Grupos de personas",
+        "document_types": "Tipos de documento",
+        "product_groups": "Grupos de productos",
+        "subtopics": "Subáreas",
+        "delivery_modes": "Modalidad",
+        "transport_modes": "Modos de transporte"
       },
       "whenLabel": "¿Cuándo se aplica el cambio?",
       "whenNow": "De inmediato",
@@ -1032,6 +1039,25 @@
       "countryError": "Indique el código de dos letras del país emisor, por ejemplo ES, TR o US.",
       "numberError": "Indique el número completo.",
       "sendError": "No se ha podido enviar. No se guardó nada. Inténtelo de nuevo."
+    },
+    "details": {
+      "title": "Qué cubre con este servicio",
+      "sub": "Seleccione solo lo que realmente cubre con este servicio. Revisamos estos datos antes de usarlos para asignar solicitudes.",
+      "edit": "Editar datos",
+      "save": "Guardar",
+      "none": "Aún no hay nada indicado",
+      "failed": "No se pudieron guardar los datos. Inténtelo de nuevo.",
+      "loadFailed": "No se pudieron cargar las opciones.",
+      "retry": "Cargar de nuevo",
+      "field": {
+        "actions": "Actividades",
+        "people_groups": "Grupos de personas",
+        "document_types": "Tipos de documento",
+        "product_groups": "Grupos de productos",
+        "subtopics": "Subáreas",
+        "delivery_modes": "Modalidad",
+        "transport_modes": "Modos de transporte"
+      }
     }
   },
   "verification": {
