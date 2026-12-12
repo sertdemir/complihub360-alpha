@@ -92,8 +92,13 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   { id: 'E06', area: 'product-packaging', single: false, options: ['check_requirements', 'register_update_or_close', 'reporting_and_fees', 'take_back_or_recycling', 'authorized_representative', 'notice_or_existing_issue', 'not_sure'], exclusive: ['not_sure'], when: null },
   { id: 'E05', area: 'product-packaging', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['check_requirements', 'register_update_or_close', 'reporting_and_fees', 'take_back_or_recycling', 'authorized_representative', 'notice_or_existing_issue'] }, countries: true },
   { id: 'E08', area: 'product-packaging', single: false, options: ['start_or_complete_a_registration', 'update_a_registration', 'close_a_registration', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['register_update_or_close'] } },
+  // Folgefragen der Fachpruefung (12.12.2026): welche Registrierung gemeint
+  // ist, wird gefragt und nie aus den Produktangaben abgeleitet; Ruecknahme
+  // und Recycling sind getrennt.
+  { id: 'EX_registration', area: 'product-packaging', single: false, options: ['packaging', 'weee', 'batteries', 'other', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E08', any: ['start_or_complete_a_registration', 'update_a_registration', 'close_a_registration'] }, extra: true },
   { id: 'E09', area: 'product-packaging', single: false, options: ['upcoming_reporting', 'overdue_reporting', 'correct_past_reporting', 'calculate_quantities_or_fees', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['reporting_and_fees'] } },
   { id: 'E10', area: 'product-packaging', single: false, options: ['registration', 'reporting', 'fees_or_penalties', 'take_back_or_recycling', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['notice_or_existing_issue'] } },
+  { id: 'EX_take_back', area: 'product-packaging', single: false, options: ['take_back', 'recycling', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['take_back_or_recycling'] }, extra: true },
   { id: 'D01', area: 'data-privacy', single: false, options: ['privacy_review_and_advice', 'policies_and_agreements', 'ongoing_privacy_support', 'request_complaint_or_authority_notice', 'data_breach_or_suspected_incident', 'not_sure'], exclusive: ['not_sure'], when: null },
   { id: 'D05', area: 'data-privacy', single: false, options: ['sales_or_customer_service', 'staff_or_recruitment', 'marketing_or_advertising', 'website_or_app_analytics', 'client_services', 'other_activities', 'not_sure'], exclusive: ['not_sure'], when: { card: 'D01', any: ['privacy_review_and_advice', 'policies_and_agreements', 'ongoing_privacy_support'] } },
   { id: 'D10', area: 'data-privacy', single: false, options: ['request_from_an_individual', 'privacy_complaint', 'authority_notice', 'not_sure'], exclusive: ['not_sure'], when: { card: 'D01', any: ['request_complaint_or_authority_notice'] } },
@@ -180,6 +185,9 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   // wird weder vom Lagerland noch von den Maerkten uebernommen. Paket und
   // Fracht fehlen: dort zaehlt die Strecke (Herkunft und Ziel), nicht ein Land.
   { id: 'GL_customs_clearance', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['customs_clearance'] }, countries: true, copy: 'GL', topic: { card: 'G01', option: 'customs_clearance' } },
+  // Folgefrage der Fachpruefung (12.12.2026): Zollanmeldung und Zollvertretung
+  // sind getrennte Leistungen; "Customs clearance" allein nennt keine von beiden.
+  { id: 'GX_clearance', area: 'logistics-customs', single: false, options: ['customs_declarations', 'customs_representation', 'not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['customs_clearance'] }, extra: true },
   { id: 'GL_import_export_review_and_advice', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['import_export_review_and_advice'] }, countries: true, copy: 'GL', topic: { card: 'G01', option: 'import_export_review_and_advice' } },
   { id: 'GL_duties_product_classification_or_origin', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['duties_product_classification_or_origin'] }, countries: true, copy: 'GL', topic: { card: 'G01', option: 'duties_product_classification_or_origin' } },
   { id: 'GL_shipment_or_customs_issue', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['shipment_or_customs_issue'] }, countries: true, copy: 'GL', topic: { card: 'G01', option: 'shipment_or_customs_issue' } },

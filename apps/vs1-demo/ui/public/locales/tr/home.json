@@ -701,6 +701,18 @@
       "q_G02_to": {
         "title": "Mallar hangi ülkeye gidiyor?",
         "subtitle": "Lojistik ve Gümrük. Bir veya birden fazla varış ülkesi seçin. Gidiş ve dönüş ayrı güzergâhlardır."
+      },
+      "q_EX_registration": {
+        "title": "Hangi kayıt söz konusu?",
+        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_EX_take_back": {
+        "title": "Konu geri alma mı, geri dönüşüm mü, yoksa ikisi mi?",
+        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_GX_clearance": {
+        "title": "Gümrük işlemlerinde hangi konuda desteğe ihtiyacınız var?",
+        "subtitle": "Lojistik ve Gümrük. Birden fazla seçebilirsiniz. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
       }
     },
     "cards": {
@@ -2514,6 +2526,43 @@
         "title": "Emin değilim"
       },
       "q_G02_to_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_EX_registration_packaging": {
+        "title": "Ambalaj"
+      },
+      "q_EX_registration_weee": {
+        "title": "Elektrikli cihazlar (WEEE)"
+      },
+      "q_EX_registration_batteries": {
+        "title": "Piller"
+      },
+      "q_EX_registration_other": {
+        "title": "Başka bir kayıt"
+      },
+      "q_EX_registration_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_EX_take_back_take_back": {
+        "title": "Geri alma",
+        "desc": "Ürünleri veya ambalajları müşterilerden geri almak."
+      },
+      "q_EX_take_back_recycling": {
+        "title": "Geri dönüşüm",
+        "desc": "Geri alınanların geri kazanımını düzenlemek veya belgelemek."
+      },
+      "q_EX_take_back_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_GX_clearance_customs_declarations": {
+        "title": "Gümrük beyannameleri",
+        "desc": "Biri beyannameleri hazırlar ve sunar."
+      },
+      "q_GX_clearance_customs_representation": {
+        "title": "Gümrük temsilciliği",
+        "desc": "Biri sizi gümrük karşısında temsil eder."
+      },
+      "q_GX_clearance_not_sure": {
         "title": "Emin değilim"
       }
     },
