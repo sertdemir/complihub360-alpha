@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DOMAIN_CARDS, answeredDomainSteps, conditionsOf, domainStepsFor, openDomainSteps, qAnswerId, qTitle, selectionOfDomainAnswers } from './wizardDomainCards';
-import { applyQCountries, buildProfile, flowFor, pagesFor, qCountryExtras, selectionFromProfile, stepDefFor, toggleStepAnswer } from './AnimatedWizard';
+import { applyQCountries, buildProfile, flowFor, pagesFor, qCountryExtras, qRoutes, selectionFromProfile, stepDefFor, toggleStepAnswer } from './AnimatedWizard';
 
 const bank = JSON.parse(readFileSync(resolve(__dirname, '../../../../../../docs/wizard/CompliHub360_Wizard_Question_Bank_v1.0_2026-10-20.json'), 'utf8')) as {
   groups: Array<{ id: string; cards: Array<{ id: string; options: string[]; mode: string }> }>;
@@ -351,7 +351,41 @@ describe('domain cards · Zusatzfragen der Fachpruefung (12.12.2026)', () => {
     const r01 = qAnswerId('R01', 'review_and_advice');
     expect(domainStepsFor('product-compliance', new Set([r01, qAnswerId('R03', '@US')]))).not.toContain('q_RX_gpsr');
     expect(domainStepsFor('product-compliance', new Set([r01, qAnswerId('R03', 'not_sure')]))).not.toContain('q_RX_gpsr');
-    expect(domainStepsFor('product-compliance', new Set([r01, qAnswerId('R03', '@US'), qAnswerId('R03', '@FR')]))).toContain('q_RX_gpsr');
+    // Ein EU-Land allein reicht nicht: erst die Verbrauchernutzung.
+    const eu = [r01, qAnswerId('R03', '@US'), qAnswerId('R03', '@FR')];
+    const steps = domainStepsFor('product-compliance', new Set(eu));
+    expect(steps).toContain('q_RX_consumer');
+    expect(steps).not.toContain('q_RX_gpsr');
+    expect(domainStepsFor('product-compliance', new Set([...eu, qAnswerId('RX_consumer', 'yes')]))).toContain('q_RX_gpsr');
+    for (const o of ['no', 'not_sure']) expect(domainStepsFor('product-compliance', new Set([...eu, qAnswerId('RX_consumer', o)]))).not.toContain('q_RX_gpsr');
+  });
+
+  it('GPSR: steht die Verbrauchernutzung aus der Kundengruppe fest, entfaellt die Vorfrage', () => {
+    const eu = [qAnswerId('R01', 'review_and_advice'), qAnswerId('R03', '@FR')];
+    for (const fact of ['cu:consumers', 'cu:both']) {
+      const steps = domainStepsFor('product-compliance', new Set([...eu, fact]));
+      expect(steps, fact).not.toContain('q_RX_consumer');
+      expect(steps, fact).toContain('q_RX_gpsr');
+    }
+    const b2b = domainStepsFor('product-compliance', new Set([...eu, 'cu:businesses']));
+    expect(b2b).toContain('q_RX_consumer');
+    expect(b2b).not.toContain('q_RX_gpsr');
+    // Aus gespeicherten Antworten: die Kundengruppe geht als Fakt mit.
+    const open = openDomainSteps(['product-compliance'], { R01: ['review_and_advice'], R03: ['@FR'] }, ['cu:consumers']);
+    expect(open[0].open).not.toContain('q_RX_consumer');
+  });
+
+  it('Fiskalvertretung und Schwellenueberwachung fragen ihre Laender je Leistung, nur aus T02', () => {
+    const base = [qAnswerId('T01', 'tax_registration'), qAnswerId('T03', 'vat_gst'), qAnswerId('TX_schemes', 'fiscal_representation'), qAnswerId('TX_schemes', 'threshold_monitoring')];
+    const one = domainStepsFor('tax-vat', new Set([...base, qAnswerId('T02', '@DE')]));
+    expect(one.some((k) => k.startsWith('q_TXL_'))).toBe(false);
+    const two = domainStepsFor('tax-vat', new Set([...base, qAnswerId('T02', '@DE'), qAnswerId('T02', '@FR')]));
+    expect(two).toEqual(expect.arrayContaining(['q_TXL_fiscal_representation', 'q_TXL_threshold_monitoring']));
+    const sel = new Set([...base, qAnswerId('T02', '@DE'), qAnswerId('T02', '@FR')]);
+    const def = stepDefFor('q_TXL_fiscal_representation', ['DE', 'FR', 'IT'], [], sel);
+    expect(def.cards.map((c) => c.id)).toEqual(['q_TXL_fiscal_representation:@DE', 'q_TXL_fiscal_representation:@FR', 'q_TXL_fiscal_representation:not_sure']);
+    // Nichts ist vorausgewaehlt.
+    expect(def.cards.some((c) => sel.has(c.id))).toBe(false);
   });
 
   it('das Verarbeitungsverzeichnis wird nur im Zweig Dokumente gefragt', () => {
@@ -386,5 +420,33 @@ describe('domain cards · Folgefragen der Fachpruefung (12.12.2026)', () => {
     expect(steps).toContain('q_GX_clearance');
     expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'shipping_freight')]))).not.toContain('q_GX_clearance');
     expect(DOMAIN_CARDS.find((c) => c.id === 'GX_clearance')!.options).toEqual(['customs_declarations', 'customs_representation', 'not_sure']);
+  });
+});
+
+describe('domain cards · Strecken als gerichtete Paare (Fachpruefung, 12.12.2026)', () => {
+  it('Paket und Fracht fragen ihre Strecken getrennt, nur wenn die Versandart genannt ist', () => {
+    const base = [qAnswerId('G01', 'shipping_freight')];
+    expect(domainStepsFor('logistics-customs', new Set(base)).some((k) => k.startsWith('q_G02_'))).toBe(false);
+    expect(domainStepsFor('logistics-customs', new Set([...base, qAnswerId('G04', 'parcel_courier')]))).toContain('q_G02_parcel');
+    expect(domainStepsFor('logistics-customs', new Set([...base, qAnswerId('G04', 'parcel_courier')]))).not.toContain('q_G02_freight');
+    expect(domainStepsFor('logistics-customs', new Set([...base, qAnswerId('G04', 'both')]))).toEqual(expect.arrayContaining(['q_G02_parcel', 'q_G02_freight']));
+  });
+
+  it('ein Paar bleibt ein Paar: gespeichert, wiederhergestellt und als Antwort gelesen', () => {
+    const answers = { G01: ['shipping_freight'], G04: ['parcel_courier'], G02_parcel: ['@DE>UK', '@NL>US'] };
+    const sel = selectionOfDomainAnswers(answers);
+    expect(sel.has('q_G02_parcel:@DE>UK')).toBe(true);
+    expect(sel.has('q_G02_parcel:@NL>US')).toBe(true);
+    expect(qRoutes('q_G02_parcel', sel)).toEqual([{ from: 'DE', to: 'UK' }, { from: 'NL', to: 'US' }]);
+    const answered = answeredDomainSteps(['logistics-customs'], answers).flatMap((a) => a.cards).find((c) => c.id === 'G02_parcel');
+    expect(answered?.options).toEqual(['@DE>UK', '@NL>US']);
+    // Eine Laenderkennung ist keine Strecke und umgekehrt.
+    expect(selectionOfDomainAnswers({ ...answers, G02_parcel: ['@DE'] }).has('q_G02_parcel:@DE')).toBe(false);
+  });
+
+  it('"Nicht sicher" hebt die genannten Strecken auf', () => {
+    const def = stepDefFor('q_G02_parcel', ['DE'], []);
+    const next = toggleStepAnswer(def, new Set(['q_G02_parcel:@DE>UK']), 'q_G02_parcel:not_sure');
+    expect([...next]).toEqual(['q_G02_parcel:not_sure']);
   });
 });

@@ -105,9 +105,17 @@
         "heading": "Tell us what you need support with",
         "message": "You have not named a specific service yet. Until you do, we show Verified Providers approved for the area, not matches.",
         "cta": "Name the service"
+      },
+      "partial": {
+        "heading": "These Verified Providers cover part of your request",
+        "message": "Each card shows which country is confirmed and which remains open. No Verified Provider has confirmed everything you asked for yet."
       }
     },
-    "unlockCtaArea": "See these Verified Providers with a free account"
+    "unlockCtaArea": "See these Verified Providers with a free account",
+    "eyebrowFull_one": "{{count}} full match",
+    "eyebrowFull_other": "{{count}} full matches",
+    "eyebrowPartial_one": "{{count}} partial match",
+    "eyebrowPartial_other": "{{count}} partial matches"
   },
   "cta": {
     "title": "Save this map. Keep your matches.",
@@ -357,7 +365,9 @@
     "unverifiedRoute": "{{service}} (route not checked)",
     "uncheckedTitle": "Details we cannot check",
     "uncheckedSub": "These professionals do not record these details with us, so we cannot check them. A confirmed service says nothing about them. Clarify this in your first conversation.",
-    "unverifiedRouteFromTo": "{{service}}, from {{from}} to {{to}} (route not checked)"
+    "partlyCount_one": "{{count}} confirmed in part",
+    "partlyCount_other": "{{count}} confirmed in part",
+    "unverifiedRoutes": "{{service}}: {{routes}} (route not checked)"
   },
   "snapshot": {
     "fallbackTitle": "Your Risk Map",

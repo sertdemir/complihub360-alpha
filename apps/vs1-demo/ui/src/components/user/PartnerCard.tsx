@@ -266,7 +266,10 @@ export function coverageLine(basis: AnonProvider['match_basis'] | null | undefin
   if (total === 0) return null;
   const n = services.filter((i) => { const req = i.asked ?? requested; return req.length > 0 && i.markets.length === req.length; }).length;
   const key = (requested.length > 1 ? 'confirmedCountMarkets' : 'confirmedCount') + (total === 1 ? 'One' : '');
-  return t(`results:matchBasis.${key}`, { n, total });
+  // Teilweise bestaetigt: in mindestens einem, aber nicht in jedem Land.
+  const partly = services.filter((i) => { const req = i.asked ?? requested; return i.markets.length > 0 && i.markets.length < req.length; }).length;
+  const line = t(`results:matchBasis.${key}`, { n, total });
+  return partly > 0 ? `${line} · ${t('results:matchBasis.partlyCount', { count: partly })}` : line;
 }
 
 export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_basis']> }) {
@@ -376,7 +379,7 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
               const service = qAnswerLabel(t, u.card, u.option, 'home:');
               // Logistik: jede Leistung mit ihrem eigenen Land — oder der
               // Auskunft, dass es offen ist bzw. die Strecke nicht pruefbar.
-              if (u.route && u.from?.length && u.to?.length) return t('matchBasis.unverifiedRouteFromTo', { service, from: names(u.from), to: names(u.to) });
+              if (u.route && u.routes?.length) return t('matchBasis.unverifiedRoutes', { service, routes: u.routes.map((r) => `${names([r.from])} → ${names([r.to])}`).join('; ') });
               if (u.route) return t('matchBasis.unverifiedRoute', { service });
               if (u.country_open) return t('matchBasis.unverifiedCountryOpen', { service });
               return u.countries?.length ? t('matchBasis.unverifiedIn', { service, countries: names(u.countries) }) : service;

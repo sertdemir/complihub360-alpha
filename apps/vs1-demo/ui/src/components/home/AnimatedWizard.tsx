@@ -35,7 +35,8 @@ import { isCountryCode, countryName } from '../../lib/countries';
 import { isKnownCountry, storageQuestionsFor, vatQuestionsFor, STORAGE_RULES } from '@complihub/compliance-engine';
 import { rulePreviewEnabled } from '../../lib/rulePreview';
 import { track } from '../../lib/analytics';
-import { domainCard, domainStepsFor, isQStep, qAnswerId, qAnswerLabel, qCopyId, qStep, qTitle, selectionOfDomainAnswers, type QStep } from './wizardDomainCards';
+import { domainCard, domainStepsFor, isQStep, isRouteOption, qAnswerId, qAnswerLabel, qCopyId, qStep, qTitle, routeOf, selectionOfDomainAnswers, type QStep } from './wizardDomainCards';
+import { RouteEditor } from './RouteEditor';
 
 // ─── AnimatedWizard — auto-playing hero key-visual ───────────────────────────
 // A fake cursor moves across the wizard, clicks option cards (they select), then
@@ -494,7 +495,7 @@ const DEMO_FLOW: StepKey[] = ['channels', 'markets', 'domains'];
 /** Die Karten eines Schritts. Die Laenderfragen haengen an den heutigen und
  *  geplanten Maerkten. Wizard und Antworten-Schublade teilen sich diese
  *  Definition. */
-export function stepDefFor(k: StepKey, ownMarkets: string[], plannedMarkets: string[] = []): StepDef {
+export function stepDefFor(k: StepKey, ownMarkets: string[], plannedMarkets: string[] = [], selected: ReadonlySet<string> = new Set()): StepDef {
   switch (k) {
     case 'markets': return MARKETS;
     case 'operations': return OPERATIONS;
@@ -508,7 +509,7 @@ export function stepDefFor(k: StepKey, ownMarkets: string[], plannedMarkets: str
     case 'packaging': return PACKAGING;
     case 'salesPackaging': return SALES_PACKAGING;
     case 'salesPackagingShipping': return SALES_PACKAGING_SHIPPING;
-    default: return isQStep(k) ? domainStep(k, qMarketCodes(ownMarkets, plannedMarkets)) : countryStep(k, ownMarkets, plannedMarkets);
+    default: return isQStep(k) ? domainStep(k, qMarketCodes(ownMarkets, plannedMarkets), selected) : countryStep(k, ownMarkets, plannedMarkets);
   }
 }
 
@@ -533,6 +534,11 @@ export function toggleAnswer(def: StepDef, prev: Set<string>, id: string): Set<s
  *  wizard.steps.q_<ID> und wizard.cards.q_<ID>_<antwort>. */
 /** Fachfrage mit Laenderauswahl (Question Bank "Choose countries"). */
 export const isQCountryStep = (k: string): k is QStep => isQStep(k) && !!domainCard(k)?.countries;
+/** Fachfrage mit gerichteten Strecken (`<frage>:@DE>UK`). */
+export const isQRouteStep = (k: string): boolean => isQStep(k) && !!domainCard(k)?.routes;
+/** Die in einer Streckenfrage gewaehlten Paare, in der Reihenfolge der Eingabe. */
+export const qRoutes = (k: QStep, selected: ReadonlySet<string>): Array<{ from: string; to: string }> =>
+  [...selected].filter((id) => id.startsWith(k + ':@') && isRouteOption(id.slice(k.length + 1))).map((id) => routeOf(id.slice(k.length + 1)));
 /** Die Laendercodes, die als eigene Karte in einer Laender-Fachfrage stehen:
  *  die heutigen und geplanten Maerkte des Nutzers — als Angebot, nie
  *  vorausgewaehlt (Question Bank: "do not assume"). */
@@ -557,7 +563,7 @@ export function applyQCountries(k: QStep, selected: ReadonlySet<string>, marketC
  *  Laender-Fachfrage auch die Laender ohne eigene Karte mit. */
 export function toggleStepAnswer(def: StepDef, prev: Set<string>, id: string): Set<string> {
   const next = toggleAnswer(def, prev, id);
-  if (isQCountryStep(def.key) && def.exclusive?.includes(id) && next.has(id)) {
+  if ((isQCountryStep(def.key) || isQRouteStep(def.key)) && def.exclusive?.includes(id) && next.has(id)) {
     for (const x of prev) if (x.startsWith(def.key + ':@')) next.delete(x);
   }
   return next;
@@ -565,9 +571,19 @@ export function toggleStepAnswer(def: StepDef, prev: Set<string>, id: string): S
 /** Landesname einer Laenderkarte einer Fachfrage als Drawer-/Karten-Id. */
 export const qCountryNameId = (cardId: string): string => { const c = cardId.slice(cardId.indexOf(':@') + 2); return NAME_OF[c] ?? c; };
 
-function domainStep(k: QStep, marketCodes: string[] = []): StepDef {
+function domainStep(k: QStep, marketCodes: string[] = [], selected: ReadonlySet<string> = new Set()): StepDef {
   const card = domainCard(k);
   if (!card) return { rail: 2, key: k, cards: [], picks: [], footerKey: 'next' };
+  // `pick`: nur die bei der genannten Karte gewaehlten Laender, ohne "Weitere".
+  if (card.pick) {
+    const from = qCountryCodes(qStep(card.pick), selected);
+    return {
+      rail: 2, key: k,
+      cards: [...from.map((c) => ({ id: `${k}:@${c}`, key: 'qMarket' })), ...card.options.map((o) => ({ id: qAnswerId(card.id, o), key: `q_${card.copy ?? card.id}_${o}` }))],
+      picks: [], footerKey: 'next', single: card.single,
+      exclusive: card.exclusive.map((o) => qAnswerId(card.id, o)),
+    };
+  }
   return {
     rail: 2,
     key: k,
@@ -991,7 +1007,7 @@ export function AnimatedWizard({
   const stepOf = (k: StepKey): StepDef => {
     if (interactive && k === 'markets') return MARKETS_ASK;
     if (interactive && k === 'domains') return DOMAINS_ASK;
-    return stepDefFor(k, ownMarkets, plannedMarkets);
+    return stepDefFor(k, ownMarkets, plannedMarkets, selected);
   };
   const step = stepOf(isReview ? flow[flow.length - 1] : stepKey);
 
@@ -1216,7 +1232,9 @@ export function AnimatedWizard({
           ? { text: t('wizard.review.notSure'), muted: true }
           // Fachfrage je Thema (J03): in der Uebersicht steht das Thema davor.
           : { text: isQStep(k) ? qAnswerLabel(t, k.slice(2), c.id.slice(c.id.indexOf(':') + 1)) : cardTitle(c) })),
-      ...(isQCountryStep(k)
+      ...(isQRouteStep(k)
+        ? qRoutes(k as QStep, selected).map((r) => ({ text: qAnswerLabel(t, k.slice(2), `@${r.from}>${r.to}`) }))
+        : isQCountryStep(k)
         ? extrasFor(k).map((m) => ({ text: qAnswerLabel(t, k.slice(2), '@' + codeOf(m)) }))
         : def.cards.some((c) => isOthers(c.id) && selected.has(c.id)) ? extrasFor(k).map((m) => ({ text: countryLabel(m) })) : []),
     ];
@@ -1462,6 +1480,18 @@ export function AnimatedWizard({
                   // Sitz (3B) nennt die eigenen Maerkte im Untertitel.
                   t(`wizard.steps.${isQStep(def.key) ? qStep(qCopyId(def.key.slice(2))) : def.key}.subtitle`, { markets: ownMarkets.map(countryLabel).join(', ') }),
                 )}
+              {isQRouteStep(def.key) && interactive && (
+                <RouteEditor
+                  routes={qRoutes(def.key as QStep, selected)}
+                  onAdd={(r) => setSelected((prev) => {
+                    const n = new Set(prev);
+                    n.add(`${def.key}:@${r.from}>${r.to}`);
+                    for (const x of def.exclusive ?? []) n.delete(x);
+                    return n;
+                  })}
+                  onRemove={(r) => setSelected((prev) => { const n = new Set(prev); n.delete(`${def.key}:@${r.from}>${r.to}`); return n; })}
+                />
+              )}
               <div className={'grid ' + (sp ? 'mt-5 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'mt-5 grid-cols-3 gap-3')}>
                 {shown.flatMap((c) => {
                   const others = isOthers(c.id);

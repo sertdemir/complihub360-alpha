@@ -694,14 +694,6 @@
         "titleFor": "{{topic}}: ¿En qué país lo necesita?",
         "subtitle": "Constitución y trámites. Elija uno o varios países. La pregunta se hace para cada servicio por separado; no tomamos el país de otra respuesta."
       },
-      "q_G02_from": {
-        "title": "¿Desde qué país se envía la mercancía?",
-        "subtitle": "Logística y aduanas. Elija uno o varios países de salida. Las rutas previstas también cuentan."
-      },
-      "q_G02_to": {
-        "title": "¿A qué país va la mercancía?",
-        "subtitle": "Logística y aduanas. Elija uno o varios países de destino. La ida y la vuelta son rutas distintas."
-      },
       "q_EX_registration": {
         "title": "¿De qué registro se trata?",
         "subtitle": "EPR y envases. Selección múltiple. Su elección solo indica en qué desea apoyo. No decide si se aplica una obligación."
@@ -713,6 +705,20 @@
       "q_GX_clearance": {
         "title": "¿En qué necesita apoyo para el despacho de aduanas?",
         "subtitle": "Logística y aduanas. Selección múltiple. Su elección solo indica en qué desea apoyo. No decide si se aplica una obligación."
+      },
+      "q_TXL": {
+        "title": "¿Para qué países lo necesita?",
+        "titleFor": "{{topic}}: ¿Para qué países lo necesita?",
+        "subtitle": "Impuestos e IVA. Puede elegir entre los países que indicó para impuestos. No tomamos ninguno automáticamente."
+      },
+      "q_RX_consumer": {
+        "title": "¿Los productos están destinados a consumidores o es probable que también los usen consumidores?",
+        "subtitle": "Cumplimiento de producto. Una respuesta."
+      },
+      "q_G02R": {
+        "title": "¿En qué rutas se envía la mercancía?",
+        "titleFor": "{{topic}}: ¿En qué rutas?",
+        "subtitle": "Logística y aduanas. Una ruta tiene un país de salida y un país de destino. Añada cada ruta por separado; la ida y la vuelta son dos rutas. Las rutas previstas también cuentan."
       }
     },
     "cards": {
@@ -2522,12 +2528,6 @@
       "q_CL_not_sure": {
         "title": "No estoy seguro"
       },
-      "q_G02_from_not_sure": {
-        "title": "No estoy seguro"
-      },
-      "q_G02_to_not_sure": {
-        "title": "No estoy seguro"
-      },
       "q_EX_registration_packaging": {
         "title": "Envases"
       },
@@ -2563,6 +2563,21 @@
         "desc": "Alguien le representa ante la aduana."
       },
       "q_GX_clearance_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_TXL_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_RX_consumer_yes": {
+        "title": "Sí"
+      },
+      "q_RX_consumer_no": {
+        "title": "No"
+      },
+      "q_RX_consumer_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_G02R_not_sure": {
         "title": "No estoy seguro"
       }
     },
@@ -2648,6 +2663,16 @@
       "preview": "Vista de prueba: estas preguntas pertenecen a reglas que aún no están aprobadas.",
       "forCountry": "Pedidos a {{country}}",
       "note": "Estas respuestas solo nos ayudan a formular las comprobaciones de IVA. Si deja una sin responder, la comprobación queda abierta e indica qué falta."
+    },
+    "route": {
+      "from": "País de salida",
+      "to": "País de destino",
+      "choose": "Elija un país",
+      "add": "Añadir ruta",
+      "remove": "Quitar la ruta {{from}} → {{to}}",
+      "same": "El país de salida y el de destino deben ser distintos.",
+      "exists": "Esta ruta ya está en la lista.",
+      "listLabel": "Sus rutas"
     }
   },
   "marketsDrawer": {

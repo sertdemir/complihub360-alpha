@@ -1,5 +1,5 @@
 import { describe, expect, it, test } from 'vitest';
-import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD, namedCountries, uncheckedAttributes, isConfirmedMatch } from '../serviceMatch';
+import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch } from '../serviceMatch';
 import { SERVICE_KEYWORDS } from '../serviceCatalog';
 
 const row = (country: string, code: string) => ({ provider_key: 'p', country_code: country, service_code: code, area_code: code.split('.')[0] });
@@ -236,9 +236,26 @@ describe('Befund auf Beta ed410e4b (12.12.2026): Treffer, "Both", Strecke', () =
     expect(namedCountries(['corporate-structure'], { C01: ['close_a_company'], CL_close_a_company: ['@FR'] })).toEqual({ 'corporate-structure': ['FR'] });
   });
 
-  it('Paket und Fracht tragen Abgangs- und Zielland, bleiben aber ungeprueft', () => {
-    const asks = requestedServices(['logistics-customs'], { G01: ['shipping_freight'], G02_from: ['@CN'], G02_to: ['@DE', 'not_sure'] });
-    expect(asks).toEqual([{ area: 'logistics-customs', card: 'G01', option: 'shipping_freight', code: null, route: true, from: ['CN'], to: ['DE'] }]);
+  it('Strecken sind gerichtete Paare je Leistung: kein Kreuzprodukt, Paket und Fracht getrennt', () => {
+    const asks = requestedServices(['logistics-customs'], {
+      G01: ['shipping_freight'], G04: ['both'],
+      G02_parcel: ['@DE>UK', '@NL>US'], G02_freight: ['@UK>DE', 'not_sure'],
+    });
+    expect(asks).toEqual([
+      { area: 'logistics-customs', card: 'G04', option: 'parcel_courier', code: null, route: true, routes: [{ from: 'DE', to: 'UK' }, { from: 'NL', to: 'US' }] },
+      { area: 'logistics-customs', card: 'G04', option: 'freight', code: null, route: true, routes: [{ from: 'UK', to: 'DE' }] },
+    ]);
+    // DE → US und NL → UK entstehen nicht.
+    const parcel = asks[0].routes!.map((r) => `${r.from}>${r.to}`);
+    expect(parcel).not.toContain('DE>US');
+    expect(parcel).not.toContain('NL>UK');
+  });
+
+  it('ohne genannte Versandart bleibt die Sammelantwort, ohne Strecke', () => {
+    expect(requestedServices(['logistics-customs'], { G01: ['shipping_freight'], G04: ['not_sure'] }))
+      .toEqual([{ area: 'logistics-customs', card: 'G01', option: 'shipping_freight', code: null, route: true }]);
+    expect(requestedServices(['logistics-customs'], { G01: ['shipping_freight'], G04: ['parcel_courier'] }))
+      .toEqual([{ area: 'logistics-customs', card: 'G04', option: 'parcel_courier', code: null, route: true }]);
   });
 
   it('ein Treffer braucht eine bestaetigte Leistung; eine Bereichsfreigabe ist keiner', () => {
@@ -254,5 +271,21 @@ describe('Befund auf Beta ed410e4b (12.12.2026): Treffer, "Both", Strecke', () =
   it('ohne konkret genannte Leistung ist niemand ein Treffer', () => {
     const fit = providerFit([{ provider_key: 'p', country_code: 'GB', area_code: 'marketing-seo', service_code: 'marketing-seo.email' }], ['GB'], ['marketing-seo'], requestedServices(['marketing-seo'], { M01: ['not_sure'] }));
     expect(isConfirmedMatch(fit)).toBe(false);
+  });
+});
+
+describe('Teiltreffer (Fachpruefung, 12.12.2026)', () => {
+  const asks = requestedServices(['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst'] });
+  const row = (country_code: string) => ({ provider_key: 'p', country_code, area_code: 'tax-vat', service_code: 'tax-vat.registrations' });
+  it('in jedem angefragten Land bestaetigt ist vollstaendig, in einem davon ein Teiltreffer', () => {
+    const both = providerFit([row('DE'), row('FR')], ['DE', 'FR'], ['tax-vat'], asks);
+    const one = providerFit([row('DE')], ['DE', 'FR'], ['tax-vat'], asks);
+    expect([isConfirmedMatch(both), isFullMatch(both, ['DE', 'FR'])]).toEqual([true, true]);
+    expect([isConfirmedMatch(one), isFullMatch(one, ['DE', 'FR'])]).toEqual([true, false]);
+  });
+  it('eine ungepruefte genannte Leistung verhindert den vollstaendigen Treffer', () => {
+    const mixed = requestedServices(['tax-vat'], { T01: ['tax_registration', 'review_and_advice'], T03: ['vat_gst'] });
+    const fit = providerFit([row('DE')], ['DE'], ['tax-vat'], mixed);
+    expect([isConfirmedMatch(fit), isFullMatch(fit, ['DE'])]).toEqual([true, false]);
   });
 });

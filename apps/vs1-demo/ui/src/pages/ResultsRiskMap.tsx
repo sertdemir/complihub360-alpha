@@ -882,8 +882,11 @@ export function ResultsRiskMap() {
   // — nicht zu einer allgemeinen Frage. Erst wenn sie beantwortet sind, steht
   // dort wieder der Hinweis, welche allgemeine Antwort Pflichten klaert.
   const domainAnswers = (searchData.query?.details as { domainAnswers?: Record<string, string[]> } | undefined)?.domainAnswers;
-  const serviceOpen = openDomainSteps(searchData.query?.categories, domainAnswers);
-  const supportAreas = answeredDomainSteps(searchData.query?.categories, domainAnswers);
+  // Allgemeine Antworten, die eine Fachfrage ersetzen (GPSR: Kundengruppe).
+  const customerFact = (searchData.query?.details as { customers?: string } | undefined)?.customers;
+  const domainFacts = customerFact ? [`cu:${customerFact}`] : [];
+  const serviceOpen = openDomainSteps(searchData.query?.categories, domainAnswers, domainFacts);
+  const supportAreas = answeredDomainSteps(searchData.query?.categories, domainAnswers, domainFacts);
   const areaInfo: AreaHint[] = [
     ...serviceOpen.map((s) => ({ area: s.area, count: s.open.length, step: s.open[0], kind: 'service' as const })),
     ...factHints.filter((h) => !serviceOpen.some((s) => s.area === h.area)),

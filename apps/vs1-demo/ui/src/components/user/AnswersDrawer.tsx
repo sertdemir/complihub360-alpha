@@ -121,7 +121,7 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
   const own = ownMarketsOf(selected, extra);
   const initialOwn = useMemo(() => ownMarketsOf(initial.selected, initial.extraMarkets), [initial]);
   const planned = plannedMarketsOf(selected, countryExtras.expand);
-  const defOf = (k: StepKey): StepDef => stepDefFor(k, own, planned);
+  const defOf = (k: StepKey): StepDef => stepDefFor(k, own, planned, selected);
   const qCodes = qMarketCodes(own, planned);
 
   /** Die gewaehlten Antworten eines Schritts, als Ids (Laender mit Praefix). */
@@ -129,7 +129,7 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
     const ids = isCountryStep(k)
       ? [...sel].filter((id) => id.startsWith(COUNTRY_PREFIX[k]))
       : isQCountryStep(k) ? [...sel].filter((id) => id.startsWith(k + ':'))
-      : stepDefFor(k, ownMarkets, plannedMarketsOf(sel, countryExtras.expand)).cards.map((c) => c.id).filter((id) => sel.has(id));
+      : stepDefFor(k, ownMarkets, plannedMarketsOf(sel, countryExtras.expand), sel).cards.map((c) => c.id).filter((id) => sel.has(id));
     return new Set(ids);
   };
   const extrasOf = (k: StepKey, ex: string[], cx: CountryExtras) => (k === 'markets' ? ex : isCountryStep(k) ? cx[k] : []);

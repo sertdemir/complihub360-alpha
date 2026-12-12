@@ -694,14 +694,6 @@
         "titleFor": "{{topic}}: In which country do you need this?",
         "subtitle": "Company Setup & Filings. Choose one or more countries. This is asked for each service on its own; we do not carry a country over from another answer."
       },
-      "q_G02_from": {
-        "title": "Which country are the goods shipped from?",
-        "subtitle": "Logistics & Customs. Choose one or more departure countries. Planned routes count too."
-      },
-      "q_G02_to": {
-        "title": "Which country are the goods going to?",
-        "subtitle": "Logistics & Customs. Choose one or more destination countries. Outbound and return are separate routes."
-      },
       "q_EX_registration": {
         "title": "Which registration is this about?",
         "subtitle": "EPR & Packaging. Choose all that apply. Your choice only says what you want support with. It does not decide whether an obligation applies."
@@ -713,6 +705,20 @@
       "q_GX_clearance": {
         "title": "What do you need support with for customs clearance?",
         "subtitle": "Logistics & Customs. Choose all that apply. Your choice only says what you want support with. It does not decide whether an obligation applies."
+      },
+      "q_TXL": {
+        "title": "For which countries do you need this?",
+        "titleFor": "{{topic}}: For which countries do you need this?",
+        "subtitle": "Tax & VAT. You can choose from the countries you named for tax. We do not carry any over automatically."
+      },
+      "q_RX_consumer": {
+        "title": "Are the products intended for consumers, or likely to be used by consumers as well?",
+        "subtitle": "Product Compliance. Choose one."
+      },
+      "q_G02R": {
+        "title": "On which routes are the goods shipped?",
+        "titleFor": "{{topic}}: On which routes?",
+        "subtitle": "Logistics & Customs. A route has a departure country and a destination country. Add each route on its own; outbound and return are two routes. Planned routes count too."
       }
     },
     "cards": {
@@ -2522,12 +2528,6 @@
       "q_CL_not_sure": {
         "title": "Not sure"
       },
-      "q_G02_from_not_sure": {
-        "title": "Not sure"
-      },
-      "q_G02_to_not_sure": {
-        "title": "Not sure"
-      },
       "q_EX_registration_packaging": {
         "title": "Packaging"
       },
@@ -2563,6 +2563,21 @@
         "desc": "Someone represents you before customs."
       },
       "q_GX_clearance_not_sure": {
+        "title": "Not sure"
+      },
+      "q_TXL_not_sure": {
+        "title": "Not sure"
+      },
+      "q_RX_consumer_yes": {
+        "title": "Yes"
+      },
+      "q_RX_consumer_no": {
+        "title": "No"
+      },
+      "q_RX_consumer_not_sure": {
+        "title": "Not sure"
+      },
+      "q_G02R_not_sure": {
         "title": "Not sure"
       }
     },
@@ -2648,6 +2663,16 @@
       "preview": "Test view: these questions belong to rules that are not released yet.",
       "forCountry": "Orders to {{country}}",
       "note": "These answers only help us word the VAT checks. If you leave one open, the check stays open and says what is missing."
+    },
+    "route": {
+      "from": "Departure country",
+      "to": "Destination country",
+      "choose": "Choose a country",
+      "add": "Add route",
+      "remove": "Remove route {{from}} → {{to}}",
+      "same": "Departure and destination must be different countries.",
+      "exists": "This route is already in the list.",
+      "listLabel": "Your routes"
     }
   },
   "marketsDrawer": {

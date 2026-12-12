@@ -34,10 +34,20 @@ export type DomainArea =
 
 /** Eine Laenderantwort einer Laenderfrage: `@` und der Laendercode. */
 export const isCountryOption = (o: string): boolean => /^@[A-Z]{2}$/.test(o);
+/** Eine gerichtete Strecke als Antwort: `@DE>UK` (Abgang → Ziel). */
+export const isRouteOption = (o: string): boolean => /^@[A-Z]{2}>[A-Z]{2}$/.test(o);
+export const routeOf = (o: string): { from: string; to: string } => ({ from: o.slice(1, 3), to: o.slice(4, 6) });
 
 /** `country`: erfuellt, sobald bei `card` (einer Laenderfrage) ein Land gewaehlt ist. */
 /** `eu`: erfuellt, sobald bei `card` ein EU-Mitgliedstaat gewaehlt ist. */
-export type DomainCondition = { card: string; any: readonly string[]; country?: true; eu?: true };
+export type DomainCondition = {
+  card: string; any: readonly string[]; country?: true; eu?: true;
+  /** Erfuellt erst, wenn bei der Karte mindestens so viele Laender stehen. */
+  atLeast?: number;
+  /** Zusaetzlich muss eine dieser allgemeinen Antworten gewaehlt sein
+   *  (Ids des Wizards, z. B. `cu:consumers`). */
+  fact?: readonly string[];
+};
 
 export type DomainCard = {
   /** Frage-ID der Question Bank. */
@@ -61,8 +71,16 @@ export type DomainCard = {
   /** Laenderfrage: neben `options` (Antworten ohne Land) sind Laender waehlbar,
    *  gespeichert als `@<Code>` (z. B. `@DE`). */
   countries?: true;
+  /** Streckenfrage: Antworten sind gerichtete Paare (`@DE>UK`). */
+  routes?: true;
   /** Zusatzfrage ausserhalb der Question Bank (Vorgabe der Fachpruefung). */
   extra?: true;
+  /** Laenderfrage, die nur die bei dieser Karte gewaehlten Laender anbietet
+   *  (keine freie Auswahl, nichts vorausgewaehlt). */
+  pick?: string;
+  /** Die Frage entfaellt, wenn eine dieser allgemeinen Antworten gewaehlt ist
+   *  — die Antwort steht dann schon fest und wird wiederverwendet. */
+  unlessFact?: readonly string[];
   /** Frage-ID, deren Texte diese Karte nutzt (J03 je Rechtsthema). */
   copy?: string;
   /** Die Antwort, fuer die diese Karte gefragt wird; der Titel nennt sie. */
@@ -83,6 +101,11 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   // fuehrt zu einem vorhandenen Leistungscode, zu dem bisher keine Karte fuehrte.
   // Die Antwort erfasst den Unterstuetzungsbedarf und loest keine Pflicht aus.
   { id: 'TX_schemes', area: 'tax-vat', single: false, options: ['union_oss', 'ioss', 'fiscal_representation', 'threshold_monitoring', 'none_of_these', 'not_sure'], exclusive: ['none_of_these', 'not_sure'], when: { card: 'T03', any: ['vat_gst'] }, extra: true },
+  // Land je Leistung (Fachpruefung, 12.12.2026): stehen bei T02 mehrere
+  // Laender, bestaetigt der Nutzer je Leistung, fuer welche er sie braucht.
+  // Angeboten werden nur die T02-Laender; uebernommen wird keines.
+  { id: 'TXL_fiscal_representation', area: 'tax-vat', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'TX_schemes', any: ['fiscal_representation'] }, also: { card: 'T02', any: [], atLeast: 2 }, countries: true, pick: 'T02', extra: true, copy: 'TXL', topic: { card: 'TX_schemes', option: 'fiscal_representation' } },
+  { id: 'TXL_threshold_monitoring', area: 'tax-vat', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'TX_schemes', any: ['threshold_monitoring'] }, also: { card: 'T02', any: [], atLeast: 2 }, countries: true, pick: 'T02', extra: true, copy: 'TXL', topic: { card: 'TX_schemes', option: 'threshold_monitoring' } },
   { id: 'T09', area: 'tax-vat', single: false, options: ['no_employees_yet', 'not_sure'], exclusive: ['no_employees_yet', 'not_sure'], when: { card: 'T03', any: ['payroll_taxes'] }, countries: true },
   { id: 'T05', area: 'tax-vat', single: false, options: ['upcoming_returns', 'overdue_returns', 'correcting_past_returns', 'not_sure'], exclusive: ['not_sure'], when: { card: 'T01', any: ['returns_and_ongoing_support'] } },
   { id: 'T06', area: 'tax-vat', single: false, options: ['authority_notice', 'audit_or_investigation', 'penalty_or_payment_issue', 'registration_or_filing_issue', 'delayed_refund', 'not_sure'], exclusive: ['not_sure'], when: { card: 'T01', any: ['notice_or_existing_issue'] } },
@@ -154,7 +177,12 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   // Die Antwort erfasst den Unterstuetzungsbedarf und loest keine Pflicht aus.
   // Nur, wenn bei R03 ein EU-Land gewaehlt ist; dass es um Verbraucherprodukte
   // geht, sagt der Fragetext.
-  { id: 'RX_gpsr', area: 'product-compliance', single: true, options: ['yes', 'no', 'not_sure'], exclusive: [], when: { card: 'R03', any: [], eu: true }, extra: true },
+  // GPSR (Fachpruefung, 12.12.2026): ein EU-Land allein reicht nicht. Steht
+  // aus der Kundengruppe fest, dass an Verbraucher verkauft wird, gilt das;
+  // sonst klaert eine Vorfrage die Verbrauchernutzung. "Nicht sicher" fuehrt
+  // nicht zur GPSR-Frage.
+  { id: 'RX_consumer', area: 'product-compliance', single: true, options: ['yes', 'no', 'not_sure'], exclusive: [], when: { card: 'R03', any: [], eu: true }, unlessFact: ['cu:consumers', 'cu:both'], extra: true },
+  { id: 'RX_gpsr', area: 'product-compliance', single: true, options: ['yes', 'no', 'not_sure'], exclusive: [], when: [{ card: 'RX_consumer', any: ['yes'] }, { card: 'R03', any: [], eu: true, fact: ['cu:consumers', 'cu:both'] }], extra: true },
   { id: 'R04', area: 'product-compliance', single: false, options: ['sell_other_brands', 'sell_under_our_own_brand', 'manufacture_products', 'source_products_from_another_country', 'not_sure'], exclusive: ['not_sure'], when: { card: 'R01', any: ['review_and_advice', 'testing_certification_and_approvals', 'product_registrations_and_compliance_documents', 'labels_warnings_and_instructions', 'responsible_person_local_representative', 'product_issue_notice_or_recall'] } },
   { id: 'R05', area: 'product-compliance', single: true, options: ['all_of_them', 'some_of_them', 'none_of_them', 'not_sure'], exclusive: [], when: { card: 'R01', any: ['review_and_advice', 'testing_certification_and_approvals', 'product_registrations_and_compliance_documents', 'labels_warnings_and_instructions', 'responsible_person_local_representative', 'product_issue_notice_or_recall'] } },
   { id: 'R10', area: 'product-compliance', single: false, options: ['safety_concern_or_reported_incident', 'authority_notice_or_investigation', 'marketplace_compliance_request_or_restriction', 'withdrawal_or_recall', 'another_product_issue', 'not_sure'], exclusive: ['not_sure'], when: { card: 'R01', any: ['product_issue_notice_or_recall'] } },
@@ -173,11 +201,12 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   { id: 'G03', area: 'logistics-customs', single: true, options: ['one_off_shipment', 'recurring_shipments', 'both', 'not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['customs_clearance', 'shipping_freight'] } },
   { id: 'G04', area: 'logistics-customs', single: true, options: ['parcel_courier', 'freight', 'both', 'not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['shipping_freight'] } },
   { id: 'G05', area: 'logistics-customs', single: false, options: ['air', 'sea', 'ground', 'rail', 'need_advice_on_transport'], exclusive: ['need_advice_on_transport'], when: { card: 'G04', any: ['freight', 'both'] } },
-  // Strecke fuer Paket und Fracht (G02 der Question Bank als zwei
-  // Laenderfragen): Herkunft und Ziel. Anbieter hinterlegen Strecken noch
+  // Strecken (G02 der Question Bank, Vorgabe der Fachpruefung 12.12.2026):
+  // gerichtete Paare Abgang → Ziel, mehrere je Anfrage, getrennt fuer Paket
+  // und Fracht. Gespeichert als `@DE>UK`. Anbieter hinterlegen Strecken noch
   // nicht — die Angabe wird gezeigt, nie als bestaetigt gewertet.
-  { id: 'G02_from', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['shipping_freight'] }, countries: true, extra: true },
-  { id: 'G02_to', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['shipping_freight'] }, countries: true, extra: true },
+  { id: 'G02_parcel', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G04', any: ['parcel_courier', 'both'] }, routes: true, extra: true, copy: 'G02R', topic: { card: 'G04', option: 'parcel_courier' } },
+  { id: 'G02_freight', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G04', any: ['freight', 'both'] }, routes: true, extra: true, copy: 'G02R', topic: { card: 'G04', option: 'freight' } },
   { id: 'G06', area: 'logistics-customs', single: false, options: ['storage', 'order_fulfillment', 'marketplace_preparation', 'returns_handling', 'not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['warehousing_fulfillment'] } },
   { id: 'G07', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['warehousing_fulfillment'] }, countries: true },
   // Land je Logistikleistung (Vorgabe der Fachpruefung, 12.12.2026): G07 bleibt
@@ -280,8 +309,11 @@ export function qTitle(t: Translate, id: string, ns = '', selected?: ReadonlySet
  *  damit gleiche Antworten zweier Themen unterscheidbar bleiben. */
 export function qAnswerLabel(t: Translate, id: string, option: string, ns = ''): string {
   const card = BY_ID.get(id);
-  const answer = isCountryOption(option)
-    ? countryName(option.slice(1), i18n.resolvedLanguage || 'en')
+  const lang = i18n.resolvedLanguage || 'en';
+  const answer = isRouteOption(option)
+    ? `${countryName(routeOf(option).from, lang)} → ${countryName(routeOf(option).to, lang)}`
+    : isCountryOption(option)
+    ? countryName(option.slice(1), lang)
     : t(`${ns}wizard.cards.q_${card?.copy ?? id}_${option}.title`);
   if (!card?.topic) return answer;
   return t(`${ns}wizard.review.topicAnswer`, { topic: t(`${ns}wizard.cards.q_${card.topic.card}_${card.topic.option}.title`), answer });
@@ -302,9 +334,14 @@ export function domainStepsFor(area: string, selected: ReadonlySet<string>): QSt
   for (const c of DOMAIN_CARDS) {
     if (c.area !== area) continue;
     const ws = conditionsOf(c);
-    const holds = (w: DomainCondition) => asked.has(w.card) && (w.any.some((o) => selected.has(qAnswerId(w.card, o)))
-      || (!!w.country && [...selected].some((id) => id.startsWith(qAnswerId(w.card, '@'))))
-      || (!!w.eu && [...selected].some((id) => id.startsWith(qAnswerId(w.card, '@')) && EU27.has(id.slice(qAnswerId(w.card, '@').length)))));
+    const codesAt = (card: string) => { const pre = qAnswerId(card, '@'); return [...selected].filter((id) => id.startsWith(pre)).map((id) => id.slice(pre.length)); };
+    const holds = (w: DomainCondition) => asked.has(w.card)
+      && (!w.fact || w.fact.some((f) => selected.has(f)))
+      && (w.any.some((o) => selected.has(qAnswerId(w.card, o)))
+        || (!!w.country && codesAt(w.card).length > 0)
+        || (!!w.atLeast && codesAt(w.card).length >= w.atLeast)
+        || (!!w.eu && codesAt(w.card).some((code) => EU27.has(code))));
+    if (c.unlessFact?.some((f) => selected.has(f))) continue;
     if ((!ws.length || ws.some(holds)) && (!c.also || holds(c.also))) asked.add(c.id);
   }
   return [...asked].map(qStep);
@@ -316,7 +353,7 @@ export function selectionOfDomainAnswers(answers: Record<string, string[]> | und
   for (const [id, values] of Object.entries(answers ?? {})) {
     const card = BY_ID.get(id);
     if (!card || !Array.isArray(values)) continue;
-    for (const v of values) if (card.options.includes(v) || (card.countries && isCountryOption(v))) out.add(qAnswerId(id, v));
+    for (const v of values) if (card.options.includes(v) || (card.countries && isCountryOption(v)) || (card.routes && isRouteOption(v))) out.add(qAnswerId(id, v));
   }
   // Bis Build 1 gab es J03 einmal fuer alle Themen. Eine so gespeicherte
   // Antwort gilt fuer jedes gewaehlte Thema weiter, soweit sie dort zulaessig
@@ -338,15 +375,16 @@ export function selectionOfDomainAnswers(answers: Record<string, string[]> | und
  *  Laender (`@Code`), dann die Antworten ohne Land. */
 function pickedOptions(card: DomainCard, selected: ReadonlySet<string>): string[] {
   const pre = qAnswerId(card.id, '@');
-  const countries = card.countries ? [...selected].filter((id) => id.startsWith(pre)).map((id) => id.slice(pre.length - 1)) : [];
+  const countries = card.countries || card.routes ? [...selected].filter((id) => id.startsWith(pre)).map((id) => id.slice(pre.length - 1)) : [];
   return [...countries, ...card.options.filter((o) => selected.has(qAnswerId(card.id, o)))];
 }
 
 export function openDomainSteps(
   categories: readonly string[] | undefined,
   answers: Record<string, string[]> | undefined,
+  facts: readonly string[] = [],
 ): Array<{ area: string; open: QStep[] }> {
-  const selected = selectionOfDomainAnswers(answers);
+  const selected = new Set([...selectionOfDomainAnswers(answers), ...facts]);
   const out: Array<{ area: string; open: QStep[] }> = [];
   for (const area of categories ?? []) {
     const open = domainStepsFor(area, selected).filter((k) => {
@@ -362,8 +400,9 @@ export function openDomainSteps(
 export function answeredDomainSteps(
   categories: readonly string[] | undefined,
   answers: Record<string, string[]> | undefined,
+  facts: readonly string[] = [],
 ): Array<{ area: string; cards: Array<{ id: string; options: string[] }> }> {
-  const selected = selectionOfDomainAnswers(answers);
+  const selected = new Set([...selectionOfDomainAnswers(answers), ...facts]);
   const out: Array<{ area: string; cards: Array<{ id: string; options: string[] }> }> = [];
   for (const area of categories ?? []) {
     const cards = domainStepsFor(area, selected)

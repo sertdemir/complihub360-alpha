@@ -55,7 +55,13 @@ export function ProviderStateHead({ summary, variant = 'account', onClarify }: {
 }) {
   const { t } = useTranslation(['common', 'results']);
   const matched = summary.state === 'confirmed' || summary.state === 'legacy';
-  const key = summary.confirmed === 1 ? 'oneProviderMatch' : 'multipleProviderMatches';
+  const key = summary.full === 1 ? 'oneProviderMatch' : 'multipleProviderMatches';
+  // Teiltreffer stehen getrennt von vollstaendigen Treffern (Fachpruefung,
+  // 12.12.2026): "1 vollstaendiger Treffer · 2 Teiltreffer".
+  const onlyPartial = summary.state === 'confirmed' && summary.full === 0;
+  const eyebrow = summary.state === 'legacy' ? t('results:partners.eyebrow', { count: summary.confirmed })
+    : [summary.full > 0 ? t('results:partners.eyebrowFull', { count: summary.full }) : null,
+       summary.partial > 0 ? t('results:partners.eyebrowPartial', { count: summary.partial }) : null].filter(Boolean).join(' · ');
   const guest = variant === 'guest';
   // Beta-Befund 12.12.2026: gezaehlt werden nur bestaetigte Treffer. Wer nur
   // fuer den Bereich freigegeben ist, steht als Option da — mit eigenem Kopf,
@@ -63,13 +69,13 @@ export function ProviderStateHead({ summary, variant = 'account', onClarify }: {
   return (
     <div className={guest ? 'max-w-[720px]' : 'flex flex-col gap-2 px-0.5 pb-1'} data-testid="match-head" data-state={summary.state}>
       <span className={`text-body-2xs font-semibold uppercase tracking-[0.14em] ${guest ? 'text-fg-brand' : 'text-fg-tertiary'}`}>
-        {matched ? t('results:partners.eyebrow', { count: summary.confirmed }) : t('results:partners.eyebrowArea', { count: summary.options })}
+        {matched ? eyebrow : t('results:partners.eyebrowArea', { count: summary.options })}
       </span>
       <h2 className={guest ? 'mt-2 font-copy text-[1.75rem] font-bold leading-tight text-fg' : 'font-copy text-[20px] font-bold leading-[1.22] text-fg'}>
-        {matched ? t(`common:states.${key}.heading`) : t(`results:partners.state.${summary.state}.heading`)}
+        {onlyPartial ? t('results:partners.state.partial.heading') : matched ? t(`common:states.${key}.heading`) : t(`results:partners.state.${summary.state}.heading`)}
       </h2>
       <p className={guest ? 'mt-1.5 text-body-sm leading-relaxed text-fg-secondary' : 'text-body-xs leading-[1.5] text-fg-secondary'}>
-        {matched ? t(`common:states.${key}.message`) : t(`results:partners.state.${summary.state}.message`)}
+        {onlyPartial ? t('results:partners.state.partial.message') : matched ? t(`common:states.${key}.message`) : t(`results:partners.state.${summary.state}.message`)}
       </p>
       {summary.state === 'confirmed' && summary.options > 0 && (
         <p data-testid="match-head-options" className={`${guest ? 'mt-1.5 text-body-sm' : 'text-body-xs'} leading-[1.5] text-fg-secondary`}>

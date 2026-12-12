@@ -105,9 +105,17 @@
         "heading": "Sagen Sie uns, wobei Sie Unterstützung brauchen",
         "message": "Sie haben noch keine konkrete Leistung genannt. Bis dahin zeigen wir Verified Provider, die für den Bereich freigegeben sind, keine Treffer.",
         "cta": "Leistung nennen"
+      },
+      "partial": {
+        "heading": "Diese Verified Provider decken einen Teil Ihrer Anfrage ab",
+        "message": "Auf jeder Karte steht, welches Land bestätigt ist und welches offen bleibt. Noch kein Verified Provider hat alles bestätigt, was Sie angefragt haben."
       }
     },
-    "unlockCtaArea": "Diese Verified Provider mit kostenlosem Konto ansehen"
+    "unlockCtaArea": "Diese Verified Provider mit kostenlosem Konto ansehen",
+    "eyebrowFull_one": "{{count}} vollständiger Treffer",
+    "eyebrowFull_other": "{{count}} vollständige Treffer",
+    "eyebrowPartial_one": "{{count}} Teiltreffer",
+    "eyebrowPartial_other": "{{count}} Teiltreffer"
   },
   "cta": {
     "title": "Karte speichern. Treffer behalten.",
@@ -357,7 +365,9 @@
     "unverifiedRoute": "{{service}} (Strecke nicht geprüft)",
     "uncheckedTitle": "Angaben, die wir nicht prüfen können",
     "uncheckedSub": "Diese Angaben hinterlegen Fachpersonen bei uns nicht, deshalb können wir sie nicht prüfen. Eine bestätigte Leistung sagt darüber nichts. Klären Sie das im ersten Gespräch.",
-    "unverifiedRouteFromTo": "{{service}}, von {{from}} nach {{to}} (Strecke nicht geprüft)"
+    "partlyCount_one": "{{count}} teilweise bestätigt",
+    "partlyCount_other": "{{count}} teilweise bestätigt",
+    "unverifiedRoutes": "{{service}}: {{routes}} (Strecke nicht geprüft)"
   },
   "snapshot": {
     "fallbackTitle": "Ihre Risk Map",

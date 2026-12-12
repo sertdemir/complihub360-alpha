@@ -694,14 +694,6 @@
         "titleFor": "{{topic}}: In welchem Land brauchen Sie das?",
         "subtitle": "Gründung & Meldungen. Wählen Sie ein oder mehrere Länder. Die Frage kommt für jede Leistung einzeln; wir übernehmen kein Land aus einer anderen Antwort."
       },
-      "q_G02_from": {
-        "title": "Aus welchem Land werden die Waren versendet?",
-        "subtitle": "Logistik & Zoll. Wählen Sie ein oder mehrere Abgangsländer. Geplante Strecken zählen auch."
-      },
-      "q_G02_to": {
-        "title": "In welches Land gehen die Waren?",
-        "subtitle": "Logistik & Zoll. Wählen Sie ein oder mehrere Zielländer. Hin- und Rückrichtung sind getrennte Strecken."
-      },
       "q_EX_registration": {
         "title": "Um welche Registrierung geht es?",
         "subtitle": "EPR & Verpackung. Mehrfachauswahl. Die Auswahl sagt nur, wobei Sie Unterstützung möchten. Ob eine Pflicht gilt, entscheidet sie nicht."
@@ -713,6 +705,20 @@
       "q_GX_clearance": {
         "title": "Wobei brauchen Sie Unterstützung bei der Zollabfertigung?",
         "subtitle": "Logistik & Zoll. Mehrfachauswahl. Die Auswahl sagt nur, wobei Sie Unterstützung möchten. Ob eine Pflicht gilt, entscheidet sie nicht."
+      },
+      "q_TXL": {
+        "title": "Für welche Länder brauchen Sie das?",
+        "titleFor": "{{topic}}: Für welche Länder brauchen Sie das?",
+        "subtitle": "Steuern & USt. Zur Auswahl stehen die Länder, die Sie für Steuern genannt haben. Wir übernehmen keines automatisch."
+      },
+      "q_RX_consumer": {
+        "title": "Sind die Produkte für Verbraucher bestimmt oder werden sie voraussichtlich auch von Verbrauchern genutzt?",
+        "subtitle": "Produkt-Compliance. Eine Antwort."
+      },
+      "q_G02R": {
+        "title": "Auf welchen Strecken werden die Waren versendet?",
+        "titleFor": "{{topic}}: Auf welchen Strecken?",
+        "subtitle": "Logistik & Zoll. Eine Strecke hat ein Abgangsland und ein Zielland. Fügen Sie jede Strecke einzeln hinzu; Hin- und Rückrichtung sind zwei Strecken. Geplante Strecken zählen auch."
       }
     },
     "cards": {
@@ -2522,12 +2528,6 @@
       "q_CL_not_sure": {
         "title": "Nicht sicher"
       },
-      "q_G02_from_not_sure": {
-        "title": "Nicht sicher"
-      },
-      "q_G02_to_not_sure": {
-        "title": "Nicht sicher"
-      },
       "q_EX_registration_packaging": {
         "title": "Verpackungen"
       },
@@ -2563,6 +2563,21 @@
         "desc": "Jemand vertritt Sie gegenüber dem Zoll."
       },
       "q_GX_clearance_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_TXL_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_RX_consumer_yes": {
+        "title": "Ja"
+      },
+      "q_RX_consumer_no": {
+        "title": "Nein"
+      },
+      "q_RX_consumer_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_G02R_not_sure": {
         "title": "Nicht sicher"
       }
     },
@@ -2648,6 +2663,16 @@
       "preview": "Testansicht: Diese Fragen gehören zu Regeln, die noch nicht freigegeben sind.",
       "forCountry": "Bestellungen nach {{country}}",
       "note": "Diese Antworten helfen uns nur, die Umsatzsteuer-Prüfpunkte zu formulieren. Wenn Sie eine offen lassen, bleibt der Prüfpunkt offen und nennt, was fehlt."
+    },
+    "route": {
+      "from": "Abgangsland",
+      "to": "Zielland",
+      "choose": "Land wählen",
+      "add": "Strecke hinzufügen",
+      "remove": "Strecke {{from}} → {{to}} entfernen",
+      "same": "Abgangs- und Zielland müssen verschieden sein.",
+      "exists": "Diese Strecke steht schon in der Liste.",
+      "listLabel": "Ihre Strecken"
     }
   },
   "marketsDrawer": {

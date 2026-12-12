@@ -224,9 +224,19 @@ describe('ResultsRiskMap provider teaser', () => {
       laws: [law({ id: 'vat', title: 'VAT return' })],
     });
     renderPage();
-    expect(await screen.findByText(/partners\.eyebrow#1$/)).toBeInTheDocument();
+    expect(await screen.findByText(/partners\.eyebrowFull#1$/)).toBeInTheDocument();
     expect(screen.getByTestId('match-head')).toHaveAttribute('data-state', 'confirmed');
     expect(screen.getByTestId('match-head-options')).toHaveTextContent('partners.others#2');
+  });
+
+  it('shows full and partial matches separately', async () => {
+    const basis = (markets: string[]) => ({ country: 'DE', country_covered: true, domains_requested: ['tax-vat'], domains_matched: ['tax-vat'], markets_requested: ['DE', 'FR'], markets_covered: ['DE'], items: [{ kind: 'service' as const, area: 'tax-vat', card: 'T01', option: 'tax_registration', markets }], unverified: [] });
+    runSearch.mockResolvedValue({
+      providers: [{ ...prov('a', 100), match_basis: basis(['DE', 'FR']) }, { ...prov('b', 60), match_basis: basis(['DE']) }, { ...prov('c', 60), match_basis: basis(['FR']) }],
+      laws: [law({ id: 'vat', title: 'VAT return' })],
+    });
+    renderPage();
+    expect(await screen.findByText(/partners\.eyebrowFull#1 · .*partners\.eyebrowPartial#2$/)).toBeInTheDocument();
   });
 
   it('names no match when nobody confirmed the requested service', async () => {
