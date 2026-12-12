@@ -29,6 +29,7 @@ import {
 } from '../../api/application';
 import { cn } from '../../lib/utils';
 import { TaxIdForm } from '../../components/provider/TaxIdForm';
+import { ServiceDetails } from './ServiceDetails';
 import { activeSinceMax, parseActiveSince } from '../../lib/activeSince';
 
 // Speicherfehler ohne Server-Text (Punkt 2, Wahl L1 · C3): Zuordnung in
@@ -691,6 +692,7 @@ function ServiceCard({ service: s, changes, expanded, onToggle, onChanged }: { s
               )}
             </>
           )}
+          <ServiceDetails service={s} onChanged={onChanged} />
           {/* Fuenf feste Spalten (~700 px): auf schmalen Bildschirmen scrollt die
               Tabelle in ihrem Kasten, statt die Seite aufzuziehen. */}
           <div className="overflow-x-auto rounded-md border border-stroke-subtle">

@@ -980,7 +980,14 @@
         "required_user_documents": "Gerekli belgeler",
         "uses_subcontractors": "Alt yükleniciler",
         "service_name": "Hizmet adı",
-        "description": "Açıklama"
+        "description": "Açıklama",
+        "actions": "Faaliyetler",
+        "people_groups": "Kişi grupları",
+        "document_types": "Belge türleri",
+        "product_groups": "Ürün grupları",
+        "subtopics": "Alt alanlar",
+        "delivery_modes": "Uygulama şekli",
+        "transport_modes": "Taşıma türleri"
       },
       "whenLabel": "Değişiklik ne zaman geçerli olsun?",
       "whenNow": "Hemen",
@@ -1032,6 +1039,25 @@
       "countryError": "Lütfen düzenleyen ülkenin iki harfli kodunu girin; örneğin DE, TR veya US.",
       "numberError": "Lütfen numaranın tamamını girin.",
       "sendError": "Gönderilemedi. Hiçbir şey kaydedilmedi. Lütfen yeniden deneyin."
+    },
+    "details": {
+      "title": "Bu hizmetle neleri üstleniyorsunuz",
+      "sub": "Yalnızca bu hizmette gerçekten üstlendiklerinizi seçin. Bu bilgileri, talepleri eşleştirmek için kullanmadan önce inceleriz.",
+      "edit": "Bilgileri düzenle",
+      "save": "Kaydet",
+      "none": "Henüz bir şey belirtilmedi",
+      "failed": "Bilgiler kaydedilemedi. Lütfen tekrar deneyin.",
+      "loadFailed": "Seçenekler yüklenemedi.",
+      "retry": "Yeniden yükle",
+      "field": {
+        "actions": "Faaliyetler",
+        "people_groups": "Kişi grupları",
+        "document_types": "Belge türleri",
+        "product_groups": "Ürün grupları",
+        "subtopics": "Alt alanlar",
+        "delivery_modes": "Uygulama şekli",
+        "transport_modes": "Taşıma türleri"
+      }
     }
   },
   "verification": {

@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { structuredLog } from '@complihub360/types';
+import { DETAIL_SPECS } from './serviceDetails.js';
 
 // ─── Leistungskatalog fuer die Auswahl im Anbieter-Dossier ───────────────────
 //
@@ -119,7 +120,9 @@ export async function handleServiceCatalog(req: IncomingMessage, res: ServerResp
     if (req.method !== 'GET') { json(405, { errorCode: 'METHOD_NOT_ALLOWED', message: 'Not supported on this route', correlationId }); return true; }
     try {
         const rows = (await db.select('service_categories', {}, { limit: 500 })) as CategoryRow[];
-        json(200, { ok: true, ...catalogFrom(rows), correlationId });
+        // detail_fields: welche Angaben je Bereich ein Anbieter zu einer Leistung
+        // hinterlegen kann (serviceDetails.ts) — eine Quelle fuer Server und Seite.
+        json(200, { ok: true, ...catalogFrom(rows), detail_fields: DETAIL_SPECS, correlationId });
     } catch {
         structuredLog('error', 'Service catalog failed', { correlationId, errorCode: 'ERR_SERVICE_CATALOG', severity: 'error', route: '/api/v1/service-catalog' });
         json(500, { errorCode: 'INTERNAL', message: 'Service catalog could not be loaded', correlationId });

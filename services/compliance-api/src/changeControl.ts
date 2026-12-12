@@ -103,6 +103,18 @@ export const RULES: Record<string, Rule> = {
     business_models:          r('provider_services', 'services', T3, 'apply_and_review', 'hold'),
     industries:               r('provider_services', 'services', T3, 'apply_and_review', 'hold'),
     company_size_bands:       r('provider_services', 'services', T3, 'apply_and_review', 'hold'),
+    // Angaben, die das Matching spaeter als bestaetigt werten soll (Handlung,
+    // Personengruppe, Dokumentart ...). Eine Angabe ist keine Bestaetigung:
+    // bei einer freigegebenen Leistung gilt sie in jeder Policy erst nach der
+    // Pruefung — auch wenn der Anbieter etwas streicht, denn dann stimmt, was
+    // Nutzer bisher sahen, nicht mehr.
+    actions:                  r('provider_services', 'services', T3, 'hold', 'hold'),
+    people_groups:            r('provider_services', 'services', T3, 'hold', 'hold'),
+    document_types:           r('provider_services', 'services', T3, 'hold', 'hold'),
+    product_groups:           r('provider_services', 'services', T3, 'hold', 'hold'),
+    subtopics:                r('provider_services', 'services', T3, 'hold', 'hold'),
+    delivery_modes:           r('provider_services', 'services', T3, 'hold', 'hold'),
+    transport_modes:          r('provider_services', 'services', T3, 'hold', 'hold'),
     // Vorschlaege fuer die Schlagworte — freigegeben wird ueber
     // approved_synonyms (§11.1), nicht hier. Auslastung schuetzt Nutzer.
     provider_keywords:        r('provider_services', 'services', T3, 'apply', 'apply'),

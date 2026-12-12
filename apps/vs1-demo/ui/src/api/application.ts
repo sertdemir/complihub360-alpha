@@ -49,7 +49,14 @@ export interface Service {
   capacity_status: 'open' | 'limited' | 'full';
   status: ServiceStatus;
   coverage: Coverage[];
+  // Angaben je Leistung (serviceDetails.ts). Fehlt ein Feld, ist nichts hinterlegt.
+  actions?: string[]; people_groups?: string[]; document_types?: string[]; product_groups?: string[];
+  subtopics?: string[]; delivery_modes?: string[]; transport_modes?: string[];
 }
+
+export type DetailField = 'actions' | 'people_groups' | 'document_types' | 'product_groups' | 'subtopics' | 'delivery_modes' | 'transport_modes';
+/** Welche Werte ein Feld im Bereich traegt; `card` ist die Wizard-Karte, deren Beschriftung gilt. */
+export interface DetailSpec { field: DetailField; card: string; options: string[] }
 
 export interface ChecklistItem {
   type: EvidenceType;
@@ -153,6 +160,8 @@ export interface ServiceInput {
   service_code: string; service_name?: string; description?: string;
   pricing_model?: Service['pricing_model']; price_min?: number | null; price_max?: number | null; currency?: string; pricing_basis?: string;
   response_time_hours?: number | null; completion_days_estimate?: number | null; capacity_status?: Service['capacity_status'];
+  actions?: string[]; people_groups?: string[]; document_types?: string[]; product_groups?: string[];
+  subtopics?: string[]; delivery_modes?: string[]; transport_modes?: string[];
 }
 
 export async function createService(input: ServiceInput, providerKey?: string): Promise<Service> {
@@ -233,7 +242,7 @@ export async function acceptAgreement(input: { agreement_type: AgreementType; ve
 // Die Auswahl im Dossier zeigt Namen; gespeichert wird `code`, derselbe Code,
 // den Wizard und Matching benutzen.
 export interface CatalogService { code: string; area_code: string; area_label: string; label: string; keywords: string[] }
-export interface ServiceCatalog { areas: Array<{ code: string; label: string }>; services: CatalogService[] }
+export interface ServiceCatalog { areas: Array<{ code: string; label: string }>; services: CatalogService[]; detail_fields?: Record<string, DetailSpec[]> }
 
 export async function fetchServiceCatalog(): Promise<ServiceCatalog> {
   return apiFetch<ServiceCatalog>('/api/v1/service-catalog');

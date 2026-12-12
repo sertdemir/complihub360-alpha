@@ -980,7 +980,14 @@
         "required_user_documents": "Benötigte Unterlagen",
         "uses_subcontractors": "Subunternehmer",
         "service_name": "Name der Leistung",
-        "description": "Beschreibung"
+        "description": "Beschreibung",
+        "actions": "Tätigkeiten",
+        "people_groups": "Personengruppen",
+        "document_types": "Dokumentarten",
+        "product_groups": "Produktgruppen",
+        "subtopics": "Teilgebiete",
+        "delivery_modes": "Durchführung",
+        "transport_modes": "Verkehrsträger"
       },
       "whenLabel": "Wann gilt die Änderung?",
       "whenNow": "Ab sofort",
@@ -1032,6 +1039,25 @@
       "countryError": "Bitte geben Sie das zweistellige Kürzel des Ausstellungslands an, zum Beispiel DE, TR oder US.",
       "numberError": "Bitte geben Sie die vollständige Nummer an.",
       "sendError": "Das hat nicht geklappt. Es wurde nichts gespeichert. Bitte versuchen Sie es erneut."
+    },
+    "details": {
+      "title": "Was Sie zu dieser Leistung übernehmen",
+      "sub": "Wählen Sie nur, was Sie zu dieser Leistung tatsächlich übernehmen. Wir prüfen die Angaben, bevor wir sie für die Zuordnung von Anfragen verwenden.",
+      "edit": "Angaben ändern",
+      "save": "Speichern",
+      "none": "Noch nichts hinterlegt",
+      "failed": "Die Angaben konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "loadFailed": "Die Auswahl konnte nicht geladen werden.",
+      "retry": "Erneut laden",
+      "field": {
+        "actions": "Tätigkeiten",
+        "people_groups": "Personengruppen",
+        "document_types": "Dokumentarten",
+        "product_groups": "Produktgruppen",
+        "subtopics": "Teilgebiete",
+        "delivery_modes": "Durchführung",
+        "transport_modes": "Verkehrsträger"
+      }
     }
   },
   "verification": {
