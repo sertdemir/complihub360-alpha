@@ -421,6 +421,19 @@ const LAWS = [
   { id: 'tax-ioss', title: 'IOSS für Importe unter 150 €', description: '', domain: 'tax-vat', severity: 'medium', markets: [], source: 'MwStSystRL Art. 369l', penalty: 'Einfuhr-USt + Säumnis', due: 'laufend', due_days: null, state: 'likely' },
 ];
 
+// Alle fuenf Abschnitte der Risk Map lokal sichtbar (Redesign 12.12.2026):
+// Nennt das Profil einen geplanten Markt, kommen geplante Zeilen, eine Zeile
+// auf dem Radar und eine offene dazu, und Zeilen ausserhalb der gewaehlten
+// Bereiche tragen `focus: false` wie vom Server. Ohne geplanten Markt bleibt
+// die Fixture, wie sie war.
+const SECTION_DEMO_LAWS = (planned: string[]) => [
+  { id: 'tax-vat-registration', key: 'tax-vat-registration:planned', phase: 'planned', title: 'USt-Registrierung im Zielmarkt', description: '', domain: 'tax-vat', severity: 'critical', markets: planned, source: 'CGI Art. 286 ter', penalty: null, due: null, due_days: null, state: 'likely', evidence: { supports: ['consumer_sales'], decides: ['online_sales'] } },
+  { id: 'prod-epr', key: 'prod-epr:planned', phase: 'planned', title: 'Verpackungsregistrierung im Zielmarkt', description: '', domain: 'product-packaging', severity: 'high', markets: planned, source: 'Code de l’environnement Art. L541-10', penalty: null, due: null, due_days: null, state: 'confirmed', evidence: { supports: ['physical_goods'], decides: [] } },
+  { id: 'prod-labeling', key: 'prod-labeling:planned', phase: 'planned', title: 'Kennzeichnung und Sortierhinweise', description: '', domain: 'product-packaging', severity: 'medium', markets: planned, source: 'Décret n° 2021-835', penalty: null, due: null, due_days: null, state: 'likely', evidence: { supports: ['physical_goods'], decides: ['consumer_sales'] } },
+  { id: 'prod-ppwr-labels', key: 'prod-ppwr-labels', title: 'Einheitliche Verpackungskennzeichnung (PPWR)', description: '', domain: 'product-packaging', severity: 'medium', markets: [], source: 'Verordnung (EU) 2025/40 Art. 12', penalty: null, due: null, due_days: null, applies_from: '2028-08-12', state: 'confirmed' },
+  { id: 'tax-b2b-invoicing', key: 'tax-b2b-invoicing', title: 'E-Rechnung an Unternehmen', description: '', domain: 'tax-vat', severity: 'medium', markets: ['DE'], source: 'UStG §14', penalty: null, due: null, due_days: null, state: 'open', evidence: { supports: [], decides: ['business_sales'] } },
+];
+
 // Bereichs-Querschnitt (Canvas "Bereichsseite" 2026-09-13): je aktiver Sitzung
 // die Pflichten EINES Bereichs, Stand aus obligations(). Leere Marktliste =
 // EU-weit. Die UK-Sitzung traegt ihre UK-Pflichten, die EU-Sitzung die EU.
@@ -618,7 +631,7 @@ function search(body: unknown) {
   const outside = matching.length ? [] : providers
     .filter((p) => p.match_basis.country_covered)
     .map(({ match: _m, match_tier: _t, price_range: _pr, timeline_days: _td, ...rest }, j) => ({ ...rest, title: `Verified Provider ${LETTER(j)}`, letter: LETTER(j) }));
-  return { ok: true, providers: matching, providers_outside: outside, laws: anyKnown ? LAWS.map(eprDeRow(req.structured_answers)) : [], coverage: { markets: knownMarkets, areas: requested, covered }, market_phase, assessment: (() => {
+  return { ok: true, providers: matching, providers_outside: outside, laws: anyKnown ? (phases.planned.length ? [...LAWS.map((l) => ({ ...l, focus: requested.includes(l.domain) })), ...SECTION_DEMO_LAWS(phases.planned.map(String))] : LAWS).map(eprDeRow(req.structured_answers)) : [], coverage: { markets: knownMarkets, areas: requested, covered }, market_phase, assessment: (() => {
     const input = { markets: req.structured_answers?.markets, country: req.country, details: req.structured_answers?.details };
     // Wie die API: Entwurfszeilen nur, wenn die Testansicht darum bittet.
     const preview = req.preview_rules === true;

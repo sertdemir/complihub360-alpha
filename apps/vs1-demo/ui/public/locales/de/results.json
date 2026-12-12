@@ -723,6 +723,10 @@
     "open": {
       "title": "Ob es gilt, ist offen",
       "sub": "Prüfen lohnt sich. Noch zeigt nichts in Ihren Angaben, dass diese Pflichten greifen."
+    },
+    "chosen": {
+      "title": "Ihre Auswahl",
+      "sub": "Die Bereiche, die Sie gewählt haben: erst was heute gilt, dann was vor einem geplanten Start stehen sollte."
     }
   },
   "classification": {
@@ -932,5 +936,13 @@
     "title": "Bereich zur Auswahl hinzufügen",
     "sub": "Diese Bereiche liegen außerhalb Ihrer Auswahl. Wenn Sie dazu Unterstützung wünschen, nehmen Sie den Bereich in Ihre Auswahl auf und beantworten Sie seine Fragen. Das ist freiwillig; ob eine Pflicht gilt, hängt nicht davon ab.",
     "add": "{{area}} hinzufügen"
+  },
+  "status": {
+    "hints": "Darauf deutet hin:",
+    "missing": "Noch offen:",
+    "openQuestion": "Offene Frage:",
+    "next": "Nächster Schritt:",
+    "nextRow": "Beantworten Sie die Frage direkt an dieser Zeile.",
+    "nextAnswers": "Ergänzen Sie diese Angabe in Ihren Antworten. Danach ordnen wir die Zeile neu ein."
   }
 }

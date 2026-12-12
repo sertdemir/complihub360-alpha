@@ -142,7 +142,9 @@ describe('ResultsRiskMap grouping', () => {
     // Section counts render next to the titles.
     const head = (key: string) => within(screen.getByTestId(`section-${key}`)).getByRole('button', { name: new RegExp(`sections\\.${key}\\.title`) });
     expect(within(head('radar')).getByText('2')).toBeInTheDocument();
-    expect(within(head('current')).getByText('1')).toBeInTheDocument();
+    // "Current actions" ist seit dem Redesign ein Block in "What you chose",
+    // keine eigene aufklappbare Card: die Anzahl steht an seiner Ueberschrift.
+    expect(within(within(screen.getByTestId('section-current')).getByRole('heading', { level: 3 }).parentElement as HTMLElement).getByText('1')).toBeInTheDocument();
 
     // Inside the horizon the row counts down; beyond it the date stands alone,
     // because "applies in 1200 days" is not something anyone can act on.

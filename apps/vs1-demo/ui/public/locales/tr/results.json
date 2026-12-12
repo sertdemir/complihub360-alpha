@@ -723,6 +723,10 @@
     "open": {
       "title": "Geçerli olup olmadığı açık",
       "sub": "Kontrol etmeye değer. Yanıtlarınızda bu yükümlülüklerin geçerli olduğunu gösteren bir şey henüz yok."
+    },
+    "chosen": {
+      "title": "Seçtikleriniz",
+      "sub": "Seçtiğiniz alanlar: önce bugün geçerli olanlar, ardından planlanan bir başlangıçtan önce hazır olması gerekenler."
     }
   },
   "classification": {
@@ -932,5 +936,13 @@
     "title": "Seçiminize bir alan ekleyin",
     "sub": "Bu alanlar seçiminizin dışında. Birinde destek isterseniz alanı seçiminize ekleyip sorularını yanıtlayın. Bu isteğe bağlıdır; bir yükümlülüğün geçerli olup olmadığı buna bağlı değildir.",
     "add": "{{area}} alanını ekle"
+  },
+  "status": {
+    "hints": "Buna işaret eden:",
+    "missing": "Henüz eksik:",
+    "openQuestion": "Açık soru:",
+    "next": "Sonraki adım:",
+    "nextRow": "Soruyu doğrudan bu satırda yanıtlayın.",
+    "nextAnswers": "Bu bilgiyi yanıtlarınıza ekleyin. Ardından satırı yeniden değerlendiririz."
   }
 }
