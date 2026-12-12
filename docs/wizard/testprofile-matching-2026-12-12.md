@@ -13,7 +13,6 @@ Auf der Anbieterkarte steht im Testmodus „Testprofil (fiktiv): <Name>".
 - Ein vollständiger Treffer entsteht nur, wenn jede angefragte Leistung, jede Strecke und jede angefragte Angabe bestätigt bzw. hinterlegt ist.
 
 Noch **nicht** prüfbar:
-- Sicherheitsdatenblatt und Gefahrenkennzeichnung getrennt: Der Wizard fragt beides in einer Antwort, eine Folgefrage fehlt.
 - Die Handlung bei Produktkennzeichnung (R08): Dafür gibt es kein Anbieterfeld. Sie steht immer als „nicht geprüft".
 
 ## Profile und Freigaben
@@ -55,6 +54,9 @@ Noch **nicht** prüfbar:
 | TEST · Verpackung DE | `product-packaging.packaging` | DE | – | Nur Verpackungsregistrierung in DE |
 | TEST · WEEE und Batterien DE | `environment.weee` | DE | – | WEEE und Batterien in DE, keine Verpackung |
 |  | `environment.batteries` | DE | – |  |
+| TEST · Sicherheitsdatenblatt DE | `environment.safety-data-sheets` | DE | Handlung: `review_or_update_existing_materials` | Nur Sicherheitsdatenblatt in DE, nur Prüfung |
+| TEST · Datenblatt und Etikett DE | `environment.safety-data-sheets` | DE | Handlung: `create_new_materials`, `review_or_update_existing_materials` | Datenblatt und Gefahrenkennzeichnung in DE |
+|  | `environment.hazard-labels` | DE | Handlung: `create_new_materials`, `review_or_update_existing_materials` |  |
 
 ## Erwartete Ergebnisse
 
@@ -85,12 +87,17 @@ Noch **nicht** prüfbar:
 | 21 | EPR · neue Registrierung · Verpackungen, Elektrogeräte, Batterien | DE | Verpackung DE: Teil (nur Verpackung) |
 | 22 | EPR · neue Registrierung · nur Verpackungen | DE | Verpackung DE: Voll |
 | 23 | EPR · Registrierung ändern · Verpackungen | DE | Kein Treffer: Verpackung DE als Option |
-| 24 | Umwelt · Registrierungen · WEEE und Batterien | DE | WEEE und Batterien DE: Voll |
-| 25 | Als Gast oder mit normalem Konto, beliebige Anfrage | – | Kein Testprofil sichtbar, keine der neuen Zuordnungen, keine Strecken- oder Detailprüfung |
+| 24 | Umwelt · Registrierungen · WEEE und Batterien | DE | WEEE und Batterien DE: Voll · die beiden Datenblatt-Profile: Option |
+| 25 | Umwelt · Sicherheitsdatenblatt (H07) · Handlung „Review or update" | DE | Sicherheitsdatenblatt DE, Datenblatt und Etikett DE: Voll · WEEE und Batterien DE: Option |
+| 26 | Umwelt · H07 „Both" | DE | Datenblatt und Etikett DE: Voll · Sicherheitsdatenblatt DE: Teil (nur Datenblatt) |
+| 27 | Umwelt · H07 nur Gefahrenkennzeichnung | DE | Datenblatt und Etikett DE: Voll · Sicherheitsdatenblatt DE: Option |
+| 28 | Umwelt · Sicherheitsdatenblatt · Handlung „Create new" | DE | Datenblatt und Etikett DE: Voll · Sicherheitsdatenblatt DE: Teil (Handlung nicht hinterlegt) |
+| 29 | Umwelt · „Safety data sheets / hazard labels", H07 nicht beantwortet | DE | Kein Treffer: alle drei Umwelt-Profile als Option |
+| 30 | Als Gast oder mit normalem Konto, beliebige Anfrage | – | Kein Testprofil sichtbar, keine der neuen Zuordnungen, keine Strecken- oder Detailprüfung |
 
 Die Trefferliste zeigt nur Anbieter mit einer Freigabe in einem **Markt der Anfrage**. Der Markt muss deshalb das Land enthalten, in dem das Profil freigegeben ist. Bei Paket und Fracht ist das hier das Abgangsland DE.
 
-Jede Zeile 1 bis 24 ist als automatischer Test hinterlegt (`services/compliance-api/src/__tests__/api.test.ts`, „Testprofile der Matching-Abnahme").
+Jede Zeile 1 bis 29 ist als automatischer Test hinterlegt (`services/compliance-api/src/__tests__/api.test.ts`, „Testprofile der Matching-Abnahme").
 
 Zeile 21: Ein Profil mit nur WEEE und Batterien gehört zum Bereich Umwelt und erscheint bei einer EPR-Anfrage nur, wenn auch Umwelt gewählt ist.
 

@@ -936,6 +936,8 @@ describe('POST /api/v1/search', () => {
             "Agent und Adresse US": [["corporate-structure.registered-agent", ["US"], {}, []], ["corporate-structure.registered-address", ["US"], {}, []]],
             "Verpackung DE": [["product-packaging.packaging", ["DE"], {}, []]],
             "WEEE und Batterien DE": [["environment.weee", ["DE"], {}, []], ["environment.batteries", ["DE"], {}, []]],
+            "Sicherheitsdatenblatt DE": [["environment.safety-data-sheets", ["DE"], {"actions": ["review_or_update_existing_materials"]}, []]],
+            "Datenblatt und Etikett DE": [["environment.safety-data-sheets", ["DE"], {"actions": ["create_new_materials", "review_or_update_existing_materials"]}, []], ["environment.hazard-labels", ["DE"], {"actions": ["create_new_materials", "review_or_update_existing_materials"]}, []]],
         };
         beforeEach(() => {
             seedProvider({ depth: 'independent' });
@@ -1027,7 +1029,17 @@ describe('POST /api/v1/search', () => {
             ['23 Registrierung aendern DE', ['DE'], ['product-packaging'], { E06: ['register_update_or_close'], E08: ['update_a_registration'], EX_registration: ['packaging'] },
                 { 'Verpackung DE': 'Option' }],
             ['24 Umwelt WEEE und Batterien DE', ['DE'], ['environment'], { H03: ['registrations_or_notifications'], HX_topic: ['weee', 'batteries'] },
-                { 'WEEE und Batterien DE': 'Voll' }],
+                { 'WEEE und Batterien DE': 'Voll', 'Sicherheitsdatenblatt DE': 'Option', 'Datenblatt und Etikett DE': 'Option' }],
+            ['25 Sicherheitsdatenblatt pruefen DE', ['DE'], ['environment'], { H03: ['safety_data_sheets_hazard_labels'], H07: ['safety_data_sheets'], H08: ['review_or_update_existing_materials'] },
+                { 'Sicherheitsdatenblatt DE': 'Voll', 'Datenblatt und Etikett DE': 'Voll', 'WEEE und Batterien DE': 'Option' }],
+            ['26 Datenblatt und Gefahrenkennzeichnung', ['DE'], ['environment'], { H03: ['safety_data_sheets_hazard_labels'], H07: ['both'] },
+                { 'Datenblatt und Etikett DE': 'Voll', 'Sicherheitsdatenblatt DE': 'Teil', 'WEEE und Batterien DE': 'Option' }],
+            ['27 nur Gefahrenkennzeichnung', ['DE'], ['environment'], { H03: ['safety_data_sheets_hazard_labels'], H07: ['hazard_labels'] },
+                { 'Datenblatt und Etikett DE': 'Voll', 'Sicherheitsdatenblatt DE': 'Option', 'WEEE und Batterien DE': 'Option' }],
+            ['28 Datenblatt neu erstellen: nur pruefen ist hinterlegt', ['DE'], ['environment'], { H03: ['safety_data_sheets_hazard_labels'], H07: ['safety_data_sheets'], H08: ['create_new_materials'] },
+                { 'Datenblatt und Etikett DE': 'Voll', 'Sicherheitsdatenblatt DE': 'Teil', 'WEEE und Batterien DE': 'Option' }],
+            ['29 Datenblatt, Folgefrage offen', ['DE'], ['environment'], { H03: ['safety_data_sheets_hazard_labels'] },
+                { 'Datenblatt und Etikett DE': 'Option', 'Sicherheitsdatenblatt DE': 'Option', 'WEEE und Batterien DE': 'Option' }],
         ])('%s', async (_name, markets, domains, answers, expected) => {
             expect(await run(markets, domains, answers)).toEqual(expected);
         });
