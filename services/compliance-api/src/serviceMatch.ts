@@ -149,6 +149,11 @@ const PREPARED_LOGISTICS: Record<string, string> = {
   order_fulfillment: 'logistics-customs.fulfillment',
   returns_handling: 'logistics-customs.returns',
 };
+/** Paket und Fracht sind nicht austauschbar; bestaetigt wird die STRECKE. */
+const PREPARED_SHIPPING: Record<string, string> = {
+  parcel_courier: 'logistics-customs.parcel',
+  freight: 'logistics-customs.freight',
+};
 const PREPARED_CLEARANCE: Record<string, string> = {
   customs_declarations: 'logistics-customs.declarations',
   customs_representation: 'logistics-customs.broker',
@@ -287,7 +292,7 @@ export function requestedServices(areas: string[], answers: Answers, opts: Match
           if (!kinds.length) { out.push({ area, ...it, code: null, route: true }); continue; }
           for (const kind of kinds) {
             const routes = routesOf(answers, kind === 'parcel_courier' ? 'G02_parcel' : 'G02_freight');
-            out.push({ area, card: 'G04', option: kind, code: null, route: true, ...(routes.length ? { routes } : {}) });
+            out.push({ area, card: 'G04', option: kind, code: opts.prepared ? PREPARED_SHIPPING[kind] ?? null : null, route: true, ...(routes.length ? { routes } : {}) });
           }
           continue;
         }
@@ -379,6 +384,17 @@ export interface FitItem {
    *  der Nutzer fuer den Bereich eigene Laender genannt hat und sie von den
    *  Maerkten der Anfrage abweichen. */
   asked?: string[];
+  /** Paket und Fracht: je genannter gerichteter Strecke, ob der Anbieter sie
+   *  fuer GENAU diese Leistung freigegeben hat. `markets` bleibt dann leer —
+   *  ein Land bestaetigt keine Strecke, und die Gegenrichtung ist eine eigene. */
+  routes?: Array<{ from: string; to: string; confirmed: boolean }>;
+}
+
+/** Was ein Anbieter ueber Leistung × Land hinaus hinterlegt hat. Heute nur im
+ *  isolierten Testmodus gefuellt. */
+export interface ProviderExtras {
+  /** Freigegebene Strecken je Leistungscode. */
+  routes?: Record<string, Array<{ from: string; to: string }>>;
 }
 
 export interface ProviderFit {
@@ -396,7 +412,7 @@ export interface ProviderFit {
  * `markets` leer (kein bekanntes Land in der Anfrage): es gibt keinen Markt
  * zu treffen; geprueft wird dann nur, ob es die Freigabe irgendwo gibt.
  */
-export function providerFit(rows: Row[], markets: string[], areas: string[], asks: ServiceAsk[], perArea: Record<string, string[]> = {}): ProviderFit {
+export function providerFit(rows: Row[], markets: string[], areas: string[], asks: ServiceAsk[], perArea: Record<string, string[]> = {}, extras: ProviderExtras = {}): ProviderFit {
   const anyMarket = markets.length === 0;
   const named = new Set(Object.values(perArea).flat());
   const inScope = rows.filter((r) => anyMarket || (r.country_code != null && (markets.includes(r.country_code) || named.has(r.country_code))));
@@ -414,9 +430,17 @@ export function providerFit(rows: Row[], markets: string[], areas: string[], ask
     const asked = own_?.length && !same(own_, markets) ? { asked: own_ } : {};
     // Eine Leistung mit eigener, noch offener Laenderfrage laesst sich nicht
     // pruefen: sie steht bei den ungeprueften, nie als Zeile mit geerbtem Land.
-    const coded = asks.filter((a) => a.area === area && a.code && !a.country_open);
+    const coded = asks.filter((a) => a.area === area && a.code && !a.country_open && !(a.route && !a.routes?.length));
     if (coded.length) {
       for (const a of coded) {
+        if (a.route) {
+          // Gerichtete Paare: DE → UK bestaetigt nicht UK → DE und nicht DE → US.
+          const mine = extras.routes?.[a.code!] ?? [];
+          const routes = a.routes!.map((r) => ({ ...r, confirmed: mine.some((m) => m.from === r.from && m.to === r.to) }));
+          items.push({ kind: 'service', area, card: a.card, option: a.option, markets: [], routes });
+          cells_total += routes.length;
+          continue;
+        }
         // Das eigene Land der Leistung geht vor das des Bereichs: ein Lager im
         // einen Land bestaetigt kein Fulfilment im anderen.
         const mine = a.countries?.length ? a.countries : cols;
@@ -433,13 +457,13 @@ export function providerFit(rows: Row[], markets: string[], areas: string[], ask
   }
   // Nur bestaetigte Zellen zaehlen. Eine Bereichsfreigabe ohne bestaetigte
   // Leistung zaehlt nicht mit.
-  const cells_covered = items.reduce((n, i) => n + i.markets.length, 0);
+  const cells_covered = items.reduce((n, i) => n + i.markets.length + (i.routes?.filter((r) => r.confirmed).length ?? 0), 0);
   return {
     markets_covered: anyMarket ? [] : markets.filter((m) => inScope.some((r) => r.country_code === m)),
     // Ohne bekanntes Land gibt es keinen Markt zu nennen — ausser der Nutzer
     // hat fuer den Bereich selbst Laender genannt.
     items: anyMarket ? items.map((i) => (i.asked ? i : { ...i, markets: [], ...(i.area_markets ? { area_markets: [] } : {}) })) : items,
-    unverified: asks.filter((a) => !a.code || a.country_open).map(({ code: _code, ...rest }) => rest),
+    unverified: asks.filter((a) => !a.code || a.country_open || (a.route && !a.routes?.length)).map(({ code: _code, ...rest }) => rest),
     cells_total,
     cells_covered,
   };
@@ -470,7 +494,7 @@ export function relevanceOf(fit: ProviderFit, markets: string[], hasAnyArea: boo
  *  einem der dafuer genannten Laender freigegeben. Eine Freigabe fuer den
  *  Bereich allein ist kein Treffer, sondern eine Option. */
 export const isConfirmedMatch = (fit: ProviderFit): boolean =>
-  fit.items.some((i) => i.kind === 'service' && i.markets.length > 0);
+  fit.items.some((i) => i.kind === 'service' && (i.markets.length > 0 || (i.routes?.some((r) => r.confirmed) ?? false)));
 
 /** Vollstaendiger Treffer: JEDE konkret angefragte Leistung ist in JEDEM dafuer
  *  genannten Land bestaetigt, und es bleibt keine genannte Leistung ungeprueft.
@@ -479,5 +503,47 @@ export const isConfirmedMatch = (fit: ProviderFit): boolean =>
 export function isFullMatch(fit: ProviderFit, markets: string[]): boolean {
   const services = fit.items.filter((i) => i.kind === 'service');
   if (!services.length || fit.unverified.length) return false;
-  return services.every((i) => { const req = i.asked ?? markets; return req.length > 0 && i.markets.length === req.length; });
+  return services.every((i) => {
+    if (i.routes) return i.routes.length > 0 && i.routes.every((r) => r.confirmed);
+    const req = i.asked ?? markets; return req.length > 0 && i.markets.length === req.length;
+  });
+}
+
+// ─── Angaben des Anbieters zu einem angefragten Detail ───────────────────────
+//
+// Handlung, Dokumentart, Personen- und Produktgruppe stehen je Leistung im
+// Anbieterprofil (serviceDetails.ts). Hat der Anbieter fuer das passende Feld
+// nichts hinterlegt, bleibt das Detail "nicht geprueft". Hat er etwas
+// hinterlegt, steht je angefragter Angabe: hinterlegt oder nicht hinterlegt.
+// "Nicht hinterlegt" ist keine Ablehnung (Vorgabe der Fachpruefung,
+// 12.12.2026) — aber ein vollstaendiger Treffer ist es dann nicht.
+export interface DetailResult {
+  /** Vom Anbieter fuer eine bestaetigte Leistung des Bereichs hinterlegt. */
+  listed: Array<{ area: string; card: string; options: string[] }>;
+  /** Der Anbieter hat das Feld gefuellt, diese Angabe aber nicht. */
+  not_listed: Array<{ area: string; card: string; options: string[] }>;
+  /** Nichts hinterlegt oder kein passendes Feld: nicht pruefbar. */
+  unchecked: Array<{ area: string; card: string; options: string[] }>;
+}
+
+/** `specs`: je Bereich, welches Feld zu welcher Karte gehoert (DETAIL_SPECS).
+ *  `provided`: je Bereich die hinterlegten Werte je Feld — vom Aufrufer auf
+ *  die Leistungen begrenzt, die der Anbieter fuer das Angefragte bestaetigt. */
+export function detailCheck(
+  attributes: Array<{ area: string; card: string; options: string[] }>,
+  specs: Record<string, Array<{ field: string; card: string }>>,
+  provided: Record<string, Record<string, string[]>> = {},
+): DetailResult {
+  const out: DetailResult = { listed: [], not_listed: [], unchecked: [] };
+  for (const a of attributes) {
+    // Recht: eine Handlungskarte je Thema (`J03_<thema>`), ein Feld fuer alle.
+    const spec = (specs[a.area] ?? []).find((sp) => sp.card === a.card || a.card.startsWith(`${sp.card}_`));
+    const values = spec ? provided[a.area]?.[spec.field] ?? [] : [];
+    if (!values.length) { out.unchecked.push(a); continue; }
+    const yes = a.options.filter((o) => values.includes(o));
+    const no = a.options.filter((o) => !values.includes(o));
+    if (yes.length) out.listed.push({ ...a, options: yes });
+    if (no.length) out.not_listed.push({ ...a, options: no });
+  }
+  return out;
 }

@@ -368,7 +368,12 @@
     "uncheckedSub": "Uzmanlar bu bilgileri bizde kayıtlı tutmuyor, bu yüzden kontrol edemiyoruz. Onaylanmış bir hizmet bu bilgiler hakkında bir şey söylemez. Bunu ilk görüşmede netleştirin.",
     "partlyCount_one": "{{count}} kısmen teyit edildi",
     "partlyCount_other": "{{count}} kısmen teyit edildi",
-    "unverifiedRoutes": "{{service}}: {{routes}} (güzergâh kontrol edilmedi)"
+    "unverifiedRoutes": "{{service}}: {{routes}} (güzergâh kontrol edilmedi)",
+    "routeConfirmed": "{{route}}: onaylandı.",
+    "routeNone": "{{route}}: bu güzergâh için kayıtlı onay yok.",
+    "detailsListedTitle": "Sağlayıcının bu hizmet için kayıtlı bilgileri",
+    "detailsNotListedTitle": "Sağlayıcının kaydetmediği bilgiler",
+    "detailsNotListedSub": "Bu bir ret değildir. Sağlayıcı bu ayrıntıyı hizmet için kaydetmemiştir. İlk görüşmede netleştirin."
   },
   "snapshot": {
     "fallbackTitle": "Risk Map'iniz",

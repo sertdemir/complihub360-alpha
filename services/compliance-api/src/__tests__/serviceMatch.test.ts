@@ -1,5 +1,5 @@
 import { describe, expect, it, test } from 'vitest';
-import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch } from '../serviceMatch';
+import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch, detailCheck } from '../serviceMatch';
 import { SERVICE_KEYWORDS } from '../serviceCatalog';
 
 const row = (country: string, code: string) => ({ provider_key: 'p', country_code: country, service_code: code, area_code: code.split('.')[0] });
@@ -343,9 +343,61 @@ describe('isolierter Testmodus: vorbereitete Zuordnungen (Fachpruefung, 12.12.20
         expect(isFullMatch(fit, ['DE'])).toBe(false);
     });
 
-    it('Paket und Fracht bekommen keinen Code: Strecken bleiben ungeprueft', () => {
-        const asks = requestedServices(['logistics-customs'], { G01: ['shipping_freight'], G04: ['parcel_courier'], G02_parcel: ['@DE>UK'] }, PREP);
-        expect(asks).toEqual([{ area: 'logistics-customs', card: 'G04', option: 'parcel_courier', code: null, route: true, routes: [{ from: 'DE', to: 'UK' }] }]);
+    it('Paket und Fracht: bestaetigt wird die gerichtete Strecke, nie das Land und nie die Gegenrichtung', () => {
+        const answers = { G01: ['shipping_freight'], G04: ['parcel_courier'], G02_parcel: ['@DE>UK', '@NL>US'] };
+        const asks = requestedServices(['logistics-customs'], answers, PREP);
+        expect(asks).toEqual([{ area: 'logistics-customs', card: 'G04', option: 'parcel_courier', code: 'logistics-customs.parcel', route: true, routes: [{ from: 'DE', to: 'UK' }, { from: 'NL', to: 'US' }] }]);
+        const rows = [row('DE', 'logistics-customs.parcel'), row('UK', 'logistics-customs.parcel')];
+        // Ohne hinterlegte Strecke bestaetigt eine Laenderfreigabe nichts.
+        const none = providerFit(rows, ['DE'], ['logistics-customs'], asks);
+        expect(none.items[0].routes).toEqual([{ from: 'DE', to: 'UK', confirmed: false }, { from: 'NL', to: 'US', confirmed: false }]);
+        expect(isConfirmedMatch(none)).toBe(false);
+        // Die Gegenrichtung und eine Fracht-Strecke zaehlen nicht.
+        const wrong = providerFit(rows, ['DE'], ['logistics-customs'], asks, {}, { routes: { 'logistics-customs.parcel': [{ from: 'UK', to: 'DE' }], 'logistics-customs.freight': [{ from: 'DE', to: 'UK' }] } });
+        expect(isConfirmedMatch(wrong)).toBe(false);
+        const one = providerFit(rows, ['DE'], ['logistics-customs'], asks, {}, { routes: { 'logistics-customs.parcel': [{ from: 'DE', to: 'UK' }] } });
+        expect(one.items[0].routes).toEqual([{ from: 'DE', to: 'UK', confirmed: true }, { from: 'NL', to: 'US', confirmed: false }]);
+        expect(isConfirmedMatch(one)).toBe(true);
+        expect(isFullMatch(one, ['DE'])).toBe(false);
+        const both = providerFit(rows, ['DE'], ['logistics-customs'], asks, {}, { routes: { 'logistics-customs.parcel': [{ from: 'DE', to: 'UK' }, { from: 'NL', to: 'US' }] } });
+        expect(isFullMatch(both, ['DE'])).toBe(true);
+        expect(both.cells_covered).toBe(2);
+    });
+
+    it('Paket ohne genannte Strecke bleibt ungeprueft; ohne Testmodus gibt es keinen Code', () => {
+        const open = requestedServices(['logistics-customs'], { G01: ['shipping_freight'], G04: ['parcel_courier'] }, PREP);
+        const fit = providerFit([row('DE', 'logistics-customs.parcel')], ['DE'], ['logistics-customs'], open, {}, { routes: { 'logistics-customs.parcel': [{ from: 'DE', to: 'UK' }] } });
+        expect(isConfirmedMatch(fit)).toBe(false);
+        expect(fit.unverified).toEqual([{ area: 'logistics-customs', card: 'G04', option: 'parcel_courier', route: true }]);
+        expect(requestedServices(['logistics-customs'], { G01: ['shipping_freight'], G04: ['parcel_courier'], G02_parcel: ['@DE>UK'] })[0].code).toBeNull();
+    });
+
+    it('Angaben des Anbieters: hinterlegt, nicht hinterlegt, nicht geprueft', () => {
+        const specs = { 'marketing-seo': [{ field: 'actions', card: 'M02' }], 'legal-advisory': [{ field: 'actions', card: 'J03' }], 'product-compliance': [{ field: 'product_groups', card: 'R02' }] };
+        const attrs = [
+            { area: 'marketing-seo', card: 'M02', options: ['setup_and_improvements', 'ongoing_support'] },
+            { area: 'legal-advisory', card: 'J03_contracts_and_agreements', options: ['review'] },
+            { area: 'product-compliance', card: 'R02', options: ['cosmetics_or_personal_care'] },
+            { area: 'product-compliance', card: 'R08', options: ['review_or_update_existing_ones'] },
+        ];
+        // Nichts hinterlegt: alles bleibt ungeprueft.
+        expect(detailCheck(attrs, specs)).toEqual({ listed: [], not_listed: [], unchecked: attrs });
+        const r = detailCheck(attrs, specs, {
+            'marketing-seo': { actions: ['setup_and_improvements'] },
+            'legal-advisory': { actions: ['create_new_documents'] },
+            'product-compliance': { product_groups: ['cosmetics_or_personal_care'] },
+        });
+        expect(r.listed).toEqual([
+            { area: 'marketing-seo', card: 'M02', options: ['setup_and_improvements'] },
+            { area: 'product-compliance', card: 'R02', options: ['cosmetics_or_personal_care'] },
+        ]);
+        // Vertragspruefung ist keine Vertragserstellung.
+        expect(r.not_listed).toEqual([
+            { area: 'marketing-seo', card: 'M02', options: ['ongoing_support'] },
+            { area: 'legal-advisory', card: 'J03_contracts_and_agreements', options: ['review'] },
+        ]);
+        // Fuer die Handlung bei Kennzeichnung gibt es kein Anbieterfeld.
+        expect(r.unchecked).toEqual([{ area: 'product-compliance', card: 'R08', options: ['review_or_update_existing_ones'] }]);
     });
 
     it('"Both": nur Registered Agent ergibt einen Teiltreffer, nie einen vollstaendigen', () => {

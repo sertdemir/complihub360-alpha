@@ -14,6 +14,8 @@
 
 BEGIN;
 
+DELETE FROM public.provider_service_routes r USING public.provider_services s, public.providers p
+ WHERE r.service_id = s.id AND s.provider_key = p.provider_key AND p.is_test AND p.provider_key LIKE 'test-fiktiv-%';
 DELETE FROM public.provider_service_coverage c USING public.provider_services s, public.providers p
  WHERE c.service_id = s.id AND s.provider_key = p.provider_key AND p.is_test AND p.provider_key LIKE 'test-fiktiv-%';
 DELETE FROM public.provider_services s USING public.providers p
@@ -25,84 +27,116 @@ INSERT INTO public.providers (provider_key, name, is_test, partner_status, lifec
   ('test-fiktiv-tax-b', 'TEST · Steuer B', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-zoll', 'TEST · Zoll', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-zoll-anmeldung', 'TEST · Zollanmeldung', true, 'active', 'active', 'Testregion', false),
+  ('test-fiktiv-paket-de-uk', 'TEST · Paket DE nach UK', true, 'active', 'active', 'Testregion', false),
+  ('test-fiktiv-zoll-paket', 'TEST · Zoll und Paket', true, 'active', 'active', 'Testregion', false),
+  ('test-fiktiv-fracht-de-uk', 'TEST · Fracht DE nach UK', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-lager-uk', 'TEST · Lager UK', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-logistik-uk-us', 'TEST · Logistik UK und US', true, 'active', 'active', 'Testregion', false),
-  ('test-fiktiv-marketing-mail', 'TEST · Marketing E-Mail', true, 'active', 'active', 'Testregion', false),
+  ('test-fiktiv-marketing-mail', 'TEST · Marketing E-Mail Setup', true, 'active', 'active', 'Testregion', false),
+  ('test-fiktiv-marketing-mail-beratung', 'TEST · Marketing E-Mail Beratung', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-marketing-cookies', 'TEST · Marketing Cookies', true, 'active', 'active', 'Testregion', false),
-  ('test-fiktiv-datenschutz-hinweise', 'TEST · Datenschutz Hinweise', true, 'active', 'active', 'Testregion', false),
+  ('test-fiktiv-datenschutz-hinweise', 'TEST · Datenschutz Personal', true, 'active', 'active', 'Testregion', false),
+  ('test-fiktiv-datenschutz-website', 'TEST · Datenschutz Website', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-datenschutz-avv', 'TEST · Datenschutz AVV', true, 'active', 'active', 'Testregion', false),
-  ('test-fiktiv-recht-vertraege', 'TEST · Recht Verträge', true, 'active', 'active', 'Testregion', false),
+  ('test-fiktiv-recht-vertraege', 'TEST · Recht Vertragsprüfung', true, 'active', 'active', 'Testregion', false),
+  ('test-fiktiv-recht-vertraege-erstellung', 'TEST · Recht Vertragserstellung', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-recht-arbeit', 'TEST · Recht Arbeit', true, 'active', 'active', 'Testregion', false),
-  ('test-fiktiv-produkt-label', 'TEST · Produkt Kennzeichnung', true, 'active', 'active', 'Testregion', false),
+  ('test-fiktiv-produkt-label', 'TEST · Kennzeichnung Kosmetik', true, 'active', 'active', 'Testregion', false),
+  ('test-fiktiv-produkt-label-elektro', 'TEST · Kennzeichnung Elektro', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-produkt-pruefung', 'TEST · Produkt Prüfung', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-agent-us', 'TEST · Agent US', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-agent-adresse-us', 'TEST · Agent und Adresse US', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-verpackung-de', 'TEST · Verpackung DE', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-weee-batterien-de', 'TEST · WEEE und Batterien DE', true, 'active', 'active', 'Testregion', false);
 
-WITH svc AS (
-  INSERT INTO public.provider_services (provider_key, service_code, service_name, status, description)
-  SELECT v.provider_key, v.code, sc.label_en, 'approved', 'Fiktive Testleistung fuer die Abnahme des Matchings'
-  FROM (VALUES
-    ('test-fiktiv-tax-a', 'tax-vat.registrations'),
-    ('test-fiktiv-tax-a', 'tax-vat.returns'),
-    ('test-fiktiv-tax-b', 'tax-vat'),
-    ('test-fiktiv-zoll', 'logistics-customs.declarations'),
-    ('test-fiktiv-zoll', 'logistics-customs.broker'),
-    ('test-fiktiv-zoll-anmeldung', 'logistics-customs.declarations'),
-    ('test-fiktiv-lager-uk', 'logistics-customs.warehousing'),
-    ('test-fiktiv-lager-uk', 'logistics-customs.fulfillment'),
-    ('test-fiktiv-lager-uk', 'logistics-customs.returns'),
-    ('test-fiktiv-logistik-uk-us', 'logistics-customs.warehousing'),
-    ('test-fiktiv-logistik-uk-us', 'logistics-customs.fulfillment'),
-    ('test-fiktiv-logistik-uk-us', 'logistics-customs.returns'),
-    ('test-fiktiv-marketing-mail', 'marketing-seo.email-sms'),
-    ('test-fiktiv-marketing-cookies', 'marketing-seo.cookies'),
-    ('test-fiktiv-datenschutz-hinweise', 'data-privacy.notices'),
-    ('test-fiktiv-datenschutz-avv', 'data-privacy.dpa'),
-    ('test-fiktiv-recht-vertraege', 'legal-advisory.contracts'),
-    ('test-fiktiv-recht-arbeit', 'legal-advisory.employment'),
-    ('test-fiktiv-produkt-label', 'product-compliance.labeling'),
-    ('test-fiktiv-produkt-pruefung', 'product-compliance.testing'),
-    ('test-fiktiv-agent-us', 'corporate-structure.registered-agent'),
-    ('test-fiktiv-agent-adresse-us', 'corporate-structure.registered-agent'),
-    ('test-fiktiv-agent-adresse-us', 'corporate-structure.registered-address'),
-    ('test-fiktiv-verpackung-de', 'product-packaging.packaging'),
-    ('test-fiktiv-weee-batterien-de', 'environment.weee'),
-    ('test-fiktiv-weee-batterien-de', 'environment.batteries')
-  ) AS v(provider_key, code)
-  JOIN public.service_categories sc ON sc.code = v.code
-  RETURNING id, provider_key, service_code
-)
+INSERT INTO public.provider_services (provider_key, service_code, service_name, status, description, actions, people_groups, document_types, product_groups)
+SELECT v.provider_key, v.code, sc.label_en, 'approved', 'Fiktive Testleistung fuer die Abnahme des Matchings', v.actions, v.people_groups, v.document_types, v.product_groups
+FROM (VALUES
+  ('test-fiktiv-tax-a', 'tax-vat.registrations', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-tax-a', 'tax-vat.returns', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-tax-b', 'tax-vat', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-zoll', 'logistics-customs.declarations', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-zoll', 'logistics-customs.broker', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-zoll-anmeldung', 'logistics-customs.declarations', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-paket-de-uk', 'logistics-customs.parcel', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-zoll-paket', 'logistics-customs.declarations', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-zoll-paket', 'logistics-customs.broker', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-zoll-paket', 'logistics-customs.parcel', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-fracht-de-uk', 'logistics-customs.freight', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-lager-uk', 'logistics-customs.warehousing', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-lager-uk', 'logistics-customs.fulfillment', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-lager-uk', 'logistics-customs.returns', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-logistik-uk-us', 'logistics-customs.warehousing', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-logistik-uk-us', 'logistics-customs.fulfillment', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-logistik-uk-us', 'logistics-customs.returns', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-marketing-mail', 'marketing-seo.email-sms', ARRAY['setup_and_improvements']::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-marketing-mail-beratung', 'marketing-seo.email-sms', ARRAY['review_and_advice']::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-marketing-cookies', 'marketing-seo.cookies', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-datenschutz-hinweise', 'data-privacy.notices', ARRAY['review_existing_documents']::text[], ARRAY['employees_or_job_applicants']::text[], ARRAY['staff_or_recruitment_privacy_notice']::text[], '{}'::text[]),
+  ('test-fiktiv-datenschutz-website', 'data-privacy.notices', ARRAY['create_new_documents']::text[], ARRAY['website_or_app_users']::text[], ARRAY['website_or_app_privacy_notice']::text[], '{}'::text[]),
+  ('test-fiktiv-datenschutz-avv', 'data-privacy.dpa', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-recht-vertraege', 'legal-advisory.contracts', ARRAY['review']::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-recht-vertraege-erstellung', 'legal-advisory.contracts', ARRAY['create_new_documents']::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-recht-arbeit', 'legal-advisory.employment', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-produkt-label', 'product-compliance.labeling', '{}'::text[], '{}'::text[], '{}'::text[], ARRAY['cosmetics_or_personal_care']::text[]),
+  ('test-fiktiv-produkt-label-elektro', 'product-compliance.labeling', '{}'::text[], '{}'::text[], '{}'::text[], ARRAY['electrical_or_electronic_products']::text[]),
+  ('test-fiktiv-produkt-pruefung', 'product-compliance.testing', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-agent-us', 'corporate-structure.registered-agent', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-agent-adresse-us', 'corporate-structure.registered-agent', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-agent-adresse-us', 'corporate-structure.registered-address', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-verpackung-de', 'product-packaging.packaging', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-weee-batterien-de', 'environment.weee', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-weee-batterien-de', 'environment.batteries', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[])
+) AS v(provider_key, code, actions, people_groups, document_types, product_groups)
+JOIN public.service_categories sc ON sc.code = v.code;
+
 INSERT INTO public.provider_service_coverage (service_id, country_code, status, approved_at)
-SELECT svc.id, v.country, 'approved', now()
-FROM svc JOIN (VALUES
-    ('test-fiktiv-tax-a', 'tax-vat.registrations', 'DE'),
-    ('test-fiktiv-tax-a', 'tax-vat.returns', 'DE'),
-    ('test-fiktiv-tax-b', 'tax-vat', 'DE'),
-    ('test-fiktiv-zoll', 'logistics-customs.declarations', 'DE'),
-    ('test-fiktiv-zoll', 'logistics-customs.broker', 'DE'),
-    ('test-fiktiv-zoll-anmeldung', 'logistics-customs.declarations', 'DE'),
-    ('test-fiktiv-lager-uk', 'logistics-customs.warehousing', 'UK'),
-    ('test-fiktiv-lager-uk', 'logistics-customs.fulfillment', 'UK'),
-    ('test-fiktiv-lager-uk', 'logistics-customs.returns', 'UK'),
-    ('test-fiktiv-logistik-uk-us', 'logistics-customs.warehousing', 'UK'),
-    ('test-fiktiv-logistik-uk-us', 'logistics-customs.fulfillment', 'US'),
-    ('test-fiktiv-logistik-uk-us', 'logistics-customs.returns', 'US'),
-    ('test-fiktiv-marketing-mail', 'marketing-seo.email-sms', 'UK'),
-    ('test-fiktiv-marketing-cookies', 'marketing-seo.cookies', 'UK'),
-    ('test-fiktiv-datenschutz-hinweise', 'data-privacy.notices', 'UK'),
-    ('test-fiktiv-datenschutz-avv', 'data-privacy.dpa', 'UK'),
-    ('test-fiktiv-recht-vertraege', 'legal-advisory.contracts', 'UK'),
-    ('test-fiktiv-recht-arbeit', 'legal-advisory.employment', 'UK'),
-    ('test-fiktiv-produkt-label', 'product-compliance.labeling', 'DE'),
-    ('test-fiktiv-produkt-pruefung', 'product-compliance.testing', 'DE'),
-    ('test-fiktiv-agent-us', 'corporate-structure.registered-agent', 'US'),
-    ('test-fiktiv-agent-adresse-us', 'corporate-structure.registered-agent', 'US'),
-    ('test-fiktiv-agent-adresse-us', 'corporate-structure.registered-address', 'US'),
-    ('test-fiktiv-verpackung-de', 'product-packaging.packaging', 'DE'),
-    ('test-fiktiv-weee-batterien-de', 'environment.weee', 'DE'),
-    ('test-fiktiv-weee-batterien-de', 'environment.batteries', 'DE')
-) AS v(provider_key, code, country) ON v.provider_key = svc.provider_key AND v.code = svc.service_code;
+SELECT s.id, v.country, 'approved', now()
+FROM public.provider_services s JOIN (VALUES
+  ('test-fiktiv-tax-a', 'tax-vat.registrations', 'DE'),
+  ('test-fiktiv-tax-a', 'tax-vat.returns', 'DE'),
+  ('test-fiktiv-tax-b', 'tax-vat', 'DE'),
+  ('test-fiktiv-zoll', 'logistics-customs.declarations', 'DE'),
+  ('test-fiktiv-zoll', 'logistics-customs.broker', 'DE'),
+  ('test-fiktiv-zoll-anmeldung', 'logistics-customs.declarations', 'DE'),
+  ('test-fiktiv-paket-de-uk', 'logistics-customs.parcel', 'DE'),
+  ('test-fiktiv-zoll-paket', 'logistics-customs.declarations', 'DE'),
+  ('test-fiktiv-zoll-paket', 'logistics-customs.broker', 'DE'),
+  ('test-fiktiv-zoll-paket', 'logistics-customs.parcel', 'DE'),
+  ('test-fiktiv-fracht-de-uk', 'logistics-customs.freight', 'DE'),
+  ('test-fiktiv-lager-uk', 'logistics-customs.warehousing', 'UK'),
+  ('test-fiktiv-lager-uk', 'logistics-customs.fulfillment', 'UK'),
+  ('test-fiktiv-lager-uk', 'logistics-customs.returns', 'UK'),
+  ('test-fiktiv-logistik-uk-us', 'logistics-customs.warehousing', 'UK'),
+  ('test-fiktiv-logistik-uk-us', 'logistics-customs.fulfillment', 'US'),
+  ('test-fiktiv-logistik-uk-us', 'logistics-customs.returns', 'US'),
+  ('test-fiktiv-marketing-mail', 'marketing-seo.email-sms', 'UK'),
+  ('test-fiktiv-marketing-mail-beratung', 'marketing-seo.email-sms', 'UK'),
+  ('test-fiktiv-marketing-cookies', 'marketing-seo.cookies', 'UK'),
+  ('test-fiktiv-datenschutz-hinweise', 'data-privacy.notices', 'UK'),
+  ('test-fiktiv-datenschutz-website', 'data-privacy.notices', 'UK'),
+  ('test-fiktiv-datenschutz-avv', 'data-privacy.dpa', 'UK'),
+  ('test-fiktiv-recht-vertraege', 'legal-advisory.contracts', 'UK'),
+  ('test-fiktiv-recht-vertraege-erstellung', 'legal-advisory.contracts', 'UK'),
+  ('test-fiktiv-recht-arbeit', 'legal-advisory.employment', 'UK'),
+  ('test-fiktiv-produkt-label', 'product-compliance.labeling', 'DE'),
+  ('test-fiktiv-produkt-label-elektro', 'product-compliance.labeling', 'DE'),
+  ('test-fiktiv-produkt-pruefung', 'product-compliance.testing', 'DE'),
+  ('test-fiktiv-agent-us', 'corporate-structure.registered-agent', 'US'),
+  ('test-fiktiv-agent-adresse-us', 'corporate-structure.registered-agent', 'US'),
+  ('test-fiktiv-agent-adresse-us', 'corporate-structure.registered-address', 'US'),
+  ('test-fiktiv-verpackung-de', 'product-packaging.packaging', 'DE'),
+  ('test-fiktiv-weee-batterien-de', 'environment.weee', 'DE'),
+  ('test-fiktiv-weee-batterien-de', 'environment.batteries', 'DE')
+) AS v(provider_key, code, country) ON v.provider_key = s.provider_key AND v.code = s.service_code;
+
+-- Strecken: gerichtet. DE → UK ist nicht UK → DE.
+INSERT INTO public.provider_service_routes (service_id, origin_country, destination_country, status, approved_at)
+SELECT s.id, v.origin, v.destination, 'approved', now()
+FROM public.provider_services s JOIN (VALUES
+  ('test-fiktiv-paket-de-uk', 'logistics-customs.parcel', 'DE', 'UK'),
+  ('test-fiktiv-zoll-paket', 'logistics-customs.parcel', 'DE', 'UK'),
+  ('test-fiktiv-fracht-de-uk', 'logistics-customs.freight', 'DE', 'UK')
+) AS v(provider_key, code, origin, destination) ON v.provider_key = s.provider_key AND v.code = s.service_code;
 
 COMMIT;

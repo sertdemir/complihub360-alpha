@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import { PartnerCard, MatchBasis } from './PartnerCard';
+import { PartnerCard, MatchBasis, coverageLine } from './PartnerCard';
 import { prioritiesCoveredBy } from '../../pages/ResultsRiskMap';
 import type { AnonProvider, SearchLaw } from '../../api/search';
 
@@ -96,6 +96,40 @@ describe('PartnerCard · isolierter Testmodus', () => {
     unmount();
     render(<PartnerCard provider={BASE} onDetails={() => {}} />);
     expect(screen.queryByTestId('test-profile')).toBeNull();
+  });
+});
+
+describe('MatchBasis · Strecken und hinterlegte Angaben', () => {
+  const basis = {
+    country: 'DE', country_covered: true, domains_requested: ['logistics-customs'], domains_matched: ['logistics-customs'],
+    markets_requested: ['DE'], markets_covered: ['DE'], confirmed: true, full: false,
+    items: [{ kind: 'service' as const, area: 'logistics-customs', card: 'G04', option: 'parcel_courier', markets: [],
+      routes: [{ from: 'DE', to: 'UK', confirmed: true }, { from: 'UK', to: 'DE', confirmed: false }] }],
+    unverified: [], unchecked: [],
+    details_listed: [{ area: 'marketing-seo', card: 'M02', options: ['setup_and_improvements'] }],
+    details_not_listed: [{ area: 'marketing-seo', card: 'M02', options: ['ongoing_support'] }],
+  };
+
+  it('nennt jede gerichtete Strecke fuer sich: bestaetigt oder keine Freigabe hinterlegt', () => {
+    render(<MatchBasis basis={basis} />);
+    const text = screen.getByTestId('match-basis').textContent ?? '';
+    expect(text).toContain('matchBasis.routeConfirmed');
+    expect(text).toContain('matchBasis.routeNone');
+  });
+
+  it('eine von zwei Strecken ist ein Teil, kein Haken — und zaehlt als teilweise bestaetigt', () => {
+    expect(coverageLine(basis, ((k: string, o?: Record<string, unknown>) => `${k}${o ? JSON.stringify(o) : ''}`) as never))
+      .toBe('results:matchBasis.confirmedCountOne{"n":0,"total":1} · results:matchBasis.partlyCount{"count":1}');
+    const all = { ...basis, items: [{ ...basis.items[0], routes: [{ from: 'DE', to: 'UK', confirmed: true }] }] };
+    expect(coverageLine(all, ((k: string, o?: Record<string, unknown>) => `${k}${o ? JSON.stringify(o) : ''}`) as never))
+      .toBe('results:matchBasis.confirmedCountOne{"n":1,"total":1}');
+  });
+
+  it('trennt hinterlegte von nicht hinterlegten Angaben und sagt, dass das keine Ablehnung ist', () => {
+    render(<MatchBasis basis={basis} />);
+    expect(screen.getByTestId('match-details-listed')).toBeTruthy();
+    expect(screen.getByTestId('match-details-not-listed').textContent).toContain('matchBasis.detailsNotListedSub');
+    expect(screen.queryByTestId('match-unchecked')).toBeNull();
   });
 });
 

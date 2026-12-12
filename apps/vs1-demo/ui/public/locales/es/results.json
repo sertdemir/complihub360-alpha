@@ -368,7 +368,12 @@
     "uncheckedSub": "Estos profesionales no registran estos datos con nosotros, por lo que no podemos comprobarlos. Un servicio confirmado no dice nada sobre ellos. Aclárelo en la primera conversación.",
     "partlyCount_one": "{{count}} confirmado en parte",
     "partlyCount_other": "{{count}} confirmados en parte",
-    "unverifiedRoutes": "{{service}}: {{routes}} (ruta no comprobada)"
+    "unverifiedRoutes": "{{service}}: {{routes}} (ruta no comprobada)",
+    "routeConfirmed": "{{route}}: confirmado.",
+    "routeNone": "{{route}}: no consta aprobación para esta ruta.",
+    "detailsListedTitle": "Indicado por el proveedor para este servicio",
+    "detailsNotListedTitle": "No indicado por el proveedor",
+    "detailsNotListedSub": "No es un rechazo. El proveedor no ha indicado este detalle para el servicio. Aclárelo en la primera conversación."
   },
   "snapshot": {
     "fallbackTitle": "Su Risk Map",

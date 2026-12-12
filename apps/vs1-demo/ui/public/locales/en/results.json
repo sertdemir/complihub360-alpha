@@ -368,7 +368,12 @@
     "uncheckedSub": "These professionals do not record these details with us, so we cannot check them. A confirmed service says nothing about them. Clarify this in your first conversation.",
     "partlyCount_one": "{{count}} confirmed in part",
     "partlyCount_other": "{{count}} confirmed in part",
-    "unverifiedRoutes": "{{service}}: {{routes}} (route not checked)"
+    "unverifiedRoutes": "{{service}}: {{routes}} (route not checked)",
+    "routeConfirmed": "{{route}}: confirmed.",
+    "routeNone": "{{route}}: no approval on file for this route.",
+    "detailsListedTitle": "On file from the provider for this service",
+    "detailsNotListedTitle": "Not on file from the provider",
+    "detailsNotListedSub": "This is not a refusal. The provider has not listed this detail for the service. Clarify it in the first conversation."
   },
   "snapshot": {
     "fallbackTitle": "Your Risk Map",

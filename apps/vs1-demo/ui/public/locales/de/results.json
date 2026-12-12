@@ -368,7 +368,12 @@
     "uncheckedSub": "Diese Angaben hinterlegen Fachpersonen bei uns nicht, deshalb können wir sie nicht prüfen. Eine bestätigte Leistung sagt darüber nichts. Klären Sie das im ersten Gespräch.",
     "partlyCount_one": "{{count}} teilweise bestätigt",
     "partlyCount_other": "{{count}} teilweise bestätigt",
-    "unverifiedRoutes": "{{service}}: {{routes}} (Strecke nicht geprüft)"
+    "unverifiedRoutes": "{{service}}: {{routes}} (Strecke nicht geprüft)",
+    "routeConfirmed": "{{route}}: bestätigt.",
+    "routeNone": "{{route}}: keine Freigabe für diese Strecke hinterlegt.",
+    "detailsListedTitle": "Von der Fachperson für diese Leistung hinterlegt",
+    "detailsNotListedTitle": "Von der Fachperson nicht hinterlegt",
+    "detailsNotListedSub": "Das ist keine Ablehnung. Die Fachperson hat diese Angabe für die Leistung nicht hinterlegt. Klären Sie das im ersten Gespräch."
   },
   "snapshot": {
     "fallbackTitle": "Ihre Risk Map",
