@@ -41,7 +41,7 @@ export const DETAIL_SPECS: Record<string, DetailSpec[]> = {
         { field: 'transport_modes', card: 'G05', options: ['air', 'sea', 'ground', 'rail'] },
     ],
     'legal-advisory': [
-        { field: 'actions', card: 'J03', options: ['advice_or_review', 'prepare_or_update_documents', 'applications_or_registrations', 'help_with_a_dispute_or', 'ongoing_legal_support', 'change_provider_take_over_existing'] },
+        { field: 'actions', card: 'J03', options: ['advice', 'review', 'create_new_documents', 'update_existing_documents', 'applications_or_registrations', 'help_with_a_dispute_or', 'ongoing_legal_support', 'change_provider_take_over_existing'] },
         { field: 'document_types', card: 'J06', options: ['customer_or_supplier', 'employment_or_contractor', 'distribution_agency_or_franchise', 'confidentiality_or_intellectual_property', 'company_ownership_or_investment', 'website_or_app_terms', 'other_agreements'] },
         { field: 'delivery_modes', card: 'J15', options: ['in_person', 'online_where_available'] },
     ],

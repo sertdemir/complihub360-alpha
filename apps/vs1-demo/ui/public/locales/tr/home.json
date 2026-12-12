@@ -672,6 +672,22 @@
         "title": "Hangi ülkelerde lojistik desteğe ihtiyacınız var?",
         "titleFor": "{{topic}}: Buna hangi ülkelerde ihtiyacınız var?",
         "subtitle": "Lojistik ve gümrük. Bir veya birden fazla ülke seçin. Bu soru her hizmet için ayrı sorulur."
+      },
+      "q_TX_schemes": {
+        "title": "Bu KDV konularından herhangi birinde desteğe ihtiyacınız var mı?",
+        "subtitle": "Vergi ve KDV. Çoklu seçim. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_DX_records": {
+        "title": "Veri işleme faaliyetlerinizin kaydı için desteğe ihtiyacınız var mı?",
+        "subtitle": "Veri ve Gizlilik. Hangi kişisel verileri hangi amaçla işlediğinizi gösteren bir özettir (işleme faaliyetleri kaydı). Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_RX_gpsr": {
+        "title": "AB Genel Ürün Güvenliği Tüzüğü (GPSR) için desteğe ihtiyacınız var mı?",
+        "subtitle": "Ürün Uygunluğu. AB ülkelerindeki tüketicilere yönelik ürünlerle ilgilidir. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_HX_topic": {
+        "title": "Hangi konular söz konusu?",
+        "subtitle": "Çevresel ve Kimyasal Uyum. Çoklu seçim."
       }
     },
     "cards": {
@@ -1886,12 +1902,6 @@
       "q_J13_not_sure": {
         "title": "Emin değilim — danışmanlığa ihtiyacım var"
       },
-      "q_J03_advice_or_review": {
-        "title": "Danışmanlık veya inceleme"
-      },
-      "q_J03_prepare_or_update_documents": {
-        "title": "Belgeleri hazırlamak veya güncellemek"
-      },
       "q_J03_applications_or_registrations": {
         "title": "Başvurular veya kayıtlar"
       },
@@ -2416,6 +2426,73 @@
       },
       "q_GL_not_sure": {
         "title": "Emin değilim"
+      },
+      "q_TX_schemes_union_oss": {
+        "title": "Tek Durak Noktası (OSS)",
+        "desc": "Diğer AB ülkelerindeki tüketicilere satışların tek beyannameyle bildirilmesi"
+      },
+      "q_TX_schemes_ioss": {
+        "title": "İthalat Tek Durak Noktası (IOSS)",
+        "desc": "AB dışı ülkelerden AB'deki tüketicilere gönderiler"
+      },
+      "q_TX_schemes_fiscal_representation": {
+        "title": "Mali temsilcilik",
+        "desc": "Ülkedeki bir temsilci vergi konularında sizin adınıza hareket eder"
+      },
+      "q_TX_schemes_threshold_monitoring": {
+        "title": "Eşik takibi",
+        "desc": "Kayıt gerekmeden önce ülke bazında satışların izlenmesi"
+      },
+      "q_TX_schemes_none_of_these": {
+        "title": "Bunların hiçbiri"
+      },
+      "q_TX_schemes_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_DX_records_yes": {
+        "title": "Evet"
+      },
+      "q_DX_records_no": {
+        "title": "Hayır"
+      },
+      "q_DX_records_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_RX_gpsr_yes": {
+        "title": "Evet"
+      },
+      "q_RX_gpsr_no": {
+        "title": "Hayır"
+      },
+      "q_RX_gpsr_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_HX_topic_weee": {
+        "title": "Elektrikli cihazlar (WEEE)"
+      },
+      "q_HX_topic_batteries": {
+        "title": "Piller"
+      },
+      "q_HX_topic_reach": {
+        "title": "Kimyasallar ve maddeler (REACH)"
+      },
+      "q_HX_topic_other": {
+        "title": "Diğer"
+      },
+      "q_HX_topic_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J03_advice": {
+        "title": "Danışmanlık"
+      },
+      "q_J03_review": {
+        "title": "İnceleme"
+      },
+      "q_J03_create_new_documents": {
+        "title": "Yeni belge hazırlama"
+      },
+      "q_J03_update_existing_documents": {
+        "title": "Mevcut belgeleri değiştirme"
       }
     },
     "footer": {

@@ -13,7 +13,7 @@
 -- soll an diesem Test scheitern.
 
 begin;
-select plan(48);
+select plan(49);
 
 -- ─── Struktur ───────────────────────────────────────────────────────────────
 
@@ -210,6 +210,8 @@ select is((select count(*)::int from public.service_categories
           0, 'Legal-Codes sind vorbereitet, aber inaktiv');
 select is((select active from public.service_categories where code = 'tax-vat.registrations'),
           true, 'Die bestehenden Codes bleiben aktiv');
+select is((select active from public.service_categories where code = 'corporate-structure.registered-address'),
+          false, 'Registrierungsadresse ist ein eigener Code neben dem Registered Agent — und inaktiv');
 select has_column('provider_services', 'actions', 'Handlungen je Leistung');
 select has_table('provider_service_routes');
 select is((select relrowsecurity from pg_class where oid = 'public.provider_service_routes'::regclass),
