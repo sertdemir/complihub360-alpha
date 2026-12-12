@@ -2548,6 +2548,18 @@ components:
                       Die Laender, gegen die dieser Eintrag geprueft wurde. Nur
                       gesetzt, wenn der Nutzer fuer den Bereich eigene Laender
                       genannt hat und sie von markets_requested abweichen.
+            unchecked:
+              type: array
+              description: >-
+                Angaben des Nutzers, die Anbieter nicht hinterlegen
+                (Personengruppe, Dokumentart, Produktgruppe, Vertragsart).
+                Nicht pruefbar; zaehlen weder als abgedeckt noch als Luecke.
+              items:
+                type: object
+                properties:
+                  area: { type: string }
+                  card: { type: string }
+                  options: { type: array, items: { type: string } }
             unverified:
               type: array
               description: >-
@@ -2559,6 +2571,12 @@ components:
                   area: { type: string }
                   card: { type: string }
                   option: { type: string }
+                  countries:
+                    type: array
+                    items: { type: string }
+                    description: Logistik. Die fuer genau diese Leistung genannten Laender.
+                  country_open: { type: boolean, description: Logistik. Die Leistung hat eine eigene Laenderfrage, und sie ist offen. }
+                  route: { type: boolean, description: Paket und Fracht. Es zaehlt die Strecke; Anbieter hinterlegen Herkunft und Ziel nicht. }
         rank_basis: { $ref: '#/components/schemas/RankBasis' }
         price_range:
           type: object

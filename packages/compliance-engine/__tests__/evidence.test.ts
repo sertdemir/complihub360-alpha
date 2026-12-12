@@ -893,18 +893,25 @@ describe('relevance filter, marketplace and planned formation (Beta feedback 11.
     }
   });
 
-  it('the operator row: likely for operators, absent for sellers, open while undecided', () => {
-    const kyb = (channels: string[]) => rows({ markets: ['DE'], details: { offering: ['digital'], customers: 'businesses', channels } }).filter((r) => r.id === 'monitor-kyb');
-    expect(kyb(['marketplaces', 'own-site'])).toHaveLength(0);
-    const operator = kyb(['operating']);
+  it('the operator row: open with its two named points for operators, absent for sellers', () => {
+    const of = (channels: string[], id: string) => rows({ markets: ['DE'], details: { offering: ['digital'], customers: 'businesses', channels } }).filter((r) => r.id === id);
+    expect(of(['marketplaces', 'own-site'], 'monitor-trader-traceability')).toHaveLength(0);
+    const operator = of(['operating'], 'monitor-trader-traceability');
     expect(operator).toHaveLength(1);
-    expect(operator[0].evidence.supports).toContain('marketplace_operator');
-    // Der Betrieb allein bestaetigt nichts: der Umfang der Pruefungen ist offen.
-    expect([operator[0].evidence.state, operator[0].evidence.decides]).toEqual(['likely', ['partner_checks_scope']]);
-    expect(operator[0].label).toBe('Verifying the businesses you work with (Know Your Business)');
-    const undecided = kyb(['deciding']);
-    expect(undecided).toHaveLength(1);
-    expect(undecided[0].evidence.decides).toContain('marketplace_operator');
+    // "Operating" allein genuegt nicht: offen sind der Vertragsabschluss mit
+    // Verbrauchern und die Ausnahme fuer Kleinst- und Kleinunternehmen.
+    expect([operator[0].evidence.state, operator[0].evidence.supports, operator[0].evidence.decides]).toEqual(['open', ['marketplace_operator', 'eu_market'], ['consumer_trader_contracts', 'small_platform_exception']]);
+    expect([operator[0].label, operator[0].source, operator[0].penalty]).toEqual(['Verify traders on your marketplace', 'Digital Services Act (EU) 2022/2065 Art. 30', undefined]);
+    // Solange der Vertriebsweg offen ist, bleibt auch der Betrieb offen.
+    expect(of(['deciding'], 'monitor-trader-traceability')[0].evidence.decides).toContain('marketplace_operator');
+    // Ausserhalb der EU entsteht daraus keine Zeile.
+    expect(rows({ markets: ['US'], details: { offering: ['digital'], channels: ['operating'] } }).some((r) => r.id === 'monitor-trader-traceability')).toBe(false);
+  });
+
+  it('the money-laundering row no longer hangs on running a marketplace', () => {
+    for (const channels of [['operating'], ['marketplaces'], ['deciding']]) {
+      expect(rows({ markets: ['DE'], details: { offering: ['digital'], channels } }).some((r) => r.id === 'monitor-kyb'), channels.join()).toBe(false);
+    }
   });
 
   describe('planned formation', () => {

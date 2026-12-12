@@ -667,6 +667,11 @@
       "q_C07": {
         "title": "Kayıt desteğine nerede ihtiyacınız var?",
         "subtitle": "Şirket Kuruluşu ve Bildirimler. Bir veya birden fazla ülke seçin. Bu, kendi ülkenizdeki başka bir yer de olabilir."
+      },
+      "q_GL": {
+        "title": "Hangi ülkelerde lojistik desteğe ihtiyacınız var?",
+        "titleFor": "{{topic}}: Buna hangi ülkelerde ihtiyacınız var?",
+        "subtitle": "Lojistik ve gümrük. Bir veya birden fazla ülke seçin. Bu soru her hizmet için ayrı sorulur."
       }
     },
     "cards": {
@@ -2408,6 +2413,9 @@
       },
       "q_C07_not_decided_yet": {
         "title": "Henüz karar verilmedi"
+      },
+      "q_GL_not_sure": {
+        "title": "Emin değilim"
       }
     },
     "footer": {

@@ -261,7 +261,7 @@ function shownPenalty(entry: ObligationEnrichment | null | undefined, key: strin
 
 /** Vorlagen, deren Name ein EU-Regime ist. Fuer ein Nicht-EU-Land ohne
  *  eigenen Eintrag entsteht daraus keine Zeile. */
-const EU_REGIME_TEMPLATES = new Set(['env-weee-registration', 'env-reach-substances', 'log-eori']);
+const EU_REGIME_TEMPLATES = new Set(['env-weee-registration', 'env-reach-substances', 'log-eori', 'monitor-trader-traceability']);
 
 /** Vorlagen, die ein Schritt EINES nationalen Regimes sind (deutsche
  *  Verpackungs-EPR). Eine Zeile entsteht nur fuer ein Land mit eigenem
@@ -305,9 +305,14 @@ const DROPPED_ON_EXPLICIT_NO: Record<string, keyof Facts> = { 'env-weee-registra
  *  physischer Ware haengt — auch keine Elektro- oder Batteriezeile. Wer
  *  ausdruecklich keinen Marktplatz betreibt, keine Betreiberzeile. Wie oben:
  *  nur das ausdrueckliche Nein, ein unbekannter Fakt laesst die Zeile offen. */
+const ONLY_ON_EXPLICIT_YES: Record<string, keyof Facts> = { 'monitor-kyb': 'aml_obliged' };
 const NO_GOODS_NO_ROW = new Set(['env-weee-registration', 'env-batteries-epr']);
 function explicitlyExcluded(templateId: string, facts: Facts | undefined): boolean {
     if (!facts) return false;
+    // Nur bei einem ausdruecklichen Ja: ohne diese Angabe waere die Zeile fuer
+    // jeden eine offene Pruefung, die niemand beantworten kann.
+    const needsYes = ONLY_ON_EXPLICIT_YES[templateId];
+    if (needsYes && facts[needsYes] !== true) return true;
     const fact = DROPPED_ON_EXPLICIT_NO[templateId];
     if (fact && facts[fact] === false) return true;
     if (facts.physical_goods === false && NO_GOODS_NO_ROW.has(templateId)) return true;

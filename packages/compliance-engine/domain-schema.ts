@@ -241,6 +241,18 @@ export const DomainTemplateLibrary: Record<ComplianceDomain, ComplianceSubdomain
             applicableBusinessModels: ['SAAS_SUBSCRIPTION', 'AGENCY', 'MARKETPLACE_SELLER'],
             riskWeight: 8,
             celex: '32018L0843',
+        },
+        // Marktplatzbetreiber (Vorgabe der Fachpruefung, 12.12.2026): die
+        // Pflicht, Haendler zu ueberpruefen, kommt aus dem Digital Services
+        // Act, nicht aus dem Geldwaescherecht.
+        {
+            id: 'monitor-trader-traceability',
+            label: 'Verify traders on your marketplace',
+            description: 'Online platforms that let consumers conclude distance contracts with traders must collect and check trader information before a trader can offer products or services there.',
+            triggerTags: ['marketplace'],
+            applicableBusinessModels: ['DTC', 'MARKETPLACE_SELLER', 'SAAS_SUBSCRIPTION', 'AGENCY'],
+            riskWeight: 6,
+            celex: '32022R2065',
         }
     ],
     [ComplianceDomain.LOGISTICS]: [

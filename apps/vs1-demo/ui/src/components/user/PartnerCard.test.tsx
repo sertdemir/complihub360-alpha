@@ -198,6 +198,27 @@ describe('MatchBasis · je Leistung und Markt', () => {
     expect(screen.getByTestId('match-confirmed-count').textContent).toContain('"n":1');
   });
 
+  it('Logistik je Leistung: eigenes Land, offenes Land und ungepruefte Strecke stehen dabei', () => {
+    render(<MatchBasis basis={{ ...basis, items: [{ kind: 'area', area: 'logistics-customs', markets: ['GB'], asked: ['GB', 'US'] }], unverified: [
+      { area: 'logistics-customs', card: 'G06', option: 'storage', countries: ['GB'] },
+      { area: 'logistics-customs', card: 'G06', option: 'returns_handling', country_open: true },
+      { area: 'logistics-customs', card: 'G01', option: 'shipping_freight', route: true },
+    ] }} />);
+    const box = screen.getByTestId('match-unverified').textContent ?? '';
+    expect(box).toContain('matchBasis.unverifiedIn');
+    expect(box).toContain('matchBasis.unverifiedCountryOpen');
+    expect(box).toContain('matchBasis.unverifiedRoute');
+    // Freigabe nur im Lagerland: die Zeile nennt, wo sie fehlt.
+    expect(screen.getByTestId('match-basis').textContent).toContain('matchBasis.partNone');
+  });
+
+  it('nicht pruefbare Angaben stehen getrennt, auch neben einer bestaetigten Leistung', () => {
+    const ok = { kind: 'service' as const, area: 'data-privacy', card: 'D01', option: 'privacy_review_and_advice', markets: ['DE'], area_markets: [] };
+    render(<MatchBasis basis={{ ...basis, markets_requested: ['DE'], markets_covered: ['DE'], items: [ok], unverified: [], unchecked: [{ area: 'data-privacy', card: 'D02', options: ['employees_or_job_applicants'] }] }} />);
+    expect(screen.getByTestId('match-unchecked').textContent).toContain('matchBasis.uncheckedTitle');
+    expect(screen.getByTestId('match-confirmed-count').textContent).toContain('"n":1');
+  });
+
   it('ohne genannte Leistung gibt es keine Zaehlzeile', () => {
     render(<MatchBasis basis={{ ...basis, items: [{ kind: 'area', area: 'tax-vat', markets: ['DE'] }], unverified: [] }} />);
     expect(screen.queryByTestId('match-confirmed-count')).toBeNull();
