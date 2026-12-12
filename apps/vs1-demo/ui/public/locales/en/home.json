@@ -672,6 +672,22 @@
         "title": "In which countries do you need logistics support?",
         "titleFor": "{{topic}}: In which countries do you need this?",
         "subtitle": "Logistics and customs. Choose one or more countries. This is asked for each service on its own."
+      },
+      "q_TX_schemes": {
+        "title": "Do you need support with any of these VAT topics?",
+        "subtitle": "Tax & VAT. Multi-select. Your selection only tells us what you want support with. It does not decide whether a requirement applies."
+      },
+      "q_DX_records": {
+        "title": "Do you need support with a record of your data processing?",
+        "subtitle": "Data & Privacy. This is an overview of which personal data you process and for what purpose (record of processing activities). Your selection only tells us what you want support with. It does not decide whether a requirement applies."
+      },
+      "q_RX_gpsr": {
+        "title": "Do you need support with the EU General Product Safety Regulation (GPSR)?",
+        "subtitle": "Product Compliance. This concerns products for consumers in EU countries. Your selection only tells us what you want support with. It does not decide whether a requirement applies."
+      },
+      "q_HX_topic": {
+        "title": "Which topics is this about?",
+        "subtitle": "Environmental & Chemical Compliance. Multi-select."
       }
     },
     "cards": {
@@ -1886,12 +1902,6 @@
       "q_J13_not_sure": {
         "title": "Not sure — need advice"
       },
-      "q_J03_advice_or_review": {
-        "title": "Advice or review"
-      },
-      "q_J03_prepare_or_update_documents": {
-        "title": "Prepare or update documents"
-      },
       "q_J03_applications_or_registrations": {
         "title": "Applications or registrations"
       },
@@ -2416,6 +2426,73 @@
       },
       "q_GL_not_sure": {
         "title": "Not sure"
+      },
+      "q_TX_schemes_union_oss": {
+        "title": "One Stop Shop (OSS)",
+        "desc": "Sales to consumers in other EU countries through one return"
+      },
+      "q_TX_schemes_ioss": {
+        "title": "Import One Stop Shop (IOSS)",
+        "desc": "Shipments from non-EU countries to consumers in the EU"
+      },
+      "q_TX_schemes_fiscal_representation": {
+        "title": "Fiscal representation",
+        "desc": "A representative in the country acts for you in tax matters"
+      },
+      "q_TX_schemes_threshold_monitoring": {
+        "title": "Threshold monitoring",
+        "desc": "Track sales per country before a registration becomes necessary"
+      },
+      "q_TX_schemes_none_of_these": {
+        "title": "None of these"
+      },
+      "q_TX_schemes_not_sure": {
+        "title": "Not sure"
+      },
+      "q_DX_records_yes": {
+        "title": "Yes"
+      },
+      "q_DX_records_no": {
+        "title": "No"
+      },
+      "q_DX_records_not_sure": {
+        "title": "Not sure"
+      },
+      "q_RX_gpsr_yes": {
+        "title": "Yes"
+      },
+      "q_RX_gpsr_no": {
+        "title": "No"
+      },
+      "q_RX_gpsr_not_sure": {
+        "title": "Not sure"
+      },
+      "q_HX_topic_weee": {
+        "title": "Electrical equipment (WEEE)"
+      },
+      "q_HX_topic_batteries": {
+        "title": "Batteries"
+      },
+      "q_HX_topic_reach": {
+        "title": "Chemicals and substances (REACH)"
+      },
+      "q_HX_topic_other": {
+        "title": "Other"
+      },
+      "q_HX_topic_not_sure": {
+        "title": "Not sure"
+      },
+      "q_J03_advice": {
+        "title": "Advice"
+      },
+      "q_J03_review": {
+        "title": "Review"
+      },
+      "q_J03_create_new_documents": {
+        "title": "Create new documents"
+      },
+      "q_J03_update_existing_documents": {
+        "title": "Change existing documents"
       }
     },
     "footer": {
