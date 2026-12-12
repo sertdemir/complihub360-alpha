@@ -34,6 +34,9 @@ export type DomainArea =
 
 /** Eine Laenderantwort einer Laenderfrage: `@` und der Laendercode. */
 export const isCountryOption = (o: string): boolean => /^@[A-Z]{2}$/.test(o);
+/** Eine gerichtete Strecke als Antwort: `@DE>UK` (Abgang → Ziel). */
+export const isRouteOption = (o: string): boolean => /^@[A-Z]{2}>[A-Z]{2}$/.test(o);
+export const routeOf = (o: string): { from: string; to: string } => ({ from: o.slice(1, 3), to: o.slice(4, 6) });
 
 /** `country`: erfuellt, sobald bei `card` (einer Laenderfrage) ein Land gewaehlt ist. */
 /** `eu`: erfuellt, sobald bei `card` ein EU-Mitgliedstaat gewaehlt ist. */
@@ -68,6 +71,8 @@ export type DomainCard = {
   /** Laenderfrage: neben `options` (Antworten ohne Land) sind Laender waehlbar,
    *  gespeichert als `@<Code>` (z. B. `@DE`). */
   countries?: true;
+  /** Streckenfrage: Antworten sind gerichtete Paare (`@DE>UK`). */
+  routes?: true;
   /** Zusatzfrage ausserhalb der Question Bank (Vorgabe der Fachpruefung). */
   extra?: true;
   /** Laenderfrage, die nur die bei dieser Karte gewaehlten Laender anbietet
@@ -196,11 +201,12 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   { id: 'G03', area: 'logistics-customs', single: true, options: ['one_off_shipment', 'recurring_shipments', 'both', 'not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['customs_clearance', 'shipping_freight'] } },
   { id: 'G04', area: 'logistics-customs', single: true, options: ['parcel_courier', 'freight', 'both', 'not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['shipping_freight'] } },
   { id: 'G05', area: 'logistics-customs', single: false, options: ['air', 'sea', 'ground', 'rail', 'need_advice_on_transport'], exclusive: ['need_advice_on_transport'], when: { card: 'G04', any: ['freight', 'both'] } },
-  // Strecke fuer Paket und Fracht (G02 der Question Bank als zwei
-  // Laenderfragen): Herkunft und Ziel. Anbieter hinterlegen Strecken noch
+  // Strecken (G02 der Question Bank, Vorgabe der Fachpruefung 12.12.2026):
+  // gerichtete Paare Abgang → Ziel, mehrere je Anfrage, getrennt fuer Paket
+  // und Fracht. Gespeichert als `@DE>UK`. Anbieter hinterlegen Strecken noch
   // nicht — die Angabe wird gezeigt, nie als bestaetigt gewertet.
-  { id: 'G02_from', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['shipping_freight'] }, countries: true, extra: true },
-  { id: 'G02_to', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['shipping_freight'] }, countries: true, extra: true },
+  { id: 'G02_parcel', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G04', any: ['parcel_courier', 'both'] }, routes: true, extra: true, copy: 'G02R', topic: { card: 'G04', option: 'parcel_courier' } },
+  { id: 'G02_freight', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G04', any: ['freight', 'both'] }, routes: true, extra: true, copy: 'G02R', topic: { card: 'G04', option: 'freight' } },
   { id: 'G06', area: 'logistics-customs', single: false, options: ['storage', 'order_fulfillment', 'marketplace_preparation', 'returns_handling', 'not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['warehousing_fulfillment'] } },
   { id: 'G07', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['warehousing_fulfillment'] }, countries: true },
   // Land je Logistikleistung (Vorgabe der Fachpruefung, 12.12.2026): G07 bleibt
@@ -303,8 +309,11 @@ export function qTitle(t: Translate, id: string, ns = '', selected?: ReadonlySet
  *  damit gleiche Antworten zweier Themen unterscheidbar bleiben. */
 export function qAnswerLabel(t: Translate, id: string, option: string, ns = ''): string {
   const card = BY_ID.get(id);
-  const answer = isCountryOption(option)
-    ? countryName(option.slice(1), i18n.resolvedLanguage || 'en')
+  const lang = i18n.resolvedLanguage || 'en';
+  const answer = isRouteOption(option)
+    ? `${countryName(routeOf(option).from, lang)} → ${countryName(routeOf(option).to, lang)}`
+    : isCountryOption(option)
+    ? countryName(option.slice(1), lang)
     : t(`${ns}wizard.cards.q_${card?.copy ?? id}_${option}.title`);
   if (!card?.topic) return answer;
   return t(`${ns}wizard.review.topicAnswer`, { topic: t(`${ns}wizard.cards.q_${card.topic.card}_${card.topic.option}.title`), answer });
@@ -344,7 +353,7 @@ export function selectionOfDomainAnswers(answers: Record<string, string[]> | und
   for (const [id, values] of Object.entries(answers ?? {})) {
     const card = BY_ID.get(id);
     if (!card || !Array.isArray(values)) continue;
-    for (const v of values) if (card.options.includes(v) || (card.countries && isCountryOption(v))) out.add(qAnswerId(id, v));
+    for (const v of values) if (card.options.includes(v) || (card.countries && isCountryOption(v)) || (card.routes && isRouteOption(v))) out.add(qAnswerId(id, v));
   }
   // Bis Build 1 gab es J03 einmal fuer alle Themen. Eine so gespeicherte
   // Antwort gilt fuer jedes gewaehlte Thema weiter, soweit sie dort zulaessig
@@ -366,7 +375,7 @@ export function selectionOfDomainAnswers(answers: Record<string, string[]> | und
  *  Laender (`@Code`), dann die Antworten ohne Land. */
 function pickedOptions(card: DomainCard, selected: ReadonlySet<string>): string[] {
   const pre = qAnswerId(card.id, '@');
-  const countries = card.countries ? [...selected].filter((id) => id.startsWith(pre)).map((id) => id.slice(pre.length - 1)) : [];
+  const countries = card.countries || card.routes ? [...selected].filter((id) => id.startsWith(pre)).map((id) => id.slice(pre.length - 1)) : [];
   return [...countries, ...card.options.filter((o) => selected.has(qAnswerId(card.id, o)))];
 }
 

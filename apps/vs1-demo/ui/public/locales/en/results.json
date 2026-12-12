@@ -365,9 +365,9 @@
     "unverifiedRoute": "{{service}} (route not checked)",
     "uncheckedTitle": "Details we cannot check",
     "uncheckedSub": "These professionals do not record these details with us, so we cannot check them. A confirmed service says nothing about them. Clarify this in your first conversation.",
-    "unverifiedRouteFromTo": "{{service}}, from {{from}} to {{to}} (route not checked)",
     "partlyCount_one": "{{count}} confirmed in part",
-    "partlyCount_other": "{{count}} confirmed in part"
+    "partlyCount_other": "{{count}} confirmed in part",
+    "unverifiedRoutes": "{{service}}: {{routes}} (route not checked)"
   },
   "snapshot": {
     "fallbackTitle": "Your Risk Map",

@@ -35,7 +35,8 @@ import { isCountryCode, countryName } from '../../lib/countries';
 import { isKnownCountry, storageQuestionsFor, vatQuestionsFor, STORAGE_RULES } from '@complihub/compliance-engine';
 import { rulePreviewEnabled } from '../../lib/rulePreview';
 import { track } from '../../lib/analytics';
-import { domainCard, domainStepsFor, isQStep, qAnswerId, qAnswerLabel, qCopyId, qStep, qTitle, selectionOfDomainAnswers, type QStep } from './wizardDomainCards';
+import { domainCard, domainStepsFor, isQStep, isRouteOption, qAnswerId, qAnswerLabel, qCopyId, qStep, qTitle, routeOf, selectionOfDomainAnswers, type QStep } from './wizardDomainCards';
+import { RouteEditor } from './RouteEditor';
 
 // ─── AnimatedWizard — auto-playing hero key-visual ───────────────────────────
 // A fake cursor moves across the wizard, clicks option cards (they select), then
@@ -533,6 +534,11 @@ export function toggleAnswer(def: StepDef, prev: Set<string>, id: string): Set<s
  *  wizard.steps.q_<ID> und wizard.cards.q_<ID>_<antwort>. */
 /** Fachfrage mit Laenderauswahl (Question Bank "Choose countries"). */
 export const isQCountryStep = (k: string): k is QStep => isQStep(k) && !!domainCard(k)?.countries;
+/** Fachfrage mit gerichteten Strecken (`<frage>:@DE>UK`). */
+export const isQRouteStep = (k: string): boolean => isQStep(k) && !!domainCard(k)?.routes;
+/** Die in einer Streckenfrage gewaehlten Paare, in der Reihenfolge der Eingabe. */
+export const qRoutes = (k: QStep, selected: ReadonlySet<string>): Array<{ from: string; to: string }> =>
+  [...selected].filter((id) => id.startsWith(k + ':@') && isRouteOption(id.slice(k.length + 1))).map((id) => routeOf(id.slice(k.length + 1)));
 /** Die Laendercodes, die als eigene Karte in einer Laender-Fachfrage stehen:
  *  die heutigen und geplanten Maerkte des Nutzers — als Angebot, nie
  *  vorausgewaehlt (Question Bank: "do not assume"). */
@@ -557,7 +563,7 @@ export function applyQCountries(k: QStep, selected: ReadonlySet<string>, marketC
  *  Laender-Fachfrage auch die Laender ohne eigene Karte mit. */
 export function toggleStepAnswer(def: StepDef, prev: Set<string>, id: string): Set<string> {
   const next = toggleAnswer(def, prev, id);
-  if (isQCountryStep(def.key) && def.exclusive?.includes(id) && next.has(id)) {
+  if ((isQCountryStep(def.key) || isQRouteStep(def.key)) && def.exclusive?.includes(id) && next.has(id)) {
     for (const x of prev) if (x.startsWith(def.key + ':@')) next.delete(x);
   }
   return next;
@@ -1226,7 +1232,9 @@ export function AnimatedWizard({
           ? { text: t('wizard.review.notSure'), muted: true }
           // Fachfrage je Thema (J03): in der Uebersicht steht das Thema davor.
           : { text: isQStep(k) ? qAnswerLabel(t, k.slice(2), c.id.slice(c.id.indexOf(':') + 1)) : cardTitle(c) })),
-      ...(isQCountryStep(k)
+      ...(isQRouteStep(k)
+        ? qRoutes(k as QStep, selected).map((r) => ({ text: qAnswerLabel(t, k.slice(2), `@${r.from}>${r.to}`) }))
+        : isQCountryStep(k)
         ? extrasFor(k).map((m) => ({ text: qAnswerLabel(t, k.slice(2), '@' + codeOf(m)) }))
         : def.cards.some((c) => isOthers(c.id) && selected.has(c.id)) ? extrasFor(k).map((m) => ({ text: countryLabel(m) })) : []),
     ];
@@ -1472,6 +1480,18 @@ export function AnimatedWizard({
                   // Sitz (3B) nennt die eigenen Maerkte im Untertitel.
                   t(`wizard.steps.${isQStep(def.key) ? qStep(qCopyId(def.key.slice(2))) : def.key}.subtitle`, { markets: ownMarkets.map(countryLabel).join(', ') }),
                 )}
+              {isQRouteStep(def.key) && interactive && (
+                <RouteEditor
+                  routes={qRoutes(def.key as QStep, selected)}
+                  onAdd={(r) => setSelected((prev) => {
+                    const n = new Set(prev);
+                    n.add(`${def.key}:@${r.from}>${r.to}`);
+                    for (const x of def.exclusive ?? []) n.delete(x);
+                    return n;
+                  })}
+                  onRemove={(r) => setSelected((prev) => { const n = new Set(prev); n.delete(`${def.key}:@${r.from}>${r.to}`); return n; })}
+                />
+              )}
               <div className={'grid ' + (sp ? 'mt-5 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'mt-5 grid-cols-3 gap-3')}>
                 {shown.flatMap((c) => {
                   const others = isOthers(c.id);

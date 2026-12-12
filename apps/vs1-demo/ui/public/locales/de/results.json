@@ -365,9 +365,9 @@
     "unverifiedRoute": "{{service}} (Strecke nicht geprüft)",
     "uncheckedTitle": "Angaben, die wir nicht prüfen können",
     "uncheckedSub": "Diese Angaben hinterlegen Fachpersonen bei uns nicht, deshalb können wir sie nicht prüfen. Eine bestätigte Leistung sagt darüber nichts. Klären Sie das im ersten Gespräch.",
-    "unverifiedRouteFromTo": "{{service}}, von {{from}} nach {{to}} (Strecke nicht geprüft)",
     "partlyCount_one": "{{count}} teilweise bestätigt",
-    "partlyCount_other": "{{count}} teilweise bestätigt"
+    "partlyCount_other": "{{count}} teilweise bestätigt",
+    "unverifiedRoutes": "{{service}}: {{routes}} (Strecke nicht geprüft)"
   },
   "snapshot": {
     "fallbackTitle": "Ihre Risk Map",

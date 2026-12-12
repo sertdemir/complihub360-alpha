@@ -72,7 +72,7 @@ export interface AnonProvider {
      *  genannten Land bestaetigt, nichts Genanntes ungeprueft. */
     full?: boolean;
     /** Genannte Leistungen ohne Leistungscode: weder abgedeckt noch Luecke. */
-    unverified?: Array<{ area: string; card: string; option: string; countries?: string[]; country_open?: boolean; route?: boolean; from?: string[]; to?: string[] }>;
+    unverified?: Array<{ area: string; card: string; option: string; countries?: string[]; country_open?: boolean; route?: boolean; routes?: Array<{ from: string; to: string }> }>;
     /** Angaben des Nutzers, die Anbieter nicht hinterlegen (Personengruppe,
      *  Dokumentart, Produktgruppe): nicht pruefbar, getrennt gezeigt. */
     unchecked?: Array<{ area: string; card: string; options: string[] }>;

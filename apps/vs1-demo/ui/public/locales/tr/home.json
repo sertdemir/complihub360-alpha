@@ -694,14 +694,6 @@
         "titleFor": "{{topic}}: Buna hangi ülkede ihtiyacınız var?",
         "subtitle": "Şirket kuruluşu ve bildirimler. Bir veya birden fazla ülke seçin. Bu soru her hizmet için ayrı sorulur; ülkeyi başka bir yanıttan almayız."
       },
-      "q_G02_from": {
-        "title": "Mallar hangi ülkeden gönderiliyor?",
-        "subtitle": "Lojistik ve Gümrük. Bir veya birden fazla çıkış ülkesi seçin. Planlanan güzergâhlar da sayılır."
-      },
-      "q_G02_to": {
-        "title": "Mallar hangi ülkeye gidiyor?",
-        "subtitle": "Lojistik ve Gümrük. Bir veya birden fazla varış ülkesi seçin. Gidiş ve dönüş ayrı güzergâhlardır."
-      },
       "q_EX_registration": {
         "title": "Hangi kayıt söz konusu?",
         "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
@@ -722,6 +714,11 @@
       "q_RX_consumer": {
         "title": "Ürünler tüketicilere mi yönelik, yoksa tüketiciler tarafından da kullanılması muhtemel mi?",
         "subtitle": "Ürün uyumluluğu. Tek yanıt."
+      },
+      "q_G02R": {
+        "title": "Mallar hangi güzergâhlarda gönderiliyor?",
+        "titleFor": "{{topic}}: Hangi güzergâhlarda?",
+        "subtitle": "Lojistik ve Gümrük. Bir güzergâhın bir çıkış ülkesi ve bir varış ülkesi vardır. Her güzergâhı ayrı ekleyin; gidiş ve dönüş iki ayrı güzergâhtır. Planlanan güzergâhlar da sayılır."
       }
     },
     "cards": {
@@ -2531,12 +2528,6 @@
       "q_CL_not_sure": {
         "title": "Emin değilim"
       },
-      "q_G02_from_not_sure": {
-        "title": "Emin değilim"
-      },
-      "q_G02_to_not_sure": {
-        "title": "Emin değilim"
-      },
       "q_EX_registration_packaging": {
         "title": "Ambalaj"
       },
@@ -2584,6 +2575,9 @@
         "title": "Hayır"
       },
       "q_RX_consumer_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_G02R_not_sure": {
         "title": "Emin değilim"
       }
     },
@@ -2669,6 +2663,16 @@
       "preview": "Test görünümü: Bu sorular henüz onaylanmamış kurallara aittir.",
       "forCountry": "{{country}} siparişleri",
       "note": "Bu yanıtlar yalnızca KDV kontrollerini ifade etmemize yardımcı olur. Birini boş bırakırsanız kontrol açık kalır ve neyin eksik olduğunu belirtir."
+    },
+    "route": {
+      "from": "Çıkış ülkesi",
+      "to": "Varış ülkesi",
+      "choose": "Ülke seçin",
+      "add": "Güzergâh ekle",
+      "remove": "{{from}} → {{to}} güzergâhını kaldır",
+      "same": "Çıkış ve varış ülkesi farklı olmalıdır.",
+      "exists": "Bu güzergâh zaten listede.",
+      "listLabel": "Güzergâhlarınız"
     }
   },
   "marketsDrawer": {

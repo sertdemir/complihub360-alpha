@@ -365,9 +365,9 @@
     "unverifiedRoute": "{{service}} (güzergâh kontrol edilmedi)",
     "uncheckedTitle": "Kontrol edemediğimiz bilgiler",
     "uncheckedSub": "Uzmanlar bu bilgileri bizde kayıtlı tutmuyor, bu yüzden kontrol edemiyoruz. Onaylanmış bir hizmet bu bilgiler hakkında bir şey söylemez. Bunu ilk görüşmede netleştirin.",
-    "unverifiedRouteFromTo": "{{service}}, {{from}} → {{to}} (güzergâh kontrol edilmedi)",
     "partlyCount_one": "{{count}} kısmen teyit edildi",
-    "partlyCount_other": "{{count}} kısmen teyit edildi"
+    "partlyCount_other": "{{count}} kısmen teyit edildi",
+    "unverifiedRoutes": "{{service}}: {{routes}} (güzergâh kontrol edilmedi)"
   },
   "snapshot": {
     "fallbackTitle": "Risk Map'iniz",

@@ -2567,6 +2567,14 @@ components:
                 in mindestens einem dafuer genannten Land freigegeben ist.
                 Sonst ist der Anbieter eine Option im Bereich. Die Liste
                 fuehrt bestaetigte Treffer zuerst.
+            full:
+              type: boolean
+              description: >-
+                Vollstaendiger Treffer. Jede konkret angefragte Leistung ist in
+                jedem dafuer genannten Land freigegeben, und keine genannte
+                Leistung bleibt ungeprueft. Sonst ist ein bestaetigter Anbieter
+                ein Teiltreffer. Die Liste fuehrt vollstaendige Treffer vor
+                Teiltreffern vor Optionen im Bereich.
             unverified:
               type: array
               description: >-
@@ -2584,8 +2592,14 @@ components:
                     description: Logistik. Die fuer genau diese Leistung genannten Laender.
                   country_open: { type: boolean, description: Logistik. Die Leistung hat eine eigene Laenderfrage, und sie ist offen. }
                   route: { type: boolean, description: Paket und Fracht. Es zaehlt die Strecke; Anbieter hinterlegen Herkunft und Ziel nicht. }
-                  from: { type: array, items: { type: string }, description: Strecke. Die genannten Abgangslaender. }
-                  to: { type: array, items: { type: string }, description: Strecke. Die genannten Ziellaender. }
+                  routes:
+                    type: array
+                    description: Die genannten gerichteten Strecken dieser Leistung (Abgang und Ziel). Kein Kreuzprodukt.
+                    items:
+                      type: object
+                      properties:
+                        from: { type: string }
+                        to: { type: string }
         rank_basis: { $ref: '#/components/schemas/RankBasis' }
         price_range:
           type: object

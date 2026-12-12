@@ -236,9 +236,26 @@ describe('Befund auf Beta ed410e4b (12.12.2026): Treffer, "Both", Strecke', () =
     expect(namedCountries(['corporate-structure'], { C01: ['close_a_company'], CL_close_a_company: ['@FR'] })).toEqual({ 'corporate-structure': ['FR'] });
   });
 
-  it('Paket und Fracht tragen Abgangs- und Zielland, bleiben aber ungeprueft', () => {
-    const asks = requestedServices(['logistics-customs'], { G01: ['shipping_freight'], G02_from: ['@CN'], G02_to: ['@DE', 'not_sure'] });
-    expect(asks).toEqual([{ area: 'logistics-customs', card: 'G01', option: 'shipping_freight', code: null, route: true, from: ['CN'], to: ['DE'] }]);
+  it('Strecken sind gerichtete Paare je Leistung: kein Kreuzprodukt, Paket und Fracht getrennt', () => {
+    const asks = requestedServices(['logistics-customs'], {
+      G01: ['shipping_freight'], G04: ['both'],
+      G02_parcel: ['@DE>UK', '@NL>US'], G02_freight: ['@UK>DE', 'not_sure'],
+    });
+    expect(asks).toEqual([
+      { area: 'logistics-customs', card: 'G04', option: 'parcel_courier', code: null, route: true, routes: [{ from: 'DE', to: 'UK' }, { from: 'NL', to: 'US' }] },
+      { area: 'logistics-customs', card: 'G04', option: 'freight', code: null, route: true, routes: [{ from: 'UK', to: 'DE' }] },
+    ]);
+    // DE → US und NL → UK entstehen nicht.
+    const parcel = asks[0].routes!.map((r) => `${r.from}>${r.to}`);
+    expect(parcel).not.toContain('DE>US');
+    expect(parcel).not.toContain('NL>UK');
+  });
+
+  it('ohne genannte Versandart bleibt die Sammelantwort, ohne Strecke', () => {
+    expect(requestedServices(['logistics-customs'], { G01: ['shipping_freight'], G04: ['not_sure'] }))
+      .toEqual([{ area: 'logistics-customs', card: 'G01', option: 'shipping_freight', code: null, route: true }]);
+    expect(requestedServices(['logistics-customs'], { G01: ['shipping_freight'], G04: ['parcel_courier'] }))
+      .toEqual([{ area: 'logistics-customs', card: 'G04', option: 'parcel_courier', code: null, route: true }]);
   });
 
   it('ein Treffer braucht eine bestaetigte Leistung; eine Bereichsfreigabe ist keiner', () => {

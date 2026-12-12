@@ -207,5 +207,7 @@ Die Migration `20261212000000_prepared_service_codes_and_provider_fields.sql` le
 | `EX_take_back` Rücknahme, Recycling oder beides? | E06 Take-back or recycling | Rücknahme, Recycling, nicht sicher (mehrere wählbar) | Rücknahme und Recycling getrennt bestätigen. |
 | `GX_clearance` Wobei bei der Zollabfertigung? | G01 Customs clearance | Zollanmeldungen, Zollvertretung, nicht sicher (mehrere wählbar) | „Customs clearance" allein ordnet weder Declarations noch Broker zu. |
 | `CL_…` Land je Leistung | C13 Adresse, Agent, Both; C01 Close a company | Länder, nicht sicher | Kein Land wird von einer anderen Leistung übernommen. |
-| `G02_from`, `G02_to` Strecke | G01 Shipping / freight | Länder, nicht sicher | Strecke wird gezeigt, bleibt ungeprüft, bis Anbieter Strecken hinterlegen. |
+| `G02_parcel`, `G02_freight` Strecken | G04 Paket/Kurier, Fracht oder beides | gerichtete Paare Abgang → Ziel, mehrere je Leistung, nicht sicher | Kein Kreuzprodukt; Paket und Fracht getrennt. Bleibt ungeprüft, bis Anbieter Strecken hinterlegen. |
+| `TXL_…` Länder je Leistung | TX_schemes Fiskalvertretung oder Schwellenüberwachung, wenn T02 mehrere Länder nennt | nur die T02-Länder, nicht sicher | Kein T02-Land wird automatisch übernommen. |
+| `RX_consumer` Verbrauchernutzung | R03 mit EU-Land, wenn die Kundengruppe nicht schon Verbraucher nennt | Ja, Nein, Nicht sicher | GPSR-Frage nur bei „Ja" oder feststehender Verbraucher-Kundengruppe. |
 

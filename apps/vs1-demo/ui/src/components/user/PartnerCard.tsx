@@ -379,7 +379,7 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
               const service = qAnswerLabel(t, u.card, u.option, 'home:');
               // Logistik: jede Leistung mit ihrem eigenen Land — oder der
               // Auskunft, dass es offen ist bzw. die Strecke nicht pruefbar.
-              if (u.route && u.from?.length && u.to?.length) return t('matchBasis.unverifiedRouteFromTo', { service, from: names(u.from), to: names(u.to) });
+              if (u.route && u.routes?.length) return t('matchBasis.unverifiedRoutes', { service, routes: u.routes.map((r) => `${names([r.from])} → ${names([r.to])}`).join('; ') });
               if (u.route) return t('matchBasis.unverifiedRoute', { service });
               if (u.country_open) return t('matchBasis.unverifiedCountryOpen', { service });
               return u.countries?.length ? t('matchBasis.unverifiedIn', { service, countries: names(u.countries) }) : service;

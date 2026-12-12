@@ -365,9 +365,9 @@
     "unverifiedRoute": "{{service}} (ruta no comprobada)",
     "uncheckedTitle": "Datos que no podemos comprobar",
     "uncheckedSub": "Estos profesionales no registran estos datos con nosotros, por lo que no podemos comprobarlos. Un servicio confirmado no dice nada sobre ellos. Aclárelo en la primera conversación.",
-    "unverifiedRouteFromTo": "{{service}}, de {{from}} a {{to}} (ruta no comprobada)",
     "partlyCount_one": "{{count}} confirmado en parte",
-    "partlyCount_other": "{{count}} confirmados en parte"
+    "partlyCount_other": "{{count}} confirmados en parte",
+    "unverifiedRoutes": "{{service}}: {{routes}} (ruta no comprobada)"
   },
   "snapshot": {
     "fallbackTitle": "Su Risk Map",

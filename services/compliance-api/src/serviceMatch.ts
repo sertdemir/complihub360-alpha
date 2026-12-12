@@ -45,9 +45,8 @@ export interface ServiceAsk {
   /** Paket und Fracht: es zaehlt die Strecke, und Anbieter hinterlegen
    *  Herkunft und Ziel nicht — nie als bestaetigt anzeigen. */
   route?: true;
-  /** Strecke: die genannten Abgangs- und Ziellaender (G02). */
-  from?: string[];
-  to?: string[];
+  /** Die genannten gerichteten Strecken dieser Leistung (G02). */
+  routes?: Array<{ from: string; to: string }>;
 }
 
 /** Logistik (Vorgabe der Fachpruefung, 12.12.2026): jede Leistung hat ihr
@@ -100,6 +99,10 @@ const optionsOf = (answers: Answers, card: string): string[] => {
  *  auf T03 bleibt die Steuerart offen — auch dann kein Code. */
 const taxIsVat = (answers: Answers) => optionsOf(answers, 'T03').includes('vat_gst');
 
+/** Gerichtete Strecken einer Streckenfrage (`@DE>UK`): Paare, nie zwei Listen. */
+const routesOf = (answers: Answers, card: string): Array<{ from: string; to: string }> =>
+  optionsOf(answers, card).filter((o) => /^@[A-Z]{2}>[A-Z]{2}$/.test(o)).map((o) => ({ from: o.slice(1, 3), to: o.slice(4, 6) }));
+
 const countriesOf = (answers: Answers, card: string): string[] =>
   optionsOf(answers, card).filter((o) => /^@[A-Z]{2}$/.test(o)).map((o) => o.slice(1));
 
@@ -147,8 +150,14 @@ export function requestedServices(areas: string[], answers: Answers): ServiceAsk
       for (const it of list) {
         const cc = LOGISTICS_COUNTRY_CARD(it.card, it.option);
         if (!cc) {
-          const from = countriesOf(answers, 'G02_from'), to = countriesOf(answers, 'G02_to');
-          out.push({ area, ...it, code: null, route: true, ...(from.length ? { from } : {}), ...(to.length ? { to } : {}) });
+          // Paket und Fracht sind nicht austauschbar: nennt G04 die Art, steht
+          // jede mit IHREN Strecken da. Sonst bleibt es bei der Sammelantwort.
+          const kinds = optionsOf(answers, 'G04').flatMap((o) => (o === 'both' ? ['parcel_courier', 'freight'] : o === 'parcel_courier' || o === 'freight' ? [o] : []));
+          if (!kinds.length) { out.push({ area, ...it, code: null, route: true }); continue; }
+          for (const kind of kinds) {
+            const routes = routesOf(answers, kind === 'parcel_courier' ? 'G02_parcel' : 'G02_freight');
+            out.push({ area, card: 'G04', option: kind, code: null, route: true, ...(routes.length ? { routes } : {}) });
+          }
           continue;
         }
         const countries = countriesOf(answers, cc);
@@ -244,7 +253,7 @@ export interface ProviderFit {
   markets_covered: string[];
   items: FitItem[];
   /** Genannte Leistungen ohne Code: weder abgedeckt noch Luecke. */
-  unverified: Array<{ area: string; card: string; option: string; countries?: string[]; country_open?: true; route?: true; from?: string[]; to?: string[] }>;
+  unverified: Array<{ area: string; card: string; option: string; countries?: string[]; country_open?: true; route?: true; routes?: Array<{ from: string; to: string }> }>;
   cells_total: number;
   cells_covered: number;
 }
