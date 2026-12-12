@@ -78,6 +78,10 @@ export interface AnonProvider {
     /** Angaben des Nutzers, die Anbieter nicht hinterlegen (Personengruppe,
      *  Dokumentart, Produktgruppe): nicht pruefbar, getrennt gezeigt. */
     unchecked?: Array<{ area: string; card: string; options: string[] }>;
+    /** Nur wenn der Anbieter zu einem angefragten Detail etwas hinterlegt hat
+     *  (heute nur im isolierten Testmodus): hinterlegt bzw. nicht hinterlegt. */
+    details_listed?: Array<{ area: string; card: string; options: string[] }>;
+    details_not_listed?: Array<{ area: string; card: string; options: string[] }>;
   };
   rank_basis?: RankBasis;
   /** Spanne ueber die freigegebenen Leistungen in den angefragten Bereichen
@@ -103,6 +107,9 @@ export interface MatchItem {
   /** Die Laender, gegen die dieser Eintrag geprueft wurde — nur gesetzt, wenn
    *  der Nutzer fuer den Bereich eigene Laender genannt hat. */
   asked?: string[];
+  /** Paket und Fracht: je genannter gerichteter Strecke, ob sie fuer genau
+   *  diese Leistung freigegeben ist. `markets` ist dann leer. */
+  routes?: Array<{ from: string; to: string; confirmed: boolean }>;
 }
 
 export interface PriceRange {

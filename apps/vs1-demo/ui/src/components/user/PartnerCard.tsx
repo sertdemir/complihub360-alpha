@@ -267,10 +267,12 @@ export function coverageLine(basis: AnonProvider['match_basis'] | null | undefin
   const services = basis.items.filter((i) => i.kind === 'service');
   const total = services.length + (basis.unverified?.length ?? 0);
   if (total === 0) return null;
-  const n = services.filter((i) => { const req = i.asked ?? requested; return req.length > 0 && i.markets.length === req.length; }).length;
+  const done = (i: (typeof services)[number]) => (i.routes ? i.routes.filter((r) => r.confirmed).length : i.markets.length);
+  const want = (i: (typeof services)[number]) => (i.routes ? i.routes.length : (i.asked ?? requested).length);
+  const n = services.filter((i) => want(i) > 0 && done(i) === want(i)).length;
   const key = (requested.length > 1 ? 'confirmedCountMarkets' : 'confirmedCount') + (total === 1 ? 'One' : '');
   // Teilweise bestaetigt: in mindestens einem, aber nicht in jedem Land.
-  const partly = services.filter((i) => { const req = i.asked ?? requested; return i.markets.length > 0 && i.markets.length < req.length; }).length;
+  const partly = services.filter((i) => done(i) > 0 && done(i) < want(i)).length;
   const line = t(`results:matchBasis.${key}`, { n, total });
   return partly > 0 ? `${line} · ${t('results:matchBasis.partlyCount', { count: partly })}` : line;
 }
@@ -359,11 +361,15 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
         {basis.items.map((it) => {
           const viaArea = it.area_markets ?? [];
           const req = it.asked ?? requested;
-          const full = req.length > 0 && it.markets.length === req.length;
-          const partial = !full && it.markets.length > 0;
+          // Strecken: bestaetigt ist die gerichtete Strecke, nie ein Land.
+          const routesOk = it.routes?.filter((r) => r.confirmed).length ?? 0;
+          const full = it.routes ? it.routes.length > 0 && routesOk === it.routes.length : req.length > 0 && it.markets.length === req.length;
+          const partial = !full && (it.routes ? routesOk > 0 : it.markets.length > 0);
           // Nur ueber den Bereich: offener Punkt — kein Haken, kein Strich.
           const open = !full && !partial && viaArea.length > 0;
-          const where = scope(it.markets, viaArea, it.kind === 'service', it.asked);
+          const where = it.routes
+            ? it.routes.map((r) => t(r.confirmed ? 'matchBasis.routeConfirmed' : 'matchBasis.routeNone', { route: `${names([r.from])} → ${names([r.to])}` })).join(' ')
+            : scope(it.markets, viaArea, it.kind === 'service', it.asked);
           return (
             <Row key={`${it.area}:${it.card ?? ''}:${it.option ?? ''}`} hit={full} partial={partial} open={open}>
               {it.kind === 'service' && it.card && it.option
@@ -389,6 +395,23 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
             }).join(' · ')}
           </p>
           <p className="mt-1 text-[11px] leading-snug text-fg-tertiary">{t('matchBasis.unverifiedSub')}</p>
+        </div>
+      )}
+      {(basis.details_listed?.length ?? 0) > 0 && (
+        <div className="rounded-md bg-surface-tertiary px-2.5 py-2" data-testid="match-details-listed">
+          <p className="font-semibold text-fg-secondary">{t('matchBasis.detailsListedTitle')}</p>
+          <p className="mt-0.5 text-fg-secondary">
+            {basis.details_listed!.flatMap((u) => u.options.map((o) => qAnswerLabel(t, u.card, o, 'home:'))).join(' · ')}
+          </p>
+        </div>
+      )}
+      {(basis.details_not_listed?.length ?? 0) > 0 && (
+        <div className="rounded-md bg-surface-tertiary px-2.5 py-2" data-testid="match-details-not-listed">
+          <p className="font-semibold text-fg-secondary">{t('matchBasis.detailsNotListedTitle')}</p>
+          <p className="mt-0.5 text-fg-secondary">
+            {basis.details_not_listed!.flatMap((u) => u.options.map((o) => qAnswerLabel(t, u.card, o, 'home:'))).join(' · ')}
+          </p>
+          <p className="mt-1 text-[11px] leading-snug text-fg-tertiary">{t('matchBasis.detailsNotListedSub')}</p>
         </div>
       )}
       {(basis.unchecked?.length ?? 0) > 0 && (

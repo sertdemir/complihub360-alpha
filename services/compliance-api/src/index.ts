@@ -1,4 +1,5 @@
-import { requestedServices, providerFit, relevanceOf, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch } from './serviceMatch.js';
+import { requestedServices, providerFit, relevanceOf, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch, detailCheck, type ProviderExtras } from './serviceMatch.js';
+import { DETAIL_SPECS, detailSpecsFor } from './serviceDetails.js';
 import { searchCoverage, priceRangeOf, timelineRangeOf } from './searchCoverage.js';
 import { buildSharedSnapshot, providerSharedView, sharedPreview } from './sharedSnapshot.js';
 import { findSameSession } from './sessionReuse.js';
@@ -3777,11 +3778,50 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // Ein angefragtes, nicht pruefbares Detail verhindert den
                 // vollstaendigen Treffer.
                 const unchecked = uncheckedAttributes(rawCats, requestData.structured_answers?.details?.domainAnswers, matchOpts);
+                // Strecken und Angaben je Leistung (Handlung, Dokumentart,
+                // Personen- und Produktgruppe): nur im isolierten Testmodus
+                // gelesen, also nur von fiktiven Profilen. Fuer echte Anbieter
+                // bleibt beides "nicht geprueft".
+                const extrasByKey = new Map<string, ProviderExtras>();
+                const detailsByKey = new Map<string, Record<string, Record<string, string[]>>>();
+                if (testMode && fitRowsByKey.size) {
+                    const askedCodes = new Set(serviceAsks.map((a) => a.code).filter((c): c is string => !!c));
+                    const services = ((await supabaseApi.select('provider_services', {}, { limit: 5000 })) as any[])
+                        .filter((sv: any) => fitRowsByKey.has(sv.provider_key) && ['approved', 'limited'].includes(String(sv.status)));
+                    const byId = new Map<string, any>(services.map((sv: any) => [String(sv.id), sv]));
+                    const nowMs = Date.now();
+                    const routeRows = ((await supabaseApi.select('provider_service_routes', {}, { limit: 5000 })) as any[])
+                        .filter((r: any) => byId.has(String(r.service_id)) && ['approved', 'limited'].includes(String(r.status)) && (!r.expires_at || Date.parse(r.expires_at) > nowMs));
+                    for (const r of routeRows) {
+                        const sv = byId.get(String(r.service_id));
+                        const ex = extrasByKey.get(sv.provider_key) ?? {};
+                        ((ex.routes ??= {})[sv.service_code] ??= []).push({ from: String(r.origin_country), to: String(r.destination_country) });
+                        extrasByKey.set(sv.provider_key, ex);
+                    }
+                    // Angaben zaehlen nur von Leistungen, die angefragt sind:
+                    // was der Anbieter zu einer anderen Leistung hinterlegt
+                    // hat, sagt nichts ueber diese.
+                    for (const sv of services) {
+                        if (!askedCodes.has(String(sv.service_code))) continue;
+                        const area = String(sv.service_code).split('.')[0];
+                        const perArea = detailsByKey.get(sv.provider_key) ?? {};
+                        const fields = (perArea[area] ??= {});
+                        for (const spec of detailSpecsFor(area)) {
+                            const vals = Array.isArray(sv[spec.field]) ? (sv[spec.field] as unknown[]).filter((v): v is string => typeof v === 'string') : [];
+                            if (vals.length) fields[spec.field] = [...new Set([...(fields[spec.field] ?? []), ...vals])];
+                        }
+                        detailsByKey.set(sv.provider_key, perArea);
+                    }
+                }
                 const scoreOf = (p: any) => {
                     // Die View ist bereits nach `country` gefiltert: wer hier steht,
                     // hat eine gueltige Freigabe fuer diesen Markt. Ohne Land in der
                     // Anfrage gibt es nichts zu treffen.
-                    const fit = providerFit(fitRowsByKey.get(p.provider_key) ?? [], fitMarkets, rawCats, serviceAsks, serviceCountries);
+                    const fit = providerFit(fitRowsByKey.get(p.provider_key) ?? [], fitMarkets, rawCats, serviceAsks, serviceCountries, extrasByKey.get(p.provider_key));
+                    // Je Anbieter: was er zu den angefragten Details hinterlegt
+                    // hat. Ohne Angabe bleibt alles "nicht geprueft".
+                    const details = detailCheck(unchecked, DETAIL_SPECS, detailsByKey.get(p.provider_key));
+                    const detailsOpen = details.unchecked.length > 0 || details.not_listed.length > 0;
                     const countryMatch = country && (!fitMarkets.length || fit.markets_covered.includes(country)) ? 1 : 0;
                     const areas = approvedAreas.get(p.provider_key) ?? new Set<string>();
                     // Welche der ANGEFRAGTEN Bereiche dieser Anbieter freigegeben hat —
@@ -3820,7 +3860,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         rating: ratingFromBookings != null ? Math.round(ratingFromBookings * 10) / 10 : null, reviews_count: ownReviews.length,
                         completed, bookings: ownBookings.length, incidents: ownIncidents.length, window_days: perfPolicy.windowDays, neutral: q.neutral,
                     });
-                    return { relevance, total, countryMatch, coveredIdx, basis, fit };
+                    return { relevance, total, countryMatch, coveredIdx, basis, fit, details, detailsOpen };
                 };
                 const tierOf = (pct: number) => pct >= 90 ? 'high' : pct >= 75 ? 'strong' : 'moderate';
 
@@ -3847,7 +3887,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 const outside = fitting.length ? [] : scored.filter(({ s }) => outsideFit(s));
 
                 const anonymize = ({ p, s }: { p: any; s: ReturnType<typeof scoreOf> }) => {
-                        const { relevance, total, countryMatch, coveredIdx, basis, fit } = s;
+                        const { relevance, total, countryMatch, coveredIdx, basis, fit, details, detailsOpen } = s;
                         const match = Math.round(relevance * 100);
                         return {
                             // Nur Felder der Klasse anonymous (Register §13) plus
@@ -3895,13 +3935,16 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                                 confirmed: isConfirmedMatch(fit),
                                 // Vollstaendig: jede angefragte Leistung in
                                 // jedem dafuer genannten Land. Sonst Teiltreffer.
-                                full: isFullMatch(fit, fitMarkets) && unchecked.length === 0,
+                                full: isFullMatch(fit, fitMarkets) && !detailsOpen,
                                 items: fit.items,
                                 unverified: fit.unverified,
                                 // Angaben, die Anbieter nicht hinterlegen
                                 // (Personengruppe, Dokumentart, Produktgruppe):
                                 // nicht pruefbar, getrennt gezeigt.
-                                unchecked,
+                                unchecked: details.unchecked,
+                                // Nur wenn der Anbieter dazu etwas hinterlegt hat.
+                                ...(details.listed.length ? { details_listed: details.listed } : {}),
+                                ...(details.not_listed.length ? { details_not_listed: details.not_listed } : {}),
                             },
                             // Die Fakten hinter der REIHENFOLGE — Verifikationstiefe,
                             // Antwortzeit, Bestaetigungsrate, Bewertungen aus Buchungen.
@@ -3916,7 +3959,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             timeline_days: timelineRangeOf(viewByKey.get(p.provider_key) ?? [], rawCats),
                             markets_covered: coverage.marketsOf(p.provider_key),
                             _rank: total,
-                            _confirmed: isFullMatch(fit, fitMarkets) && unchecked.length === 0 ? 2 : isConfirmedMatch(fit) ? 1 : 0,
+                            _confirmed: isFullMatch(fit, fitMarkets) && !detailsOpen ? 2 : isConfirmedMatch(fit) ? 1 : 0,
                             _areas: Array.from(approvedAreas.get(p.provider_key) ?? []),
                             _region: p.region ?? null,
                         };

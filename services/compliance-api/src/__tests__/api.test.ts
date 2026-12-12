@@ -909,40 +909,58 @@ describe('POST /api/v1/search', () => {
     // docs/wizard/testprofile-matching-2026-12-12.md, als Test. Wer hier etwas
     // aendert, aendert auch die Liste und supabase/test-data/.
     describe('Testprofile der Matching-Abnahme: erwartete Ergebnisse', () => {
-        const PROFILES: Record<string, Array<[string, string]>> = {
-            'Steuer A': [['tax-vat.registrations', 'DE'], ['tax-vat.returns', 'DE']],
-            'Steuer B': [['tax-vat', 'DE']],
-            'Zoll': [['logistics-customs.declarations', 'DE'], ['logistics-customs.broker', 'DE']],
-            'Zollanmeldung': [['logistics-customs.declarations', 'DE']],
-            'Lager UK': [['logistics-customs.warehousing', 'UK'], ['logistics-customs.fulfillment', 'UK'], ['logistics-customs.returns', 'UK']],
-            'Logistik UK und US': [['logistics-customs.warehousing', 'UK'], ['logistics-customs.fulfillment', 'US'], ['logistics-customs.returns', 'US']],
-            'Marketing E-Mail': [['marketing-seo.email-sms', 'UK']],
-            'Marketing Cookies': [['marketing-seo.cookies', 'UK']],
-            'Datenschutz Hinweise': [['data-privacy.notices', 'UK']],
-            'Datenschutz AVV': [['data-privacy.dpa', 'UK']],
-            'Recht Verträge': [['legal-advisory.contracts', 'UK']],
-            'Recht Arbeit': [['legal-advisory.employment', 'UK']],
-            'Produkt Kennzeichnung': [['product-compliance.labeling', 'DE']],
-            'Produkt Prüfung': [['product-compliance.testing', 'DE']],
-            'Agent US': [['corporate-structure.registered-agent', 'US']],
-            'Agent und Adresse US': [['corporate-structure.registered-agent', 'US'], ['corporate-structure.registered-address', 'US']],
-            'Verpackung DE': [['product-packaging.packaging', 'DE']],
-            'WEEE und Batterien DE': [['environment.weee', 'DE'], ['environment.batteries', 'DE']],
+        // Je Profil: [Leistungscode, Laender, Angaben je Feld, Strecken].
+        const PROFILES: Record<string, Array<[string, string[], Record<string, string[]>, Array<[string, string]>]>> = {
+            "Steuer A": [["tax-vat.registrations", ["DE"], {}, []], ["tax-vat.returns", ["DE"], {}, []]],
+            "Steuer B": [["tax-vat", ["DE"], {}, []]],
+            "Zoll": [["logistics-customs.declarations", ["DE"], {}, []], ["logistics-customs.broker", ["DE"], {}, []]],
+            "Zollanmeldung": [["logistics-customs.declarations", ["DE"], {}, []]],
+            "Paket DE nach UK": [["logistics-customs.parcel", ["DE"], {}, [["DE", "UK"]]]],
+            "Zoll und Paket": [["logistics-customs.declarations", ["DE"], {}, []], ["logistics-customs.broker", ["DE"], {}, []], ["logistics-customs.parcel", ["DE"], {}, [["DE", "UK"]]]],
+            "Fracht DE nach UK": [["logistics-customs.freight", ["DE"], {}, [["DE", "UK"]]]],
+            "Lager UK": [["logistics-customs.warehousing", ["UK"], {}, []], ["logistics-customs.fulfillment", ["UK"], {}, []], ["logistics-customs.returns", ["UK"], {}, []]],
+            "Logistik UK und US": [["logistics-customs.warehousing", ["UK"], {}, []], ["logistics-customs.fulfillment", ["US"], {}, []], ["logistics-customs.returns", ["US"], {}, []]],
+            "Marketing E-Mail Setup": [["marketing-seo.email-sms", ["UK"], {"actions": ["setup_and_improvements"]}, []]],
+            "Marketing E-Mail Beratung": [["marketing-seo.email-sms", ["UK"], {"actions": ["review_and_advice"]}, []]],
+            "Marketing Cookies": [["marketing-seo.cookies", ["UK"], {}, []]],
+            "Datenschutz Personal": [["data-privacy.notices", ["UK"], {"document_types": ["staff_or_recruitment_privacy_notice"], "actions": ["review_existing_documents"], "people_groups": ["employees_or_job_applicants"]}, []]],
+            "Datenschutz Website": [["data-privacy.notices", ["UK"], {"document_types": ["website_or_app_privacy_notice"], "actions": ["create_new_documents"], "people_groups": ["website_or_app_users"]}, []]],
+            "Datenschutz AVV": [["data-privacy.dpa", ["UK"], {}, []]],
+            "Recht Vertragsprüfung": [["legal-advisory.contracts", ["UK"], {"actions": ["review"]}, []]],
+            "Recht Vertragserstellung": [["legal-advisory.contracts", ["UK"], {"actions": ["create_new_documents"]}, []]],
+            "Recht Arbeit": [["legal-advisory.employment", ["UK"], {}, []]],
+            "Kennzeichnung Kosmetik": [["product-compliance.labeling", ["DE"], {"product_groups": ["cosmetics_or_personal_care"]}, []]],
+            "Kennzeichnung Elektro": [["product-compliance.labeling", ["DE"], {"product_groups": ["electrical_or_electronic_products"]}, []]],
+            "Produkt Prüfung": [["product-compliance.testing", ["DE"], {}, []]],
+            "Agent US": [["corporate-structure.registered-agent", ["US"], {}, []]],
+            "Agent und Adresse US": [["corporate-structure.registered-agent", ["US"], {}, []], ["corporate-structure.registered-address", ["US"], {}, []]],
+            "Verpackung DE": [["product-packaging.packaging", ["DE"], {}, []]],
+            "WEEE und Batterien DE": [["environment.weee", ["DE"], {}, []], ["environment.batteries", ["DE"], {}, []]],
         };
         beforeEach(() => {
             seedProvider({ depth: 'independent' });
             const base = db.providers[0];
             db.matchable_test_provider_services = [];
-            for (const [name, rows] of Object.entries(PROFILES)) {
+            db.provider_services = [];
+            db.provider_service_routes = [];
+            for (const [name, services] of Object.entries(PROFILES)) {
                 const key = `test-fiktiv-${name}`;
                 db.providers.push({ ...base, provider_key: key, public_ref: refOf(key), name: `TEST · ${name}`, is_test: true, contact_email: null });
-                for (const [code, country] of rows) {
-                    db.matchable_test_provider_services.push({ service_id: randomUUID(), provider_key: key, service_code: code, service_name: code, area_code: code.split('.')[0], country_code: country });
+                for (const [code, countries, details, routes] of services) {
+                    const id = randomUUID();
+                    db.provider_services.push({ id, provider_key: key, service_code: code, status: 'approved', ...details });
+                    for (const country of countries) {
+                        db.matchable_test_provider_services.push({ service_id: id, provider_key: key, service_code: code, service_name: code, area_code: code.split('.')[0], country_code: country });
+                    }
+                    for (const [from, to] of routes) db.provider_service_routes.push({ id: randomUUID(), service_id: id, origin_country: from, destination_country: to, status: 'approved' });
                 }
             }
             process.env.MATCH_TEST_MODE = '1';
         });
-        afterEach(() => { delete process.env.MATCH_TEST_MODE; delete (db as any).matchable_test_provider_services; });
+        afterEach(() => {
+            delete process.env.MATCH_TEST_MODE;
+            for (const t of ['matchable_test_provider_services', 'provider_services', 'provider_service_routes']) delete (db as any)[t];
+        });
 
         const run = async (markets: string[], domains: string[], domainAnswers: Record<string, string[]>) => {
             const r = await api('/api/v1/search', {
@@ -957,6 +975,9 @@ describe('POST /api/v1/search', () => {
                 p.match_basis.full ? 'Voll' : p.match_basis.confirmed ? 'Teil' : 'Option',
             ]));
         };
+        const CUSTOMS = { GX_clearance: ['customs_declarations', 'customs_representation'], GL_customs_clearance: ['@DE'] };
+        const BOTH = { C01: ['company_filings_and_ongoing_support'], C10: ['registered_address_or_agent_services'], C13: ['both'] };
+        const NEW_REG = { E06: ['register_update_or_close'], E08: ['start_or_complete_a_registration'] };
 
         it.each<[string, string[], string[], Record<string, string[]>, Record<string, string>]>([
             ['1 USt-Registrierung DE', ['DE'], ['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst'] },
@@ -965,37 +986,47 @@ describe('POST /api/v1/search', () => {
                 { 'Steuer A': 'Option', 'Steuer B': 'Option' }],
             ['3 anstehende und verspaetete Erklaerungen', ['DE'], ['tax-vat'], { T01: ['returns_and_ongoing_support'], T03: ['vat_gst'], T05: ['upcoming_returns', 'overdue_returns'] },
                 { 'Steuer A': 'Teil', 'Steuer B': 'Option' }],
-            ['4 Zollanmeldung und Vertretung DE', ['DE'], ['logistics-customs'], { G01: ['customs_clearance'], GX_clearance: ['customs_declarations', 'customs_representation'], GL_customs_clearance: ['@DE'] },
-                { 'Zoll': 'Voll', 'Zollanmeldung': 'Teil' }],
+            ['4 Zollanmeldung und Vertretung DE', ['DE'], ['logistics-customs'], { G01: ['customs_clearance'], ...CUSTOMS },
+                { 'Zoll': 'Voll', 'Zoll und Paket': 'Voll', 'Zollanmeldung': 'Teil', 'Paket DE nach UK': 'Option', 'Fracht DE nach UK': 'Option' }],
             ['5 Zollabfertigung ohne Folgeantwort', ['DE'], ['logistics-customs'], { G01: ['customs_clearance'], GL_customs_clearance: ['@DE'] },
-                { 'Zoll': 'Option', 'Zollanmeldung': 'Option' }],
+                { 'Zoll': 'Option', 'Zoll und Paket': 'Option', 'Zollanmeldung': 'Option', 'Paket DE nach UK': 'Option', 'Fracht DE nach UK': 'Option' }],
             ['6 Lager UK, Fulfilment und Retouren US', ['UK'], ['logistics-customs'], { G01: ['warehousing_fulfillment'], G06: ['storage', 'order_fulfillment', 'returns_handling'], G07: ['@UK'], GL_order_fulfillment: ['@US'], GL_returns_handling: ['@US'] },
                 { 'Logistik UK und US': 'Voll', 'Lager UK': 'Teil' }],
             ['7 nur Lager UK', ['UK'], ['logistics-customs'], { G01: ['warehousing_fulfillment'], G06: ['storage'], G07: ['@UK'] },
                 { 'Logistik UK und US': 'Voll', 'Lager UK': 'Voll' }],
-            ['8 Paket mit Strecke', ['UK'], ['logistics-customs'], { G01: ['shipping_freight'], G04: ['parcel_courier'], G02_parcel: ['@DE>UK'] },
-                { 'Logistik UK und US': 'Option', 'Lager UK': 'Option' }],
-            ['9 E-Mail-Setup UK', ['UK'], ['marketing-seo'], { M01: ['email_sms_marketing'], M02: ['setup_and_improvements'] },
-                { 'Marketing E-Mail': 'Teil', 'Marketing Cookies': 'Option' }],
-            ['10 Datenschutzhinweis Beschaeftigte UK', ['UK'], ['data-privacy'], { D01: ['policies_and_agreements'], D07: ['staff_or_recruitment_privacy_notice'], D08: ['review_existing_documents'] },
-                { 'Datenschutz Hinweise': 'Teil', 'Datenschutz AVV': 'Option' }],
-            ['11 Kunden- und Lieferantenvertraege', ['UK'], ['data-privacy'], { D01: ['policies_and_agreements'], D07: ['client_or_supplier_data_agreements'] },
-                { 'Datenschutz Hinweise': 'Option', 'Datenschutz AVV': 'Option' }],
-            ['12 Vertragspruefung UK', ['UK'], ['legal-advisory'], { J01: ['contracts_and_agreements'], J02_contracts_and_agreements: ['@UK'], J03_contracts_and_agreements: ['review'] },
-                { 'Recht Verträge': 'Teil', 'Recht Arbeit': 'Option' }],
-            ['13 Kennzeichnung Kosmetik DE', ['DE'], ['product-compliance'], { R01: ['labels_warnings_and_instructions'], R02: ['cosmetics'], R08: ['review_or_update_existing_ones'] },
-                { 'Produkt Kennzeichnung': 'Teil', 'Produkt Prüfung': 'Option' }],
-            ['14 Adresse und Agent, beide USA', ['US'], ['corporate-structure'], { C01: ['company_filings_and_ongoing_support'], C10: ['registered_address_or_agent_services'], C13: ['both'], CL_registered_address: ['@US'], CL_registered_agent: ['@US'] },
+            ['8 Paket DE → UK', ['DE'], ['logistics-customs'], { G01: ['shipping_freight'], G04: ['parcel_courier'], G02_parcel: ['@DE>UK'] },
+                { 'Paket DE nach UK': 'Voll', 'Zoll und Paket': 'Voll', 'Fracht DE nach UK': 'Option', 'Zoll': 'Option', 'Zollanmeldung': 'Option' }],
+            ['9 Paket in der Gegenrichtung UK → DE', ['DE'], ['logistics-customs'], { G01: ['shipping_freight'], G04: ['parcel_courier'], G02_parcel: ['@UK>DE'] },
+                { 'Paket DE nach UK': 'Option', 'Zoll und Paket': 'Option', 'Fracht DE nach UK': 'Option', 'Zoll': 'Option', 'Zollanmeldung': 'Option' }],
+            ['10 Paket DE → UK und NL → US', ['DE'], ['logistics-customs'], { G01: ['shipping_freight'], G04: ['parcel_courier'], G02_parcel: ['@DE>UK', '@NL>US'] },
+                { 'Paket DE nach UK': 'Teil', 'Zoll und Paket': 'Teil', 'Fracht DE nach UK': 'Option', 'Zoll': 'Option', 'Zollanmeldung': 'Option' }],
+            ['11 Fracht DE → UK: Paket ist nicht Fracht', ['DE'], ['logistics-customs'], { G01: ['shipping_freight'], G04: ['freight'], G02_freight: ['@DE>UK'] },
+                { 'Fracht DE nach UK': 'Voll', 'Paket DE nach UK': 'Option', 'Zoll und Paket': 'Option', 'Zoll': 'Option', 'Zollanmeldung': 'Option' }],
+            ['12 Zollabfertigung und Paket DE → UK', ['DE'], ['logistics-customs'], { G01: ['customs_clearance', 'shipping_freight'], ...CUSTOMS, G04: ['parcel_courier'], G02_parcel: ['@DE>UK'] },
+                { 'Zoll und Paket': 'Voll', 'Zoll': 'Teil', 'Zollanmeldung': 'Teil', 'Paket DE nach UK': 'Teil', 'Fracht DE nach UK': 'Option' }],
+            ['13 E-Mail-Setup UK', ['UK'], ['marketing-seo'], { M01: ['email_sms_marketing'], M02: ['setup_and_improvements'] },
+                { 'Marketing E-Mail Setup': 'Voll', 'Marketing E-Mail Beratung': 'Teil', 'Marketing Cookies': 'Option' }],
+            ['14 Datenschutzhinweis Personal pruefen UK', ['UK'], ['data-privacy'], { D01: ['policies_and_agreements'], D02: ['employees_or_job_applicants'], D07: ['staff_or_recruitment_privacy_notice'], D08: ['review_existing_documents'] },
+                { 'Datenschutz Personal': 'Voll', 'Datenschutz Website': 'Teil', 'Datenschutz AVV': 'Option' }],
+            ['15 Kunden- und Lieferantenvertraege', ['UK'], ['data-privacy'], { D01: ['policies_and_agreements'], D07: ['client_or_supplier_data_agreements'] },
+                { 'Datenschutz Personal': 'Option', 'Datenschutz Website': 'Option', 'Datenschutz AVV': 'Option' }],
+            ['16 Vertragspruefung UK', ['UK'], ['legal-advisory'], { J01: ['contracts_and_agreements'], J02_contracts_and_agreements: ['@UK'], J03_contracts_and_agreements: ['review'] },
+                { 'Recht Vertragsprüfung': 'Voll', 'Recht Vertragserstellung': 'Teil', 'Recht Arbeit': 'Option' }],
+            ['17 Kennzeichnung Kosmetik DE', ['DE'], ['product-compliance'], { R01: ['labels_warnings_and_instructions'], R02: ['cosmetics_or_personal_care'] },
+                { 'Kennzeichnung Kosmetik': 'Voll', 'Kennzeichnung Elektro': 'Teil', 'Produkt Prüfung': 'Option' }],
+            ['18 Kennzeichnung Kosmetik mit Handlung: die Handlung hinterlegt niemand', ['DE'], ['product-compliance'], { R01: ['labels_warnings_and_instructions'], R02: ['cosmetics_or_personal_care'], R08: ['review_or_update_existing_ones'] },
+                { 'Kennzeichnung Kosmetik': 'Teil', 'Kennzeichnung Elektro': 'Teil', 'Produkt Prüfung': 'Option' }],
+            ['19 Adresse und Agent, beide USA', ['US'], ['corporate-structure'], { ...BOTH, CL_registered_address: ['@US'], CL_registered_agent: ['@US'] },
                 { 'Agent und Adresse US': 'Voll', 'Agent US': 'Teil' }],
-            ['15 Both, Land der Adresse offen', ['US'], ['corporate-structure'], { C01: ['company_filings_and_ongoing_support'], C10: ['registered_address_or_agent_services'], C13: ['both'], CL_registered_agent: ['@US'] },
+            ['20 Both, Land der Adresse offen', ['US'], ['corporate-structure'], { ...BOTH, CL_registered_agent: ['@US'] },
                 { 'Agent und Adresse US': 'Teil', 'Agent US': 'Teil' }],
-            ['16 Registrierung Verpackung, WEEE, Batterien DE', ['DE'], ['product-packaging'], { E06: ['register_update_or_close'], E08: ['start_or_complete_a_registration'], EX_registration: ['packaging', 'weee', 'batteries'] },
+            ['21 Registrierung Verpackung, WEEE, Batterien DE', ['DE'], ['product-packaging'], { ...NEW_REG, EX_registration: ['packaging', 'weee', 'batteries'] },
                 { 'Verpackung DE': 'Teil' }],
-            ['17 Registrierung nur Verpackung DE', ['DE'], ['product-packaging'], { E06: ['register_update_or_close'], E08: ['start_or_complete_a_registration'], EX_registration: ['packaging'] },
+            ['22 Registrierung nur Verpackung DE', ['DE'], ['product-packaging'], { ...NEW_REG, EX_registration: ['packaging'] },
                 { 'Verpackung DE': 'Voll' }],
-            ['18 Registrierung aendern DE', ['DE'], ['product-packaging'], { E06: ['register_update_or_close'], E08: ['update_a_registration'], EX_registration: ['packaging'] },
+            ['23 Registrierung aendern DE', ['DE'], ['product-packaging'], { E06: ['register_update_or_close'], E08: ['update_a_registration'], EX_registration: ['packaging'] },
                 { 'Verpackung DE': 'Option' }],
-            ['19 Umwelt WEEE und Batterien DE', ['DE'], ['environment'], { H03: ['registrations_or_notifications'], HX_topic: ['weee', 'batteries'] },
+            ['24 Umwelt WEEE und Batterien DE', ['DE'], ['environment'], { H03: ['registrations_or_notifications'], HX_topic: ['weee', 'batteries'] },
                 { 'WEEE und Batterien DE': 'Voll' }],
         ])('%s', async (_name, markets, domains, answers, expected) => {
             expect(await run(markets, domains, answers)).toEqual(expected);

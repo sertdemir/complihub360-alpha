@@ -2552,6 +2552,31 @@ components:
                       Die Laender, gegen die dieser Eintrag geprueft wurde. Nur
                       gesetzt, wenn der Nutzer fuer den Bereich eigene Laender
                       genannt hat und sie von markets_requested abweichen.
+                  routes:
+                    type: array
+                    description: >-
+                      Paket und Fracht: je genannter gerichteter Strecke, ob sie
+                      fuer genau diese Leistung freigegeben ist. `markets` ist
+                      dann leer. Nur im isolierten Testmodus gefuellt.
+                    items:
+                      type: object
+                      properties:
+                        from: { type: string }
+                        to: { type: string }
+                        confirmed: { type: boolean }
+            details_listed:
+              type: array
+              description: >-
+                Angefragte Angaben, die der Anbieter fuer die angefragte Leistung
+                hinterlegt hat. Nur im isolierten Testmodus gefuellt.
+              items: { type: object, properties: { area: { type: string }, card: { type: string }, options: { type: array, items: { type: string } } } }
+            details_not_listed:
+              type: array
+              description: >-
+                Angefragte Angaben, die der Anbieter nicht hinterlegt hat, obwohl
+                er das Feld gefuellt hat. Keine Ablehnung, aber kein
+                vollstaendiger Treffer. Nur im isolierten Testmodus gefuellt.
+              items: { type: object, properties: { area: { type: string }, card: { type: string }, options: { type: array, items: { type: string } } } }
             unchecked:
               type: array
               description: >-
