@@ -115,7 +115,8 @@
     "eyebrowFull_one": "{{count}} vollständiger Treffer",
     "eyebrowFull_other": "{{count}} vollständige Treffer",
     "eyebrowPartial_one": "{{count}} Teiltreffer",
-    "eyebrowPartial_other": "{{count}} Teiltreffer"
+    "eyebrowPartial_other": "{{count}} Teiltreffer",
+    "testProfile": "Testprofil (fiktiv): {{name}}"
   },
   "cta": {
     "title": "Karte speichern. Treffer behalten.",

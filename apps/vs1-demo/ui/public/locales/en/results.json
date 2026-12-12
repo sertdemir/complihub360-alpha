@@ -115,7 +115,8 @@
     "eyebrowFull_one": "{{count}} full match",
     "eyebrowFull_other": "{{count}} full matches",
     "eyebrowPartial_one": "{{count}} partial match",
-    "eyebrowPartial_other": "{{count}} partial matches"
+    "eyebrowPartial_other": "{{count}} partial matches",
+    "testProfile": "Test profile (fictitious): {{name}}"
   },
   "cta": {
     "title": "Save this map. Keep your matches.",

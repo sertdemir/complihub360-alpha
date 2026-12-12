@@ -69,9 +69,13 @@ jobs:
           done
           # RULE_DRAFT_PREVIEW=1 nur in diesem Test-Build: Die API wertet
           # Regelentwuerfe aus, wenn eine Anfrage die Testansicht verlangt.
+          # MATCH_TEST_MODE=1 nur in diesem Test-Build: ein gekennzeichnetes
+          # Testkonto sucht gegen fiktive Anbieter mit vorbereiteten, nicht
+          # freigegebenen Zuordnungen. Nie in einem Produktions-Build setzen.
           npx esbuild services/compliance-api/src/index.ts --bundle --platform=node \
             --format=cjs --outfile=out/index.cjs \
-            '--define:process.env.RULE_DRAFT_PREVIEW="1"'
+            '--define:process.env.RULE_DRAFT_PREVIEW="1"' \
+            '--define:process.env.MATCH_TEST_MODE="1"'
           echo "{\"sha\":\"$(git rev-parse HEAD)\",\"channel\":\"beta\",\"builtAt\":\"$(date -u +%FT%TZ)\"}" > out/api-build-info.json
           # Welche Migrationen dieser Stand erwartet (schemaCheck.ts). Die API
           # vergleicht sie mit der Datenbank und meldet es im Health-Check.

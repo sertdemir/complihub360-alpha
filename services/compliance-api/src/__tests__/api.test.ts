@@ -843,6 +843,165 @@ describe('POST /api/v1/search', () => {
         expect(p.provider_key).toBeUndefined();
     });
 
+    describe('isolierter Testmodus (Fachpruefung, 12.12.2026)', () => {
+        const ask = { country: 'DE', structured_answers: {
+            markets: ['DE'], domains: ['marketing-seo'],
+            details: { domainAnswers: { M01: ['email_sms_marketing'], M02: ['setup_and_improvements'] } },
+        } };
+        const search = (jwt?: string) => api('/api/v1/search', {
+            method: 'POST', auth: 'none', body: JSON.stringify(ask),
+            ...(jwt ? { headers: { authorization: `Bearer ${jwt}` } } : {}),
+        });
+        const seed = () => {
+            // Ein echter Anbieter in der normalen View, ein fiktiver nur in der Test-View.
+            seedProvider({ depth: 'independent', categories: ['marketing-seo'] });
+            const real = db.matchable_provider_services as any[];
+            real.length = 0;
+            real.push({ service_id: 'r1', provider_key: 'test-kanzlei', service_code: 'marketing-seo.email-sms', service_name: 'Email and SMS compliance', area_code: 'marketing-seo', country_code: 'DE' });
+            db.providers.push({ ...db.providers[0], provider_key: 'fiktiv-mail', public_ref: 'ref-fiktiv', name: 'TEST · Fiktiv Mail', is_test: true });
+            db.matchable_test_provider_services = [
+                { service_id: 't1', provider_key: 'fiktiv-mail', service_code: 'marketing-seo.email-sms', service_name: 'Email and SMS compliance', area_code: 'marketing-seo', country_code: 'DE' },
+            ];
+        };
+        const TEST_JWT = () => signJwt({ sub: randomUUID(), app_metadata: { test_account: true } });
+        afterEach(() => { delete process.env.MATCH_TEST_MODE; delete (db as any).matchable_test_provider_services; });
+
+        it('Testkonto im Test-Build: nur fiktive Anbieter, vorbereitete Zuordnung, gekennzeichnet', async () => {
+            seed();
+            process.env.MATCH_TEST_MODE = '1';
+            const r = await search(TEST_JWT());
+            expect(r.status).toBe(200);
+            expect(r.body.test_mode).toBe(true);
+            expect(r.body.providers).toHaveLength(1);
+            const p = r.body.providers[0];
+            expect(p.test_label).toBe('TEST · Fiktiv Mail');
+            expect(p.match_basis.items).toEqual([
+                { kind: 'service', area: 'marketing-seo', card: 'M01', option: 'email_sms_marketing', markets: ['DE'], area_markets: [] },
+            ]);
+            expect(p.match_basis.confirmed).toBe(true);
+            // Die Handlung ("Einrichten") laesst sich nicht pruefen: kein vollstaendiger Treffer.
+            expect(p.match_basis.unchecked).toEqual([{ area: 'marketing-seo', card: 'M02', options: ['setup_and_improvements'] }]);
+            expect(p.match_basis.full).toBe(false);
+        });
+
+        it.each([
+            ['Gast im Test-Build', true, 'guest'],
+            ['normales Konto im Test-Build', true, 'user'],
+            ['Testkonto ohne Test-Build', false, 'test'],
+        ])('%s: unveraendert — echter Anbieter, keine vorbereitete Zuordnung', async (_name, build, who) => {
+            seed();
+            if (build) process.env.MATCH_TEST_MODE = '1';
+            const r = await search(who === 'guest' ? undefined : who === 'user' ? signJwt({ sub: randomUUID() }) : TEST_JWT());
+            expect(r.status).toBe(200);
+            expect(r.body.test_mode).toBeUndefined();
+            expect(r.body.providers).toHaveLength(1);
+            const p = r.body.providers[0];
+            expect(p.test_label).toBeUndefined();
+            // Bereich zaehlt, die Leistung ist nicht einzeln geprueft.
+            expect(p.match_basis.items).toEqual([{ kind: 'area', area: 'marketing-seo', markets: ['DE'] }]);
+            expect(p.match_basis.unverified).toEqual([{ area: 'marketing-seo', card: 'M01', option: 'email_sms_marketing' }]);
+            expect(p.match_basis.confirmed).toBe(false);
+            expect(p.match_basis.unchecked).toEqual([]);
+        });
+    });
+
+    // Die Liste der Testprofile und die erwarteten Ergebnisse aus
+    // docs/wizard/testprofile-matching-2026-12-13.md, als Test. Wer hier etwas
+    // aendert, aendert auch die Liste und supabase/test-data/.
+    describe('Testprofile der Matching-Abnahme: erwartete Ergebnisse', () => {
+        const PROFILES: Record<string, Array<[string, string]>> = {
+            'Steuer A': [['tax-vat.registrations', 'DE'], ['tax-vat.returns', 'DE']],
+            'Steuer B': [['tax-vat', 'DE']],
+            'Zoll': [['logistics-customs.declarations', 'DE'], ['logistics-customs.broker', 'DE']],
+            'Zollanmeldung': [['logistics-customs.declarations', 'DE']],
+            'Lager UK': [['logistics-customs.warehousing', 'UK'], ['logistics-customs.fulfillment', 'UK'], ['logistics-customs.returns', 'UK']],
+            'Logistik UK und US': [['logistics-customs.warehousing', 'UK'], ['logistics-customs.fulfillment', 'US'], ['logistics-customs.returns', 'US']],
+            'Marketing E-Mail': [['marketing-seo.email-sms', 'UK']],
+            'Marketing Cookies': [['marketing-seo.cookies', 'UK']],
+            'Datenschutz Hinweise': [['data-privacy.notices', 'UK']],
+            'Datenschutz AVV': [['data-privacy.dpa', 'UK']],
+            'Recht Verträge': [['legal-advisory.contracts', 'UK']],
+            'Recht Arbeit': [['legal-advisory.employment', 'UK']],
+            'Produkt Kennzeichnung': [['product-compliance.labeling', 'DE']],
+            'Produkt Prüfung': [['product-compliance.testing', 'DE']],
+            'Agent US': [['corporate-structure.registered-agent', 'US']],
+            'Agent und Adresse US': [['corporate-structure.registered-agent', 'US'], ['corporate-structure.registered-address', 'US']],
+            'Verpackung DE': [['product-packaging.packaging', 'DE']],
+            'WEEE und Batterien DE': [['environment.weee', 'DE'], ['environment.batteries', 'DE']],
+        };
+        beforeEach(() => {
+            seedProvider({ depth: 'independent' });
+            const base = db.providers[0];
+            db.matchable_test_provider_services = [];
+            for (const [name, rows] of Object.entries(PROFILES)) {
+                const key = `test-fiktiv-${name}`;
+                db.providers.push({ ...base, provider_key: key, public_ref: refOf(key), name: `TEST · ${name}`, is_test: true, contact_email: null });
+                for (const [code, country] of rows) {
+                    db.matchable_test_provider_services.push({ service_id: randomUUID(), provider_key: key, service_code: code, service_name: code, area_code: code.split('.')[0], country_code: country });
+                }
+            }
+            process.env.MATCH_TEST_MODE = '1';
+        });
+        afterEach(() => { delete process.env.MATCH_TEST_MODE; delete (db as any).matchable_test_provider_services; });
+
+        const run = async (markets: string[], domains: string[], domainAnswers: Record<string, string[]>) => {
+            const r = await api('/api/v1/search', {
+                method: 'POST', auth: 'none',
+                headers: { authorization: `Bearer ${signJwt({ sub: randomUUID(), app_metadata: { test_account: true } })}` },
+                body: JSON.stringify({ country: markets[0], structured_answers: { markets, domains, details: { domainAnswers } } }),
+            });
+            expect(r.status).toBe(200);
+            expect(r.body.test_mode).toBe(true);
+            return Object.fromEntries((r.body.providers as any[]).map((p) => [
+                String(p.test_label).replace('TEST · ', ''),
+                p.match_basis.full ? 'Voll' : p.match_basis.confirmed ? 'Teil' : 'Option',
+            ]));
+        };
+
+        it.each<[string, string[], string[], Record<string, string[]>, Record<string, string>]>([
+            ['1 USt-Registrierung DE', ['DE'], ['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst'] },
+                { 'Steuer A': 'Voll', 'Steuer B': 'Option' }],
+            ['2 andere Steuerart', ['DE'], ['tax-vat'], { T01: ['tax_registration'], T03: ['sales_tax'] },
+                { 'Steuer A': 'Option', 'Steuer B': 'Option' }],
+            ['3 anstehende und verspaetete Erklaerungen', ['DE'], ['tax-vat'], { T01: ['returns_and_ongoing_support'], T03: ['vat_gst'], T05: ['upcoming_returns', 'overdue_returns'] },
+                { 'Steuer A': 'Teil', 'Steuer B': 'Option' }],
+            ['4 Zollanmeldung und Vertretung DE', ['DE'], ['logistics-customs'], { G01: ['customs_clearance'], GX_clearance: ['customs_declarations', 'customs_representation'], GL_customs_clearance: ['@DE'] },
+                { 'Zoll': 'Voll', 'Zollanmeldung': 'Teil' }],
+            ['5 Zollabfertigung ohne Folgeantwort', ['DE'], ['logistics-customs'], { G01: ['customs_clearance'], GL_customs_clearance: ['@DE'] },
+                { 'Zoll': 'Option', 'Zollanmeldung': 'Option' }],
+            ['6 Lager UK, Fulfilment und Retouren US', ['UK'], ['logistics-customs'], { G01: ['warehousing_fulfillment'], G06: ['storage', 'order_fulfillment', 'returns_handling'], G07: ['@UK'], GL_order_fulfillment: ['@US'], GL_returns_handling: ['@US'] },
+                { 'Logistik UK und US': 'Voll', 'Lager UK': 'Teil' }],
+            ['7 nur Lager UK', ['UK'], ['logistics-customs'], { G01: ['warehousing_fulfillment'], G06: ['storage'], G07: ['@UK'] },
+                { 'Logistik UK und US': 'Voll', 'Lager UK': 'Voll' }],
+            ['8 Paket mit Strecke', ['UK'], ['logistics-customs'], { G01: ['shipping_freight'], G04: ['parcel_courier'], G02_parcel: ['@DE>UK'] },
+                { 'Logistik UK und US': 'Option', 'Lager UK': 'Option' }],
+            ['9 E-Mail-Setup UK', ['UK'], ['marketing-seo'], { M01: ['email_sms_marketing'], M02: ['setup_and_improvements'] },
+                { 'Marketing E-Mail': 'Teil', 'Marketing Cookies': 'Option' }],
+            ['10 Datenschutzhinweis Beschaeftigte UK', ['UK'], ['data-privacy'], { D01: ['policies_and_agreements'], D07: ['staff_or_recruitment_privacy_notice'], D08: ['review_existing_documents'] },
+                { 'Datenschutz Hinweise': 'Teil', 'Datenschutz AVV': 'Option' }],
+            ['11 Kunden- und Lieferantenvertraege', ['UK'], ['data-privacy'], { D01: ['policies_and_agreements'], D07: ['client_or_supplier_data_agreements'] },
+                { 'Datenschutz Hinweise': 'Option', 'Datenschutz AVV': 'Option' }],
+            ['12 Vertragspruefung UK', ['UK'], ['legal-advisory'], { J01: ['contracts_and_agreements'], J02_contracts_and_agreements: ['@UK'], J03_contracts_and_agreements: ['review'] },
+                { 'Recht Verträge': 'Teil', 'Recht Arbeit': 'Option' }],
+            ['13 Kennzeichnung Kosmetik DE', ['DE'], ['product-compliance'], { R01: ['labels_warnings_and_instructions'], R02: ['cosmetics'], R08: ['review_or_update_existing_ones'] },
+                { 'Produkt Kennzeichnung': 'Teil', 'Produkt Prüfung': 'Option' }],
+            ['14 Adresse und Agent, beide USA', ['US'], ['corporate-structure'], { C01: ['company_filings_and_ongoing_support'], C10: ['registered_address_or_agent_services'], C13: ['both'], CL_registered_address: ['@US'], CL_registered_agent: ['@US'] },
+                { 'Agent und Adresse US': 'Voll', 'Agent US': 'Teil' }],
+            ['15 Both, Land der Adresse offen', ['US'], ['corporate-structure'], { C01: ['company_filings_and_ongoing_support'], C10: ['registered_address_or_agent_services'], C13: ['both'], CL_registered_agent: ['@US'] },
+                { 'Agent und Adresse US': 'Teil', 'Agent US': 'Teil' }],
+            ['16 Registrierung Verpackung, WEEE, Batterien DE', ['DE'], ['product-packaging'], { E06: ['register_update_or_close'], E08: ['start_or_complete_a_registration'], EX_registration: ['packaging', 'weee', 'batteries'] },
+                { 'Verpackung DE': 'Teil' }],
+            ['17 Registrierung nur Verpackung DE', ['DE'], ['product-packaging'], { E06: ['register_update_or_close'], E08: ['start_or_complete_a_registration'], EX_registration: ['packaging'] },
+                { 'Verpackung DE': 'Voll' }],
+            ['18 Registrierung aendern DE', ['DE'], ['product-packaging'], { E06: ['register_update_or_close'], E08: ['update_a_registration'], EX_registration: ['packaging'] },
+                { 'Verpackung DE': 'Option' }],
+            ['19 Umwelt WEEE und Batterien DE', ['DE'], ['environment'], { H03: ['registrations_or_notifications'], HX_topic: ['weee', 'batteries'] },
+                { 'WEEE und Batterien DE': 'Voll' }],
+        ])('%s', async (_name, markets, domains, answers, expected) => {
+            expect(await run(markets, domains, answers)).toEqual(expected);
+        });
+    });
+
     it('matches a wizard slug against an APPROVED service and anonymizes the result', async () => {
         seedProvider({ depth: 'independent' });
         const r = await api('/api/v1/search', {

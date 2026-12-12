@@ -40,6 +40,8 @@ export interface AnonProvider {
   area_codes?: string[];
   /** Region der Beschreibung (identitaets-geprueft). */
   descriptor_region?: string | null;
+  /** Nur im isolierten Testmodus: Name des fiktiven Testprofils. */
+  test_label?: string;
   region: string | null;
   active_since: number | null;
   specializations: string[];

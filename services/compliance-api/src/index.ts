@@ -356,6 +356,10 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
     // app_metadata. NUR app_metadata: user_metadata schreibt der Nutzer selbst
     // (supabase.auth.updateUser), eine Rolle von dort waere selbst verliehen.
     let authIsAdmin = false;
+    // Gekennzeichnetes Testkonto (app_metadata.test_account, nur mit dem
+    // Service-Schluessel setzbar). Wirkt allein in einem Test-Build, siehe
+    // MATCH_TEST_MODE in der Suche.
+    let authIsTestAccount = false;
 
     // Public routes (audit P1 #4): guest-usable by DESIGN — the funnel runs
     // pre-registration (spec v2 §3: wizard → risk map before the gate), and
@@ -413,6 +417,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     // machen. user_metadata ist Profil, keine Berechtigung.
                     const appRole = payload.app_metadata && typeof payload.app_metadata.role === 'string' ? payload.app_metadata.role : undefined;
                     if (appRole === 'admin') authIsAdmin = true;
+                    if (payload.app_metadata && payload.app_metadata.test_account === true) authIsTestAccount = true;
                 } else {
                     rejected = !notExpired ? 'expired' : !active ? 'not_yet_valid' : 'role';
                 }
@@ -3677,13 +3682,24 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // die Zeilen ALLER geprueften Maerkte. Ohne bekanntes Land in der
                 // Pruefung bleibt es beim einen Land wie bisher.
                 const fitMarkets: string[] = engineCountries.length ? engineCountries.map(String) : (country ? [country] : []);
+                // Isolierter Testmodus (Vorgabe der Fachpruefung, 12.12.2026):
+                // nur in einem Test-Build (MATCH_TEST_MODE=1, gesetzt von den
+                // Workflows fuer Staging und Beta) UND nur fuer ein
+                // gekennzeichnetes Testkonto. Dann liest die Suche
+                // ausschliesslich fiktive Anbieter und wendet die vorbereiteten,
+                // nicht freigegebenen Zuordnungen an. Jede andere Anfrage — Gast
+                // wie angemeldet — sieht weder das eine noch das andere:
+                // `matchable_provider_services` schliesst Testanbieter aus.
+                const testMode = process.env.MATCH_TEST_MODE === '1' && authIsTestAccount;
+                const matchView = testMode ? 'matchable_test_provider_services' : 'matchable_provider_services';
+                const matchOpts = { prepared: testMode };
                 const matchable = ((await supabaseApi.select(
-                    'matchable_provider_services',
+                    matchView,
                     fitMarkets.length === 1 ? { country_code: fitMarkets[0] } : {},
                 )) as any[]).filter((r: any) => !fitMarkets.length || fitMarkets.includes(r.country_code));
                 // Was der Nutzer je Bereich als Leistung genannt hat. Antworten
                 // ohne Leistungscode bleiben "nicht einzeln pruefbar".
-                const serviceAsks = requestedServices(rawCats, requestData.structured_answers?.details?.domainAnswers);
+                const serviceAsks = requestedServices(rawCats, requestData.structured_answers?.details?.domainAnswers, matchOpts);
 
                 // Je Anbieter: die freigegebenen Bereiche und die freigegebenen
                 // Leistungsnamen. `area_code` rollt eine Unterkategorie auf den
@@ -3748,7 +3764,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 const extraCountries = [...new Set(Object.values(serviceCountries).flat())].filter((c) => !fitMarkets.includes(c));
                 const fitRowsByKey = new Map<string, any[]>([...viewByKey].map(([k, v]) => [k, [...v]]));
                 if (extraCountries.length) {
-                    const extra = ((await supabaseApi.select('matchable_provider_services', extraCountries.length === 1 ? { country_code: extraCountries[0] } : {})) as any[])
+                    const extra = ((await supabaseApi.select(matchView, extraCountries.length === 1 ? { country_code: extraCountries[0] } : {})) as any[])
                         .filter((r: any) => extraCountries.includes(r.country_code));
                     for (const row of extra) {
                         if (!fitRowsByKey.has(row.provider_key)) fitRowsByKey.set(row.provider_key, []);
@@ -3758,6 +3774,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 const reg = await visibilityRegister();
                 const labels = await areaLabels([...new Set(matchable.map((r: any) => r.area_code as string).filter(Boolean))]);
 
+                // Ein angefragtes, nicht pruefbares Detail verhindert den
+                // vollstaendigen Treffer.
+                const unchecked = uncheckedAttributes(rawCats, requestData.structured_answers?.details?.domainAnswers, matchOpts);
                 const scoreOf = (p: any) => {
                     // Die View ist bereits nach `country` gefiltert: wer hier steht,
                     // hat eine gueltige Freigabe fuer diesen Markt. Ohne Land in der
@@ -3837,6 +3856,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             ...serializeProvider(p, reg, 'anonymous'),
                             region: typeof p.region === 'string' ? maskIdentity(p.region, identityCtx(p)) : null,
                             active_since: p.active_since ?? null,
+                            // Testmodus: der fiktive Profilname, damit sich die Karte der
+                            // Liste der Testprofile zuordnen laesst. Fiktiv, keine Identitaet.
+                            ...(testMode ? { test_label: String(p.name ?? p.provider_key) } : {}),
                             // Freigegebene Leistungsnamen aus der Taxonomie, nicht die
                             // Selbstauskunft aus `categories`.
                             specializations: Array.from(approvedNames.get(p.provider_key) ?? []).sort(),
@@ -3873,13 +3895,13 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                                 confirmed: isConfirmedMatch(fit),
                                 // Vollstaendig: jede angefragte Leistung in
                                 // jedem dafuer genannten Land. Sonst Teiltreffer.
-                                full: isFullMatch(fit, fitMarkets),
+                                full: isFullMatch(fit, fitMarkets) && unchecked.length === 0,
                                 items: fit.items,
                                 unverified: fit.unverified,
                                 // Angaben, die Anbieter nicht hinterlegen
                                 // (Personengruppe, Dokumentart, Produktgruppe):
                                 // nicht pruefbar, getrennt gezeigt.
-                                unchecked: uncheckedAttributes(rawCats, requestData.structured_answers?.details?.domainAnswers),
+                                unchecked,
                             },
                             // Die Fakten hinter der REIHENFOLGE — Verifikationstiefe,
                             // Antwortzeit, Bestaetigungsrate, Bewertungen aus Buchungen.
@@ -3894,7 +3916,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             timeline_days: timelineRangeOf(viewByKey.get(p.provider_key) ?? [], rawCats),
                             markets_covered: coverage.marketsOf(p.provider_key),
                             _rank: total,
-                            _confirmed: isFullMatch(fit, fitMarkets) ? 2 : isConfirmedMatch(fit) ? 1 : 0,
+                            _confirmed: isFullMatch(fit, fitMarkets) && unchecked.length === 0 ? 2 : isConfirmedMatch(fit) ? 1 : 0,
                             _areas: Array.from(approvedAreas.get(p.provider_key) ?? []),
                             _region: p.region ?? null,
                         };
@@ -3933,6 +3955,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     // braucht nur sie); ob sie erscheinen, entscheidet die Flaeche.
                     laws_status: engineFailed ? 'failed' : 'ok',
                     ...(engineFailed ? { correlationId } : {}),
+                    // Nur im isolierten Testmodus gesetzt: fiktive Anbieter und nicht
+                    // freigegebene Zuordnungen. Die Oberflaeche sagt das dazu.
+                    ...(testMode ? { test_mode: true } : {}),
                     providers: anonProviders,
                     // F2: nur gefuellt, wenn `providers` leer ist, weil niemand einen
                     // angefragten Bereich abdeckt. Ohne match — die UI zeigt sie

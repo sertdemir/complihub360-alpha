@@ -89,6 +89,9 @@ paths:
                       Nur Anbieter, die mindestens einen angefragten Bereich
                       freigegeben haben (Wizard-Audit F2). Wer keinen abdeckt,
                       bekommt keinen Prozentwert.
+                  test_mode:
+                    type: boolean
+                    description: "Nur gesetzt (true) im isolierten Testmodus: die Liste enthaelt ausschliesslich fiktive Testprofile, und es gelten vorbereitete, nicht freigegebene Zuordnungen. Gilt nie fuer Gaeste, normale Konten oder Produktions-Builds."
                   providers_outside:
                     type: array
                     items: { $ref: '#/components/schemas/AnonProviderCard' }
@@ -2499,6 +2502,7 @@ components:
         descriptor: { type: string, example: 'Tax and VAT · Norditalien', description: Freigegebene Bereiche und Region — vom System, nie vom Anbieter. }
         area_codes: { type: array, items: { type: string }, example: [tax-vat], description: Die Bereiche der Beschreibung als Codes — das UI zeigt sie in der Sprache des Nutzers. }
         descriptor_region: { type: string, nullable: true, description: Region der Beschreibung (hat den Identitaets-Scan passiert). }
+        test_label: { type: string, description: "Nur im isolierten Testmodus (Test-Build und gekennzeichnetes Testkonto): Name des fiktiven Testprofils. Fehlt sonst immer." }
         region: { type: string, nullable: true }
         active_since: { type: integer, nullable: true }
         specializations: { type: array, items: { type: string } }
