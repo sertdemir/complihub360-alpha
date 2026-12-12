@@ -512,7 +512,7 @@ function demoFit(key: string, areas: string[], markets: string[], details: unkno
     }
     else items.push({ kind: 'area', area, markets: covers.includes(area) ? markets.filter((m) => own.includes(m)) : [], ...asked });
   }
-  return { markets_requested: requestMarkets, markets_covered: requestMarkets.filter((m) => own.includes(m)), items, unverified };
+  return { markets_requested: requestMarkets, markets_covered: requestMarkets.filter((m) => own.includes(m)), confirmed: items.some((i) => i.kind === 'service' && i.markets.length > 0), items, unverified };
 }
 const BASIS = (matched: string[]) => ({ country: 'DE', country_covered: true, domains_requested: DEFAULT_REQUEST, domains_matched: matched });
 // Die drei Anbieter der Suche. Titel und Beschreibung entstehen wie im
@@ -608,7 +608,9 @@ function search(body: unknown) {
   // Wie der Server: wer keinen der angefragten Bereiche abdeckt, steht nicht in
   // der Trefferliste. So ist "kein freigegebener Anbieter" (P1 · Q1) lokal
   // erreichbar — Wizard: z. B. nur Umwelt oder nur Recht.
-  const matching = providers.filter((p) => p.match_basis.domains_matched.length > 0);
+  // Wie der Server: bestaetigte Treffer vor den Optionen im Bereich.
+  const matching = providers.filter((p) => p.match_basis.domains_matched.length > 0)
+    .map((p, i) => ({ p, i })).sort((a, b) => (Number(b.p.match_basis.confirmed) - Number(a.p.match_basis.confirmed)) || (a.i - b.i)).map(({ p }) => p);
   // F2 wie der Server (#385): passt niemand, kommen die Anbieter im Markt ohne
   // Ueberschneidung getrennt — ohne match, match_tier und Preisspanne, mit
   // eigenen Buchstaben. So ist der Block lokal erreichbar (Mock-Sitzung 3:

@@ -193,7 +193,7 @@ describe('ResultsRiskMap provider teaser', () => {
     runSearch.mockResolvedValue({ providers: [prov('a', 87), prov('b', 60)], laws: [law({ id: 'vat', title: 'VAT return' })] });
     renderPage();
 
-    expect(await screen.findByText('partners.eyebrow#2')).toBeInTheDocument();
+    expect(await screen.findByText(/partners\.eyebrow#2$/)).toBeInTheDocument();
     const cards = screen.getAllByTestId('teaser-card');
     expect(cards).toHaveLength(2);
     expect(screen.queryByTestId('teaser-shown')).not.toBeInTheDocument();
@@ -209,10 +209,42 @@ describe('ResultsRiskMap provider teaser', () => {
     });
     renderPage();
 
-    expect(await screen.findByText('partners.eyebrow#5')).toBeInTheDocument();
+    expect(await screen.findByText(/partners\.eyebrow#5$/)).toBeInTheDocument();
     expect(screen.getAllByTestId('teaser-card')).toHaveLength(3);
     // Die Differenz zwischen Zaehlung und Karten steht ausdruecklich da.
     expect(screen.getByTestId('teaser-shown')).toBeInTheDocument();
+  });
+
+  // Beta-Befund 12.12.2026: "2 Verified Providers matched" ueber zwei Karten
+  // mit "0 of 1 service confirmed". Gezaehlt wird nur, wer bestaetigt hat.
+  it('counts only providers with a confirmed service as matches', async () => {
+    const basis = (markets: string[]) => ({ country: 'DE', country_covered: true, domains_requested: ['tax-vat'], domains_matched: ['tax-vat'], markets_requested: ['DE'], markets_covered: ['DE'], items: [{ kind: 'service' as const, area: 'tax-vat', card: 'T01', option: 'tax_registration', markets }], unverified: [] });
+    runSearch.mockResolvedValue({
+      providers: [{ ...prov('a', 100), match_basis: basis(['DE']) }, { ...prov('b', 60), match_basis: basis([]) }, { ...prov('c', 60), match_basis: basis([]) }],
+      laws: [law({ id: 'vat', title: 'VAT return' })],
+    });
+    renderPage();
+    expect(await screen.findByText(/partners\.eyebrow#1$/)).toBeInTheDocument();
+    expect(screen.getByTestId('match-head')).toHaveAttribute('data-state', 'confirmed');
+    expect(screen.getByTestId('match-head-options')).toHaveTextContent('partners.others#2');
+  });
+
+  it('names no match when nobody confirmed the requested service', async () => {
+    const basis = { country: 'DE', country_covered: true, domains_requested: ['tax-vat'], domains_matched: ['tax-vat'], markets_requested: ['DE'], markets_covered: ['DE'], items: [{ kind: 'service' as const, area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: [] }], unverified: [] };
+    runSearch.mockResolvedValue({ providers: [{ ...prov('a', 60), match_basis: basis }, { ...prov('b', 60), match_basis: basis }], laws: [law({ id: 'vat', title: 'VAT return' })] });
+    renderPage();
+    expect(await screen.findByText(/partners\.eyebrowArea#2$/)).toBeInTheDocument();
+    expect(screen.getByTestId('match-head')).toHaveAttribute('data-state', 'none');
+    expect(screen.queryByText(/partners\.eyebrow#/)).not.toBeInTheDocument();
+  });
+
+  it('asks for the service first when none is named ("Not sure")', async () => {
+    const basis = { country: 'GB', country_covered: true, domains_requested: ['marketing-seo'], domains_matched: ['marketing-seo'], markets_requested: ['GB'], markets_covered: ['GB'], items: [{ kind: 'area' as const, area: 'marketing-seo', markets: ['GB'] }], unverified: [] };
+    runSearch.mockResolvedValue({ providers: [{ ...prov('a', 60), match_basis: basis }, { ...prov('b', 60), match_basis: basis }], laws: [law({ id: 'vat', title: 'VAT return' })] });
+    renderPage();
+    expect(await screen.findByText(/partners\.state\.open\.heading$/)).toBeInTheDocument();
+    expect(screen.getByTestId('match-head')).toHaveAttribute('data-state', 'open');
+    expect(screen.getByRole('button', { name: /partners\.state\.open\.cta/ })).toBeInTheDocument();
   });
 
   it('claims nothing when the engine did not answer — the fixture is not a match', async () => {

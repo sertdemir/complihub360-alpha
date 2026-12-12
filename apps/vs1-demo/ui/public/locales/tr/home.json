@@ -688,6 +688,19 @@
       "q_HX_topic": {
         "title": "Hangi konular söz konusu?",
         "subtitle": "Çevresel ve Kimyasal Uyum. Çoklu seçim."
+      },
+      "q_CL": {
+        "title": "Buna hangi ülkelerde ihtiyacınız var?",
+        "titleFor": "{{topic}}: Buna hangi ülkede ihtiyacınız var?",
+        "subtitle": "Şirket kuruluşu ve bildirimler. Bir veya birden fazla ülke seçin. Bu soru her hizmet için ayrı sorulur; ülkeyi başka bir yanıttan almayız."
+      },
+      "q_G02_from": {
+        "title": "Mallar hangi ülkeden gönderiliyor?",
+        "subtitle": "Lojistik ve Gümrük. Bir veya birden fazla çıkış ülkesi seçin. Planlanan güzergâhlar da sayılır."
+      },
+      "q_G02_to": {
+        "title": "Mallar hangi ülkeye gidiyor?",
+        "subtitle": "Lojistik ve Gümrük. Bir veya birden fazla varış ülkesi seçin. Gidiş ve dönüş ayrı güzergâhlardır."
       }
     },
     "cards": {
@@ -2493,6 +2506,15 @@
       },
       "q_J03_update_existing_documents": {
         "title": "Mevcut belgeleri değiştirme"
+      },
+      "q_CL_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_G02_from_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_G02_to_not_sure": {
+        "title": "Emin değilim"
       }
     },
     "footer": {

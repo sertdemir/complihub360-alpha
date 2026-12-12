@@ -1,5 +1,5 @@
 import { describe, expect, it, test } from 'vitest';
-import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD, namedCountries, uncheckedAttributes } from '../serviceMatch';
+import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD, namedCountries, uncheckedAttributes, isConfirmedMatch } from '../serviceMatch';
 import { SERVICE_KEYWORDS } from '../serviceCatalog';
 
 const row = (country: string, code: string) => ({ provider_key: 'p', country_code: country, service_code: code, area_code: code.split('.')[0] });
@@ -208,5 +208,51 @@ describe('logistics: every service has its own country', () => {
       { area: 'data-privacy', card: 'D07', options: ['internal_privacy_policies'] },
       { area: 'product-compliance', card: 'R02', options: ['batteries'] },
     ]);
+  });
+});
+
+describe('Befund auf Beta ed410e4b (12.12.2026): Treffer, "Both", Strecke', () => {
+  it('"Both" bei Registrierungsadresse und Registered Agent sind zwei Leistungen mit je eigenem Land', () => {
+    const asks = requestedServices(['corporate-structure'], {
+      C01: ['company_filings_and_ongoing_support'], C10: ['registered_address_or_agent_services'], C13: ['both'],
+      CL_registered_address: ['@GB'],
+    });
+    expect(asks).toEqual([
+      { area: 'corporate-structure', card: 'C13', option: 'registered_address', code: null, countries: ['GB'] },
+      { area: 'corporate-structure', card: 'C13', option: 'registered_agent', code: null, country_open: true },
+    ]);
+  });
+
+  it('"Not sure" bei C13 nennt keine der beiden Leistungen', () => {
+    const asks = requestedServices(['corporate-structure'], {
+      C01: ['company_filings_and_ongoing_support'], C10: ['registered_address_or_agent_services'], C13: ['not_sure'],
+    });
+    expect(asks).toEqual([{ area: 'corporate-structure', card: 'C10', option: 'registered_address_or_agent_services', code: null }]);
+  });
+
+  it('die Schliessung traegt ihr eigenes Land und uebernimmt keines', () => {
+    const asks = requestedServices(['corporate-structure'], { C01: ['close_a_company'], C02: ['@DE'], CL_close_a_company: ['@FR'] });
+    expect(asks).toEqual([{ area: 'corporate-structure', card: 'C01', option: 'close_a_company', code: null, countries: ['FR'] }]);
+    expect(namedCountries(['corporate-structure'], { C01: ['close_a_company'], CL_close_a_company: ['@FR'] })).toEqual({ 'corporate-structure': ['FR'] });
+  });
+
+  it('Paket und Fracht tragen Abgangs- und Zielland, bleiben aber ungeprueft', () => {
+    const asks = requestedServices(['logistics-customs'], { G01: ['shipping_freight'], G02_from: ['@CN'], G02_to: ['@DE', 'not_sure'] });
+    expect(asks).toEqual([{ area: 'logistics-customs', card: 'G01', option: 'shipping_freight', code: null, route: true, from: ['CN'], to: ['DE'] }]);
+  });
+
+  it('ein Treffer braucht eine bestaetigte Leistung; eine Bereichsfreigabe ist keiner', () => {
+    const asks = requestedServices(['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst'] });
+    const fit = (rows: Array<{ provider_key: string; country_code: string; area_code: string; service_code: string }>) =>
+      providerFit(rows, ['DE'], ['tax-vat'], asks);
+    const row = (service_code: string) => ({ provider_key: 'p', country_code: 'DE', area_code: 'tax-vat', service_code });
+    expect(isConfirmedMatch(fit([row('tax-vat.registrations')]))).toBe(true);
+    expect(isConfirmedMatch(fit([row('tax-vat')]))).toBe(false);
+    expect(isConfirmedMatch(fit([row('tax-vat.returns')]))).toBe(false);
+  });
+
+  it('ohne konkret genannte Leistung ist niemand ein Treffer', () => {
+    const fit = providerFit([{ provider_key: 'p', country_code: 'GB', area_code: 'marketing-seo', service_code: 'marketing-seo.email' }], ['GB'], ['marketing-seo'], requestedServices(['marketing-seo'], { M01: ['not_sure'] }));
+    expect(isConfirmedMatch(fit)).toBe(false);
   });
 });

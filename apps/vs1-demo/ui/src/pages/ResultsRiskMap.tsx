@@ -33,6 +33,7 @@ import { AnswersDrawer } from '../components/user/AnswersDrawer';
 import { AreaInfoNeeded, type AreaHint } from '../components/results/AreaInfoNeeded';
 import type { StepKey } from '../components/home/AnimatedWizard';
 import { MatchBasis, coverageLine } from '../components/user/PartnerCard';
+import { matchSummary } from '../lib/matchSummary';
 import { PartnerDrawer } from '../components/user/PartnerDrawer';
 import { loadBookingsByKey, type BookingByKey } from '../components/user/DomainProviders';
 import { generateRiskMapPdf, type PdfObligation, type PdfSection } from '../lib/riskMapPdf';
@@ -894,6 +895,13 @@ export function ResultsRiskMap() {
     else navigate(`/${locale}/wizard?refine=1&step=${step}`);
   };
 
+  // "Leistung nennen" im Kopf der Anbieter (Zustand `open`): zur ersten
+  // offenen Fachfrage, sonst zur Leistungsfrage des ersten gewaehlten Bereichs.
+  const clarifyNeed = () => {
+    const first = serviceOpen[0]?.open[0] ?? domainStepsFor((searchData.query?.categories ?? [])[0] ?? '', new Set())[0];
+    if (first) answerQuestion(first); else navigate(`/${locale}/wizard?refine=1`);
+  };
+
   // Bereiche ausserhalb der Auswahl, zu denen die Risk Map Zeilen zeigt und
   // fuer die es Fachfragen gibt. Der Nutzer nimmt einen Bereich ausdruecklich
   // auf; mit gespeicherter Sitzung in der Antworten-Schublade (Bereiche),
@@ -1035,7 +1043,7 @@ export function ResultsRiskMap() {
         asGuest={!user}
         onReviewMatch={() => { setPartnerStart('profil'); setPartnerOpen(shownProviders[0]); }}
       />
-    ) : <ProviderStateHead count={shownProviders.length} />;
+    ) : <ProviderStateHead summary={matchSummary(shownProviders)} onClarify={clarifyNeed} />;
 
   if (isLoggedIn) {
     const session = searchData.session;
@@ -1425,7 +1433,7 @@ export function ResultsRiskMap() {
                   {outsideBlock(false)}
                 </div>
               )
-            ) : anonProviders.length === 1 ? (
+            ) : anonProviders.length === 1 && ['confirmed', 'legacy'].includes(matchSummary(anonProviders).state) ? (
               // B3 (Canvas 09.10.2026, Figma 3634:2931): ein Treffer im
               // Singular, die Fakten offen, Name und Kontakt nicht.
               <div className="flex flex-col gap-5">
@@ -1443,26 +1451,16 @@ export function ResultsRiskMap() {
             ) : (
               <>
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-                  <div className="max-w-[720px]">
-                    <span className="text-body-2xs font-semibold uppercase tracking-[0.14em] text-fg-brand">
-                      {t('partners.eyebrow', { count: anonProviders.length })}
-                    </span>
-                    {/* A1 fuer Gaeste: der abgenommene Kopf ueber den gesperrten
-                        Karten. Der Knopf rechts bleibt "… with a free account" —
-                        er sagt ehrlich, dass ein Konto noetig ist. */}
-                    <h2 className="mt-2 font-copy text-[1.75rem] font-bold leading-tight text-fg">
-                      {t('common:states.multipleProviderMatches.heading')}
-                    </h2>
-                    <p className="mt-1.5 text-body-sm leading-relaxed text-fg-secondary">
-                      {t('common:states.multipleProviderMatches.message')}
-                    </p>
-                  </div>
+                  {/* A1 fuer Gaeste: der abgenommene Kopf ueber den gesperrten
+                      Karten. Gezaehlt werden nur bestaetigte Treffer (Beta-Befund
+                      12.12.2026). Der Knopf rechts bleibt "… with a free account". */}
+                  <ProviderStateHead summary={matchSummary(anonProviders)} variant="guest" onClarify={clarifyNeed} />
                   <button
                     type="button"
                     onClick={() => setSaveOpen(true)}
                     className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-fg-brand transition-colors hover:text-brand"
                   >
-                    <Lock size={14} /> {t('partners.unlockCta')} <ArrowRight size={14} />
+                    <Lock size={14} /> {t(['confirmed', 'legacy'].includes(matchSummary(anonProviders).state) ? 'partners.unlockCta' : 'partners.unlockCtaArea')} <ArrowRight size={14} />
                   </button>
                 </div>
 

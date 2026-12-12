@@ -688,6 +688,19 @@
       "q_HX_topic": {
         "title": "Um welche Themen geht es?",
         "subtitle": "Umwelt- & Chemikalien-Compliance. Mehrfachauswahl."
+      },
+      "q_CL": {
+        "title": "In welchen Ländern brauchen Sie das?",
+        "titleFor": "{{topic}}: In welchem Land brauchen Sie das?",
+        "subtitle": "Gründung & Meldungen. Wählen Sie ein oder mehrere Länder. Die Frage kommt für jede Leistung einzeln; wir übernehmen kein Land aus einer anderen Antwort."
+      },
+      "q_G02_from": {
+        "title": "Aus welchem Land werden die Waren versendet?",
+        "subtitle": "Logistik & Zoll. Wählen Sie ein oder mehrere Abgangsländer. Geplante Strecken zählen auch."
+      },
+      "q_G02_to": {
+        "title": "In welches Land gehen die Waren?",
+        "subtitle": "Logistik & Zoll. Wählen Sie ein oder mehrere Zielländer. Hin- und Rückrichtung sind getrennte Strecken."
       }
     },
     "cards": {
@@ -2493,6 +2506,15 @@
       },
       "q_J03_update_existing_documents": {
         "title": "Bestehende Dokumente ändern"
+      },
+      "q_CL_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_G02_from_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_G02_to_not_sure": {
+        "title": "Nicht sicher"
       }
     },
     "footer": {

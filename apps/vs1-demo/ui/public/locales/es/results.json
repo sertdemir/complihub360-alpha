@@ -87,7 +87,27 @@
     "unlockCta": "Vea sus mejores coincidencias con una cuenta gratuita",
     "match": "{{pct}} de coincidencia",
     "requestQuote": "Solicitar presupuesto",
-    "shown": "Se muestran {{shown}} de {{count}} coincidencias. Las demás aparecen con una cuenta gratuita."
+    "shown": "Se muestran {{shown}} de {{count}} Verified Providers. Los demás aparecen con una cuenta gratuita.",
+    "eyebrowArea_one": "{{count}} Verified Provider aprobado para el área",
+    "eyebrowArea_other": "{{count}} Verified Providers aprobados para el área",
+    "others_one": "{{count}} Verified Provider más está aprobado para el área. El servicio solicitado no está confirmado allí.",
+    "others_other": "{{count}} Verified Providers más están aprobados para el área. El servicio solicitado no está confirmado allí.",
+    "state": {
+      "none": {
+        "heading": "Ningún Verified Provider ha confirmado todavía este servicio",
+        "message": "Los Verified Providers de abajo están aprobados para el área. Ninguno ha confirmado el servicio solicitado, por eso no los contamos como coincidencias. Aun así puede consultarles."
+      },
+      "unchecked": {
+        "heading": "Todavía no podemos comprobar este servicio de forma individual",
+        "message": "Los Verified Providers de abajo están aprobados para el área. No tenemos confirmado que asuman el servicio indicado, por eso no los contamos como coincidencias. Aclárelo en la primera conversación."
+      },
+      "open": {
+        "heading": "Indíquenos en qué necesita apoyo",
+        "message": "Todavía no ha indicado un servicio concreto. Hasta entonces mostramos Verified Providers aprobados para el área, no coincidencias.",
+        "cta": "Indicar el servicio"
+      }
+    },
+    "unlockCtaArea": "Vea estos Verified Providers con una cuenta gratuita"
   },
   "cta": {
     "title": "Guarde este mapa. Conserve sus coincidencias.",
@@ -336,7 +356,8 @@
     "unverifiedCountryOpen": "{{service}} (país aún por definir)",
     "unverifiedRoute": "{{service}} (ruta no comprobada)",
     "uncheckedTitle": "Datos que no podemos comprobar",
-    "uncheckedSub": "Estos profesionales no registran estos datos con nosotros, por lo que no podemos comprobarlos. Un servicio confirmado no dice nada sobre ellos. Aclárelo en la primera conversación."
+    "uncheckedSub": "Estos profesionales no registran estos datos con nosotros, por lo que no podemos comprobarlos. Un servicio confirmado no dice nada sobre ellos. Aclárelo en la primera conversación.",
+    "unverifiedRouteFromTo": "{{service}}, de {{from}} a {{to}} (ruta no comprobada)"
   },
   "snapshot": {
     "fallbackTitle": "Su Risk Map",
