@@ -2541,6 +2541,13 @@ components:
                     description: >-
                       Nur bei kind=service. Maerkte mit Freigabe fuer den
                       Bereich, aber nicht fuer diese Leistung; zaehlen nicht als bestaetigt.
+                  asked:
+                    type: array
+                    items: { type: string }
+                    description: >-
+                      Die Laender, gegen die dieser Eintrag geprueft wurde. Nur
+                      gesetzt, wenn der Nutzer fuer den Bereich eigene Laender
+                      genannt hat und sie von markets_requested abweichen.
             unverified:
               type: array
               description: >-

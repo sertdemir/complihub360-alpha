@@ -1,4 +1,4 @@
-import { requestedServices, providerFit, relevanceOf } from './serviceMatch.js';
+import { requestedServices, providerFit, relevanceOf, namedCountries } from './serviceMatch.js';
 import { searchCoverage, priceRangeOf, timelineRangeOf } from './searchCoverage.js';
 import { buildSharedSnapshot, providerSharedView, sharedPreview } from './sharedSnapshot.js';
 import { findSameSession } from './sessionReuse.js';
@@ -3739,6 +3739,22 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     if (!viewByKey.has(row.provider_key)) viewByKey.set(row.provider_key, []);
                     viewByKey.get(row.provider_key)!.push(row);
                 }
+                // Land je Leistung (Beta-Feedback 11.12.2026): Nennt der Nutzer
+                // fuer einen Bereich eigene Laender, wird dessen Leistung gegen
+                // diese geprueft. Die Zeilen dafuer kommen dazu, ohne die
+                // Trefferliste zu aendern: wer gelistet wird, entscheiden weiter
+                // die Maerkte der Anfrage.
+                const serviceCountries = namedCountries(rawCats, requestData.structured_answers?.details?.domainAnswers);
+                const extraCountries = [...new Set(Object.values(serviceCountries).flat())].filter((c) => !fitMarkets.includes(c));
+                const fitRowsByKey = new Map<string, any[]>([...viewByKey].map(([k, v]) => [k, [...v]]));
+                if (extraCountries.length) {
+                    const extra = ((await supabaseApi.select('matchable_provider_services', extraCountries.length === 1 ? { country_code: extraCountries[0] } : {})) as any[])
+                        .filter((r: any) => extraCountries.includes(r.country_code));
+                    for (const row of extra) {
+                        if (!fitRowsByKey.has(row.provider_key)) fitRowsByKey.set(row.provider_key, []);
+                        fitRowsByKey.get(row.provider_key)!.push(row);
+                    }
+                }
                 const reg = await visibilityRegister();
                 const labels = await areaLabels([...new Set(matchable.map((r: any) => r.area_code as string).filter(Boolean))]);
 
@@ -3746,7 +3762,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     // Die View ist bereits nach `country` gefiltert: wer hier steht,
                     // hat eine gueltige Freigabe fuer diesen Markt. Ohne Land in der
                     // Anfrage gibt es nichts zu treffen.
-                    const fit = providerFit(viewByKey.get(p.provider_key) ?? [], fitMarkets, rawCats, serviceAsks);
+                    const fit = providerFit(fitRowsByKey.get(p.provider_key) ?? [], fitMarkets, rawCats, serviceAsks, serviceCountries);
                     const countryMatch = country && (!fitMarkets.length || fit.markets_covered.includes(country)) ? 1 : 0;
                     const areas = approvedAreas.get(p.provider_key) ?? new Set<string>();
                     // Welche der ANGEFRAGTEN Bereiche dieser Anbieter freigegeben hat —

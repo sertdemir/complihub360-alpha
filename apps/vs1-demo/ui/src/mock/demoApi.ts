@@ -490,9 +490,16 @@ function demoFit(key: string, areas: string[], markets: string[], details: unkno
   const answers = ((details as { domainAnswers?: Record<string, unknown> } | undefined)?.domainAnswers ?? {}) as Record<string, unknown>;
   const own = (PROVIDER_DETAIL[key]?.markets ?? []) as string[];
   const covers = COVERS[key] ?? [];
-  const items: Array<{ kind: 'service' | 'area'; area: string; card?: string; option?: string; markets: string[]; area_markets?: string[] }> = [];
+  const items: Array<{ kind: 'service' | 'area'; area: string; card?: string; option?: string; markets: string[]; area_markets?: string[]; asked?: string[] }> = [];
+  // Wie der Server: eigene Laender des Bereichs gehen vor die Maerkte der Anfrage.
+  const DEMO_COUNTRY_CARD: Record<string, string> = { 'tax-vat': 'T02', 'product-packaging': 'E05', 'data-privacy': 'D04', 'marketing-seo': 'M03', 'product-compliance': 'R03', 'environment': 'H02' };
+  const requestMarkets = markets;
   const unverified: Array<{ area: string; card: string; option: string }> = [];
   for (const area of areas) {
+    const cc = DEMO_COUNTRY_CARD[area];
+    const namedC = (cc && Array.isArray(answers[cc]) ? (answers[cc] as string[]) : []).filter((o) => /^@[A-Z]{2}$/.test(o)).map((o) => o.slice(1));
+    const markets = namedC.length ? namedC : requestMarkets;
+    const asked = namedC.length && !(namedC.length === requestMarkets.length && namedC.every((m) => requestMarkets.includes(m))) ? { asked: namedC } : {};
     const card = DEMO_SERVICE_CARD[area];
     const chosen = (card && Array.isArray(answers[card]) ? (answers[card] as string[]) : []).filter((o) => o !== 'not_sure');
     const coded = chosen.filter((o) => DEMO_CODED[card]?.includes(o));
@@ -501,11 +508,11 @@ function demoFit(key: string, areas: string[], markets: string[], details: unkno
       const ok = markets.filter((m) => own.includes(m) && (DEMO_APPROVED[key]?.[`${card}:${o}`] ?? []).includes(m));
       // Demo: Anbieter aus DEMO_AREA_ONLY sind dort, wo die Leistung fehlt, nur fuer den Bereich freigegeben.
       const viaArea = DEMO_AREA_ONLY.includes(key) && covers.includes(area) ? markets.filter((m) => own.includes(m) && !ok.includes(m)) : [];
-      items.push({ kind: 'service', area, card, option: o, markets: ok, area_markets: viaArea });
+      items.push({ kind: 'service', area, card, option: o, markets: ok, area_markets: viaArea, ...asked });
     }
-    else items.push({ kind: 'area', area, markets: covers.includes(area) ? markets.filter((m) => own.includes(m)) : [] });
+    else items.push({ kind: 'area', area, markets: covers.includes(area) ? markets.filter((m) => own.includes(m)) : [], ...asked });
   }
-  return { markets_requested: markets, markets_covered: markets.filter((m) => own.includes(m)), items, unverified };
+  return { markets_requested: requestMarkets, markets_covered: requestMarkets.filter((m) => own.includes(m)), items, unverified };
 }
 const BASIS = (matched: string[]) => ({ country: 'DE', country_covered: true, domains_requested: DEFAULT_REQUEST, domains_matched: matched });
 // Die drei Anbieter der Suche. Titel und Beschreibung entstehen wie im

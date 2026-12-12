@@ -264,7 +264,7 @@ export function coverageLine(basis: AnonProvider['match_basis'] | null | undefin
   const services = basis.items.filter((i) => i.kind === 'service');
   const total = services.length + (basis.unverified?.length ?? 0);
   if (total === 0) return null;
-  const n = requested.length ? services.filter((i) => i.markets.length === requested.length).length : 0;
+  const n = services.filter((i) => { const req = i.asked ?? requested; return req.length > 0 && i.markets.length === req.length; }).length;
   const key = (requested.length > 1 ? 'confirmedCountMarkets' : 'confirmedCount') + (total === 1 ? 'One' : '');
   return t(`results:matchBasis.${key}`, { n, total });
 }
@@ -309,7 +309,17 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
   // bestaetigt — ein eigener Satz, nie unter "freigegeben" gemischt.
   // Fehlt die Freigabe einer genannten Leistung, steht das als Satz da: es
   // ist keine gespeicherte Ablehnung, nur keine hinterlegte Freigabe.
-  const scope = (markets: string[], viaArea: string[], isService: boolean) => {
+  // `own`: der Nutzer hat fuer den Bereich eigene Laender genannt. Dann
+  // stehen die Laender immer beim Namen — sie sind nicht "Ihre Maerkte".
+  const scope = (markets: string[], viaArea: string[], isService: boolean, own?: string[]) => {
+    if (own) {
+      const none = own.filter((m) => !markets.includes(m) && !viaArea.includes(m));
+      return [
+        markets.length ? t('matchBasis.partApproved', { markets: names(markets) }) : null,
+        viaArea.length ? t('matchBasis.partArea', { markets: names(viaArea) }) : null,
+        none.length ? t('matchBasis.partNone', { markets: names(none) }) : null,
+      ].filter(Boolean).join(' ');
+    }
     if (!several) {
       if (viaArea.length) return t('matchBasis.cellAreaOnly');
       return isService && requested.length === 1 && markets.length === 0 ? t('matchBasis.serviceNone') : null;
@@ -342,11 +352,12 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
       <ul className="flex flex-col gap-1.5">
         {basis.items.map((it) => {
           const viaArea = it.area_markets ?? [];
-          const full = requested.length > 0 && it.markets.length === requested.length;
+          const req = it.asked ?? requested;
+          const full = req.length > 0 && it.markets.length === req.length;
           const partial = !full && it.markets.length > 0;
           // Nur ueber den Bereich: offener Punkt — kein Haken, kein Strich.
           const open = !full && !partial && viaArea.length > 0;
-          const where = scope(it.markets, viaArea, it.kind === 'service');
+          const where = scope(it.markets, viaArea, it.kind === 'service', it.asked);
           return (
             <Row key={`${it.area}:${it.card ?? ''}:${it.option ?? ''}`} hit={full} partial={partial} open={open}>
               {it.kind === 'service' && it.card && it.option
