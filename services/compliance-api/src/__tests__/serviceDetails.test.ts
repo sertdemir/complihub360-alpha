@@ -42,13 +42,13 @@ describe('Angaben je Leistung', () => {
             expect(RULES[f].all_reviewed).toBe('hold');
             expect(RULES[f].direction).toBe('hold');
         }
-        const c = classify({ actions: ['advice_or_review'] }, { actions: [] }, true);
+        const c = classify({ actions: ['advice'] }, { actions: [] }, true);
         expect(c.write).toEqual({});
         expect(c.held.map((h) => h.field)).toEqual(['actions']);
     });
 
     it('eine noch nicht freigegebene Leistung uebernimmt die Angabe direkt — sie wird als Ganzes geprueft', () => {
-        const c = classify({ actions: ['advice_or_review'] }, { actions: [] }, false);
-        expect(c.write).toEqual({ actions: ['advice_or_review'] });
+        const c = classify({ actions: ['advice'] }, { actions: [] }, false);
+        expect(c.write).toEqual({ actions: ['advice'] });
     });
 });

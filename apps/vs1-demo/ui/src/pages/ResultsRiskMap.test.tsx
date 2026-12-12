@@ -1403,7 +1403,7 @@ describe('ResultsRiskMap · More information needed per area (5A)', () => {
   });
 
   it('shows the support the user asked for as their own statement, with "Not sure" kept open', async () => {
-    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['tax-vat'], details: { domainAnswers: { T01: ['returns_and_ongoing_support'], T02: ['@DE'], T03: ['vat_gst'], T05: ['not_sure'] } } }));
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['tax-vat'], details: { domainAnswers: { T01: ['returns_and_ongoing_support'], T02: ['@DE'], T03: ['vat_gst'], TX_schemes: ['none_of_these'], T05: ['not_sure'] } } }));
     runSearch.mockResolvedValue({ providers: [], laws: [settled] });
     renderPage();
     const block = await screen.findByTestId('requested-support');

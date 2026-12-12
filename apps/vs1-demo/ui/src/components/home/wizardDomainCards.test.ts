@@ -19,6 +19,8 @@ describe('domain cards · Question Bank v1.0', () => {
       // Land je Logistikleistung: nicht in der Question Bank v1.0, von der
       // Fachpruefung am 12.12.2026 vorgegeben.
       if (c.copy === 'GL') { expect([c.area, c.countries, c.topic?.card === 'G01' || c.topic?.card === 'G06']).toEqual(['logistics-customs', true, true]); continue; }
+      // Zusatzfragen der Fachpruefung (12.12.2026) stehen nicht in der Question Bank.
+      if (c.extra) { expect(bankCard(c.id), c.id).toBeFalsy(); continue; }
       const b = bankCard(c.copy ?? c.id);
       expect(b, c.id).toBeTruthy();
       expect(b.group, c.id).toBe(c.area);
@@ -30,6 +32,9 @@ describe('domain cards · Question Bank v1.0', () => {
   it('keeps the number and order of answers (R02 opens "More product types")', () => {
     for (const c of DOMAIN_CARDS) {
       if (c.copy === 'GL') { expect(c.options).toEqual(['not_sure']); continue; }
+      if (c.extra) { expect(c.options, c.id).toContain('not_sure'); continue; }
+      // J03: Beratung, Pruefung, Neuerstellung und Aenderung sind getrennt (Fachpruefung, 12.12.2026).
+      if (c.copy === 'J03') { expect(c.options.length, c.id).toBeLessThanOrEqual(9); continue; }
       const b = bankCard(c.copy ?? c.id);
       if (c.id === 'R02') { expect(c.options).toHaveLength(12); continue; }
       // J03 je Rechtsthema: eine Teilmenge der Antworten, in derselben Reihenfolge.
@@ -107,7 +112,7 @@ describe('domain cards · which questions are asked', () => {
     const orphan = new Set([qAnswerId('H07', 'both')]);
     expect(domainStepsFor('environment', orphan)).toEqual(['q_H01', 'q_H03']);
     const full = new Set([qAnswerId('H03', 'safety_data_sheets_hazard_labels'), qAnswerId('H07', 'both')]);
-    expect(domainStepsFor('environment', full)).toEqual(['q_H01', 'q_H03', 'q_H07', 'q_H08']);
+    expect(domainStepsFor('environment', full)).toEqual(['q_H01', 'q_H03', 'q_HX_topic', 'q_H07', 'q_H08']);
   });
 
   it('warehousing and customs are asked separately (G06 only with warehousing)', () => {
@@ -130,7 +135,7 @@ describe('domain cards · which questions are asked', () => {
 
 describe('domain cards · J03 per legal topic', () => {
   const J = (t: string) => `q_J03_${t}`;
-  const all = ['advice_or_review', 'prepare_or_update_documents', 'applications_or_registrations', 'help_with_a_dispute_or', 'ongoing_legal_support', 'change_provider_take_over_existing', 'not_sure'];
+  const all = ['advice', 'review', 'create_new_documents', 'update_existing_documents', 'applications_or_registrations', 'help_with_a_dispute_or', 'ongoing_legal_support', 'change_provider_take_over_existing', 'not_sure'];
   const without = (...drop: string[]) => all.filter((o) => !drop.includes(o));
   const optionsOf = (t: string) => DOMAIN_CARDS.find((c) => c.id === `J03_${t}`)!.options;
 
@@ -146,16 +151,29 @@ describe('domain cards · J03 per legal topic', () => {
 
   it('every topic keeps advice, taking over existing work and "Not sure"', () => {
     for (const c of DOMAIN_CARDS.filter((x) => x.copy === 'J03')) {
-      expect(c.options, c.id).toEqual(expect.arrayContaining(['advice_or_review', 'change_provider_take_over_existing', 'not_sure']));
+      expect(c.options, c.id).toEqual(expect.arrayContaining(['advice', 'review', 'change_provider_take_over_existing', 'not_sure']));
     }
   });
 
   it('asks the action once per chosen topic, after the topic\'s own question', () => {
-    const sel = new Set([qAnswerId('J01', 'contracts_and_agreements'), qAnswerId('J01', 'business_disputes_or_claims')]);
+    const sel = new Set([qAnswerId('J01', 'contracts_and_agreements'), qAnswerId('J01', 'business_disputes_or_claims'), qAnswerId('J06', 'not_sure')]);
     expect(domainStepsFor('legal-advisory', sel)).toEqual([
       'q_J01', 'q_J06', J('contracts_and_agreements'), 'q_J02_contracts_and_agreements',
       'q_J08', 'q_J09', J('business_disputes_or_claims'), 'q_J02_business_disputes_or_claims',
     ]);
+  });
+
+  it('contracts: asks the action per chosen agreement type, so a review is not a drafting request', () => {
+    const base = [qAnswerId('J01', 'contracts_and_agreements')];
+    // Ohne Vertragsart noch keine Taetigkeitsfrage — J06 ist dann die offene Frage.
+    expect(domainStepsFor('legal-advisory', new Set(base))).toEqual(['q_J01', 'q_J06', 'q_J02_contracts_and_agreements']);
+    const two = new Set([...base, qAnswerId('J06', 'customer_or_supplier'), qAnswerId('J06', 'website_or_app_terms')]);
+    expect(domainStepsFor('legal-advisory', two)).toEqual([
+      'q_J01', 'q_J06', J('contracts_and_agreements_customer_or_supplier'), J('contracts_and_agreements_website_or_app_terms'), 'q_J02_contracts_and_agreements',
+    ]);
+    const card = DOMAIN_CARDS.find((c) => c.id === 'J03_contracts_and_agreements_customer_or_supplier')!;
+    expect(card.topic).toEqual({ card: 'J06', option: 'customer_or_supplier' });
+    expect(card.options).toEqual(expect.arrayContaining(['advice', 'review', 'create_new_documents', 'update_existing_documents']));
   });
 
   it('notary asks J13 only, and "Not sure" in J01 asks no action at all', () => {
@@ -166,6 +184,7 @@ describe('domain cards · J03 per legal topic', () => {
   it('stores the action per topic', () => {
     const answers = {
       J01: ['contracts_and_agreements', 'business_disputes_or_claims'],
+      J06: ['not_sure'],
       J03_contracts_and_agreements: ['ongoing_legal_support'],
       J03_business_disputes_or_claims: ['help_with_a_dispute_or'],
     };
@@ -173,6 +192,7 @@ describe('domain cards · J03 per legal topic', () => {
       area: 'legal-advisory',
       cards: [
         { id: 'J01', options: ['contracts_and_agreements', 'business_disputes_or_claims'] },
+        { id: 'J06', options: ['not_sure'] },
         { id: 'J03_contracts_and_agreements', options: ['ongoing_legal_support'] },
         { id: 'J03_business_disputes_or_claims', options: ['help_with_a_dispute_or'] },
       ],
@@ -182,21 +202,24 @@ describe('domain cards · J03 per legal topic', () => {
   it('carries an answer saved before the split to each chosen topic that allows it', () => {
     const sel = selectionOfDomainAnswers({
       J01: ['contracts_and_agreements', 'business_disputes_or_claims', 'notary_services_and_document_authentication'],
-      J03: ['ongoing_legal_support', 'advice_or_review'],
+      J03: ['ongoing_legal_support', 'help_with_a_dispute_or', 'advice_or_review'],
     });
     expect(sel.has(qAnswerId('J03_contracts_and_agreements', 'ongoing_legal_support'))).toBe(true);
-    expect(sel.has(qAnswerId('J03_contracts_and_agreements', 'advice_or_review'))).toBe(true);
     // Geschaeftliche Streitfaelle kennen keine laufende Betreuung.
     expect(sel.has(qAnswerId('J03_business_disputes_or_claims', 'ongoing_legal_support'))).toBe(false);
-    expect(sel.has(qAnswerId('J03_business_disputes_or_claims', 'advice_or_review'))).toBe(true);
+    expect(sel.has(qAnswerId('J03_business_disputes_or_claims', 'help_with_a_dispute_or'))).toBe(true);
+    // "Beratung oder Pruefung" gibt es nicht mehr: die alte Antwort sagt nicht,
+    // welches von beiden gemeint war, und wird deshalb nicht uebernommen.
+    expect([...sel].some((id) => id.endsWith(':advice_or_review') || id.endsWith(':advice') || id.endsWith(':review'))).toBe(false);
     expect([...sel].some((id) => id.startsWith('q_J03_notary'))).toBe(false);
   });
 
   it('a topic\'s own answer wins over the answer saved before the split', () => {
     const sel = selectionOfDomainAnswers({
-      J01: ['contracts_and_agreements'], J03: ['advice_or_review'], J03_contracts_and_agreements: ['prepare_or_update_documents'],
+      J01: ['contracts_and_agreements'], J03: ['ongoing_legal_support'], J03_contracts_and_agreements: ['review'],
     });
-    expect(sel.has(qAnswerId('J03_contracts_and_agreements', 'advice_or_review'))).toBe(false);
+    expect(sel.has(qAnswerId('J03_contracts_and_agreements', 'ongoing_legal_support'))).toBe(false);
+    expect(sel.has(qAnswerId('J03_contracts_and_agreements', 'review'))).toBe(true);
   });
 });
 
@@ -243,9 +266,9 @@ describe('domain cards · Risk Map', () => {
 
   it('moves on to the open follow-up and drops an area once everything is answered', () => {
     const answers = { T01: ['returns_and_ongoing_support'], T03: ['vat_gst'] };
-    expect(openDomainSteps(['tax-vat'], answers)).toEqual([{ area: 'tax-vat', open: ['q_T02', 'q_T05'] }]);
+    expect(openDomainSteps(['tax-vat'], answers)).toEqual([{ area: 'tax-vat', open: ['q_T02', 'q_TX_schemes', 'q_T05'] }]);
     // Ein Land beantwortet die Laenderfrage; sie steht dann mit dem Land in der Liste.
-    expect(openDomainSteps(['tax-vat'], { ...answers, T02: ['@DE'], T05: ['not_sure'] })).toEqual([]);
+    expect(openDomainSteps(['tax-vat'], { ...answers, T02: ['@DE'], TX_schemes: ['none_of_these'], T05: ['not_sure'] })).toEqual([]);
     expect(answeredDomainSteps(['tax-vat'], { ...answers, T02: ['@DE', 'nonsense'] })[0].cards[1]).toEqual({ id: 'T02', options: ['@DE'] });
   });
 
@@ -312,5 +335,33 @@ describe('domain cards · C06 nennt das Gruendungsland', () => {
   it('bleibt ohne Auswahl beim neutralen Titel', () => {
     expect(qTitle(t, 'C06')).toBe('wizard.steps.q_C06.title');
     expect(qTitle(t, 'C06', '', new Set(['q_C05:companies_or_organizations']))).toBe('wizard.steps.q_C06.title');
+  });
+});
+
+describe('domain cards · Zusatzfragen der Fachpruefung (12.12.2026)', () => {
+  it('OSS und IOSS sind getrennte Antworten und erscheinen nur bei VAT/GST', () => {
+    const vat = new Set([qAnswerId('T01', 'tax_registration'), qAnswerId('T03', 'vat_gst')]);
+    expect(domainStepsFor('tax-vat', vat)).toContain('q_TX_schemes');
+    const other = new Set([qAnswerId('T01', 'tax_registration'), qAnswerId('T03', 'sales_tax')]);
+    expect(domainStepsFor('tax-vat', other)).not.toContain('q_TX_schemes');
+    expect(DOMAIN_CARDS.find((c) => c.id === 'TX_schemes')!.options).toEqual(expect.arrayContaining(['union_oss', 'ioss']));
+  });
+
+  it('GPSR erscheint nur, wenn ein EU-Land gewaehlt ist', () => {
+    const r01 = qAnswerId('R01', 'review_and_advice');
+    expect(domainStepsFor('product-compliance', new Set([r01, qAnswerId('R03', '@US')]))).not.toContain('q_RX_gpsr');
+    expect(domainStepsFor('product-compliance', new Set([r01, qAnswerId('R03', 'not_sure')]))).not.toContain('q_RX_gpsr');
+    expect(domainStepsFor('product-compliance', new Set([r01, qAnswerId('R03', '@US'), qAnswerId('R03', '@FR')]))).toContain('q_RX_gpsr');
+  });
+
+  it('das Verarbeitungsverzeichnis wird nur im Zweig Dokumente gefragt', () => {
+    expect(domainStepsFor('data-privacy', new Set([qAnswerId('D01', 'policies_and_agreements')]))).toContain('q_DX_records');
+    expect(domainStepsFor('data-privacy', new Set([qAnswerId('D01', 'data_breach_or_suspected_incident')]))).not.toContain('q_DX_records');
+  });
+
+  it('Umwelt: mehrere Themen sind waehlbar, nur "Nicht sicher" schliesst die anderen aus', () => {
+    const c = DOMAIN_CARDS.find((x) => x.id === 'HX_topic')!;
+    expect([c.single, c.options, c.exclusive]).toEqual([false, ['weee', 'batteries', 'reach', 'other', 'not_sure'], ['not_sure']]);
+    expect(domainStepsFor('environment', new Set([qAnswerId('H03', 'not_sure')]))).not.toContain('q_HX_topic');
   });
 });

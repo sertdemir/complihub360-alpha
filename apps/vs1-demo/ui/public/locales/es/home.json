@@ -672,6 +672,22 @@
         "title": "¿En qué países necesita apoyo logístico?",
         "titleFor": "{{topic}}: ¿En qué países lo necesita?",
         "subtitle": "Logística y aduanas. Elija uno o varios países. La pregunta se hace para cada servicio por separado."
+      },
+      "q_TX_schemes": {
+        "title": "¿Necesita apoyo con alguno de estos temas de IVA?",
+        "subtitle": "Impuestos e IVA. Selección múltiple. Su selección solo indica en qué desea apoyo. No determina si se aplica una obligación."
+      },
+      "q_DX_records": {
+        "title": "¿Necesita apoyo con un registro de sus tratamientos de datos?",
+        "subtitle": "Datos y privacidad. Es un resumen de qué datos personales trata y con qué finalidad (registro de actividades de tratamiento). Su selección solo indica en qué desea apoyo. No determina si se aplica una obligación."
+      },
+      "q_RX_gpsr": {
+        "title": "¿Necesita apoyo con el Reglamento de la UE sobre seguridad general de los productos (GPSR)?",
+        "subtitle": "Conformidad de producto. Se refiere a productos para consumidores en países de la UE. Su selección solo indica en qué desea apoyo. No determina si se aplica una obligación."
+      },
+      "q_HX_topic": {
+        "title": "¿De qué temas se trata?",
+        "subtitle": "Cumplimiento ambiental y químico. Selección múltiple."
       }
     },
     "cards": {
@@ -1886,12 +1902,6 @@
       "q_J13_not_sure": {
         "title": "No estoy seguro — necesito asesoramiento"
       },
-      "q_J03_advice_or_review": {
-        "title": "Asesoramiento o revisión"
-      },
-      "q_J03_prepare_or_update_documents": {
-        "title": "Preparar o actualizar documentos"
-      },
       "q_J03_applications_or_registrations": {
         "title": "Solicitudes o registros"
       },
@@ -2416,6 +2426,73 @@
       },
       "q_GL_not_sure": {
         "title": "No estoy seguro"
+      },
+      "q_TX_schemes_union_oss": {
+        "title": "Ventanilla única (OSS)",
+        "desc": "Ventas a consumidores en otros países de la UE mediante una sola declaración"
+      },
+      "q_TX_schemes_ioss": {
+        "title": "Ventanilla única de importación (IOSS)",
+        "desc": "Envíos desde países fuera de la UE a consumidores en la UE"
+      },
+      "q_TX_schemes_fiscal_representation": {
+        "title": "Representación fiscal",
+        "desc": "Un representante en el país actúa por usted en asuntos fiscales"
+      },
+      "q_TX_schemes_threshold_monitoring": {
+        "title": "Seguimiento de umbrales",
+        "desc": "Seguir las ventas por país antes de que sea necesario registrarse"
+      },
+      "q_TX_schemes_none_of_these": {
+        "title": "Ninguno de estos"
+      },
+      "q_TX_schemes_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_DX_records_yes": {
+        "title": "Sí"
+      },
+      "q_DX_records_no": {
+        "title": "No"
+      },
+      "q_DX_records_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_RX_gpsr_yes": {
+        "title": "Sí"
+      },
+      "q_RX_gpsr_no": {
+        "title": "No"
+      },
+      "q_RX_gpsr_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_HX_topic_weee": {
+        "title": "Aparatos eléctricos (WEEE)"
+      },
+      "q_HX_topic_batteries": {
+        "title": "Pilas y baterías"
+      },
+      "q_HX_topic_reach": {
+        "title": "Sustancias químicas (REACH)"
+      },
+      "q_HX_topic_other": {
+        "title": "Otro"
+      },
+      "q_HX_topic_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_J03_advice": {
+        "title": "Asesoramiento"
+      },
+      "q_J03_review": {
+        "title": "Revisión"
+      },
+      "q_J03_create_new_documents": {
+        "title": "Crear documentos nuevos"
+      },
+      "q_J03_update_existing_documents": {
+        "title": "Modificar documentos existentes"
       }
     },
     "footer": {

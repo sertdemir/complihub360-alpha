@@ -672,6 +672,22 @@
         "title": "In welchen Ländern brauchen Sie Unterstützung bei Logistik?",
         "titleFor": "{{topic}}: In welchen Ländern brauchen Sie das?",
         "subtitle": "Logistik und Zoll. Wählen Sie ein oder mehrere Länder. Die Frage kommt für jede Leistung einzeln."
+      },
+      "q_TX_schemes": {
+        "title": "Brauchen Sie Unterstützung bei einem dieser Umsatzsteuer-Themen?",
+        "subtitle": "Steuern & USt. Mehrfachauswahl. Die Auswahl sagt nur, wobei Sie Unterstützung möchten. Ob eine Pflicht gilt, entscheidet sie nicht."
+      },
+      "q_DX_records": {
+        "title": "Brauchen Sie Unterstützung bei einem Verzeichnis Ihrer Datenverarbeitungen?",
+        "subtitle": "Daten & Datenschutz. Gemeint ist eine Übersicht, welche personenbezogenen Daten Sie zu welchem Zweck verarbeiten (Verzeichnis von Verarbeitungstätigkeiten). Die Auswahl sagt nur, wobei Sie Unterstützung möchten. Ob eine Pflicht gilt, entscheidet sie nicht."
+      },
+      "q_RX_gpsr": {
+        "title": "Brauchen Sie Unterstützung zur EU-Produktsicherheitsverordnung (GPSR)?",
+        "subtitle": "Produkt-Compliance. Betrifft Produkte für Verbraucher in EU-Ländern. Die Auswahl sagt nur, wobei Sie Unterstützung möchten. Ob eine Pflicht gilt, entscheidet sie nicht."
+      },
+      "q_HX_topic": {
+        "title": "Um welche Themen geht es?",
+        "subtitle": "Umwelt- & Chemikalien-Compliance. Mehrfachauswahl."
       }
     },
     "cards": {
@@ -1886,12 +1902,6 @@
       "q_J13_not_sure": {
         "title": "Nicht sicher – ich brauche Beratung"
       },
-      "q_J03_advice_or_review": {
-        "title": "Beratung oder Prüfung"
-      },
-      "q_J03_prepare_or_update_documents": {
-        "title": "Dokumente erstellen oder aktualisieren"
-      },
       "q_J03_applications_or_registrations": {
         "title": "Anträge oder Registrierungen"
       },
@@ -2416,6 +2426,73 @@
       },
       "q_GL_not_sure": {
         "title": "Nicht sicher"
+      },
+      "q_TX_schemes_union_oss": {
+        "title": "One-Stop-Shop (OSS)",
+        "desc": "Verkäufe an Verbraucher in anderen EU-Ländern über eine Meldung"
+      },
+      "q_TX_schemes_ioss": {
+        "title": "Import-One-Stop-Shop (IOSS)",
+        "desc": "Sendungen aus Nicht-EU-Ländern an Verbraucher in der EU"
+      },
+      "q_TX_schemes_fiscal_representation": {
+        "title": "Fiskalvertretung",
+        "desc": "Ein Vertreter im Land handelt in Steuersachen für Sie"
+      },
+      "q_TX_schemes_threshold_monitoring": {
+        "title": "Schwellenüberwachung",
+        "desc": "Umsätze je Land im Blick behalten, bevor eine Registrierung nötig wird"
+      },
+      "q_TX_schemes_none_of_these": {
+        "title": "Keines davon"
+      },
+      "q_TX_schemes_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_DX_records_yes": {
+        "title": "Ja"
+      },
+      "q_DX_records_no": {
+        "title": "Nein"
+      },
+      "q_DX_records_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_RX_gpsr_yes": {
+        "title": "Ja"
+      },
+      "q_RX_gpsr_no": {
+        "title": "Nein"
+      },
+      "q_RX_gpsr_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_HX_topic_weee": {
+        "title": "Elektrogeräte (WEEE)"
+      },
+      "q_HX_topic_batteries": {
+        "title": "Batterien"
+      },
+      "q_HX_topic_reach": {
+        "title": "Chemikalien und Stoffe (REACH)"
+      },
+      "q_HX_topic_other": {
+        "title": "Anderes"
+      },
+      "q_HX_topic_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_J03_advice": {
+        "title": "Beratung"
+      },
+      "q_J03_review": {
+        "title": "Prüfung"
+      },
+      "q_J03_create_new_documents": {
+        "title": "Dokumente neu erstellen"
+      },
+      "q_J03_update_existing_documents": {
+        "title": "Bestehende Dokumente ändern"
       }
     },
     "footer": {
