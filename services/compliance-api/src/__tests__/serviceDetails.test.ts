@@ -29,7 +29,16 @@ describe('Angaben je Leistung', () => {
         const r = detailPatchFrom('tax-vat', { transport_modes: ['air'] });
         expect(r.patch).toEqual({});
         expect(r.rejected).toHaveLength(1);
-        expect(detailSpecsFor('tax-vat')).toEqual([]);
+        // Ein Bereich ohne Eintrag fuehrt keine solchen Angaben.
+        expect(detailSpecsFor('corporate-structure')).toEqual([]);
+    });
+
+    it('Umfang (Steuern), Kanal (Marketing) und Handlung bei Kennzeichnung sind hinterlegbar', () => {
+        expect(detailPatchFrom('tax-vat', { subtopics: ['distance_sales', 'import_vat'] })).toEqual({ patch: { subtopics: ['import_vat', 'distance_sales'] }, rejected: [] });
+        expect(detailPatchFrom('marketing-seo', { subtopics: ['email'] }).patch).toEqual({ subtopics: ['email'] });
+        expect(detailPatchFrom('product-compliance', { actions: ['review_or_update_existing_ones'] }).patch).toEqual({ actions: ['review_or_update_existing_ones'] });
+        // Ein Wert der anderen Karte bleibt abgelehnt: "Etwas anderes" ist keine Angabe.
+        expect(detailPatchFrom('tax-vat', { subtopics: ['other'] }).rejected).toEqual([{ field: 'subtopics', value: 'other' }]);
     });
 
     it('ein leeres Feld ist erlaubt und heisst "nichts hinterlegt"', () => {

@@ -3694,13 +3694,24 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 const testMode = process.env.MATCH_TEST_MODE === '1' && authIsTestAccount;
                 const matchView = testMode ? 'matchable_test_provider_services' : 'matchable_provider_services';
                 const matchOpts = { prepared: testMode };
-                const matchable = ((await supabaseApi.select(
-                    matchView,
-                    fitMarkets.length === 1 ? { country_code: fitMarkets[0] } : {},
-                )) as any[]).filter((r: any) => !fitMarkets.length || fitMarkets.includes(r.country_code));
                 // Was der Nutzer je Bereich als Leistung genannt hat. Antworten
                 // ohne Leistungscode bleiben "nicht einzeln pruefbar".
                 const serviceAsks = requestedServices(rawCats, requestData.structured_answers?.details?.domainAnswers, matchOpts);
+                // Testmodus (Vorgabe der Fachpruefung, 12.12.2026): die Liste
+                // wird nicht vorab auf den allgemeinen Markt oder Bereich
+                // beschraenkt, wenn eine konkrete Leistung anders angegeben
+                // ist. Wer eine angefragte Leistung in DEREN eigenem Land
+                // freigegeben hat (Fulfilment in den USA bei Markt UK) oder
+                // eine angefragte Streckenleistung fuehrt, steht in der Liste —
+                // auch aus einem anderen Bereich. Ausserhalb des Testmodus
+                // bleibt es bei den Maerkten der Anfrage.
+                const listAsks = testMode ? serviceAsks.filter((a) => a.code && (a.route || a.countries?.length)) : [];
+                const askedCodeSet = new Set(testMode ? serviceAsks.map((a) => a.code).filter((c): c is string => !!c) : []);
+                const listedByAsk = (r: any) => listAsks.some((a) => a.code === String(r.service_code) && (a.route || a.countries!.includes(String(r.country_code))));
+                const matchable = ((await supabaseApi.select(
+                    matchView,
+                    !testMode && fitMarkets.length === 1 ? { country_code: fitMarkets[0] } : {},
+                )) as any[]).filter((r: any) => !fitMarkets.length || fitMarkets.includes(r.country_code) || listedByAsk(r));
 
                 // Je Anbieter: die freigegebenen Bereiche und die freigegebenen
                 // Leistungsnamen. `area_code` rollt eine Unterkategorie auf den
@@ -3762,7 +3773,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // Trefferliste zu aendern: wer gelistet wird, entscheiden weiter
                 // die Maerkte der Anfrage.
                 const serviceCountries = namedCountries(rawCats, requestData.structured_answers?.details?.domainAnswers);
-                const extraCountries = [...new Set(Object.values(serviceCountries).flat())].filter((c) => !fitMarkets.includes(c));
+                const extraCountries = [...new Set([...Object.values(serviceCountries).flat(), ...(testMode ? serviceAsks.flatMap((a) => a.countries ?? []) : [])])].filter((c) => !fitMarkets.includes(c));
                 const fitRowsByKey = new Map<string, any[]>([...viewByKey].map(([k, v]) => [k, [...v]]));
                 if (extraCountries.length) {
                     const extra = ((await supabaseApi.select(matchView, extraCountries.length === 1 ? { country_code: extraCountries[0] } : {})) as any[])
@@ -3827,8 +3838,13 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     // Welche der ANGEFRAGTEN Bereiche dieser Anbieter freigegeben hat —
                     // nicht, welche er von sich behauptet. Als Indizes auf rawCats,
                     // damit der Draht die Slugs des Aufrufers zurueckgibt.
+                    // Testmodus: auch wer eine angefragte Leistung aus einem
+                    // anderen Bereich freigegeben hat (WEEE-Registrierung in
+                    // einer EPR-Anfrage), deckt den Bereich der Anfrage.
+                    const ownCodes = new Set((fitRowsByKey.get(p.provider_key) ?? []).map((r: any) => String(r.service_code)));
+                    const viaCode = new Set(serviceAsks.filter((a) => a.code && askedCodeSet.has(a.code) && ownCodes.has(a.code)).map((a) => a.area));
                     const coveredIdx = rawCats
-                        .map((slug, i) => (areas.has(slug) ? i : -1))
+                        .map((slug, i) => (areas.has(slug) || viaCode.has(slug) ? i : -1))
                         .filter((i) => i >= 0);
                     // 60 % Markt, 40 % Angefragtes — je Markt und je Leistung
                     // gezaehlt. Mit einem Markt und ohne genannte Leistung ist

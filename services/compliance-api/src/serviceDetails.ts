@@ -22,10 +22,17 @@ export type DetailField = typeof DETAIL_FIELD_NAMES[number];
 export interface DetailSpec { field: DetailField; card: string; options: string[] }
 
 /** Je Bereich: welche Felder ein Anbieter fuellen kann und mit welchen Werten.
- *  Ein Bereich ohne Eintrag hat keine solchen Angaben. `subtopics` ist
- *  angelegt, aber noch ohne Werte: die Teilgebiete haengen am Rechtsthema,
- *  und die Themen-Codes sind noch inaktiv. */
+ *  Ein Bereich ohne Eintrag hat keine solchen Angaben. `subtopics`
+ *  traegt bei Steuern den Umfang und bei Marketing den Kanal; fuer Recht ist
+ *  es noch ohne Werte (die Themen-Codes sind inaktiv). */
 export const DETAIL_SPECS: Record<string, DetailSpec[]> = {
+    // Umfang der Umsatzsteuer-Leistung (Fachpruefung, 12.12.2026): eine
+    // Freigabe fuer Einfuhrumsatzsteuer ist keine fuer Fernverkaeufe, und
+    // US-Nexus ist keine EU-Schwellenueberwachung. Zwei Karten (`TXS_…`),
+    // ein Feld.
+    'tax-vat': [
+        { field: 'subtopics', card: 'TXS', options: ['import_vat', 'distance_sales', 'eu_vat_thresholds', 'us_sales_tax_nexus'] },
+    ],
     'data-privacy': [
         { field: 'people_groups', card: 'D02', options: ['customers_or_potential_customers', 'website_or_app_users', 'employees_or_job_applicants', 'business_contacts_or_suppliers', 'people_whose_information_we_handle', 'other_people'] },
         { field: 'document_types', card: 'D07', options: ['website_or_app_privacy_notice', 'staff_or_recruitment_privacy_notice', 'client_or_supplier_data_agreements', 'internal_privacy_policies'] },
@@ -33,9 +40,14 @@ export const DETAIL_SPECS: Record<string, DetailSpec[]> = {
     ],
     'marketing-seo': [
         { field: 'actions', card: 'M02', options: ['review_and_advice', 'setup_and_improvements', 'ongoing_support', 'issue_or_notice'] },
+        { field: 'subtopics', card: 'M05', options: ['email', 'sms_text_messages'] },
     ],
     'product-compliance': [
         { field: 'product_groups', card: 'R02', options: ['electrical_or_electronic_products', 'batteries', 'toys_or_children_s_products', 'cosmetics_or_personal_care', 'food_drinks_or_supplements', 'clothing_textiles_or_footwear', 'household_products_or_furniture', 'chemicals_or_cleaning_products', 'machinery_or_industrial_products', 'medical_or_healthcare_products', 'other_products'] },
+        // Handlung bei Kennzeichnung und Anleitungen (R08). Die Paarung
+        // "Handlung X fuer Produktgruppe Y" bildet das Feld nicht ab: beide
+        // werden an derselben Leistung einzeln geprueft.
+        { field: 'actions', card: 'R08', options: ['create_new_labels_or_instructions', 'review_or_update_existing_ones', 'translate_or_adapt_for_another'] },
     ],
     'logistics-customs': [
         { field: 'transport_modes', card: 'G05', options: ['air', 'sea', 'ground', 'rail'] },

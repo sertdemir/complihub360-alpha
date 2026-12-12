@@ -375,17 +375,31 @@ describe('domain cards · Zusatzfragen der Fachpruefung (12.12.2026)', () => {
     expect(open[0].open).not.toContain('q_RX_consumer');
   });
 
-  it('Fiskalvertretung und Schwellenueberwachung fragen ihre Laender je Leistung, nur aus T02', () => {
+  it('Fiskalvertretung und Schwellenueberwachung fragen ihre Laender je Leistung — auch mit einem oder ohne T02-Land', () => {
     const base = [qAnswerId('T01', 'tax_registration'), qAnswerId('T03', 'vat_gst'), qAnswerId('TX_schemes', 'fiscal_representation'), qAnswerId('TX_schemes', 'threshold_monitoring')];
-    const one = domainStepsFor('tax-vat', new Set([...base, qAnswerId('T02', '@DE')]));
-    expect(one.some((k) => k.startsWith('q_TXL_'))).toBe(false);
-    const two = domainStepsFor('tax-vat', new Set([...base, qAnswerId('T02', '@DE'), qAnswerId('T02', '@FR')]));
-    expect(two).toEqual(expect.arrayContaining(['q_TXL_fiscal_representation', 'q_TXL_threshold_monitoring']));
+    const asked = ['q_TXL_fiscal_representation', 'q_TXL_threshold_monitoring'];
+    expect(domainStepsFor('tax-vat', new Set(base))).toEqual(expect.arrayContaining(asked));
+    expect(domainStepsFor('tax-vat', new Set([...base, qAnswerId('T02', '@DE')]))).toEqual(expect.arrayContaining(asked));
     const sel = new Set([...base, qAnswerId('T02', '@DE'), qAnswerId('T02', '@FR')]);
+    expect(domainStepsFor('tax-vat', sel)).toEqual(expect.arrayContaining(asked));
     const def = stepDefFor('q_TXL_fiscal_representation', ['DE', 'FR', 'IT'], [], sel);
-    expect(def.cards.map((c) => c.id)).toEqual(['q_TXL_fiscal_representation:@DE', 'q_TXL_fiscal_representation:@FR', 'q_TXL_fiscal_representation:not_sure']);
-    // Nichts ist vorausgewaehlt.
+    expect(def.cards.map((c) => c.id)).toEqual(['q_TXL_fiscal_representation:@DE', 'q_TXL_fiscal_representation:@FR', 'q_TXL_fiscal_representation:Others', 'q_TXL_fiscal_representation:not_sure']);
+    // Nichts ist vorausgewaehlt — auch das einzige T02-Land nicht.
     expect(def.cards.some((c) => sel.has(c.id))).toBe(false);
+    // Ohne T02-Land bleibt das Land ueber "Weitere" waehlbar.
+    expect(stepDefFor('q_TXL_fiscal_representation', ['DE'], [], new Set(base)).cards.map((c) => c.id)).toEqual(['q_TXL_fiscal_representation:Others', 'q_TXL_fiscal_representation:not_sure']);
+  });
+
+  it('der Umfang wird je Leistung gefragt: Einfuhr ist kein Fernverkauf, US-Nexus keine EU-Schwelle', () => {
+    const vat = [qAnswerId('T01', 'tax_registration'), qAnswerId('T03', 'vat_gst')];
+    const fiscal = domainStepsFor('tax-vat', new Set([...vat, qAnswerId('TX_schemes', 'fiscal_representation')]));
+    expect(fiscal).toContain('q_TXS_fiscal_representation');
+    expect(fiscal).not.toContain('q_TXS_threshold_monitoring');
+    expect(domainStepsFor('tax-vat', new Set(vat)).some((k) => k.startsWith('q_TXS_'))).toBe(false);
+    const f = DOMAIN_CARDS.find((x) => x.id === 'TXS_fiscal_representation')!;
+    const t = DOMAIN_CARDS.find((x) => x.id === 'TXS_threshold_monitoring')!;
+    expect([f.options, f.exclusive]).toEqual([['import_vat', 'distance_sales', 'other', 'not_sure'], ['not_sure']]);
+    expect([t.options, t.exclusive]).toEqual([['eu_vat_thresholds', 'us_sales_tax_nexus', 'other', 'not_sure'], ['not_sure']]);
   });
 
   it('das Verarbeitungsverzeichnis wird nur im Zweig Dokumente gefragt', () => {

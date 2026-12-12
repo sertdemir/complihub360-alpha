@@ -574,12 +574,13 @@ export const qCountryNameId = (cardId: string): string => { const c = cardId.sli
 function domainStep(k: QStep, marketCodes: string[] = [], selected: ReadonlySet<string> = new Set()): StepDef {
   const card = domainCard(k);
   if (!card) return { rail: 2, key: k, cards: [], picks: [], footerKey: 'next' };
-  // `pick`: nur die bei der genannten Karte gewaehlten Laender, ohne "Weitere".
+  // `pick`: die bei der genannten Karte gewaehlten Laender, dazu "Weitere" —
+  // das Land je Leistung bleibt auch ohne Vorauswahl waehlbar.
   if (card.pick) {
     const from = qCountryCodes(qStep(card.pick), selected);
     return {
       rail: 2, key: k,
-      cards: [...from.map((c) => ({ id: `${k}:@${c}`, key: 'qMarket' })), ...card.options.map((o) => ({ id: qAnswerId(card.id, o), key: `q_${card.copy ?? card.id}_${o}` }))],
+      cards: [...from.map((c) => ({ id: `${k}:@${c}`, key: 'qMarket' })), { id: `${k}:Others`, key: 'others' }, ...card.options.map((o) => ({ id: qAnswerId(card.id, o), key: `q_${card.copy ?? card.id}_${o}` }))],
       picks: [], footerKey: 'next', single: card.single,
       exclusive: card.exclusive.map((o) => qAnswerId(card.id, o)),
     };
