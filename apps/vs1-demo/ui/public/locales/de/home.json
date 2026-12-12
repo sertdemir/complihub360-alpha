@@ -701,6 +701,18 @@
       "q_G02_to": {
         "title": "In welches Land gehen die Waren?",
         "subtitle": "Logistik & Zoll. Wählen Sie ein oder mehrere Zielländer. Hin- und Rückrichtung sind getrennte Strecken."
+      },
+      "q_EX_registration": {
+        "title": "Um welche Registrierung geht es?",
+        "subtitle": "EPR & Verpackung. Mehrfachauswahl. Die Auswahl sagt nur, wobei Sie Unterstützung möchten. Ob eine Pflicht gilt, entscheidet sie nicht."
+      },
+      "q_EX_take_back": {
+        "title": "Geht es um Rücknahme, Recycling oder beides?",
+        "subtitle": "EPR & Verpackung. Mehrfachauswahl. Die Auswahl sagt nur, wobei Sie Unterstützung möchten. Ob eine Pflicht gilt, entscheidet sie nicht."
+      },
+      "q_GX_clearance": {
+        "title": "Wobei brauchen Sie Unterstützung bei der Zollabfertigung?",
+        "subtitle": "Logistik & Zoll. Mehrfachauswahl. Die Auswahl sagt nur, wobei Sie Unterstützung möchten. Ob eine Pflicht gilt, entscheidet sie nicht."
       }
     },
     "cards": {
@@ -2514,6 +2526,43 @@
         "title": "Nicht sicher"
       },
       "q_G02_to_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_EX_registration_packaging": {
+        "title": "Verpackungen"
+      },
+      "q_EX_registration_weee": {
+        "title": "Elektrogeräte (WEEE)"
+      },
+      "q_EX_registration_batteries": {
+        "title": "Batterien"
+      },
+      "q_EX_registration_other": {
+        "title": "Eine andere Registrierung"
+      },
+      "q_EX_registration_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_EX_take_back_take_back": {
+        "title": "Rücknahme",
+        "desc": "Produkte oder Verpackungen von Kunden zurücknehmen."
+      },
+      "q_EX_take_back_recycling": {
+        "title": "Recycling",
+        "desc": "Die Verwertung des Zurückgenommenen organisieren oder nachweisen."
+      },
+      "q_EX_take_back_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_GX_clearance_customs_declarations": {
+        "title": "Zollanmeldungen",
+        "desc": "Jemand erstellt die Anmeldungen und gibt sie ab."
+      },
+      "q_GX_clearance_customs_representation": {
+        "title": "Zollvertretung",
+        "desc": "Jemand vertritt Sie gegenüber dem Zoll."
+      },
+      "q_GX_clearance_not_sure": {
         "title": "Nicht sicher"
       }
     },

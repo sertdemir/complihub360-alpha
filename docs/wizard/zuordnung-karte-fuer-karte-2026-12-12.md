@@ -198,3 +198,14 @@ Land je Leistung: H02. Vorhanden sind nur `environment.weee`, `environment.batte
 ## Vorbereitete Codes und Felder
 
 Die Migration `20261212000000_prepared_service_codes_and_provider_fields.sql` legt die in der Spalte genannten Codes inaktiv an (`active = false`), dazu die Anbieterfelder `actions`, `people_groups`, `document_types`, `product_groups`, `subtopics`, `delivery_modes`, `transport_modes` und die Tabelle `provider_service_routes`. `20261212010000_registered_address_code.sql` ergänzt den Code für die Registrierungsadresse. Nichts davon wird vom Matching gelesen, bis Code und Zuordnung einzeln freigegeben sind.
+
+## Nachtrag: Folgefragen im Wizard (gebaut, nichts zugeordnet)
+
+| Frage | Erscheint bei | Antworten | Wozu |
+|---|---|---|---|
+| `EX_registration` Um welche Registrierung geht es? | E08 Start, Update oder Close | Verpackungen, Elektrogeräte (WEEE), Batterien, andere, nicht sicher (mehrere wählbar) | Die Registrierung wird gefragt und nie aus Produktangaben abgeleitet. |
+| `EX_take_back` Rücknahme, Recycling oder beides? | E06 Take-back or recycling | Rücknahme, Recycling, nicht sicher (mehrere wählbar) | Rücknahme und Recycling getrennt bestätigen. |
+| `GX_clearance` Wobei bei der Zollabfertigung? | G01 Customs clearance | Zollanmeldungen, Zollvertretung, nicht sicher (mehrere wählbar) | „Customs clearance" allein ordnet weder Declarations noch Broker zu. |
+| `CL_…` Land je Leistung | C13 Adresse, Agent, Both; C01 Close a company | Länder, nicht sicher | Kein Land wird von einer anderen Leistung übernommen. |
+| `G02_from`, `G02_to` Strecke | G01 Shipping / freight | Länder, nicht sicher | Strecke wird gezeigt, bleibt ungeprüft, bis Anbieter Strecken hinterlegen. |
+

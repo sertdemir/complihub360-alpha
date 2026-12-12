@@ -701,6 +701,18 @@
       "q_G02_to": {
         "title": "¿A qué país va la mercancía?",
         "subtitle": "Logística y aduanas. Elija uno o varios países de destino. La ida y la vuelta son rutas distintas."
+      },
+      "q_EX_registration": {
+        "title": "¿De qué registro se trata?",
+        "subtitle": "EPR y envases. Selección múltiple. Su elección solo indica en qué desea apoyo. No decide si se aplica una obligación."
+      },
+      "q_EX_take_back": {
+        "title": "¿Se trata de recogida, reciclaje o ambos?",
+        "subtitle": "EPR y envases. Selección múltiple. Su elección solo indica en qué desea apoyo. No decide si se aplica una obligación."
+      },
+      "q_GX_clearance": {
+        "title": "¿En qué necesita apoyo para el despacho de aduanas?",
+        "subtitle": "Logística y aduanas. Selección múltiple. Su elección solo indica en qué desea apoyo. No decide si se aplica una obligación."
       }
     },
     "cards": {
@@ -2514,6 +2526,43 @@
         "title": "No estoy seguro"
       },
       "q_G02_to_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_EX_registration_packaging": {
+        "title": "Envases"
+      },
+      "q_EX_registration_weee": {
+        "title": "Aparatos eléctricos (RAEE)"
+      },
+      "q_EX_registration_batteries": {
+        "title": "Pilas y baterías"
+      },
+      "q_EX_registration_other": {
+        "title": "Otro registro"
+      },
+      "q_EX_registration_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_EX_take_back_take_back": {
+        "title": "Recogida",
+        "desc": "Recoger productos o envases de los clientes."
+      },
+      "q_EX_take_back_recycling": {
+        "title": "Reciclaje",
+        "desc": "Organizar o acreditar la valorización de lo recogido."
+      },
+      "q_EX_take_back_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_GX_clearance_customs_declarations": {
+        "title": "Declaraciones aduaneras",
+        "desc": "Alguien prepara y presenta las declaraciones."
+      },
+      "q_GX_clearance_customs_representation": {
+        "title": "Representación aduanera",
+        "desc": "Alguien le representa ante la aduana."
+      },
+      "q_GX_clearance_not_sure": {
         "title": "No estoy seguro"
       }
     },

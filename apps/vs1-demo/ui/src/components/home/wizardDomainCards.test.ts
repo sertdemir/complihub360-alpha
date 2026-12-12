@@ -116,7 +116,7 @@ describe('domain cards · which questions are asked', () => {
   });
 
   it('warehousing and customs are asked separately (G06 only with warehousing)', () => {
-    expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'customs_clearance')]))).toEqual(['q_G01', 'q_G03', 'q_GL_customs_clearance']);
+    expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'customs_clearance')]))).toEqual(['q_G01', 'q_G03', 'q_GL_customs_clearance', 'q_GX_clearance']);
     expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'warehousing_fulfillment')]))).toEqual(['q_G01', 'q_G06', 'q_G07', 'q_G08']);
   });
 
@@ -363,5 +363,28 @@ describe('domain cards · Zusatzfragen der Fachpruefung (12.12.2026)', () => {
     const c = DOMAIN_CARDS.find((x) => x.id === 'HX_topic')!;
     expect([c.single, c.options, c.exclusive]).toEqual([false, ['weee', 'batteries', 'reach', 'other', 'not_sure'], ['not_sure']]);
     expect(domainStepsFor('environment', new Set([qAnswerId('H03', 'not_sure')]))).not.toContain('q_HX_topic');
+  });
+});
+
+describe('domain cards · Folgefragen der Fachpruefung (12.12.2026)', () => {
+  it('die Registrierung wird gefragt, nicht aus Produktangaben abgeleitet', () => {
+    const reg = new Set([qAnswerId('E06', 'register_update_or_close'), qAnswerId('E08', 'start_or_complete_a_registration')]);
+    expect(domainStepsFor('product-packaging', reg)).toContain('q_EX_registration');
+    expect(domainStepsFor('product-packaging', new Set([qAnswerId('E06', 'register_update_or_close')]))).not.toContain('q_EX_registration');
+    expect(domainStepsFor('product-packaging', new Set([qAnswerId('E06', 'register_update_or_close'), qAnswerId('E08', 'not_sure')]))).not.toContain('q_EX_registration');
+    expect(DOMAIN_CARDS.find((c) => c.id === 'EX_registration')!.options).toEqual(['packaging', 'weee', 'batteries', 'other', 'not_sure']);
+  });
+
+  it('Ruecknahme und Recycling sind getrennte Antworten', () => {
+    expect(domainStepsFor('product-packaging', new Set([qAnswerId('E06', 'take_back_or_recycling')]))).toContain('q_EX_take_back');
+    expect(domainStepsFor('product-packaging', new Set([qAnswerId('E06', 'reporting_and_fees')]))).not.toContain('q_EX_take_back');
+    expect(DOMAIN_CARDS.find((c) => c.id === 'EX_take_back')!.single).toBe(false);
+  });
+
+  it('Zollabfertigung trennt Anmeldung und Vertretung', () => {
+    const steps = domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'customs_clearance')]));
+    expect(steps).toContain('q_GX_clearance');
+    expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'shipping_freight')]))).not.toContain('q_GX_clearance');
+    expect(DOMAIN_CARDS.find((c) => c.id === 'GX_clearance')!.options).toEqual(['customs_declarations', 'customs_representation', 'not_sure']);
   });
 });

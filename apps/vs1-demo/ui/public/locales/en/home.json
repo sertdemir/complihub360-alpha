@@ -701,6 +701,18 @@
       "q_G02_to": {
         "title": "Which country are the goods going to?",
         "subtitle": "Logistics & Customs. Choose one or more destination countries. Outbound and return are separate routes."
+      },
+      "q_EX_registration": {
+        "title": "Which registration is this about?",
+        "subtitle": "EPR & Packaging. Choose all that apply. Your choice only says what you want support with. It does not decide whether an obligation applies."
+      },
+      "q_EX_take_back": {
+        "title": "Is this about take-back, recycling or both?",
+        "subtitle": "EPR & Packaging. Choose all that apply. Your choice only says what you want support with. It does not decide whether an obligation applies."
+      },
+      "q_GX_clearance": {
+        "title": "What do you need support with for customs clearance?",
+        "subtitle": "Logistics & Customs. Choose all that apply. Your choice only says what you want support with. It does not decide whether an obligation applies."
       }
     },
     "cards": {
@@ -2514,6 +2526,43 @@
         "title": "Not sure"
       },
       "q_G02_to_not_sure": {
+        "title": "Not sure"
+      },
+      "q_EX_registration_packaging": {
+        "title": "Packaging"
+      },
+      "q_EX_registration_weee": {
+        "title": "Electrical equipment (WEEE)"
+      },
+      "q_EX_registration_batteries": {
+        "title": "Batteries"
+      },
+      "q_EX_registration_other": {
+        "title": "Another registration"
+      },
+      "q_EX_registration_not_sure": {
+        "title": "Not sure"
+      },
+      "q_EX_take_back_take_back": {
+        "title": "Take-back",
+        "desc": "Taking products or packaging back from customers."
+      },
+      "q_EX_take_back_recycling": {
+        "title": "Recycling",
+        "desc": "Arranging or documenting the recovery of what is taken back."
+      },
+      "q_EX_take_back_not_sure": {
+        "title": "Not sure"
+      },
+      "q_GX_clearance_customs_declarations": {
+        "title": "Customs declarations",
+        "desc": "Someone prepares and files the declarations."
+      },
+      "q_GX_clearance_customs_representation": {
+        "title": "Customs representation",
+        "desc": "Someone represents you before customs."
+      },
+      "q_GX_clearance_not_sure": {
         "title": "Not sure"
       }
     },
