@@ -13,7 +13,7 @@
 -- soll an diesem Test scheitern.
 
 begin;
-select plan(42);
+select plan(48);
 
 -- ─── Struktur ───────────────────────────────────────────────────────────────
 
@@ -194,6 +194,26 @@ select is((select count(*)::int from public.service_categories where parent_code
           9, 'Neun Bereiche — Spec §11 nennt acht, die Plattform trennt Verpackung und Stoffrecht');
 select cmp_ok((select count(*)::int from public.service_categories where parent_code is not null),
               '>', 0, 'Jeder Bereich hat Unterkategorien');
+
+-- ─── Vorbereitete Codes und Felder (20261212000000) ─────────────────────────
+--
+-- Vorbereitet heisst: angelegt, aber wirkungslos. Ein neuer Code ist inaktiv,
+-- bis Code und Zuordnung fachlich freigegeben sind; wer ihn hier aktiviert,
+-- ohne dass das geschehen ist, soll an diesem Test scheitern.
+
+select is((select count(*)::int from public.service_categories
+            where code in ('logistics-customs.fulfillment', 'logistics-customs.returns',
+                           'logistics-customs.parcel', 'logistics-customs.freight') and active),
+          0, 'Fulfilment, Retouren, Paket und Fracht sind vorbereitet, aber inaktiv');
+select is((select count(*)::int from public.service_categories
+            where parent_code = 'legal-advisory' and active),
+          0, 'Legal-Codes sind vorbereitet, aber inaktiv');
+select is((select active from public.service_categories where code = 'tax-vat.registrations'),
+          true, 'Die bestehenden Codes bleiben aktiv');
+select has_column('provider_services', 'actions', 'Handlungen je Leistung');
+select has_table('provider_service_routes');
+select is((select relrowsecurity from pg_class where oid = 'public.provider_service_routes'::regclass),
+          true, 'Strecken sind deny-all wie die uebrigen Anbieter-Tabellen');
 
 
 -- ─── area_code: der Bereich kommt aus der Taxonomie, nicht aus der API ──────
