@@ -1028,6 +1028,46 @@ describe('ResultsRiskMap header subtitle', () => {
       expect(pdf.stats.map((x) => x.value)).toEqual(['2', '0', '0']);
     });
 
+    // Redesign 12.12.2026: die angemeldete Ansicht und das PDF fuehren
+    // dieselbe Ordnung und dieselbe Einordnung in Worten wie die Gastansicht.
+    it('groups the selection in one card and says in words what points to a row, what is missing and what is open', async () => {
+      auth.isLoggedIn = true;
+      fetchSessions.mockResolvedValue([session]);
+      runSearch.mockResolvedValue({ providers: [], market_phase: { US: 'current' }, laws: [
+        law({ id: 'likely', title: 'Likely row', due: inDays(10), domain: 'TAX', focus: true, state: 'likely', evidence: { supports: ['consumer_sales'], decides: ['physical_goods'] } }),
+        law({ id: 'open', title: 'Open row', due: inDays(20), domain: 'TAX', focus: true, state: 'open', evidence: { supports: [], decides: ['online_sales'] } }),
+      ] });
+      renderPage('/en/results?session=s1');
+      const chosen = await screen.findByTestId('snapshot-section-chosen');
+      expect(chosen).toHaveTextContent('sections.chosen.title');
+      expect(within(chosen).getByTestId('snapshot-section-current')).toHaveTextContent('Likely row');
+      const likely = screen.getByText('Likely row').closest('[data-testid="snapshot-row"]') as HTMLElement;
+      expect(within(likely).getByTestId('snapshot-hints')).toHaveTextContent('status.hints consumer_sales.');
+      expect(within(likely).getByTestId('snapshot-open')).toHaveTextContent('status.missing physical_goods.');
+      expect(within(likely).getByTestId('snapshot-next')).toHaveTextContent('status.next status.nextAnswers');
+      // Ob die Pflicht greift, ist offen: der Abschnitt ist zugeklappt, die
+      // Zeile nennt die Frage und fuehrt keine Frist.
+      const openCard = screen.getByTestId('snapshot-section-open');
+      expect(within(openCard).queryByText('Open row')).not.toBeInTheDocument();
+      fireEvent.click(within(openCard).getByRole('button', { expanded: false }));
+      const open = within(openCard).getByText('Open row').closest('[data-testid="snapshot-row"]') as HTMLElement;
+      expect(within(open).getByTestId('snapshot-open')).toHaveTextContent('status.openQuestion online_sales.');
+      expect(within(open).getByTestId('snapshot-due')).toHaveTextContent('—');
+      fireEvent.click(screen.getByRole('button', { name: 'snapshot.exportPdf' }));
+      await waitFor(() => expect(generateRiskMapPdf).toHaveBeenCalled());
+      const sections = vi.mocked(generateRiskMapPdf).mock.calls.at(-1)![0].sections!;
+      expect(sections.map((sec) => [sec.group, sec.title])).toEqual([
+        ['sections.chosen.title', 'sections.current.title'],
+        [undefined, 'sections.open.title'],
+      ]);
+      expect(sections[0].rows[0].statusLines).toEqual([
+        'status.hints consumer_sales.',
+        'status.missing physical_goods.',
+        'status.next status.nextAnswers',
+      ]);
+      expect(sections[1].rows[0]).toMatchObject({ due: '—', dueSub: '', statusLines: ['status.openQuestion online_sales.', 'status.next status.nextAnswers'] });
+    });
+
     // Negativkontrolle: Direktversand ohne deutschen Bestand → keine Lagerpruefung.
     it('shows no storage check when the engine returns none', async () => {
       auth.isLoggedIn = true;

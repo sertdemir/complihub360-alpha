@@ -258,14 +258,32 @@ function Row({ row }: { row: ClusterRow }) {
  *
  *  Die Einordnung sagt, OB etwas gilt. Wie weit der Nutzer damit ist, steht
  *  getrennt als "Ihr Stand" (angemeldete Ansicht). */
-function RowStatus({ row }: { row: ClusterRow }) {
-  const { t } = useTranslation('results');
-  const cls = classificationOf(row, t);
+/** Die Bausteine der Einordnung einer Zeile — einmal gerechnet, auf allen drei
+ *  Flaechen gleich (Gastansicht, angemeldete Ansicht, PDF). */
+export type RowStatusParts = {
+  /** Angaben, die bei "Gilt wahrscheinlich" darauf hindeuten. */
+  hints: string[];
+  /** Was noch fehlt bzw. die offene Frage. */
+  open: string[];
+  /** Die Zeile ist "Noch nicht geklaert": `open` ist dann die Frage. */
+  question: boolean;
+  /** Der naechste Schritt, wenn es einen gibt. */
+  next: string | null;
+};
+
+export function statusPartsOf(row: Pick<ClusterRow, 'evidence' | 'phase' | 'decides' | 'supports' | 'storage' | 'noSource' | 'ask'>, t: (k: string, o?: Record<string, unknown>) => string): RowStatusParts {
   const open = row.evidence === 'confirmed' ? [] : clarifyOf(row, t);
   const hints = row.evidence === 'likely' && !row.storage
     ? row.supports.map((k) => (row.phase === 'planned' ? t(`why.factPlanned.${k}`, { defaultValue: t(`why.fact.${k}`, { defaultValue: k }) }) : t(`why.fact.${k}`, { defaultValue: k })))
     : [];
   const next = !open.length ? null : row.ask?.length ? t('status.nextRow') : row.storage ? null : t('status.nextAnswers');
+  return { hints, open, question: row.evidence === 'open', next };
+}
+
+function RowStatus({ row }: { row: ClusterRow }) {
+  const { t } = useTranslation('results');
+  const cls = classificationOf(row, t);
+  const { hints, open, next } = statusPartsOf(row, t);
   const tone = row.evidence === 'confirmed' ? 'bg-brand-light text-fg-brand' : 'bg-surface-tertiary text-fg';
   return (
     <span data-testid="row-classification" className="mt-2 block text-body-2xs leading-relaxed text-fg-secondary">
@@ -387,9 +405,10 @@ function SectionCard({ section, rows, defaultOpen }: { section: SectionKey; rows
   );
 }
 
-/** Der "Gradient" des Projekts (CLAUDE.md): Petrol- zu Gold-Tint. Er hebt die
- *  geplanten Massnahmen ab, ohne sie dringlicher zu machen als die heutigen. */
-const GRADIENT = 'linear-gradient(165deg, #EAF3F1 0%, #DDECE8 55%, #E9E4D3 100%)';
+/** Der "Gradient" des Projekts (CLAUDE.md) als Token `bg-gradient-stage`: er
+ *  hebt die geplanten Massnahmen ab, ohne sie dringlicher zu machen als die
+ *  heutigen, und bringt seine Dark-Mode-Fassung mit. */
+export const PLANNED_SURFACE = 'bg-gradient-stage';
 
 /** "Ihre Auswahl": die gewaehlten Leistungen als eine Card, darin klar
  *  getrennt, was heute gilt und was vor einem geplanten Start stehen sollte
@@ -421,7 +440,7 @@ function ChosenCard({ current, planned }: { current: ClusterRow[]; planned: Clus
         </div>
       )}
       {planned.length > 0 && (
-        <div data-testid="section-planned" className="border-t border-stroke-subtle" style={{ background: GRADIENT }}>
+        <div data-testid="section-planned" className={`border-t border-stroke-subtle ${PLANNED_SURFACE}`}>
           {head('planned', planned.length)}
           <TableHead className="bg-transparent" />
           <SectionRows items={planned} />

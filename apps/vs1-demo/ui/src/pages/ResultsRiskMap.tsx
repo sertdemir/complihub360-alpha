@@ -22,7 +22,7 @@ import type { SearchProfile } from '../components/wizard/WizardContext';
 import { Button } from '../components/ui/Button';
 import { Banner } from '../components/ui/Banner';
 import { SessionSnapshot, type SnapshotRow } from '../components/user/SessionSnapshot';
-import { ObligationClusters, bestWizardQuestion, areaHints, classificationOf, type ClusterRow } from '../components/results/ObligationClusters';
+import { ObligationClusters, bestWizardQuestion, areaHints, classificationOf, statusPartsOf, type ClusterRow } from '../components/results/ObligationClusters';
 import { RequestedSupport } from '../components/results/RequestedSupport';
 import { openDomainSteps, answeredDomainSteps, domainStepsFor } from '../components/home/wizardDomainCards';
 import { AddAreas } from '../components/results/AddAreas';
@@ -446,6 +446,10 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
   }
   const sectioned = bySection(clusterRows);
   const pdfSections = (tasks?: Record<string, ObligationStatus> | null): PdfSection[] => sectioned.map((sec) => ({
+    // Heutige und geplante Massnahmen stehen unter "Ihre Auswahl", wie in
+    // der Ansicht.
+    group: sec.key === 'current' || sec.key === 'planned' ? t('sections.chosen.title') : undefined,
+    groupSub: sec.key === 'current' || sec.key === 'planned' ? t('sections.chosen.sub') : undefined,
     title: t(`sections.${sec.key}.title`),
     sub: t(`sections.${sec.key}.sub`),
     rows: sec.items.map((r): PdfObligation => {
@@ -460,10 +464,21 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
         // dazu, was noch zu klaeren ist.
         detail: r.storage
           ? [storageText(r), r.storage.sources && r.storage.sources.length > 1 ? r.storage.sources.map((s2) => s2.label).join('; ') : r.sourceLabel].filter(Boolean).join(' ')
-          : [m?.detail, r.sourceUrl && r.sourceLabel ? r.sourceLabel : null, cls.clarify, r.inPlace ? inPlaceText(r.inPlace, t) : null].filter(Boolean).join(' · '),
+          : [m?.detail, r.sourceUrl && r.sourceLabel ? r.sourceLabel : null, r.inPlace ? inPlaceText(r.inPlace, t) : null].filter(Boolean).join(' · '),
+        // Die Einordnung in Worten, wie an der Zeile der Ansicht: was darauf
+        // hindeutet, was fehlt bzw. die offene Frage, naechster Schritt.
+        statusLines: r.storage ? [] : (() => {
+          const sp = statusPartsOf(r, t);
+          return [
+            sp.hints.length ? `${t('status.hints')} ${sp.hints.join('; ')}.` : '',
+            sp.open.length ? `${t(sp.question ? 'status.openQuestion' : 'status.missing')} ${sp.open.join('; ')}.` : '',
+            sp.next ? `${t('status.next')} ${sp.next}` : '',
+          ].filter(Boolean);
+        })(),
         market: r.market,
-        due: r.due,
-        dueSub: r.dueSub,
+        // Ob die Pflicht greift, ist offen: dann ist auch nichts faellig.
+        due: r.evidence === 'open' ? '—' : r.due,
+        dueSub: r.evidence === 'open' ? '' : r.dueSub,
         stateLabel: cls.label,
         statusLabel: tasks && m?.obligationId ? t(`snapshot.task.${tasks[m.obligationId] ?? 'open'}`) : undefined,
       };
@@ -1009,6 +1024,9 @@ export function ResultsRiskMap() {
       // (seit 03.12.2026 auch hier, Beta-QA 02.12.2026: 23 Zeilen vor dem
       // Signup, 22 danach). Alle anderen Zeilen nennen, was noch zu klaeren ist.
       clarify: r.storage ? undefined : cls.clarify || undefined,
+      // Dieselben Bausteine wie an der Zeile der Gastansicht: was darauf
+      // hindeutet, was fehlt, naechster Schritt.
+      status: r.storage ? undefined : statusPartsOf(r, t),
       note: r.storage ? storageText(r) : undefined,
       rowKey: r.rowKey,
     };
