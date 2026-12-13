@@ -1,5 +1,7 @@
 # Lager und Zoll — Regelentwürfe, vierte Fassung (13.12.2026)
 
+> **Ersetzt** durch `lager-und-zoll-regelentwuerfe-fassung-5-2026-12-13.md` (13.12.2026).
+
 Vierte Fassung der Entwürfe zum Beta-Feedback vom 11.12.2026, überarbeitet
 nach der Rückmeldung der Fachprüfung zur dritten Fassung (13.12.2026). Sie
 ersetzt `lager-und-zoll-regelentwuerfe-fassung-3-2026-12-13.md`.

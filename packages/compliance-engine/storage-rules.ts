@@ -324,7 +324,7 @@ const YES_NO: RequiredInput['options'] = [
   { value: 'not_sure', label_en: 'Not sure' },
 ];
 const classifiedOptions = (tariff: string): RequiredInput['options'] => [
-  { value: 'yes', label_en: `Yes, for every product: the full code this declaration requires, in the ${tariff}` },
+  { value: 'yes', label_en: `Yes, for every product, in the ${tariff}` },
   { value: 'partly', label_en: 'For some of them, only a general HS code, or only from another market’s tariff' },
   { value: 'no', label_en: 'Not yet' },
   { value: 'not_sure', label_en: 'Not sure' },
@@ -645,7 +645,7 @@ export const UK_EORI_STOCK: StorageRule = {
  *  im Produktstamm. Quelle gelesen am 13.12.2026. */
 export const UK_COMMODITY_CODE_STOCK: StorageRule = {
   id: 'uk-commodity-code-stock',
-  version: 4,
+  version: 5,
   jurisdiction: 'UK',
   applies_to: {
     phases: ['current', 'planned'],
@@ -659,7 +659,7 @@ export const UK_COMMODITY_CODE_STOCK: StorageRule = {
     UK_GOODS_ROUTE,
     {
       key: 'classified',
-      question_en: 'Do you have, for every product, the commodity code that the import declaration in Great Britain requires?',
+      question_en: 'Do you have the commodity code that is required for these goods in this customs declaration? A general HS code can be too short for it.',
       options: classifiedOptions('UK tariff'),
       ask_when: [IN_GB, ROUTE_CROSSES],
       open_text_en: 'Confirm whether each product you bring into Great Britain has the commodity code this declaration requires, in the UK tariff. A general HS code is not the same thing.',
@@ -757,15 +757,36 @@ const UCC_CONSOLIDATED = {
   legal_status_as_of: '2022-12-12',
   last_checked: '2026-12-13',
 };
-const EC_EORI: RuleSource = {
+
+const EC_EXPORT: RuleSource = {
   authority: 'European Commission, Directorate-General for Taxation and Customs Union',
-  title: 'Economic operators registration and identification (EORI) number',
-  url: 'https://taxation-customs.ec.europa.eu/customs/customs-procedure-imports-and-exports/customs-operations/economic-operators-registration-and-identification-number-eori_en',
-  provision: 'Sections “Who needs an EORI number?” and “Request an EORI”',
+  title: 'Exportation',
+  url: 'https://taxation-customs.ec.europa.eu/customs/customs-procedure-imports-and-exports/exportation_en',
+  provision: 'Sections “Export procedure” and “Export declaration”. Legal basis: export of Union goods, Article 269 UCC (named on the page); re-export of non-Union goods, where relevant, Article 270 UCC (on the reviewer’s indication; not read at the source)',
   kind: 'official_guidance',
-  legal_status_as_of: '',
+  legal_status_as_of: '2026-06-04',
   last_checked: '2026-12-13',
-  note: 'An der Quelle gelesen am 13.12.2026; die Seite nennt kein Aenderungsdatum, der Stand ist deshalb leer. Dort: EORI "mandatory for the clearance of all types of customs operations … such as import, export and transit"; nicht in der EU niedergelassene Unternehmen brauchen sie, wenn sie Zollanmeldungen abgeben.',
+  note: 'An der Quelle gelesen am 13.12.2026 (Seitenstand 04.06.2026). Dort: "The export procedure (Article 269 UCC) is obligatory for EU goods leaving the EU customs territory, with very few exceptions"; "the exporter/declarant presents the goods and submits an export declaration"; fuer Nicht-Unionswaren heisst der Vorgang "re-export". Art. 269 und 270 des Zollkodex selbst am 13.12.2026 nicht abrufbar; Art. 270 steht auf Angabe der Pruefung.',
+};
+const EC_TRANSIT: RuleSource = {
+  authority: 'European Commission, Directorate-General for Taxation and Customs Union',
+  title: 'Customs transit',
+  url: 'https://taxation-customs.ec.europa.eu/customs/customs-procedure-imports-and-exports/customs-transit_en',
+  provision: 'Section “Union and common transit”. Legal basis on the reviewer’s indication: Union transit, Articles 226 and 227 UCC; responsibility of the holder of the procedure, Article 233 UCC (not read at the source)',
+  kind: 'official_guidance',
+  legal_status_as_of: '2026-10-13',
+  last_checked: '2026-12-13',
+  note: 'An der Quelle gelesen am 13.12.2026 (Seitenstand 13.10.2026). Dort: Versand ist ein eigenes Zollverfahren; das Unionsversandverfahren gilt fuer Versandvorgaenge zwischen EU-Laendern. Art. 226, 227 und 233 des Zollkodex am 13.12.2026 nicht abrufbar; sie stehen auf Angabe der Pruefung. Die Seite nennt den Verfahrensinhaber nicht.',
+};
+const EC_HS: RuleSource = {
+  authority: 'European Commission, Directorate-General for Taxation and Customs Union',
+  title: 'Harmonized System',
+  url: 'https://taxation-customs.ec.europa.eu/customs/common-customs-tariff-cct/tariff-classification-goods/harmonized-system_en',
+  provision: 'Introductory text and section “Application of HS”',
+  kind: 'official_guidance',
+  legal_status_as_of: '2026-03-04',
+  last_checked: '2026-12-13',
+  note: 'An der Quelle gelesen am 13.12.2026 (Seitenstand 04.03.2026). Dort: Das HS kennzeichnet Warengruppen mit einem sechsstelligen Code; die Kombinierte Nomenklatur der EU baut darauf auf und fuegt weitere Unterteilungen hinzu.',
 };
 
 /** DE: EORI bei der Einfuhr in die EU fuer Unternehmen ohne Sitz im
@@ -778,7 +799,7 @@ const EC_EORI: RuleSource = {
  *  Hinweis an der Zeile und nicht als entschiedene Aussage. */
 export const DE_EORI_STOCK: StorageRule = {
   id: 'de-eori-stock',
-  version: 4,
+  version: 5,
   jurisdiction: 'DE',
   applies_to: {
     phases: ['current', 'planned'],
@@ -800,35 +821,63 @@ export const DE_EORI_STOCK: StorageRule = {
       key: 'declarant',
       question_en: 'Who lodges the customs declaration when the goods enter the EU?',
       options: DECLARANT_OPTIONS,
-      // Auch mit vorhandener EORI gefragt (Fassung 4): Eine EORI allein sagt
-      // nicht, ob das Unternehmen in diesem Verfahren Anmelder sein darf.
+      // Auch mit vorhandener EORI gefragt: Eine EORI allein sagt nicht, ob
+      // das Unternehmen in diesem Verfahren Anmelder sein darf.
       ask_when: [ROUTE_CROSSES, { fact: 'input:has_eori', in: ['yes', 'no', 'not_sure'] }],
       open_text_en: 'Confirm who lodges the customs declaration when the goods enter the EU, and in whose name.',
+    },
+    // Fassung 5 (Rueckmeldung vom 13.12.2026): "selbst" oder "direkt" allein
+    // reicht nicht. Likely wird die Zeile erst, wenn feststeht, dass das
+    // Unternehmen anmelden darf, das Verfahren eine EORI verlangt und keine
+    // passende vorhanden ist. Der Wortlaut beider Fragen steht zur Pruefung.
+    {
+      key: 'may_declare',
+      question_en: 'Is it established that your business may lodge this declaration itself, or have it lodged in its name?',
+      options: [
+        { value: 'yes', label_en: 'Yes, our customs provider or the customs authority has confirmed it for this goods route' },
+        { value: 'no', label_en: 'No, we have been told it may not' },
+        { value: 'not_sure', label_en: 'Not sure, or not checked yet' },
+      ],
+      ask_when: [ROUTE_CROSSES, { fact: 'input:declarant', in: ['own_name', 'direct'] }],
+      open_text_en: 'Confirm whether your business may lodge this declaration itself, or have it lodged in its name. As a rule, the declarant has to be established in the customs territory of the Union; there are exceptions.',
+    },
+    {
+      key: 'procedure_needs_eori',
+      question_en: 'Does this customs procedure require an EORI number from your business?',
+      options: YES_NO,
+      ask_when: [ROUTE_CROSSES, { fact: 'input:declarant', in: ['own_name', 'direct'] }, { fact: 'input:may_declare', is: 'yes' }],
+      open_text_en: 'Confirm with your customs provider whether this customs procedure requires an EORI number from your business.',
     },
   ],
   exceptions: [
     { id: 'no-import', when: [{ fact: 'input:goods_route', is: 'domestic' }], effect: 'no_check', text_en: 'The goods for your stock in Germany are bought inside the EU; nothing is imported on this route. Exports and transit are assessed separately.' },
     { id: 'route-unknown', when: [{ fact: 'input:goods_route', is: 'not_sure' }], effect: 'open', text_en: 'Confirm how the goods reach your stock in Germany.' },
-    // Zuerst die Regel mit der EORI-Frage: so wird erst nach der Nummer,
+    // Zuerst die Ausnahme mit der EORI-Frage: so wird erst nach der Nummer,
     // dann nach der Rolle gefragt.
-    { id: 'has-eori-who-declares', when: [{ fact: 'input:has_eori', is: 'yes' }, { fact: 'input:declarant', in: ['own_name', 'direct', 'indirect', 'provider_unclear', 'not_sure'] }], effect: 'open', text_en: 'According to your answer, you already have an EORI number issued by an EU country, so a new registration is not in question. What stays open is whether your business may be the declarant in this procedure, and who lodges the declaration in whose name. An EORI number alone does not settle that. Confirm it with your customs provider.', provision: 'Article 170(2) and (3) (not read at the source)' },
+    { id: 'has-eori-representative', when: [{ fact: 'input:has_eori', is: 'yes' }, { fact: 'input:declarant', in: ['indirect', 'provider_unclear', 'not_sure'] }], effect: 'open', text_en: 'According to your answer, you already have an EORI number issued by an EU country, so a new registration is not in question. That number does not confirm who may lodge the declaration. Confirm with your customs provider who lodges it, in whose name and under which procedure.', provision: 'Article 18(1); Article 170(2) and (3) (not read at the source)' },
     { id: 'other-importer', when: [{ fact: 'input:declarant', is: 'other_importer' }], effect: 'no_check', text_en: 'Someone else imports the goods in their own name and for their own account; you buy them after import. This import check does not apply to this goods route. Other goods routes, exports and transit are assessed separately.' },
-    { id: 'self-or-direct', when: [{ fact: 'input:declarant', in: ['own_name', 'direct'] }], effect: 'open', text_en: 'You said the declaration is lodged by you or in your name. As a rule, the declarant has to be established in the customs territory of the Union; there are exceptions. Whether your business may be the declarant in this procedure is not established yet, and an EORI number alone does not settle it. Confirm this with your customs provider before you register.', provision: 'Article 170(2) and (3) (not read at the source)' },
     { id: 'indirect', when: [{ fact: 'input:declarant', is: 'indirect' }], effect: 'open', text_en: 'A representative declares in their own name on your behalf. That alone neither requires nor rules out an EORI number of your own; it depends on the customs procedure and on who is named in the declaration. Confirm this with your representative.', provision: 'Article 18(1)' },
     { id: 'provider-unclear', when: [{ fact: 'input:declarant', in: ['provider_unclear', 'not_sure'] }], effect: 'open', text_en: 'A provider handles the customs declaration. Confirm with them whether they act in your name or in their own, and for whose account.', provision: 'Article 18(1)' },
+    // Ab hier: "selbst" oder "direkt".
+    { id: 'may-declare-open', when: [{ fact: 'input:declarant', in: ['own_name', 'direct'] }, { fact: 'input:may_declare', is: 'not_sure' }], effect: 'open', text_en: 'You said the declaration is lodged by you or in your name. As a rule, the declarant has to be established in the customs territory of the Union; there are exceptions. Whether your business may be the declarant in this procedure is not established yet, and an EORI number alone does not settle it. Confirm this with your customs provider before you register.', provision: 'Article 170(2) and (3) (not read at the source)' },
+    { id: 'may-not-declare', when: [{ fact: 'input:declarant', in: ['own_name', 'direct'] }, { fact: 'input:may_declare', is: 'no' }], effect: 'open', text_en: 'According to your answer, your business may not lodge this declaration itself or have it lodged in its name. Clarify with your customs provider who lodges it instead and in whose name. Whether you need an EORI number of your own depends on that.', provision: 'Article 170(2) and (3) (not read at the source)' },
+    { id: 'procedure-unknown', when: [{ fact: 'input:may_declare', is: 'yes' }, { fact: 'input:procedure_needs_eori', is: 'not_sure' }], effect: 'open', text_en: 'Confirm with your customs provider whether this customs procedure requires an EORI number from your business.' },
+    { id: 'procedure-no-eori', when: [{ fact: 'input:may_declare', is: 'yes' }, { fact: 'input:procedure_needs_eori', is: 'no' }], effect: 'no_check', text_en: 'According to your answer, this customs procedure does not require an EORI number from your business.' },
+    { id: 'has-eori', when: [{ fact: 'input:may_declare', is: 'yes' }, { fact: 'input:procedure_needs_eori', is: 'yes' }, { fact: 'input:has_eori', is: 'yes' }], effect: 'no_check', text_en: 'According to your answers, you already have an EORI number issued by an EU country, so no new registration is needed. A business can hold only one.' },
+    { id: 'eori-unknown', when: [{ fact: 'input:may_declare', is: 'yes' }, { fact: 'input:procedure_needs_eori', is: 'yes' }, { fact: 'input:has_eori', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether you already have an EORI number issued by an EU country. A business can hold only one.' },
   ],
   result: {
     area: 'logistics-customs',
     title_en: 'EORI number for importing goods into the EU',
-    explanation_en: 'Goods for your stock in Germany are brought into the EU. Whether you need your own EORI number depends on the customs procedure, on who lodges the declaration and in whose name, and on whether your business may be the declarant at all. Where a business not established in the EU does register, it does so with the customs authorities of the EU country where it first lodges a declaration.',
+    explanation_en: 'Goods for your stock in Germany are brought into the EU. According to your answers, your business may lodge the customs declaration itself or have it lodged in its name, the procedure requires an EORI number, and you do not have one issued by an EU country. A business not established in the EU registers with the customs authorities of the EU country where it first lodges a declaration.',
     texts_en: {
-      planned: 'You plan to bring goods into the EU for your stock in Germany. Before the first shipment, clarify who lodges the customs declaration, in whose name, and whether your business may be the declarant. That decides whether you need your own EORI number.',
+      planned: 'You plan to bring goods into the EU for your stock in Germany. According to your answers, your business may lodge the customs declaration itself or have it lodged in its name, and the procedure requires an EORI number. Register for one before the first declaration.',
     },
     priority: 'medium',
   },
   source: {
     ...UCC_CONSOLIDATED,
-    provision: 'Registration: Article 9(2), and Delegated Regulation (EU) 2015/2446, Article 5 (not read at the source). Customs representation: Article 18(1). Who may be the declarant: Article 170(2) and (3) (not read at the source)',
+    provision: 'Registration: Article 9(2), and for businesses not established in the EU Delegated Regulation (EU) 2015/2446, Article 5 (https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A02015R2446-20261101; not read at the source). Customs representation: Article 18(1). Who may be the declarant: Article 170(2) and (3) (not read at the source)',
     note: 'Konsolidierte Fassung vom 12.12.2022, gelesen am 13.12.2026 (Art. 9, 18). Art. 170 und Delegierte Verordnung (EU) 2015/2446 Art. 5 am 13.12.2026 nicht abrufbar und nicht gelesen; die Zuordnung (Art. 170 Abs. 2–3: Niederlassung und Ausnahmen; Art. 5: Registrierung) stammt aus der Rueckmeldung der Pruefung vom 13.12.2026. Ergaenzend gelesen: EORI-Seite der Kommission.',
   },
   review: { status: 'draft' },
@@ -841,7 +890,7 @@ export const DE_EORI_STOCK: StorageRule = {
  *  diese Anmeldung. */
 export const DE_CUSTOMS_CLASSIFICATION_STOCK: StorageRule = {
   id: 'de-customs-classification-stock',
-  version: 4,
+  version: 5,
   jurisdiction: 'DE',
   applies_to: {
     phases: ['current', 'planned'],
@@ -854,7 +903,7 @@ export const DE_CUSTOMS_CLASSIFICATION_STOCK: StorageRule = {
     DE_GOODS_ROUTE,
     {
       key: 'classified',
-      question_en: 'Do you have, for every product, the customs tariff code that the import declaration in the EU requires?',
+      question_en: 'Do you have the customs tariff code that is required for these goods in this customs declaration? A general HS code can be too short for it.',
       options: classifiedOptions('EU tariff (Combined Nomenclature)'),
       ask_when: [ROUTE_CROSSES],
       open_text_en: 'Confirm whether each product you bring into the EU has the customs tariff code this declaration requires, in the EU tariff. A general HS code is not the same thing.',
@@ -865,11 +914,12 @@ export const DE_CUSTOMS_CLASSIFICATION_STOCK: StorageRule = {
     { id: 'route-unknown', when: [{ fact: 'input:goods_route', is: 'not_sure' }], effect: 'open', text_en: 'Confirm how the goods reach your stock in Germany. A customs tariff code is needed where a customs declaration is made.' },
     { id: 'already-classified', when: [{ fact: 'input:classified', is: 'yes' }], effect: 'no_check', text_en: 'According to your answer, every product already has the full customs tariff code this declaration requires, in the EU tariff.' },
     { id: 'classification-unknown', when: [{ fact: 'input:classified', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether each product you bring into the EU has the customs tariff code this declaration requires, in the EU tariff. A general HS code is not the same thing.' },
+    { id: 'hs-basis', when: [{ fact: 'input:classified', in: ['partly', 'no'] }], effect: 'note', text_en: 'The EU’s Combined Nomenclature is based on the six-digit Harmonized System and adds further subdivisions for the EU.', source: EC_HS },
   ],
   result: {
     area: 'logistics-customs',
     title_en: 'Customs tariff codes for goods entering the EU',
-    explanation_en: 'Goods for your stock in Germany are brought into the EU. Each product is classified under a subheading of the Combined Nomenclature; the code decides which duties and measures apply. Which code a declaration has to carry is a separate question, set by the data requirements for that declaration. A general HS code, or a code from another market’s tariff, does not replace it.',
+    explanation_en: 'Goods for your stock in Germany are brought into the EU. Each product is classified under a subheading of the Combined Nomenclature; the code decides which duties and measures apply. The Combined Nomenclature is based on the six-digit Harmonized System and adds further subdivisions, so a general HS code can be too short. Which code a declaration has to carry is a separate question, set by the data requirements for that declaration. A code from another market’s tariff does not replace it.',
     texts_en: {
       planned: 'You plan to bring goods into the EU for your stock in Germany. Before the first import declaration, each product needs its customs tariff code in the EU tariff.',
     },
@@ -877,7 +927,7 @@ export const DE_CUSTOMS_CLASSIFICATION_STOCK: StorageRule = {
   },
   source: {
     ...UCC_CONSOLIDATED,
-    provision: 'Classification: Article 57(1) and (3). Data required in the declaration: Delegated Regulation (EU) 2015/2446, Annex B (not read at the source)',
+    provision: 'Classification: Article 57(1) and (3). Data required in the declaration: Delegated Regulation (EU) 2015/2446, Annex B (https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A02015R2446-20261101; not read at the source)',
     note: 'Konsolidierte Fassung vom 12.12.2022, gelesen am 13.12.2026 (Art. 57). Anhang B der Delegierten Verordnung (EU) 2015/2446 am 13.12.2026 nicht abrufbar und nicht gelesen.',
   },
   review: { status: 'draft' },
@@ -888,7 +938,7 @@ export const DE_CUSTOMS_CLASSIFICATION_STOCK: StorageRule = {
  *  der Kommission ("import, export and transit"). */
 export const DE_EXPORT_TRANSIT_STOCK: StorageRule = {
   id: 'de-export-transit-stock',
-  version: 2,
+  version: 3,
   jurisdiction: 'DE',
   applies_to: {
     phases: ['current', 'planned'],
@@ -907,18 +957,19 @@ export const DE_EXPORT_TRANSIT_STOCK: StorageRule = {
   ],
   exceptions: [
     { id: 'no-outbound', when: [{ fact: 'input:outbound', is: 'none' }], effect: 'no_check', text_en: 'No goods leave your stock in Germany for destinations outside the EU, and none pass through under transit.' },
+    { id: 'transit', when: [{ fact: 'input:outbound', in: ['transit', 'both'] }], effect: 'note', text_en: 'For transit: Union transit is a customs procedure of its own, with its own declaration. Clarify who is the holder of the procedure, because that party is responsible for it.', source: EC_TRANSIT },
     { id: 'outbound-unknown', when: [{ fact: 'input:outbound', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether goods leave your stock in Germany for destinations outside the EU, or pass through under a transit procedure.' },
   ],
   result: {
     area: 'logistics-customs',
     title_en: 'Export and transit declarations for goods leaving the EU',
-    explanation_en: 'Goods leave your stock in Germany for destinations outside the EU, or pass through under transit. Such movements are covered by export or transit declarations, and whoever lodges them needs an EORI number. This is a point to check; it does not say that you have to lodge a declaration yourself or apply for an EORI number of your own. First clarify who lodges the declaration, in whose name and under which procedure.',
+    explanation_en: 'Goods leave your stock in Germany for destinations outside the EU, or pass through under transit. The export procedure applies to EU goods leaving the EU customs territory; for non-EU goods that leave again, it is a re-export. Each is covered by its own declaration. This is a point to check; it does not say that you have to lodge a declaration yourself or apply for an EORI number of your own. The goods route alone decides neither. First clarify who lodges the declaration, in whose name and under which procedure.',
     texts_en: {
       planned: 'You plan to move goods out of the EU from your stock in Germany, or through the EU under transit. Before the first movement, clarify who lodges the export or transit declaration, in whose name and under which procedure. This does not say that you have to lodge it yourself.',
     },
     priority: 'low',
   },
-  source: EC_EORI,
+  source: EC_EXPORT,
   review: { status: 'draft' },
 };
 
@@ -946,7 +997,7 @@ const NOT_ABOVE = ['below', 'not_sure'];
  *  Wer nach § 9 auskunftspflichtig ist, bewertet die Regel nicht. */
 export const DE_INTRASTAT_STOCK: StorageRule = {
   id: 'de-intrastat-stock',
-  version: 4,
+  version: 5,
   jurisdiction: 'DE',
   applies_to: {
     phases: ['current', 'planned'],
@@ -1017,7 +1068,7 @@ export const DE_INTRASTAT_STOCK: StorageRule = {
     authority: 'Bundesrepublik Deutschland',
     title: 'Außenhandelsstatistik-Durchführungsverordnung (AHStatDV)',
     url: 'https://www.gesetze-im-internet.de/ahstatdv_2022/BJNR258000021.html',
-    provision: 'Amounts: § 32 Abs. 1 AHStatDV. Basis for setting the thresholds: § 14 Abs. 2 und 3 AHStatG; per direction, current and previous calendar year: § 14 Abs. 4; start in the month the threshold is first passed: § 14 Abs. 5; who has to report: § 9 AHStatG (§ 14 and § 9 not read at the source)',
+    provision: 'Amounts: § 32 Abs. 1 AHStatDV (above €3 million arrivals, above €1 million dispatches). Basis for the thresholds: § 14 Abs. 2 und 3 AHStatG (https://www.gesetze-im-internet.de/ahstatg/__14.html); current and previous calendar year and start in the month the threshold is passed, per direction: § 14 Abs. 4 und 5; who has to report: § 9 AHStatG (https://www.gesetze-im-internet.de/ahstatg/__9.html). § 14 and § 9 not read at the source',
     kind: 'statute',
     legal_status_as_of: '2025-03-06',
     last_checked: '2026-12-13',
@@ -1027,7 +1078,7 @@ export const DE_INTRASTAT_STOCK: StorageRule = {
 };
 
 /** Das Register. Freigegeben ist allein die erste deutsche Regel; die neun
- *  Entwuerfe (vierte Fassung vom 13.12.2026) wirken nicht. */
+ *  Entwuerfe (fuenfte Fassung vom 13.12.2026) wirken nicht. */
 export const STORAGE_RULES: StorageRule[] = [
   DE_VAT_LOCAL_STOCK,
   UK_VAT_LOCAL_STOCK, UK_VAT_MARKETPLACE_STOCK, UK_EORI_STOCK, UK_COMMODITY_CODE_STOCK, UK_EXPORT_TRANSIT_STOCK,
