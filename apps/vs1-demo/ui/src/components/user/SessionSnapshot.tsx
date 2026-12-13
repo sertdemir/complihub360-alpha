@@ -57,6 +57,8 @@ export type SnapshotRow = {
   state: State;
   sourceLabel?: string;
   sourceUrl?: string;
+  /** Amtliche Seiten einer Hinweiszeile: Beispiele, keine vollstaendige Liste. */
+  sourceLinks?: Array<{ label: string; url: string }>;
   /** Rechtsgrundlage im Klartext, wenn es keine verlinkbare Fundstelle gibt. */
   sourceText?: string;
   /** Der Ausloeser in einem Satz — bei einer Lagerpruefung der Sachverhalt,
@@ -277,6 +279,16 @@ function SectionRows({ rows, entered, offset, taskOf, statusRowOf, onSetTask, bu
                   >
                     {r.sourceLabel} ↗
                   </a>
+                ) : r.sourceLinks?.length ? (
+                  <span data-testid="snapshot-source-links">
+                    {t('stateSources')}{' '}
+                    {r.sourceLinks.map((s, i) => (
+                      <span key={s.url}>
+                        {i > 0 && ' · '}
+                        <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted underline-offset-2 hover:decoration-solid">{s.label} ↗</a>
+                      </span>
+                    ))}
+                  </span>
                 ) : (
                   /* Ohne Fundstelle bleibt die Norm Text — ein Link, der
                      nirgendwo hinfuehrt, waere schlechter als keiner. */

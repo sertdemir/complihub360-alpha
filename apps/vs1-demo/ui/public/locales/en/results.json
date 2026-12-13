@@ -590,7 +590,8 @@
       "legal_form_and_place": "the legal form and the place where the company will be registered",
       "consumer_trader_contracts": "whether consumers can conclude contracts with traders through your platform",
       "small_platform_exception": "whether the exception for micro and small enterprises applies to your platform",
-      "aml_obliged": "whether your activity falls under anti-money-laundering law"
+      "aml_obliged": "whether your activity falls under anti-money-laundering law",
+      "us_state_programs": "which US states you sell into and whether a packaging program there covers your business. There is no federal law for this, and selling in the US alone does not establish a duty in a particular state"
     },
     "factPlanned": {
       "eu_market": "you plan to sell into the EU"
@@ -952,6 +953,8 @@
     "openQuestion": "Open question:",
     "next": "Next step:",
     "nextRow": "Answer the question right at this row.",
-    "nextAnswers": "Add this detail to your answers. We then re-assess the row."
-  }
+    "nextAnswers": "Add this detail to your answers. We then re-assess the row.",
+    "nextHint": "We do not ask for this detail yet. The linked official pages are the starting point for clarifying it state by state."
+  },
+  "stateSources": "Examples of official state pages (not a complete list):"
 }

@@ -554,7 +554,8 @@
       "legal_form_and_place": "hukuki yapı ve şirketin tescil edileceği yer",
       "consumer_trader_contracts": "tüketicilerin platformunuz üzerinden satıcılarla sözleşme kurup kuramadığı",
       "small_platform_exception": "mikro ve küçük işletme istisnasının platformunuz için geçerli olup olmadığı",
-      "aml_obliged": "faaliyetinizin kara para aklamayı önleme mevzuatına girip girmediği"
+      "aml_obliged": "faaliyetinizin kara para aklamayı önleme mevzuatına girip girmediği",
+      "us_state_programs": "hangi ABD eyaletlerine satış yaptığınız ve oradaki bir ambalaj programının işletmenizi kapsayıp kapsamadığı. Bu konuda federal bir yasa yoktur ve yalnızca ABD'ye satış yapmak belirli bir eyalette yükümlülük doğurmaz"
     },
     "factPlanned": {
       "eu_market": "AB’ye satış yapmayı planlıyorsunuz"
@@ -952,6 +953,8 @@
     "openQuestion": "Açık soru:",
     "next": "Sonraki adım:",
     "nextRow": "Soruyu doğrudan bu satırda yanıtlayın.",
-    "nextAnswers": "Bu bilgiyi yanıtlarınıza ekleyin. Ardından satırı yeniden değerlendiririz."
-  }
+    "nextAnswers": "Bu bilgiyi yanıtlarınıza ekleyin. Ardından satırı yeniden değerlendiririz.",
+    "nextHint": "Bu bilgiyi henüz sormuyoruz. Bağlantısı verilen resmî sayfalar, konuyu eyalet eyalet netleştirmek için başlangıç noktasıdır."
+  },
+  "stateSources": "Eyaletlerin resmî sayfalarından örnekler (tam liste değildir):"
 }

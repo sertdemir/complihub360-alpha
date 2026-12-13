@@ -554,7 +554,8 @@
       "legal_form_and_place": "die Rechtsform und der Ort, an dem das Unternehmen eingetragen wird",
       "consumer_trader_contracts": "ob Verbraucher über Ihre Plattform Verträge mit Händlern schließen können",
       "small_platform_exception": "ob für Ihre Plattform die Ausnahme für Kleinst- und Kleinunternehmen gilt",
-      "aml_obliged": "ob Ihre Tätigkeit unter das Geldwäscherecht fällt"
+      "aml_obliged": "ob Ihre Tätigkeit unter das Geldwäscherecht fällt",
+      "us_state_programs": "in welche US-Bundesstaaten Sie verkaufen und ob ein Verpackungsprogramm dort Ihr Unternehmen erfasst. Ein Bundesgesetz gibt es dafür nicht, und der Verkauf in die USA allein begründet keine Pflicht in einem bestimmten Bundesstaat"
     },
     "factPlanned": {
       "eu_market": "Sie planen, in die EU zu verkaufen"
@@ -952,6 +953,8 @@
     "openQuestion": "Offene Frage:",
     "next": "Nächster Schritt:",
     "nextRow": "Beantworten Sie die Frage direkt an dieser Zeile.",
-    "nextAnswers": "Ergänzen Sie diese Angabe in Ihren Antworten. Danach ordnen wir die Zeile neu ein."
-  }
+    "nextAnswers": "Ergänzen Sie diese Angabe in Ihren Antworten. Danach ordnen wir die Zeile neu ein.",
+    "nextHint": "Diese Angabe fragen wir noch nicht ab. Die verlinkten amtlichen Seiten sind der Ausgangspunkt, um das je Bundesstaat zu klären."
+  },
+  "stateSources": "Beispiele amtlicher Seiten einzelner Bundesstaaten (keine vollständige Liste):"
 }

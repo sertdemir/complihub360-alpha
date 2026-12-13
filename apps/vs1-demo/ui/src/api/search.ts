@@ -143,6 +143,11 @@ export interface SearchLaw {
   /** Was `source_url` oeffnet, wenn es nicht `source` ist: der EU-Rechtsakt
    *  hinter einer nationalen Fundstelle. */
   source_url_label?: string | null;
+  /** Amtliche Seiten zu einer Hinweiszeile (z. B. Behoerden einzelner
+   *  US-Bundesstaaten). Beispiele, keine vollstaendige Liste. */
+  source_links?: Array<{ label: string; url: string }> | null;
+  /** Die Zeile ist ein Hinweis und behauptet keine Pflicht. */
+  hint?: boolean | null;
   title: string;
   description: string;
   domain?: string;

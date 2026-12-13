@@ -1612,7 +1612,8 @@
     },
     "obligationsByMarket": {
       "prod-epr": {
-        "DE": "Registrierung im Verpackungsregister LUCID"
+        "DE": "Registrierung im Verpackungsregister LUCID",
+        "US": "Verpackungsprogramme einzelner US-Bundesstaaten"
       },
       "tax-vat-registration": {
         "US": "US-Sales-Tax (Bundesstaaten)"

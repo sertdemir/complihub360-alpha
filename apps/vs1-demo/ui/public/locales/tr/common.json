@@ -1612,7 +1612,8 @@
     },
     "obligationsByMarket": {
       "prod-epr": {
-        "DE": "LUCID ambalaj siciline kayıt"
+        "DE": "LUCID ambalaj siciline kayıt",
+        "US": "Bazı ABD eyaletlerinin ambalaj programları"
       },
       "tax-vat-registration": {
         "US": "ABD satış vergisi (eyalet düzeyi)"

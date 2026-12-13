@@ -554,7 +554,8 @@
       "legal_form_and_place": "la forma jurídica y el lugar donde se registrará la empresa",
       "consumer_trader_contracts": "si los consumidores pueden celebrar contratos con comerciantes a través de su plataforma",
       "small_platform_exception": "si a su plataforma se le aplica la excepción para microempresas y pequeñas empresas",
-      "aml_obliged": "si su actividad está sujeta a la normativa contra el blanqueo de capitales"
+      "aml_obliged": "si su actividad está sujeta a la normativa contra el blanqueo de capitales",
+      "us_state_programs": "a qué estados de EE. UU. vende usted y si un programa de envases de ese estado incluye a su empresa. No existe una ley federal al respecto, y vender en EE. UU. no genera por sí solo una obligación en un estado concreto"
     },
     "factPlanned": {
       "eu_market": "usted planea vender en la UE"
@@ -952,6 +953,8 @@
     "openQuestion": "Pregunta abierta:",
     "next": "Siguiente paso:",
     "nextRow": "Responda la pregunta directamente en esta fila.",
-    "nextAnswers": "Añada este dato a sus respuestas. Después volvemos a evaluar la fila."
-  }
+    "nextAnswers": "Añada este dato a sus respuestas. Después volvemos a evaluar la fila.",
+    "nextHint": "Todavía no preguntamos este dato. Las páginas oficiales enlazadas son el punto de partida para aclararlo estado por estado."
+  },
+  "stateSources": "Ejemplos de páginas oficiales de los estados (lista no exhaustiva):"
 }

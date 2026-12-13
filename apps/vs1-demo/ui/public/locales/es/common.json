@@ -1612,7 +1612,8 @@
     },
     "obligationsByMarket": {
       "prod-epr": {
-        "DE": "Inscripción en el registro de envases LUCID"
+        "DE": "Inscripción en el registro de envases LUCID",
+        "US": "Programas de envases de determinados estados de EE. UU."
       },
       "tax-vat-registration": {
         "US": "Sales tax de EE. UU. (nivel estatal)"

@@ -287,6 +287,49 @@ describe('rows per legal source and phase (CW-F04)', () => {
   };
   const of = (rs: ReturnType<typeof rows>, id: string) => rs.filter((r) => r.id === id);
 
+  // Beta-QA 29.11. und 11.12.2026: US-Verpackungs-EPR als Hinweis mit
+  // Bundesstaatbezug und Quelle, ohne pauschale US-Pflicht.
+  describe('US packaging programs are a hint per state, not a US-wide duty', () => {
+    const P = [ComplianceDomain.PRODUCT];
+    const us = (details: Record<string, unknown>, markets = ['US']) =>
+      of(rows({ country: 'DE', markets, details: { ...base, establishment: ['DE'], packaging: ['shipping'], ...details } }, P), 'prod-epr').filter((r) => r.markets.includes('US'));
+
+    it('a seller of physical goods to US consumers gets one open hint row', () => {
+      const [row, ...rest] = us({});
+      expect(rest).toEqual([]);
+      expect(row.markets).toEqual(['US']);
+      expect(row.label).toBe('Packaging programs in individual US states');
+      expect(row.hint).toBe(true);
+      expect(row.evidence.state).toBe('open');
+      expect(row.evidence.decides).toEqual(['us_state_programs']);
+      expect(row.evidence.ask).toBeUndefined();
+      expect(row.scope).toBeUndefined();
+      expect(row.source).toContain('no federal law');
+    });
+
+    it('names the state agencies and claims neither an amount nor a date', () => {
+      const [row] = us({});
+      expect(row.sourceLinks?.map((l) => l.label)).toEqual(['Oregon DEQ', 'CalRecycle (SB 54)', 'Washington Ecology']);
+      expect(row.sourceLinks?.every((l) => /^https:\/\/[a-z.]+\.(gov)\//.test(l.url))).toBe(true);
+      expect(row.penalty).toBeUndefined();
+      expect(row.penaltyMaxEur).toBeUndefined();
+      expect(row.appliesFrom).toBeUndefined();
+      expect(row.description).toContain('Selling in the US alone does not establish a duty in a particular state');
+    });
+
+    it('stays separate from the German rows and leaves them as they were', () => {
+      const all = of(rows({ country: 'TR', markets: ['DE', 'US'], details: { ...base, establishment: ['TR'], packaging: ['shipping'] } }, P), 'prod-epr');
+      expect(all.map((r) => r.markets.join('+')).filter((m) => m !== 'TR').sort()).toEqual(['DE', 'US']);
+      const de = all.find((r) => r.markets[0] === 'DE')!;
+      expect(de.hint).toBeUndefined();
+      expect(de.source).toBe('VerpackDG § 6 (LUCID)');
+    });
+
+    it('a purely digital offer gets no US packaging row', () => {
+      expect(us({ offering: ['digital'], packaging: undefined })).toEqual([]);
+    });
+  });
+
   // Rueckmeldung der Mitgruenderin, 06.12.2026: deutsche Verpackungs-EPR in
   // vier Schritten, jeder mit eigener Fundstelle.
   describe('German packaging EPR in its steps', () => {
