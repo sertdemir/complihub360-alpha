@@ -174,7 +174,6 @@ function Row({ row }: { row: ClusterRow }) {
   const { t } = useTranslation('results');
   const [why, setWhy] = useState(false);
   const whyId = useId();
-  const cls = classificationOf(row, t);
   return (
     <div
       data-testid="obligation-row"
@@ -217,10 +216,7 @@ function Row({ row }: { row: ClusterRow }) {
         </span>
         {/* Die Einordnung steht an der Zeile, seit die Cards nach Abschnitt
             und nicht mehr nach Beleg gruppieren — mit dem, was noch offen ist. */}
-        <span data-testid="row-classification" className="mt-1 block text-body-2xs leading-relaxed text-fg-secondary">
-          <span className="font-semibold text-fg">{cls.label}</span>
-          {cls.clarify && <> · {cls.clarify}</>}
-        </span>
+        <RowStatus row={row} />
         {row.inPlace && (() => {
           const x = inPlaceParts(row.inPlace, t);
           return (
@@ -245,10 +241,70 @@ function Row({ row }: { row: ClusterRow }) {
       </span>
       <span className="col-start-1 row-start-3 border-t border-stroke-subtle pt-2.5 text-body-sm text-fg-secondary lg:col-start-auto lg:row-start-auto lg:border-0 lg:pt-0">{row.market}</span>
       <span className="col-start-2 row-start-3 border-t border-stroke-subtle pt-2.5 text-right lg:col-start-auto lg:row-start-auto lg:border-0 lg:pt-0 lg:text-left">
-        <span className="text-body-sm font-semibold text-fg lg:block">{row.due}</span>
-        {row.dueSub && <span className="ml-1.5 text-body-2xs text-fg-tertiary lg:ml-0 lg:block">{row.dueSub}</span>}
+        {/* Ob die Pflicht greift, ist offen: dann ist auch nichts faellig. */}
+        <span data-testid="row-due" className="text-body-sm font-semibold text-fg lg:block">{row.evidence === 'open' ? '—' : row.due}</span>
+        {row.evidence !== 'open' && row.dueSub && <span className="ml-1.5 text-body-2xs text-fg-tertiary lg:ml-0 lg:block">{row.dueSub}</span>}
       </span>
     </div>
+  );
+}
+
+/** Die fachliche Einordnung an der Zeile, lesbar ohne Aufklappen
+ *  (Redesign nach Beta-Feedback, 12.12.2026):
+ *
+ *  - "Gilt wahrscheinlich": welche Angabe darauf hindeutet, welche noch fehlt
+ *    und was der naechste Schritt ist.
+ *  - "Noch nicht geklaert": die konkrete offene Frage — ohne Dringlichkeit.
+ *
+ *  Die Einordnung sagt, OB etwas gilt. Wie weit der Nutzer damit ist, steht
+ *  getrennt als "Ihr Stand" (angemeldete Ansicht). */
+/** Die Bausteine der Einordnung einer Zeile — einmal gerechnet, auf allen drei
+ *  Flaechen gleich (Gastansicht, angemeldete Ansicht, PDF). */
+export type RowStatusParts = {
+  /** Angaben, die bei "Gilt wahrscheinlich" darauf hindeuten. */
+  hints: string[];
+  /** Was noch fehlt bzw. die offene Frage. */
+  open: string[];
+  /** Die Zeile ist "Noch nicht geklaert": `open` ist dann die Frage. */
+  question: boolean;
+  /** Der naechste Schritt, wenn es einen gibt. */
+  next: string | null;
+};
+
+export function statusPartsOf(row: Pick<ClusterRow, 'evidence' | 'phase' | 'decides' | 'supports' | 'storage' | 'noSource' | 'ask'>, t: (k: string, o?: Record<string, unknown>) => string): RowStatusParts {
+  const open = row.evidence === 'confirmed' ? [] : clarifyOf(row, t);
+  const hints = row.evidence === 'likely' && !row.storage
+    ? row.supports.map((k) => (row.phase === 'planned' ? t(`why.factPlanned.${k}`, { defaultValue: t(`why.fact.${k}`, { defaultValue: k }) }) : t(`why.fact.${k}`, { defaultValue: k })))
+    : [];
+  const next = !open.length ? null : row.ask?.length ? t('status.nextRow') : row.storage ? null : t('status.nextAnswers');
+  return { hints, open, question: row.evidence === 'open', next };
+}
+
+function RowStatus({ row }: { row: ClusterRow }) {
+  const { t } = useTranslation('results');
+  const cls = classificationOf(row, t);
+  const { hints, open, next } = statusPartsOf(row, t);
+  const tone = row.evidence === 'confirmed' ? 'bg-brand-light text-fg-brand' : 'bg-surface-tertiary text-fg';
+  return (
+    <span data-testid="row-classification" className="mt-2 block text-body-2xs leading-relaxed text-fg-secondary">
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="text-body-3xs font-semibold uppercase tracking-[0.08em] text-fg-tertiary">{t('table.classification')}</span>
+        <span data-testid="row-classification-label" className={`inline-flex items-center rounded-full px-2 py-0.5 text-body-3xs font-semibold ${tone}`}>{cls.label}</span>
+      </span>
+      {(hints.length > 0 || open.length > 0) && (
+        <span className="mt-1.5 grid gap-1 border-l-2 border-stroke-subtle pl-3">
+          {hints.length > 0 && (
+            <span data-testid="row-hints"><span className="font-semibold text-fg">{t('status.hints')}</span> {hints.join('; ')}.</span>
+          )}
+          {open.length > 0 && (
+            <span data-testid="row-open">
+              <span className="font-semibold text-fg">{row.evidence === 'open' ? t('status.openQuestion') : t('status.missing')}</span> {open.join('; ')}.
+            </span>
+          )}
+          {next && <span data-testid="row-next"><span className="font-semibold text-fg">{t('status.next')}</span> {next}</span>}
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -265,7 +321,13 @@ export function splitRows(items: ClusterRow[]): { first: ClusterRow[]; more: Clu
   const rest = items.filter((r) => r.outside);
   if (chosen.length === 0) return { first: items.slice(0, FIRST_ROWS), more: items.slice(FIRST_ROWS) };
   // Gar kein Bereich gewaehlt: keine Zeile traegt `outside`, die Liste kann lang sein.
-  if (rest.length === 0 && chosen.length > FIRST_ROWS * 2) return { first: chosen.slice(0, FIRST_ROWS), more: chosen.slice(FIRST_ROWS) };
+  // Wichtige Schritte stehen nie hinter "See more": die Liste zeigt mindestens
+  // alles bis zur letzten Zeile der Stufen Sofort und Hoch.
+  if (rest.length === 0 && chosen.length > FIRST_ROWS * 2) {
+    const lastImportant = chosen.reduce((n, r, i) => (r.severity === 'critical' || r.severity === 'high' ? i + 1 : n), 0);
+    const cut = Math.max(FIRST_ROWS, lastImportant);
+    return { first: chosen.slice(0, cut), more: chosen.slice(cut) };
+  }
   return { first: chosen, more: rest };
 }
 
@@ -313,6 +375,20 @@ export function classificationOf(row: Pick<ClusterRow, 'evidence' | 'phase' | 'd
   return { label, clarify: open.length ? `${t('classification.clarify')} ${open.join('; ')}.` : '' };
 }
 
+const TABLE_HEAD = 'hidden grid-cols-[100px_1fr_120px_110px] gap-4 border-t border-stroke-subtle px-6 py-3 text-body-3xs font-semibold uppercase tracking-[0.1em] text-fg-tertiary lg:grid';
+
+function TableHead({ className = 'bg-surface-secondary' }: { className?: string }) {
+  const { t } = useTranslation('results');
+  return (
+    <div className={`${TABLE_HEAD} ${className}`}>
+      <span>{t('table.priority')}</span>
+      <span>{t('table.obligation')}</span>
+      <span>{t('table.market')}</span>
+      <span>{t('table.due')}</span>
+    </div>
+  );
+}
+
 function SectionCard({ section, rows, defaultOpen }: { section: SectionKey; rows: ClusterRow[]; defaultOpen: boolean }) {
   const { t } = useTranslation('results');
   return (
@@ -323,40 +399,80 @@ function SectionCard({ section, rows, defaultOpen }: { section: SectionKey; rows
       sub={t(`sections.${section}.sub`)}
       defaultOpen={defaultOpen}
     >
-      <div className="hidden grid-cols-[100px_1fr_120px_110px] gap-4 border-t border-stroke-subtle bg-surface-secondary px-6 py-3 text-body-3xs font-semibold uppercase tracking-[0.1em] text-fg-tertiary lg:grid">
-        <span>{t('table.priority')}</span>
-        <span>{t('table.obligation')}</span>
-        <span>{t('table.market')}</span>
-        <span>{t('table.due')}</span>
-      </div>
+      <TableHead />
       <SectionRows items={rows} />
     </DisclosureCard>
   );
 }
 
-/** Die Abschnitte der Risk Map (lib/riskMapSections): gewaehlte Leistungen
- *  zuerst — heute, dann geplant —, danach was ausserhalb der Auswahl liegt,
- *  was erst spaeter gilt, und zuletzt, was noch offen ist. Ein Abschnitt ohne
- *  Zeilen erscheint nicht. Dieselbe Ordnung haben die angemeldete Ansicht und
- *  das PDF. */
+/** Der "Gradient" des Projekts (CLAUDE.md) als Token `bg-gradient-stage`: er
+ *  hebt die geplanten Massnahmen ab, ohne sie dringlicher zu machen als die
+ *  heutigen, und bringt seine Dark-Mode-Fassung mit. */
+export const PLANNED_SURFACE = 'bg-gradient-stage';
+
+/** "Ihre Auswahl": die gewaehlten Leistungen als eine Card, darin klar
+ *  getrennt, was heute gilt und was vor einem geplanten Start stehen sollte
+ *  (Redesign nach Beta-Feedback, 12.12.2026). Immer offen — das ist der
+ *  Einstieg der Karte. */
+function ChosenCard({ current, planned }: { current: ClusterRow[]; planned: ClusterRow[] }) {
+  const { t } = useTranslation('results');
+  const head = (key: 'current' | 'planned', n: number) => (
+    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 px-4 pb-3 pt-5 lg:px-6">
+      <h3 className="m-0 font-copy text-[1.0625rem] font-bold leading-tight text-fg">{t(`sections.${key}.title`)}</h3>
+      <span className="rounded-full bg-surface px-2 py-0.5 text-body-3xs font-semibold text-fg-brand ring-1 ring-stroke-subtle">{n}</span>
+      <p className="m-0 basis-full text-body-2xs text-fg-secondary">{t(`sections.${key}.sub`)}</p>
+    </div>
+  );
+  return (
+    <section data-testid="section-chosen" className="overflow-hidden rounded-xl border border-stroke-subtle bg-surface">
+      <div className="px-4 py-4 lg:px-6">
+        <h2 className="m-0 flex items-center gap-2.5">
+          <span className="font-copy text-[1.25rem] font-bold leading-tight text-fg">{t('sections.chosen.title')}</span>
+          <span className="rounded-full bg-brand-light px-2 py-0.5 text-body-3xs font-semibold text-fg-brand">{current.length + planned.length}</span>
+        </h2>
+        <p className="m-0 mt-0.5 text-body-2xs text-fg-secondary">{t('sections.chosen.sub')}</p>
+      </div>
+      {current.length > 0 && (
+        <div data-testid="section-current" className="border-t border-stroke-subtle">
+          {head('current', current.length)}
+          <TableHead />
+          <SectionRows items={current} />
+        </div>
+      )}
+      {planned.length > 0 && (
+        <div data-testid="section-planned" className={`border-t border-stroke-subtle ${PLANNED_SURFACE}`}>
+          {head('planned', planned.length)}
+          <TableHead className="bg-transparent" />
+          <SectionRows items={planned} />
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Die Abschnitte der Risk Map (lib/riskMapSections): zuerst "Ihre Auswahl"
+ *  — heute, dann geplant —, danach was ausserhalb der Auswahl liegt, was erst
+ *  spaeter gilt, und zuletzt, was noch offen ist. Ein Abschnitt ohne Zeilen
+ *  erscheint nicht. Dieselbe Ordnung haben die angemeldete Ansicht und das
+ *  PDF. */
 export function ObligationClusters({ rows }: { rows: ClusterRow[] }) {
   const sections = bySection(rows);
-  // Offen stehen die gewaehlten Leistungen. Gibt es keine, steht der erste
-  // Abschnitt offen — sonst stuende eine scheinbar leere Seite da.
-  const hasChosen = sections.some((s) => s.key === 'current' || s.key === 'planned');
+  const of = (k: SectionKey) => sections.find((s) => s.key === k)?.items ?? [];
+  const current = of('current'), planned = of('planned');
+  const hasChosen = current.length + planned.length > 0;
+  const rest = sections.filter((s) => s.key !== 'current' && s.key !== 'planned');
   return (
     <div className="flex flex-col gap-4">
-      {sections.map((s, i) => (
-        <SectionCard
-          key={s.key}
-          section={s.key}
-          rows={s.items}
-          defaultOpen={hasChosen ? s.key === 'current' || s.key === 'planned' : i === 0}
-        />
+      {hasChosen && <ChosenCard current={current} planned={planned} />}
+      {/* Ohne gewaehlte Leistung steht der erste Abschnitt offen — sonst
+          stuende eine scheinbar leere Seite da. */}
+      {rest.map((s, i) => (
+        <SectionCard key={s.key} section={s.key} rows={s.items} defaultOpen={!hasChosen && i === 0} />
       ))}
     </div>
   );
 }
+
 
 /** Wizard-Antworten, die eine offene Angabe klaeren (factsFromAnswers in der
  *  Engine), je Frage. Der Hinweis (5B) verspricht "one answer settles N" —

@@ -51,7 +51,12 @@ describe('ObligationClusters', () => {
       row({ title: 'Current', evidence: 'confirmed' }),
     ]} />);
     expect(screen.getAllByTestId(/^section-/).map((el) => el.getAttribute('data-testid')))
-      .toEqual(['section-current', 'section-planned', 'section-outside', 'section-radar', 'section-open']);
+      .toEqual(['section-chosen', 'section-current', 'section-planned', 'section-outside', 'section-radar', 'section-open']);
+    // Heute und geplant stehen IN der Card "Ihre Auswahl" (Redesign 12.12.2026).
+    const chosen = screen.getByTestId('section-chosen');
+    expect(chosen).toContainElement(screen.getByTestId('section-current'));
+    expect(chosen).toContainElement(screen.getByTestId('section-planned'));
+    expect(chosen).not.toContainElement(screen.getByTestId('section-outside'));
     // Offen stehen nur die gewaehlten Leistungen.
     expect(screen.getAllByTestId('obligation-row').map((el) => within(el).getByText(/^(Current|Planned)$/).textContent)).toEqual(['Current', 'Planned']);
   });
@@ -63,9 +68,17 @@ describe('ObligationClusters', () => {
       row({ title: 'Planned VAT', evidence: 'likely', phase: 'planned', decides: ['establishment'] }),
     ]} />);
     const cls = (title: string) => within(screen.getByText(title).closest('[data-testid="obligation-row"]') as HTMLElement).getByTestId('row-classification');
-    expect(cls('Privacy')).toHaveTextContent(/^classification\.current\.confirmed$/);
-    expect(cls('VAT')).toHaveTextContent('classification.current.likely · classification.clarify why.ask.establishment.');
-    expect(cls('Planned VAT')).toHaveTextContent('classification.planned.likely · classification.clarify why.ask.establishment.');
+    const label = (title: string) => within(cls(title)).getByTestId('row-classification-label');
+    expect(label('Privacy')).toHaveTextContent(/^classification\.current\.confirmed$/);
+    // Bestaetigt: keine Hinweise, nichts offen, kein naechster Schritt.
+    expect(within(cls('Privacy')).queryByTestId('row-open')).toBeNull();
+    expect(label('VAT')).toHaveTextContent(/^classification\.current\.likely$/);
+    // Wahrscheinlich: worauf es hindeutet, was fehlt, was als Naechstes kommt.
+    expect(within(cls('VAT')).getByTestId('row-hints')).toHaveTextContent('status.hints why.fact.online_sales.');
+    expect(within(cls('VAT')).getByTestId('row-open')).toHaveTextContent('status.missing why.ask.establishment.');
+    expect(within(cls('VAT')).getByTestId('row-next')).toHaveTextContent('status.next status.nextAnswers');
+    expect(label('Planned VAT')).toHaveTextContent(/^classification\.planned\.likely$/);
+    expect(within(cls('Planned VAT')).getByTestId('row-open')).toHaveTextContent('status.missing why.ask.establishment.');
   });
 
   it('explains what supports a duty and what still decides (2B)', () => {
@@ -75,7 +88,8 @@ describe('ObligationClusters', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(within(vat).getByText(/why\.fact\.online_sales/)).toBeInTheDocument();
+    // Einmal an der Zeile (Einordnung), einmal in der Begruendung.
+    expect(within(vat).getAllByText(/why\.fact\.online_sales/)).toHaveLength(2);
     // Einmal an der Zeile (Einordnung), einmal in der Begruendung.
     expect(within(vat).getAllByText(/why\.ask\.establishment/)).toHaveLength(2);
   });
@@ -208,13 +222,17 @@ describe('ObligationClusters · See more checks', () => {
     // Kein gewaehlter Bereich in dieser Gruppe: die ersten Zeilen stehen da.
     expect(splitRows(many(8, { outside: true }))).toMatchObject({ first: { length: 5 }, more: { length: 3 } });
     // Gar kein Bereich gewaehlt und eine lange Liste: ebenfalls die ersten.
-    expect(splitRows(many(12))).toMatchObject({ first: { length: 5 }, more: { length: 7 } });
+    expect(splitRows(many(12, { severity: 'low' }))).toMatchObject({ first: { length: 5 }, more: { length: 7 } });
+    // Wichtige Schritte stehen nie hinter dem Knopf (Redesign 12.12.2026):
+    // die Liste reicht mindestens bis zur letzten Zeile der Stufen Sofort und Hoch.
+    expect(splitRows([...many(7, { severity: 'critical' }), ...many(5, { severity: 'low' })])).toMatchObject({ first: { length: 7 }, more: { length: 5 } });
+    expect(splitRows(many(12))).toMatchObject({ first: { length: 12 }, more: { length: 0 } });
     // Eine kurze Liste bleibt ganz.
     expect(splitRows(many(6))).toMatchObject({ first: { length: 6 }, more: { length: 0 } });
   });
 
   it('a long section shows its first rows; the button names how many more there are', () => {
-    render(<ObligationClusters rows={many(12)} />);
+    render(<ObligationClusters rows={many(12, { severity: 'low' })} />);
     expect(screen.getAllByTestId('obligation-row')).toHaveLength(5);
     const more = screen.getByTestId('more-checks');
     expect(more).toHaveTextContent('moreChecks.show#7');
@@ -240,7 +258,10 @@ describe('ObligationClusters · relevance before warning level', () => {
     expect(within(epr).getByText('priority.immediate')).toBeInTheDocument();
     // B1: die Begruendung nennt die Verpackungsantwort des Nutzers.
     fireEvent.click(within(epr).getByRole('button', { name: /why\.toggle/ }));
-    expect(within(epr).getByText(/why\.fact\.packaging_shipping/)).toBeInTheDocument();
+    // An der Zeile (Einordnung) und in der Begruendung.
+    expect(within(epr).getAllByText(/why\.fact\.packaging_shipping/)).toHaveLength(2);
+    // Offen heisst auch: nichts ist faellig.
+    expect(within(weee).getByTestId('row-due')).toHaveTextContent(/^—$/);
   });
 });
 

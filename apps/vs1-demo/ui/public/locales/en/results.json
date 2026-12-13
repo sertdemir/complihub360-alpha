@@ -723,6 +723,10 @@
     "open": {
       "title": "Whether it applies is open",
       "sub": "Worth checking. Nothing in your answers shows yet that these apply."
+    },
+    "chosen": {
+      "title": "What you chose",
+      "sub": "The areas you chose: first what applies today, then what to have in place before a planned start."
     }
   },
   "classification": {
@@ -932,5 +936,13 @@
     "title": "Add an area to your selection",
     "sub": "These areas are outside what you chose. If you would like support with one, add it to your selection and answer its questions. This is optional; whether an obligation applies does not depend on it.",
     "add": "Add {{area}}"
+  },
+  "status": {
+    "hints": "What points to it:",
+    "missing": "Still missing:",
+    "openQuestion": "Open question:",
+    "next": "Next step:",
+    "nextRow": "Answer the question right at this row.",
+    "nextAnswers": "Add this detail to your answers. We then re-assess the row."
   }
 }

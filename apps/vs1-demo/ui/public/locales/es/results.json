@@ -723,6 +723,10 @@
     "open": {
       "title": "Aún no se sabe si aplica",
       "sub": "Merece la pena revisarlo. Nada en sus respuestas indica todavía que estas obligaciones apliquen."
+    },
+    "chosen": {
+      "title": "Lo que eligió",
+      "sub": "Las áreas que eligió: primero lo que aplica hoy, después lo que conviene tener listo antes de un inicio previsto."
     }
   },
   "classification": {
@@ -932,5 +936,13 @@
     "title": "Añadir un área a su selección",
     "sub": "Estas áreas están fuera de lo que eligió. Si desea apoyo en alguna, añádala a su selección y responda a sus preguntas. Es opcional; que una obligación se aplique no depende de ello.",
     "add": "Añadir {{area}}"
+  },
+  "status": {
+    "hints": "Lo que lo indica:",
+    "missing": "Falta todavía:",
+    "openQuestion": "Pregunta abierta:",
+    "next": "Siguiente paso:",
+    "nextRow": "Responda la pregunta directamente en esta fila.",
+    "nextAnswers": "Añada este dato a sus respuestas. Después volvemos a evaluar la fila."
   }
 }

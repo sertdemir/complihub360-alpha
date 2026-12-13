@@ -1,5 +1,5 @@
 import { PAGE_TITLE } from '../ui/PageHeader';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, MotionConfig, type Variants } from 'framer-motion';
@@ -11,7 +11,7 @@ import { duplicateSession } from '../../api/sessions';
 import { fetchObligationStatus, setObligationStatus, type ObligationStatus, type ObligationStatusRow } from '../../api/obligations';
 import type { AnonProvider } from '../../api/search';
 import type { Priority } from '../../lib/priority';
-import { PriorityChip } from '../results/ObligationClusters';
+import { PLANNED_SURFACE, PriorityChip, type RowStatusParts } from '../results/ObligationClusters';
 import { SECTION_ORDER, type SectionKey } from '../../lib/riskMapSections';
 import { USER_STAGE } from './stage';
 
@@ -72,6 +72,9 @@ export type SnapshotRow = {
   planned?: boolean;
   /** Was noch zu klaeren ist, als fertiger Satz ("Still to clarify: …"). */
   clarify?: string;
+  /** Die Bausteine der Einordnung wie in der Gastansicht: was darauf
+   *  hindeutet, was fehlt, naechster Schritt. Hat Vorrang vor `clarify`. */
+  status?: RowStatusParts;
   /** Laufende Pflicht (Turnus oder dauerhaft): "erledigt" beendet sie nicht. */
   recurring?: boolean;
 };
@@ -188,8 +191,8 @@ function TaskChip({ status, busy, onSet }: {
   );
 }
 
-function GroupCard({ testId, label, sub, count, rows, entered, offset, taskOf, statusRowOf, onSetTask, busyId }: {
-  testId: string; label: string; sub: string; count: string; rows: SnapshotRow[];
+type RowsProps = {
+  rows: SnapshotRow[];
   entered: boolean; offset: number;
   /** null = Abhaken nicht moeglich (keine gespeicherte Sitzung). */
   taskOf: ((row: SnapshotRow) => ObligationStatus) | null;
@@ -197,7 +200,11 @@ function GroupCard({ testId, label, sub, count, rows, entered, offset, taskOf, s
   statusRowOf: (row: SnapshotRow) => ObligationStatusRow | undefined;
   onSetTask: (row: SnapshotRow, status: ObligationStatus) => void;
   busyId: string | null;
-}) {
+};
+
+/** Spaltenkoepfe und Zeilen eines Abschnitts — ohne Karte und Kopf, die
+ *  setzen "Ihre Auswahl" bzw. der aufklappbare Abschnitt darum. */
+function SectionRows({ rows, entered, offset, taskOf, statusRowOf, onSetTask, busyId }: RowsProps) {
   const { t, i18n } = useTranslation('results');
   const locale = i18n.resolvedLanguage || 'en';
   // Die Fristspalte sagt, was der Zustand hergibt (Canvas G9): erledigt →
@@ -205,6 +212,8 @@ function GroupCard({ testId, label, sub, count, rows, entered, offset, taskOf, s
   // Arbeit", sonst die Frist der Pflicht. Ohne Datum faellt sie auf die
   // Frist zurueck statt etwas zu erfinden.
   const fristText = (r: SnapshotRow): string => {
+    // Ob die Pflicht greift, ist offen: dann ist auch nichts faellig.
+    if (r.state.kind === 'answer') return '—';
     const st = statusRowOf(r);
     // Ein Plan fuehrt keine Frist: dort steht "sobald Sie dort starten",
     // nicht der Turnus der Pflicht (Beta-Feedback EPR A3).
@@ -223,19 +232,7 @@ function GroupCard({ testId, label, sub, count, rows, entered, offset, taskOf, s
     return fallback;
   };
   return (
-    // Kein overflow-hidden auf der Karte: das Zustands-Menue des Chips ragt
-    // ueber die Kartenkante hinaus und wuerde sonst abgeschnitten. Die
-    // Kopfzeile rundet ihre Ecken deshalb selbst.
-    <section className={CARD} data-testid={testId}>
-      <div className="rounded-t-xl border-b border-stroke-subtle bg-surface-secondary px-5 py-3.5">
-        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-          <h2 className="m-0 whitespace-nowrap text-body-sm font-extrabold text-fg">{label}</h2>
-          {/* Kein Kleingedrucktes: der Zusatz nennt Zahl und naechste Frist und
-              muss auf einen Blick lesbar sein (Nutzer 2026-08-29). */}
-          <span className="w-full text-body-2xs font-semibold text-fg-secondary sm:ml-auto sm:w-auto">{count}</span>
-        </div>
-        <p className="mt-0.5 text-body-2xs text-fg-secondary">{sub}</p>
-      </div>
+    <>
       {/* Spaltenkoepfe: sie trennen "Einordnung" (greift die Pflicht?) von
           "Ihr Stand" (wie weit sind Sie?) — zwei Fragen, zwei Spalten. */}
       <div className="hidden grid-cols-[84px_minmax(0,1fr)_132px_116px_120px] gap-4 border-b border-stroke-subtle px-5 py-2 text-[9.5px] font-semibold uppercase tracking-[0.08em] text-fg-tertiary sm:grid">
@@ -288,7 +285,7 @@ function GroupCard({ testId, label, sub, count, rows, entered, offset, taskOf, s
               </p>
               {/* "Likely" allein erklaert nichts: daneben steht, was noch
                   entscheidet (Beta-Feedback EPR A2). */}
-              {r.clarify && <p data-testid="snapshot-clarify" className="mt-1 text-body-2xs text-fg-secondary">{r.clarify}</p>}
+              {!(r.status && (r.status.hints.length > 0 || r.status.open.length > 0)) && r.clarify && <p data-testid="snapshot-clarify" className="mt-1 text-body-2xs text-fg-secondary">{r.clarify}</p>}
               {r.note && <p className="mt-1 text-body-2xs text-fg-secondary">{r.note}</p>}
             </div>
             <GeltungCell state={r.state} planned={r.planned} entered={entered} index={offset + i} />
@@ -302,12 +299,100 @@ function GroupCard({ testId, label, sub, count, rows, entered, offset, taskOf, s
               )}
             </div>
             <div className="hidden justify-end text-right sm:flex">
-              <span className="text-[10.5px] text-fg-tertiary">{fristText(r)}</span>
+              <span data-testid="snapshot-due" className="text-[10.5px] text-fg-tertiary">{fristText(r)}</span>
             </div>
+            {/* Die Einordnung in Worten laeuft ueber die volle Zeilenbreite:
+                in der Titelspalte braeche sie nach drei Woertern um. */}
+            {r.status && (r.status.hints.length > 0 || r.status.open.length > 0) && (
+              <div data-testid="snapshot-clarify" className="col-span-2 -mt-1.5 grid gap-1 border-l-2 border-stroke-subtle pl-3 text-body-2xs leading-relaxed text-fg-secondary sm:col-span-4 sm:col-start-2">
+                {r.status.hints.length > 0 && (
+                  <p data-testid="snapshot-hints"><span className="font-semibold text-fg">{t('status.hints')}</span> {r.status.hints.join('; ')}.</p>
+                )}
+                {r.status.open.length > 0 && (
+                  <p data-testid="snapshot-open"><span className="font-semibold text-fg">{t(r.status.question ? 'status.openQuestion' : 'status.missing')}</span> {r.status.open.join('; ')}.</p>
+                )}
+                {r.status.next && <p data-testid="snapshot-next"><span className="font-semibold text-fg">{t('status.next')}</span> {r.status.next}</p>}
+              </div>
+            )}
           </div>
           );
         })}
       </div>
+    </>
+  );
+}
+
+type GroupProps = Omit<RowsProps, 'rows' | 'offset'> & { offsetOf: (key: SectionKey) => number };
+
+/** "Ihre Auswahl": heutige und geplante Massnahmen in einer Karte, die
+ *  geplanten auf dem Gradient darunter — wie in der Gastansicht. */
+function ChosenCard({ current, planned, countOf, offsetOf, ...rest }: GroupProps & {
+  current: SnapshotRow[]; planned: SnapshotRow[]; countOf: (key: SectionKey) => string;
+}) {
+  const { t } = useTranslation('results');
+  const head = (key: 'current' | 'planned') => (
+    <div className="px-5 pb-3 pt-4">
+      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+        <h3 className="m-0 whitespace-nowrap text-body-sm font-extrabold text-fg">{t(`sections.${key}.title`)}</h3>
+        <span className="w-full text-body-2xs font-semibold text-fg-secondary sm:ml-auto sm:w-auto">{countOf(key)}</span>
+      </div>
+      <p className="mt-0.5 text-body-2xs text-fg-secondary">{t(`sections.${key}.sub`)}</p>
+    </div>
+  );
+  return (
+    // Kein overflow-hidden auf der Karte: das Zustands-Menue des Chips ragt
+    // ueber die Kartenkante hinaus. Kopf und Schlussblock runden selbst.
+    <section className={CARD} data-testid="snapshot-section-chosen">
+      <div className="rounded-t-xl bg-surface-secondary px-5 py-3.5">
+        <h2 className="m-0 flex items-center gap-2.5">
+          <span className="font-copy text-[1.125rem] font-bold leading-tight text-fg">{t('sections.chosen.title')}</span>
+          <span className="rounded-full bg-brand-light px-2 py-0.5 text-body-3xs font-semibold text-fg-brand">{current.length + planned.length}</span>
+        </h2>
+        <p className="mt-0.5 text-body-2xs text-fg-secondary">{t('sections.chosen.sub')}</p>
+      </div>
+      {current.length > 0 && (
+        <div data-testid="snapshot-section-current" className="border-t border-stroke-subtle">
+          {head('current')}
+          <SectionRows rows={current} offset={offsetOf('current')} {...rest} />
+        </div>
+      )}
+      {planned.length > 0 && (
+        <div data-testid="snapshot-section-planned" className={`rounded-b-xl border-t border-stroke-subtle ${PLANNED_SURFACE}`}>
+          {head('planned')}
+          <SectionRows rows={planned} offset={offsetOf('planned')} {...rest} />
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Ein Abschnitt ausserhalb der Auswahl: zugeklappt, mit Zahl im Kopf — wie
+ *  in der Gastansicht. */
+function FoldCard({ section, rows, count, defaultOpen, offsetOf, ...rest }: GroupProps & {
+  section: SectionKey; rows: SnapshotRow[]; count: string; defaultOpen: boolean;
+}) {
+  const { t } = useTranslation('results');
+  const [open, setOpen] = useState(defaultOpen);
+  const bodyId = useId();
+  return (
+    <section className={CARD} data-testid={`snapshot-section-${section}`}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={bodyId}
+        onClick={() => setOpen((v) => !v)}
+        className={'flex w-full items-start gap-3 bg-surface-secondary px-5 py-3.5 text-left ' + (open ? 'rounded-t-xl border-b border-stroke-subtle' : 'rounded-xl')}
+      >
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+            <span className="whitespace-nowrap text-body-sm font-extrabold text-fg">{t(`sections.${section}.title`)}</span>
+            <span className="w-full text-body-2xs font-semibold text-fg-secondary sm:ml-auto sm:w-auto">{count}</span>
+          </span>
+          <span className="mt-0.5 block text-body-2xs text-fg-secondary">{t(`sections.${section}.sub`)}</span>
+        </span>
+        <ChevronDown size={16} aria-hidden className={'mt-0.5 shrink-0 text-fg-tertiary transition-transform ' + (open ? 'rotate-180' : '')} />
+      </button>
+      {open && <div id={bodyId}><SectionRows rows={rows} offset={offsetOf(section)} {...rest} /></div>}
     </section>
   );
 }
@@ -539,22 +624,26 @@ export function SessionSnapshot({
                     <span className="font-semibold text-fg">{t('snapshot.col.status')}:</span> {t('snapshot.legend.status')}
                   </p>
                 )}
-                {groups.map((g, gi) => (
-                  <GroupCard
-                    key={g.key}
-                    testId={`snapshot-section-${g.key}`}
-                    label={t(`sections.${g.key}.title`)}
-                    sub={t(`sections.${g.key}.sub`)}
-                    count={groupCount(g)}
-                    rows={g.items}
-                    entered={entered}
-                    offset={groups.slice(0, gi).reduce((n, x) => n + x.items.length, 0)}
-                    taskOf={taskable ? taskOf : null}
-                    statusRowOf={statusRowOf}
-                    onSetTask={setTask}
-                    busyId={taskBusy}
-                  />
-                ))}
+                {(() => {
+                  const of = (k: SectionKey) => groups.find((g) => g.key === k)?.items ?? [];
+                  const offsetOf = (k: SectionKey) => {
+                    const i = groups.findIndex((g) => g.key === k);
+                    return groups.slice(0, Math.max(0, i)).reduce((n, x) => n + x.items.length, 0);
+                  };
+                  const countOf = (k: SectionKey) => { const g = groups.find((x) => x.key === k); return g ? groupCount(g) : ''; };
+                  const shared = { entered, offsetOf, taskOf: taskable ? taskOf : null, statusRowOf, onSetTask: setTask, busyId: taskBusy };
+                  const hasChosen = of('current').length + of('planned').length > 0;
+                  const rest = groups.filter((g) => g.key !== 'current' && g.key !== 'planned');
+                  return (
+                    <>
+                      {hasChosen && <ChosenCard current={of('current')} planned={of('planned')} countOf={countOf} {...shared} />}
+                      {/* Ohne gewaehlte Leistung steht der erste Abschnitt offen. */}
+                      {rest.map((g, i) => (
+                        <FoldCard key={g.key} section={g.key} rows={g.items} count={groupCount(g)} defaultOpen={!hasChosen && i === 0} {...shared} />
+                      ))}
+                    </>
+                  );
+                })()}
                 {rowsBottom}
               </motion.div>
 
