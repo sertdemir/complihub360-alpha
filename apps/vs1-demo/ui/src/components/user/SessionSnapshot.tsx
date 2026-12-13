@@ -1,5 +1,5 @@
 import { PAGE_TITLE } from '../ui/PageHeader';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useContext, useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, MotionConfig, type Variants } from 'framer-motion';
@@ -11,7 +11,7 @@ import { duplicateSession } from '../../api/sessions';
 import { fetchObligationStatus, setObligationStatus, type ObligationStatus, type ObligationStatusRow } from '../../api/obligations';
 import type { AnonProvider } from '../../api/search';
 import type { Priority } from '../../lib/priority';
-import { PLANNED_SURFACE, PriorityChip, type RowStatusParts } from '../results/ObligationClusters';
+import { PLANNED_SURFACE, PriorityChip, SelectionBasisContext, chosenCopy, type RowStatusParts } from '../results/ObligationClusters';
 import { SECTION_ORDER, type SectionKey } from '../../lib/riskMapSections';
 import { USER_STAGE } from './stage';
 
@@ -330,13 +330,14 @@ function ChosenCard({ current, planned, countOf, offsetOf, ...rest }: GroupProps
   current: SnapshotRow[]; planned: SnapshotRow[]; countOf: (key: SectionKey) => string;
 }) {
   const { t } = useTranslation('results');
+  const copy = chosenCopy(useContext(SelectionBasisContext));
   const head = (key: 'current' | 'planned') => (
     <div className="px-5 pb-3 pt-4">
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
         <h3 className="m-0 whitespace-nowrap text-body-sm font-extrabold text-fg">{t(`sections.${key}.title`)}</h3>
         <span className="w-full text-body-2xs font-semibold text-fg-secondary sm:ml-auto sm:w-auto">{countOf(key)}</span>
       </div>
-      <p className="mt-0.5 text-body-2xs text-fg-secondary">{t(`sections.${key}.sub`)}</p>
+      <p className="mt-0.5 text-body-2xs text-fg-secondary">{t(key === 'current' ? copy.currentSub : `sections.${key}.sub`)}</p>
     </div>
   );
   return (
@@ -345,10 +346,10 @@ function ChosenCard({ current, planned, countOf, offsetOf, ...rest }: GroupProps
     <section className={CARD} data-testid="snapshot-section-chosen">
       <div className="rounded-t-xl bg-surface-secondary px-5 py-3.5">
         <h2 className="m-0 flex items-center gap-2.5">
-          <span className="font-copy text-[1.125rem] font-bold leading-tight text-fg">{t('sections.chosen.title')}</span>
+          <span className="font-copy text-[1.125rem] font-bold leading-tight text-fg">{t(copy.title)}</span>
           <span className="rounded-full bg-brand-light px-2 py-0.5 text-body-3xs font-semibold text-fg-brand">{current.length + planned.length}</span>
         </h2>
-        <p className="mt-0.5 text-body-2xs text-fg-secondary">{t('sections.chosen.sub')}</p>
+        <p className="mt-0.5 text-body-2xs text-fg-secondary">{t(copy.sub)}</p>
       </div>
       {current.length > 0 && (
         <div data-testid="snapshot-section-current" className="border-t border-stroke-subtle">

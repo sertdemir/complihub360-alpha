@@ -101,6 +101,28 @@ paths:
                       `match_tier` und `price_range`. Die Oberflaeche zeigt sie
                       getrennt und sagt, dass sie das Angefragte nicht abdecken.
                   laws: { type: array, items: { type: object } }
+                  laws_basis:
+                    type: string
+                    enum: [areas, answers]
+                    description: >-
+                      Worauf `laws` beruht. `areas`: der Nutzer hat Bereiche gewaehlt.
+                      `answers`: er hat keinen gewaehlt ("I'm not sure what I need");
+                      `laws` enthaelt dann nur Zeilen, auf die eine seiner Antworten
+                      deutet. Das ist keine Aussage darueber, ob eine weggelassene
+                      Pflicht gilt.
+                  laws_held_back:
+                    type: integer
+                    description: >-
+                      Nur bei `laws_basis` = `answers` groesser 0 — Zahl der
+                      weggelassenen allgemeinen Zeilen.
+                  laws_held_back_in:
+                    type: array
+                    description: Die weggelassenen Zeilen mit ID und Bereich, damit die Oberflaeche genau diese Bereiche anbieten kann.
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        domain: { type: string }
                   laws_status:
                     type: string
                     enum: [ok, failed]

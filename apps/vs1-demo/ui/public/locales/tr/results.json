@@ -727,6 +727,11 @@
     "chosen": {
       "title": "Seçtikleriniz",
       "sub": "Seçtiğiniz alanlar: önce bugün geçerli olanlar, ardından planlanan bir başlangıçtan önce hazır olması gerekenler."
+    },
+    "fromAnswers": {
+      "title": "Yanıtlarınızdan çıkanlar",
+      "sub": "Bir alan seçmediniz. Bu adımlar bize bildirdiklerinizden çıkıyor: önce bugün geçerli olanlar, ardından planlanan bir başlangıçtan önce hazır olması gerekenler.",
+      "currentSub": "Yanıtlarınıza göre, bugünkü faaliyetiniz için geçerli olanlar."
     }
   },
   "classification": {
@@ -935,7 +940,11 @@
   "addArea": {
     "title": "Seçiminize bir alan ekleyin",
     "sub": "Bu alanlar seçiminizin dışında. Birinde destek isterseniz alanı seçiminize ekleyip sorularını yanıtlayın. Bu isteğe bağlıdır; bir yükümlülüğün geçerli olup olmadığı buna bağlı değildir.",
-    "add": "{{area}} alanını ekle"
+    "add": "{{area}} alanını ekle",
+    "fromAnswers": {
+      "title": "Başka bir alana bakın",
+      "sub": "Bir alan seçmediniz; bu yüzden yalnızca yanıtlarınızın işaret ettiklerini gösteriyoruz. Başka bir alan sizi ilgilendiriyor olabilirse onu ekleyip sorularını yanıtlayın. Bu isteğe bağlıdır; bir yükümlülüğün geçerli olup olmadığı buna bağlı değildir."
+    }
   },
   "status": {
     "hints": "Buna işaret eden:",

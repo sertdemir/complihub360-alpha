@@ -201,6 +201,15 @@ export interface SearchResult {
    *  gefragte Pruefumfang, heutige Laender ausserhalb davon, Lager mit
    *  eigenem Status. Fehlt bei aelteren Antworten. */
   assessment?: AssessmentRecord;
+  /** Worauf die Zeilen beruhen: 'areas' = der Nutzer hat Bereiche gewaehlt;
+   *  'answers' = er hat keinen gewaehlt ("I'm not sure what I need"), und
+   *  die Karte zeigt nur, worauf seine Antworten deuten (Fachpruefung,
+   *  12.12.2026). Fehlt bei aelteren Antworten — dann gilt 'areas'. */
+  laws_basis?: 'areas' | 'answers';
+  /** Nur bei 'answers': wie viele allgemeine Zeilen weggelassen wurden und
+   *  aus welchen Bereichen — damit die Karte genau diese anbieten kann. */
+  laws_held_back?: number;
+  laws_held_back_in?: { id: string; domain: string }[];
   /** 'failed': die Engine hat nicht gerechnet — `laws` ist leer, weil nichts
    *  geprueft wurde, nicht weil nichts gilt. Fehlt das Feld (aeltere Antwort),
    *  gilt 'ok'. Gelesen wird es ueber `lawsOf`, nicht direkt. */

@@ -9,15 +9,18 @@ import { SLUG_TO_I18N } from '../../lib/requestContext';
 // fuegt einen Bereich still hinzu, und die Copy macht aus dem Angebot keine
 // Pflicht ("We do not create needs. We identify them.").
 
-export function AddAreas({ areas, onAdd }: { areas: string[]; onAdd: (area: string) => void }) {
+// `basis: 'answers'`: der Nutzer hat keinen Bereich gewaehlt. Dann stehen hier
+// die Bereiche, aus denen allgemeine Zeilen weggelassen wurden — mit eigenem
+// Text, denn "ausserhalb Ihrer Auswahl" gibt es ohne Auswahl nicht.
+export function AddAreas({ areas, onAdd, basis = 'areas' }: { areas: string[]; onAdd: (area: string) => void; basis?: 'areas' | 'answers' }) {
   // userws traegt die Bereichsnamen.
   const { t } = useTranslation(['results', 'userws']);
   if (areas.length === 0) return null;
   const areaName = (slug: string) => (SLUG_TO_I18N[slug] ? t(`userws:domain.${SLUG_TO_I18N[slug]}`) : slug);
   return (
-    <section className="rounded-xl border border-dashed border-stroke px-[18px] py-4" data-testid="add-areas">
-      <h2 className="text-body-sm font-bold text-fg">{t('addArea.title')}</h2>
-      <p className="mt-1 max-w-[68ch] text-body-xs leading-relaxed text-fg-secondary">{t('addArea.sub')}</p>
+    <section className="rounded-xl border border-dashed border-stroke px-[18px] py-4" data-testid="add-areas" data-basis={basis}>
+      <h2 className="text-body-sm font-bold text-fg">{t(basis === 'answers' ? 'addArea.fromAnswers.title' : 'addArea.title')}</h2>
+      <p className="mt-1 max-w-[68ch] text-body-xs leading-relaxed text-fg-secondary">{t(basis === 'answers' ? 'addArea.fromAnswers.sub' : 'addArea.sub')}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {areas.map((a) => (
           <button
