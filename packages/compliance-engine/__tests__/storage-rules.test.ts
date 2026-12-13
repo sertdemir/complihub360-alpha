@@ -557,7 +557,9 @@ describe('drafts of 2026-12-11 · stock and customs', () => {
       // Ein allgemeiner HS-Code zaehlt als "teilweise" (Fassung 4).
       expect(rule(id).required_inputs!.find((i) => i.key === 'classified')!.options[1].label_en, id).toContain('only a general HS code');
     }
-    expect(rule('de-customs-classification-stock').source.provision).toMatch(/Annex B \(https:\/\/eur-lex\.europa\.eu\S+; not read at the source\)/);
+    expect(rule('de-customs-classification-stock').source.provision).toMatch(/Annex B \(https:\/\/eur-lex\.europa\.eu\S+; checked by the reviewer in the official version; not retrievable by us\)/);
+    // Fassung 6: der HS-Satz der GB-Frage traegt die an der Quelle gelesene HMRC-Seite.
+    expect(check('uk-commodity-code-stock', { stock_part: 'gb', goods_route: 'imported', classified: 'partly' })!.note).toMatchObject({ id: 'hs-basis', source: { url: 'https://www.gov.uk/guidance/finding-commodity-codes-for-imports-or-exports' } });
     // Der Hinweis zum HS traegt die an der Quelle gelesene Seite der Kommission.
     expect(check('de-customs-classification-stock', { goods_route: 'imported', classified: 'partly' })!.note).toMatchObject({ id: 'hs-basis' });
   });
@@ -580,6 +582,8 @@ describe('drafts of 2026-12-11 · stock and customs', () => {
     }
     expect(uk({ outbound: 'export' })!.source.url).toBe('https://www.gov.uk/guidance/making-a-full-export-declaration');
     expect(uk({ outbound: 'transit' })!.note).toMatchObject({ id: 'transit' });
+    // Liegt auch Bestand in Nordirland, geht dieser Hinweis vor.
+    expect(check('uk-export-transit-stock', { stock_part: 'both', outbound: 'transit' })!.note).toMatchObject({ id: 'northern-ireland-too' });
     // Wer nichts einfuehrt, behaelt die Ausfuhr-Zeile.
     const rows = checks(usSeller({ ruleInputs: { 'shared.de-goods-route': 'domestic', 'de-export-transit-stock.outbound': 'export' } }), asReleased).filter((c) => c.includes('@DE'));
     expect(rows).toContain('de-export-transit-stock@DE:planned:likely');
@@ -670,7 +674,15 @@ describe('drafts of 2026-12-11 · stock and customs', () => {
     // Was am 13.12.2026 nicht abrufbar war, steht als nicht gelesen im Protokoll.
     expect(rule('de-intrastat-stock').source.note).toContain('§ 14 und § 9 AHStatG am 13.12.2026 nicht abrufbar');
     expect(rule('de-eori-stock').source.note).toContain('nicht gelesen');
-    expect(rule('de-eori-stock').exceptions!.find((e) => e.id === 'may-declare-open')!.provision).toBe('Article 170(2) and (3) (not read at the source)');
+    expect(rule('de-eori-stock').exceptions!.find((e) => e.id === 'may-declare-open')!.provision).toBe('Article 170(2) and (3) (checked by the reviewer in the official version; not retrievable by us)');
+    // Fassung 6: Wortlaut der zwei Rueckfragen nach der Vorgabe der Pruefung, Antworten Ja / Nein / Nicht sicher.
+    const q = (key: string) => rule('de-eori-stock').required_inputs!.find((i) => i.key === key)!;
+    expect(q('may_declare').question_en).toBe('Is it settled for this goods route that your business may lodge the customs declaration itself, or through a direct representative in its name?');
+    expect(q('procedure_needs_eori').question_en).toBe('Does your business need its own EU EORI number for this specific customs procedure?');
+    for (const key of ['may_declare', 'procedure_needs_eori']) expect(q(key).options.map((o) => o.value), key).toEqual(['yes', 'no', 'not_sure']);
+    // Der Verfahrensinhaber wird genannt, die Rolle aber nicht aus dem Warenweg abgeleitet.
+    expect(rule('de-export-transit-stock').exceptions!.find((e) => e.id === 'transit')!.text_en).toContain('The goods route alone does not say that this is you');
+    expect(rule('de-intrastat-stock').source.note).toContain('an der amtlichen Fassung geprueft');
     // Fassung 5: Links zu den Einzelnormen stehen im Entwurf; gelesen sind sie nicht.
     expect(rule('de-intrastat-stock').source.provision).toContain('https://www.gesetze-im-internet.de/ahstatg/__14.html');
     expect(rule('de-intrastat-stock').source.provision).toContain('https://www.gesetze-im-internet.de/ahstatg/__9.html');
