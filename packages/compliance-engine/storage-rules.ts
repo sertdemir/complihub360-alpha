@@ -84,6 +84,17 @@ export interface RequiredInput {
   /** Der Satz des offenen Checks, wenn genau diese Angabe fehlt. Ohne ihn
    *  steht der allgemeine Erklaerungstext da. */
   open_text_en?: string;
+  /** Dieselbe Frage in mehreren Regeln (z. B. Grossbritannien oder
+   *  Nordirland): Die Antwort liegt dann unter `shared.<name>` statt unter
+   *  `<regel-id>.<key>`, und der Wizard stellt sie nur einmal. Frage und
+   *  Optionen muessen in allen Regeln gleich lauten. */
+  shared_as?: string;
+}
+
+/** Der Schluessel einer Zusatzangabe in `details.ruleInputs`. */
+export function storageInputId(rule: StorageRule, key: string): string {
+  const shared = rule.required_inputs?.find((i) => i.key === key)?.shared_as;
+  return shared ? `shared.${shared}` : `${rule.id}.${key}`;
 }
 
 /** Eine amtliche Quelle: Behoerde, Titel, direkter Link, Fundstelle, Stand. */
@@ -256,21 +267,30 @@ export const DE_VAT_LOCAL_STOCK: StorageRule = {
   review: { status: 'released', reviewer: 'REV-001', reviewed_on: '2026-11-28' },
 };
 
-// ─── ENTWUERFE zum Beta-Feedback vom 11.12.2026, zweite Fassung (13.12.2026) ──
+// ─── ENTWUERFE zum Beta-Feedback vom 11.12.2026, dritte Fassung (13.12.2026) ──
 // Lager und Zoll: UK-Lagerpruefung (Direktverkauf und Marktplatz getrennt),
-// EORI, Warentarifnummer und Intrastat als eigene Zeilen je Land. ALLE SIEBEN
-// SIND ENTWUERFE: Sie wirken weder auf der Risk Map noch im Wizard, bis die
-// pruefende Person sie mit Kennung und Datum freigibt. Wortlaut, Ausloeser,
-// offene Frage und Fundstelle stehen zur Pruefung in
-// docs/wizard/lager-und-zoll-regelentwuerfe-2026-12-13.md.
+// EORI, Warentarifnummer, Ausfuhr und Transit sowie Intrastat als eigene
+// Zeilen je Land. ALLE NEUN SIND ENTWUERFE: Sie wirken weder auf der Risk Map
+// noch im Wizard, bis die pruefende Person sie mit Kennung und Datum freigibt.
+// Wortlaut, Ausloeser, offene Frage und Fundstelle stehen zur Pruefung in
+// docs/wizard/lager-und-zoll-regelentwuerfe-fassung-3-2026-12-13.md.
 //
-// Die zweite Fassung folgt der Rueckmeldung der Mitgruenderin vom 12.12.2026:
-//   * UK-Umsatzsteuer: Direktverkauf und Marktplatz sind zwei Regeln; wer
-//     beide Kanaele nutzt, bekommt beide Zeilen.
-//   * EORI und Warennummer: Der Lagerort allein loest nichts aus. Erst der
-//     Warenweg, dann die Rolle bei der Zollanmeldung. Ohne Einfuhr entfaellt
-//     nur diese Einfuhr-Zeile — ueber Ausfuhr oder Transit sagt sie nichts.
-//   * Intrastat: Richtung und Warenwert, nicht Umsatz; Schwellen je Richtung.
+// Die dritte Fassung folgt der Rueckmeldung der Mitgruenderin vom 13.12.2026:
+//   * EORI: vier Rollen je Warenweg (selbst, direkte Vertretung, indirekte
+//     Vertretung, Eigenimport eines anderen). Nur der Eigenimport eines
+//     anderen laesst die Zeile entfallen. Indirekte Vertretung bleibt offen.
+//     Eine vorhandene, passende EORI erzeugt keinen Registrierungsbedarf.
+//   * Nordirland: bei EORI, Warennummer und beiden Umsatzsteuer-Zeilen
+//     "noch nicht geprueft" statt der Logik fuer Grossbritannien.
+//   * Warennummer: "vorhanden" heisst fuer diesen Markt und diese Anmeldung.
+//   * Intrastat: Schwellen je Richtung und Kalenderjahr; eine offene Richtung
+//     verdeckt die geklaerte nicht; wer auskunftspflichtig ist, bleibt offen.
+//   * Ausfuhr und Transit: eigene Pruefungen. "Keine Einfuhr" schliesst nur
+//     die Einfuhr-Zeile.
+//   * UK-Umsatzsteuer: Antrag auf Befreiung bei ausschliesslich
+//     nullbesteuerten Waren als Moeglichkeit; Geschaeftskunden mit
+//     UK-USt-Nummer am Marktplatz getrennt; Einfuhrabgaben werden nicht aus
+//     Lagerort oder Vertriebsweg zugeordnet.
 //
 // Gemeinsam: Keine der Zoll-Regeln fuehrt `applies_when`. Lagerung allein
 // begruendet nie eine Pflicht; "likely" ist die Obergrenze, und ein Plan
@@ -286,24 +306,69 @@ const routeOptions = (inside: string, outside: string): RequiredInput['options']
 ];
 const ROUTE_CROSSES: Condition = { fact: 'input:goods_route', in: ['imported', 'both'] };
 
-/** Die Rolle bei der Zollanmeldung. Ein Dienstleister kann im Namen des
- *  Unternehmens handeln oder im eigenen Namen — das entscheidet, wer eine
- *  EORI-Nummer braucht (Zollkodex Art. 18: direkte und indirekte Vertretung). */
+/** Die Rolle bei der Zollanmeldung: vier Faelle je Warenweg (Rueckmeldung vom
+ *  13.12.2026). Direkte Vertretung = im Namen und fuer Rechnung des
+ *  Unternehmens; indirekte = im eigenen Namen des Vertreters, fuer Rechnung
+ *  des Unternehmens (Zollkodex Art. 18). */
 const DECLARANT_OPTIONS: RequiredInput['options'] = [
-  { value: 'own_name', label_en: 'We lodge it ourselves, in our own name' },
-  { value: 'in_our_name', label_en: 'A provider lodges it in our name or on our behalf' },
+  { value: 'own_name', label_en: 'We lodge it ourselves' },
+  { value: 'direct', label_en: 'A representative lodges it in our name and on our behalf (direct representation)' },
+  { value: 'indirect', label_en: 'A representative lodges it in their own name, but on our behalf (indirect representation)' },
   { value: 'other_importer', label_en: 'Someone else imports in their own name and for their own account; we buy the goods after import' },
   { value: 'provider_unclear', label_en: 'A provider handles it; we don’t know in whose name' },
   { value: 'not_sure', label_en: 'Not sure' },
 ];
-const CLASSIFIED_OPTIONS: RequiredInput['options'] = [
-  { value: 'yes', label_en: 'Yes, for all of them' },
-  { value: 'partly', label_en: 'For some of them' },
+const YES_NO: RequiredInput['options'] = [
+  { value: 'yes', label_en: 'Yes' },
+  { value: 'no', label_en: 'No' },
+  { value: 'not_sure', label_en: 'Not sure' },
+];
+const classifiedOptions = (tariff: string): RequiredInput['options'] => [
+  { value: 'yes', label_en: `Yes, for every product, in the ${tariff}` },
+  { value: 'partly', label_en: 'For some of them, or only from another market’s tariff' },
   { value: 'no', label_en: 'Not yet' },
   { value: 'not_sure', label_en: 'Not sure' },
 ];
 /** Vertriebswege ohne Marktplatz: eigener Shop, Direktvertrieb, Laeden. */
 const DIRECT_CHANNELS = ['own-site', 'direct', 'stores'];
+
+/** Grossbritannien oder Nordirland — eine Frage fuer alle UK-Regeln
+ *  (`shared_as`), damit der Wizard sie nur einmal stellt. */
+const UK_STOCK_PART: RequiredInput = {
+  key: 'stock_part',
+  shared_as: 'uk-stock-part',
+  question_en: 'Where in the UK is, or will be, your stock?',
+  options: [
+    { value: 'gb', label_en: 'Great Britain (England, Scotland or Wales)' },
+    { value: 'ni', label_en: 'Northern Ireland' },
+    { value: 'both', label_en: 'Both' },
+    { value: 'not_sure', label_en: 'Not sure' },
+  ],
+  open_text_en: 'Confirm whether your UK stock is in Great Britain or in Northern Ireland. Different rules apply.',
+};
+const IN_GB: Condition = { fact: 'input:stock_part', in: ['gb', 'both'] };
+const partExceptions = (topic: string): RuleException[] => [
+  { id: 'part-unknown', when: [{ fact: 'input:stock_part', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether your UK stock is in Great Britain or in Northern Ireland. Different rules apply.' },
+  { id: 'northern-ireland-only', when: [{ fact: 'input:stock_part', is: 'ni' }], effect: 'open', text_en: `Your stock is in Northern Ireland. Different rules apply there for ${topic}. We have not assessed this yet.` },
+];
+const NI_TOO = (topic: string): RuleException => (
+  { id: 'northern-ireland-too', when: [{ fact: 'input:stock_part', is: 'both' }], effect: 'note', text_en: `This covers Great Britain. Your stock in Northern Ireland follows different rules for ${topic}, which we have not assessed yet.` }
+);
+const UK_GOODS_ROUTE: RequiredInput = {
+  key: 'goods_route',
+  shared_as: 'uk-goods-route',
+  question_en: 'How do the goods reach your stock in Great Britain?',
+  options: routeOptions('inside Great Britain', 'outside Great Britain'),
+  ask_when: [IN_GB],
+  open_text_en: 'Confirm how the goods reach your stock in Great Britain.',
+};
+const DE_GOODS_ROUTE: RequiredInput = {
+  key: 'goods_route',
+  shared_as: 'de-goods-route',
+  question_en: 'How do the goods reach your stock in Germany?',
+  options: routeOptions('inside the EU', 'outside the EU'),
+  open_text_en: 'Confirm how the goods reach your stock in Germany.',
+};
 
 const HMRC_MARKETPLACES: RuleSource = {
   authority: 'HM Revenue & Customs',
@@ -315,18 +380,40 @@ const HMRC_MARKETPLACES: RuleSource = {
   last_checked: '2026-12-13',
   note: 'An der Quelle gelesen am 13.12.2026 (Seitenstand 13.05.2022).',
 };
+const HMRC_REPRESENTATION: RuleSource = {
+  authority: 'HM Revenue & Customs',
+  title: 'Check what you need to consider before getting someone to deal with customs for you',
+  url: 'https://www.gov.uk/guidance/check-what-you-need-to-consider-before-getting-someone-to-deal-with-customs-for-you',
+  provision: 'Sections “Get someone to act directly” and “Get someone to act indirectly”',
+  kind: 'official_guidance',
+  legal_status_as_of: '2024-08-21',
+  last_checked: '2026-12-13',
+  note: 'An der Quelle gelesen am 13.12.2026 (Seitenstand 21.08.2024). Dort: "If you’re not established in the UK and import goods into Great Britain you can only ask someone to act indirectly on your behalf."',
+};
+const HMRC_EORI_WHO: RuleSource = {
+  authority: 'HM Revenue & Customs',
+  title: 'Who should register for an EORI number',
+  url: 'https://www.gov.uk/guidance/economic-operators-registration-and-identification-eori/who-should-register-for-an-eori-number',
+  provision: 'Whole page; closing paragraphs on businesses not eligible to register',
+  kind: 'official_guidance',
+  legal_status_as_of: '',
+  last_checked: '2026-12-13',
+  note: 'An der Quelle gelesen am 13.12.2026; die Seite nennt kein Datum, der Stand ist deshalb leer. Dort: Wer nicht im UK niedergelassen ist, kann sich nur fuer bestimmte Zwecke registrieren (u. a. Transit, voruebergehende Verwendung); sonst "you can continue to move goods providing you use an indirect representative". Das steht in Spannung zur Seite "Get an EORI number" — offener Punkt fuer die Pruefung.',
+};
 
-/** UK: Umsatzsteuer beim DIREKTVERKAUF aus Bestand im Vereinigten Koenigreich.
- *  Entscheidend ist, wo die Ware zum Zeitpunkt des Verkaufs liegt. Quelle an
- *  der Quelle gelesen (11. und 13.12.2026): "If you are an overseas seller who
- *  owns goods of any value that are located in the UK at the point of sale you
- *  must register and account for VAT on any sales you make directly to
- *  customers". Dazu VAT Act 1994, Schedule 1A, ohne Umsatzschwelle (gelesen
- *  11.12.2026). Nicht abgebildet: die Befreiung fuer ausschliesslich
- *  nullbesteuerte Waren. */
+/** UK: Umsatzsteuer beim DIREKTVERKAUF aus Bestand in Grossbritannien.
+ *  Entscheidend ist, wo die Ware zum Zeitpunkt des Verkaufs liegt. Quelle
+ *  gelesen (11. und 13.12.2026): "If you are an overseas seller who owns goods
+ *  of any value that are located in the UK at the point of sale you must
+ *  register and account for VAT on any sales you make directly to customers in
+ *  Great Britain or Northern Ireland." Dieselbe Seite: Wer nur nullbesteuerte
+ *  Waren liefert, kann die Befreiung von der Registrierung BEANTRAGEN — das
+ *  steht als Moeglichkeit im Text, nicht als automatische Befreiung.
+ *  Nordirland: Die Seite nennt Nordirland im selben Satz; die Mitgruenderin
+ *  will es getrennt behandelt sehen, deshalb "noch nicht geprueft". */
 export const UK_VAT_LOCAL_STOCK: StorageRule = {
   id: 'uk-vat-local-stock',
-  version: 2,
+  version: 3,
   jurisdiction: 'UK',
   applies_to: {
     phases: ['current', 'planned'],
@@ -338,21 +425,25 @@ export const UK_VAT_LOCAL_STOCK: StorageRule = {
     ],
   },
   required_inputs: [
+    UK_STOCK_PART,
     {
       key: 'ships_from_local_stock',
-      question_en: 'When a customer in the UK orders directly from you, are the goods already in the UK?',
+      question_en: 'When a customer in the UK orders directly from you, are the goods already in Great Britain?',
       options: [
         { value: 'already', label_en: 'Yes, we already sell from stock there' },
         { value: 'planned', label_en: 'Not yet, but we plan to' },
         { value: 'no', label_en: 'No, and we don’t plan to' },
         { value: 'not_sure', label_en: 'Not sure' },
       ],
-      open_text_en: 'Confirm whether the goods you sell directly are in the UK at the point of sale.',
+      ask_when: [IN_GB],
+      open_text_en: 'Confirm whether the goods you sell directly are in Great Britain at the point of sale.',
     },
   ],
   exceptions: [
-    { id: 'no-local-shipping', when: [{ fact: 'input:ships_from_local_stock', is: 'no' }], effect: 'no_check', text_en: 'The goods you sell directly to customers in the UK are not in the UK at the point of sale.' },
-    { id: 'shipping-route-unknown', when: [{ fact: 'input:ships_from_local_stock', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether the goods you sell directly are in the UK at the point of sale.' },
+    ...partExceptions('VAT'),
+    { id: 'no-local-shipping', when: [{ fact: 'input:ships_from_local_stock', is: 'no' }], effect: 'no_check', text_en: 'The goods you sell directly to customers in the UK are not in Great Britain at the point of sale.' },
+    { id: 'shipping-route-unknown', when: [{ fact: 'input:ships_from_local_stock', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether the goods you sell directly are in Great Britain at the point of sale.' },
+    NI_TOO('VAT'),
     // Wer auch ueber einen Marktplatz verkauft, bekommt dafuer die eigene Zeile.
     { id: 'marketplace', when: [{ fact: 'channels', includes: 'marketplaces' }], effect: 'note', text_en: 'This covers your direct sales. Your marketplace sales follow different rules and are assessed separately.', source: HMRC_MARKETPLACES },
   ],
@@ -362,10 +453,10 @@ export const UK_VAT_LOCAL_STOCK: StorageRule = {
   ],
   result: {
     area: 'tax-vat',
-    title_en: 'UK VAT registration for direct sales from stock in the UK',
-    explanation_en: 'Check your UK VAT registration when you sell goods directly to customers and the goods are already in the UK at the point of sale. For sellers without a UK establishment, no turnover threshold applies.',
+    title_en: 'UK VAT registration for direct sales from stock in Great Britain',
+    explanation_en: 'Check your UK VAT registration when you sell goods directly to customers and the goods are already in Great Britain at the point of sale. For sellers without a UK establishment, no turnover threshold applies. If everything you sell is zero-rated, you can apply to HMRC for exemption from registration; that is an application, not an automatic exemption.',
     texts_en: {
-      planned: 'You plan to hold stock in the UK. Before the first direct sale from that stock, check whether you need to register for UK VAT. For sellers without a UK establishment, no turnover threshold applies.',
+      planned: 'You plan to hold stock in Great Britain. Before the first direct sale from that stock, check whether you need to register for UK VAT. For sellers without a UK establishment, no turnover threshold applies. If everything you sell is zero-rated, you can apply to HMRC for exemption from registration; that is an application, not an automatic exemption.',
       unconfirmed: 'You named the UK as a storage location but have not confirmed it. If you sell directly from stock there, check your UK VAT registration requirements.',
     },
     priority: 'medium',
@@ -374,26 +465,26 @@ export const UK_VAT_LOCAL_STOCK: StorageRule = {
     authority: 'HM Revenue & Customs',
     title: 'VAT and overseas goods sold directly to customers in the UK',
     url: 'https://www.gov.uk/guidance/vat-and-overseas-goods-sold-directly-to-customers-in-the-uk',
-    provision: 'Section “Goods that are in the UK at the point of sale”',
+    provision: 'Sections “Goods that are in the UK at the point of sale” and “Overseas sellers making supplies of zero-rated goods”',
     kind: 'official_guidance',
     legal_status_as_of: '2022-05-13',
     last_checked: '2026-12-13',
-    note: 'An der Quelle gelesen am 11. und 13.12.2026 (Seitenstand 13.05.2022). Dazu VAT Notice 700/1, Abschnitt 9 (NETP, Stand 05.08.2026) und VAT Act 1994 Schedule 1A.',
+    note: 'An der Quelle gelesen am 11. und 13.12.2026 (Seitenstand 13.05.2022). Dazu VAT Notice 700/1, Abschnitt 9 (NETP, Stand 05.08.2026) und VAT Act 1994 Schedule 1A. Nordirland nennt die Seite im selben Satz wie Grossbritannien; es ist auf Wunsch der Pruefung getrennt und noch nicht bewertet.',
   },
   review: { status: 'draft' },
 };
 
-/** UK: Umsatzsteuer beim Verkauf UEBER EINEN MARKTPLATZ aus Bestand im
- *  Vereinigten Koenigreich. Quelle gelesen am 13.12.2026: Der Marktplatz
- *  rechnet die Umsatzsteuer auf Verkaeufe eines nicht im UK ansaessigen
- *  Verkaeufers ab; der Verkaeufer bleibt fuer Einfuhrumsatzsteuer und Zoll
- *  bei der Einfuhr zustaendig und kann sich registrieren oder die Befreiung
- *  beantragen. Bei Geschaeftskunden mit UK-USt-Nummer bleibt der Verkaeufer
- *  zustaendig. Deshalb ist "likely" die Obergrenze: ob eine Registrierung
- *  noetig ist, ist die offene Pruefung. */
+/** UK: Umsatzsteuer beim Verkauf UEBER EINEN MARKTPLATZ aus Bestand in
+ *  Grossbritannien. Quelle gelesen am 13.12.2026: Der Marktplatz rechnet die
+ *  Umsatzsteuer auf Verkaeufe eines nicht im UK ansaessigen Verkaeufers ab.
+ *  Bei Geschaeftskunden, die ihre UK-USt-Nummer angeben, bleibt der Verkaeufer
+ *  zustaendig und "must register for VAT if they are not already registered"
+ *  — deshalb eine eigene Frage. Wer Einfuhrumsatzsteuer und Zoll schuldet,
+ *  ordnet diese Zeile NICHT zu: das haengt daran, wer einfuehrt (eigene
+ *  Zeilen). "likely" bleibt die Obergrenze. */
 export const UK_VAT_MARKETPLACE_STOCK: StorageRule = {
   id: 'uk-vat-marketplace-stock',
-  version: 1,
+  version: 2,
   jurisdiction: 'UK',
   applies_to: {
     phases: ['current', 'planned'],
@@ -405,44 +496,65 @@ export const UK_VAT_MARKETPLACE_STOCK: StorageRule = {
     ],
   },
   required_inputs: [
+    UK_STOCK_PART,
     {
       key: 'marketplace_stock',
-      question_en: 'When a customer in the UK orders through a marketplace, are the goods already in the UK?',
+      question_en: 'When a customer in the UK orders through a marketplace, are the goods already in Great Britain?',
       options: [
         { value: 'already', label_en: 'Yes, they already are' },
         { value: 'planned', label_en: 'Not yet, but we plan to' },
         { value: 'no', label_en: 'No, and we don’t plan to' },
         { value: 'not_sure', label_en: 'Not sure' },
       ],
-      open_text_en: 'Confirm whether the goods you sell through a marketplace are in the UK at the point of sale.',
+      ask_when: [IN_GB],
+      open_text_en: 'Confirm whether the goods you sell through a marketplace are in Great Britain at the point of sale.',
+    },
+    {
+      key: 'b2b_vat_number',
+      question_en: 'Do business customers who give their UK VAT registration number buy from you through the marketplace?',
+      options: YES_NO,
+      ask_when: [IN_GB, { fact: 'input:marketplace_stock', in: ['already', 'planned'] }, { fact: 'customers', in: ['businesses', 'both'] }],
+      open_text_en: 'Confirm whether business customers who give their UK VAT registration number buy from you through the marketplace. For those sales the seller, not the marketplace, accounts for the VAT.',
     },
   ],
   exceptions: [
-    { id: 'no-marketplace-stock', when: [{ fact: 'input:marketplace_stock', is: 'no' }], effect: 'no_check', text_en: 'The goods you sell through a marketplace are not in the UK at the point of sale.' },
-    { id: 'marketplace-stock-unknown', when: [{ fact: 'input:marketplace_stock', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether the goods you sell through a marketplace are in the UK at the point of sale.' },
-    { id: 'business-customers', when: [{ fact: 'customers', in: ['businesses', 'both'] }], effect: 'note', text_en: 'For sales to UK VAT-registered business customers, the seller stays responsible for the VAT, not the marketplace.' },
+    ...partExceptions('VAT'),
+    { id: 'no-marketplace-stock', when: [{ fact: 'input:marketplace_stock', is: 'no' }], effect: 'no_check', text_en: 'The goods you sell through a marketplace are not in Great Britain at the point of sale.' },
+    { id: 'marketplace-stock-unknown', when: [{ fact: 'input:marketplace_stock', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether the goods you sell through a marketplace are in Great Britain at the point of sale.' },
+    // Die Bedingung zum Kundenkreis steht vorn: Wer nur an Verbraucher
+    // verkauft, wird nach Geschaeftskunden nicht gefragt.
+    { id: 'b2b-unknown', when: [{ fact: 'customers', in: ['businesses', 'both'] }, { fact: 'input:b2b_vat_number', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether business customers who give their UK VAT registration number buy from you through the marketplace. For those sales the seller, not the marketplace, accounts for the VAT.' },
+    { id: 'b2b-seller-accounts', when: [{ fact: 'customers', in: ['businesses', 'both'] }, { fact: 'input:b2b_vat_number', is: 'yes' }], effect: 'note', text_en: 'For sales to business customers who give their UK VAT registration number, you account for the VAT, not the marketplace. HMRC guidance says the seller must register for VAT for these sales if not already registered.' },
+    NI_TOO('VAT'),
   ],
   result: {
     area: 'tax-vat',
-    title_en: 'UK VAT for marketplace sales from stock in the UK',
-    explanation_en: 'For goods in the UK at the point of sale, the marketplace accounts for the VAT on sales by a seller without a UK establishment. You remain responsible for import VAT and customs duty when the goods first enter the UK. Check whether you need to register for UK VAT or can apply for exemption from registration.',
+    title_en: 'UK VAT for marketplace sales from stock in Great Britain',
+    explanation_en: 'For goods in Great Britain at the point of sale, the marketplace accounts for the VAT on sales to consumers by a seller without a UK establishment. Check whether you need to register for UK VAT; a seller who only makes these zero-rated supplies to the marketplace can register or apply to HMRC for exemption from registration. Who owes import VAT and customs duty when the goods first enter Great Britain depends on who imports them and is assessed separately.',
     texts_en: {
-      planned: 'You plan to sell through a marketplace from stock in the UK. The marketplace accounts for the VAT on those sales. Before you start, check who pays import VAT when the goods enter the UK and whether you need to register for UK VAT.',
+      planned: 'You plan to sell through a marketplace from stock in Great Britain. The marketplace accounts for the VAT on those sales to consumers. Before you start, check whether you need to register for UK VAT. Who owes import VAT and customs duty depends on who imports the goods and is assessed separately.',
       unconfirmed: 'You named the UK as a storage location but have not confirmed it. If you sell through a marketplace from stock there, check who accounts for the VAT and whether you need to register.',
     },
     priority: 'medium',
   },
-  source: HMRC_MARKETPLACES,
+  source: { ...HMRC_MARKETPLACES, provision: 'Sections “Goods that are in the UK at the point of sale” and “Goods sold to UK VAT-registered businesses”' },
   review: { status: 'draft' },
 };
 
-/** UK: EORI mit GB-Praefix. Der Lagerort allein loest die Zeile nicht aus:
- *  erst der Landesteil (Grossbritannien oder Nordirland), dann der Warenweg,
- *  dann die Rolle bei der Zollanmeldung. Quelle gelesen am 11. und 13.12.2026.
- *  Nordirland (XI-EORI) ist nicht abgebildet; die Zeile sagt das. */
+/** UK: EORI mit GB-Praefix bei der Einfuhr nach Grossbritannien. Reihenfolge:
+ *  Landesteil, Warenweg, vorhandene EORI, Rolle bei der Zollanmeldung.
+ *
+ *  BEFUND AN DER QUELLE (13.12.2026), der das Ergebnis praegt: HMRC schreibt,
+ *  ein nicht im UK niedergelassenes Unternehmen koenne fuer die Einfuhr nach
+ *  Grossbritannien nur einen INDIREKTEN Vertreter beauftragen, und wer sich
+ *  nicht registrieren kann, handle ueber einen indirekten Vertreter mit
+ *  eigener EORI weiter. Die Regel gilt nur fuer Unternehmen ohne Sitz im UK.
+ *  Deshalb leitet sie in keinem Fall "eigene EORI noetig" ab: jede Rolle
+ *  ausser dem Eigenimport eines anderen bleibt OFFEN und nennt, was zu
+ *  klaeren ist. Ob das so gewollt ist, entscheidet die Pruefung. */
 export const UK_EORI_STOCK: StorageRule = {
   id: 'uk-eori-stock',
-  version: 2,
+  version: 3,
   jurisdiction: 'UK',
   applies_to: {
     phases: ['current', 'planned'],
@@ -452,47 +564,40 @@ export const UK_EORI_STOCK: StorageRule = {
     ],
   },
   required_inputs: [
+    UK_STOCK_PART,
+    UK_GOODS_ROUTE,
     {
-      key: 'stock_part',
-      question_en: 'Where in the UK is, or will be, your stock?',
-      options: [
-        { value: 'gb', label_en: 'Great Britain (England, Scotland or Wales)' },
-        { value: 'ni', label_en: 'Northern Ireland' },
-        { value: 'both', label_en: 'Both' },
-        { value: 'not_sure', label_en: 'Not sure' },
-      ],
-      open_text_en: 'Confirm whether your UK stock is in Great Britain or in Northern Ireland. Different EORI numbers apply.',
-    },
-    {
-      key: 'goods_route',
-      question_en: 'How do the goods reach your stock in Great Britain?',
-      options: routeOptions('inside Great Britain', 'outside Great Britain'),
-      ask_when: [{ fact: 'input:stock_part', in: ['gb', 'both'] }],
-      open_text_en: 'Confirm how the goods reach your stock in Great Britain.',
+      key: 'has_eori',
+      question_en: 'Do you already have an EORI number that starts with GB?',
+      options: YES_NO,
+      ask_when: [IN_GB, ROUTE_CROSSES],
+      open_text_en: 'Confirm whether you already have an EORI number that starts with GB.',
     },
     {
       key: 'declarant',
       question_en: 'Who lodges the customs declaration when the goods enter Great Britain?',
       options: DECLARANT_OPTIONS,
-      ask_when: [{ fact: 'input:stock_part', in: ['gb', 'both'] }, ROUTE_CROSSES],
+      ask_when: [IN_GB, ROUTE_CROSSES, { fact: 'input:has_eori', in: ['no', 'not_sure'] }],
       open_text_en: 'Confirm who lodges the customs declaration when the goods enter Great Britain, and in whose name.',
     },
   ],
   exceptions: [
-    { id: 'part-unknown', when: [{ fact: 'input:stock_part', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether your UK stock is in Great Britain or in Northern Ireland. Different EORI numbers apply.' },
-    { id: 'northern-ireland-only', when: [{ fact: 'input:stock_part', is: 'ni' }], effect: 'open', text_en: 'Your stock is in Northern Ireland. Different rules apply there (an EORI number starting with XI, or one from an EU country). We have not assessed this yet.' },
-    { id: 'no-import', when: [{ fact: 'input:goods_route', is: 'domestic' }], effect: 'no_check', text_en: 'The goods for your stock are bought inside Great Britain; nothing is imported on this route. Exports or transit from that stock are not covered by this check.' },
+    ...partExceptions('EORI numbers (an EORI number starting with XI, or one from an EU country)'),
+    { id: 'no-import', when: [{ fact: 'input:goods_route', is: 'domestic' }], effect: 'no_check', text_en: 'The goods for your stock are bought inside Great Britain; nothing is imported on this route. Exports and transit are assessed separately.' },
     { id: 'route-unknown', when: [{ fact: 'input:goods_route', is: 'not_sure' }], effect: 'open', text_en: 'Confirm how the goods reach your stock in Great Britain.' },
+    { id: 'has-eori', when: [{ fact: 'input:has_eori', is: 'yes' }], effect: 'no_check', text_en: 'According to your answer, you already have an EORI number that starts with GB.' },
     { id: 'other-importer', when: [{ fact: 'input:declarant', is: 'other_importer' }], effect: 'no_check', text_en: 'Someone else imports the goods in their own name and for their own account; you buy them after import.' },
-    { id: 'provider-unclear', when: [{ fact: 'input:declarant', in: ['provider_unclear', 'not_sure'] }], effect: 'open', text_en: 'A provider handles the customs declaration. Confirm with them whether they act in your name or in their own, and for whose account.' },
-    { id: 'northern-ireland-too', when: [{ fact: 'input:stock_part', is: 'both' }], effect: 'note', text_en: 'This covers Great Britain. Your stock in Northern Ireland follows different rules, which we have not assessed yet.' },
+    { id: 'self-or-direct', when: [{ fact: 'input:declarant', in: ['own_name', 'direct'] }], effect: 'open', text_en: 'You said the declaration is lodged by you or in your name. HMRC guidance says a business that is not established in the UK and imports goods into Great Britain can only ask someone to act indirectly. Confirm with your customs provider how the declaration is made and whether you can register for an EORI number that starts with GB.', source: HMRC_REPRESENTATION },
+    { id: 'indirect', when: [{ fact: 'input:declarant', is: 'indirect' }], effect: 'open', text_en: 'A representative declares in their own name on your behalf. HMRC guidance says a business that cannot register for an EORI number can keep moving goods through an indirect representative who has their own. Whether you need your own number depends on the customs procedure. Confirm this with your representative.', source: HMRC_EORI_WHO },
+    { id: 'provider-unclear', when: [{ fact: 'input:declarant', in: ['provider_unclear', 'not_sure'] }], effect: 'open', text_en: 'A provider handles the customs declaration. Confirm with them whether they act in your name or in their own, and for whose account.', source: HMRC_REPRESENTATION },
+    NI_TOO('EORI numbers'),
   ],
   result: {
     area: 'logistics-customs',
     title_en: 'GB EORI number for importing goods into Great Britain',
-    explanation_en: 'Goods for your stock are brought into Great Britain, and the customs declaration is lodged by you or in your name. Whoever moves goods to or from Great Britain needs an EORI number that starts with GB.',
+    explanation_en: 'Goods for your stock are brought into Great Britain. Whether you need your own EORI number that starts with GB depends on who lodges the customs declaration and in whose name.',
     texts_en: {
-      planned: 'You plan to bring goods into Great Britain for your stock. If the customs declaration is lodged by you or in your name, you need an EORI number that starts with GB before the first shipment.',
+      planned: 'You plan to bring goods into Great Britain for your stock. Before the first shipment, clarify who lodges the customs declaration and whether you need your own EORI number that starts with GB.',
     },
     priority: 'medium',
   },
@@ -504,19 +609,18 @@ export const UK_EORI_STOCK: StorageRule = {
     kind: 'official_guidance',
     legal_status_as_of: '2025-08-07',
     last_checked: '2026-12-13',
-    note: 'An der Quelle gelesen am 11. und 13.12.2026 (Seitenstand 07.08.2025). Nordirland (XI-EORI) ist nicht abgebildet; die Seite nennt die Vertretungsfrage nicht — die Unterscheidung "in wessen Namen" ist ein Vorschlag der Umsetzung.',
+    note: 'An der Quelle gelesen am 11. und 13.12.2026 (Seitenstand 07.08.2025). Dazu am 13.12.2026 gelesen: "Who should register for an EORI number" und die Seite zur Zollvertretung. Nordirland (XI-EORI, Seite "If you move goods to or from Northern Ireland") gelesen, aber nicht abgebildet.',
   },
   review: { status: 'draft' },
 };
 
-/** UK: Warennummer fuer die Zollanmeldung. Zuerst, ob ueberhaupt eine
- *  Zollanmeldung ansteht (Warenweg). Sind alle Nummern vorhanden, entsteht
- *  kein Handlungsbedarf. Quelle gelesen am 13.12.2026: "You must identify the
- *  correct commodity code before you can start completing your import or
- *  export declaration". */
+/** UK: Warennummer fuer die Einfuhranmeldung in Grossbritannien. Zuerst, ob
+ *  ueberhaupt eine Einfuhranmeldung ansteht (Warenweg). "Vorhanden" heisst:
+ *  fuer jedes Produkt im UK-Zolltarif, fuer diese Anmeldung — nicht irgendwo
+ *  im Produktstamm. Quelle gelesen am 13.12.2026. */
 export const UK_COMMODITY_CODE_STOCK: StorageRule = {
   id: 'uk-commodity-code-stock',
-  version: 2,
+  version: 3,
   jurisdiction: 'UK',
   applies_to: {
     phases: ['current', 'planned'],
@@ -526,32 +630,30 @@ export const UK_COMMODITY_CODE_STOCK: StorageRule = {
     ],
   },
   required_inputs: [
-    {
-      key: 'goods_route',
-      question_en: 'How do the goods reach your UK stock?',
-      options: routeOptions('inside the UK', 'outside the UK'),
-      open_text_en: 'Confirm how the goods reach your UK stock. A commodity code is needed where a customs declaration is made.',
-    },
+    UK_STOCK_PART,
+    UK_GOODS_ROUTE,
     {
       key: 'classified',
-      question_en: 'Do you have commodity codes for the products you bring into the UK?',
-      options: CLASSIFIED_OPTIONS,
-      ask_when: [ROUTE_CROSSES],
-      open_text_en: 'Confirm whether the products you bring into the UK already have commodity codes.',
+      question_en: 'Do you have the commodity codes needed for the import declaration in Great Britain?',
+      options: classifiedOptions('UK tariff'),
+      ask_when: [IN_GB, ROUTE_CROSSES],
+      open_text_en: 'Confirm whether each product you bring into Great Britain has its commodity code in the UK tariff.',
     },
   ],
   exceptions: [
-    { id: 'no-declaration', when: [{ fact: 'input:goods_route', is: 'domestic' }], effect: 'no_check', text_en: 'The goods for your UK stock are bought inside the UK; no import declaration is made on this route. Exports or transit from that stock are not covered by this check.' },
-    { id: 'route-unknown', when: [{ fact: 'input:goods_route', is: 'not_sure' }], effect: 'open', text_en: 'Confirm how the goods reach your UK stock. A commodity code is needed where a customs declaration is made.' },
-    { id: 'already-classified', when: [{ fact: 'input:classified', is: 'yes' }], effect: 'no_check', text_en: 'According to your answer, all products already have commodity codes.' },
-    { id: 'classification-unknown', when: [{ fact: 'input:classified', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether the products you bring into the UK already have commodity codes.' },
+    ...partExceptions('customs declarations'),
+    { id: 'no-declaration', when: [{ fact: 'input:goods_route', is: 'domestic' }], effect: 'no_check', text_en: 'The goods for your stock are bought inside Great Britain; no import declaration is made on this route. Exports and transit are assessed separately.' },
+    { id: 'route-unknown', when: [{ fact: 'input:goods_route', is: 'not_sure' }], effect: 'open', text_en: 'Confirm how the goods reach your stock in Great Britain. A commodity code is needed where a customs declaration is made.' },
+    { id: 'already-classified', when: [{ fact: 'input:classified', is: 'yes' }], effect: 'no_check', text_en: 'According to your answer, every product already has its commodity code in the UK tariff for this declaration.' },
+    { id: 'classification-unknown', when: [{ fact: 'input:classified', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether each product you bring into Great Britain has its commodity code in the UK tariff.' },
+    NI_TOO('customs declarations'),
   ],
   result: {
     area: 'logistics-customs',
-    title_en: 'Commodity codes for goods entering the UK',
-    explanation_en: 'Goods for your stock are brought into the UK. The correct commodity code has to be identified before an import declaration can be completed; it decides the rate of customs duty.',
+    title_en: 'Commodity codes for goods entering Great Britain',
+    explanation_en: 'Goods for your stock are brought into Great Britain. The correct commodity code has to be identified before an import declaration can be completed; it decides the rate of customs duty. A code from another market’s tariff does not replace it.',
     texts_en: {
-      planned: 'You plan to bring goods into the UK for your stock. Before the first import declaration, each product needs its commodity code.',
+      planned: 'You plan to bring goods into Great Britain for your stock. Before the first import declaration, each product needs its commodity code in the UK tariff.',
     },
     priority: 'low',
   },
@@ -568,6 +670,59 @@ export const UK_COMMODITY_CODE_STOCK: StorageRule = {
   review: { status: 'draft' },
 };
 
+const OUTBOUND_OPTIONS: RequiredInput['options'] = [
+  { value: 'export', label_en: 'Yes, goods are exported from there' },
+  { value: 'transit', label_en: 'Yes, goods pass through under a transit procedure' },
+  { value: 'both', label_en: 'Both' },
+  { value: 'none', label_en: 'No' },
+  { value: 'not_sure', label_en: 'Not sure' },
+];
+
+/** UK: Ausfuhr und Transit ab Bestand in Grossbritannien — eigene Pruefung,
+ *  weil "keine Einfuhr" nur den Einfuhrfall schliesst (Rueckmeldung vom
+ *  13.12.2026). Quelle: HMRC "Get an EORI number" (Bewegungen nach UND aus
+ *  Grossbritannien) und "Who should register" (Transit als Zweck, fuer den
+ *  sich auch ein nicht niedergelassenes Unternehmen registrieren kann). */
+export const UK_EXPORT_TRANSIT_STOCK: StorageRule = {
+  id: 'uk-export-transit-stock',
+  version: 1,
+  jurisdiction: 'UK',
+  applies_to: {
+    phases: ['current', 'planned'],
+    conditions: [
+      { fact: 'established_in_jurisdiction', is: 'no' },
+      { fact: 'offering', includes: 'physical' },
+    ],
+  },
+  required_inputs: [
+    UK_STOCK_PART,
+    {
+      key: 'outbound',
+      question_en: 'Do goods leave your stock in Great Britain for destinations outside the UK, or pass through under a transit procedure?',
+      options: OUTBOUND_OPTIONS,
+      ask_when: [IN_GB],
+      open_text_en: 'Confirm whether goods leave your stock in Great Britain for destinations outside the UK, or pass through under a transit procedure.',
+    },
+  ],
+  exceptions: [
+    ...partExceptions('exports and transit'),
+    { id: 'no-outbound', when: [{ fact: 'input:outbound', is: 'none' }], effect: 'no_check', text_en: 'No goods leave your stock in Great Britain for destinations outside the UK, and none pass through under transit.' },
+    { id: 'outbound-unknown', when: [{ fact: 'input:outbound', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether goods leave your stock in Great Britain for destinations outside the UK, or pass through under a transit procedure.' },
+    NI_TOO('exports and transit'),
+  ],
+  result: {
+    area: 'logistics-customs',
+    title_en: 'Export and transit declarations for goods leaving Great Britain',
+    explanation_en: 'Goods leave your stock in Great Britain for destinations outside the UK, or pass through under transit. These movements need their own customs declarations. Clarify who lodges them and whether you need an EORI number that starts with GB for them.',
+    texts_en: {
+      planned: 'You plan to move goods out of Great Britain, or through it under transit. Before the first movement, clarify who lodges the export or transit declaration and whether you need an EORI number that starts with GB.',
+    },
+    priority: 'low',
+  },
+  source: { ...HMRC_EORI_WHO, provision: 'List of purposes for which a business not established in the UK can register (transit, exit summary declaration and others)' },
+  review: { status: 'draft' },
+};
+
 const UCC_CONSOLIDATED = {
   authority: 'European Union',
   title: 'Regulation (EU) No 952/2013 laying down the Union Customs Code (consolidated version of 12 December 2022)',
@@ -576,15 +731,28 @@ const UCC_CONSOLIDATED = {
   legal_status_as_of: '2022-12-12',
   last_checked: '2026-12-13',
 };
+const EC_EORI: RuleSource = {
+  authority: 'European Commission, Directorate-General for Taxation and Customs Union',
+  title: 'Economic operators registration and identification (EORI) number',
+  url: 'https://taxation-customs.ec.europa.eu/customs/customs-procedure-imports-and-exports/customs-operations/economic-operators-registration-and-identification-number-eori_en',
+  provision: 'Sections “Who needs an EORI number?” and “Request an EORI”',
+  kind: 'official_guidance',
+  legal_status_as_of: '',
+  last_checked: '2026-12-13',
+  note: 'An der Quelle gelesen am 13.12.2026; die Seite nennt kein Aenderungsdatum, der Stand ist deshalb leer. Dort: EORI "mandatory for the clearance of all types of customs operations … such as import, export and transit"; nicht in der EU niedergelassene Unternehmen brauchen sie, wenn sie Zollanmeldungen abgeben.',
+};
 
-/** DE: EORI fuer Unternehmen ohne Sitz im Zollgebiet der Union. Erst der
- *  Warenweg, dann die Rolle bei der Zollanmeldung. Konsolidierte Fassung vom
- *  12.12.2022 gelesen am 13.12.2026 (Art. 9 Abs. 2, Art. 18 Abs. 1). Die
- *  Delegierte Verordnung (EU) 2015/2446, Art. 5 und Anhang B, wurde NICHT
- *  gelesen. */
+/** DE: EORI bei der Einfuhr in die EU fuer Unternehmen ohne Sitz im
+ *  Zollgebiet der Union. Reihenfolge: Warenweg, vorhandene EORI, Rolle.
+ *  Gelesen am 13.12.2026: Zollkodex Art. 9 Abs. 2 und Art. 18 Abs. 1
+ *  (konsolidierte Fassung 12.12.2022) und die EORI-Seite der Kommission.
+ *  NICHT gelesen (am 13.12.2026 nicht abrufbar): Zollkodex Art. 170 (wer
+ *  Anmelder sein darf) und die Delegierte Verordnung (EU) 2015/2446 Art. 5.
+ *  Deshalb steht die Frage, ob das Unternehmen selbst Anmelder sein darf, als
+ *  Hinweis an der Zeile und nicht als entschiedene Aussage. */
 export const DE_EORI_STOCK: StorageRule = {
   id: 'de-eori-stock',
-  version: 2,
+  version: 3,
   jurisdiction: 'DE',
   applies_to: {
     phases: ['current', 'planned'],
@@ -594,30 +762,35 @@ export const DE_EORI_STOCK: StorageRule = {
     ],
   },
   required_inputs: [
+    DE_GOODS_ROUTE,
     {
-      key: 'goods_route',
-      question_en: 'How do the goods reach your stock in Germany?',
-      options: routeOptions('inside the EU', 'outside the EU'),
-      open_text_en: 'Confirm how the goods reach your stock in Germany.',
+      key: 'has_eori',
+      question_en: 'Do you already have an EORI number issued by an EU country?',
+      options: YES_NO,
+      ask_when: [ROUTE_CROSSES],
+      open_text_en: 'Confirm whether you already have an EORI number issued by an EU country.',
     },
     {
       key: 'declarant',
       question_en: 'Who lodges the customs declaration when the goods enter the EU?',
       options: DECLARANT_OPTIONS,
-      ask_when: [ROUTE_CROSSES],
+      ask_when: [ROUTE_CROSSES, { fact: 'input:has_eori', in: ['no', 'not_sure'] }],
       open_text_en: 'Confirm who lodges the customs declaration when the goods enter the EU, and in whose name.',
     },
   ],
   exceptions: [
-    { id: 'no-import', when: [{ fact: 'input:goods_route', is: 'domestic' }], effect: 'no_check', text_en: 'The goods for your stock in Germany are bought inside the EU; nothing is imported on this route. Exports or transit from that stock are not covered by this check.' },
+    { id: 'no-import', when: [{ fact: 'input:goods_route', is: 'domestic' }], effect: 'no_check', text_en: 'The goods for your stock in Germany are bought inside the EU; nothing is imported on this route. Exports and transit are assessed separately.' },
     { id: 'route-unknown', when: [{ fact: 'input:goods_route', is: 'not_sure' }], effect: 'open', text_en: 'Confirm how the goods reach your stock in Germany.' },
+    { id: 'has-eori', when: [{ fact: 'input:has_eori', is: 'yes' }], effect: 'no_check', text_en: 'According to your answer, you already have an EORI number issued by an EU country. A business can hold only one.' },
     { id: 'other-importer', when: [{ fact: 'input:declarant', is: 'other_importer' }], effect: 'no_check', text_en: 'Someone else imports the goods in their own name and for their own account; you buy them after import.' },
+    { id: 'indirect', when: [{ fact: 'input:declarant', is: 'indirect' }], effect: 'open', text_en: 'A representative declares in their own name on your behalf. Whether you need your own EORI number then depends on the customs procedure and on who is named in the declaration. Confirm this with your representative.', provision: 'Article 18(1)' },
     { id: 'provider-unclear', when: [{ fact: 'input:declarant', in: ['provider_unclear', 'not_sure'] }], effect: 'open', text_en: 'A provider handles the customs declaration. Confirm with them whether they act in your name or in their own, and for whose account.', provision: 'Article 18(1)' },
+    { id: 'may-declare', when: [{ fact: 'input:declarant', in: ['own_name', 'direct'] }], effect: 'note', text_en: 'As a rule, the declarant has to be established in the EU customs territory. Confirm with your customs provider whether your business can be the declarant in this procedure.', provision: 'Article 170 (not read at the source)' },
   ],
   result: {
     area: 'logistics-customs',
     title_en: 'EORI number for importing goods into the EU',
-    explanation_en: 'Goods for your stock in Germany are brought into the EU, and the customs declaration is lodged by you or in your name. A business not established in the EU registers for an EORI number with the customs authorities where it first lodges a declaration.',
+    explanation_en: 'Goods for your stock in Germany are brought into the EU, and the customs declaration is lodged by you or in your name. A business not established in the EU registers for an EORI number with the customs authorities of the EU country where it first lodges a declaration.',
     texts_en: {
       planned: 'You plan to bring goods into the EU for your stock in Germany. If the customs declaration is lodged by you or in your name, you need an EORI number before the first declaration.',
     },
@@ -626,17 +799,66 @@ export const DE_EORI_STOCK: StorageRule = {
   source: {
     ...UCC_CONSOLIDATED,
     provision: 'Article 9(2); customs representation: Article 18(1)',
-    note: 'Konsolidierte Fassung vom 12.12.2022, gelesen am 13.12.2026. Delegierte Verordnung (EU) 2015/2446 Art. 5 und Anhang B nicht gelesen. Dass bei indirekter Vertretung keine eigene EORI noetig ist, steht dort nicht woertlich — offener Punkt fuer die Pruefung.',
+    note: 'Konsolidierte Fassung vom 12.12.2022, gelesen am 13.12.2026 (Art. 9, 18). Art. 170 und Delegierte Verordnung (EU) 2015/2446 Art. 5 am 13.12.2026 nicht abrufbar und nicht gelesen. Ergaenzend gelesen: EORI-Seite der Kommission.',
   },
   review: { status: 'draft' },
 };
 
-/** DE: zolltarifliche Einreihung. Zuerst, ob ueberhaupt eine Zollanmeldung
- *  ansteht. Art. 57 Abs. 1 beschreibt die Einreihung; dass die Anmeldung sie
- *  braucht, steht in der nicht gelesenen Delegierten Verordnung (Anhang B). */
+/** DE: zolltarifliche Einreihung bei der Einfuhr in die EU. Art. 57 regelt die
+ *  EINREIHUNG; welche Daten die jeweilige Anmeldung verlangt, steht in Anhang
+ *  B der Delegierten Verordnung (EU) 2015/2446 — nicht gelesen. "Vorhanden"
+ *  heisst: fuer jedes Produkt in der Kombinierten Nomenklatur/TARIC, fuer
+ *  diese Anmeldung. */
 export const DE_CUSTOMS_CLASSIFICATION_STOCK: StorageRule = {
   id: 'de-customs-classification-stock',
-  version: 2,
+  version: 3,
+  jurisdiction: 'DE',
+  applies_to: {
+    phases: ['current', 'planned'],
+    conditions: [
+      { fact: 'established_in_eu', is: 'no' },
+      { fact: 'offering', includes: 'physical' },
+    ],
+  },
+  required_inputs: [
+    DE_GOODS_ROUTE,
+    {
+      key: 'classified',
+      question_en: 'Do you have the customs tariff codes needed for the import declaration in the EU?',
+      options: classifiedOptions('EU tariff (Combined Nomenclature)'),
+      ask_when: [ROUTE_CROSSES],
+      open_text_en: 'Confirm whether each product you bring into the EU has its customs tariff code in the EU tariff.',
+    },
+  ],
+  exceptions: [
+    { id: 'no-declaration', when: [{ fact: 'input:goods_route', is: 'domestic' }], effect: 'no_check', text_en: 'The goods for your stock in Germany are bought inside the EU; no import declaration is made on this route. Exports and transit are assessed separately.' },
+    { id: 'route-unknown', when: [{ fact: 'input:goods_route', is: 'not_sure' }], effect: 'open', text_en: 'Confirm how the goods reach your stock in Germany. A customs tariff code is needed where a customs declaration is made.' },
+    { id: 'already-classified', when: [{ fact: 'input:classified', is: 'yes' }], effect: 'no_check', text_en: 'According to your answer, every product already has its customs tariff code in the EU tariff for this declaration.' },
+    { id: 'classification-unknown', when: [{ fact: 'input:classified', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether each product you bring into the EU has its customs tariff code in the EU tariff.' },
+  ],
+  result: {
+    area: 'logistics-customs',
+    title_en: 'Customs tariff codes for goods entering the EU',
+    explanation_en: 'Goods for your stock in Germany are brought into the EU. Each product is classified under a subheading of the Combined Nomenclature; the code decides which duties and measures apply. A code from another market’s tariff does not replace it.',
+    texts_en: {
+      planned: 'You plan to bring goods into the EU for your stock in Germany. Before the first import declaration, each product needs its customs tariff code in the EU tariff.',
+    },
+    priority: 'low',
+  },
+  source: {
+    ...UCC_CONSOLIDATED,
+    provision: 'Classification: Article 57(1) and (3). Data required in the declaration: Delegated Regulation (EU) 2015/2446, Annex B (not read at the source)',
+    note: 'Konsolidierte Fassung vom 12.12.2022, gelesen am 13.12.2026 (Art. 57). Anhang B der Delegierten Verordnung (EU) 2015/2446 am 13.12.2026 nicht abrufbar und nicht gelesen.',
+  },
+  review: { status: 'draft' },
+};
+
+/** DE: Ausfuhr und Transit ab Bestand in Deutschland — eigene Pruefung
+ *  (Rueckmeldung vom 13.12.2026). Quelle gelesen am 13.12.2026: EORI-Seite
+ *  der Kommission ("import, export and transit"). */
+export const DE_EXPORT_TRANSIT_STOCK: StorageRule = {
+  id: 'de-export-transit-stock',
+  version: 1,
   jurisdiction: 'DE',
   applies_to: {
     phases: ['current', 'planned'],
@@ -647,58 +869,54 @@ export const DE_CUSTOMS_CLASSIFICATION_STOCK: StorageRule = {
   },
   required_inputs: [
     {
-      key: 'goods_route',
-      question_en: 'How do the goods reach your stock in Germany?',
-      options: routeOptions('inside the EU', 'outside the EU'),
-      open_text_en: 'Confirm how the goods reach your stock in Germany. A customs tariff code is needed where a customs declaration is made.',
-    },
-    {
-      key: 'classified',
-      question_en: 'Do you have customs tariff codes for the products you bring into the EU?',
-      options: CLASSIFIED_OPTIONS,
-      ask_when: [ROUTE_CROSSES],
-      open_text_en: 'Confirm whether the products you bring into the EU already have customs tariff codes.',
+      key: 'outbound',
+      question_en: 'Do goods leave your stock in Germany for destinations outside the EU, or pass through under a transit procedure?',
+      options: OUTBOUND_OPTIONS,
+      open_text_en: 'Confirm whether goods leave your stock in Germany for destinations outside the EU, or pass through under a transit procedure.',
     },
   ],
   exceptions: [
-    { id: 'no-declaration', when: [{ fact: 'input:goods_route', is: 'domestic' }], effect: 'no_check', text_en: 'The goods for your stock in Germany are bought inside the EU; no import declaration is made on this route. Exports or transit from that stock are not covered by this check.' },
-    { id: 'route-unknown', when: [{ fact: 'input:goods_route', is: 'not_sure' }], effect: 'open', text_en: 'Confirm how the goods reach your stock in Germany. A customs tariff code is needed where a customs declaration is made.' },
-    { id: 'already-classified', when: [{ fact: 'input:classified', is: 'yes' }], effect: 'no_check', text_en: 'According to your answer, all products already have customs tariff codes.' },
-    { id: 'classification-unknown', when: [{ fact: 'input:classified', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether the products you bring into the EU already have customs tariff codes.' },
+    { id: 'no-outbound', when: [{ fact: 'input:outbound', is: 'none' }], effect: 'no_check', text_en: 'No goods leave your stock in Germany for destinations outside the EU, and none pass through under transit.' },
+    { id: 'outbound-unknown', when: [{ fact: 'input:outbound', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether goods leave your stock in Germany for destinations outside the EU, or pass through under a transit procedure.' },
   ],
   result: {
     area: 'logistics-customs',
-    title_en: 'Customs tariff codes for goods entering the EU',
-    explanation_en: 'Goods for your stock in Germany are brought into the EU. Each product is classified under a subheading of the Combined Nomenclature; the code decides which duties and measures apply.',
+    title_en: 'Export and transit declarations for goods leaving the EU',
+    explanation_en: 'Goods leave your stock in Germany for destinations outside the EU, or pass through under transit. An EORI number is mandatory for these customs operations too. Clarify who lodges the export or transit declaration and in whose name.',
     texts_en: {
-      planned: 'You plan to bring goods into the EU for your stock in Germany. Before the first import declaration, each product needs its customs tariff code.',
+      planned: 'You plan to move goods out of the EU from your stock in Germany, or through the EU under transit. Before the first movement, clarify who lodges the export or transit declaration and whether you need an EORI number.',
     },
     priority: 'low',
   },
-  source: {
-    ...UCC_CONSOLIDATED,
-    provision: 'Article 57(1) and (3)',
-    note: 'Konsolidierte Fassung vom 12.12.2022, gelesen am 13.12.2026. Art. 57 definiert die Einreihung; die Pflicht zur Angabe in der Anmeldung (Delegierte Verordnung (EU) 2015/2446, Anhang B) ist nicht an der Quelle gelesen.',
-  },
+  source: EC_EORI,
   review: { status: 'draft' },
 };
 
-const INTRASTAT_VALUE: RequiredInput['options'] = [
-  { value: 'above', label_en: 'Yes' },
-  { value: 'below', label_en: 'No' },
+/** Der Warenwert je Richtung. Die Schwelle gilt je Kalenderjahr, nicht ueber
+ *  zwei Jahre zusammengerechnet; wer sie im laufenden Jahr ueberschreitet,
+ *  meldet ab dem Monat der Ueberschreitung (Rueckmeldung vom 13.12.2026). */
+const intrastatValue = (amount: string): RequiredInput['options'] => [
+  { value: 'above_previous', label_en: `Yes, above ${amount} in the previous calendar year` },
+  { value: 'above_current', label_en: `Yes, it passed ${amount} during this calendar year` },
+  { value: 'below', label_en: 'No, in neither year' },
   { value: 'not_sure', label_en: 'Not sure' },
 ];
+const ABOVE = ['above_previous', 'above_current'];
+const NOT_ABOVE = ['below', 'not_sure'];
 
 /** DE: Intrastat. Gefragt wird nach Richtung und Warenwert, nicht nach
- *  Umsatz. Schwellen seit Berichtsmonat Januar 2025: Eingang ueber 3 Mio. €,
- *  Versendung ueber 1 Mio. €, je im laufenden oder vorangegangenen
- *  Kalenderjahr — gelesen am 13.12.2026 auf der Seite des Statistischen
- *  Bundesamts. § 14 AHStatG und § 32 AHStatDV nennt die Mitgruenderin als
- *  Fundstellen; gesetze-im-internet.de war am 13.12.2026 NICHT abrufbar, die
- *  Paragrafen sind deshalb nicht an der Quelle gelesen. */
+ *  Umsatz. § 32 Abs. 1 AHStatDV gelesen am 13.12.2026 (Stand: Verordnung vom
+ *  06.03.2025): Anmeldeschwelle im Eingang 3 Mio. €, in der Versendung
+ *  1 Mio. €. § 14 und § 9 AHStatG waren am 13.12.2026 NICHT abrufbar.
+ *  AUFFAELLIG: § 32 Abs. 1 AHStatDV verweist fuer den Eingang auf § 14 Abs. 3
+ *  und fuer die Versendung auf § 14 Abs. 2 AHStatG; die Rueckmeldung nennt
+ *  § 14 Abs. 4–5. Das klaert die Pruefung.
+ *  Eine offene Richtung verdeckt die geklaerte nicht: liegt eine Richtung
+ *  ueber der Schwelle, steht die Zeile, und die andere erscheint als Hinweis.
+ *  Wer nach § 9 auskunftspflichtig ist, bewertet die Regel nicht. */
 export const DE_INTRASTAT_STOCK: StorageRule = {
   id: 'de-intrastat-stock',
-  version: 2,
+  version: 3,
   jurisdiction: 'DE',
   applies_to: {
     phases: ['current', 'planned'],
@@ -721,58 +939,67 @@ export const DE_INTRASTAT_STOCK: StorageRule = {
     },
     {
       key: 'arrivals_value',
-      question_en: 'Is the value of goods arriving in Germany from other EU countries above €3 million in this or the previous calendar year?',
-      options: INTRASTAT_VALUE,
+      question_en: 'Is the value of goods arriving in Germany from other EU countries above €3 million in a calendar year?',
+      options: intrastatValue('€3 million'),
       ask_when: [{ fact: 'input:eu_movements', in: ['arrivals', 'both'] }],
-      open_text_en: 'Confirm whether the value of goods arriving from other EU countries is above €3 million in this or the previous calendar year.',
+      open_text_en: 'Confirm whether the value of goods arriving from other EU countries is above €3 million in the previous or in this calendar year. Each year counts on its own.',
     },
     {
       key: 'dispatches_value',
-      question_en: 'Is the value of goods dispatched from Germany to other EU countries above €1 million in this or the previous calendar year?',
-      options: INTRASTAT_VALUE,
+      question_en: 'Is the value of goods dispatched from Germany to other EU countries above €1 million in a calendar year?',
+      options: intrastatValue('€1 million'),
       ask_when: [{ fact: 'input:eu_movements', in: ['dispatches', 'both'] }],
-      open_text_en: 'Confirm whether the value of goods dispatched to other EU countries is above €1 million in this or the previous calendar year.',
+      open_text_en: 'Confirm whether the value of goods dispatched to other EU countries is above €1 million in the previous or in this calendar year. Each year counts on its own.',
     },
   ],
   exceptions: [
     { id: 'no-eu-movements', when: [{ fact: 'input:eu_movements', is: 'none' }], effect: 'no_check', text_en: 'No goods move between Germany and other EU countries. Movements inside Germany and imports directly from outside the EU do not count here.' },
     { id: 'movements-unknown', when: [{ fact: 'input:eu_movements', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether goods move between Germany and other EU countries, and in which direction.' },
-    // Unter der Schwelle der jeweiligen Richtung: keine Zeile. Bei beiden
-    // Richtungen nur, wenn beide Werte darunter liegen.
-    { id: 'arrivals-below', when: [{ fact: 'input:eu_movements', is: 'arrivals' }, { fact: 'input:arrivals_value', is: 'below' }], effect: 'no_check', text_en: 'According to your answer, arrivals from other EU countries stay at or below €3 million.' },
-    { id: 'dispatches-below', when: [{ fact: 'input:eu_movements', is: 'dispatches' }, { fact: 'input:dispatches_value', is: 'below' }], effect: 'no_check', text_en: 'According to your answer, dispatches to other EU countries stay at or below €1 million.' },
-    { id: 'both-below', when: [{ fact: 'input:eu_movements', is: 'both' }, { fact: 'input:arrivals_value', is: 'below' }, { fact: 'input:dispatches_value', is: 'below' }], effect: 'no_check', text_en: 'According to your answers, arrivals stay at or below €3 million and dispatches at or below €1 million.' },
-    { id: 'arrivals-value-unknown', when: [{ fact: 'input:eu_movements', in: ['arrivals', 'both'] }, { fact: 'input:arrivals_value', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether the value of goods arriving from other EU countries is above €3 million in this or the previous calendar year.' },
-    { id: 'dispatches-value-unknown', when: [{ fact: 'input:eu_movements', in: ['dispatches', 'both'] }, { fact: 'input:dispatches_value', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether the value of goods dispatched to other EU countries is above €1 million in this or the previous calendar year.' },
+    // Eine Richtung: unter der Schwelle keine Zeile, unklar bleibt offen.
+    { id: 'arrivals-below', when: [{ fact: 'input:eu_movements', is: 'arrivals' }, { fact: 'input:arrivals_value', is: 'below' }], effect: 'no_check', text_en: 'According to your answer, arrivals from other EU countries stay at or below €3 million in both calendar years.' },
+    { id: 'dispatches-below', when: [{ fact: 'input:eu_movements', is: 'dispatches' }, { fact: 'input:dispatches_value', is: 'below' }], effect: 'no_check', text_en: 'According to your answer, dispatches to other EU countries stay at or below €1 million in both calendar years.' },
+    { id: 'arrivals-value-unknown', when: [{ fact: 'input:eu_movements', is: 'arrivals' }, { fact: 'input:arrivals_value', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether the value of goods arriving from other EU countries is above €3 million in the previous or in this calendar year. Each year counts on its own.' },
+    { id: 'dispatches-value-unknown', when: [{ fact: 'input:eu_movements', is: 'dispatches' }, { fact: 'input:dispatches_value', is: 'not_sure' }], effect: 'open', text_en: 'Confirm whether the value of goods dispatched to other EU countries is above €1 million in the previous or in this calendar year. Each year counts on its own.' },
+    // Beide Richtungen: Die Zeile entfaellt nur, wenn beide darunter liegen.
+    // Offen bleibt sie nur, wenn KEINE Richtung ueber der Schwelle liegt und
+    // mindestens eine unklar ist. Liegt eine darueber, steht die Zeile.
+    { id: 'both-below', when: [{ fact: 'input:eu_movements', is: 'both' }, { fact: 'input:arrivals_value', is: 'below' }, { fact: 'input:dispatches_value', is: 'below' }], effect: 'no_check', text_en: 'According to your answers, arrivals stay at or below €3 million and dispatches at or below €1 million in both calendar years.' },
+    { id: 'both-arrivals-unknown', when: [{ fact: 'input:eu_movements', is: 'both' }, { fact: 'input:arrivals_value', is: 'not_sure' }, { fact: 'input:dispatches_value', in: NOT_ABOVE }], effect: 'open', text_en: 'Confirm whether the value of goods arriving from other EU countries is above €3 million in the previous or in this calendar year. Each year counts on its own.' },
+    { id: 'both-dispatches-unknown', when: [{ fact: 'input:eu_movements', is: 'both' }, { fact: 'input:dispatches_value', is: 'not_sure' }, { fact: 'input:arrivals_value', in: NOT_ABOVE }], effect: 'open', text_en: 'Confirm whether the value of goods dispatched to other EU countries is above €1 million in the previous or in this calendar year. Each year counts on its own.' },
+    // Hinweise: welche Richtung traegt, und was an der anderen offen ist.
+    { id: 'arrivals-above-dispatches-open', when: [{ fact: 'input:eu_movements', is: 'both' }, { fact: 'input:arrivals_value', in: ABOVE }, { fact: 'input:dispatches_value', is: 'not_sure' }], effect: 'note', text_en: 'According to your answers, arrivals are above the threshold. Dispatches are still open: confirm whether their value is above €1 million in a calendar year.' },
+    { id: 'dispatches-above-arrivals-open', when: [{ fact: 'input:eu_movements', is: 'both' }, { fact: 'input:dispatches_value', in: ABOVE }, { fact: 'input:arrivals_value', is: 'not_sure' }], effect: 'note', text_en: 'According to your answers, dispatches are above the threshold. Arrivals are still open: confirm whether their value is above €3 million in a calendar year.' },
+    { id: 'arrivals-only', when: [{ fact: 'input:eu_movements', is: 'both' }, { fact: 'input:arrivals_value', in: ABOVE }, { fact: 'input:dispatches_value', is: 'below' }], effect: 'note', text_en: 'According to your answers, this concerns arrivals only. Dispatches stay at or below €1 million.' },
+    { id: 'dispatches-only', when: [{ fact: 'input:eu_movements', is: 'both' }, { fact: 'input:dispatches_value', in: ABOVE }, { fact: 'input:arrivals_value', is: 'below' }], effect: 'note', text_en: 'According to your answers, this concerns dispatches only. Arrivals stay at or below €3 million.' },
   ],
   result: {
     area: 'logistics-customs',
     title_en: 'Intrastat declarations for goods moving between Germany and other EU countries',
-    explanation_en: 'Goods move between Germany and other EU countries. Statistical (Intrastat) declarations are required per direction once the value passes the threshold in this or the previous calendar year: above €3 million for arrivals, above €1 million for dispatches.',
+    explanation_en: 'Goods move between Germany and other EU countries. Statistical (Intrastat) declarations are required per direction once the value passes the threshold in a calendar year: above €3 million for arrivals, above €1 million for dispatches. Each calendar year counts on its own. If the threshold is passed during the current year, declarations start with the month in which it is passed. Whether your business is the party that has to report is not assessed here.',
     texts_en: {
-      planned: 'You plan to move goods between Germany and other EU countries. Intrastat declarations are required per direction once the value passes the threshold: above €3 million for arrivals, above €1 million for dispatches. Check which direction applies before you start.',
+      planned: 'You plan to move goods between Germany and other EU countries. Intrastat declarations are required per direction once the value passes the threshold in a calendar year: above €3 million for arrivals, above €1 million for dispatches. Check which direction applies before you start.',
     },
     priority: 'low',
   },
   source: {
-    authority: 'Statistisches Bundesamt (Destatis)',
-    title: 'Bürokratiekostenentlastung in der Außenhandelsstatistik: Anhebung der Anmeldeschwellen ab Januar 2025',
-    url: 'https://www.destatis.de/DE/Themen/Wirtschaft/Aussenhandel/anmeldeschwellen-2025.html',
-    provision: 'Anmeldeschwellen ab Berichtsmonat Januar 2025; dort genannt: § 14 AHStatG, AHStatDV',
-    kind: 'official_guidance',
+    authority: 'Bundesrepublik Deutschland',
+    title: 'Außenhandelsstatistik-Durchführungsverordnung (AHStatDV)',
+    url: 'https://www.gesetze-im-internet.de/ahstatdv_2022/BJNR258000021.html',
+    provision: '§ 32 Abs. 1 AHStatDV (Anmeldeschwellen); § 14 AHStatG (not read at the source); liable party: § 9 AHStatG (not read at the source)',
+    kind: 'statute',
     legal_status_as_of: '2025-03-06',
     last_checked: '2026-12-13',
-    note: 'Amtliche Erlaeuterung, gelesen am 13.12.2026. Stand = Datum der dort genannten Aenderungsverordnung (06.03.2025). § 14 AHStatG und § 32 AHStatDV (Fundstellen der Mitgruenderin) waren am 13.12.2026 nicht abrufbar und sind nicht an der Quelle gelesen.',
+    note: '§ 32 Abs. 1 AHStatDV gelesen am 13.12.2026 (geaendert durch Verordnung vom 06.03.2025). § 14 und § 9 AHStatG am 13.12.2026 nicht abrufbar. § 32 Abs. 1 verweist auf § 14 Abs. 3 (Eingang) und Abs. 2 (Versendung); die Pruefung nennt Abs. 4–5 — zu klaeren. "Je Kalenderjahr" und "ab dem Monat der Ueberschreitung" stammen aus der Rueckmeldung der Pruefung, nicht aus einer von uns gelesenen Quelle. Lesehilfe: Destatis, https://www.destatis.de/DE/Themen/Wirtschaft/Aussenhandel/anmeldeschwellen-2025.html (gelesen am 13.12.2026).',
   },
   review: { status: 'draft' },
 };
 
-/** Das Register. Freigegeben ist allein die erste deutsche Regel; die sieben
- *  Entwuerfe (zweite Fassung vom 13.12.2026) wirken nicht. */
+/** Das Register. Freigegeben ist allein die erste deutsche Regel; die neun
+ *  Entwuerfe (dritte Fassung vom 13.12.2026) wirken nicht. */
 export const STORAGE_RULES: StorageRule[] = [
   DE_VAT_LOCAL_STOCK,
-  UK_VAT_LOCAL_STOCK, UK_VAT_MARKETPLACE_STOCK, UK_EORI_STOCK, UK_COMMODITY_CODE_STOCK,
-  DE_EORI_STOCK, DE_CUSTOMS_CLASSIFICATION_STOCK, DE_INTRASTAT_STOCK,
+  UK_VAT_LOCAL_STOCK, UK_VAT_MARKETPLACE_STOCK, UK_EORI_STOCK, UK_COMMODITY_CODE_STOCK, UK_EXPORT_TRANSIT_STOCK,
+  DE_EORI_STOCK, DE_CUSTOMS_CLASSIFICATION_STOCK, DE_EXPORT_TRANSIT_STOCK, DE_INTRASTAT_STOCK,
 ];
 
 /** Formale Pruefung einer Regel. Fachlich prueft sie niemand hier — aber eine
@@ -804,6 +1031,7 @@ export function validateStorageRule(r: StorageRule): string[] {
   const conditions = [...r.applies_to.conditions, ...(r.applies_when ?? []), ...(r.exceptions ?? []).flatMap((e) => e.when), ...(r.required_inputs ?? []).flatMap((i) => i.ask_when ?? [])];
   for (const i of r.required_inputs ?? []) {
     if (!i.question_en.trim() || i.options.length < 2) errors.push(`required_input ${i.key}: needs a question and at least two options`);
+    if (i.shared_as !== undefined && !/^[a-z0-9-]+$/.test(i.shared_as)) errors.push(`required_input ${i.key}: shared_as uses lowercase letters, digits and hyphens`);
     // Eine Folgefrage darf an einer FRUEHEREN Angabe derselben Regel haengen
     // (erst der Warenweg, dann die Rolle) — nie an sich selbst oder an einer
     // spaeteren, sonst erschiene sie nie.
@@ -833,7 +1061,7 @@ export interface StorageRuleAnswers {
   establishment: string[] | null;
   currentMarkets: string[];
   plannedMarkets: string[];
-  /** Zusatzangaben je Regel: `<regel-id>.<key>` → Wert. */
+  /** Zusatzangaben je Regel: `<regel-id>.<key>` → Wert; geteilte Fragen unter `shared.<name>`. */
   inputs: Record<string, string>;
 }
 
@@ -862,7 +1090,8 @@ export interface StorageCheck {
 }
 
 /** Eine Zusatzfrage fuer den Wizard. `id` ist der Schluessel in
- *  `details.ruleInputs` (`<regel-id>.<key>`). */
+ *  `details.ruleInputs` (`<regel-id>.<key>`, bei geteilten Fragen
+ *  `shared.<name>`). */
 export interface StorageQuestion {
   id: string;
   rule_id: string;
@@ -878,7 +1107,7 @@ function test(c: Condition, rule: StorageRule, a: StorageRuleAnswers): Tri {
   // Einzelwerte und Listen auf dieselbe Form bringen; `null` = unbekannt.
   const values: string[] | null = (() => {
     if (c.fact.startsWith('input:')) {
-      const v = a.inputs[`${rule.id}.${c.fact.slice(6)}`];
+      const v = a.inputs[storageInputId(rule, c.fact.slice(6))];
       return v ? [v] : null;
     }
     switch (c.fact) {
@@ -1027,7 +1256,10 @@ export function storageQuestions(
     if (excluded) continue;
     for (const input of rule.required_inputs) {
       if ((input.ask_when ?? []).some((c) => test(c, rule, answers) !== true)) continue;
-      out.push({ id: `${rule.id}.${input.key}`, rule_id: rule.id, country: rule.jurisdiction, question: input.question_en, options: input.options });
+      const id = storageInputId(rule, input.key);
+      // Eine geteilte Frage steht nur einmal da, bei der ersten Regel.
+      if (out.some((q) => q.id === id)) continue;
+      out.push({ id, rule_id: rule.id, country: rule.jurisdiction, question: input.question_en, options: input.options });
     }
   }
   return out;
