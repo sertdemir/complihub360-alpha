@@ -1,5 +1,7 @@
 # Lager und Zoll — Regelentwürfe, zweite Fassung (13.12.2026)
 
+> **Ersetzt** durch die dritte Fassung: `lager-und-zoll-regelentwuerfe-fassung-3-2026-12-13.md`.
+
 Zweite Fassung der Entwürfe zum Beta-Feedback vom 11.12.2026, überarbeitet
 nach der Rückmeldung der Fachprüfung vom 12.12.2026. Sie ersetzt
 `lager-und-zoll-regelentwuerfe-2026-12-11.md`.
