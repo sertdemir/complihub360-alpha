@@ -122,4 +122,4 @@ Jede Zeile 1 bis 35 ist als automatischer Test hinterlegt (`services/compliance-
 
 Ein Testkonto ist ein normales Konto mit dem Kennzeichen `test_account` in den geschützten Kontodaten. Es wird je Umgebung von uns gesetzt; der Nutzer kann es nicht selbst setzen. Nach dem Setzen einmal neu anmelden.
 
-Stand: Auf Staging ist noch kein Konto gekennzeichnet, auf Beta ist der Testmodus noch nicht ausgerollt.
+Stand 13.12.2026: Der Testmodus und die 35 Testprofile sind auf Staging und Beta ausgerollt. Ein Testkonto ist noch auf keiner Umgebung gekennzeichnet; das folgt nach der Registrierung.

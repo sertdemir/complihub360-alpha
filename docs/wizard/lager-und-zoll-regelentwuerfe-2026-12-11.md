@@ -1,5 +1,7 @@
 # Lager und Zoll — Regelentwürfe zur Prüfung (11.12.2026)
 
+> Ersetzt durch die zweite Fassung: `lager-und-zoll-regelentwuerfe-2026-12-13.md`.
+
 Sechs Entwürfe zum Beta-Feedback vom 11.12.2026: UK-Lagerprüfung, EORI,
 Warentarifnummer (HS-Code) und Intrastat als eigene Zeilen je Land.
 
