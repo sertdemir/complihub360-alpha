@@ -38,7 +38,7 @@ describe('storage rules · register', () => {
     expect(STORAGE_RULES.filter((r) => r.review.status === 'released').map((r) => [r.id, r.review.reviewer, r.review.reviewed_on])).toEqual([['de-vat-local-stock-consumers', 'REV-001', '2026-11-28']]);
     expect(STORAGE_RULES.map((r) => r.id)).toEqual([
       'de-vat-local-stock-consumers',
-      'uk-vat-local-stock', 'uk-eori-stock', 'uk-commodity-code-stock',
+      'uk-vat-local-stock', 'uk-vat-marketplace-stock', 'uk-eori-stock', 'uk-commodity-code-stock',
       'de-eori-stock', 'de-customs-classification-stock', 'de-intrastat-stock',
     ]);
     // Alles ausser der ersten deutschen Regel ist Entwurf.
@@ -383,32 +383,118 @@ describe('drafts of 2026-12-11 · stock and customs', () => {
 
   it('previewed: DE and UK get their own rows, a plan is never more than likely or open', () => {
     const out = checks(usSeller(), asReleased);
-    // Ohne Zusatzangaben bleibt jede Zeile offen und nennt ihre Frage.
+    // Ohne Zusatzangaben bleibt jede Zeile offen und nennt ihre Frage. Ohne
+    // Marktplatz gibt es keine Marktplatz-Zeile.
     expect(out).toEqual([
       'de-vat-local-stock-consumers@DE:planned:open', 'de-eori-stock@DE:planned:open',
       'de-customs-classification-stock@DE:planned:open', 'de-intrastat-stock@DE:planned:open',
       'uk-vat-local-stock@UK:planned:open', 'uk-eori-stock@UK:planned:open', 'uk-commodity-code-stock@UK:planned:open',
     ]);
     const answered = checks(usSeller({ ruleInputs: {
-      'uk-vat-local-stock.ships_from_local_stock': 'planned', 'uk-eori-stock.importer': 'own_name', 'uk-commodity-code-stock.classified': 'no',
-      'de-vat-local-stock-consumers.ships_from_local_stock': 'planned', 'de-eori-stock.importer': 'own_name',
-      'de-customs-classification-stock.classified': 'yes', 'de-intrastat-stock.eu_movements': 'yes',
+      'uk-vat-local-stock.ships_from_local_stock': 'planned',
+      'uk-eori-stock.stock_part': 'gb', 'uk-eori-stock.goods_route': 'imported', 'uk-eori-stock.declarant': 'own_name',
+      'uk-commodity-code-stock.goods_route': 'imported', 'uk-commodity-code-stock.classified': 'no',
+      'de-vat-local-stock-consumers.ships_from_local_stock': 'planned',
+      'de-eori-stock.goods_route': 'both', 'de-eori-stock.declarant': 'in_our_name',
+      'de-customs-classification-stock.goods_route': 'imported', 'de-customs-classification-stock.classified': 'partly',
+      'de-intrastat-stock.eu_movements': 'both', 'de-intrastat-stock.arrivals_value': 'below', 'de-intrastat-stock.dispatches_value': 'above',
     } }), asReleased);
     expect(answered.every((c) => c.endsWith(':planned:likely'))).toBe(true);
     expect(answered).toHaveLength(7);
   });
 
-  it('previewed: an open row names its question, and an answer can remove the row', () => {
-    const loc = assessmentOf(usSeller(), asReleased).storage.locations.find((l) => l.country === 'UK')!;
-    const eori = loc.checks.find((c) => c.rule_id === 'uk-eori-stock')!;
-    expect(eori.open).toEqual([expect.objectContaining({ kind: 'input', text: 'Who brings the goods for your UK stock into Great Britain?' })]);
-    expect(eori.source.url).toBe('https://www.gov.uk/eori');
-    const gone = checks(usSeller({ ruleInputs: { 'uk-eori-stock.importer': 'domestic', 'de-intrastat-stock.eu_movements': 'no', 'uk-vat-local-stock.ships_from_local_stock': 'no' } }), asReleased);
-    expect(gone.filter((c) => /uk-eori|intrastat|uk-vat/.test(c))).toEqual([]);
-    // Jemand anderes fuehrt ein: offen, mit dem Satz dazu — nie "likely".
-    const other = assessmentOf(usSeller({ ruleInputs: { 'de-eori-stock.importer': 'other_party' } }), asReleased).storage.locations
-      .find((l) => l.country === 'DE')!.checks.find((c) => c.rule_id === 'de-eori-stock')!;
-    expect(other).toMatchObject({ state: 'open', explanation: 'Someone else brings the goods into the EU. Confirm with them who lodges the customs declaration.' });
+  // Rueckmeldung der Mitgruenderin 12.12.2026, Punkt 1.
+  it('previewed: UK VAT separates direct sales from marketplace sales, and assesses both for a seller with both channels', () => {
+    const uk = (details: Record<string, unknown>) => checks(usSeller(details), asReleased).filter((c) => c.startsWith('uk-vat'));
+    expect(uk({ channels: ['own-site'] })).toEqual(['uk-vat-local-stock@UK:planned:open']);
+    expect(uk({ channels: ['marketplaces'] })).toEqual(['uk-vat-marketplace-stock@UK:planned:open']);
+    expect(uk({ channels: ['own-site', 'marketplaces'] })).toEqual(['uk-vat-local-stock@UK:planned:open', 'uk-vat-marketplace-stock@UK:planned:open']);
+    // Wer sich beim Vertriebsweg nicht festgelegt hat, verliert die Zeile nicht:
+    // sie bleibt offen und nennt die Angabe.
+    expect(uk({ channels: ['not-sure'] })).toEqual(['uk-vat-local-stock@UK:planned:open', 'uk-vat-marketplace-stock@UK:planned:open']);
+    // Der Marktplatz rechnet die Umsatzsteuer ab: die Zeile wird nie "applies".
+    const active = assessmentOf({ markets: ['US', 'UK'], details: {
+      establishment: ['US'], offering: ['physical'], customers: 'both', channels: ['marketplaces'],
+      stock: ['UK'], stockStatus: { UK: 'confirmed' }, ruleInputs: { 'uk-vat-marketplace-stock.marketplace_stock': 'already' },
+    } }, asReleased).storage.locations.find((l) => l.country === 'UK')!.checks.find((c) => c.rule_id === 'uk-vat-marketplace-stock')!;
+    expect(active.state).toBe('likely');
+    expect(active.source.url).toBe('https://www.gov.uk/guidance/vat-and-overseas-goods-sold-to-customers-in-the-uk-using-online-marketplaces');
+    // Geschaeftskunden: der Verkaeufer bleibt zustaendig — als Hinweis an der Zeile.
+    expect(active.note?.id).toBe('business-customers');
+  });
+
+  // Punkt 2: Der Lagerort allein loest nichts aus — erst Warenweg, dann Rolle.
+  it('previewed: EORI asks for the part of the UK, then the route, then the role; a provider acting in an unclear name keeps it open', () => {
+    const eori = (inputs: Record<string, string>) => assessmentOf(usSeller({ ruleInputs: Object.fromEntries(Object.entries(inputs).map(([k, v]) => [`uk-eori-stock.${k}`, v])) }), asReleased)
+      .storage.locations.find((l) => l.country === 'UK')!.checks.find((c) => c.rule_id === 'uk-eori-stock');
+    const asks = (c: ReturnType<typeof eori>) => c!.open.map((o) => o.key);
+    expect(asks(eori({}))).toEqual(['input:stock_part']);
+    expect(eori({})!.source.url).toBe('https://www.gov.uk/eori/Check-which-EORI-number-you-need');
+    expect(asks(eori({ stock_part: 'gb' }))).toEqual(['input:goods_route']);
+    expect(asks(eori({ stock_part: 'gb', goods_route: 'imported' }))).toEqual(['input:declarant']);
+    // Grossbritannien oder Nordirland ungeklaert: keine GB-EORI-Zeile als "likely".
+    expect(eori({ stock_part: 'not_sure' })).toMatchObject({ state: 'open' });
+    expect(eori({ stock_part: 'ni' })).toMatchObject({ state: 'open', explanation: expect.stringContaining('We have not assessed this yet.') });
+    // Ohne Einfuhr entfaellt die Einfuhr-Zeile.
+    expect(eori({ stock_part: 'gb', goods_route: 'domestic' })).toBeUndefined();
+    // Jemand anderes fuehrt im eigenen Namen ein: keine eigene EORI auf diesem Weg.
+    expect(eori({ stock_part: 'gb', goods_route: 'imported', declarant: 'other_importer' })).toBeUndefined();
+    for (const declarant of ['provider_unclear', 'not_sure']) {
+      expect(eori({ stock_part: 'gb', goods_route: 'imported', declarant })).toMatchObject({ state: 'open', explanation: expect.stringContaining('whether they act in your name or in their own') });
+    }
+    for (const declarant of ['own_name', 'in_our_name']) expect(eori({ stock_part: 'both', goods_route: 'both', declarant })).toMatchObject({ state: 'likely' });
+    expect(eori({ stock_part: 'both', goods_route: 'imported', declarant: 'own_name' })!.note?.id).toBe('northern-ireland-too');
+  });
+
+  it('previewed: a tariff code row needs a customs declaration first, and codes on file create no new action', () => {
+    const row = (rule: string, inputs: Record<string, string>) => checks(usSeller({ ruleInputs: Object.fromEntries(Object.entries(inputs).map(([k, v]) => [`${rule}.${k}`, v])) }), asReleased).filter((c) => c.startsWith(rule));
+    for (const rule of ['uk-commodity-code-stock', 'de-customs-classification-stock']) {
+      expect(row(rule, {})).toEqual([expect.stringContaining(':open')]);
+      expect(row(rule, { goods_route: 'domestic' })).toEqual([]);
+      expect(row(rule, { goods_route: 'not_sure' })).toEqual([expect.stringContaining(':open')]);
+      expect(row(rule, { goods_route: 'imported', classified: 'yes' })).toEqual([]);
+      expect(row(rule, { goods_route: 'imported', classified: 'not_sure' })).toEqual([expect.stringContaining(':open')]);
+      for (const classified of ['partly', 'no']) expect(row(rule, { goods_route: 'both', classified })).toEqual([expect.stringContaining(':likely')]);
+    }
+  });
+
+  // Punkt 3: Richtung und Warenwert, je Richtung die eigene Schwelle.
+  it('previewed: Intrastat asks direction and value, and drops only when every reported direction stays below its threshold', () => {
+    const row = (inputs: Record<string, string>) => checks(usSeller({ ruleInputs: Object.fromEntries(Object.entries(inputs).map(([k, v]) => [`de-intrastat-stock.${k}`, v])) }), asReleased).filter((c) => c.startsWith('de-intrastat'));
+    const open = [expect.stringContaining(':open')], likely = [expect.stringContaining(':likely')];
+    expect(row({})).toEqual(open);
+    expect(row({ eu_movements: 'none' })).toEqual([]);
+    expect(row({ eu_movements: 'not_sure' })).toEqual(open);
+    expect(row({ eu_movements: 'arrivals' })).toEqual(open);
+    expect(row({ eu_movements: 'arrivals', arrivals_value: 'below' })).toEqual([]);
+    expect(row({ eu_movements: 'arrivals', arrivals_value: 'above' })).toEqual(likely);
+    expect(row({ eu_movements: 'arrivals', arrivals_value: 'not_sure' })).toEqual(open);
+    expect(row({ eu_movements: 'dispatches', dispatches_value: 'below' })).toEqual([]);
+    expect(row({ eu_movements: 'dispatches', dispatches_value: 'above' })).toEqual(likely);
+    expect(row({ eu_movements: 'both', arrivals_value: 'below' })).toEqual(open);
+    expect(row({ eu_movements: 'both', arrivals_value: 'below', dispatches_value: 'below' })).toEqual([]);
+    expect(row({ eu_movements: 'both', arrivals_value: 'below', dispatches_value: 'above' })).toEqual(likely);
+    expect(row({ eu_movements: 'both', arrivals_value: 'above', dispatches_value: 'not_sure' })).toEqual(open);
+    const r = STORAGE_RULES.find((x) => x.id === 'de-intrastat-stock')!;
+    expect(r.result.explanation_en).toContain('above €3 million for arrivals, above €1 million for dispatches');
+    expect(r.source.url).toBe('https://www.destatis.de/DE/Themen/Wirtschaft/Aussenhandel/anmeldeschwellen-2025.html');
+  });
+
+  it('previewed: follow-up questions appear only after the answer they depend on', () => {
+    const ids = (ruleInputs: Record<string, string>) => storageQuestionsFor(usSeller({ ruleInputs }), asReleased).map((q) => q.id).filter((id) => /^(uk-eori|de-intrastat)/.test(id));
+    expect(ids({})).toEqual(['uk-eori-stock.stock_part', 'de-intrastat-stock.eu_movements']);
+    expect(ids({ 'uk-eori-stock.stock_part': 'gb', 'de-intrastat-stock.eu_movements': 'both' })).toEqual([
+      'uk-eori-stock.stock_part', 'uk-eori-stock.goods_route',
+      'de-intrastat-stock.eu_movements', 'de-intrastat-stock.arrivals_value', 'de-intrastat-stock.dispatches_value',
+    ]);
+    expect(ids({ 'uk-eori-stock.stock_part': 'gb', 'uk-eori-stock.goods_route': 'domestic' })).toEqual(['uk-eori-stock.stock_part', 'uk-eori-stock.goods_route', 'de-intrastat-stock.eu_movements']);
+    expect(ids({ 'uk-eori-stock.stock_part': 'ni' })).toEqual(['uk-eori-stock.stock_part', 'de-intrastat-stock.eu_movements']);
+  });
+
+  it('a follow-up question may depend only on an earlier input of the same rule', () => {
+    const r = STORAGE_RULES.find((x) => x.id === 'de-eori-stock')!;
+    const swapped: StorageRule = { ...r, required_inputs: [...(r.required_inputs ?? [])].reverse() };
+    expect(validateStorageRule(swapped)).toEqual(['required_input declarant: ask_when may only depend on an earlier input of the same rule']);
   });
 
   it('previewed: nothing for purely digital offers or services, and no customs row for an EU seller in Germany', () => {
@@ -418,12 +504,15 @@ describe('drafts of 2026-12-11 · stock and customs', () => {
     expect(eu.map((c) => c.split('@')[0])).toEqual(['de-intrastat-stock']);
   });
 
-  it('the Intrastat draft says in its record that its source was not read, and quotes no threshold', () => {
-    const r = STORAGE_RULES.find((x) => x.id === 'de-intrastat-stock')!;
-    expect([r.source.url, r.source.last_checked]).toEqual(['', '']);
-    expect(JSON.stringify(r.result)).not.toMatch(/€|EUR|\d{3}/);
-    // Als Entwurf formal gueltig; freigeben liesse er sich so nicht.
-    expect(validateStorageRule(r)).toEqual([]);
-    expect(validateStorageRule({ ...r, review: { status: 'released', reviewer: 'X', reviewed_on: '2026-12-11' } }).length).toBeGreaterThan(0);
+  it('every draft names where its source was read, and what was not read stays in the record', () => {
+    const drafts = STORAGE_RULES.filter((r) => r.review.status === 'draft');
+    expect(drafts).toHaveLength(7);
+    for (const r of drafts) {
+      expect(r.source.url, r.id).toMatch(/^https:\/\//);
+      expect(r.source.last_checked, r.id).toBe('2026-12-13');
+    }
+    // Die deutschen Paragrafen und die Delegierte Verordnung sind nicht gelesen.
+    expect(STORAGE_RULES.find((x) => x.id === 'de-intrastat-stock')!.source.note).toContain('nicht an der Quelle gelesen');
+    expect(STORAGE_RULES.find((x) => x.id === 'de-eori-stock')!.source.note).toContain('nicht gelesen');
   });
 });
