@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import { ObligationClusters, areaHints, bestWizardQuestion, settledByWizard, splitRows, type ClusterRow } from './ObligationClusters';
+import { SelectionBasisContext, ObligationClusters, areaHints, bestWizardQuestion, settledByWizard, splitRows, type ClusterRow } from './ObligationClusters';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -59,6 +59,24 @@ describe('ObligationClusters', () => {
     expect(chosen).not.toContainElement(screen.getByTestId('section-outside'));
     // Offen stehen nur die gewaehlten Leistungen.
     expect(screen.getAllByTestId('obligation-row').map((el) => within(el).getByText(/^(Current|Planned)$/).textContent)).toEqual(['Current', 'Planned']);
+  });
+
+  // "I'm not sure what I need": ohne gewaehlten Bereich heisst die Karte
+  // nicht "Ihre Auswahl" (Fachpruefung, 12.12.2026).
+  it('titles the main card after the answers when no area was chosen', () => {
+    render(<SelectionBasisContext.Provider value="answers"><ObligationClusters rows={rows} /></SelectionBasisContext.Provider>);
+    const chosen = screen.getByTestId('section-chosen');
+    expect(chosen).toHaveTextContent('sections.fromAnswers.title');
+    expect(chosen).toHaveTextContent('sections.fromAnswers.sub');
+    expect(screen.getByTestId('section-current')).toHaveTextContent('sections.fromAnswers.currentSub');
+    expect(chosen).not.toHaveTextContent('sections.chosen.title');
+    expect(chosen).not.toHaveTextContent('sections.current.sub');
+  });
+
+  it('keeps "what you chose" when areas were chosen', () => {
+    render(<ObligationClusters rows={rows} />);
+    expect(screen.getByTestId('section-chosen')).toHaveTextContent('sections.chosen.title');
+    expect(screen.getByTestId('section-current')).toHaveTextContent('sections.current.sub');
   });
 
   // A2: "Likely" steht nie allein — die Zeile sagt, was noch zu klaeren ist.

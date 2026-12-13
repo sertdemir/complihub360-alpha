@@ -229,6 +229,24 @@ export function hasSeparateShipping(row: RowContext): boolean {
   return !!row.packagingAnswers?.includes('packaging_shipping') && !row.salesPackagingAlsoShipping;
 }
 
+/** Folgt eine Zeile aus dem, was der Nutzer gesagt hat?
+ *
+ *  Wer im Wizard keinen Bereich waehlt ("I'm not sure what I need"), bekam bis
+ *  13.12.2026 jede Zeile aller Bereiche — auch die, auf die keine Antwort
+ *  deutet (Vorgabe der Fachpruefung vom 12.12.2026: nur die Schritte zeigen,
+ *  die aus der Taetigkeit folgen). Eine Zeile folgt aus den Antworten, wenn
+ *  mindestens eine Angabe auf sie deutet. Der Zielmarkt allein (`eu_market`)
+ *  ist keine Taetigkeit. Die Umsatzsteuer-Zeile bleibt immer: dass dort
+ *  verkauft wird oder werden soll, ist die Taetigkeit, die sie ausloest.
+ *
+ *  Das ist KEINE rechtliche Aussage ueber die weggelassenen Zeilen. Der
+ *  Aufrufer sagt dem Nutzer, dass etwas weggelassen wurde, und bietet an, den
+ *  Bereich aufzunehmen. */
+const FOLLOWS_FROM_A_MARKET = new Set(['tax-vat-registration']);
+export function followsFromAnswers(row: { id: string; evidence: Pick<Evidence, 'supports'> }): boolean {
+  return FOLLOWS_FROM_A_MARKET.has(row.id) || row.evidence.supports.some((f) => f !== 'eu_market');
+}
+
 export function evaluateEvidence(templateId: string, facts: Facts, row: RowContext = {}): Evidence {
   const rule = EVIDENCE_RULES[templateId];
   if (!rule) return { state: 'open', supports: [], decides: [] };

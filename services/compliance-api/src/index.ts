@@ -10,7 +10,7 @@ import { Orchestrator } from "@complihub/task-orchestrator";
 import { createDefaultRegistry } from "@complihub/agent-registry";
 import { DefaultPolicyEngine } from "@complihub/policy-engine";
 import { createTaskContext, ComplianceCheckRequest, type TaskContext, normalizeCorrelationId, structuredLog, type AnalyticsEvent } from "@complihub360/types";
-import { generateRelevantSubdomains, factsFromAnswers, answeredQuestions, countryPhases, assessmentOf, vatChecksFor, vatRouteAsksFor, genericVatRowOpenByDirectImport, VAT_BASIS_BEYOND_DESTINATION, isKnownCountry, type CountryCode, type IndustryType, businessModelFromAnswers, type EnrichedSubdomain } from "@complihub/compliance-engine";
+import { generateRelevantSubdomains, followsFromAnswers, factsFromAnswers, answeredQuestions, countryPhases, assessmentOf, vatChecksFor, vatRouteAsksFor, genericVatRowOpenByDirectImport, VAT_BASIS_BEYOND_DESTINATION, isKnownCountry, type CountryCode, type IndustryType, businessModelFromAnswers, type EnrichedSubdomain } from "@complihub/compliance-engine";
 
 import { nylasConfigured, fetchBusy, createEvent, cancelEvent, updateEventTime, calendarRefFor, subtractBusy } from './nylas.js';
 import { supabaseApi } from "./supabase.js";
@@ -3633,6 +3633,24 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     });
                 }
 
+                // Kein Bereich gewaehlt ("I'm not sure what I need"): nur die
+                // Zeilen, auf die eine Antwort deutet — nicht jede Zeile aller
+                // Bereiche (Vorgabe der Fachpruefung, 12.12.2026). Was
+                // weggelassen wird, wird gezaehlt: Die Risk Map sagt es und
+                // bietet an, den Bereich aufzunehmen.
+                const lawsBasis: 'areas' | 'answers' = focusDomains.length ? 'areas' : 'answers';
+                let lawsHeldBack = 0;
+                // Aus welchen Bereichen etwas weggelassen wurde: nur ID und
+                // Bereich, damit die Risk Map genau diese Bereiche anbieten
+                // kann — keine Titel, keine Stufe, keine Frist.
+                let lawsHeldBackIn: { id: string; domain: string }[] = [];
+                if (lawsBasis === 'answers') {
+                    const kept = engineResults.filter(followsFromAnswers);
+                    lawsHeldBackIn = engineResults.filter((r) => !followsFromAnswers(r)).map((r) => ({ id: r.id, domain: String(r.domain) }));
+                    lawsHeldBack = engineResults.length - kept.length;
+                    engineResults = kept;
+                }
+
                 // 2. Kein Korpus-Abruf. Bis 2026-10-18 stand hier eine "RAG"-Suche
                 //    ueber match_knowledge_chunks mit einem konstanten Vektor
                 //    (0.01 × 768): fuenf beliebige Abschnitte des EY Global VAT
@@ -4031,6 +4049,13 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     // Pruefumfang, Laender ausserhalb davon, Lager mit eigenem
                     // Status. Nur Laendercodes und Statuswerte.
                     assessment,
+                    // Woraus die Zeilen folgen: aus den gewaehlten Bereichen,
+                    // oder — ohne Auswahl — aus den Antworten. Dann zaehlt
+                    // `laws_held_back`, wie viele Zeilen ohne passende Antwort
+                    // nicht gezeigt werden.
+                    laws_basis: lawsBasis,
+                    laws_held_back: lawsHeldBack,
+                    laws_held_back_in: lawsHeldBackIn,
                     // Enriched obligations payload: severity + statute + penalty +
                     // cadence from the engine's editorial map. `state` mirrors the
                     // wizard: explicitly selected domains are 'confirmed', the

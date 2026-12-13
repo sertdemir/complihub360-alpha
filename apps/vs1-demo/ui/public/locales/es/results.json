@@ -727,6 +727,11 @@
     "chosen": {
       "title": "Lo que eligió",
       "sub": "Las áreas que eligió: primero lo que aplica hoy, después lo que conviene tener listo antes de un inicio previsto."
+    },
+    "fromAnswers": {
+      "title": "Lo que se desprende de sus respuestas",
+      "sub": "No eligió ningún área. Estos pasos se desprenden de lo que nos indicó: primero lo que aplica hoy, después lo que conviene tener listo antes de un inicio previsto.",
+      "currentSub": "Lo que aplica a su actividad de hoy, según sus respuestas."
     }
   },
   "classification": {
@@ -935,7 +940,11 @@
   "addArea": {
     "title": "Añadir un área a su selección",
     "sub": "Estas áreas están fuera de lo que eligió. Si desea apoyo en alguna, añádala a su selección y responda a sus preguntas. Es opcional; que una obligación se aplique no depende de ello.",
-    "add": "Añadir {{area}}"
+    "add": "Añadir {{area}}",
+    "fromAnswers": {
+      "title": "Ver otra área",
+      "sub": "No eligió ningún área, por eso solo mostramos aquello a lo que apuntan sus respuestas. Si otra área pudiera afectarle, añádala y responda a sus preguntas. Es opcional; que una obligación se aplique no depende de ello."
+    }
   },
   "status": {
     "hints": "Lo que lo indica:",

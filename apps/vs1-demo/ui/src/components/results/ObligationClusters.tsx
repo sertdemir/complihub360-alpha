@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { createContext, useContext, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { RiskBadge, type RiskLevel } from '../ui/RiskBadge';
@@ -410,27 +410,41 @@ function SectionCard({ section, rows, defaultOpen }: { section: SectionKey; rows
  *  heutigen, und bringt seine Dark-Mode-Fassung mit. */
 export const PLANNED_SURFACE = 'bg-gradient-stage';
 
+/** Worauf die Hauptkarte beruht. 'answers': der Nutzer hat keinen Bereich
+ *  gewaehlt ("I'm not sure what I need") — dann waere "Ihre Auswahl" falsch;
+ *  die Karte heisst "Was aus Ihren Antworten folgt" (Fachpruefung,
+ *  12.12.2026). Gastansicht, angemeldete Ansicht und PDF lesen dasselbe. */
+export type SelectionBasis = 'areas' | 'answers';
+export const SelectionBasisContext = createContext<SelectionBasis>('areas');
+/** Die Textschluessel der Hauptkarte je Grundlage. */
+export function chosenCopy(basis: SelectionBasis): { title: string; sub: string; currentSub: string } {
+  return basis === 'answers'
+    ? { title: 'sections.fromAnswers.title', sub: 'sections.fromAnswers.sub', currentSub: 'sections.fromAnswers.currentSub' }
+    : { title: 'sections.chosen.title', sub: 'sections.chosen.sub', currentSub: 'sections.current.sub' };
+}
+
 /** "Ihre Auswahl": die gewaehlten Leistungen als eine Card, darin klar
  *  getrennt, was heute gilt und was vor einem geplanten Start stehen sollte
  *  (Redesign nach Beta-Feedback, 12.12.2026). Immer offen — das ist der
  *  Einstieg der Karte. */
 function ChosenCard({ current, planned }: { current: ClusterRow[]; planned: ClusterRow[] }) {
   const { t } = useTranslation('results');
+  const copy = chosenCopy(useContext(SelectionBasisContext));
   const head = (key: 'current' | 'planned', n: number) => (
     <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 px-4 pb-3 pt-5 lg:px-6">
       <h3 className="m-0 font-copy text-[1.0625rem] font-bold leading-tight text-fg">{t(`sections.${key}.title`)}</h3>
       <span className="rounded-full bg-surface px-2 py-0.5 text-body-3xs font-semibold text-fg-brand ring-1 ring-stroke-subtle">{n}</span>
-      <p className="m-0 basis-full text-body-2xs text-fg-secondary">{t(`sections.${key}.sub`)}</p>
+      <p className="m-0 basis-full text-body-2xs text-fg-secondary">{t(key === 'current' ? copy.currentSub : `sections.${key}.sub`)}</p>
     </div>
   );
   return (
     <section data-testid="section-chosen" className="overflow-hidden rounded-xl border border-stroke-subtle bg-surface">
       <div className="px-4 py-4 lg:px-6">
         <h2 className="m-0 flex items-center gap-2.5">
-          <span className="font-copy text-[1.25rem] font-bold leading-tight text-fg">{t('sections.chosen.title')}</span>
+          <span className="font-copy text-[1.25rem] font-bold leading-tight text-fg">{t(copy.title)}</span>
           <span className="rounded-full bg-brand-light px-2 py-0.5 text-body-3xs font-semibold text-fg-brand">{current.length + planned.length}</span>
         </h2>
-        <p className="m-0 mt-0.5 text-body-2xs text-fg-secondary">{t('sections.chosen.sub')}</p>
+        <p className="m-0 mt-0.5 text-body-2xs text-fg-secondary">{t(copy.sub)}</p>
       </div>
       {current.length > 0 && (
         <div data-testid="section-current" className="border-t border-stroke-subtle">

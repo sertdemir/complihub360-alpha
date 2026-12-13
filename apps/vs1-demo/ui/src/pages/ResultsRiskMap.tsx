@@ -22,7 +22,7 @@ import type { SearchProfile } from '../components/wizard/WizardContext';
 import { Button } from '../components/ui/Button';
 import { Banner } from '../components/ui/Banner';
 import { SessionSnapshot, type SnapshotRow } from '../components/user/SessionSnapshot';
-import { ObligationClusters, bestWizardQuestion, areaHints, classificationOf, statusPartsOf, type ClusterRow } from '../components/results/ObligationClusters';
+import { ObligationClusters, SelectionBasisContext, chosenCopy, bestWizardQuestion, areaHints, classificationOf, statusPartsOf, type ClusterRow, type SelectionBasis } from '../components/results/ObligationClusters';
 import { RequestedSupport } from '../components/results/RequestedSupport';
 import { openDomainSteps, answeredDomainSteps, domainStepsFor } from '../components/home/wizardDomainCards';
 import { AddAreas } from '../components/results/AddAreas';
@@ -340,7 +340,7 @@ export function riskMapScopeLine(assessment: AssessmentRecord | undefined, fallb
 // Liste der Risk Maps rufen dieselbe Funktion: bis 06.12.2026 baute die Liste
 // ihr PDF aus einer eigenen, flachen Abbildung ohne Abschnitte und ohne
 // Lager- und VAT-Pruefzeilen (Beta-Feedback EPR A4).
-export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | undefined, t: RiskT) {
+export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | undefined, t: RiskT, basis: SelectionBasis = 'areas') {
   // F1: Stufe je Pflicht aus den Antworten. Aeltere Zustaende ('answer')
   // zaehlen als offen — sie sind ebenfalls noch keine Aussage.
   const evidenceOf = (o: Obligation): 'confirmed' | 'likely' | 'open' =>
@@ -445,13 +445,16 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
     if (id) rowMeta.set(r, { obligationId: id });
   }
   const sectioned = bySection(clusterRows);
+  // Kein Bereich gewaehlt ("I'm not sure what I need"): die Hauptkarte heisst
+  // dann nicht "Ihre Auswahl" — Ansicht und PDF lesen dieselben Schluessel.
+  const mainCopy = chosenCopy(basis);
   const pdfSections = (tasks?: Record<string, ObligationStatus> | null): PdfSection[] => sectioned.map((sec) => ({
     // Heutige und geplante Massnahmen stehen unter "Ihre Auswahl", wie in
     // der Ansicht.
-    group: sec.key === 'current' || sec.key === 'planned' ? t('sections.chosen.title') : undefined,
-    groupSub: sec.key === 'current' || sec.key === 'planned' ? t('sections.chosen.sub') : undefined,
+    group: sec.key === 'current' || sec.key === 'planned' ? t(mainCopy.title) : undefined,
+    groupSub: sec.key === 'current' || sec.key === 'planned' ? t(mainCopy.sub) : undefined,
     title: t(`sections.${sec.key}.title`),
-    sub: t(`sections.${sec.key}.sub`),
+    sub: t(sec.key === 'current' ? mainCopy.currentSub : `sections.${sec.key}.sub`),
     rows: sec.items.map((r): PdfObligation => {
       const m = rowMeta.get(r);
       const cls = classificationOf(r, t);
@@ -598,7 +601,7 @@ export function ResultsRiskMap() {
   // `query` haelt fest, womit tatsaechlich gesucht wurde — der Umfang der
   // leeren Zustaende (welche Maerkte geprueft wurden) muss dieselbe Frage
   // beschreiben, nicht das lokale Profil, wenn eine Sitzung es ersetzt hat.
-  const { data: searchData, source: searchSource, loading: searchLoading, error: searchError } = useApiData<{ providers: AnonProvider[]; providersOutside: OutsideProvider[]; laws: SearchLaw[]; coverage?: SearchCoverage; phases?: Record<string, 'current' | 'planned' | 'both'>; assessment?: AssessmentRecord; session: SessionRowData | null; query: Parameters<typeof runSearch>[0] | null }>(async () => {
+  const { data: searchData, source: searchSource, loading: searchLoading, error: searchError } = useApiData<{ providers: AnonProvider[]; providersOutside: OutsideProvider[]; laws: SearchLaw[]; basis?: SelectionBasis; heldBackIn?: { id: string; domain: string }[]; coverage?: SearchCoverage; phases?: Record<string, 'current' | 'planned' | 'both'>; assessment?: AssessmentRecord; session: SessionRowData | null; query: Parameters<typeof runSearch>[0] | null }>(async () => {
     let query: Parameters<typeof runSearch>[0] = profile ?? {};
     let session: SessionRowData | null = null;
     if (sessionId) {
@@ -626,7 +629,7 @@ export function ResultsRiskMap() {
     // Engine nicht gerechnet → riskMapFailed mit Referenz, nicht "keine
     // Pflichten" und auch keine Anbieter ohne die Pflichten dazu.
     const laws = lawsOf(res);
-    return { providers: res.providers, providersOutside: res.providers_outside ?? [], laws, coverage: res.coverage, phases: res.market_phase, assessment: res.assessment, session, query };
+    return { providers: res.providers, providersOutside: res.providers_outside ?? [], laws, basis: res.laws_basis ?? 'areas', heldBackIn: res.laws_held_back_in ?? [], coverage: res.coverage, phases: res.market_phase, assessment: res.assessment, session, query };
   }, { providers: [], providersOutside: [], laws: [], session: null, query: null }, [sessionId, reloadKey, reviewExisting]);
   // Anbieter zaehlen nur, wenn die Engine sie geliefert hat. Bis 2026-09-22
   // stand hier beim Laden und bei einem API-Fehler eine Design-Fixture mit drei
@@ -831,7 +834,8 @@ export function ResultsRiskMap() {
     return { check };
   })();
   const prioritiesCovered = (p: AnonProvider, settled: ReadonlySet<string>) => prioritiesCoveredBy(liveLaws, rows, p, settled);
-  const { clusterRows, storageText, rowMeta, sectioned, pdfSections } = riskMapRows(rows, searchData.assessment, t);
+  const basis: SelectionBasis = searchData.basis ?? 'areas';
+  const { clusterRows, storageText, rowMeta, sectioned, pdfSections } = riskMapRows(rows, searchData.assessment, t, basis);
   // Variante 1 (25.10.2026): Die Engine fuellt auf mindestens vier Bereiche
   // auf. Die Unterzeile nennt diese Bereiche, statt nur die gewaehlten zu
   // zaehlen und fremde Pflichten still darunter zu mischen.
@@ -926,7 +930,10 @@ export function ResultsRiskMap() {
   // sonst im Wizard, der mit dem Bereich und dessen erster Fachfrage oeffnet.
   // Uebernommen wird er erst, wenn der Nutzer dort bestaetigt.
   const chosenAreas = new Set<string>(searchData.query?.categories ?? []);
-  const addableAreas = [...new Set(clusterRows.filter((r) => r.outside && r.area).map((r) => r.area as string))]
+  // Ohne gewaehlten Bereich gibt es kein "ausserhalb": angeboten werden dann
+  // die Bereiche, aus denen der Server allgemeine Zeilen weggelassen hat.
+  const heldBackAreas = (searchData.heldBackIn ?? []).map((l) => areaSlugOfLaw(l as SearchLaw)).filter((a): a is string => !!a);
+  const addableAreas = [...new Set(basis === 'answers' ? heldBackAreas : clusterRows.filter((r) => r.outside && r.area).map((r) => r.area as string))]
     .filter((a) => !chosenAreas.has(a) && domainStepsFor(a, new Set()).length > 0);
   const addArea = (area: string) => {
     if (canReviewAnswers) { setAnswerFocus('domains'); setAnswersOpen(true); }
@@ -1075,7 +1082,7 @@ export function ResultsRiskMap() {
     // "US" (Beta-Befund EPR).
     const metaLine = riskMapScopeLine(searchData.assessment, session?.country ?? profile?.country ?? '', session?.categories?.length ?? profile?.categories?.length ?? 0, t);
     return (
-      <SessionSnapshot
+      <SelectionBasisContext.Provider value={basis}><SessionSnapshot
         rows={snapshotRows}
         // H3 (01.10.2026): kein Markt geprueft → keine Anbieter-Karten mit
         // "Does not cover your market", sondern der abgenommene Zustand.
@@ -1109,7 +1116,7 @@ export function ResultsRiskMap() {
             {providerHead}
           </>
         ) : undefined}
-        rowsBottom={addableAreas.length > 0 ? <AddAreas areas={addableAreas} onAdd={addArea} /> : undefined}
+        rowsBottom={addableAreas.length > 0 ? <AddAreas areas={addableAreas} onAdd={addArea} basis={basis} /> : undefined}
         rowsTop={areaInfo.length > 0 || supportAreas.length > 0 ? (
           <>
             {areaInfo.length > 0 && (
@@ -1175,7 +1182,7 @@ export function ResultsRiskMap() {
             onSaved={() => setReloadKey((k) => k + 1)}
           />
         ) : null}
-      />
+      /></SelectionBasisContext.Provider>
     );
   }
 
@@ -1411,9 +1418,9 @@ export function ResultsRiskMap() {
           <StorageLocations storage={searchData.assessment?.storage} />
           <RowAnswersContext.Provider value={{ inputs: (searchData.query?.details?.ruleInputs ?? {}) as Record<string, string>, save: saveRowAnswer, firstRowFor: firstRowsFor(clusterRows) }}>
             <RouteQuestions route={searchData.assessment?.vat?.route} />
-            <ObligationClusters rows={clusterRows} />
+            <SelectionBasisContext.Provider value={basis}><ObligationClusters rows={clusterRows} /></SelectionBasisContext.Provider>
           </RowAnswersContext.Provider>
-          {addableAreas.length > 0 && <div className="mt-4"><AddAreas areas={addableAreas} onAdd={addArea} /></div>}
+          {addableAreas.length > 0 && <div className="mt-4"><AddAreas areas={addableAreas} onAdd={addArea} basis={basis} /></div>}
           {/* Am Ende der Risk Map: das bestehende Geschaeft ist ein Angebot, keine
               stille Zugabe. Erst nach dem Klick kommt seine Pruefung dazu. */}
           {!reviewExisting && (searchData.assessment?.existing_not_assessed?.length ?? 0) > 0 && (

@@ -752,18 +752,63 @@ describe('POST /api/v1/search', () => {
         for (const p of again.body.providers as any[]) expect(p.match_basis.country).toBe('US');
     });
 
-    it('"I am not sure what I need" without any service chosen still shows the relevant checks for the scope', async () => {
-        const r = await api('/api/v1/search', {
-            method: 'POST',
-            body: JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: [],
-                details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'], helpIdentify: true } } }),
+    // Vorgabe der Fachpruefung (12.12.2026): ohne gewaehlten Bereich nur die
+    // Schritte, die aus der Taetigkeit folgen — nicht jede Zeile aller Bereiche.
+    describe('"I am not sure what I need": no area chosen', () => {
+        const run = async (country: string, markets: string[], details: Record<string, unknown>, domains: string[] = []) => {
+            const r = await api('/api/v1/search', { method: 'POST', body: JSON.stringify({ country, structured_answers: { markets, domains, details: { helpIdentify: true, ...details } } }) });
+            return { body: r.body, laws: r.body.laws as any[], ids: [...new Set((r.body.laws as any[]).map((l) => l.id))] };
+        };
+        const physical = { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'] };
+
+        it('shows what the answers point to, for the assessed market, and counts what it holds back', async () => {
+            const r = await run('US', ['US'], physical);
+            for (const id of ['tax-vat-registration', 'prod-epr', 'prod-safety', 'data-privacy', 'legal-consumer-terms', 'log-eori']) expect(r.ids, id).toContain(id);
+            // Jede gezeigte Zeile nennt eine Angabe, die auf sie deutet — der Markt allein zaehlt nicht.
+            for (const l of r.laws.filter((x) => x.id !== 'tax-vat-registration')) expect(l.evidence.supports.filter((f: string) => f !== 'eu_market').length, l.id).toBeGreaterThan(0);
+            // Worauf keine Antwort deutet, steht nicht da: keine Gesundheitsaussagen,
+            // keine Batterie-Zeile ohne Angabe zu Batterien.
+            for (const id of ['mktg-health-claims', 'env-batteries-epr', 'env-weee-registration']) expect(r.ids, id).not.toContain(id);
+            expect(r.body.laws_basis).toBe('answers');
+            expect(r.body.laws_held_back).toBeGreaterThan(0);
+            // Weggelassenes wird mit ID und Bereich genannt — ohne Titel, Stufe oder Frist.
+            expect(r.body.laws_held_back_in).toHaveLength(r.body.laws_held_back);
+            expect(Object.keys(r.body.laws_held_back_in[0]).sort()).toEqual(['domain', 'id']);
+            // Ohne Auswahl gibt es kein "nicht gewaehlt".
+            expect(r.laws.every((l) => l.focus === true)).toBe(true);
+            expect(r.laws.filter((l) => l.markets.includes('US'))).toEqual([]);
         });
-        const laws = r.body.laws as any[];
-        // Mehr als vier Bereiche, alle fuer Deutschland, keiner als "nicht gewaehlt" markiert.
-        expect(new Set(laws.map((l) => l.domain)).size).toBeGreaterThan(4);
-        for (const id of ['tax-vat-registration', 'prod-epr', 'prod-safety', 'data-privacy']) expect(laws.map((l) => l.id), id).toContain(id);
-        expect(laws.every((l) => l.focus === true)).toBe(true);
-        expect(laws.filter((l) => l.markets.includes('US'))).toEqual([]);
+
+        it('a digital or service business gets no goods, packaging or customs rows — and keeps the VAT row for the market it plans to sell in', async () => {
+            const r = await run('US', ['US'], { offering: ['digital', 'services'], customers: 'businesses', channels: ['direct'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'] });
+            expect(r.ids).toContain('tax-vat-registration');
+            expect(r.ids).toContain('legal-commercial-contracts');
+            expect(r.laws.filter((l) => ['PRODUCT', 'ENVIRONMENT', 'LOGISTICS'].includes(l.domain))).toEqual([]);
+            // Direktvertrieb an Unternehmen: nichts deutet auf Datenschutz- oder Marketingzeilen.
+            expect(r.laws.filter((l) => ['DATA', 'MARKETING'].includes(l.domain))).toEqual([]);
+        });
+
+        it('trader verification appears only for someone who operates a marketplace', async () => {
+            const operator = await run('DE', ['DE'], { offering: ['services'], customers: 'both', channels: ['operating'], establishment: ['DE'], goals: ['check'] });
+            expect(operator.ids).toContain('monitor-trader-traceability');
+            const seller = await run('DE', ['DE'], { offering: ['physical'], customers: 'consumers', channels: ['marketplaces'], establishment: ['DE'], goals: ['check'] });
+            expect(seller.ids).not.toContain('monitor-trader-traceability');
+        });
+
+        it('before formation there is no general corporate tax row beside the formation step', async () => {
+            const r = await run('US', [], { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['not-yet'], plannedMarkets: ['DE'], goals: ['expansion'] });
+            expect(r.ids).not.toContain('tax-corporate');
+            // Keine Zeile ohne Angabe, die auf sie deutet.
+            expect(r.laws.filter((l) => l.id !== 'tax-vat-registration' && !l.evidence.supports.length)).toEqual([]);
+        });
+
+        it('with an area chosen nothing is held back: the choice decides, as before', async () => {
+            const r = await run('US', ['US'], physical, ['tax-vat']);
+            expect(r.body.laws_basis).toBe('areas');
+            expect(r.body.laws_held_back).toBe(0);
+            // Zeilen ohne passende Antwort bleiben sichtbar — unter "ausserhalb der Auswahl" oder "offen".
+            expect(r.ids).toContain('mktg-health-claims');
+        });
     });
 
     // Beta-QA 29.11.2026, T02: Verkauf in Deutschland, Sitz im UK.
@@ -1264,7 +1309,7 @@ describe('POST /api/v1/search', () => {
             expect(r.body).not.toHaveProperty('tutorials');
             expect(r.body).not.toHaveProperty('articles');
             expect(r.body).not.toHaveProperty('tips');
-            expect(Object.keys(r.body).sort()).toEqual(['assessment', 'coverage', 'laws', 'laws_status', 'market_phase', 'overview_summary', 'providers', 'providers_outside']);
+            expect(Object.keys(r.body).sort()).toEqual(['assessment', 'coverage', 'laws', 'laws_basis', 'laws_held_back', 'laws_held_back_in', 'laws_status', 'market_phase', 'overview_summary', 'providers', 'providers_outside']);
             // Erfolg: kein Fehlersignal, keine Referenz im Koerper.
             expect(r.body.laws_status).toBe('ok');
         } finally {

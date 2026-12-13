@@ -1478,6 +1478,35 @@ describe('ResultsRiskMap · More information needed per area (5A)', () => {
     expect(await screen.findByTestId('probe')).toHaveTextContent('/en/wizard?refine=1&add=data-privacy');
   });
 
+  // "I'm not sure what I need": kein Bereich gewaehlt. Die Karte nennt die
+  // Antworten als Grundlage und bietet genau die Bereiche an, aus denen der
+  // Server allgemeine Zeilen weggelassen hat.
+  it('without a chosen area: titles the card after the answers and offers the held-back areas', async () => {
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: [], details: { helpIdentify: true } }));
+    runSearch.mockResolvedValue({
+      providers: [],
+      laws: [law({ id: 'vat', title: 'VAT return', due: inDays(10), domain: 'TAX', focus: true })],
+      laws_basis: 'answers', laws_held_back: 2,
+      laws_held_back_in: [{ id: 'data-privacy', domain: 'DATA' }, { id: 'data-dsar', domain: 'DATA' }],
+    });
+    renderPage();
+    const chosen = await screen.findByTestId('section-chosen');
+    expect(chosen).toHaveTextContent('sections.fromAnswers.title');
+    expect(chosen).not.toHaveTextContent('sections.chosen.title');
+    const block = screen.getByTestId('add-areas');
+    expect(block).toHaveAttribute('data-basis', 'answers');
+    expect(block).toHaveTextContent('addArea.fromAnswers.title');
+    // Zwei weggelassene Zeilen desselben Bereichs: ein Knopf.
+    expect(within(block).getAllByRole('button')).toHaveLength(1);
+  });
+
+  it('with chosen areas the response without a basis reads as "what you chose"', async () => {
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['tax-vat'], details: {} }));
+    runSearch.mockResolvedValue({ providers: [], laws: [law({ id: 'vat', title: 'VAT return', due: inDays(10), domain: 'TAX', focus: true })] });
+    renderPage();
+    expect(await screen.findByTestId('section-chosen')).toHaveTextContent('sections.chosen.title');
+  });
+
   it('shows no "add an area" block when every area with rows is chosen', async () => {
     localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['tax-vat'], details: { domainAnswers: { T01: ['not_sure'] } } }));
     runSearch.mockResolvedValue({ providers: [], laws: [law({ id: 'vat', title: 'VAT return', due: inDays(10), domain: 'TAX', focus: true })] });

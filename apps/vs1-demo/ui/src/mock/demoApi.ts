@@ -585,6 +585,11 @@ function search(body: unknown) {
     : Array.isArray(req.categories) && req.categories.length ? req.categories
     : null;
   const requested = (asked as string[] | null) ?? DEFAULT_REQUEST;
+  // "I'm not sure what I need" ohne gewaehlten Bereich: wie der Server nur,
+  // worauf die Antworten deuten. Die Demo nimmt dafuer die Zeilen der drei
+  // Standardbereiche und laesst den Rest weg — die echte Auswahl trifft die
+  // Engine (followsFromAnswers).
+  const notSure = !asked && (req.structured_answers?.details as { helpIdentify?: unknown } | undefined)?.helpIdentify === true;
   // Wie der Server: heutige und geplante Maerkte getrennt, kein stilles 'DE'.
   const phases = countryPhases({ markets: req.structured_answers?.markets, country: req.country, details: req.structured_answers?.details });
   const country = typeof req.country === 'string' && req.country ? req.country.toUpperCase() : '';
@@ -631,7 +636,7 @@ function search(body: unknown) {
   const outside = matching.length ? [] : providers
     .filter((p) => p.match_basis.country_covered)
     .map(({ match: _m, match_tier: _t, price_range: _pr, timeline_days: _td, ...rest }, j) => ({ ...rest, title: `Verified Provider ${LETTER(j)}`, letter: LETTER(j) }));
-  return { ok: true, providers: matching, providers_outside: outside, laws: anyKnown ? (phases.planned.length ? [...LAWS.map((l) => ({ ...l, focus: requested.includes(l.domain) })), ...SECTION_DEMO_LAWS(phases.planned.map(String))] : LAWS).map(eprDeRow(req.structured_answers)) : [], coverage: { markets: knownMarkets, areas: requested, covered }, market_phase, assessment: (() => {
+  return { ok: true, providers: matching, providers_outside: outside, laws: anyKnown ? (notSure ? LAWS.filter((l) => DEFAULT_REQUEST.includes(l.domain)).map((l) => ({ ...l, focus: true })) : phases.planned.length ? [...LAWS.map((l) => ({ ...l, focus: requested.includes(l.domain) })), ...SECTION_DEMO_LAWS(phases.planned.map(String))] : LAWS).map(eprDeRow(req.structured_answers)) : [], laws_basis: notSure ? 'answers' as const : 'areas' as const, laws_held_back: notSure && anyKnown ? LAWS.filter((l) => !DEFAULT_REQUEST.includes(l.domain)).length : 0, laws_held_back_in: notSure && anyKnown ? LAWS.filter((l) => !DEFAULT_REQUEST.includes(l.domain)).map((l) => ({ id: l.id, domain: l.domain })) : [], coverage: { markets: knownMarkets, areas: requested, covered }, market_phase, assessment: (() => {
     const input = { markets: req.structured_answers?.markets, country: req.country, details: req.structured_answers?.details };
     // Wie die API: Entwurfszeilen nur, wenn die Testansicht darum bittet.
     const preview = req.preview_rules === true;

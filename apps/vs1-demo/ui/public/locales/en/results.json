@@ -727,6 +727,11 @@
     "chosen": {
       "title": "What you chose",
       "sub": "The areas you chose: first what applies today, then what to have in place before a planned start."
+    },
+    "fromAnswers": {
+      "title": "What follows from your answers",
+      "sub": "You did not choose an area. These steps follow from what you told us: first what applies today, then what to have in place before a planned start.",
+      "currentSub": "What applies to what you do today, according to your answers."
     }
   },
   "classification": {
@@ -935,7 +940,11 @@
   "addArea": {
     "title": "Add an area to your selection",
     "sub": "These areas are outside what you chose. If you would like support with one, add it to your selection and answer its questions. This is optional; whether an obligation applies does not depend on it.",
-    "add": "Add {{area}}"
+    "add": "Add {{area}}",
+    "fromAnswers": {
+      "title": "Look at another area",
+      "sub": "You did not choose an area, so we list only what your answers point to. If another area could concern you, add it and answer its questions. This is optional; whether an obligation applies does not depend on it."
+    }
   },
   "status": {
     "hints": "What points to it:",
