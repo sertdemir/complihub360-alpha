@@ -64,6 +64,8 @@ type Row = {
   cc: string | null;
   categories: string[];
   marketCount: number;
+  /** Die ausgewerteten Laender, wie die geoeffnete Risk Map sie zeigt. */
+  markets: string[];
   severity: SessionSeverity;
   status: 'active' | 'archived';
   open: number | null;
@@ -91,12 +93,19 @@ function toRow(s: SessionRowData, dash: DashSession | undefined): Row {
   const summary = (s.risk_summary?.level ?? 'low').toLowerCase();
   const fallback: SessionSeverity = summary === 'critical' ? 'critical' : summary === 'high' ? 'high' : summary === 'medium' ? 'medium' : 'low';
   const categories = s.categories ?? [];
+  // Die Laender kommen aus derselben Rechnung wie die Pflicht-Zahlen (Dashboard
+  // = Ergebnisseite). Bis 14.12.2026 zeigte die Kachel nur das Heimatland,
+  // waehrend die geoeffnete Risk Map zwei Maerkte fuehrte. Ohne Dashboard-
+  // Eintrag bleiben die gespeicherten Spalten der Sitzung.
+  const fallbackMarkets = [...new Set([...(s.country ? [s.country] : []), ...(s.markets ?? [])].map((c) => c.toUpperCase()))];
+  const markets = dash?.markets?.length ? dash.markets.map((c) => c.toUpperCase()) : fallbackMarkets;
   return {
     id: s.id,
     label: s.label,
     cc: s.country ? s.country.toUpperCase() : null,
     categories,
-    marketCount: s.markets?.length || (s.country ? 1 : 0),
+    marketCount: markets.length,
+    markets,
     severity: dash ? (dash.severity ?? 'low') : fallback,
     status: s.status === 'archived' ? 'archived' : 'active',
     open: dash ? dash.open : null,
@@ -155,7 +164,7 @@ export function SessionsPage() {
     medium: active.filter((r) => r.severity === 'medium').length,
     low: active.filter((r) => r.severity === 'low').length,
   };
-  const marketCount = new Set(active.map((r) => r.cc).filter(Boolean)).size;
+  const marketCount = new Set(active.flatMap((r) => r.markets)).size;
   const staleMonths = Math.floor(STALE_DAYS / 30);
 
   // 2C: Gruppen. Innerhalb einer Gruppe zuletzt aktualisiert zuerst.
@@ -263,7 +272,7 @@ export function SessionsPage() {
       title={title(r)}
       severity={r.severity}
       domains={r.categories.map(domainLabel)}
-      country={r.cc}
+      country={r.markets.join(' · ') || r.cc}
       open={r.open}
       total={r.total}
       updatedLabel={relTime(r.daysAgo, t)}
