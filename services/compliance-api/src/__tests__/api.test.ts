@@ -1408,6 +1408,49 @@ describe('POST /api/v1/search', () => {
 // das Log DIESELBE ID kennen. Der Browser schickt sie als `x-correlation-id`;
 // diese Tests halten fest, dass der Server sie annimmt, zurueckgibt und im
 // Fehlerfall ins Log schreibt — und dass er nichts Internes preisgibt.
+describe('POST /api/v1/search — Testansicht fuer Regelentwuerfe nur im Testkonto (Befund 14.12.2026)', () => {
+    // Der Fall aus den Engine-Tests: Sitz DE, Privatkunden in FR, Bestand in CA und DE.
+    const ask = {
+        country: 'DE', domains: ['tax-vat'], preview_rules: true,
+        structured_answers: { country: 'DE', markets: ['FR'], details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['DE'], stock: ['CA', 'DE'], ruleInputs: { 'vat-route.ships_from@DE': 'eu_stock', 'vat-route.ships_from@FR': 'eu_stock' } } },
+    };
+    const search = (jwt?: string, body: Record<string, unknown> = ask) => api('/api/v1/search', {
+        method: 'POST', auth: 'none', body: JSON.stringify(body),
+        ...(jwt ? { headers: { authorization: `Bearer ${jwt}` } } : {}),
+    });
+    afterEach(() => { delete process.env.RULE_DRAFT_PREVIEW; });
+
+    it('Testkonto im Test-Build mit eingeschalteter Testansicht: Entwurfszeilen, als Entwurf gekennzeichnet', async () => {
+        process.env.RULE_DRAFT_PREVIEW = '1';
+        const r = await search(signJwt({ sub: randomUUID(), app_metadata: { test_account: true } }));
+        expect(r.status).toBe(200);
+        expect(r.body.assessment.vat.preview).toBe(true);
+        expect(r.body.assessment.vat.checks.length).toBeGreaterThan(0);
+        expect(r.body.assessment.vat.checks.every((c: any) => c.draft === true)).toBe(true);
+    });
+
+    it.each([
+        ['Gast', () => undefined, true],
+        ['normales Konto', () => signJwt({ sub: randomUUID() }), true],
+        ['Konto, das sich selbst in user_metadata kennzeichnet', () => signJwt({ sub: randomUUID(), user_metadata: { test_account: true } }), true],
+        ['Testkonto ohne Test-Build', () => signJwt({ sub: randomUUID(), app_metadata: { test_account: true } }), false],
+    ])('%s: keine Entwurfszeile, auch wenn der Browser die Testansicht verlangt', async (_name, jwt, build) => {
+        if (build) process.env.RULE_DRAFT_PREVIEW = '1';
+        const r = await search(jwt());
+        expect(r.status).toBe(200);
+        expect(r.body.assessment.vat.preview).toBe(false);
+        expect(r.body.assessment.vat.checks).toEqual([]);
+        expect(JSON.stringify(r.body)).not.toMatch(/"draft":true/);
+    });
+
+    it('Testkonto ohne eingeschaltete Testansicht: keine Entwurfszeile', async () => {
+        process.env.RULE_DRAFT_PREVIEW = '1';
+        const { preview_rules: _off, ...plain } = ask;
+        const r = await search(signJwt({ sub: randomUUID(), app_metadata: { test_account: true } }), plain);
+        expect(r.body.assessment.vat.checks).toEqual([]);
+    });
+});
+
 describe('POST /api/v1/search — Referenz-ID', () => {
     const REF = '3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b';
     const suche = (headers: Record<string, string>, body = JSON.stringify({ country: 'DE', structured_answers: { markets: ['DE'], domains: ['tax-vat'] } })) =>

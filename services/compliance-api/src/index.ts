@@ -3573,9 +3573,12 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // VAT-Regeln (Einfuhr und IOSS, deutscher Lieferort, Union OSS):
                 // im Betrieb nur freigegebene. Entwuerfe wertet die API allein
                 // in einem Test-Build aus (RULE_DRAFT_PREVIEW=1, gesetzt von den
-                // Workflows fuer Staging und Beta) und nur, wenn die Anfrage
-                // die Testansicht ausdruecklich verlangt.
-                const previewRules = process.env.RULE_DRAFT_PREVIEW === '1' && requestData.preview_rules === true;
+                // Workflows fuer Staging und Beta), nur, wenn die Anfrage die
+                // Testansicht ausdruecklich verlangt, und nur fuer ein
+                // gekennzeichnetes Testkonto. Der Schalter im Browser allein
+                // genuegt nicht: Er bliebe sonst in jedem Konto wirksam, das
+                // denselben Browser nutzt, samt PDF (Befund 14.12.2026).
+                const previewRules = process.env.RULE_DRAFT_PREVIEW === '1' && requestData.preview_rules === true && authIsTestAccount;
                 assessment.vat = { preview: previewRules, checks: vatChecksFor(scopeInput, { includeDrafts: previewRules }), route: vatRouteAsksFor(scopeInput, { includeDrafts: previewRules }) };
                 const engineCountries = [...new Set([...phases.current, ...phases.planned])]
                     .filter((c): c is CountryCode => isKnownCountry(String(c)));
