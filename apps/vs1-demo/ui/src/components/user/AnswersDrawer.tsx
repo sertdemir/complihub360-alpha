@@ -6,9 +6,10 @@ import { Button } from '../ui/Button';
 import { Banner } from '../ui/Banner';
 import {
   STEPS, selectionFromProfile, buildProfile, flowFor, stepDefFor, ownMarketsOf, isOthers,
-  COUNTRY_PREFIX, isCountryStep, isCountryCard, isQCountryStep, qMarketCodes, qCountryExtras, applyQCountries, toggleStepAnswer, qCountryNameId, plannedMarketsOf, isOpenAnswer, type StepKey, type StepDef, type CountryStep, type CountryExtras,
+  COUNTRY_PREFIX, isCountryStep, isCountryCard, isQCountryStep, isQRouteStep, qRoutes, qMarketCodes, qCountryExtras, applyQCountries, toggleStepAnswer, qCountryNameId, plannedMarketsOf, isOpenAnswer, type StepKey, type StepDef, type CountryStep, type CountryExtras,
 } from '../home/AnimatedWizard';
-import { isQStep, qCopyId, qStep, qTitle, type QStep } from '../home/wizardDomainCards';
+import { isQStep, qAnswerLabel, qCopyId, qStep, qTitle, type QStep } from '../home/wizardDomainCards';
+import { RouteEditor } from '../home/RouteEditor';
 import { WizardDrawerLayer } from '../home/MarketsDrawer';
 import { isCountryCode, countryName } from '../../lib/countries';
 import type { SearchProfile } from '../wizard/WizardContext';
@@ -128,7 +129,10 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
   const picked = (k: StepKey, sel: Set<string>, ownMarkets: string[]) => {
     const ids = isCountryStep(k)
       ? [...sel].filter((id) => id.startsWith(COUNTRY_PREFIX[k]))
-      : isQCountryStep(k) ? [...sel].filter((id) => id.startsWith(k + ':'))
+      // Laender und Strecken einer Fachfrage sind keine Karten: sie stehen
+      // als eigene Ids in der Auswahl (Befund 14.12.2026: gespeicherte
+      // Strecken erschienen hier als "nichts gewaehlt").
+      : isQCountryStep(k) || isQRouteStep(k) ? [...sel].filter((id) => id.startsWith(k + ':'))
       : stepDefFor(k, ownMarkets, plannedMarketsOf(sel, countryExtras.expand), sel).cards.map((c) => c.id).filter((id) => sel.has(id));
     return new Set(ids);
   };
@@ -175,6 +179,7 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
       return countryLabel(rest);
     }
     if (isQCountryStep(k) && id.startsWith(k + ':@')) return countryLabel(qCountryNameId(id));
+    if (isQRouteStep(k) && id.startsWith(k + ':@')) return qAnswerLabel(th, k.slice(2), id.slice(k.length + 1));
     const c = stepDefFor(k, own, planned).cards.find((x) => x.id === id) ?? stepDefFor(k, initialOwn, planned).cards.find((x) => x.id === id);
     return c ? th(`wizard.cards.${c.key}.title`) : id;
   };
@@ -363,6 +368,22 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
                         <p className="mb-2.5 text-[11px] text-fg-tertiary">
                           {th(`wizard.steps.${isQStep(k) ? qStep(qCopyId(k.slice(2))) : k}.subtitle`, { markets: own.map(countryLabel).join(', ') })}
                         </p>
+                        {isQRouteStep(k) && (
+                          // Dieselbe Streckenbearbeitung wie im Wizard: Paare
+                          // sehen, einzeln entfernen, neue hinzufuegen.
+                          <div className="-mt-3 mb-4">
+                            <RouteEditor
+                              routes={qRoutes(k as QStep, selected)}
+                              onAdd={(r) => setSelected((prev) => {
+                                const n = new Set(prev);
+                                n.add(`${k}:@${r.from}>${r.to}`);
+                                for (const x of def.exclusive ?? []) n.delete(x);
+                                return n;
+                              })}
+                              onRemove={(r) => setSelected((prev) => { const n = new Set(prev); n.delete(`${k}:@${r.from}>${r.to}`); return n; })}
+                            />
+                          </div>
+                        )}
                         <div
                           role="group"
                           aria-label={stepTitle(k)}
