@@ -517,7 +517,9 @@
       "epr_reg_handover": "otro proveedor debe asumirlo; hasta entonces se queda como está",
       "planned_formation": "tiene previsto constituir aquí una empresa",
       "consumer_trader_contracts": "los consumidores pueden celebrar contratos con comerciantes a través de su plataforma",
-      "aml_obliged": "su actividad está sujeta a la normativa contra el blanqueo de capitales"
+      "aml_obliged": "su actividad está sujeta a la normativa contra el blanqueo de capitales",
+      "consumer_use_yes": "los productos están destinados a consumidores o es probable que estos los usen",
+      "consumer_use_no": "los productos no están destinados a consumidores y no es probable que estos los usen"
     },
     "ask": {
       "consumer_sales": "si vende a consumidores",
@@ -555,11 +557,13 @@
       "consumer_trader_contracts": "si los consumidores pueden celebrar contratos con comerciantes a través de su plataforma",
       "small_platform_exception": "si a su plataforma se le aplica la excepción para microempresas y pequeñas empresas",
       "aml_obliged": "si su actividad está sujeta a la normativa contra el blanqueo de capitales",
-      "us_state_programs": "¿A qué estados de EE. UU. vende usted productos envasados? Que un programa de envases se aplique a su empresa depende del estado, del envase, de su función y de posibles excepciones"
+      "us_state_programs": "¿A qué estados de EE. UU. vende usted productos envasados? Que un programa de envases se aplique a su empresa depende del estado, del envase, de su función y de posibles excepciones",
+      "consumer_use": "si los productos están destinados a consumidores o es probable que estos los usen"
     },
     "factPlanned": {
       "eu_market": "usted planea vender en la UE"
-    }
+    },
+    "answered": "Su respuesta:"
   },
   "hint": {
     "message_one": "Aclara {{count}} obligación cuya relevancia aún está abierta. Solo unos segundos.",

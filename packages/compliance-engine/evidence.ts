@@ -44,6 +44,9 @@ export type Fact =
  *  keine Texte: die Oberflaeche fuehrt die Fragen in ihren Sprachdateien. */
 export type DecidingQuestion =
   | 'establishment'
+  // Sind die Produkte fuer Verbraucher bestimmt oder werden sie
+  // voraussichtlich von ihnen genutzt? Nicht: wer kauft.
+  | 'consumer_use'
   | 'packaging_role'
   | 'tracking'
   | 'data_location'
@@ -120,6 +123,8 @@ export interface Evidence {
 /** Was die Antworten auf die Rueckfragen ergeben haben — fuer die Begruendung. */
 export type EprSupport =
   | 'epr_producer_product' | 'epr_producer_shipping' | 'epr_not_producer' | 'epr_product_not_producer'
+  // Die gezielte Antwort zur Verbrauchernutzung (Wizard RX_consumer).
+  | 'consumer_use_yes' | 'consumer_use_no'
   | 'epr_micro_exception' | 'epr_system_shipping' | 'epr_system_service' | 'epr_direct_sales' | 'epr_via_reseller'
   // Bestehende Registrierung: eine Angabe des Nutzers, kein Beleg. Sie aendert
   // die Einordnung der Pflicht nicht.
@@ -133,6 +138,9 @@ interface Rule {
   /** Ein Teil der Fakten macht die Pflicht nicht "likely": bis alle wahr
    *  sind, bleibt die Zeile offen. */
   allRequired?: true;
+  /** Die Zeile haengt an der Verbrauchernutzung der Produkte: die gezielte
+   *  Antwort darauf (`RowContext.consumerUse`) geht vor "verkauft an Verbraucher". */
+  consumerUse?: true;
   /** Eine Frage, die auch bei erfuellten Fakten noch entscheidet. */
   question?: DecidingQuestion;
   /** Was genau diese Pflicht entscheidet, wo eine fachliche Vorgabe das
@@ -169,7 +177,9 @@ export const EVIDENCE_RULES: Record<string, Rule> = {
   'prod-packaging-sales-empty-space': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role', specifics: { decides: ['sales_packaging_filling'] } },
   'prod-packaging-format-bans': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
   'prod-packaging-reuse-targets': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
-  'prod-safety': { requires: ['physical_goods', 'consumer_sales', 'eu_market'] },
+  // Produktsicherheit haengt an der Verbrauchernutzung, nicht am Kaeufer:
+  // die gezielte Antwort darauf geht vor (Befund der Fachpruefung, 14.12.2026).
+  'prod-safety': { requires: ['physical_goods', 'consumer_sales', 'eu_market'], consumerUse: true },
   'mktg-consent': { requires: ['online_sales'], question: 'tracking' },
   'mktg-health-claims': { requires: ['health_claims'] },
   'data-privacy': { requires: ['online_sales', 'consumer_sales', 'eu_market'] },
@@ -223,6 +233,8 @@ export interface RowContext {
   /** Laender, in denen der Nutzer ein Unternehmen erst gruenden will
    *  (`details.plannedEstablishment`). */
   formation?: readonly string[];
+  /** Die gezielte Antwort zur Verbrauchernutzung der Produkte. */
+  consumerUse?: 'yes' | 'no' | 'not_sure';
 }
 
 /** Gibt es nach den Antworten eine separate Versandverpackung? */
@@ -250,13 +262,17 @@ export function followsFromAnswers(row: { id: string; evidence: Pick<Evidence, '
   return FOLLOWS_FROM_A_MARKET.has(row.id) || row.evidence.supports.some((f) => f !== 'eu_market');
 }
 
-export function evaluateEvidence(templateId: string, facts: Facts, row: RowContext = {}): Evidence {
+export function evaluateEvidence(templateId: string, given_: Facts, row: RowContext = {}): Evidence {
   const rule = EVIDENCE_RULES[templateId];
   if (!rule) return { state: 'open', supports: [], decides: [] };
+  // Ein Ja zur Verbrauchernutzung traegt die Zeile wie "verkauft an
+  // Verbraucher"; ein Nein oder "nicht sicher" wird unten eigens behandelt.
+  const use = rule.consumerUse ? row.consumerUse : undefined;
+  const facts: Facts = use === 'yes' ? { ...given_, consumer_sales: true } : given_;
   const facts_ = rule.requires.filter((f) => facts[f] === true);
   // Die Antwort zur Verpackung steht in der Begruendung, zaehlt aber nicht
   // als Beleg: die Stufe haengt weiter allein an den Fakten der Regel.
-  const supports: Array<Fact | PackagingAnswer | EprSupport> = [...facts_, ...(rule.question === 'packaging_role' && !row.packagingNone ? row.packagingAnswers ?? [] : [])];
+  const supports: Array<Fact | PackagingAnswer | EprSupport> = [...facts_.map((f) => (f === 'consumer_sales' && use === 'yes' && given_.consumer_sales !== true ? 'consumer_use_yes' as const : f)), ...(rule.question === 'packaging_role' && !row.packagingNone ? row.packagingAnswers ?? [] : [])];
   const missing = rule.requires.filter((f) => facts[f] !== true);
   // Eine beantwortete Frage wird nicht noch einmal gestellt (CW-F06). Erledigt
   // ist sie damit nicht — ob die Antwort die Pflicht traegt, bleibt eine
@@ -354,9 +370,19 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
   }
   const decides: Array<Fact | DecidingQuestion> = [
     // In einer Zeile ohne EU-Land entscheidet "verkauft in die EU" nichts.
-    ...missing.filter((f) => !(f === 'eu_market' && row.euRow === false)),
+    // Wo die Verbrauchernutzung entscheidet, fragt die Zeile danach — nicht
+    // danach, an wen verkauft wird.
+    ...missing.filter((f) => !(f === 'eu_market' && row.euRow === false)).map((f) => (rule.consumerUse && f === 'consumer_sales' ? 'consumer_use' as const : f)),
     ...questions,
   ];
+  // Ein ausdrueckliches Nein ist eine Antwort, keine fehlende Angabe: Die Zeile
+  // bleibt sichtbar und offen, nennt den Grund und fragt nicht erneut. Ob das
+  // Nein die Pflicht ausschliesst, entscheidet die Regel nicht.
+  if (use === 'no' && given_.consumer_sales !== true) {
+    return { state: 'open', supports: [...supports, 'consumer_use_no'], decides: decides.filter((d) => d !== 'consumer_use') };
+  }
+  // "Nicht sicher" bleibt offen und nennt genau diese Frage.
+  if (use === 'not_sure' && given_.consumer_sales !== true) return { state: 'open', supports, decides };
   // "Keine Verpackung" ist eine Antwort, keine Befreiung: die Pflicht bleibt
   // sichtbar, aber offen, und nennt genau diesen Punkt statt erneut zu
   // fragen, wer verpackt (CW-F06, S18).
@@ -385,7 +411,7 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
 
 /** Welche entscheidenden Fragen die Antworten schon beantworten. "Nicht
  *  sicher" ist keine Antwort. */
-export function answeredQuestions(details: unknown): { answered: Set<DecidingQuestion>; packagingNone: boolean; packagingAnswers: PackagingAnswer[]; salesPackaging?: SalesPackaging; salesPackagingAlsoShipping?: boolean; eprDe: EprDeAnswers; formation: string[] } {
+export function answeredQuestions(details: unknown): { answered: Set<DecidingQuestion>; consumerUse?: 'yes' | 'no' | 'not_sure'; packagingNone: boolean; packagingAnswers: PackagingAnswer[]; salesPackaging?: SalesPackaging; salesPackagingAlsoShipping?: boolean; eprDe: EprDeAnswers; formation: string[] } {
   const d = (details && typeof details === 'object' && !Array.isArray(details) ? details : {}) as Record<string, unknown>;
   const answered = new Set<DecidingQuestion>();
   const est = list(d.establishment);
@@ -393,10 +419,15 @@ export function answeredQuestions(details: unknown): { answered: Set<DecidingQue
   const pkg = list(d.packaging);
   if (pkg.some((x) => x !== 'not-sure')) answered.add('packaging_role');
   const sales = typeof d.salesPackaging === 'string' && SALES_PACKAGING.has(d.salesPackaging) ? d.salesPackaging as SalesPackaging : undefined;
+  // Die gezielte Antwort zur Verbrauchernutzung (Fachfrage RX_consumer).
+  const da = (d.domainAnswers && typeof d.domainAnswers === 'object' && !Array.isArray(d.domainAnswers) ? d.domainAnswers : {}) as Record<string, unknown>;
+  const cu = list(da.RX_consumer)[0];
+  const consumerUse = cu === 'yes' || cu === 'no' || cu === 'not_sure' ? cu : undefined;
   return {
     answered, packagingNone: pkg.includes('none'), packagingAnswers: pkg.map((x) => PACKAGING_ANSWERS[x]).filter((x): x is PackagingAnswer => !!x),
     eprDe: eprDeAnswersOf(d),
     formation: [...new Set(list(d.plannedEstablishment).filter((x) => /^[A-Za-z]{2}$/.test(x)).map((x) => x.toUpperCase()))],
+    ...(consumerUse ? { consumerUse } : {}),
     ...(sales ? { salesPackaging: sales } : {}),
     // Nur ein ausdrueckliches Ja zaehlt, und nur zusammen mit "befuellt selbst".
     ...((sales === 'fill' || sales === 'both') && d.salesPackagingAlsoShipping === 'yes' ? { salesPackagingAlsoShipping: true } : {}),

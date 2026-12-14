@@ -22,7 +22,7 @@ import type { SearchProfile } from '../components/wizard/WizardContext';
 import { Button } from '../components/ui/Button';
 import { Banner } from '../components/ui/Banner';
 import { SessionSnapshot, type SnapshotRow } from '../components/user/SessionSnapshot';
-import { ObligationClusters, SelectionBasisContext, chosenCopy, bestWizardQuestion, areaHints, classificationOf, statusPartsOf, type ClusterRow, type SelectionBasis } from '../components/results/ObligationClusters';
+import { ObligationClusters, SelectionBasisContext, SCOPE_NOTE_IDS, chosenCopy, bestWizardQuestion, areaHints, classificationOf, statusPartsOf, type ClusterRow, type SelectionBasis } from '../components/results/ObligationClusters';
 import { RequestedSupport } from '../components/results/RequestedSupport';
 import { openDomainSteps, answeredDomainSteps, domainStepsFor } from '../components/home/wizardDomainCards';
 import { AddAreas } from '../components/results/AddAreas';
@@ -397,7 +397,8 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
       // Bestimmt die Ausnahme das Ergebnis, ist ihr Satz schon die Erklaerung.
       exception: c.exception?.text && c.exception.text !== c.explanation ? c.exception.text : undefined,
       note: c.note?.text,
-      notes: (c.notes ?? (c.note ? [c.note] : [])).map((n) => n.text),
+      notes: (c.notes ?? (c.note ? [c.note] : [])).filter((n) => !SCOPE_NOTE_IDS.has(n.id)).map((n) => n.text),
+      scope: (c.notes ?? []).filter((n) => SCOPE_NOTE_IDS.has(n.id)).map((n) => n.text),
       guidance: c.source.kind === 'official_guidance',
       // Eine Zeile aus einem Entwurf sagt das auf jeder Flaeche dazu.
       preview: c.draft ? t('vat.preview', { version: c.rule_version }) : undefined,
@@ -438,6 +439,7 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
   // in der Gastansicht, in derselben Reihenfolge.
   const storageText = (r: ClusterRow): string => [
     r.storage?.preview,
+    ...(r.storage?.scope ?? []),
     r.storage?.exception ?? r.storage?.explanation,
     ...(r.storage?.notes ?? [r.storage?.note]),
     r.storage?.open.length ? `${t('why.decides')} ${r.storage.open.join('; ')}.` : '',
@@ -486,6 +488,7 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
           const sp = statusPartsOf(r, t);
           return [
             sp.hints.length ? `${t('status.hints')} ${sp.hints.join('; ')}.` : '',
+            sp.answered.length ? `${t('why.answered')} ${sp.answered.join('; ')}.` : '',
             sp.open.length ? `${t(sp.question ? 'status.openQuestion' : 'status.missing')} ${sp.open.join('; ')}.` : '',
             sp.next ? `${t('status.next')} ${sp.next}` : '',
           ].filter(Boolean);

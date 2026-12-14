@@ -517,7 +517,9 @@
       "epr_reg_handover": "ein anderer Anbieter soll das übernehmen; bis dahin bleibt es, wie es ist",
       "planned_formation": "Sie planen, hier ein Unternehmen zu gründen",
       "consumer_trader_contracts": "Verbraucher können über Ihre Plattform Verträge mit Händlern schließen",
-      "aml_obliged": "Ihre Tätigkeit fällt unter das Geldwäscherecht"
+      "aml_obliged": "Ihre Tätigkeit fällt unter das Geldwäscherecht",
+      "consumer_use_yes": "die Produkte sind für Verbraucher bestimmt oder werden voraussichtlich von ihnen genutzt",
+      "consumer_use_no": "die Produkte sind nicht für Verbraucher bestimmt und werden voraussichtlich nicht von ihnen genutzt"
     },
     "ask": {
       "consumer_sales": "ob Sie an Verbraucher verkaufen",
@@ -555,11 +557,13 @@
       "consumer_trader_contracts": "ob Verbraucher über Ihre Plattform Verträge mit Händlern schließen können",
       "small_platform_exception": "ob für Ihre Plattform die Ausnahme für Kleinst- und Kleinunternehmen gilt",
       "aml_obliged": "ob Ihre Tätigkeit unter das Geldwäscherecht fällt",
-      "us_state_programs": "In welche US-Bundesstaaten verkaufen Sie verpackte Waren? Ob ein Verpackungsprogramm für Ihr Unternehmen gilt, hängt vom jeweiligen Bundesstaat, der Verpackung, Ihrer Rolle und möglichen Ausnahmen ab"
+      "us_state_programs": "In welche US-Bundesstaaten verkaufen Sie verpackte Waren? Ob ein Verpackungsprogramm für Ihr Unternehmen gilt, hängt vom jeweiligen Bundesstaat, der Verpackung, Ihrer Rolle und möglichen Ausnahmen ab",
+      "consumer_use": "ob die Produkte für Verbraucher bestimmt sind oder voraussichtlich von ihnen genutzt werden"
     },
     "factPlanned": {
       "eu_market": "Sie planen, in die EU zu verkaufen"
-    }
+    },
+    "answered": "Ihre Angabe:"
   },
   "hint": {
     "message_one": "Damit klärt sich {{count}} Pflicht, deren Relevanz noch offen ist. Dauert wenige Sekunden.",

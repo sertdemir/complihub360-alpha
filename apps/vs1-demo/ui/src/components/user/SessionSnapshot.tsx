@@ -315,10 +315,13 @@ function SectionRows({ rows, entered, offset, taskOf, statusRowOf, onSetTask, bu
             </div>
             {/* Die Einordnung in Worten laeuft ueber die volle Zeilenbreite:
                 in der Titelspalte braeche sie nach drei Woertern um. */}
-            {r.status && (r.status.hints.length > 0 || r.status.open.length > 0) && (
+            {r.status && (r.status.hints.length > 0 || r.status.open.length > 0 || r.status.answered.length > 0) && (
               <div data-testid="snapshot-clarify" className="col-span-2 -mt-1.5 grid gap-1 border-l-2 border-stroke-subtle pl-3 text-body-2xs leading-relaxed text-fg-secondary sm:col-span-4 sm:col-start-2">
                 {r.status.hints.length > 0 && (
                   <p data-testid="snapshot-hints"><span className="font-semibold text-fg">{t('status.hints')}</span> {r.status.hints.join('; ')}.</p>
+                )}
+                {r.status.answered.length > 0 && (
+                  <p data-testid="snapshot-answered"><span className="font-semibold text-fg">{t('why.answered')}</span> {r.status.answered.join('; ')}.</p>
                 )}
                 {r.status.open.length > 0 && (
                   <p data-testid="snapshot-open"><span className="font-semibold text-fg">{t(r.status.question ? 'status.openQuestion' : 'status.missing')}</span> {r.status.open.join('; ')}.</p>

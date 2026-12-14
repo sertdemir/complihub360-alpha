@@ -229,6 +229,16 @@ describe('ObligationClusters · seat and missing coverage', () => {
     expect(within(r).getAllByTestId('storage-note').map((n) => n.textContent)).toEqual(['Northern Ireland is not assessed yet.', 'Only the first six digits are used worldwide.']);
   });
 
+  it('a scope note stands before the row statement, other notes after it', () => {
+    render(<ObligationClusters rows={[row({ title: 'Commodity codes', market: 'UK', evidence: 'open', storage: { explanation: 'For Great Britain: check the code.', open: [], scope: ['Northern Ireland is not assessed yet.'], notes: ['Only the first six digits are used worldwide.'] } })]} />);
+    const [r] = screen.getAllByTestId('obligation-row');
+    fireEvent.click(within(r).getByRole('button', { name: /why\.toggle/ }));
+    const text = within(r).getByTestId('storage-why').textContent ?? '';
+    expect(within(r).getByTestId('storage-scope-note')).toHaveTextContent('Northern Ireland is not assessed yet.');
+    expect(text.indexOf('Northern Ireland')).toBeLessThan(text.indexOf('check the code'));
+    expect(text.indexOf('check the code')).toBeLessThan(text.indexOf('first six digits'));
+  });
+
   it('a hint row links the state pages and names the open question instead of a norm', () => {
     const links = [{ label: 'Oregon DEQ', url: 'https://www.oregon.gov/deq/x' }, { label: 'CalRecycle (SB 54)', url: 'https://calrecycle.ca.gov/y' }];
     render(<ObligationClusters rows={[row({ title: 'US packaging', market: 'US', evidence: 'open', decides: ['us_state_programs'], hint: true, law: 'stateSources Oregon DEQ, CalRecycle (SB 54)', sourceLinks: links })]} />);

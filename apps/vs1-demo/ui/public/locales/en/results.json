@@ -553,7 +553,9 @@
       "epr_reg_handover": "you want a different provider to take this over; until then it stays as it is",
       "planned_formation": "you plan to set up a company here",
       "consumer_trader_contracts": "consumers can conclude contracts with traders through your platform",
-      "aml_obliged": "your activity falls under anti-money-laundering law"
+      "aml_obliged": "your activity falls under anti-money-laundering law",
+      "consumer_use_yes": "the products are intended for consumers or likely to be used by them",
+      "consumer_use_no": "the products are not intended for consumers and not likely to be used by them"
     },
     "ask": {
       "consumer_sales": "whether you sell to consumers",
@@ -591,11 +593,13 @@
       "consumer_trader_contracts": "whether consumers can conclude contracts with traders through your platform",
       "small_platform_exception": "whether the exception for micro and small enterprises applies to your platform",
       "aml_obliged": "whether your activity falls under anti-money-laundering law",
-      "us_state_programs": "Which US states do you sell packaged goods into? Whether a packaging program applies to your business depends on the state, the packaging, your role and possible exceptions"
+      "us_state_programs": "Which US states do you sell packaged goods into? Whether a packaging program applies to your business depends on the state, the packaging, your role and possible exceptions",
+      "consumer_use": "whether the products are intended for consumers or likely to be used by them"
     },
     "factPlanned": {
       "eu_market": "you plan to sell into the EU"
-    }
+    },
+    "answered": "Your answer:"
   },
   "hint": {
     "message_one": "It settles {{count}} obligation whose relevance is still open. Takes a few seconds.",

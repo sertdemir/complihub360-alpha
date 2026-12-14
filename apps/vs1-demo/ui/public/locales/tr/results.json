@@ -517,7 +517,9 @@
       "epr_reg_handover": "başka bir sağlayıcı devralacak; o zamana kadar olduğu gibi kalır",
       "planned_formation": "burada bir şirket kurmayı planlıyorsunuz",
       "consumer_trader_contracts": "tüketiciler platformunuz üzerinden satıcılarla sözleşme kurabiliyor",
-      "aml_obliged": "faaliyetiniz kara para aklamayı önleme mevzuatına giriyor"
+      "aml_obliged": "faaliyetiniz kara para aklamayı önleme mevzuatına giriyor",
+      "consumer_use_yes": "ürünler tüketicilere yöneliktir veya tüketiciler tarafından kullanılması muhtemeldir",
+      "consumer_use_no": "ürünler tüketicilere yönelik değildir ve tüketiciler tarafından kullanılması muhtemel değildir"
     },
     "ask": {
       "consumer_sales": "tüketicilere satış yapıp yapmadığınız",
@@ -555,11 +557,13 @@
       "consumer_trader_contracts": "tüketicilerin platformunuz üzerinden satıcılarla sözleşme kurup kuramadığı",
       "small_platform_exception": "mikro ve küçük işletme istisnasının platformunuz için geçerli olup olmadığı",
       "aml_obliged": "faaliyetinizin kara para aklamayı önleme mevzuatına girip girmediği",
-      "us_state_programs": "Ambalajlı ürünleri hangi ABD eyaletlerine satıyorsunuz? Bir ambalaj programının işletmeniz için geçerli olup olmadığı ilgili eyalete, ambalaja, rolünüze ve olası istisnalara bağlıdır"
+      "us_state_programs": "Ambalajlı ürünleri hangi ABD eyaletlerine satıyorsunuz? Bir ambalaj programının işletmeniz için geçerli olup olmadığı ilgili eyalete, ambalaja, rolünüze ve olası istisnalara bağlıdır",
+      "consumer_use": "ürünlerin tüketicilere yönelik olup olmadığı veya tüketiciler tarafından kullanılmasının muhtemel olup olmadığı"
     },
     "factPlanned": {
       "eu_market": "AB’ye satış yapmayı planlıyorsunuz"
-    }
+    },
+    "answered": "Yanıtınız:"
   },
   "hint": {
     "message_one": "Geçerliliği henüz açık olan {{count}} yükümlülüğü netleştirir. Birkaç saniye sürer.",
