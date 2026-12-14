@@ -1000,3 +1000,53 @@ describe('storage drafts are evaluated only in the test view', () => {
     expect(released.every((c) => !c.draft)).toBe(true);
   });
 });
+
+// Befund der Fachpruefung (14.12.2026): Die Zeile zur Produktsicherheit wertete
+// ein ausdrueckliches "Nein" zur Verbrauchernutzung wie eine fehlende Antwort.
+describe('product safety follows the answer on consumer use', () => {
+  const b2b = { physical_goods: true, business_sales: true, eu_market: true } as const;
+  const ctx = (use?: 'yes' | 'no' | 'not_sure') => ({ ...answeredQuestions({ domainAnswers: use ? { RX_consumer: [use] } : {} }), euRow: true, markets: ['DE'] });
+
+  it('reads the targeted answer from the wizard', () => {
+    expect(ctx('no').consumerUse).toBe('no');
+    expect(ctx('not_sure').consumerUse).toBe('not_sure');
+    expect(ctx().consumerUse).toBeUndefined();
+    expect(answeredQuestions({ domainAnswers: { RX_consumer: ['maybe'] } }).consumerUse).toBeUndefined();
+  });
+  it('an explicit no is an answer: open, with the reason, and no repeated question', () => {
+    const e = evaluateEvidence('prod-safety', b2b, ctx('no'));
+    expect(e.state).toBe('open');
+    expect(e.supports).toContain('consumer_use_no');
+    expect(e.decides).not.toContain('consumer_use');
+    expect(e.decides).not.toContain('consumer_sales');
+  });
+  it('"not sure" is open and asks about consumer use, not about the buyer', () => {
+    const e = evaluateEvidence('prod-safety', b2b, ctx('not_sure'));
+    expect(e.state).toBe('open');
+    expect(e.decides).toContain('consumer_use');
+    expect(e.decides).not.toContain('consumer_sales');
+    expect(e.supports).not.toContain('consumer_use_no');
+  });
+  it('a yes carries the row like a consumer sale, and says which answer it was', () => {
+    const e = evaluateEvidence('prod-safety', b2b, ctx('yes'));
+    expect(e.state).toBe('confirmed');
+    expect(e.supports).toContain('consumer_use_yes');
+    expect(e.supports).not.toContain('consumer_sales');
+  });
+  it('without the targeted answer the open point is consumer use, the state as before', () => {
+    const e = evaluateEvidence('prod-safety', b2b, ctx());
+    expect(e.state).toBe('likely');
+    expect(e.decides).toContain('consumer_use');
+    expect(e.decides).not.toContain('consumer_sales');
+  });
+  it('selling to consumers outweighs a no on the follow-up question', () => {
+    const e = evaluateEvidence('prod-safety', { ...b2b, consumer_sales: true }, ctx('no'));
+    expect(e.state).toBe('confirmed');
+    expect(e.supports).toContain('consumer_sales');
+  });
+  it('other rows keep asking about the buyer', () => {
+    const e = evaluateEvidence('legal-consumer-terms', { online_sales: true }, ctx('no'));
+    expect(e.decides).toContain('consumer_sales');
+    expect(e.supports).not.toContain('consumer_use_no');
+  });
+});

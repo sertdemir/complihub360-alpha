@@ -1245,6 +1245,30 @@ describe('POST /api/v1/search', () => {
         expect(byId['prod-packaging-conformity'].state).toBe('open');
     });
 
+    // Befund der Fachpruefung (14.12.2026): ein ausdrueckliches "Nein" zur
+    // Verbrauchernutzung ist eine Antwort, keine fehlende Angabe.
+    it('keeps the product-safety row open and carries an explicit "no" on consumer use as the answer', async () => {
+        const run = (domainAnswers: Record<string, string[]>) => api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'DE', structured_answers: {
+                markets: ['DE'], categories: ['product-compliance'],
+                details: { situation: 'existing', offering: ['physical'], domainAnswers },
+            } }),
+        });
+        const law = async (d: Record<string, string[]>) => ((await run(d)).body.laws as any[]).find((l) => l.id === 'prod-safety');
+        const no = await law({ RX_consumer: ['no'] });
+        expect(no).toMatchObject({ state: 'open' });
+        expect(no.evidence.supports).toContain('consumer_use_no');
+        expect(no.evidence.decides).not.toContain('consumer_use');
+        expect(no.evidence.decides).not.toContain('consumer_sales');
+        const unsure = await law({ RX_consumer: ['not_sure'] });
+        expect(unsure).toMatchObject({ state: 'open' });
+        expect(unsure.evidence.decides).toContain('consumer_use');
+        const unanswered = await law({});
+        expect(unanswered.evidence.decides).toContain('consumer_use');
+        expect(unanswered.evidence.supports).not.toContain('consumer_use_no');
+    });
+
     // D1 (24.10.2026): die Wizard-v1a-Antworten kommen als `details` in
     // structured_answers an und werden zu Fakten — nur was die Karte sagt.
     it('reads the wizard details as facts (D1)', async () => {

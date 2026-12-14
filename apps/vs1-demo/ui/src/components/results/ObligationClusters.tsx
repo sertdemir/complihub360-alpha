@@ -64,12 +64,23 @@ export type ClusterRow = {
     explanation: string; open: string[]; exception?: string; note?: string;
     /** Alle Hinweise der Zeile, jeder fuer sich: keiner verdraengt den anderen. */
     notes?: string[]; guidance?: boolean;
+    /** Geltungshinweise (z. B. "Nordirland noch nicht geprueft"): sie grenzen
+     *  ab, wofuer die Aussage der Zeile gilt, und stehen deshalb VOR ihr
+     *  (Befund der Fachpruefung, 14.12.2026). */
+    scope?: string[];
     /** Alle Quellen der Regel, wenn es mehr als eine gibt (VAT-Regeln). */
     sources?: Array<{ label: string; url: string }>;
     /** Die Zeile stammt aus einer nicht freigegebenen Regel (Testansicht). */
     preview?: string;
   };
 };
+
+/** Antworten, die gegen die Zeile sprechen. Sie stehen als Angabe des Nutzers
+ *  da, nicht unter "Spricht dafuer" (Befund der Fachpruefung, 14.12.2026). */
+export const ANSWERED_NO: ReadonlySet<string> = new Set(['consumer_use_no']);
+
+/** Hinweise einer Lagerregel, die den Geltungsbereich abgrenzen. */
+export const SCOPE_NOTE_IDS: ReadonlySet<string> = new Set(['northern-ireland-too']);
 
 function WhyPanel({ row, id }: { row: ClusterRow; id: string }) {
   const { t } = useTranslation('results');
@@ -84,6 +95,7 @@ function WhyPanel({ row, id }: { row: ClusterRow; id: string }) {
     return (
       <div id={id} className="mt-2 rounded-md bg-surface-secondary px-3.5 py-3 text-body-2xs leading-relaxed text-fg" data-testid="storage-why">
         {row.storage.preview && <p className="mb-1 font-semibold" data-testid="rule-preview">{row.storage.preview}</p>}
+        {(row.storage.scope ?? []).map((n) => <p key={n} className="mb-1" data-testid="storage-scope-note">{n}</p>)}
         <p>{row.storage.explanation}</p>
         {row.storage.exception && <p className="mt-1">{row.storage.exception}</p>}
         {row.storage.open.length > 0 && (
@@ -113,11 +125,17 @@ function WhyPanel({ row, id }: { row: ClusterRow; id: string }) {
       {row.seat && <p className="mb-1 font-semibold" data-testid="why-seat">{t('why.seat')}</p>}
       {/* "You chose this area" stimmt nur fuer gewaehlte Bereiche. */}
       {row.outside && <p className="mb-1">{t('why.outside')}</p>}
-      {row.supports.filter((k) => k !== 'eu_market').length === 0 ? (
+      {row.supports.filter((k) => k !== 'eu_market' && !ANSWERED_NO.has(k)).length === 0 ? (
         <p>{row.outside ? t('why.nothingYet') : t('why.onlyArea')}</p>
       ) : (
         <p>
-          <span className="font-semibold">{t('why.supports')}</span> {facts(row.supports)}.
+          <span className="font-semibold">{t('why.supports')}</span> {facts(row.supports.filter((k) => !ANSWERED_NO.has(k)))}.
+        </p>
+      )}
+      {/* Ein ausdrueckliches Nein ist eine Antwort, kein Beleg fuer die Pflicht. */}
+      {row.supports.some((k) => ANSWERED_NO.has(k)) && (
+        <p className="mt-1" data-testid="why-answered">
+          <span className="font-semibold">{t('why.answered')}</span> {facts(row.supports.filter((k) => ANSWERED_NO.has(k)))}.
         </p>
       )}
       {row.decides.length > 0 && (
@@ -282,6 +300,8 @@ export type RowStatusParts = {
   hints: string[];
   /** Was noch fehlt bzw. die offene Frage. */
   open: string[];
+  /** Ausdrueckliche Antworten, die gegen die Zeile sprechen (ein "Nein"). */
+  answered: string[];
   /** Die Zeile ist "Noch nicht geklaert": `open` ist dann die Frage. */
   question: boolean;
   /** Der naechste Schritt, wenn es einen gibt. */
@@ -291,18 +311,21 @@ export type RowStatusParts = {
 export function statusPartsOf(row: Pick<ClusterRow, 'evidence' | 'phase' | 'decides' | 'supports' | 'storage' | 'noSource' | 'ask' | 'hint'>, t: (k: string, o?: Record<string, unknown>) => string): RowStatusParts {
   const open = row.evidence === 'confirmed' ? [] : clarifyOf(row, t);
   const hints = row.evidence === 'likely' && !row.storage
-    ? row.supports.map((k) => (row.phase === 'planned' ? t(`why.factPlanned.${k}`, { defaultValue: t(`why.fact.${k}`, { defaultValue: k }) }) : t(`why.fact.${k}`, { defaultValue: k })))
+    ? row.supports.filter((k) => !ANSWERED_NO.has(k)).map((k) => (row.phase === 'planned' ? t(`why.factPlanned.${k}`, { defaultValue: t(`why.fact.${k}`, { defaultValue: k }) }) : t(`why.fact.${k}`, { defaultValue: k })))
     : [];
   // Eine Hinweiszeile verspricht keine neue Einordnung: die Angabe fragt der
   // Wizard nicht ab.
   const next = !open.length ? null : row.hint ? t('status.nextHint') : row.ask?.length ? t('status.nextRow') : row.storage ? null : t('status.nextAnswers');
-  return { hints, open, question: row.evidence === 'open', next };
+  // Ein ausdrueckliches Nein steht als Angabe an der Zeile, damit sie nicht wie
+  // eine fehlende Antwort aussieht.
+  const answered = row.storage ? [] : row.supports.filter((k) => ANSWERED_NO.has(k)).map((k) => t(`why.fact.${k}`, { defaultValue: k }));
+  return { hints, open, question: row.evidence === 'open', next, answered };
 }
 
 function RowStatus({ row }: { row: ClusterRow }) {
   const { t } = useTranslation('results');
   const cls = classificationOf(row, t);
-  const { hints, open, next } = statusPartsOf(row, t);
+  const { hints, open, next, answered } = statusPartsOf(row, t);
   const tone = row.evidence === 'confirmed' ? 'bg-brand-light text-fg-brand' : 'bg-surface-tertiary text-fg';
   return (
     <span data-testid="row-classification" className="mt-2 block text-body-2xs leading-relaxed text-fg-secondary">
@@ -310,10 +333,13 @@ function RowStatus({ row }: { row: ClusterRow }) {
         <span className="text-body-3xs font-semibold uppercase tracking-[0.08em] text-fg-tertiary">{t('table.classification')}</span>
         <span data-testid="row-classification-label" className={`inline-flex items-center rounded-full px-2 py-0.5 text-body-3xs font-semibold ${tone}`}>{cls.label}</span>
       </span>
-      {(hints.length > 0 || open.length > 0) && (
+      {(hints.length > 0 || open.length > 0 || answered.length > 0) && (
         <span className="mt-1.5 grid gap-1 border-l-2 border-stroke-subtle pl-3">
           {hints.length > 0 && (
             <span data-testid="row-hints"><span className="font-semibold text-fg">{t('status.hints')}</span> {hints.join('; ')}.</span>
+          )}
+          {answered.length > 0 && (
+            <span data-testid="row-answered"><span className="font-semibold text-fg">{t('why.answered')}</span> {answered.join('; ')}.</span>
           )}
           {open.length > 0 && (
             <span data-testid="row-open">
