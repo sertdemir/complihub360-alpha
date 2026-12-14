@@ -399,6 +399,8 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
       note: c.note?.text,
       notes: (c.notes ?? (c.note ? [c.note] : [])).map((n) => n.text),
       guidance: c.source.kind === 'official_guidance',
+      // Eine Zeile aus einem Entwurf sagt das auf jeder Flaeche dazu.
+      preview: c.draft ? t('vat.preview', { version: c.rule_version }) : undefined,
       open: c.open.map((o) => (o.kind === 'location' ? t(`storage.openItem.location.${c.phase}`)
         : o.kind === 'input' ? (o.text ?? o.key)
         : t(`storage.openItem.answer.${o.key}`, { defaultValue: o.key }))),

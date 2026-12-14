@@ -649,6 +649,10 @@ export function assessmentOf(
   answers: { markets?: unknown; country?: unknown; details?: unknown } | null | undefined,
   /** Nur fuer Tests ersetzbar; im Betrieb das Register. */
   rules: StorageRule[] = STORAGE_RULES,
+  /** `includeDrafts` ist die Testansicht: Entwuerfe werden ausgewertet und
+   *  ihre Checks mit `draft: true` gekennzeichnet. Im Betrieb nie gesetzt;
+   *  die API setzt es nur im Test-Build fuer ein gekennzeichnetes Testkonto. */
+  opts: { includeDrafts?: boolean } = {},
 ): AssessmentRecord {
   const phases = countryPhases(answers);
   const d = answers?.details;
@@ -664,13 +668,21 @@ export function assessmentOf(
     not_assessed: all.filter((c) => !isKnownCountry(c)),
     check: { ...check, outside: phases.outsideScope, current_markets_known: unfiltered.current.length > 0 },
     storage: (() => {
-      const released = rules.filter((r) => r.review.status === 'released');
+      const isReleased = (r: StorageRule) => r.review.status === 'released';
+      const released = rules.filter((r) => isReleased(r) || !!opts.includeDrafts);
+      // Ein Entwurf wird in der Testansicht wie freigegeben gerechnet, sein
+      // Check aber als Entwurf gekennzeichnet.
+      const evaluate = (r: StorageRule, location: Parameters<typeof evaluateStorageRule>[1]) => {
+        if (isReleased(r)) return evaluateStorageRule(r, location, ruleAnswers);
+        const check = evaluateStorageRule({ ...r, review: { status: 'released', reviewer: 'PREVIEW', reviewed_on: '1970-01-01' } }, location, ruleAnswers);
+        return check ? { ...check, draft: true } : null;
+      };
       const covered = (country: string, phase: 'current' | 'planned') => released.some((r) => r.jurisdiction === country && r.applies_to.phases.includes(phase));
       const ruleAnswers = storageRuleAnswers(answers);
       const locations = (['current', 'planned'] as const).flatMap((phase) => storage[phase].countries.map((country): StorageLocation => {
         const location = { country, phase, confirmation: storage[phase].confirmation[country] ?? 'unstated' as const };
         const assessed = covered(country, phase);
-        const checks = released.flatMap((r) => evaluateStorageRule(r, location, ruleAnswers) ?? []);
+        const checks = released.flatMap((r) => evaluate(r, location) ?? []);
         return {
           ...location,
           also_market: all.includes(country),

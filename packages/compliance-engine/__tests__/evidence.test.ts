@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { evaluateEvidence, factsFromAnswers, marketPhases, countryPhases, checkScopeOf, storageOf, assessmentOf, answeredQuestions, EVIDENCE_RULES } from '../evidence';
+import { STORAGE_RULES } from '../storage-rules';
 import { DomainTemplateLibrary } from '../domain-schema';
 import { generateRelevantSubdomains } from '../generator';
 import { ComplianceDomain } from '../domain-schema';
@@ -978,5 +979,24 @@ describe('relevance filter, marketplace and planned formation (Beta feedback 11.
       expect(established[0].labelKey).toBeUndefined();
       expect(established[0].label).toBe('Commercial Register');
     });
+  });
+});
+
+describe('storage drafts are evaluated only in the test view', () => {
+  const a = { country: 'US', markets: ['UK'], details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], stock: ['UK'] } };
+  const checksOf = (r: ReturnType<typeof assessmentOf>) => r.storage.locations.flatMap((l) => l.checks ?? []);
+  it('in operation a draft yields no check', () => {
+    expect(checksOf(assessmentOf(a)).filter((c) => STORAGE_RULES.find((r) => r.id === c.rule_id)?.review.status !== 'released')).toEqual([]);
+    expect(checksOf(assessmentOf(a)).some((c) => c.draft)).toBe(false);
+  });
+  it('in the test view a draft yields checks, each marked as a draft', () => {
+    const drafts = checksOf(assessmentOf(a, STORAGE_RULES, { includeDrafts: true })).filter((c) => STORAGE_RULES.find((r) => r.id === c.rule_id)?.review.status !== 'released');
+    expect(drafts.length).toBeGreaterThan(0);
+    expect(drafts.every((c) => c.draft === true)).toBe(true);
+    expect(drafts.some((c) => c.rule_id === 'uk-eori-stock')).toBe(true);
+  });
+  it('a released rule is never marked as a draft, also in the test view', () => {
+    const released = checksOf(assessmentOf({ ...a, details: { ...a.details, stock: ['DE'] } }, STORAGE_RULES, { includeDrafts: true })).filter((c) => STORAGE_RULES.find((r) => r.id === c.rule_id)?.review.status === 'released');
+    expect(released.every((c) => !c.draft)).toBe(true);
   });
 });

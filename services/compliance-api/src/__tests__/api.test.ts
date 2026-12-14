@@ -1443,6 +1443,31 @@ describe('POST /api/v1/search — Testansicht fuer Regelentwuerfe nur im Testkon
         expect(JSON.stringify(r.body)).not.toMatch(/"draft":true/);
     });
 
+    // Lager- und Zollentwuerfe haengen an derselben Bedingung.
+    const stockAsk = {
+        country: 'US', domains: ['logistics-customs'], preview_rules: true,
+        structured_answers: { country: 'US', markets: ['UK'], details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], stock: ['UK'] } },
+    };
+    const storageChecks = (body: any) => (body.assessment.storage.locations as any[]).flatMap((l) => l.checks ?? []);
+
+    it('Lagerentwuerfe: Testkonto mit Testansicht bekommt sie, gekennzeichnet', async () => {
+        process.env.RULE_DRAFT_PREVIEW = '1';
+        const r = await search(signJwt({ sub: randomUUID(), app_metadata: { test_account: true } }), stockAsk);
+        const drafts = storageChecks(r.body).filter((c) => c.draft === true);
+        expect(drafts.length).toBeGreaterThan(0);
+        expect(drafts.map((c) => c.rule_id)).toContain('uk-eori-stock');
+    });
+
+    it.each([
+        ['Gast', () => undefined],
+        ['normales Konto', () => signJwt({ sub: randomUUID() })],
+    ])('Lagerentwuerfe: %s bekommt keinen, auch mit verlangter Testansicht', async (_name, jwt) => {
+        process.env.RULE_DRAFT_PREVIEW = '1';
+        const r = await search(jwt(), stockAsk);
+        expect(r.status).toBe(200);
+        expect(storageChecks(r.body).some((c) => c.draft === true || c.rule_id === 'uk-eori-stock')).toBe(false);
+    });
+
     it('Testkonto ohne eingeschaltete Testansicht: keine Entwurfszeile', async () => {
         process.env.RULE_DRAFT_PREVIEW = '1';
         const { preview_rules: _off, ...plain } = ask;

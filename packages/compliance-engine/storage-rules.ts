@@ -1181,6 +1181,9 @@ export interface StorageCheck {
    *  ist die offene Bestaetigung des Standorts; `input` eine fehlende Angabe
    *  mit ihrer Frage; `answer` eine Wizard-Antwort, die fehlt. */
   open: Array<{ kind: 'location' | 'input' | 'answer'; key: string; text?: string; options?: RequiredInput['options'] }>;
+  /** Nur in der Testansicht: Der Check stammt aus einer Regel, die nicht
+   *  freigegeben ist. Im Betrieb gibt es solche Checks nicht. */
+  draft?: boolean;
   /** Die Ausnahme, die das Ergebnis bestimmt hat. */
   exception?: { id: string; text: string; provision?: string };
   /** Ein Hinweis neben dem Ergebnis (Ausnahme mit `note`). Er aendert den

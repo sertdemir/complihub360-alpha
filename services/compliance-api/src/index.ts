@@ -3569,7 +3569,6 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     details: requestData.structured_answers?.details,
                 };
                 const phases = countryPhases(scopeInput);
-                const assessment = assessmentOf(scopeInput);
                 // VAT-Regeln (Einfuhr und IOSS, deutscher Lieferort, Union OSS):
                 // im Betrieb nur freigegebene. Entwuerfe wertet die API allein
                 // in einem Test-Build aus (RULE_DRAFT_PREVIEW=1, gesetzt von den
@@ -3579,6 +3578,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // genuegt nicht: Er bliebe sonst in jedem Konto wirksam, das
                 // denselben Browser nutzt, samt PDF (Befund 14.12.2026).
                 const previewRules = process.env.RULE_DRAFT_PREVIEW === '1' && requestData.preview_rules === true && authIsTestAccount;
+                // Dieselbe Bedingung gilt fuer die Entwuerfe der Lager- und
+                // Zollregeln: ausgewertet nur in der Testansicht des Testkontos.
+                const assessment = assessmentOf(scopeInput, undefined, { includeDrafts: previewRules });
                 assessment.vat = { preview: previewRules, checks: vatChecksFor(scopeInput, { includeDrafts: previewRules }), route: vatRouteAsksFor(scopeInput, { includeDrafts: previewRules }) };
                 const engineCountries = [...new Set([...phases.current, ...phases.planned])]
                     .filter((c): c is CountryCode => isKnownCountry(String(c)));
