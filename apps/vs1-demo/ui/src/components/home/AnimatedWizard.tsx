@@ -33,7 +33,8 @@ import { Toggle } from '../ui/Toggle';
 import { Button } from '../ui/Button';
 import { isCountryCode, countryName } from '../../lib/countries';
 import { isKnownCountry, storageQuestionsFor, vatQuestionsFor, STORAGE_RULES } from '@complihub/compliance-engine';
-import { rulePreviewEnabled } from '../../lib/rulePreview';
+import { isTestAccount, rulePreviewEnabled } from '../../lib/rulePreview';
+import { useAuthStore } from '../../store/useAuthStore';
 import { track } from '../../lib/analytics';
 import { domainCard, domainStepsFor, isQStep, isRouteOption, qAnswerId, qAnswerLabel, qCopyId, qStep, qTitle, routeOf, selectionOfDomainAnswers, type QStep } from './wizardDomainCards';
 import { RouteEditor } from './RouteEditor';
@@ -1673,7 +1674,7 @@ export function AnimatedWizard({
                     solche gekennzeichnet. Keine Antwort ist erlaubt. */}
                 {interactive && def.key === 'stock' && (() => {
                   const profile = buildProfile(selected, extraMarkets, countryExtras);
-                  const questions = vatQuestionsFor(profile, { includeDrafts: rulePreviewEnabled() });
+                  const questions = vatQuestionsFor(profile, { includeDrafts: rulePreviewEnabled() && isTestAccount(useAuthStore.getState().user) });
                   if (!questions.length) return null;
                   return (
                     <div className="mt-5 flex flex-col gap-5 rounded-md bg-surface-secondary px-5 py-4" data-testid="vat-questions">
