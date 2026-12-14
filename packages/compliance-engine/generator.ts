@@ -51,7 +51,7 @@ const MARKET_LABELS: Record<string, Partial<Record<CountryCode, { label: string;
         },
         US: {
             label: 'Packaging programs in individual US states',
-            description: 'There is no federal packaging producer-responsibility law. Some states run their own programs, for example Oregon, California and Washington. Selling in the US alone does not establish a duty in a particular state.',
+            description: 'Some US states run their own packaging programs, for example Oregon, California and Washington. Whether one applies to your business depends on the state, the packaging, your role and possible exceptions.',
         },
     },
 };

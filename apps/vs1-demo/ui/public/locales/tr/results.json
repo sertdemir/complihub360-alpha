@@ -555,7 +555,7 @@
       "consumer_trader_contracts": "tüketicilerin platformunuz üzerinden satıcılarla sözleşme kurup kuramadığı",
       "small_platform_exception": "mikro ve küçük işletme istisnasının platformunuz için geçerli olup olmadığı",
       "aml_obliged": "faaliyetinizin kara para aklamayı önleme mevzuatına girip girmediği",
-      "us_state_programs": "hangi ABD eyaletlerine satış yaptığınız ve oradaki bir ambalaj programının işletmenizi kapsayıp kapsamadığı. Bu konuda federal bir yasa yoktur ve yalnızca ABD'ye satış yapmak belirli bir eyalette yükümlülük doğurmaz"
+      "us_state_programs": "Ambalajlı ürünleri hangi ABD eyaletlerine satıyorsunuz? Bir ambalaj programının işletmeniz için geçerli olup olmadığı ilgili eyalete, ambalaja, rolünüze ve olası istisnalara bağlıdır"
     },
     "factPlanned": {
       "eu_market": "AB’ye satış yapmayı planlıyorsunuz"

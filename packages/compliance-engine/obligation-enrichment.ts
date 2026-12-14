@@ -294,8 +294,10 @@ export const ObligationEnrichmentMap: EnrichmentMap = {
         UK: { source: 'UK Packaging Waste Regs 2023 §7 (PackUK)', penalty: 'unlimited fine; fixed penalty £1,000', penaltyMaxEur: 50000, due: 'Annual', dueDays: 90, penaltyCeiling: { kind: 'unlimited', basis: 'SI 2024/1332 Reg. 119 Buchst. a und b Nr. i (Producer Responsibility Obligations (Packaging and Packaging Waste) Regulations 2024)', note: 'Auf Anklage und in England und Wales auch im abgekürzten Verfahren "by a fine" — ohne Höchstbetrag. Die variable Verwaltungsstrafe ist nach Sch. 13 Abs. 10 Nr. 2 auf das Höchstmaß dieser Geldstrafe begrenzt, das es nicht gibt; nur die Festbetragsstrafe nennt eine Zahl (1.000 GBP, Sch. 13 Abs. 2 Nr. 1).' } },
         ES: { source: 'RD 1055/2022 (Envases) / Ley 7/2022', penalty: 'up to €3,500,000 (very serious infringement)', penaltyMaxEur: 3500000, due: 'Annual', dueDays: 60, penaltyCeiling: { kind: 'amount', value: 3500000, currency: 'EUR', basis: 'Ley 7/2022 Art. 109 Abs. 1 Buchst. a Nr. 1 (infracción muy grave)', asOf: '2026-09-17' } },
         IT: { source: 'D.Lgs. 152/2006 (CONAI)', penalty: '€15,500 to €46,500', penaltyMaxEur: 46500, due: 'Annual', dueDays: 60, penaltyCeiling: { kind: 'amount', value: 46500, currency: 'EUR', basis: 'D.Lgs. 152/2006 Art. 261 Abs. 2 (kein eigenes System und kein Beitritt zu einem Konsortium nach Art. 223)', asOf: '2026-09-19' } },
-        // USA: kein Bundesgesetz. Einzelne Gliedstaaten fuehren eigene
-        // Programme; der Verkauf in die USA allein belegt keine Pflicht in
+        // USA: Einzelne Gliedstaaten fuehren eigene Programme. Den pauschalen
+        // Satz zum Bundesgesetz hat die Pruefung am 14.12.2026 gestrichen:
+        // ob ein Programm gilt, haengt vom Staat, der Verpackung, der Rolle
+        // und moeglichen Ausnahmen ab. Der Verkauf in die USA allein belegt keine Pflicht in
         // einem bestimmten Staat (Beta-QA 29.11. und 11.12.2026). Deshalb nur
         // ein Hinweis: kein Betrag, keine Frist, immer "open". Die drei Seiten
         // hat die Pruefung genannt; von uns am 13.12.2026 nicht abrufbar
@@ -303,7 +305,7 @@ export const ObligationEnrichmentMap: EnrichmentMap = {
         // Die Liste ist NICHT vollstaendig — weitere Staaten koennen eigene
         // Programme haben.
         US: {
-            source: 'State packaging producer-responsibility programs (no federal law)',
+            source: 'State packaging producer-responsibility programs',
             penalty: '',
             due: 'Ongoing',
             hint: { decides: 'us_state_programs' },

@@ -304,7 +304,8 @@ describe('rows per legal source and phase (CW-F04)', () => {
       expect(row.evidence.decides).toEqual(['us_state_programs']);
       expect(row.evidence.ask).toBeUndefined();
       expect(row.scope).toBeUndefined();
-      expect(row.source).toContain('no federal law');
+      expect(row.source).toBe('State packaging producer-responsibility programs');
+      expect(`${row.source} ${row.description}`).not.toMatch(/federal/i);
     });
 
     it('names the state agencies and claims neither an amount nor a date', () => {
@@ -314,7 +315,7 @@ describe('rows per legal source and phase (CW-F04)', () => {
       expect(row.penalty).toBeUndefined();
       expect(row.penaltyMaxEur).toBeUndefined();
       expect(row.appliesFrom).toBeUndefined();
-      expect(row.description).toContain('Selling in the US alone does not establish a duty in a particular state');
+      expect(row.description).toContain('depends on the state, the packaging, your role and possible exceptions');
     });
 
     it('stays separate from the German rows and leaves them as they were', () => {

@@ -585,7 +585,7 @@ export const UK_VAT_MARKETPLACE_STOCK: StorageRule = {
  *  klaeren ist. Ob das so gewollt ist, entscheidet die Pruefung. */
 export const UK_EORI_STOCK: StorageRule = {
   id: 'uk-eori-stock',
-  version: 5,
+  version: 6,
   jurisdiction: 'UK',
   applies_to: {
     phases: ['current', 'planned'],
@@ -622,7 +622,10 @@ export const UK_EORI_STOCK: StorageRule = {
     // dann nach der Rolle gefragt.
     { id: 'has-eori-who-declares', when: [{ fact: 'input:has_eori', is: 'yes' }, { fact: 'input:declarant', in: ['own_name', 'direct', 'indirect', 'provider_unclear', 'not_sure'] }], effect: 'open', text_en: 'According to your answer, you already have an EORI number that starts with GB, so a new registration is not in question. What stays open is who may lodge the declaration: where a business that is not established in the UK appoints a representative for imports into Great Britain, HMRC guidance provides only for indirect representation. Confirm with your customs provider who lodges the declaration, in whose name and under which procedure.', source: HMRC_REPRESENTATION },
     { id: 'other-importer', when: [{ fact: 'input:declarant', is: 'other_importer' }], effect: 'no_check', text_en: 'Someone else imports the goods in their own name and for their own account; you buy them after import. This import check does not apply to this goods route. Other goods routes, exports and transit are assessed separately.' },
-    { id: 'self', when: [{ fact: 'input:declarant', is: 'own_name' }], effect: 'open', text_en: 'You said you lodge the declaration yourself. Whether a business that is not established in the UK may do that depends on the customs procedure. Confirm for this specific procedure that you are entitled to lodge the declaration and whether you can register for an EORI number that starts with GB.', source: HMRC_EORI_WHO },
+    // Fassung 8 (Vorgabe der Pruefung, 14.12.2026): Die Quelle belegt die
+    // Registrierung, nicht die Anmeldeberechtigung. Der Satz trennt beides
+    // und sagt, wofuer die Quelle steht.
+    { id: 'self', when: [{ fact: 'input:declarant', is: 'own_name' }], effect: 'open', text_en: 'You said you lodge the declaration yourself. Whether your business is entitled to do that under this specific customs procedure is not settled; that stays open until you have confirmed it. Separately, the linked HMRC page describes who can register for an EORI number that starts with GB. It does not say who may lodge a declaration.', source: HMRC_EORI_WHO },
     { id: 'direct', when: [{ fact: 'input:declarant', is: 'direct' }], effect: 'open', text_en: 'You said a representative lodges the declaration in your name. That does not match HMRC guidance on appointing a representative: a business that is not established in the UK and imports goods into Great Britain can only ask someone to act indirectly on its behalf. Confirm with your customs provider how they actually act and under which procedure.', source: HMRC_REPRESENTATION },
     { id: 'indirect', when: [{ fact: 'input:declarant', is: 'indirect' }], effect: 'open', text_en: 'A representative declares in their own name on your behalf. That alone neither requires nor rules out an EORI number of your own: HMRC guidance says a business that cannot register can keep moving goods through an indirect representative who has their own number. Confirm with your representative which customs procedure is used and whether it calls for your own number.', source: HMRC_EORI_WHO },
     { id: 'provider-unclear', when: [{ fact: 'input:declarant', in: ['provider_unclear', 'not_sure'] }], effect: 'open', text_en: 'A provider handles the customs declaration. Confirm with them whether they act in your name or in their own, and for whose account.', source: HMRC_REPRESENTATION },
@@ -1092,7 +1095,7 @@ export const DE_INTRASTAT_STOCK: StorageRule = {
 };
 
 /** Das Register. Freigegeben ist allein die erste deutsche Regel; die neun
- *  Entwuerfe (siebte Fassung vom 13.12.2026) wirken nicht. */
+ *  Entwuerfe (achte Fassung vom 13.12.2026) wirken nicht. */
 export const STORAGE_RULES: StorageRule[] = [
   DE_VAT_LOCAL_STOCK,
   UK_VAT_LOCAL_STOCK, UK_VAT_MARKETPLACE_STOCK, UK_EORI_STOCK, UK_COMMODITY_CODE_STOCK, UK_EXPORT_TRANSIT_STOCK,

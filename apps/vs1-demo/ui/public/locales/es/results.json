@@ -555,7 +555,7 @@
       "consumer_trader_contracts": "si los consumidores pueden celebrar contratos con comerciantes a través de su plataforma",
       "small_platform_exception": "si a su plataforma se le aplica la excepción para microempresas y pequeñas empresas",
       "aml_obliged": "si su actividad está sujeta a la normativa contra el blanqueo de capitales",
-      "us_state_programs": "a qué estados de EE. UU. vende usted y si un programa de envases de ese estado incluye a su empresa. No existe una ley federal al respecto, y vender en EE. UU. no genera por sí solo una obligación en un estado concreto"
+      "us_state_programs": "¿A qué estados de EE. UU. vende usted productos envasados? Que un programa de envases se aplique a su empresa depende del estado, del envase, de su función y de posibles excepciones"
     },
     "factPlanned": {
       "eu_market": "usted planea vender en la UE"
