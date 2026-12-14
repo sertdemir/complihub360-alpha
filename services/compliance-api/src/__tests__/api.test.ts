@@ -3891,13 +3891,36 @@ describe('GET /api/v1/dashboard', () => {
         expect(summe).toBe(r.body.obligations.open);
     });
 
+    it('Liste und Ergebnisseite rechnen gleich: dieselben Laender, dieselbe Zahl (Befund 14.12.2026)', async () => {
+        // Der Fall der Fachpruefung: Sitz DE, Maerkte DE und UK, zwei Bereiche
+        // mit je eigenem Fachland.
+        const answers = {
+            country: 'DE', markets: ['DE', 'UK'], categories: ['data-privacy', 'marketing-seo'],
+            details: { situation: 'existing', offering: ['digital'], customers: 'consumers', channels: ['own-site'], establishment: ['DE'] },
+        };
+        seedSession({ country: 'DE', markets: ['DE', 'UK'], categories: answers.categories, answers });
+        const dash = (await api('/api/v1/dashboard', { auth: 'jwt' })).body.sessions.items[0];
+        const search = await api('/api/v1/search', {
+            method: 'POST', auth: 'jwt',
+            body: JSON.stringify({ country: 'DE', domains: answers.categories, structured_answers: answers }),
+        });
+        expect(search.status).toBe(200);
+        expect(search.body.laws.length).toBeGreaterThan(0);
+        expect(dash.total).toBe(search.body.laws.length);
+        expect(dash.open).toBe(search.body.laws.length);
+        expect([...dash.markets].sort()).toEqual(['DE', 'UK']);
+        const lawMarkets = [...new Set((search.body.laws as Array<{ markets: string[] }>).flatMap((l) => l.markets))].sort();
+        expect(lawMarkets).toEqual(['DE', 'UK']);
+    });
+
     it('liefert je Sitzung die Maerkte und die offenen Pflichten nach Stufe', async () => {
         // Dashboard S2/S3 (2026-09-27): ein Kaestchen je Pflicht, nach Risiko
         // gefaerbt — die Stufen muessen sich zu "open" der Sitzung summieren.
         seedSession({ country: 'DE', markets: ['FR', 'DE'] });
         const r = await api('/api/v1/dashboard', { auth: 'jwt' });
         const s = r.body.sessions.items[0];
-        expect(s.markets).toEqual(['DE', 'FR']);
+        // Dieselben Laender wie auf der Ergebnisseite, in deren Reihenfolge.
+        expect([...s.markets].sort()).toEqual(['DE', 'FR']);
         const summe = Object.values(s.by_severity as Record<string, number>).reduce((a, b) => a + b, 0);
         expect(summe).toBe(s.open);
     });
@@ -3960,7 +3983,11 @@ describe('GET /api/v1/domain/:slug — Bereichs-Querschnitt', () => {
             session_id: id, obligation_id: 'tax-vat-registration', status: 'done', done_at: '2026-09-01',
         });
         const nachher = (await api('/api/v1/domain/tax-vat', { auth: 'jwt' })).body;
-        expect(nachher.open).toBe(vorher.open - 1);
+        // Die Liste fuehrt wie die Ergebnisseite eine Zeile je Land; der Stand
+        // haengt an der Pflicht und gilt fuer alle ihre Zeilen.
+        const zeilen = vorher.sessions[0].obligations.filter((o: { id: string }) => o.id === 'tax-vat-registration').length;
+        expect(zeilen).toBeGreaterThan(0);
+        expect(nachher.open).toBe(vorher.open - zeilen);
         const eintrag = nachher.sessions[0].obligations.find((o: { id: string }) => o.id === 'tax-vat-registration');
         expect(eintrag?.status).toBe('done');
     });

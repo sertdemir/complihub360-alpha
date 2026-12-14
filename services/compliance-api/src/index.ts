@@ -10,7 +10,7 @@ import { Orchestrator } from "@complihub/task-orchestrator";
 import { createDefaultRegistry } from "@complihub/agent-registry";
 import { DefaultPolicyEngine } from "@complihub/policy-engine";
 import { createTaskContext, ComplianceCheckRequest, type TaskContext, normalizeCorrelationId, structuredLog, type AnalyticsEvent } from "@complihub360/types";
-import { generateRelevantSubdomains, followsFromAnswers, factsFromAnswers, answeredQuestions, countryPhases, assessmentOf, vatChecksFor, vatRouteAsksFor, genericVatRowOpenByDirectImport, VAT_BASIS_BEYOND_DESTINATION, isKnownCountry, type CountryCode, type IndustryType, businessModelFromAnswers, type EnrichedSubdomain } from "@complihub/compliance-engine";
+import { assessmentOf, vatChecksFor, vatRouteAsksFor, genericVatRowOpenByDirectImport, VAT_BASIS_BEYOND_DESTINATION, type EnrichedSubdomain } from "@complihub/compliance-engine";
 
 import { nylasConfigured, fetchBusy, createEvent, cancelEvent, updateEventTime, calendarRefFor, subtractBusy } from './nylas.js';
 import { supabaseApi } from "./supabase.js";
@@ -22,6 +22,7 @@ import { handleAssistantChat, handleAssistantCheckout, handleAssistantVerify } f
 import { handleDomain } from "./domain.js";
 import { handleAuthAdopt } from "./adoption.js";
 import { handleDashboard, focusDomainsFor } from "./dashboard.js";
+import { riskRowPlan, riskRows, onAnswersBasis } from "./riskRows.js";
 import { checkMarketRequest, mergeMarketRequest } from "./marketRequests.js";
 import { handleContact, resendSender, contactRateLimited } from "./contact.js";
 import { handleServiceCatalog, visibleServiceName } from "./serviceCatalog.js";
@@ -3568,7 +3569,10 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     country: requestData.country,
                     details: requestData.structured_answers?.details,
                 };
-                const phases = countryPhases(scopeInput);
+                // Laender, Phasen und Zeilen rechnet riskRows.ts — dieselbe
+                // Stelle, die auch die Liste der Risk Maps nutzt (dashboard.ts).
+                const plan = riskRowPlan({ structured: requestData.structured_answers, country: requestData.country });
+                const { engineCountries, seatCountries, marketPhase } = plan;
                 // VAT-Regeln (Einfuhr und IOSS, deutscher Lieferort, Union OSS):
                 // im Betrieb nur freigegebene. Entwuerfe wertet die API allein
                 // in einem Test-Build aus (RULE_DRAFT_PREVIEW=1, gesetzt von den
@@ -3582,17 +3586,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // Zollregeln: ausgewertet nur in der Testansicht des Testkontos.
                 const assessment = assessmentOf(scopeInput, undefined, { includeDrafts: previewRules });
                 assessment.vat = { preview: previewRules, checks: vatChecksFor(scopeInput, { includeDrafts: previewRules }), route: vatRouteAsksFor(scopeInput, { includeDrafts: previewRules }) };
-                const engineCountries = [...new Set([...phases.current, ...phases.planned])]
-                    .filter((c): c is CountryCode => isKnownCountry(String(c)));
-                const seatCountries = phases.seat.filter((c): c is CountryCode => isKnownCountry(String(c)));
                 // Je ausgewertetem Land: heute, geplant oder beides. Die Risk Map
                 // zeigt damit, ob eine Pflicht eine heutige oder eine geplante
                 // Taetigkeit betrifft.
-                const marketPhase: Record<string, 'current' | 'planned' | 'both'> = {};
-                for (const c of engineCountries) {
-                    const cur = phases.current.includes(c), pl = phases.planned.includes(c);
-                    marketPhase[c] = cur && pl ? 'both' : pl ? 'planned' : 'current';
-                }
                 // Wizard domain slugs → engine domains (focus = user-selected;
                 // always included and sorted first — interest, not proof).
                 const requestedSlugs: string[] = requestData.structured_answers?.domains
@@ -3602,26 +3598,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 try {
                     // No known market at all → no laws rather than a silent DE
                     // fallback (foreign users must not see German statutes).
-                    if (engineCountries.length || seatCountries.length) {
-                        engineResults = generateRelevantSubdomains({
-                            countries: [...engineCountries, ...seatCountries],
-                            industry: requestData.structured_answers?.industry as IndustryType,
-                            businessModel: businessModelFromAnswers(requestData.structured_answers),
-                            focusDomains,
-                            // Ob eine Pflicht gilt, sagen die Antworten, nicht
-                            // der Klick auf den Bereich (Wizard-Audit F1).
-                            facts: factsFromAnswers(requestData.structured_answers),
-                            // Eine Zeile je Rechtsgrundlage und Phase (CW-F04):
-                            // jede Zeile traegt die Quelle, die Frist und die
-                            // Fakten IHRER Laender, nicht die des ersten Landes.
-                            perCountry: {
-                                phase: { ...marketPhase, ...Object.fromEntries(seatCountries.map((c) => [c, 'current' as const])) },
-                                seat: seatCountries,
-                                factsFor: (cs) => factsFromAnswers(requestData.structured_answers, cs),
-                                row: answeredQuestions(requestData.structured_answers?.details),
-                            },
-                        });
-                    }
+                    engineResults = riskRows(plan, { structured: requestData.structured_answers, country: requestData.country, focusDomains });
                 } catch (engineErr) {
                     engineFailed = true;
                     // Unbekannte Laender sind oben schon herausgefiltert — wer
@@ -3650,10 +3627,10 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // kann — keine Titel, keine Stufe, keine Frist.
                 let lawsHeldBackIn: { id: string; domain: string }[] = [];
                 if (lawsBasis === 'answers') {
-                    const kept = engineResults.filter(followsFromAnswers);
-                    lawsHeldBackIn = engineResults.filter((r) => !followsFromAnswers(r)).map((r) => ({ id: r.id, domain: String(r.domain) }));
-                    lawsHeldBack = engineResults.length - kept.length;
-                    engineResults = kept;
+                    const basis = onAnswersBasis(engineResults, focusDomains);
+                    lawsHeldBackIn = basis.heldBack.map((r) => ({ id: r.id, domain: String(r.domain) }));
+                    lawsHeldBack = basis.heldBack.length;
+                    engineResults = basis.rows;
                 }
 
                 // 2. Kein Korpus-Abruf. Bis 2026-10-18 stand hier eine "RAG"-Suche

@@ -1,10 +1,8 @@
 import type { ServerResponse } from 'http';
-import {
-    generateRelevantSubdomains, isKnownCountry, ComplianceDomain,
-    type CountryCode, type IndustryType, businessModelFromAnswers, type EnrichedSubdomain,
-} from '@complihub/compliance-engine';
+import { ComplianceDomain, type CountryCode, type EnrichedSubdomain } from '@complihub/compliance-engine';
 import { structuredLog } from '@complihub360/types';
 import { supabaseApi } from './supabase.js';
+import { riskRowPlan, riskRows, onAnswersBasis } from './riskRows.js';
 
 // ─── Kennzahlen des Arbeitsbereichs ──────────────────────────────────────────
 // Das Dashboard zeigte bis 2026-08-30 fest verdrahtete Zahlen — 3 Anfragen,
@@ -64,39 +62,37 @@ interface SessionRow {
     answers: Record<string, unknown> | null;
 }
 
-/** Die Pflichten EINER Sitzung, so wie die Ergebnisseite sie auch rechnet:
- *  dieselbe Engine, dieselben Eingaben. Faellt die Engine ueber ein
- *  unbekanntes Land, bleibt die Liste leer statt den Aufruf zu sprengen. */
-/** Die Laender einer Sitzung: Heimatland plus Zielmaerkte, ohne Doppel —
- *  dieselbe Liste, fuer die die Engine rechnet. */
-export function marketsForSession(row: SessionRow): CountryCode[] {
+/** Antworten, Heimatland und Bereiche einer Sitzung in der Form, in der die
+ *  Ergebnisseite sie an die Suche schickt. Aeltere Sitzungen tragen Maerkte
+ *  und Bereiche nur in den Spalten der Zeile; die Antworten gewinnen, wo sie
+ *  etwas sagen. Kein stilles 'DE': ohne Land gibt es keine Zeilen. */
+function scopeOfSession(row: SessionRow) {
     const answers = (row.answers ?? {}) as Record<string, unknown>;
-    const markets = Array.isArray(row.markets) && row.markets.length
-        ? row.markets
-        : (Array.isArray(answers.markets) ? (answers.markets as string[]) : []);
-    return [...new Set([row.country || answers.country || 'DE', ...markets])]
-        .filter((c): c is CountryCode => isKnownCountry(String(c)));
+    const markets = Array.isArray(answers.markets) && answers.markets.length ? answers.markets : (row.markets ?? []);
+    const slugs = (Array.isArray(answers.categories) && answers.categories.length
+        ? answers.categories
+        : (Array.isArray(row.categories) ? row.categories : [])) as string[];
+    const focusDomains = focusDomainsFor(slugs);
+    return { structured: { ...answers, markets }, country: answers.country || row.country || undefined, focusDomains };
 }
 
+/** Die Laender einer Sitzung, so wie die Ergebnisseite sie auswertet: heutige
+ *  und geplante Maerkte der Pruefung, dazu der Sitz. */
+export function marketsForSession(row: SessionRow): CountryCode[] {
+    const plan = riskRowPlan(scopeOfSession(row));
+    return [...new Set([...plan.engineCountries, ...plan.seatCountries])];
+}
+
+/** Die Pflichten EINER Sitzung: dieselbe Rechnung wie die Ergebnisseite
+ *  (riskRows.ts), nicht eine zweite. Bis 14.12.2026 rechnete das Dashboard mit
+ *  einer aelteren Eingabe und zeigte fuer dieselbe Bewertung andere Maerkte und
+ *  eine andere Zahl als das Detail. Scheitert die Engine, bleibt die Liste
+ *  leer statt den Aufruf zu sprengen. */
 export function obligationsForSession(row: SessionRow): EnrichedSubdomain[] {
-    const answers = (row.answers ?? {}) as Record<string, unknown>;
-    const countries = marketsForSession(row);
-    if (!countries.length) return [];
-
-    const slugs = (Array.isArray(row.categories) && row.categories.length
-        ? row.categories
-        : (Array.isArray(answers.categories) ? (answers.categories as string[]) : [])) as string[];
-    const focusDomains = focusDomainsFor(slugs);
-
+    const scope = scopeOfSession(row);
     try {
-        return generateRelevantSubdomains({
-            countries,
-            industry: answers.industry as IndustryType,
-            businessModel: businessModelFromAnswers(answers),
-            focusDomains,
-        });
+        return onAnswersBasis(riskRows(riskRowPlan(scope), scope), scope.focusDomains).rows;
     } catch {
-        // Fehlendes Laenderprofil ist kein Fehler des Nutzers.
         return [];
     }
 }
