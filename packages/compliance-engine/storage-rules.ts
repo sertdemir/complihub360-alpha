@@ -585,7 +585,7 @@ export const UK_VAT_MARKETPLACE_STOCK: StorageRule = {
  *  klaeren ist. Ob das so gewollt ist, entscheidet die Pruefung. */
 export const UK_EORI_STOCK: StorageRule = {
   id: 'uk-eori-stock',
-  version: 4,
+  version: 5,
   jurisdiction: 'UK',
   applies_to: {
     phases: ['current', 'planned'],
@@ -622,9 +622,13 @@ export const UK_EORI_STOCK: StorageRule = {
     // dann nach der Rolle gefragt.
     { id: 'has-eori-who-declares', when: [{ fact: 'input:has_eori', is: 'yes' }, { fact: 'input:declarant', in: ['own_name', 'direct', 'indirect', 'provider_unclear', 'not_sure'] }], effect: 'open', text_en: 'According to your answer, you already have an EORI number that starts with GB, so a new registration is not in question. What stays open is who may lodge the declaration: where a business that is not established in the UK appoints a representative for imports into Great Britain, HMRC guidance provides only for indirect representation. Confirm with your customs provider who lodges the declaration, in whose name and under which procedure.', source: HMRC_REPRESENTATION },
     { id: 'other-importer', when: [{ fact: 'input:declarant', is: 'other_importer' }], effect: 'no_check', text_en: 'Someone else imports the goods in their own name and for their own account; you buy them after import. This import check does not apply to this goods route. Other goods routes, exports and transit are assessed separately.' },
-    { id: 'self-or-direct', when: [{ fact: 'input:declarant', in: ['own_name', 'direct'] }], effect: 'open', text_en: 'You said the declaration is lodged by you or in your name. That does not match HMRC guidance: a business that is not established in the UK and imports goods into Great Britain can only ask someone to act indirectly on its behalf. Confirm with your customs provider how the declaration is actually made, under which procedure, and whether you can register for an EORI number that starts with GB at all.', source: HMRC_REPRESENTATION },
+    { id: 'self', when: [{ fact: 'input:declarant', is: 'own_name' }], effect: 'open', text_en: 'You said you lodge the declaration yourself. Whether a business that is not established in the UK may do that depends on the customs procedure. Confirm for this specific procedure that you are entitled to lodge the declaration and whether you can register for an EORI number that starts with GB.', source: HMRC_EORI_WHO },
+    { id: 'direct', when: [{ fact: 'input:declarant', is: 'direct' }], effect: 'open', text_en: 'You said a representative lodges the declaration in your name. That does not match HMRC guidance on appointing a representative: a business that is not established in the UK and imports goods into Great Britain can only ask someone to act indirectly on its behalf. Confirm with your customs provider how they actually act and under which procedure.', source: HMRC_REPRESENTATION },
     { id: 'indirect', when: [{ fact: 'input:declarant', is: 'indirect' }], effect: 'open', text_en: 'A representative declares in their own name on your behalf. That alone neither requires nor rules out an EORI number of your own: HMRC guidance says a business that cannot register can keep moving goods through an indirect representative who has their own number. Confirm with your representative which customs procedure is used and whether it calls for your own number.', source: HMRC_EORI_WHO },
     { id: 'provider-unclear', when: [{ fact: 'input:declarant', in: ['provider_unclear', 'not_sure'] }], effect: 'open', text_en: 'A provider handles the customs declaration. Confirm with them whether they act in your name or in their own, and for whose account.', source: HMRC_REPRESENTATION },
+    // Auffangfall (Vorgabe der Pruefung, 13.12.2026): Diese Zeile wird nie
+    // "likely". Was die Rollen oben nicht abdecken, bleibt offen.
+    { id: 'role-or-procedure-open', when: [ROUTE_CROSSES], effect: 'open', text_en: 'Who lodges the declaration, in whose name and under which procedure is not settled yet. Until it is, we do not say whether you need an EORI number that starts with GB.', source: HMRC_REPRESENTATION },
     NI_TOO('EORI numbers'),
   ],
   result: {
@@ -812,7 +816,7 @@ const EC_HS: RuleSource = {
  *  Hinweis an der Zeile und nicht als entschiedene Aussage. */
 export const DE_EORI_STOCK: StorageRule = {
   id: 'de-eori-stock',
-  version: 6,
+  version: 7,
   jurisdiction: 'DE',
   applies_to: {
     phases: ['current', 'planned'],
@@ -846,7 +850,7 @@ export const DE_EORI_STOCK: StorageRule = {
     // Pruefung vom 13.12.2026 (Fassung 6), Antworten Ja / Nein / Nicht sicher.
     {
       key: 'may_declare',
-      question_en: 'Is it settled for this goods route that your business may lodge the customs declaration itself, or through a direct representative in its name?',
+      question_en: 'Has it been confirmed that, for this shipment route, your business can lodge the customs declaration itself or have a direct representative lodge it in your business’s name?',
       options: YES_NO,
       ask_when: [ROUTE_CROSSES, { fact: 'input:declarant', in: ['own_name', 'direct'] }],
       open_text_en: 'Confirm whether your business may lodge this declaration itself, or have it lodged in its name. As a rule, the declarant has to be established in the customs territory of the Union; there are exceptions.',
@@ -1088,7 +1092,7 @@ export const DE_INTRASTAT_STOCK: StorageRule = {
 };
 
 /** Das Register. Freigegeben ist allein die erste deutsche Regel; die neun
- *  Entwuerfe (sechste Fassung vom 13.12.2026) wirken nicht. */
+ *  Entwuerfe (siebte Fassung vom 13.12.2026) wirken nicht. */
 export const STORAGE_RULES: StorageRule[] = [
   DE_VAT_LOCAL_STOCK,
   UK_VAT_LOCAL_STOCK, UK_VAT_MARKETPLACE_STOCK, UK_EORI_STOCK, UK_COMMODITY_CODE_STOCK, UK_EXPORT_TRANSIT_STOCK,
@@ -1179,6 +1183,11 @@ export interface StorageCheck {
   /** Ein Hinweis neben dem Ergebnis (Ausnahme mit `note`). Er aendert den
    *  Status nicht. */
   note?: { id: string; text: string; source?: Pick<RuleSource, 'authority' | 'title' | 'url' | 'provision' | 'kind'> };
+  /** ALLE zutreffenden Hinweise, in der Reihenfolge der Regel. `note` ist
+   *  der erste davon und bleibt fuer aeltere Leser stehen. Ein Hinweis
+   *  verdraengt keinen anderen (Vorgabe der Pruefung, 13.12.2026: "Nordirland
+   *  noch nicht geprueft" neben dem Hinweis fuer Grossbritannien). */
+  notes?: Array<{ id: string; text: string; source?: Pick<RuleSource, 'authority' | 'title' | 'url' | 'provision' | 'kind'> }>;
   source: Pick<RuleSource, 'authority' | 'title' | 'url' | 'provision' | 'kind'>;
 }
 
@@ -1267,9 +1276,10 @@ export function evaluateStorageRule(
   // Hinweise zuerst: sie haengen an JEDEM Ergebnis, auch am offenen. Ein
   // Hinweis, dessen Voraussetzung unbekannt ist, entfaellt still — er darf
   // die Bewertung nicht offen halten.
-  const noteRule = (rule.exceptions ?? []).find((e) => e.effect === 'note' && e.when.every((c) => test(c, rule, answers) === true));
-  const note: StorageCheck['note'] = noteRule && { id: noteRule.id, text: noteRule.text_en, source: noteRule.source && sourceView(noteRule.source) };
-  const withNote = (c: StorageCheck): StorageCheck => (note ? { ...c, note } : c);
+  const notes: NonNullable<StorageCheck['notes']> = (rule.exceptions ?? [])
+    .filter((e) => e.effect === 'note' && e.when.every((c) => test(c, rule, answers) === true))
+    .map((e) => ({ id: e.id, text: e.text_en, source: e.source && sourceView(e.source) }));
+  const withNote = (c: StorageCheck): StorageCheck => (notes.length ? { ...c, note: notes[0], notes } : c);
   // Offen wegen einer fehlenden Angabe: ihr Satz, sonst der allgemeine.
   const openResult = (): StorageCheck => withNote({ ...base, explanation: openText ?? base.explanation, state: 'open', open });
 

@@ -493,9 +493,16 @@ describe('drafts of 2026-12-11 · stock and customs', () => {
     // ohne eigene EORI, und nur fuer diesen Warenweg.
     for (const has_eori of ['no', 'yes']) expect(eori({ ...gb, has_eori, declarant: 'other_importer' })).toBeUndefined();
     expect(rule('uk-eori-stock').exceptions!.find((e) => e.id === 'other-importer')!.text_en).toContain('This import check does not apply to this goods route.');
-    for (const declarant of ['own_name', 'direct']) {
-      expect(eori({ ...gb, has_eori: 'no', declarant })).toMatchObject({ state: 'open', explanation: expect.stringMatching(/That does not match HMRC guidance.*can only ask someone to act indirectly/), source: { url: expect.stringContaining('getting-someone-to-deal-with-customs-for-you') } });
-    }
+    // Fassung 7: "selbst" und "direkt" getrennt. Die HMRC-Vorgabe zur
+    // indirekten Vertretung betrifft die Beauftragung eines Vertreters; bei
+    // "selbst" ist die Berechtigung fuer das konkrete Verfahren zu klaeren.
+    const self = eori({ ...gb, has_eori: 'no', declarant: 'own_name' })!;
+    expect(self).toMatchObject({ state: 'open', exception: { id: 'self' }, source: { url: expect.stringContaining('who-should-register') } });
+    expect(self.explanation).toContain('Confirm for this specific procedure that you are entitled to lodge the declaration');
+    expect(self.explanation).not.toContain('does not match HMRC guidance');
+    const direct = eori({ ...gb, has_eori: 'no', declarant: 'direct' })!;
+    expect(direct).toMatchObject({ state: 'open', exception: { id: 'direct' }, source: { url: expect.stringContaining('getting-someone-to-deal-with-customs-for-you') } });
+    expect(direct.explanation).toMatch(/does not match HMRC guidance on appointing a representative.*can only ask someone to act indirectly/);
     expect(eori({ ...gb, has_eori: 'no', declarant: 'indirect' })).toMatchObject({ state: 'open', explanation: expect.stringContaining('neither requires nor rules out an EORI number of your own'), source: { url: expect.stringContaining('who-should-register-for-an-eori-number') } });
     for (const declarant of ['provider_unclear', 'not_sure']) {
       expect(eori({ ...gb, has_eori: 'no', declarant })).toMatchObject({ state: 'open', explanation: expect.stringContaining('whether they act in your name or in their own') });
@@ -664,6 +671,57 @@ describe('drafts of 2026-12-11 · stock and customs', () => {
     expect(eu.map((c) => c.split('@')[0])).toEqual(['de-intrastat-stock']);
   });
 
+  // Fassung 7 (Rueckmeldung der Pruefung, 13.12.2026).
+  it('GB EORI is never likely: every combination of answers stays open or drops out', () => {
+    const DECL = [undefined, 'own_name', 'direct', 'indirect', 'other_importer', 'provider_unclear', 'not_sure'];
+    const states = new Set<string>();
+    for (const stock_part of ['gb', 'both']) for (const goods_route of ['imported', 'both']) for (const has_eori of [undefined, 'yes', 'no', 'not_sure']) for (const declarant of DECL) {
+      const inputs: Record<string, string> = { stock_part, goods_route };
+      if (has_eori) inputs.has_eori = has_eori;
+      if (declarant) inputs.declarant = declarant;
+      const row = check('uk-eori-stock', inputs);
+      states.add(row ? row.state : 'none');
+      expect(row?.state, JSON.stringify(inputs)).not.toBe('likely');
+    }
+    expect([...states].sort()).toEqual(['none', 'open']);
+    const last = rule('uk-eori-stock').exceptions!.filter((e) => e.effect !== 'note').at(-1)!;
+    expect(last).toMatchObject({ id: 'role-or-procedure-open', effect: 'open' });
+  });
+
+  it('EU EORI is likely only on two Yes and an explicit No to a valid EU EORI — unanswered and "not sure" never recommend a registration', () => {
+    const base = { goods_route: 'imported' };
+    const ANSWERS = [undefined, 'yes', 'no', 'not_sure'];
+    for (const declarant of ['own_name', 'direct']) for (const may_declare of ANSWERS) for (const procedure_needs_eori of ANSWERS) for (const has_eori of ANSWERS) {
+      const inputs: Record<string, string> = { ...base, declarant };
+      if (has_eori) inputs.has_eori = has_eori;
+      if (may_declare) inputs.may_declare = may_declare;
+      if (may_declare === 'yes' && procedure_needs_eori) inputs.procedure_needs_eori = procedure_needs_eori;
+      const row = check('de-eori-stock', inputs);
+      const twoYesAndNo = may_declare === 'yes' && procedure_needs_eori === 'yes' && has_eori === 'no';
+      if (twoYesAndNo) expect(row?.state, JSON.stringify(inputs)).toBe('likely');
+      else expect(row?.state, JSON.stringify(inputs)).not.toBe('likely');
+    }
+    // Unbeantwortet und "nicht sicher" getrennt: beide bleiben offen.
+    expect(check('de-eori-stock', { ...base, has_eori: 'no', declarant: 'own_name' })).toMatchObject({ state: 'open' });
+    expect(check('de-eori-stock', { ...base, has_eori: 'no', declarant: 'own_name', may_declare: 'not_sure' })).toMatchObject({ state: 'open', exception: { id: 'may-declare-open' } });
+    expect(check('de-eori-stock', { ...base, has_eori: 'no', declarant: 'own_name', may_declare: 'yes' })).toMatchObject({ state: 'open' });
+    expect(check('de-eori-stock', { ...base, has_eori: 'no', declarant: 'own_name', may_declare: 'yes', procedure_needs_eori: 'not_sure' })).toMatchObject({ state: 'open', exception: { id: 'procedure-unknown' } });
+    // Ein Nein zur Anmeldeberechtigung fuehrt zur Klaerung, wer anmeldet.
+    const no = check('de-eori-stock', { ...base, has_eori: 'no', declarant: 'direct', may_declare: 'no' })!;
+    expect(no).toMatchObject({ state: 'open', exception: { id: 'may-not-declare' } });
+  });
+
+  it('a check carries every matching note: Northern Ireland as scope, the GB note as next step', () => {
+    const hs = check('uk-commodity-code-stock', { stock_part: 'both', goods_route: 'imported', classified: 'partly' })!;
+    expect(hs.notes!.map((n) => n.id)).toEqual(['northern-ireland-too', 'hs-basis']);
+    expect(hs.note).toEqual(hs.notes![0]);
+    const tr = check('uk-export-transit-stock', { stock_part: 'both', outbound: 'transit' })!;
+    expect(tr.notes!.map((n) => n.id)).toEqual(['northern-ireland-too', 'transit']);
+    // Nur Grossbritannien: der GB-Hinweis allein. Kein Hinweis: kein Feld.
+    expect(check('uk-commodity-code-stock', { stock_part: 'gb', goods_route: 'imported', classified: 'partly' })!.notes!.map((n) => n.id)).toEqual(['hs-basis']);
+    expect(check('uk-commodity-code-stock', { stock_part: 'gb', goods_route: 'imported', classified: 'yes' })?.notes).toBeUndefined();
+  });
+
   it('every draft names where its source was read, and what was not read stays in the record', () => {
     const drafts = STORAGE_RULES.filter((r) => r.review.status === 'draft');
     expect(drafts).toHaveLength(9);
@@ -677,7 +735,7 @@ describe('drafts of 2026-12-11 · stock and customs', () => {
     expect(rule('de-eori-stock').exceptions!.find((e) => e.id === 'may-declare-open')!.provision).toBe('Article 170(2) and (3) (checked by the reviewer in the official version; not retrievable by us)');
     // Fassung 6: Wortlaut der zwei Rueckfragen nach der Vorgabe der Pruefung, Antworten Ja / Nein / Nicht sicher.
     const q = (key: string) => rule('de-eori-stock').required_inputs!.find((i) => i.key === key)!;
-    expect(q('may_declare').question_en).toBe('Is it settled for this goods route that your business may lodge the customs declaration itself, or through a direct representative in its name?');
+    expect(q('may_declare').question_en).toBe('Has it been confirmed that, for this shipment route, your business can lodge the customs declaration itself or have a direct representative lodge it in your business’s name?');
     expect(q('procedure_needs_eori').question_en).toBe('Does your business need its own EU EORI number for this specific customs procedure?');
     for (const key of ['may_declare', 'procedure_needs_eori']) expect(q(key).options.map((o) => o.value), key).toEqual(['yes', 'no', 'not_sure']);
     // Der Verfahrensinhaber wird genannt, die Rolle aber nicht aus dem Warenweg abgeleitet.

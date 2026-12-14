@@ -222,6 +222,13 @@ describe('ObligationClusters · seat and missing coverage', () => {
     expect(within(corp).getByTestId('why-seat')).toHaveTextContent('why.seat');
   });
 
+  it('a storage row shows every note on its own — one does not displace the other', () => {
+    render(<ObligationClusters rows={[row({ title: 'Commodity codes', market: 'UK', evidence: 'open', storage: { explanation: 'Explained.', open: [], notes: ['Northern Ireland is not assessed yet.', 'Only the first six digits are used worldwide.'] } })]} />);
+    const [r] = screen.getAllByTestId('obligation-row');
+    fireEvent.click(within(r).getByRole('button', { name: /why\.toggle/ }));
+    expect(within(r).getAllByTestId('storage-note').map((n) => n.textContent)).toEqual(['Northern Ireland is not assessed yet.', 'Only the first six digits are used worldwide.']);
+  });
+
   it('a hint row links the state pages and names the open question instead of a norm', () => {
     const links = [{ label: 'Oregon DEQ', url: 'https://www.oregon.gov/deq/x' }, { label: 'CalRecycle (SB 54)', url: 'https://calrecycle.ca.gov/y' }];
     render(<ObligationClusters rows={[row({ title: 'US packaging', market: 'US', evidence: 'open', decides: ['us_state_programs'], hint: true, law: 'stateSources Oregon DEQ, CalRecycle (SB 54)', sourceLinks: links })]} />);
