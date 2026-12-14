@@ -61,7 +61,9 @@ export type ClusterRow = {
    *  Begruendung kommt fertig aus der Regel: Erklaerung, was noch offen ist,
    *  und die Ausnahme, die das Ergebnis bestimmt hat. */
   storage?: {
-    explanation: string; open: string[]; exception?: string; note?: string; guidance?: boolean;
+    explanation: string; open: string[]; exception?: string; note?: string;
+    /** Alle Hinweise der Zeile, jeder fuer sich: keiner verdraengt den anderen. */
+    notes?: string[]; guidance?: boolean;
     /** Alle Quellen der Regel, wenn es mehr als eine gibt (VAT-Regeln). */
     sources?: Array<{ label: string; url: string }>;
     /** Die Zeile stammt aus einer nicht freigegebenen Regel (Testansicht). */
@@ -90,7 +92,7 @@ function WhyPanel({ row, id }: { row: ClusterRow; id: string }) {
           </p>
         )}
         {/* Ein Hinweis neben dem Ergebnis (z. B. Marktplatz): aendert den Status nicht. */}
-        {row.storage.note && <p className="mt-1" data-testid="storage-note">{row.storage.note}</p>}
+        {(row.storage.notes ?? (row.storage.note ? [row.storage.note] : [])).map((n) => <p key={n} className="mt-1" data-testid="storage-note">{n}</p>)}
         {row.storage.guidance && <p className="mt-1 text-fg-secondary">{t('storage.guidance')}</p>}
         {row.storage.sources && row.storage.sources.length > 1 && (
           <div className="mt-2" data-testid="rule-sources">

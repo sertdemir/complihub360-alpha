@@ -397,6 +397,7 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
       // Bestimmt die Ausnahme das Ergebnis, ist ihr Satz schon die Erklaerung.
       exception: c.exception?.text && c.exception.text !== c.explanation ? c.exception.text : undefined,
       note: c.note?.text,
+      notes: (c.notes ?? (c.note ? [c.note] : [])).map((n) => n.text),
       guidance: c.source.kind === 'official_guidance',
       open: c.open.map((o) => (o.kind === 'location' ? t(`storage.openItem.location.${c.phase}`)
         : o.kind === 'input' ? (o.text ?? o.key)
@@ -436,7 +437,7 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
   const storageText = (r: ClusterRow): string => [
     r.storage?.preview,
     r.storage?.exception ?? r.storage?.explanation,
-    r.storage?.note,
+    ...(r.storage?.notes ?? [r.storage?.note]),
     r.storage?.open.length ? `${t('why.decides')} ${r.storage.open.join('; ')}.` : '',
   ].filter(Boolean).join(' ');
   // Eine Ordnung fuer alle Flaechen (lib/riskMapSections): die Zeilen der
