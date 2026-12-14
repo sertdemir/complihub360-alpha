@@ -498,7 +498,9 @@ describe('drafts of 2026-12-11 · stock and customs', () => {
     // "selbst" ist die Berechtigung fuer das konkrete Verfahren zu klaeren.
     const self = eori({ ...gb, has_eori: 'no', declarant: 'own_name' })!;
     expect(self).toMatchObject({ state: 'open', exception: { id: 'self' }, source: { url: expect.stringContaining('who-should-register') } });
-    expect(self.explanation).toContain('Confirm for this specific procedure that you are entitled to lodge the declaration');
+    // Fassung 8: Anmeldeberechtigung offen; die Quelle steht nur fuer die Registrierung.
+    expect(self.explanation).toContain('Whether your business is entitled to do that under this specific customs procedure is not settled');
+    expect(self.explanation).toContain('It does not say who may lodge a declaration.');
     expect(self.explanation).not.toContain('does not match HMRC guidance');
     const direct = eori({ ...gb, has_eori: 'no', declarant: 'direct' })!;
     expect(direct).toMatchObject({ state: 'open', exception: { id: 'direct' }, source: { url: expect.stringContaining('getting-someone-to-deal-with-customs-for-you') } });

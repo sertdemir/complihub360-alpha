@@ -409,7 +409,7 @@ const eprDeRow = (answers: { categories?: string[]; details?: unknown; markets?:
 // US-weite Pflicht. Nur mit US als Markt und gewaehltem Verpackungsbereich.
 const usPackagingHint = (markets: string[], requested: string[]) => (markets.includes('US') && requested.includes('product-packaging') ? [{
   id: 'prod-epr', key: 'prod-epr@US:current', title_key: 'prod-epr.US', title: 'Packaging programs in individual US states', description: '', domain: 'product-packaging', severity: 'high', markets: ['US'],
-  source: 'State packaging producer-responsibility programs (no federal law)', penalty: null, due: null, due_days: null, state: 'open', focus: true, hint: true,
+  source: 'State packaging producer-responsibility programs', penalty: null, due: null, due_days: null, state: 'open', focus: true, hint: true,
   evidence: { supports: ['physical_goods', 'consumer_sales'], decides: ['us_state_programs'] },
   source_links: [
     { label: 'Oregon DEQ', url: 'https://www.oregon.gov/deq/recycling/Pages/Producers-of-Covered-Products.aspx' },

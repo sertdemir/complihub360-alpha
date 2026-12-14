@@ -555,7 +555,7 @@
       "consumer_trader_contracts": "ob Verbraucher über Ihre Plattform Verträge mit Händlern schließen können",
       "small_platform_exception": "ob für Ihre Plattform die Ausnahme für Kleinst- und Kleinunternehmen gilt",
       "aml_obliged": "ob Ihre Tätigkeit unter das Geldwäscherecht fällt",
-      "us_state_programs": "in welche US-Bundesstaaten Sie verkaufen und ob ein Verpackungsprogramm dort Ihr Unternehmen erfasst. Ein Bundesgesetz gibt es dafür nicht, und der Verkauf in die USA allein begründet keine Pflicht in einem bestimmten Bundesstaat"
+      "us_state_programs": "In welche US-Bundesstaaten verkaufen Sie verpackte Waren? Ob ein Verpackungsprogramm für Ihr Unternehmen gilt, hängt vom jeweiligen Bundesstaat, der Verpackung, Ihrer Rolle und möglichen Ausnahmen ab"
     },
     "factPlanned": {
       "eu_market": "Sie planen, in die EU zu verkaufen"

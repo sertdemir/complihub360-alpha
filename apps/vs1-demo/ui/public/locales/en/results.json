@@ -591,7 +591,7 @@
       "consumer_trader_contracts": "whether consumers can conclude contracts with traders through your platform",
       "small_platform_exception": "whether the exception for micro and small enterprises applies to your platform",
       "aml_obliged": "whether your activity falls under anti-money-laundering law",
-      "us_state_programs": "which US states you sell into and whether a packaging program there covers your business. There is no federal law for this, and selling in the US alone does not establish a duty in a particular state"
+      "us_state_programs": "Which US states do you sell packaged goods into? Whether a packaging program applies to your business depends on the state, the packaging, your role and possible exceptions"
     },
     "factPlanned": {
       "eu_market": "you plan to sell into the EU"
