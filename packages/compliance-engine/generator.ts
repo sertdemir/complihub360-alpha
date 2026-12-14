@@ -49,6 +49,10 @@ const MARKET_LABELS: Record<string, Partial<Record<CountryCode, { label: string;
             label: 'Registration in the LUCID packaging register',
             description: 'Register as a producer in the LUCID packaging register before placing packaged goods on the German market.',
         },
+        US: {
+            label: 'Packaging programs in individual US states',
+            description: 'There is no federal packaging producer-responsibility law. Some states run their own programs, for example Oregon, California and Washington. Selling in the US alone does not establish a duty in a particular state.',
+        },
     },
 };
 
@@ -99,6 +103,10 @@ export interface EnrichedSubdomain {
      *  nationaler Fundstelle (UStG) verlinkt den EU-Rechtsakt dahinter und
      *  muss ihn auch so nennen (CW-F04: Beschriftung und Linkziel). */
     sourceUrlLabel?: string;
+    /** Amtliche Seiten zu einer Hinweiszeile (z. B. je US-Gliedstaat). */
+    sourceLinks?: Array<{ label: string; url: string }>;
+    /** Die Zeile ist ein Hinweis und behauptet keine Pflicht. */
+    hint?: boolean;
     /** Eindeutig je Zeile; `id` bleibt die Vorlage und kann sich wiederholen. */
     key?: string;
     /** Heutige oder geplante Taetigkeit — nur mit `perCountry`. */
@@ -341,6 +349,15 @@ function withoutSource(evidence: Evidence, noSource: boolean): Evidence {
     return noSource ? { ...evidence, state: 'open' } : evidence;
 }
 
+/** Eine Hinweiszeile behauptet keine Pflicht: sie steht unter "open" und
+ *  nennt die eine Sache, die entscheidet — gleich, wie gut die Antworten die
+ *  Vorlage tragen. Rueckfragen der Vorlage (`ask`) gehoeren zum Regime eines
+ *  anderen Landes und entfallen. */
+function asHint(evidence: Evidence, hint: ObligationEnrichment['hint']): Evidence {
+    if (!hint) return evidence;
+    return { state: 'open', supports: evidence.supports, decides: [hint.decides as Evidence['decides'][number]] };
+}
+
 /** Eine Zeile je Rechtsgrundlage und Phase (CW-F04).
  *
  *  Bis 19.11.2026 gab es je Vorlage EINE Zeile fuer alle Laender, und sie
@@ -440,8 +457,10 @@ function rowsPerSource(
             markets: g.countries,
             phase: g.phase,
             focus: isFocus,
-            evidence: withoutSource(evaluateEvidence(template.id, per.factsFor(g.countries), { ...per.row, euRow: inEu, markets: g.countries }), scope === 'placeholder'),
+            evidence: asHint(withoutSource(evaluateEvidence(template.id, per.factsFor(g.countries), { ...per.row, euRow: inEu, markets: g.countries }), scope === 'placeholder'), g.entry?.hint),
             source: scope === 'placeholder' ? undefined : g.entry?.source,
+            sourceLinks: g.entry?.links,
+            hint: g.entry?.hint ? true : undefined,
             scope,
             ...shownPenalty(g.entry, g.entry && g.key ? `${template.id}.${g.key}` : undefined),
             basis: g.bySeat ? 'establishment' as const : undefined,

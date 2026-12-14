@@ -114,6 +114,9 @@ type Obligation = {
    *  obligations and for the design fixture. */
   sourceLabel?: string;
   sourceUrl?: string;
+  /** Amtliche Seiten einer Hinweiszeile: Beispiele, keine vollstaendige Liste. */
+  sourceLinks?: Array<{ label: string; url: string }>;
+  hint?: boolean;
   /** Adopted law whose start date is past the deadline horizon — shown under
    *  "On the radar" instead of competing with what needs doing this quarter. */
   radar?: boolean;
@@ -243,7 +246,7 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
     // etwas sie zusammenhielt: hier stand "up to EUR 30,000 per year",
     // waehrend die Obergrenze zu derselben Pflicht 7.500 EUR JE EINHEIT
     // lautete und keinen Deckel hat. Eine Quelle, ein Satz.
-    detail: [l.source_url && !l.source_url_label ? null : l.source_scope === 'placeholder' ? keineNorm : l.source, bussgeldZeile(l, t, lang)]
+    detail: [l.source_links?.length ? `${t('stateSources')} ${l.source_links.map((s) => s.label).join(', ')}` : l.source_url && !l.source_url_label ? null : l.source_scope === 'placeholder' ? keineNorm : l.source, bussgeldZeile(l, t, lang)]
       .filter(Boolean)
       .join(' · '),
     // Beschriftung und Linkziel gehoeren zusammen (CW-F04): oeffnet der Link
@@ -253,6 +256,8 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
       ? (l.source_url_label ? t('euBasis', { act: l.source_url_label, defaultValue: `EU basis: ${l.source_url_label}` }) : (l.source ?? l.celex ?? undefined))
       : undefined,
     sourceUrl: l.source_url ?? undefined,
+    sourceLinks: l.source_links?.length ? l.source_links : undefined,
+    hint: l.hint === true || undefined,
     // Geplante Laender tragen den Zusatz "(planned)": die Pflicht betrifft dort
     // eine geplante, keine heutige Taetigkeit (Core Wizard Handover v1.1).
     market: l.markets && l.markets.length
@@ -260,7 +265,11 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
       : t('euWide'),
     // Die Norm im Klartext, wenn es keine verlinkbare Fundstelle gibt —
     // sonst stuende unter dem Titel nur der Markt (Befund 2026-09-05).
-    law: l.source_url && !l.source_url_label ? undefined : l.source_scope === 'placeholder' ? keineNorm : (l.source ?? undefined),
+    // Eine Hinweiszeile nennt keine Norm, sondern Beispiele amtlicher Seiten:
+    // als Text fuer PDF und Zusammenfassung, als Links in den Ansichten.
+    law: l.source_links?.length
+      ? `${t('stateSources')} ${l.source_links.map((s) => s.label).join(', ')}`
+      : l.source_url && !l.source_url_label ? undefined : l.source_scope === 'placeholder' ? keineNorm : (l.source ?? undefined),
     penalty: bussgeldZeile(l, t, lang) ?? undefined,
     // A duty that has not started yet must not read "Ongoing · Live" — that
     // would tell the user they are already in breach. Until its start date
@@ -358,7 +367,7 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
       ? { duty, handover: !!o.supports?.includes('epr_reg_handover'), penalty: o.penalty } : undefined;
     return {
       title: o.title, severity: o.severity, market: o.market, due: inPlace ? '—' : o.due, dueSub: inPlace ? '' : o.dueSub,
-      sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, seat: o.seat, penalty: inPlace ? undefined : o.penalty,
+      sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, sourceLinks: o.sourceLinks, hint: o.hint, law: o.law, noSource: o.noSource, seat: o.seat, penalty: inPlace ? undefined : o.penalty,
       radar: o.radar, evidence: evidenceOf(o), supports: o.supports ?? [], decides: o.decides ?? [],
       ask: o.ask, answered: o.answered,
       rowKey: o.rowKey, phase: o.phase,
@@ -1024,6 +1033,7 @@ export function ResultsRiskMap() {
       state: r.evidence === 'open' ? { kind: 'answer', count: Math.max(1, (r.storage?.open ?? r.decides).length) } : { kind: r.evidence },
       sourceLabel: r.sourceLabel,
       sourceUrl: r.sourceUrl,
+      sourceLinks: r.sourceLinks,
       // Die nationale Fundstelle als Text; eine Lagerzeile ohne Link zeigt
       // ihre Quelle ebenfalls als Text.
       sourceText: r.storage ? (r.sourceUrl ? undefined : r.sourceLabel) : r.law,

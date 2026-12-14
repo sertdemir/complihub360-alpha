@@ -77,6 +77,9 @@ export type DecidingQuestion =
   /** Versandverpackung unter eigener Marke: was nach "nicht sicher" offen bleibt. */
   | 'shipping_same_packaging'
   | 'micro_enterprise_status'
+  /** USA: in welche Gliedstaaten verkauft wird und ob dort ein eigenes
+   *  Verpackungsprogramm den Verkaeufer erfasst. Der Wizard fragt das nicht. */
+  | 'us_state_programs'
   | 'supplier_member_state';
 
 /** Bekannt wahr (true), bekannt falsch (false), unbekannt (fehlt). */

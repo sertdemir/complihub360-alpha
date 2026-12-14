@@ -1612,7 +1612,8 @@
     },
     "obligationsByMarket": {
       "prod-epr": {
-        "DE": "Registration in the LUCID packaging register"
+        "DE": "Registration in the LUCID packaging register",
+        "US": "Packaging programs in individual US states"
       },
       "tax-vat-registration": {
         "US": "US Sales Tax (state level)"

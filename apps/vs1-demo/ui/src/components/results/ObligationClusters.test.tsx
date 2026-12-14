@@ -222,6 +222,20 @@ describe('ObligationClusters · seat and missing coverage', () => {
     expect(within(corp).getByTestId('why-seat')).toHaveTextContent('why.seat');
   });
 
+  it('a hint row links the state pages and names the open question instead of a norm', () => {
+    const links = [{ label: 'Oregon DEQ', url: 'https://www.oregon.gov/deq/x' }, { label: 'CalRecycle (SB 54)', url: 'https://calrecycle.ca.gov/y' }];
+    render(<ObligationClusters rows={[row({ title: 'US packaging', market: 'US', evidence: 'open', decides: ['us_state_programs'], hint: true, law: 'stateSources Oregon DEQ, CalRecycle (SB 54)', sourceLinks: links })]} />);
+    const [r] = screen.getAllByTestId('obligation-row');
+    const src = within(r).getByTestId('row-source-links');
+    expect(src).toHaveTextContent('stateSources');
+    expect(within(src).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(links.map((l) => l.url));
+    expect(within(r).getByTestId('row-open')).toHaveTextContent('why.ask.us_state_programs');
+    // Der Wizard fragt die Angabe nicht ab: kein Versprechen einer neuen Einordnung.
+    expect(r).toHaveTextContent('status.nextHint');
+    expect(r).not.toHaveTextContent('status.nextAnswers');
+    expect(within(r).queryByTestId('why-no-coverage')).toBeNull();
+  });
+
   it('a row without a source states the missing coverage — not as a question to the user', () => {
     render(<ObligationClusters rows={[row({ title: 'Batteries', market: 'US', evidence: 'open', noSource: true, law: 'No named source yet' })]} />);
     const [r] = screen.getAllByTestId('obligation-row');

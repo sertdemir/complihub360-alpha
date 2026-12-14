@@ -4091,6 +4091,11 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         // Was der Link oeffnet, wenn es nicht `source` ist: der
                         // EU-Rechtsakt hinter einer nationalen Fundstelle.
                         source_url_label: r.sourceUrlLabel ?? null,
+                        // Amtliche Seiten zu einer Hinweiszeile (z. B. die
+                        // Behoerden einzelner US-Gliedstaaten). `hint`: die
+                        // Zeile behauptet keine Pflicht.
+                        source_links: r.sourceLinks ?? null,
+                        hint: r.hint ?? null,
                         penalty: r.penalty ?? null,
                         // Der Schluessel, unter dem die UI `penalty` in der
                         // Sprache des Lesers zeigt (compliance.penaltyText.*).

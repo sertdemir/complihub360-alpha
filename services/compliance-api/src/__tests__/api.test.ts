@@ -694,6 +694,28 @@ describe('POST /api/v1/search', () => {
         expect((r.body.laws as any[]).some((l) => l.markets.includes('NL'))).toBe(false);
     });
 
+    // Beta-QA 29.11. und 11.12.2026: US-Verpackungs-EPR als Hinweis je Bundesstaat.
+    it('US packaging is an open hint with state pages, without amount or deadline', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'DE', structured_answers: { markets: ['US'], domains: ['product-compliance'],
+                details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['DE'], packaging: ['shipping'] } } }),
+        });
+        const rows = (r.body.laws as any[]).filter((l) => l.id === 'prod-epr' && l.markets.includes('US'));
+        expect(rows).toHaveLength(1);
+        const [row] = rows;
+        expect(row.hint).toBe(true);
+        expect(row.title_key).toBe('prod-epr.US');
+        expect(row.state).toBe('open');
+        expect(row.evidence.decides).toEqual(['us_state_programs']);
+        expect(row.evidence.ask).toBeUndefined();
+        expect(row.source_scope).toBeNull();
+        expect(row.source_links.map((l: any) => l.label)).toEqual(['Oregon DEQ', 'CalRecycle (SB 54)', 'Washington Ecology']);
+        expect(row.penalty).toBeNull();
+        expect(row.penalty_max_eur).toBeNull();
+        expect(row.due_days ?? null).toBeNull();
+    });
+
     // Feedback CW-F04: eine Zeile je Rechtsgrundlage und Phase.
     it('each row carries the source, link and phase of its own countries', async () => {
         const r = await api('/api/v1/search', {

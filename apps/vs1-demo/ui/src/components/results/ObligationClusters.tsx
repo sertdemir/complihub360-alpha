@@ -26,6 +26,11 @@ export type ClusterRow = {
   dueSub: string;
   sourceLabel?: string;
   sourceUrl?: string;
+  /** Amtliche Seiten einer Hinweiszeile: Beispiele, keine vollstaendige Liste. */
+  sourceLinks?: Array<{ label: string; url: string }>;
+  /** Hinweiszeile: behauptet keine Pflicht, und der Wizard fragt die offene
+   *  Angabe nicht ab. */
+  hint?: boolean;
   law?: string;
   noSource?: boolean;
   /** Geprueft, weil das Unternehmen dort seinen Sitz hat — kein Absatzmarkt. */
@@ -208,6 +213,16 @@ function Row({ row }: { row: ClusterRow }) {
             >
               {row.sourceLabel} ↗
             </a>
+          ) : row.sourceLinks?.length ? (
+            <span data-testid="row-source-links">
+              {t('stateSources')}{' '}
+              {row.sourceLinks.map((s, i) => (
+                <span key={s.url}>
+                  {i > 0 && ' · '}
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted underline-offset-2 hover:decoration-solid">{s.label} ↗</a>
+                </span>
+              ))}
+            </span>
           ) : row.noSource ? <span className="italic text-fg-tertiary">{row.law}</span> : row.law}
           {/* Nationale Fundstelle als Text, der EU-Rechtsakt dahinter als Link. */}
           {row.sourceUrl && row.law && <span className="ml-1.5 text-fg-secondary">· {row.law}</span>}
@@ -271,12 +286,14 @@ export type RowStatusParts = {
   next: string | null;
 };
 
-export function statusPartsOf(row: Pick<ClusterRow, 'evidence' | 'phase' | 'decides' | 'supports' | 'storage' | 'noSource' | 'ask'>, t: (k: string, o?: Record<string, unknown>) => string): RowStatusParts {
+export function statusPartsOf(row: Pick<ClusterRow, 'evidence' | 'phase' | 'decides' | 'supports' | 'storage' | 'noSource' | 'ask' | 'hint'>, t: (k: string, o?: Record<string, unknown>) => string): RowStatusParts {
   const open = row.evidence === 'confirmed' ? [] : clarifyOf(row, t);
   const hints = row.evidence === 'likely' && !row.storage
     ? row.supports.map((k) => (row.phase === 'planned' ? t(`why.factPlanned.${k}`, { defaultValue: t(`why.fact.${k}`, { defaultValue: k }) }) : t(`why.fact.${k}`, { defaultValue: k })))
     : [];
-  const next = !open.length ? null : row.ask?.length ? t('status.nextRow') : row.storage ? null : t('status.nextAnswers');
+  // Eine Hinweiszeile verspricht keine neue Einordnung: die Angabe fragt der
+  // Wizard nicht ab.
+  const next = !open.length ? null : row.hint ? t('status.nextHint') : row.ask?.length ? t('status.nextRow') : row.storage ? null : t('status.nextAnswers');
   return { hints, open, question: row.evidence === 'open', next };
 }
 
