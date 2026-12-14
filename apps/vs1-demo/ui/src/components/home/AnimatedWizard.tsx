@@ -1637,7 +1637,10 @@ export function AnimatedWizard({
                 {interactive && (def.key === 'stock' || def.key === 'plannedStock') && (() => {
                   const here = new Set(storageNamesOf(def.key, selected, countryExtras[def.key]).map(codeOf));
                   const profile = buildProfile(selected, extraMarkets, countryExtras);
-                  const questions = storageQuestionsFor(profile, STORAGE_RULES, { includeDrafts: STORAGE_DRAFT_PREVIEW }).filter((q) => here.has(q.country));
+                  // Entwuerfe fragen nur in der Testansicht: lokal per Schalter, sonst im
+                  // Test-Build mit eingeschalteter Testansicht und Testkonto.
+                  const draftView = STORAGE_DRAFT_PREVIEW || (rulePreviewEnabled() && isTestAccount(useAuthStore.getState().user));
+                  const questions = storageQuestionsFor(profile, STORAGE_RULES, { includeDrafts: draftView }).filter((q) => here.has(q.country));
                   if (!questions.length) return null;
                   return (
                     <div className="mt-5 flex flex-col gap-5 rounded-md bg-surface-secondary px-5 py-4" data-testid={`storage-questions-${def.key}`}>
@@ -1662,6 +1665,7 @@ export function AnimatedWizard({
                           </fieldset>
                         );
                       })}
+                      {questions.some((q) => STORAGE_RULES.find((r) => r.id === q.rule_id)?.review.status !== 'released') && <p className="text-body-sm text-fg-secondary" data-testid="storage-questions-preview">{t('wizard.vat.preview')}</p>}
                       <p className="text-body-sm text-fg-secondary">{t('wizard.storage.questionsNote')}</p>
                     </div>
                   );
