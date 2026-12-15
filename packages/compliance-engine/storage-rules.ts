@@ -352,7 +352,7 @@ const partExceptions = (topic: string): RuleException[] => [
   { id: 'northern-ireland-only', when: [{ fact: 'input:stock_part', is: 'ni' }], effect: 'open', text_en: `Your stock is in Northern Ireland. Different rules apply there for ${topic}. We have not assessed this yet.` },
 ];
 const NI_TOO = (topic: string): RuleException => (
-  { id: 'northern-ireland-too', when: [{ fact: 'input:stock_part', is: 'both' }], effect: 'note', text_en: `This covers Great Britain. Your stock in Northern Ireland follows different rules for ${topic}, which we have not assessed yet.` }
+  { id: 'northern-ireland-too', when: [{ fact: 'input:stock_part', is: 'both' }], effect: 'note', text_en: `Your stock in Northern Ireland follows different rules for ${topic}, which we have not assessed yet. What follows covers Great Britain.` }
 );
 const UK_GOODS_ROUTE: RequiredInput = {
   key: 'goods_route',

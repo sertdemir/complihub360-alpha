@@ -38,7 +38,7 @@ describe('riskMapRows · Geltungshinweis einer Lagerzeile', () => {
     state: 'likely', priority: 'medium', explanation: 'For Great Britain: check the commodity code.', open: [],
     source: { authority: 'HMRC', provision: 'Guidance', url: 'https://www.gov.uk/', kind: 'official_guidance' },
     notes: [
-      { id: 'northern-ireland-too', text: 'This covers Great Britain. Northern Ireland is not assessed yet.' },
+      { id: 'northern-ireland-too', text: 'Northern Ireland is not assessed yet. What follows covers Great Britain.' },
       { id: 'hs-basis', text: 'Only the first six digits are used worldwide.' },
     ],
     draft: true,
@@ -46,7 +46,7 @@ describe('riskMapRows · Geltungshinweis einer Lagerzeile', () => {
   it('Nordirland steht vor der Aussage zu Grossbritannien, der zweite Hinweis bleibt danach', () => {
     const { clusterRows, storageText } = riskMapRows([], { storage: { locations: [{ country: 'UK', phase: 'current', checks: [check] }] } } as never, t);
     const r = clusterRows.find((x) => x.rowKey?.startsWith('storage:'))!;
-    expect(r.storage?.scope).toEqual(['This covers Great Britain. Northern Ireland is not assessed yet.']);
+    expect(r.storage?.scope).toEqual(['Northern Ireland is not assessed yet. What follows covers Great Britain.']);
     expect(r.storage?.notes).toEqual(['Only the first six digits are used worldwide.']);
     const text = storageText(r);
     expect(text.indexOf('Northern Ireland')).toBeLessThan(text.indexOf('check the commodity code'));

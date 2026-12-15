@@ -751,3 +751,17 @@ describe('drafts of 2026-12-11 · stock and customs', () => {
     expect(rule('de-intrastat-stock').source.provision).toContain('§ 14 Abs. 4');
   });
 });
+
+// Befund der Fachpruefung (15.12.2026): der Hinweis zu Nordirland beginnt mit
+// Nordirland; der Satz zu Grossbritannien leitet zur Aussage der Zeile ueber.
+describe('storage rules · Wortlaut des Nordirland-Hinweises', () => {
+  it('nennt Nordirland vor Grossbritannien, in jeder Regel, die ihn fuehrt', () => {
+    const notes = STORAGE_RULES.flatMap((r) => (r.exceptions ?? []).filter((e) => e.id === 'northern-ireland-too'));
+    expect(notes.length).toBeGreaterThan(1);
+    for (const n of notes) {
+      expect(n.text_en.startsWith('Your stock in Northern Ireland')).toBe(true);
+      expect(n.text_en.indexOf('Northern Ireland')).toBeLessThan(n.text_en.indexOf('Great Britain'));
+      expect(n.text_en.endsWith('What follows covers Great Britain.')).toBe(true);
+    }
+  });
+});

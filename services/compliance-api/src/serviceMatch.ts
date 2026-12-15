@@ -603,12 +603,24 @@ export function detailCheck(
   return out;
 }
 
-/** Karten, deren Angabe die Leistung selbst ausmacht: deckt der Anbieter
- *  KEINE der angefragten Optionen ab, erfuellt er die Anfrage nicht — er ist
- *  dann eine Option, kein Treffer (Befund der Fachpruefung, 14.12.2026: nur
- *  E-Mail bei einer reinen SMS-Anfrage). Ein Teil davon bleibt ein Teiltreffer. */
+/** Angaben, die die Leistung selbst ausmachen (Vorgabe der Fachpruefung,
+ *  14. und 15.12.2026): Kanal, Handlung, Dokumentart und Produktgruppe. Hat
+ *  der Anbieter das Feld gefuellt und KEINE der angefragten Optionen einer
+ *  Karte hinterlegt, passt das Detail nachweislich nicht — er ist dann eine
+ *  Option, kein Treffer. Ein Teil davon bleibt ein Teiltreffer, und ein nicht
+ *  gepruefter Punkt (`unchecked`) ist "nicht bestaetigt", nie "passt nicht". */
+export const DECISIVE_DETAIL_FIELDS: ReadonlySet<string> = new Set(['actions', 'document_types', 'product_groups']);
 export const DECISIVE_DETAIL_CARDS: ReadonlySet<string> = new Set(['M05']);
-export function missesDecisiveDetail(details: DetailResult): boolean {
-  return details.not_listed.some((n) => DECISIVE_DETAIL_CARDS.has(n.card)
-    && !details.listed.some((l) => l.area === n.area && l.card === n.card));
+export function missesDecisiveDetail(details: DetailResult, specs: Record<string, Array<{ field: string; card: string }>> = {}): boolean {
+  // Gruppe: alle Angaben, die dieselbe Frage beantworten. Mehrere Paare aus
+  // Vertragsart und Handlung sind EINE Gruppe — ein bestaetigtes Paar von
+  // zweien ist ein Teiltreffer, kein "passt nicht".
+  const groupOf = (e: DetailEntry): string | null => {
+    if (e.with) return `${e.area}:pair`;
+    if (DECISIVE_DETAIL_CARDS.has(e.card)) return `${e.area}:${e.card}`;
+    const spec = (specs[e.area] ?? []).find((sp) => sp.card === e.card || e.card.startsWith(`${sp.card}_`));
+    return spec && DECISIVE_DETAIL_FIELDS.has(spec.field) ? `${e.area}:${spec.field}` : null;
+  };
+  const listed = new Set(details.listed.map(groupOf).filter(Boolean));
+  return details.not_listed.some((n) => { const g = groupOf(n); return g !== null && !listed.has(g); });
 }
