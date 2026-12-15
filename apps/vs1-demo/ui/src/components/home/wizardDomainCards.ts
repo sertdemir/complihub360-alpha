@@ -84,6 +84,10 @@ export type DomainCard = {
   /** Die Frage entfaellt, wenn eine dieser allgemeinen Antworten gewaehlt ist
    *  — die Antwort steht dann schon fest und wird wiederverwendet. */
   unlessFact?: readonly string[];
+  /** Antworten, die nur angeboten werden, wenn bei der genannten Karte eine
+   *  der Antworten gewaehlt ist ("Gleiche Laender uebernehmen" setzt voraus,
+   *  dass es die andere Leistung gibt). */
+  optionWhen?: Readonly<Record<string, { card: string; any: readonly string[] }>>;
   /** Frage-ID, deren Texte diese Karte nutzt (J03 je Rechtsthema). */
   copy?: string;
   /** Die Antwort, fuer die diese Karte gefragt wird; der Titel nennt sie. */
@@ -123,6 +127,11 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   { id: 'T10', area: 'tax-vat', single: true, options: ['company_llc', 'sole_trader', 'partnership', 'another_structure', 'not_sure'], exclusive: [], when: { card: 'T03', any: ['business_income_tax'] } },
   { id: 'E06', area: 'product-packaging', single: false, options: ['check_requirements', 'register_update_or_close', 'reporting_and_fees', 'take_back_or_recycling', 'authorized_representative', 'notice_or_existing_issue', 'not_sure'], exclusive: ['not_sure'], when: null },
   { id: 'E05', area: 'product-packaging', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['check_requirements', 'register_update_or_close', 'reporting_and_fees', 'take_back_or_recycling', 'authorized_representative', 'notice_or_existing_issue'] }, countries: true },
+  // E04 (Question Bank, Fachpruefung 15.12.2026): die Rolle gegenueber den
+  // Produkten, mehrere moeglich. Die Antwort beschreibt die Taetigkeit; welche
+  // Rolle in einem Land gilt, entscheidet sie nicht — Beschaffung im Ausland
+  // macht allein niemanden zum Importeur.
+  { id: 'E04', area: 'product-packaging', single: false, options: ['sell_other_brands', 'sell_under_our_own_brand', 'manufacture_products', 'source_products_from_another_country', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['check_requirements', 'register_update_or_close', 'reporting_and_fees', 'take_back_or_recycling', 'authorized_representative', 'notice_or_existing_issue'] } },
   { id: 'E08', area: 'product-packaging', single: false, options: ['start_or_complete_a_registration', 'update_a_registration', 'close_a_registration', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['register_update_or_close'] } },
   // Folgefragen der Fachpruefung (12.12.2026): welche Registrierung gemeint
   // ist, wird gefragt und nie aus den Produktangaben abgeleitet; Ruecknahme
@@ -135,6 +144,9 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   { id: 'E11', area: 'product-packaging', single: false, options: ['phones_laptops_or_everyday_products', 'e_bikes_or_scooters', 'electric_or_hybrid_vehicles', 'vehicle_starting_or_ignition', 'industrial_equipment_or_energy_storage', 'other_uses', 'not_sure'], exclusive: ['not_sure'], when: { card: 'EX_registration', any: ['batteries'] } },
   { id: 'E12', area: 'product-packaging', single: false, options: ['phones_computers_accessories', 'home_appliances', 'lighting', 'tools_or_industrial_equipment', 'toys_or_leisure_products', 'medical_or_specialist_equipment', 'other_products', 'not_sure'], exclusive: ['not_sure'], when: { card: 'EX_registration', any: ['weee'] } },
   { id: 'E09', area: 'product-packaging', single: false, options: ['upcoming_reporting', 'overdue_reporting', 'correct_past_reporting', 'calculate_quantities_or_fees', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['reporting_and_fees'] } },
+  // E13 (Fachpruefung, 15.12.2026): das Verpackungsmaterial nur, wenn Mengen
+  // oder Gebuehren zu berechnen sind. Eine reine Registrierung fragt es nicht.
+  { id: 'E13', area: 'product-packaging', single: false, options: ['paper_cardboard', 'plastic', 'glass', 'metal', 'wood', 'other_materials', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E09', any: ['calculate_quantities_or_fees'] } },
   { id: 'E10', area: 'product-packaging', single: false, options: ['registration', 'reporting', 'fees_or_penalties', 'take_back_or_recycling', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['notice_or_existing_issue'] } },
   { id: 'EX_take_back', area: 'product-packaging', single: false, options: ['take_back', 'recycling', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['take_back_or_recycling'] }, extra: true },
   { id: 'D01', area: 'data-privacy', single: false, options: ['privacy_review_and_advice', 'policies_and_agreements', 'ongoing_privacy_support', 'request_complaint_or_authority_notice', 'data_breach_or_suspected_incident', 'not_sure'], exclusive: ['not_sure'], when: null },
@@ -228,10 +240,23 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   // das Lagerland. Jede weitere gewaehlte Leistung fragt ihr Land selbst — es
   // wird weder vom Lagerland noch von den Maerkten uebernommen. Paket und
   // Fracht fehlen: dort zaehlt die Strecke (Herkunft und Ziel), nicht ein Land.
-  { id: 'GL_customs_clearance', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['customs_clearance'] }, countries: true, copy: 'GL', topic: { card: 'G01', option: 'customs_clearance' } },
   // Folgefrage der Fachpruefung (12.12.2026): Zollanmeldung und Zollvertretung
   // sind getrennte Leistungen; "Customs clearance" allein nennt keine von beiden.
   { id: 'GX_clearance', area: 'logistics-customs', single: false, options: ['customs_declarations', 'customs_representation', 'not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['customs_clearance'] }, extra: true },
+  // Land je Zollleistung (Fachpruefung, 15.12.2026, G09): Anmeldung und
+  // Vertretung bestaetigen ihr Land getrennt. Bei der Anmeldung stehen Ausfuhr
+  // und Einfuhr fuer sich (Ausfuhranmeldung in DE, Vertretung bei der Einfuhr
+  // im UK). Nichts davon kommt aus einer Versandstrecke. Die gemeinsame
+  // Laenderfrage bleibt nur, solange die Leistung selbst offen ist.
+  { id: 'GL_customs_clearance', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'GX_clearance', any: ['not_sure'] }, countries: true, copy: 'GL', topic: { card: 'G01', option: 'customs_clearance' } },
+  { id: 'GX_declaration_direction', area: 'logistics-customs', single: false, options: ['export', 'import', 'not_sure'], exclusive: ['not_sure'], when: { card: 'GX_clearance', any: ['customs_declarations'] }, extra: true },
+  { id: 'GL_declarations_export', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'GX_declaration_direction', any: ['export'] }, countries: true, copy: 'GL', topic: { card: 'GX_declaration_direction', option: 'export' } },
+  { id: 'GL_declarations_import', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'GX_declaration_direction', any: ['import'] }, countries: true, copy: 'GL', topic: { card: 'GX_declaration_direction', option: 'import' } },
+  { id: 'GL_customs_declarations', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'GX_declaration_direction', any: ['not_sure'] }, countries: true, copy: 'GL', topic: { card: 'GX_clearance', option: 'customs_declarations' } },
+  // "Gleiche Laender uebernehmen" gibt es nur neben der Anmeldung; die
+  // Zuordnung bleibt aenderbar (die Antwort schliesst eigene Laender aus,
+  // nicht umgekehrt fest).
+  { id: 'GL_customs_representation', area: 'logistics-customs', single: false, options: ['same_countries', 'not_sure'], exclusive: ['same_countries', 'not_sure'], optionWhen: { same_countries: { card: 'GX_clearance', any: ['customs_declarations'] } }, when: { card: 'GX_clearance', any: ['customs_representation'] }, countries: true, copy: 'GL', topic: { card: 'GX_clearance', option: 'customs_representation' } },
   { id: 'GL_import_export_review_and_advice', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['import_export_review_and_advice'] }, countries: true, copy: 'GL', topic: { card: 'G01', option: 'import_export_review_and_advice' } },
   { id: 'GL_duties_product_classification_or_origin', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['duties_product_classification_or_origin'] }, countries: true, copy: 'GL', topic: { card: 'G01', option: 'duties_product_classification_or_origin' } },
   { id: 'GL_shipment_or_customs_issue', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'G01', any: ['shipment_or_customs_issue'] }, countries: true, copy: 'GL', topic: { card: 'G01', option: 'shipment_or_customs_issue' } },
@@ -358,6 +383,12 @@ export function qAnswerLabel(t: Translate, id: string, option: string, ns = ''):
     : bareAnswerLabel(t, card, id, option, ns) ?? t(`${ns}wizard.cards.q_${card?.copy ?? id}_${option}.title`);
   if (!card?.topic) return answer;
   return t(`${ns}wizard.review.topicAnswer`, { topic: t(`${ns}wizard.cards.q_${card.topic.card}_${card.topic.option}.title`), answer });
+}
+
+/** Die Antworten einer Karte, die nach der bisherigen Auswahl angeboten werden. */
+export function offeredOptions(card: Pick<DomainCard, 'options' | 'optionWhen'>, selected: ReadonlySet<string>): readonly string[] {
+  if (!card.optionWhen) return card.options;
+  return card.options.filter((o) => { const w = card.optionWhen![o]; return !w || w.any.some((x) => selected.has(qAnswerId(w.card, x))); });
 }
 
 /** Die Bedingungen einer Karte als Liste; leer heisst: gehoert fest zum Bereich. */

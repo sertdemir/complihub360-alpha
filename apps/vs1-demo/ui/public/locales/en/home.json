@@ -740,6 +740,18 @@
       "q_E12": {
         "title": "Which electrical or electronic products are involved?",
         "subtitle": "EPR & Packaging. Choose all that apply."
+      },
+      "q_GX_declaration_direction": {
+        "title": "For which direction do you need customs declarations?",
+        "subtitle": "Logistics & Customs. Choose all that apply. Export and import are recorded separately. We do not derive this from a shipping route."
+      },
+      "q_E13": {
+        "title": "Which packaging materials are involved?",
+        "subtitle": "EPR & Packaging. Choose all that apply. We ask this because quantities and fees are calculated per material."
+      },
+      "q_E04": {
+        "title": "How are you involved with these products?",
+        "subtitle": "EPR & Packaging. Choose all that apply. Your answers describe what you do. They do not decide which role applies in a country; sourcing products from another country does not by itself make you the importer."
       }
     },
     "cards": {
@@ -2685,6 +2697,54 @@
       },
       "q_J14_not_sure": {
         "title": "Not sure for either"
+      },
+      "q_GX_declaration_direction_export": {
+        "title": "Export declarations"
+      },
+      "q_GX_declaration_direction_import": {
+        "title": "Import declarations"
+      },
+      "q_GX_declaration_direction_not_sure": {
+        "title": "Not sure"
+      },
+      "q_GL_same_countries": {
+        "title": "Same countries as for the customs declarations"
+      },
+      "q_E13_paper_cardboard": {
+        "title": "Paper / cardboard"
+      },
+      "q_E13_plastic": {
+        "title": "Plastic"
+      },
+      "q_E13_glass": {
+        "title": "Glass"
+      },
+      "q_E13_metal": {
+        "title": "Metal"
+      },
+      "q_E13_wood": {
+        "title": "Wood"
+      },
+      "q_E13_other_materials": {
+        "title": "Other materials"
+      },
+      "q_E13_not_sure": {
+        "title": "Not sure"
+      },
+      "q_E04_sell_other_brands": {
+        "title": "Sell other brands"
+      },
+      "q_E04_sell_under_our_own_brand": {
+        "title": "Sell under our own brand"
+      },
+      "q_E04_manufacture_products": {
+        "title": "Manufacture products"
+      },
+      "q_E04_source_products_from_another_country": {
+        "title": "Source products from another country"
+      },
+      "q_E04_not_sure": {
+        "title": "Not sure"
       }
     },
     "footer": {
