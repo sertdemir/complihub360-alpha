@@ -542,14 +542,24 @@ export function isFullMatch(fit: ProviderFit, markets: string[]): boolean {
 // hinterlegt, steht je angefragter Angabe: hinterlegt oder nicht hinterlegt.
 // "Nicht hinterlegt" ist keine Ablehnung (Vorgabe der Fachpruefung,
 // 12.12.2026) — aber ein vollstaendiger Treffer ist es dann nicht.
+/** Eine Angabe zu einem Detail. `with` traegt die Vertragsart, zu der die
+ *  Handlung gehoert: das Paar wird als Ganzes geprueft und gezeigt. */
+export interface DetailEntry { area: string; card: string; options: string[]; with?: { card: string; option: string } }
 export interface DetailResult {
   /** Vom Anbieter fuer eine bestaetigte Leistung des Bereichs hinterlegt. */
-  listed: Array<{ area: string; card: string; options: string[] }>;
+  listed: DetailEntry[];
   /** Der Anbieter hat das Feld gefuellt, diese Angabe aber nicht. */
-  not_listed: Array<{ area: string; card: string; options: string[] }>;
+  not_listed: DetailEntry[];
   /** Nichts hinterlegt oder kein passendes Feld: nicht pruefbar. */
-  unchecked: Array<{ area: string; card: string; options: string[] }>;
+  unchecked: DetailEntry[];
 }
+
+/** Recht (Befund der Fachpruefung, 14.12.2026): Vertragsart und Handlung
+ *  werden als Paar gefragt (Karte `J03_contracts_and_agreements_<art>`) und
+ *  duerfen nur als Paar bestaetigt werden. "Kundenvertrag erstellen" und
+ *  "Arbeitsvertrag pruefen" ergeben nicht "Kundenvertrag pruefen". */
+const PAIR_PREFIX = 'J03_contracts_and_agreements_';
+const PAIR_TYPE_CARD = 'J06';
 
 /** `specs`: je Bereich, welches Feld zu welcher Karte gehoert (DETAIL_SPECS).
  *  `provided`: je Bereich die hinterlegten Werte je Feld — vom Aufrufer auf
@@ -560,15 +570,45 @@ export function detailCheck(
   provided: Record<string, Record<string, string[]>> = {},
 ): DetailResult {
   const out: DetailResult = { listed: [], not_listed: [], unchecked: [] };
-  for (const a of attributes) {
+  const valuesOf = (area: string, card: string): string[] => {
     // Recht: eine Handlungskarte je Thema (`J03_<thema>`), ein Feld fuer alle.
-    const spec = (specs[a.area] ?? []).find((sp) => sp.card === a.card || a.card.startsWith(`${sp.card}_`));
-    const values = spec ? provided[a.area]?.[spec.field] ?? [] : [];
-    if (!values.length) { out.unchecked.push(a); continue; }
-    const yes = a.options.filter((o) => values.includes(o));
-    const no = a.options.filter((o) => !values.includes(o));
-    if (yes.length) out.listed.push({ ...a, options: yes });
-    if (no.length) out.not_listed.push({ ...a, options: no });
+    const spec = (specs[area] ?? []).find((sp) => sp.card === card || card.startsWith(`${sp.card}_`));
+    return spec ? provided[area]?.[spec.field] ?? [] : [];
+  };
+  // Vertragsarten, zu denen eine Handlung genannt ist: sie zaehlen nur im Paar.
+  const paired = new Set(attributes.filter((a) => a.card.startsWith(PAIR_PREFIX)).map((a) => `${a.area}:${a.card.slice(PAIR_PREFIX.length)}`));
+  for (const a of attributes) {
+    if (a.card.startsWith(PAIR_PREFIX)) {
+      const type = a.card.slice(PAIR_PREFIX.length);
+      const withType = { card: PAIR_TYPE_CARD, option: type };
+      const actions = valuesOf(a.area, a.card);
+      const types = valuesOf(a.area, PAIR_TYPE_CARD);
+      // Eines der beiden Felder leer: das Paar ist nicht pruefbar.
+      if (!actions.length || !types.length) { out.unchecked.push({ ...a, with: withType }); continue; }
+      const yes = types.includes(type) ? a.options.filter((o) => actions.includes(o)) : [];
+      const no = a.options.filter((o) => !yes.includes(o));
+      if (yes.length) out.listed.push({ ...a, options: yes, with: withType });
+      if (no.length) out.not_listed.push({ ...a, options: no, with: withType });
+      continue;
+    }
+    const mine = a.card === PAIR_TYPE_CARD ? { ...a, options: a.options.filter((o) => !paired.has(`${a.area}:${o}`)) } : a;
+    if (!mine.options.length) continue;
+    const values = valuesOf(mine.area, mine.card);
+    if (!values.length) { out.unchecked.push(mine); continue; }
+    const yes = mine.options.filter((o) => values.includes(o));
+    const no = mine.options.filter((o) => !values.includes(o));
+    if (yes.length) out.listed.push({ ...mine, options: yes });
+    if (no.length) out.not_listed.push({ ...mine, options: no });
   }
   return out;
+}
+
+/** Karten, deren Angabe die Leistung selbst ausmacht: deckt der Anbieter
+ *  KEINE der angefragten Optionen ab, erfuellt er die Anfrage nicht — er ist
+ *  dann eine Option, kein Treffer (Befund der Fachpruefung, 14.12.2026: nur
+ *  E-Mail bei einer reinen SMS-Anfrage). Ein Teil davon bleibt ein Teiltreffer. */
+export const DECISIVE_DETAIL_CARDS: ReadonlySet<string> = new Set(['M05']);
+export function missesDecisiveDetail(details: DetailResult): boolean {
+  return details.not_listed.some((n) => DECISIVE_DETAIL_CARDS.has(n.card)
+    && !details.listed.some((l) => l.area === n.area && l.card === n.card));
 }

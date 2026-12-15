@@ -273,8 +273,26 @@ export function coverageLine(basis: AnonProvider['match_basis'] | null | undefin
   const key = (requested.length > 1 ? 'confirmedCountMarkets' : 'confirmedCount') + (total === 1 ? 'One' : '');
   // Teilweise bestaetigt: in mindestens einem, aber nicht in jedem Land.
   const partly = services.filter((i) => done(i) > 0 && done(i) < want(i)).length;
-  const line = t(`results:matchBasis.${key}`, { n, total });
-  return partly > 0 ? `${line} · ${t('results:matchBasis.partlyCount', { count: partly })}` : line;
+  // Bestaetigt ist die Basisleistung, solange ein angefragtes Detail offen
+  // ist — und das offene Detail steht direkt beim Zaehler (Befund der
+  // Fachpruefung, 14.12.2026).
+  const notListed = (basis.details_not_listed ?? []).flatMap((u) => u.options.map((o) => detailLabel(t, u, o)));
+  const unchecked = (basis.unchecked ?? []).flatMap((u) => u.options.map((o) => detailLabel(t, u, o)));
+  const base = n > 0 && (notListed.length > 0 || unchecked.length > 0);
+  const line = t(`results:matchBasis.${base ? key.replace('confirmedCount', 'baseCount') : key}`, { n, total });
+  return [
+    line,
+    partly > 0 ? t('results:matchBasis.partlyCount', { count: partly }) : null,
+    base && notListed.length ? t('results:matchBasis.countNotListed', { items: notListed.join(', ') }) : null,
+    base && unchecked.length ? t('results:matchBasis.countUnchecked', { items: unchecked.join(', ') }) : null,
+  ].filter(Boolean).join(' · ');
+}
+
+/** Ein Detail beim Namen. Ein Paar aus Vertragsart und Handlung steht als Paar
+ *  da: "Kunden- oder Lieferantenvertrag: Pruefen". */
+export function detailLabel(t: TFunction, u: { card: string; with?: { card: string; option: string } }, option: string): string {
+  const own = qAnswerLabel(t, u.card, option, 'home:');
+  return u.with ? `${qAnswerLabel(t, u.with.card, u.with.option, 'home:')}: ${own}` : own;
 }
 
 export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_basis']> }) {
@@ -343,12 +361,16 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
   };
   const unverified = basis.unverified ?? [];
   const counted = coverageLine(basis, t);
+  // Eine bestaetigte Strecke beruehrt ihr Abgangs- und Zielland. "Keine
+  // Freigabe" fuer dieses Land stuende im Widerspruch dazu (Befund der
+  // Fachpruefung, 14.12.2026) — die Zeile der Strecke sagt, was bestaetigt ist.
+  const routeEnds = new Set(basis.items.flatMap((i) => (i.routes ?? []).filter((r) => r.confirmed).flatMap((r) => [r.from, r.to])));
 
   return (
     <div className="flex flex-col gap-2.5 text-body-xs" data-testid="match-basis">
       <ul className="flex flex-col gap-1.5">
         {requested.length === 0 && <Row hit={false}>{t('matchBasis.marketMissing')}</Row>}
-        {requested.map((m) => (
+        {requested.filter((m) => covered.has(m) || !routeEnds.has(m)).map((m) => (
           <Row key={m} hit={covered.has(m)}>
             {covered.has(m) ? t('matchBasis.marketIn', { country: markt(m) }) : t('matchBasis.marketNotIn', { country: markt(m) })}
           </Row>
@@ -401,7 +423,7 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
         <div className="rounded-md bg-surface-tertiary px-2.5 py-2" data-testid="match-details-listed">
           <p className="font-semibold text-fg-secondary">{t('matchBasis.detailsListedTitle')}</p>
           <p className="mt-0.5 text-fg-secondary">
-            {basis.details_listed!.flatMap((u) => u.options.map((o) => qAnswerLabel(t, u.card, o, 'home:'))).join(' · ')}
+            {basis.details_listed!.flatMap((u) => u.options.map((o) => detailLabel(t, u, o))).join(' · ')}
           </p>
         </div>
       )}
@@ -409,7 +431,7 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
         <div className="rounded-md bg-surface-tertiary px-2.5 py-2" data-testid="match-details-not-listed">
           <p className="font-semibold text-fg-secondary">{t('matchBasis.detailsNotListedTitle')}</p>
           <p className="mt-0.5 text-fg-secondary">
-            {basis.details_not_listed!.flatMap((u) => u.options.map((o) => qAnswerLabel(t, u.card, o, 'home:'))).join(' · ')}
+            {basis.details_not_listed!.flatMap((u) => u.options.map((o) => detailLabel(t, u, o))).join(' · ')}
           </p>
           <p className="mt-1 text-[11px] leading-snug text-fg-tertiary">{t('matchBasis.detailsNotListedSub')}</p>
         </div>
@@ -418,7 +440,7 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
         <div className="rounded-md bg-surface-tertiary px-2.5 py-2" data-testid="match-unchecked">
           <p className="font-semibold text-fg-secondary">{t('matchBasis.uncheckedTitle')}</p>
           <p className="mt-0.5 text-fg-secondary">
-            {basis.unchecked!.flatMap((u) => u.options.map((o) => qAnswerLabel(t, u.card, o, 'home:'))).join(' · ')}
+            {basis.unchecked!.flatMap((u) => u.options.map((o) => detailLabel(t, u, o))).join(' · ')}
           </p>
           <p className="mt-1 text-[11px] leading-snug text-fg-tertiary">{t('matchBasis.uncheckedSub')}</p>
         </div>

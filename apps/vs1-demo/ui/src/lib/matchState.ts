@@ -20,10 +20,18 @@ export interface CoverageGap {
 
 /** Die Luecken der Matrix. Ohne `coverage` (aeltere Antwort) keine — der
  *  Befund "begrenzt" wird nie geraten. */
+/** Hat der Nutzer fuer einen Bereich eigene Laender genannt, ist nur diese
+ *  Kombination angefragt; alle anderen Zellen sind "nicht angefragt" und nie
+ *  eine Luecke (Befund der Fachpruefung, 14.12.2026). */
+export function isAskedCell(coverage: SearchCoverage, area: string, market: string): boolean {
+  const own = coverage.asked?.[area];
+  return !own?.length || own.includes(market);
+}
+
 export function coverageGaps(coverage: SearchCoverage | null | undefined): CoverageGap[] {
   if (!coverage || !coverage.areas.length) return [];
   return coverage.markets
-    .map((m) => ({ market: m, areas: coverage.areas.filter((a) => !(coverage.covered[m] ?? []).includes(a)) }))
+    .map((m) => ({ market: m, areas: coverage.areas.filter((a) => isAskedCell(coverage, a, m) && !(coverage.covered[m] ?? []).includes(a)) }))
     .filter((g) => g.areas.length > 0);
 }
 

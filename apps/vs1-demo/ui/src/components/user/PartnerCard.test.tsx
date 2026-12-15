@@ -122,6 +122,9 @@ describe('MatchBasis · Strecken und hinterlegte Angaben', () => {
       .toBe('results:matchBasis.confirmedCountOne{"n":0,"total":1} · results:matchBasis.partlyCount{"count":1}');
     const all = { ...basis, items: [{ ...basis.items[0], routes: [{ from: 'DE', to: 'UK', confirmed: true }] }] };
     expect(coverageLine(all, ((k: string, o?: Record<string, unknown>) => `${k}${o ? JSON.stringify(o) : ''}`) as never))
+      .toContain('results:matchBasis.baseCountOne{"n":1,"total":1} · results:matchBasis.countNotListed');
+    // Ohne offenes Detail bleibt es bei "bestaetigt".
+    expect(coverageLine({ ...all, details_not_listed: undefined }, ((k: string, o?: Record<string, unknown>) => `${k}${o ? JSON.stringify(o) : ''}`) as never))
       .toBe('results:matchBasis.confirmedCountOne{"n":1,"total":1}');
   });
 
@@ -224,6 +227,35 @@ describe('MatchBasis · je Leistung und Markt', () => {
     const line = screen.getByTestId('match-confirmed-count');
     expect(line.textContent).toContain('matchBasis.confirmedCountOne');
     expect(line.textContent).toContain('"n":0');
+  });
+
+  // Befunde der Fachpruefung (14.12.2026).
+  it('offenes Detail: "Basisleistung bestaetigt" und das Detail steht beim Zaehler', () => {
+    const item = { kind: 'service' as const, area: 'legal-advisory', card: 'J01', option: 'contracts_and_agreements', markets: ['UK'], area_markets: [] };
+    const pair = { area: 'legal-advisory', card: 'J03_contracts_and_agreements_customer_or_supplier', options: ['create_new_documents'], with: { card: 'J06', option: 'customer_or_supplier' } };
+    render(<MatchBasis basis={{ ...basis, markets_requested: ['UK'], markets_covered: ['UK'], items: [item], unverified: [], details_not_listed: [pair] }} />);
+    const line = screen.getByTestId('match-confirmed-count');
+    expect(line.textContent).toContain('matchBasis.baseCountOne');
+    expect(line.textContent).not.toContain('matchBasis.confirmedCountOne');
+    expect(line.textContent).toContain('matchBasis.countNotListed');
+    // Das Paar steht als Paar da: Vertragsart und Handlung zusammen.
+    expect(screen.getByTestId('match-details-not-listed').textContent).toMatch(/J06.*customer_or_supplier.*: .*create_new_documents/);
+  });
+
+  it('ohne offenes Detail bleibt es bei "bestaetigt"', () => {
+    const item = { kind: 'service' as const, area: 'legal-advisory', card: 'J01', option: 'contracts_and_agreements', markets: ['UK'], area_markets: [] };
+    render(<MatchBasis basis={{ ...basis, markets_requested: ['UK'], markets_covered: ['UK'], items: [item], unverified: [] }} />);
+    expect(screen.getByTestId('match-confirmed-count').textContent).toContain('matchBasis.confirmedCountOne');
+  });
+
+  it('eine bestaetigte Strecke: keine Zeile "Keine Freigabe" fuer ihr Abgangsland', () => {
+    const item = { kind: 'service' as const, area: 'logistics-customs', card: 'G04', option: 'parcel_courier', markets: [], routes: [{ from: 'DE', to: 'UK', confirmed: true }] };
+    const { unmount } = render(<MatchBasis basis={{ ...basis, markets_requested: ['DE'], markets_covered: [], items: [item], unverified: [] }} />);
+    expect(screen.getByTestId('match-basis').textContent).not.toContain('matchBasis.marketNotIn');
+    unmount();
+    // Ohne bestaetigte Strecke bleibt die Zeile stehen.
+    render(<MatchBasis basis={{ ...basis, markets_requested: ['DE'], markets_covered: [], items: [{ ...item, routes: [{ from: 'DE', to: 'UK', confirmed: false }] }], unverified: [] }} />);
+    expect(screen.getByTestId('match-basis').textContent).toContain('matchBasis.marketNotIn');
   });
 
   it('eigene Laender des Bereichs: geprueft wird gegen sie, und sie stehen beim Namen', () => {

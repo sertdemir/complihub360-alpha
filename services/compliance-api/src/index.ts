@@ -1,4 +1,4 @@
-import { requestedServices, providerFit, relevanceOf, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch, detailCheck, type ProviderExtras } from './serviceMatch.js';
+import { requestedServices, providerFit, relevanceOf, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch, detailCheck, missesDecisiveDetail, type ProviderExtras } from './serviceMatch.js';
 import { DETAIL_SPECS, detailSpecsFor } from './serviceDetails.js';
 import { searchCoverage, priceRangeOf, timelineRangeOf } from './searchCoverage.js';
 import { buildSharedSnapshot, providerSharedView, sharedPreview } from './sharedSnapshot.js';
@@ -3833,6 +3833,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     // hat. Ohne Angabe bleibt alles "nicht geprueft".
                     const details = detailCheck(unchecked, DETAIL_SPECS, detailsByKey.get(p.provider_key));
                     const detailsOpen = details.unchecked.length > 0 || details.not_listed.length > 0;
+                    // Deckt der Anbieter den einzigen angefragten Kanal nicht ab,
+                    // erfuellt er die Anfrage nicht: Option, kein Treffer.
+                    const confirmedMatch = isConfirmedMatch(fit) && !missesDecisiveDetail(details);
                     const countryMatch = country && (!fitMarkets.length || fit.markets_covered.includes(country)) ? 1 : 0;
                     const areas = approvedAreas.get(p.provider_key) ?? new Set<string>();
                     // Welche der ANGEFRAGTEN Bereiche dieser Anbieter freigegeben hat —
@@ -3876,7 +3879,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         rating: ratingFromBookings != null ? Math.round(ratingFromBookings * 10) / 10 : null, reviews_count: ownReviews.length,
                         completed, bookings: ownBookings.length, incidents: ownIncidents.length, window_days: perfPolicy.windowDays, neutral: q.neutral,
                     });
-                    return { relevance, total, countryMatch, coveredIdx, basis, fit, details, detailsOpen };
+                    return { relevance, total, countryMatch, coveredIdx, basis, fit, details, detailsOpen, confirmedMatch };
                 };
                 const tierOf = (pct: number) => pct >= 90 ? 'high' : pct >= 75 ? 'strong' : 'moderate';
 
@@ -3888,7 +3891,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // ihre eigene Flaeche (I1 · J1 · K3).
                 const coverageMarkets = engineCountries.map(String);
                 const allMatchable = matchable;
-                const coverage = searchCoverage(allMatchable, coverageMarkets, rawCats);
+                // Nur die Kombinationen, die der Nutzer fuer einen Bereich genannt
+                // hat, sind angefragt (Befund der Fachpruefung, 14.12.2026).
+                const coverage = searchCoverage(allMatchable, coverageMarkets, rawCats, namedCountries(rawCats, requestData.structured_answers?.details?.domainAnswers));
 
                 // Wizard-Audit F2 (23.10.2026): Wer keinen der angefragten Bereiche
                 // freigegeben hat, bekommt keinen Prozentwert. Vorher stand so ein
@@ -3903,7 +3908,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 const outside = fitting.length ? [] : scored.filter(({ s }) => outsideFit(s));
 
                 const anonymize = ({ p, s }: { p: any; s: ReturnType<typeof scoreOf> }) => {
-                        const { relevance, total, countryMatch, coveredIdx, basis, fit, details, detailsOpen } = s;
+                        const { relevance, total, countryMatch, coveredIdx, basis, fit, details, detailsOpen, confirmedMatch } = s;
                         const match = Math.round(relevance * 100);
                         return {
                             // Nur Felder der Klasse anonymous (Register §13) plus
@@ -3948,7 +3953,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                                 // Treffer nur, wer mindestens eine konkret
                                 // angefragte Leistung bestaetigt hat. Alle
                                 // anderen sind Optionen im Bereich.
-                                confirmed: isConfirmedMatch(fit),
+                                confirmed: confirmedMatch,
                                 // Vollstaendig: jede angefragte Leistung in
                                 // jedem dafuer genannten Land. Sonst Teiltreffer.
                                 full: isFullMatch(fit, fitMarkets) && !detailsOpen,
@@ -3975,7 +3980,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             timeline_days: timelineRangeOf(viewByKey.get(p.provider_key) ?? [], rawCats),
                             markets_covered: coverage.marketsOf(p.provider_key),
                             _rank: total,
-                            _confirmed: isFullMatch(fit, fitMarkets) && !detailsOpen ? 2 : isConfirmedMatch(fit) ? 1 : 0,
+                            _confirmed: !confirmedMatch ? 0 : isFullMatch(fit, fitMarkets) && !detailsOpen ? 2 : 1,
                             _areas: Array.from(approvedAreas.get(p.provider_key) ?? []),
                             _region: p.region ?? null,
                         };

@@ -373,7 +373,13 @@
     "routeNone": "{{route}}: no consta aprobación para esta ruta.",
     "detailsListedTitle": "Indicado por el proveedor para este servicio",
     "detailsNotListedTitle": "No indicado por el proveedor",
-    "detailsNotListedSub": "No es un rechazo. El proveedor no ha indicado este detalle para el servicio. Aclárelo en la primera conversación."
+    "detailsNotListedSub": "No es un rechazo. El proveedor no ha indicado este detalle para el servicio. Aclárelo en la primera conversación.",
+    "baseCount": "{{n}} de {{total}} servicios base confirmados",
+    "baseCountMarkets": "{{n}} de {{total}} servicios base confirmados en todos sus mercados",
+    "baseCountOne": "Servicio base confirmado",
+    "baseCountMarketsOne": "Servicio base confirmado en todos sus mercados",
+    "countNotListed": "No indicado: {{items}}",
+    "countUnchecked": "No comprobado: {{items}}"
   },
   "snapshot": {
     "fallbackTitle": "Su Risk Map",
@@ -665,7 +671,8 @@
     "guestCaption": "Con una cuenta gratuita. El nombre y el contacto aparecen después de reservar.",
     "matrixLabel": "Cobertura por área y mercado",
     "legendCovered": "lo cubre una coincidencia verificada",
-    "legendGap": "aún sin coincidencia"
+    "legendGap": "aún sin coincidencia",
+    "legendNotAsked": "no solicitado para esta área"
   },
   "sharing": {
     "fields": {

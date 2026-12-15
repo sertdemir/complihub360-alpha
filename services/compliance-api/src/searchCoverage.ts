@@ -30,9 +30,12 @@ export interface PublicCoverage {
   areas: string[];
   /** Je Markt die Bereiche, die mindestens ein freigegebener Anbieter abdeckt. */
   covered: Record<string, string[]>;
+  /** Bereiche, fuer die der Nutzer eigene Laender genannt hat: nur diese
+   *  Kombinationen sind angefragt. Fehlt ein Bereich, gelten alle Maerkte. */
+  asked?: Record<string, string[]>;
 }
 
-export function searchCoverage(rows: MatchableRow[], markets: string[], areas: string[]) {
+export function searchCoverage(rows: MatchableRow[], markets: string[], areas: string[], askedByArea: Record<string, string[]> = {}) {
   const byMarket = new Map<string, Set<string>>();
   const marketsByProvider = new Map<string, Set<string>>();
   for (const r of rows) {
@@ -48,7 +51,10 @@ export function searchCoverage(rows: MatchableRow[], markets: string[], areas: s
   return {
     // Nur Booleans je Zelle auf dem Draht: welcher Anbieter etwas abdeckt,
     // und wie viele, verraet die Matrix nicht.
-    public: { markets: [...markets], areas: [...areas], covered } as PublicCoverage,
+    public: {
+      markets: [...markets], areas: [...areas], covered,
+      ...(areas.some((x) => askedByArea[x]?.length) ? { asked: Object.fromEntries(areas.filter((x) => askedByArea[x]?.length).map((x) => [x, [...askedByArea[x]]])) } : {}),
+    } as PublicCoverage,
     /** Die angefragten Maerkte, in denen dieser Anbieter freigegeben ist. */
     marketsOf: (providerKey: string) => markets.filter((m) => marketsByProvider.get(providerKey)?.has(m)),
   };

@@ -1052,6 +1052,43 @@ describe('POST /api/v1/search', () => {
                 p.match_basis.full ? 'Voll' : p.match_basis.confirmed ? 'Teil' : 'Option',
             ]));
         };
+        it('Recht: ein Paar aus Vertragsart und Handlung wird nie aus zwei Paaren zusammengesetzt', async () => {
+            const r = await api('/api/v1/search', {
+                method: 'POST', auth: 'none',
+                headers: { authorization: `Bearer ${signJwt({ sub: randomUUID(), app_metadata: { test_account: true } })}` },
+                body: JSON.stringify({ country: 'UK', structured_answers: { markets: ['UK'], domains: ['legal-advisory'], details: { domainAnswers: {
+                    J01: ['contracts_and_agreements'], J02_contracts_and_agreements: ['@UK'], J06: ['customer_or_supplier', 'employment_or_contractor'],
+                    J03_contracts_and_agreements_customer_or_supplier: ['create_new_documents'], J03_contracts_and_agreements_employment_or_contractor: ['review'],
+                } } } }),
+            });
+            const basis = (label: string) => (r.body.providers as any[]).find((p) => p.test_label === `TEST · ${label}`).match_basis;
+            // Das Pruefprofil fuer Kundenvertraege hat KEINES der beiden Paare.
+            const review = basis('Recht Vertragsprüfung');
+            expect(review.details_listed).toBeUndefined();
+            expect(review.details_not_listed).toEqual([
+                { area: 'legal-advisory', card: 'J03_contracts_and_agreements_customer_or_supplier', options: ['create_new_documents'], with: { card: 'J06', option: 'customer_or_supplier' } },
+                { area: 'legal-advisory', card: 'J03_contracts_and_agreements_employment_or_contractor', options: ['review'], with: { card: 'J06', option: 'employment_or_contractor' } },
+            ]);
+            // Jedes der beiden anderen Profile erkennt genau sein eigenes Paar.
+            expect(basis('Recht Vertragserstellung').details_listed).toEqual([
+                { area: 'legal-advisory', card: 'J03_contracts_and_agreements_customer_or_supplier', options: ['create_new_documents'], with: { card: 'J06', option: 'customer_or_supplier' } },
+            ]);
+            expect(basis('Recht Arbeitsvertragsprüfung').details_listed).toEqual([
+                { area: 'legal-advisory', card: 'J03_contracts_and_agreements_employment_or_contractor', options: ['review'], with: { card: 'J06', option: 'employment_or_contractor' } },
+            ]);
+        });
+
+        it('Abdeckungstabelle: nur die fuer den Bereich genannten Laender sind angefragt', async () => {
+            const r = await api('/api/v1/search', {
+                method: 'POST', auth: 'none',
+                headers: { authorization: `Bearer ${signJwt({ sub: randomUUID(), app_metadata: { test_account: true } })}` },
+                body: JSON.stringify({ country: 'DE', structured_answers: { markets: ['DE', 'UK'], domains: ['legal-advisory', 'marketing-seo'], details: { domainAnswers: {
+                    J01: ['contracts_and_agreements'], J02_contracts_and_agreements: ['@UK'],
+                } } } }),
+            });
+            expect(r.body.coverage.asked).toEqual({ 'legal-advisory': ['UK'] });
+        });
+
         const CUSTOMS = { GX_clearance: ['customs_declarations', 'customs_representation'], GL_customs_clearance: ['@DE'] };
         const BOTH = { C01: ['company_filings_and_ongoing_support'], C10: ['registered_address_or_agent_services'], C13: ['both'] };
         const NEW_REG = { E06: ['register_update_or_close'], E08: ['start_or_complete_a_registration'] };
@@ -1082,13 +1119,23 @@ describe('POST /api/v1/search', () => {
             ['12 Zollabfertigung und Paket DE → UK', ['DE'], ['logistics-customs'], { G01: ['customs_clearance', 'shipping_freight'], ...CUSTOMS, G04: ['parcel_courier'], G02_parcel: ['@DE>UK'] },
                 { 'Zoll und Paket': 'Voll', 'Zoll': 'Teil', 'Zollanmeldung': 'Teil', 'Paket DE nach UK': 'Teil', 'Fracht DE nach UK': 'Option', 'Paket Kreuzstrecken': 'Option' }],
             ['13 E-Mail-Setup UK', ['UK'], ['marketing-seo'], { M01: ['email_sms_marketing'], M02: ['setup_and_improvements'], M05: ['email'] },
-                { 'Marketing E-Mail Setup': 'Voll', 'Marketing E-Mail Beratung': 'Teil', 'Marketing SMS Setup': 'Teil', 'Marketing Cookies': 'Option' }],
+                { 'Marketing E-Mail Setup': 'Voll', 'Marketing E-Mail Beratung': 'Teil', 'Marketing SMS Setup': 'Option', 'Marketing Cookies': 'Option' }],
+            // Befund 14.12.2026: wer den einzigen angefragten Kanal nicht abdeckt, ist kein Treffer.
+            ['13b SMS-Setup UK: nur E-Mail ist kein Treffer', ['UK'], ['marketing-seo'], { M01: ['email_sms_marketing'], M02: ['setup_and_improvements'], M05: ['sms_text_messages'] },
+                { 'Marketing SMS Setup': 'Voll', 'Marketing E-Mail Setup': 'Option', 'Marketing E-Mail Beratung': 'Option', 'Marketing Cookies': 'Option' }],
+            ['13c E-Mail und SMS: je ein Kanal ist ein Teiltreffer', ['UK'], ['marketing-seo'], { M01: ['email_sms_marketing'], M02: ['setup_and_improvements'], M05: ['both'] },
+                { 'Marketing SMS Setup': 'Teil', 'Marketing E-Mail Setup': 'Teil', 'Marketing E-Mail Beratung': 'Teil', 'Marketing Cookies': 'Option' }],
             ['14 Datenschutzhinweis Personal pruefen UK', ['UK'], ['data-privacy'], { D01: ['policies_and_agreements'], D02: ['employees_or_job_applicants'], D07: ['staff_or_recruitment_privacy_notice'], D08: ['review_existing_documents'] },
                 { 'Datenschutz Personal': 'Voll', 'Datenschutz Website': 'Teil', 'Datenschutz AVV': 'Option' }],
             ['15 Kunden- und Lieferantenvertraege', ['UK'], ['data-privacy'], { D01: ['policies_and_agreements'], D07: ['client_or_supplier_data_agreements'] },
                 { 'Datenschutz Personal': 'Option', 'Datenschutz Website': 'Option', 'Datenschutz AVV': 'Option' }],
             ['16 Vertragspruefung UK', ['UK'], ['legal-advisory'], { J01: ['contracts_and_agreements'], J02_contracts_and_agreements: ['@UK'], J03_contracts_and_agreements: ['review'], J06: ['customer_or_supplier'] },
                 { 'Recht Vertragsprüfung': 'Voll', 'Recht Vertragserstellung': 'Teil', 'Recht Arbeitsvertragsprüfung': 'Teil', 'Recht Arbeit': 'Option' }],
+            // Befund 14.12.2026: Vertragsart und Handlung zaehlen nur als Paar.
+            ['16b Kundenvertrag pruefen als Paar', ['UK'], ['legal-advisory'], { J01: ['contracts_and_agreements'], J02_contracts_and_agreements: ['@UK'], J06: ['customer_or_supplier'], J03_contracts_and_agreements_customer_or_supplier: ['review'] },
+                { 'Recht Vertragsprüfung': 'Voll', 'Recht Vertragserstellung': 'Teil', 'Recht Arbeitsvertragsprüfung': 'Teil', 'Recht Arbeit': 'Option' }],
+            ['16c Kundenvertrag erstellen und Arbeitsvertrag pruefen: kein Profil deckt beide Paare', ['UK'], ['legal-advisory'], { J01: ['contracts_and_agreements'], J02_contracts_and_agreements: ['@UK'], J06: ['customer_or_supplier', 'employment_or_contractor'], J03_contracts_and_agreements_customer_or_supplier: ['create_new_documents'], J03_contracts_and_agreements_employment_or_contractor: ['review'] },
+                { 'Recht Vertragsprüfung': 'Teil', 'Recht Vertragserstellung': 'Teil', 'Recht Arbeitsvertragsprüfung': 'Teil', 'Recht Arbeit': 'Option' }],
             ['17 Kennzeichnung Kosmetik DE', ['DE'], ['product-compliance'], { R01: ['labels_warnings_and_instructions'], R02: ['cosmetics_or_personal_care'] },
                 { 'Kennzeichnung Kosmetik': 'Voll', 'Kennzeichnung Elektro': 'Teil', 'Produkt Prüfung': 'Option' }],
             ['18 Kennzeichnung Kosmetik pruefen: Handlung und Produktgruppe hinterlegt', ['DE'], ['product-compliance'], { R01: ['labels_warnings_and_instructions'], R02: ['cosmetics_or_personal_care'], R08: ['review_or_update_existing_ones'] },
