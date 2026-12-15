@@ -364,7 +364,7 @@
     "unverifiedIn": "{{service}} ({{countries}})",
     "unverifiedCountryOpen": "{{service}} (Land noch offen)",
     "unverifiedRoute": "{{service}} (Strecke nicht geprüft)",
-    "uncheckedTitle": "Angaben, die wir nicht prüfen können",
+    "uncheckedTitle": "Nicht bestätigte Angaben",
     "uncheckedSub": "Diese Angaben hinterlegen Fachpersonen bei uns nicht, deshalb können wir sie nicht prüfen. Eine bestätigte Leistung sagt darüber nichts. Klären Sie das im ersten Gespräch.",
     "partlyCount_one": "{{count}} teilweise bestätigt",
     "partlyCount_other": "{{count}} teilweise bestätigt",
@@ -379,7 +379,7 @@
     "baseCountOne": "Basisleistung bestätigt",
     "baseCountMarketsOne": "Basisleistung in allen Ihren Märkten bestätigt",
     "countNotListed": "Nicht hinterlegt: {{items}}",
-    "countUnchecked": "Nicht geprüft: {{items}}"
+    "countUnchecked": "Nicht bestätigt: {{items}}"
   },
   "snapshot": {
     "fallbackTitle": "Ihre Risk Map",

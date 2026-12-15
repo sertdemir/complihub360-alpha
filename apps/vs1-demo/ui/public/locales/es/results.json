@@ -364,7 +364,7 @@
     "unverifiedIn": "{{service}} ({{countries}})",
     "unverifiedCountryOpen": "{{service}} (país aún por definir)",
     "unverifiedRoute": "{{service}} (ruta no comprobada)",
-    "uncheckedTitle": "Datos que no podemos comprobar",
+    "uncheckedTitle": "Datos no confirmados",
     "uncheckedSub": "Estos profesionales no registran estos datos con nosotros, por lo que no podemos comprobarlos. Un servicio confirmado no dice nada sobre ellos. Aclárelo en la primera conversación.",
     "partlyCount_one": "{{count}} confirmado en parte",
     "partlyCount_other": "{{count}} confirmados en parte",
@@ -379,7 +379,7 @@
     "baseCountOne": "Servicio base confirmado",
     "baseCountMarketsOne": "Servicio base confirmado en todos sus mercados",
     "countNotListed": "No indicado: {{items}}",
-    "countUnchecked": "No comprobado: {{items}}"
+    "countUnchecked": "No confirmado: {{items}}"
   },
   "snapshot": {
     "fallbackTitle": "Su Risk Map",

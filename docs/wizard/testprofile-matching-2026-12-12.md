@@ -75,6 +75,8 @@ Grenze: Die Handlung bei Produktkennzeichnung (R08) und die Produktgruppe werden
 
 „Voll" = vollständiger Treffer, „Teil" = Teiltreffer, „Option" = für den Bereich freigegeben, angefragte Leistung nicht bestätigt. Nicht genannte Profile erscheinen nicht.
 
+> **Stand 15.12.2026 (Vorgabe der Fachprüfung):** Passt das einzige angefragte Detail (Kanal, Handlung, Dokumentart, Produktgruppe) nachweislich nicht, ist das Profil eine **Option**, kein Teiltreffer. Ein nicht geprüftes Detail heißt „nicht bestätigt" und ändert die Einstufung nicht. Das ändert die Fälle 13, 13c, 14, 16, 16b, 16c, 17, 18, 28 und 30: Die dort als „Teil" geführten Profile mit unpassender Handlung, Vertragsart, Dokumentart oder Produktgruppe sind jetzt „Option". In 16c bleiben „Recht Vertragserstellung" und „Recht Arbeitsvertragsprüfung" Teiltreffer (je ein Paar von zweien), „Recht Vertragsprüfung" ist Option. Maßgeblich ist der Test `Testprofile der Matching-Abnahme`.
+
 | Nr. | Anfrage | Markt | Erwartung |
 |---|---|---|---|
 | 1 | Tax/VAT · T01 „Tax registration" · T03 VAT/GST | DE | Steuer A, Schwellen EU DE: Voll · Steuer B: Option, Zeile „Für den Bereich freigegeben" |

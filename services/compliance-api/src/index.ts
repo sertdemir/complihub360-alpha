@@ -3835,7 +3835,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     const detailsOpen = details.unchecked.length > 0 || details.not_listed.length > 0;
                     // Deckt der Anbieter den einzigen angefragten Kanal nicht ab,
                     // erfuellt er die Anfrage nicht: Option, kein Treffer.
-                    const confirmedMatch = isConfirmedMatch(fit) && !missesDecisiveDetail(details);
+                    const confirmedMatch = isConfirmedMatch(fit) && !missesDecisiveDetail(details, DETAIL_SPECS);
                     const countryMatch = country && (!fitMarkets.length || fit.markets_covered.includes(country)) ? 1 : 0;
                     const areas = approvedAreas.get(p.provider_key) ?? new Set<string>();
                     // Welche der ANGEFRAGTEN Bereiche dieser Anbieter freigegeben hat —

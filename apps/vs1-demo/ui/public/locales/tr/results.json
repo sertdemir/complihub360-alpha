@@ -364,7 +364,7 @@
     "unverifiedIn": "{{service}} ({{countries}})",
     "unverifiedCountryOpen": "{{service}} (ülke henüz belli değil)",
     "unverifiedRoute": "{{service}} (güzergâh kontrol edilmedi)",
-    "uncheckedTitle": "Kontrol edemediğimiz bilgiler",
+    "uncheckedTitle": "Teyit edilmeyen bilgiler",
     "uncheckedSub": "Uzmanlar bu bilgileri bizde kayıtlı tutmuyor, bu yüzden kontrol edemiyoruz. Onaylanmış bir hizmet bu bilgiler hakkında bir şey söylemez. Bunu ilk görüşmede netleştirin.",
     "partlyCount_one": "{{count}} kısmen teyit edildi",
     "partlyCount_other": "{{count}} kısmen teyit edildi",
@@ -379,7 +379,7 @@
     "baseCountOne": "Temel hizmet teyit edildi",
     "baseCountMarketsOne": "Temel hizmet tüm pazarlarınızda teyit edildi",
     "countNotListed": "Kayıtlı değil: {{items}}",
-    "countUnchecked": "Kontrol edilmedi: {{items}}"
+    "countUnchecked": "Teyit edilmedi: {{items}}"
   },
   "snapshot": {
     "fallbackTitle": "Risk Map'iniz",

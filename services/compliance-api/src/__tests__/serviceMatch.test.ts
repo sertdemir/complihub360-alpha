@@ -1,5 +1,5 @@
 import { describe, expect, it, test } from 'vitest';
-import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch, detailCheck } from '../serviceMatch';
+import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch, detailCheck, missesDecisiveDetail } from '../serviceMatch';
 import { SERVICE_KEYWORDS } from '../serviceCatalog';
 
 const row = (country: string, code: string) => ({ provider_key: 'p', country_code: country, service_code: code, area_code: code.split('.')[0] });
@@ -370,6 +370,23 @@ describe('isolierter Testmodus: vorbereitete Zuordnungen (Fachpruefung, 12.12.20
         expect(isConfirmedMatch(fit)).toBe(false);
         expect(fit.unverified).toEqual([{ area: 'logistics-customs', card: 'G04', option: 'parcel_courier', route: true }]);
         expect(requestedServices(['logistics-customs'], { G01: ['shipping_freight'], G04: ['parcel_courier'], G02_parcel: ['@DE>UK'] })[0].code).toBeNull();
+    });
+
+    it('entscheidendes Detail: nachweislich unpassend ist kein Treffer, nicht geprueft bleibt offen (Vorgabe 15.12.2026)', () => {
+        const specs = { 'product-compliance': [{ field: 'product_groups', card: 'R02' }, { field: 'actions', card: 'R08' }], 'data-privacy': [{ field: 'people_groups', card: 'D02' }] };
+        const e = (card: string, options: string[], area = 'product-compliance') => ({ area, card, options });
+        // Die einzige angefragte Handlung ist nicht hinterlegt: passt nicht.
+        expect(missesDecisiveDetail({ listed: [e('R02', ['cosmetics'])], not_listed: [e('R08', ['create'])], unchecked: [] }, specs)).toBe(true);
+        // Eine von zwei Handlungen ist hinterlegt: Teiltreffer, kein "passt nicht".
+        expect(missesDecisiveDetail({ listed: [e('R08', ['review'])], not_listed: [e('R08', ['create'])], unchecked: [] }, specs)).toBe(false);
+        // Nicht geprueft ist "nicht bestaetigt", nie "passt nicht".
+        expect(missesDecisiveDetail({ listed: [], not_listed: [], unchecked: [e('R08', ['create'])] }, specs)).toBe(false);
+        // Die Personengruppe ist kein entscheidendes Detail.
+        expect(missesDecisiveDetail({ listed: [], not_listed: [e('D02', ['employees'], 'data-privacy')], unchecked: [] }, specs)).toBe(false);
+        // Paare: ein bestaetigtes Paar von zweien haelt den Teiltreffer.
+        const pair = (type: string, options: string[]) => ({ area: 'legal-advisory', card: `J03_contracts_and_agreements_${type}`, options, with: { card: 'J06', option: type } });
+        expect(missesDecisiveDetail({ listed: [pair('a', ['review'])], not_listed: [pair('b', ['create'])], unchecked: [] }, {})).toBe(false);
+        expect(missesDecisiveDetail({ listed: [], not_listed: [pair('b', ['create'])], unchecked: [] }, {})).toBe(true);
     });
 
     it('Angaben des Anbieters: hinterlegt, nicht hinterlegt, nicht geprueft', () => {
