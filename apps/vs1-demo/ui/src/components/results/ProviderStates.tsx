@@ -4,7 +4,7 @@ import { ArrowRight, Check, Lock, Minus } from 'lucide-react';
 import { Button, outlineBrandClass } from '../ui/Button';
 import { DOMAIN_BY_SLUG } from '../../lib/domains';
 import { useRequestContext } from '../../lib/requestContext';
-import { coverageGaps, formatPriceRange } from '../../lib/matchState';
+import { isAskedCell, coverageGaps, formatPriceRange } from '../../lib/matchState';
 import { requestMarket } from '../../api/marketRequests';
 import { fetchSlots } from '../../api/bookings';
 import type { AnonProvider, PriceRange, SearchCoverage } from '../../api/search';
@@ -147,6 +147,14 @@ export function LimitedCoverageCard({ coverage, asGuest, onReviewMatch }: {
           <div key={a} role="row" className="grid items-center gap-1.5" style={{ gridTemplateColumns: cols }}>
             <span role="rowheader" className="text-body-3xs font-semibold text-fg">{names.area(a)}</span>
             {coverage.markets.map((m) => {
+              // Fuer diesen Bereich nicht angefragt: weder abgedeckt noch Luecke.
+              if (!isAskedCell(coverage, a, m)) {
+                return (
+                  <span key={m} role="cell" data-testid="coverage-not-asked" aria-label={`${names.area(a)} · ${names.market(m)}: ${t('results:matchStates.legendNotAsked')}`} className="grid h-[30px] place-items-center text-[11px] text-fg-tertiary">
+                    <span aria-hidden>·</span>
+                  </span>
+                );
+              }
               const ok = (coverage.covered[m] ?? []).includes(a);
               return <Cell key={m} ok={ok} label={`${names.area(a)} · ${names.market(m)}: ${t(ok ? 'results:matchStates.legendCovered' : 'results:matchStates.legendGap')}`} />;
             })}
@@ -156,6 +164,7 @@ export function LimitedCoverageCard({ coverage, asGuest, onReviewMatch }: {
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-fg-tertiary">
         <span className="inline-flex items-center gap-1.5"><Check size={12} strokeWidth={2.4} className="text-fg-brand" aria-hidden />{t('results:matchStates.legendCovered')}</span>
         <span className="inline-flex items-center gap-1.5"><Minus size={12} aria-hidden />{t('results:matchStates.legendGap')}</span>
+        {coverage.asked && <span className="inline-flex items-center gap-1.5"><span aria-hidden>·</span>{t('results:matchStates.legendNotAsked')}</span>}
       </p>
       <div className="mt-1 flex flex-col gap-2">
         <Button className="w-full" onClick={onReviewMatch}>{t('common:states.actions.reviewAvailableMatch')}</Button>

@@ -89,10 +89,14 @@ Grenze: Die Handlung bei Produktkennzeichnung (R08) und die Produktgruppe werden
 | 10 | Logistik · Paket · DE → UK und NL → US | DE | Paket DE nach UK, Zoll und Paket: Teil (eine von zwei Strecken) · Paket Kreuzstrecken: Option (DE → US und NL → UK bestätigen keine der beiden) |
 | 11 | Logistik · Fracht · DE → UK | DE | Fracht DE nach UK: Voll · Paket DE nach UK, Zoll und Paket, Paket Kreuzstrecken: Option |
 | 12 | Logistik · Zollabfertigung (Anmeldung und Vertretung, DE) und Paket DE → UK | DE | Zoll und Paket: Voll · Zoll, Zollanmeldung, Paket DE nach UK: Teil · Fracht DE nach UK, Paket Kreuzstrecken: Option |
-| 13 | Marketing · E-Mail/SMS · Kanal E-Mail · Handlung „Setup" | UK | Marketing E-Mail Setup: Voll · Marketing E-Mail Beratung: Teil (Handlung nicht hinterlegt) · Marketing SMS Setup: Teil (Kanal nicht hinterlegt) · Marketing Cookies: Option |
+| 13 | Marketing · E-Mail/SMS · Kanal E-Mail · Handlung „Setup" | UK | Marketing E-Mail Setup: Voll · Marketing E-Mail Beratung: Teil (Handlung nicht hinterlegt) · Marketing SMS Setup: Option (deckt den einzigen angefragten Kanal nicht ab, Stand 15.12.2026) · Marketing Cookies: Option |
+| 13b | Marketing · E-Mail/SMS · Kanal SMS · Handlung „Setup" | UK | Marketing SMS Setup: Voll · Marketing E-Mail Setup: Option · Marketing E-Mail Beratung: Option · Marketing Cookies: Option |
+| 13c | Marketing · E-Mail/SMS · Kanal „Both" · Handlung „Setup" | UK | Marketing SMS Setup: Teil · Marketing E-Mail Setup: Teil · Marketing E-Mail Beratung: Teil · Marketing Cookies: Option |
 | 14 | Datenschutz · Datenschutzhinweis für Personal prüfen · Personengruppe Beschäftigte | UK | Datenschutz Personal: Voll · Datenschutz Website: Teil (Dokument, Handlung, Personengruppe nicht hinterlegt) · Datenschutz AVV: Option |
 | 15 | Datenschutz · „Client or supplier data agreements" | UK | Kein Treffer: keine Zuordnung zu AVV, alle drei als Option |
 | 16 | Legal · Verträge · Vertragsart Kunden oder Lieferanten · Handlung „Review" · Land UK | UK | Recht Vertragsprüfung: Voll · Recht Vertragserstellung: Teil (Handlung) · Recht Arbeitsvertragsprüfung: Teil (Vertragsart) · Recht Arbeit: Option |
+| 16b | Legal · Verträge · Paar „Kunden oder Lieferanten: Review" · Land UK | UK | Recht Vertragsprüfung: Voll · Recht Vertragserstellung: Teil · Recht Arbeitsvertragsprüfung: Teil · Recht Arbeit: Option |
+| 16c | Legal · Verträge · Paare „Kunden oder Lieferanten: Create" und „Arbeit oder Auftragnehmer: Review" · Land UK | UK | Recht Vertragsprüfung: Teil (keines der Paare hinterlegt) · Recht Vertragserstellung: Teil (eigenes Paar) · Recht Arbeitsvertragsprüfung: Teil (eigenes Paar) · Recht Arbeit: Option |
 | 17 | Product · Kennzeichnung · Produktgruppe Kosmetik | DE | Kennzeichnung Kosmetik: Voll · Kennzeichnung Elektro: Teil · Produkt Prüfung: Option |
 | 18 | wie 17, zusätzlich Handlung „Review or update" (R08) | DE | Kennzeichnung Kosmetik: Voll (Produktgruppe und Handlung hinterlegt) · Kennzeichnung Elektro: Teil · Produkt Prüfung: Option |
 | 19 | Company · Registrierungsadresse und Agent „Both" · beide USA | US | Agent und Adresse US: Voll · Agent US: Teil |

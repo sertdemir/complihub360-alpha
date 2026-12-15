@@ -373,7 +373,13 @@
     "routeNone": "{{route}}: keine Freigabe für diese Strecke hinterlegt.",
     "detailsListedTitle": "Von der Fachperson für diese Leistung hinterlegt",
     "detailsNotListedTitle": "Von der Fachperson nicht hinterlegt",
-    "detailsNotListedSub": "Das ist keine Ablehnung. Die Fachperson hat diese Angabe für die Leistung nicht hinterlegt. Klären Sie das im ersten Gespräch."
+    "detailsNotListedSub": "Das ist keine Ablehnung. Die Fachperson hat diese Angabe für die Leistung nicht hinterlegt. Klären Sie das im ersten Gespräch.",
+    "baseCount": "{{n}} von {{total}} Basisleistungen bestätigt",
+    "baseCountMarkets": "{{n}} von {{total}} Basisleistungen in allen Ihren Märkten bestätigt",
+    "baseCountOne": "Basisleistung bestätigt",
+    "baseCountMarketsOne": "Basisleistung in allen Ihren Märkten bestätigt",
+    "countNotListed": "Nicht hinterlegt: {{items}}",
+    "countUnchecked": "Nicht geprüft: {{items}}"
   },
   "snapshot": {
     "fallbackTitle": "Ihre Risk Map",
@@ -665,7 +671,8 @@
     "guestCaption": "Mit einem kostenlosen Konto. Name und Kontakt erscheinen nach der Buchung.",
     "matrixLabel": "Abdeckung nach Bereich und Markt",
     "legendCovered": "ein geprüftes Match deckt es ab",
-    "legendGap": "noch kein Match"
+    "legendGap": "noch kein Match",
+    "legendNotAsked": "für diesen Bereich nicht angefragt"
   },
   "sharing": {
     "fields": {

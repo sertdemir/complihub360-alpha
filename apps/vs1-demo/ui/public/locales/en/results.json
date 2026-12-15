@@ -373,7 +373,13 @@
     "routeNone": "{{route}}: no approval on file for this route.",
     "detailsListedTitle": "On file from the provider for this service",
     "detailsNotListedTitle": "Not on file from the provider",
-    "detailsNotListedSub": "This is not a refusal. The provider has not listed this detail for the service. Clarify it in the first conversation."
+    "detailsNotListedSub": "This is not a refusal. The provider has not listed this detail for the service. Clarify it in the first conversation.",
+    "baseCount": "{{n}} of {{total}} base services confirmed",
+    "baseCountMarkets": "{{n}} of {{total}} base services confirmed in all of your markets",
+    "baseCountOne": "Base service confirmed",
+    "baseCountMarketsOne": "Base service confirmed in all of your markets",
+    "countNotListed": "Not on file: {{items}}",
+    "countUnchecked": "Not checked: {{items}}"
   },
   "snapshot": {
     "fallbackTitle": "Your Risk Map",
@@ -484,7 +490,8 @@
     "guestCaption": "With a free account. Name and contact appear after booking.",
     "matrixLabel": "Coverage by area and market",
     "legendCovered": "a verified match covers it",
-    "legendGap": "no match yet"
+    "legendGap": "no match yet",
+    "legendNotAsked": "not requested for this area"
   },
   "sharing": {
     "fields": {

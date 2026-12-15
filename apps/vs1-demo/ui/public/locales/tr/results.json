@@ -373,7 +373,13 @@
     "routeNone": "{{route}}: bu güzergâh için kayıtlı onay yok.",
     "detailsListedTitle": "Sağlayıcının bu hizmet için kayıtlı bilgileri",
     "detailsNotListedTitle": "Sağlayıcının kaydetmediği bilgiler",
-    "detailsNotListedSub": "Bu bir ret değildir. Sağlayıcı bu ayrıntıyı hizmet için kaydetmemiştir. İlk görüşmede netleştirin."
+    "detailsNotListedSub": "Bu bir ret değildir. Sağlayıcı bu ayrıntıyı hizmet için kaydetmemiştir. İlk görüşmede netleştirin.",
+    "baseCount": "{{total}} temel hizmetten {{n}} tanesi teyit edildi",
+    "baseCountMarkets": "{{total}} temel hizmetten {{n}} tanesi tüm pazarlarınızda teyit edildi",
+    "baseCountOne": "Temel hizmet teyit edildi",
+    "baseCountMarketsOne": "Temel hizmet tüm pazarlarınızda teyit edildi",
+    "countNotListed": "Kayıtlı değil: {{items}}",
+    "countUnchecked": "Kontrol edilmedi: {{items}}"
   },
   "snapshot": {
     "fallbackTitle": "Risk Map'iniz",
@@ -665,7 +671,8 @@
     "guestCaption": "Ücretsiz bir hesapla. Ad ve iletişim bilgileri randevudan sonra görünür.",
     "matrixLabel": "Alan ve pazara göre kapsam",
     "legendCovered": "doğrulanmış bir eşleşme kapsıyor",
-    "legendGap": "henüz eşleşme yok"
+    "legendGap": "henüz eşleşme yok",
+    "legendNotAsked": "bu alan için talep edilmedi"
   },
   "sharing": {
     "fields": {

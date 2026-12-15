@@ -77,11 +77,12 @@ export interface AnonProvider {
     unverified?: Array<{ area: string; card: string; option: string; countries?: string[]; country_open?: boolean; route?: boolean; routes?: Array<{ from: string; to: string }> }>;
     /** Angaben des Nutzers, die Anbieter nicht hinterlegen (Personengruppe,
      *  Dokumentart, Produktgruppe): nicht pruefbar, getrennt gezeigt. */
-    unchecked?: Array<{ area: string; card: string; options: string[] }>;
+    unchecked?: Array<{ area: string; card: string; options: string[]; with?: { card: string; option: string } }>;
     /** Nur wenn der Anbieter zu einem angefragten Detail etwas hinterlegt hat
      *  (heute nur im isolierten Testmodus): hinterlegt bzw. nicht hinterlegt. */
-    details_listed?: Array<{ area: string; card: string; options: string[] }>;
-    details_not_listed?: Array<{ area: string; card: string; options: string[] }>;
+    /** `with`: die Vertragsart, zu der die Handlung gehoert — als Paar geprueft. */
+    details_listed?: Array<{ area: string; card: string; options: string[]; with?: { card: string; option: string } }>;
+    details_not_listed?: Array<{ area: string; card: string; options: string[]; with?: { card: string; option: string } }>;
   };
   rank_basis?: RankBasis;
   /** Spanne ueber die freigegebenen Leistungen in den angefragten Bereichen
@@ -124,6 +125,8 @@ export interface SearchCoverage {
   markets: string[];
   areas: string[];
   covered: Record<string, string[]>;
+  /** Bereiche mit eigenen Laendern: nur diese Kombinationen sind angefragt. */
+  asked?: Record<string, string[]>;
 }
 
 // Enriched obligation from the engine's editorial map. Older payloads carry
