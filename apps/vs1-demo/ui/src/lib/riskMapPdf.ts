@@ -28,6 +28,9 @@ export interface PdfObligation {
   /** Die Einordnung in Worten, je eine Zeile: was darauf hindeutet, was fehlt
    *  bzw. die offene Frage, naechster Schritt. Steht unter dem Detail. */
   statusLines?: string[];
+  /** Quellen der Zeile als anklickbare Links, wie in der Ansicht (Befund der
+   *  Fachpruefung, 14.12.2026). Nur https-Adressen werden verlinkt. */
+  links?: Array<{ label: string; url: string }>;
 }
 
 /** Ein Abschnitt der Risk Map (lib/riskMapSections) mit seinen Zeilen. */
@@ -230,6 +233,7 @@ export async function generateRiskMapPdf(opts: {
       stateLabel: pdfSafe(raw.stateLabel),
       statusLabel: raw.statusLabel ? pdfSafe(raw.statusLabel) : '',
       statusLines: (raw.statusLines ?? []).map(pdfSafe),
+      links: (raw.links ?? []).filter((l) => /^https:\/\//.test(l.url) && l.label).map((l) => ({ label: pdfSafe(l.label), url: l.url })),
     };
     const split = (text: string, style: 'bold' | 'normal', size: number, width: number) =>
       (text ? doc.setFont('helvetica', style).setFontSize(size).splitTextToSize(text, width) : []) as string[];
@@ -239,6 +243,10 @@ export async function generateRiskMapPdf(opts: {
     // trennt sie vom Detail.
     const notes = o.statusLines.map((line) => split(line, 'normal', 7.5, widths.title));
     const notesH = notes.length ? 3 + notes.reduce((n, l) => n + l.length * 9 + 2, 0) : 0;
+    // Je Quelle eine Zeile; eine lange Beschriftung wird gekuerzt, nicht umbrochen —
+    // der Link liegt auf genau dieser Zeile.
+    const links = o.links.map((l) => ({ url: l.url, text: split(l.label, 'normal', 7.5, widths.title)[0] ?? '' })).filter((l) => l.text);
+    const linksH = links.length ? 3 + links.length * 10 : 0;
     const market = split(o.market, 'normal', 8, widths.market);
     const due = split(o.due, 'normal', 8, widths.due);
     const dueSub = split(o.dueSub, 'normal', 7.5, widths.due);
@@ -246,8 +254,8 @@ export async function generateRiskMapPdf(opts: {
     const statusHead = o.statusLabel && opts.statusHeading ? split(pdfSafe(opts.statusHeading), 'normal', 6.5, widths.state) : [];
     const status = split(o.statusLabel, 'bold', 8, widths.state);
     const stateH = state.length * 10 + (status.length ? 6 + statusHead.length * 8 + status.length * 10 : 0);
-    const rowH = Math.max(30, 6 + title.length * 11 + detail.length * 9 + notesH + 6, 6 + market.length * 10 + 6, 6 + due.length * 10 + dueSub.length * 9 + 6, 6 + stateH + 6);
-    return { o, title, detail, notes, market, due, dueSub, state, statusHead, status, rowH };
+    const rowH = Math.max(30, 6 + title.length * 11 + detail.length * 9 + notesH + linksH + 6, 6 + market.length * 10 + 6, 6 + due.length * 10 + dueSub.length * 9 + 6, 6 + stateH + 6);
+    return { o, title, detail, notes, links, market, due, dueSub, state, statusHead, status, rowH };
   };
 
   const drawRow = (m: ReturnType<typeof measure>) => {
@@ -275,6 +283,16 @@ export async function generateRiskMapPdf(opts: {
     for (const lines of m.notes) {
       doc.text(lines, cols.title, ny, { lineHeightFactor: 9 / 7.5 });
       ny += lines.length * 9 + 2;
+    }
+    if (m.links.length) {
+      ny += 3;
+      doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(PETROL_MID);
+      for (const l of m.links) {
+        doc.textWithLink(l.text, cols.title, ny, { url: l.url });
+        const w = doc.getTextWidth(l.text);
+        doc.setDrawColor(PETROL_MID).setLineWidth(0.4).line(cols.title, ny + 1.5, cols.title + w, ny + 1.5);
+        ny += 10;
+      }
     }
 
     doc.setFontSize(8).setTextColor(INK);

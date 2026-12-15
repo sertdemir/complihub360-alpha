@@ -3984,6 +3984,31 @@ describe('GET /api/v1/dashboard', () => {
         expect(lawMarkets).toEqual(['DE', 'UK']);
     });
 
+    it('zaehlt die Pruefzeilen aus Lager- und VAT-Regeln mit, wie das Detail (Befund 15.12.2026)', async () => {
+        // Sitz US, Lager in DE: die freigegebene Lagerregel fuehrt eine eigene
+        // Pruefzeile, die das Detail neben den Pflichten zeigt.
+        const answers = {
+            country: 'US', markets: ['DE'], categories: ['tax-vat'],
+            details: { situation: 'existing', offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], stock: ['DE'] },
+        };
+        seedSession({ country: 'US', markets: ['DE'], categories: answers.categories, answers });
+        const dash = (await api('/api/v1/dashboard', { auth: 'jwt' })).body;
+        const item = dash.sessions.items[0];
+        const search = await api('/api/v1/search', {
+            method: 'POST', auth: 'jwt',
+            body: JSON.stringify({ country: 'US', domains: answers.categories, structured_answers: answers }),
+        });
+        const a = search.body.assessment;
+        const checks = (a.storage.locations as Array<{ checks?: unknown[] }>).reduce((n, l) => n + (l.checks?.length ?? 0), 0) + (a.vat?.checks?.length ?? 0);
+        expect(checks).toBeGreaterThan(0);
+        expect(item.total).toBe(search.body.laws.length + checks);
+        expect(item.open).toBe(search.body.laws.length + checks);
+        // Die Stufen summieren sich weiter auf die offenen Zeilen.
+        expect(Object.values(item.by_severity as Record<string, number>).reduce((x, y) => x + y, 0)).toBe(item.open);
+        expect(dash.obligations.open).toBe(item.open);
+        expect(item.market_phase).toEqual(search.body.market_phase);
+    });
+
     it('liefert je Sitzung die Maerkte und die offenen Pflichten nach Stufe', async () => {
         // Dashboard S2/S3 (2026-09-27): ein Kaestchen je Pflicht, nach Risiko
         // gefaerbt — die Stufen muessen sich zu "open" der Sitzung summieren.

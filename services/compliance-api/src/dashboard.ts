@@ -1,5 +1,5 @@
 import type { ServerResponse } from 'http';
-import { ComplianceDomain, type CountryCode, type EnrichedSubdomain } from '@complihub/compliance-engine';
+import { ComplianceDomain, assessmentOf, vatChecksFor, type CountryCode, type EnrichedSubdomain } from '@complihub/compliance-engine';
 import { structuredLog } from '@complihub360/types';
 import { supabaseApi } from './supabase.js';
 import { riskRowPlan, riskRows, onAnswersBasis } from './riskRows.js';
@@ -97,6 +97,27 @@ export function obligationsForSession(row: SessionRow): EnrichedSubdomain[] {
     }
 }
 
+/** Die Pruefzeilen aus Lager- und VAT-Regeln einer Sitzung — nur freigegebene
+ *  Regeln, nie Entwuerfe. Die Ergebnisseite fuehrt sie als eigene Zeilen neben
+ *  den Pflichten; ohne sie zeigte die Liste fuer denselben Fall eine Zeile
+ *  weniger als das Detail (Befund der Fachpruefung, 15.12.2026: 26 gegen 27).
+ *  Sie haben keinen Arbeitsstand und zaehlen deshalb immer als offen. */
+export function checkRowsForSession(row: SessionRow): Array<{ priority: string }> {
+    const scope = scopeOfSession(row);
+    const input = { markets: scope.structured.markets, country: scope.country, details: (scope.structured as Record<string, unknown>).details };
+    try {
+        const storage = (assessmentOf(input as never).storage.locations ?? []).flatMap((l) => l.checks ?? []);
+        return [...storage, ...vatChecksFor(input as never)].map((c) => ({ priority: String(c.priority ?? 'low') }));
+    } catch {
+        return [];
+    }
+}
+
+/** Heute, geplant oder beides je ausgewertetem Land — wie die Ergebnisseite. */
+export function marketPhaseForSession(row: SessionRow): Record<string, 'current' | 'planned' | 'both'> {
+    return riskRowPlan(scopeOfSession(row)).marketPhase;
+}
+
 type Erledigt = Record<string, Set<string>>;   // session_id → obligation_ids
 
 /** 'done' und 'not_applicable' zaehlen nicht mehr als offen. 'in_progress'
@@ -148,6 +169,7 @@ export async function handleDashboard(
             const alle = obligationsForSession(s);
             const fertig = status[s.id] ?? new Set<string>();
             const rest = alle.filter((o) => !fertig.has(o.id));
+            const pruefzeilen = checkRowsForSession(s);
             let hoechste: string | null = null;
             // Je Sitzung die offenen Pflichten nach Stufe (Dashboard S2/S3:
             // ein Kaestchen je Pflicht, nach Risiko gefaerbt).
@@ -169,15 +191,25 @@ export async function handleDashboard(
                     if (schwer) byMarketHigh[String(m)] = (byMarketHigh[String(m)] ?? 0) + 1;
                 }
             }
+            // Pruefzeilen zaehlen in der Summe und nach Stufe mit, damit die
+            // Kennzahlen oben dieselbe Menge beschreiben wie die Kacheln.
+            for (const c of pruefzeilen) {
+                offen += 1;
+                const sev = c.priority in RANG ? c.priority : 'low';
+                bySeverity[sev] = (bySeverity[sev] ?? 0) + 1;
+                stufen[sev] = (stufen[sev] ?? 0) + 1;
+                if (hoechste === null || RANG[sev] > RANG[hoechste]) hoechste = sev;
+            }
             return {
                 id: s.id,
                 label: s.label,
                 country: s.country,
                 markets: marketsForSession(s),
+                market_phase: marketPhaseForSession(s),
                 categories: s.categories ?? [],
-                open: rest.length,
+                open: rest.length + pruefzeilen.length,
                 by_severity: stufen,
-                total: alle.length,
+                total: alle.length + pruefzeilen.length,
                 severity: hoechste,
                 created_at: s.created_at,
                 updated_at: s.updated_at ?? s.created_at,
