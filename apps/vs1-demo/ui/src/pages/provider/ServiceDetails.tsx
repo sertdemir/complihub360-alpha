@@ -57,6 +57,16 @@ export function ServiceDetails({ service: s, onChanged }: { service: Service; on
   if (!specs || specs.length === 0) return null;
 
   const label = (spec: DetailSpec, option: string) => t(`home:wizard.cards.q_${spec.card}_${option}.title`);
+  // Paare (Fachpruefung, 15.12.2026): Vertragsart und Handlung werden einzeln
+  // als Paar hinterlegt. Die Vertragsart kommt aus dem Feld mit derselben
+  // Karte; nur fuer gewaehlte Vertragsarten gibt es Paare.
+  const typeFieldOf = (pairSpec: DetailSpec) => specs.find((sp) => !sp.pair && sp.card === pairSpec.card)?.field;
+  const typesOf = (pairSpec: DetailSpec) => [...new Set(pairSpec.options.map((o) => o.split(':')[0]))];
+  const actionsOf = (pairSpec: DetailSpec, type: string) => pairSpec.options.filter((o) => o.startsWith(`${type}:`));
+  const typeLabel = (pairSpec: DetailSpec, type: string) => t(`home:wizard.cards.q_${pairSpec.card}_${type}.title`);
+  const actionLabel = (pairSpec: DetailSpec, option: string) => t(`home:wizard.cards.q_${pairSpec.pair!.card}_${option.split(':')[1]}.title`);
+  /** Paare zaehlen nur fuer Vertragsarten, die auch gewaehlt sind. */
+  const pairsFor = (pairSpec: DetailSpec, chosen: string[], types: string[]) => pairSpec.options.filter((o) => chosen.includes(o) && types.includes(o.split(':')[0]));
   const start = () => { setDraft(Object.fromEntries(specs.map((sp) => [sp.field, listOf(s, sp.field)]))); setNotice(null); setFailed(false); setEditing(true); };
   const toggle = (f: DetailField, option: string) => setDraft((d) => {
     const cur = d[f] ?? [];
@@ -68,7 +78,10 @@ export function ServiceDetails({ service: s, onChanged }: { service: Service; on
     // dieselbe Auswahl in anderer Klickfolge keine Aenderung ist.
     const patch: Partial<Record<DetailField, string[]>> = {};
     for (const sp of specs) {
-      const next = sp.options.filter((o) => (draft[sp.field] ?? []).includes(o));
+      const typeField = sp.pair ? typeFieldOf(sp) : undefined;
+      const next = sp.pair && typeField
+        ? pairsFor(sp, draft[sp.field] ?? [], draft[typeField] ?? [])
+        : sp.options.filter((o) => (draft[sp.field] ?? []).includes(o));
       if (JSON.stringify(next) !== JSON.stringify(sp.options.filter((o) => listOf(s, sp.field).includes(o)))) patch[sp.field] = next;
     }
     if (!Object.keys(patch).length) { setEditing(false); return; }
@@ -93,7 +106,27 @@ export function ServiceDetails({ service: s, onChanged }: { service: Service; on
       </div>
       {editing ? (
         <div className="mt-3 space-y-4">
-          {specs.map((sp) => (
+          {specs.map((sp) => sp.pair ? (
+            <div key={sp.field} data-testid="service-details-pairs">
+              <p className="text-[12px] font-medium text-fg-secondary">{t(`application.details.field.${sp.field}`)}</p>
+              <p className="mt-0.5 text-[12px] text-fg-tertiary">{t('application.details.pairsSub')}</p>
+              {(() => {
+                const typeField = typeFieldOf(sp);
+                const types = typesOf(sp).filter((ty) => !typeField || (draft[typeField] ?? []).includes(ty));
+                if (!types.length) return <p className="mt-2 text-[12px] text-fg-tertiary">{t('application.details.pairsHint')}</p>;
+                return types.map((ty) => (
+                  <fieldset key={ty} className="mt-3">
+                    <legend className="text-[12px] text-fg-secondary">{typeLabel(sp, ty)}</legend>
+                    <div className="mt-2 grid grid-cols-1 gap-x-6 gap-y-2 md:grid-cols-2">
+                      {actionsOf(sp, ty).map((o) => (
+                        <Checkbox key={o} size="sm" label={actionLabel(sp, o)} checked={(draft[sp.field] ?? []).includes(o)} onChange={() => toggle(sp.field, o)} />
+                      ))}
+                    </div>
+                  </fieldset>
+                ));
+              })()}
+            </div>
+          ) : (
             <fieldset key={sp.field}>
               <legend className="text-[12px] font-medium text-fg-secondary">{t(`application.details.field.${sp.field}`)}</legend>
               <div className="mt-2 grid grid-cols-1 gap-x-6 gap-y-2 md:grid-cols-2">
@@ -113,6 +146,17 @@ export function ServiceDetails({ service: s, onChanged }: { service: Service; on
         <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 text-[12px] md:grid-cols-2">
           {specs.map((sp) => {
             const chosen = sp.options.filter((o) => listOf(s, sp.field).includes(o));
+            if (sp.pair) {
+              const byType = typesOf(sp).map((ty) => ({ ty, acts: chosen.filter((o) => o.startsWith(`${ty}:`)) })).filter((g) => g.acts.length);
+              return (
+                <div key={sp.field} className="md:col-span-2">
+                  <dt className="text-fg-tertiary">{t(`application.details.field.${sp.field}`)}</dt>
+                  <dd className="text-fg-secondary">
+                    {byType.length ? byType.map((g) => <span key={g.ty} className="block">{typeLabel(sp, g.ty)}: {g.acts.map((o) => actionLabel(sp, o)).join(', ')}</span>) : t('application.details.none')}
+                  </dd>
+                </div>
+              );
+            }
             return (
               <div key={sp.field}>
                 <dt className="text-fg-tertiary">{t(`application.details.field.${sp.field}`)}</dt>

@@ -115,6 +115,7 @@ export const RULES: Record<string, Rule> = {
     subtopics:                r('provider_services', 'services', T3, 'hold', 'hold'),
     delivery_modes:           r('provider_services', 'services', T3, 'hold', 'hold'),
     transport_modes:          r('provider_services', 'services', T3, 'hold', 'hold'),
+    document_actions:         r('provider_services', 'services', T3, 'hold', 'hold'),
     // Vorschlaege fuer die Schlagworte — freigegeben wird ueber
     // approved_synonyms (§11.1), nicht hier. Auslastung schuetzt Nutzer.
     provider_keywords:        r('provider_services', 'services', T3, 'apply', 'apply'),

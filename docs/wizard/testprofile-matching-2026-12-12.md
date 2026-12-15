@@ -54,9 +54,9 @@ Grenze: Die Handlung bei Produktkennzeichnung (R08) und die Produktgruppe werden
 | TEST · Datenschutz Personal | `data-privacy.notices` | UK | Dokumentart: `staff_or_recruitment_privacy_notice`; Handlung: `review_existing_documents`; Personengruppe: `employees_or_job_applicants` | Datenschutzhinweise im UK: Personal, Prüfung |
 | TEST · Datenschutz Website | `data-privacy.notices` | UK | Dokumentart: `website_or_app_privacy_notice`; Handlung: `create_new_documents`; Personengruppe: `website_or_app_users` | Gleiche Leistung: Website, Erstellung |
 | TEST · Datenschutz AVV | `data-privacy.dpa` | UK | – | Gleicher Bereich, andere Leistung |
-| TEST · Recht Vertragsprüfung | `legal-advisory.contracts` | UK | Handlung: `review`; Vertragsart: `customer_or_supplier` | Kunden- und Lieferantenverträge im UK, Handlung: Prüfung |
-| TEST · Recht Vertragserstellung | `legal-advisory.contracts` | UK | Handlung: `create_new_documents`; Vertragsart: `customer_or_supplier` | Gleiche Vertragsart, andere Handlung |
-| TEST · Recht Arbeitsvertragsprüfung | `legal-advisory.contracts` | UK | Handlung: `review`; Vertragsart: `employment_or_contractor` | Gleiche Handlung, andere Vertragsart |
+| TEST · Recht Vertragsprüfung | `legal-advisory.contracts` | UK | Handlung: `review`; Vertragsart: `customer_or_supplier`; Paar: `customer_or_supplier:review` | Kunden- und Lieferantenverträge im UK, Handlung: Prüfung |
+| TEST · Recht Vertragserstellung | `legal-advisory.contracts` | UK | Handlung: `create_new_documents`; Vertragsart: `customer_or_supplier`; Paar: `customer_or_supplier:create_new_documents` | Gleiche Vertragsart, andere Handlung |
+| TEST · Recht Arbeitsvertragsprüfung | `legal-advisory.contracts` | UK | Handlung: `review`; Vertragsart: `employment_or_contractor`; Paar: `employment_or_contractor:review` | Gleiche Handlung, andere Vertragsart |
 | TEST · Recht Arbeit | `legal-advisory.employment` | UK | – | Gleicher Bereich, anderes Thema |
 | TEST · Kennzeichnung Kosmetik | `product-compliance.labeling` | DE | Produktgruppe: `cosmetics_or_personal_care`; Handlung: `review_or_update_existing_ones` | Kennzeichnung in DE für Kosmetik, Handlung: prüfen oder aktualisieren |
 | TEST · Kennzeichnung Elektro | `product-compliance.labeling` | DE | Produktgruppe: `electrical_or_electronic_products`; Handlung: `create_new_labels_or_instructions` | Gleiche Leistung, andere Produktgruppe und Handlung |
@@ -75,6 +75,8 @@ Grenze: Die Handlung bei Produktkennzeichnung (R08) und die Produktgruppe werden
 
 „Voll" = vollständiger Treffer, „Teil" = Teiltreffer, „Option" = für den Bereich freigegeben, angefragte Leistung nicht bestätigt. Nicht genannte Profile erscheinen nicht.
 
+> **Paare (Vorgabe der Fachprüfung, 15.12.2026):** Ein angefragtes Paar aus Vertragsart und Handlung bestätigt nur ein Profil, das genau dieses Paar im Feld `document_actions` hinterlegt hat. Die beiden einzelnen Listen bestätigen kein Paar; ohne hinterlegte Paare heißt es „nicht bestätigt“.
+>
 > **Stand 15.12.2026 (Vorgabe der Fachprüfung):** Passt das einzige angefragte Detail (Kanal, Handlung, Dokumentart, Produktgruppe) nachweislich nicht, ist das Profil eine **Option**, kein Teiltreffer. Ein nicht geprüftes Detail heißt „nicht bestätigt" und ändert die Einstufung nicht. Das ändert die Fälle 13, 13c, 14, 16, 16b, 16c, 17, 18, 28 und 30: Die dort als „Teil" geführten Profile mit unpassender Handlung, Vertragsart, Dokumentart oder Produktgruppe sind jetzt „Option". In 16c bleiben „Recht Vertragserstellung" und „Recht Arbeitsvertragsprüfung" Teiltreffer (je ein Paar von zweien), „Recht Vertragsprüfung" ist Option. Maßgeblich ist der Test `Testprofile der Matching-Abnahme`.
 
 | Nr. | Anfrage | Markt | Erwartung |

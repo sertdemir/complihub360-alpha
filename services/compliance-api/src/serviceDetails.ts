@@ -16,10 +16,19 @@
 // keine Bestaetigung — bei einer freigegebenen Leistung geht sie deshalb erst
 // durch die Pruefung (changeControl.ts, Wirkung 'hold').
 
-export const DETAIL_FIELD_NAMES = ['actions', 'people_groups', 'document_types', 'product_groups', 'subtopics', 'delivery_modes', 'transport_modes'] as const;
+export const DETAIL_FIELD_NAMES = ['actions', 'people_groups', 'document_types', 'product_groups', 'subtopics', 'delivery_modes', 'transport_modes', 'document_actions'] as const;
 export type DetailField = typeof DETAIL_FIELD_NAMES[number];
 
-export interface DetailSpec { field: DetailField; card: string; options: string[] }
+/** `pair`: das Feld traegt Paare `<a>:<b>` — `a` ist eine Antwort der Karte
+ *  `card`, `b` eine der Karte `pair.card`. Die Oberflaeche beschriftet beide
+ *  Teile mit den Worten ihrer Karte. */
+export interface DetailSpec { field: DetailField; card: string; options: string[]; pair?: { card: string } }
+
+/** Recht: Vertragsarten (J06) und die Handlungen, die der Wizard je
+ *  Vertragsart fragt (Karten `J03_contracts_and_agreements_<art>`). */
+const CONTRACT_TYPES = ['customer_or_supplier', 'employment_or_contractor', 'distribution_agency_or_franchise', 'confidentiality_or_intellectual_property', 'company_ownership_or_investment', 'website_or_app_terms', 'other_agreements'];
+const CONTRACT_ACTIONS = ['advice', 'review', 'create_new_documents', 'update_existing_documents', 'help_with_a_dispute_or', 'ongoing_legal_support', 'change_provider_take_over_existing'];
+export const PAIR_FIELD: DetailField = 'document_actions';
 
 /** Je Bereich: welche Felder ein Anbieter fuellen kann und mit welchen Werten.
  *  Ein Bereich ohne Eintrag hat keine solchen Angaben. `subtopics`
@@ -56,6 +65,11 @@ export const DETAIL_SPECS: Record<string, DetailSpec[]> = {
         { field: 'actions', card: 'J03', options: ['advice', 'review', 'create_new_documents', 'update_existing_documents', 'applications_or_registrations', 'help_with_a_dispute_or', 'ongoing_legal_support', 'change_provider_take_over_existing'] },
         { field: 'document_types', card: 'J06', options: ['customer_or_supplier', 'employment_or_contractor', 'distribution_agency_or_franchise', 'confidentiality_or_intellectual_property', 'company_ownership_or_investment', 'website_or_app_terms', 'other_agreements'] },
         { field: 'delivery_modes', card: 'J15', options: ['in_person', 'online_where_available'] },
+        // Paare aus Vertragsart und Handlung (Fachpruefung, 15.12.2026): nur
+        // ein hinterlegtes Paar bestaetigt ein angefragtes Paar. Die beiden
+        // flachen Listen oben tun das nicht — aus ihnen liesse sich jedes
+        // Kreuzpaar ableiten.
+        { field: 'document_actions', card: 'J06', pair: { card: 'J03' }, options: CONTRACT_TYPES.flatMap((ty) => CONTRACT_ACTIONS.map((ac) => `${ty}:${ac}`)) },
     ],
     environment: [
         { field: 'product_groups', card: 'H01', options: ['chemicals_or_raw_materials', 'formulated_products', 'finished_products_or_components'] },
@@ -81,7 +95,7 @@ export function detailPatchFrom(areaCode: string | null | undefined, d: unknown)
         const raw = (d as Record<string, unknown>)[field];
         if (raw === undefined) continue;
         if (!Array.isArray(raw) || raw.some((v) => typeof v !== 'string')) { out.rejected.push({ field, value: '(not a list of strings)' }); continue; }
-        const spec = specs.find((s) => s.field === field);
+        const spec = specs.find((sp) => sp.field === field);
         if (!spec) { if (raw.length) out.rejected.push({ field, value: '(field not used in this area)' }); continue; }
         const allowed = new Set(spec.options);
         const bad = (raw as string[]).filter((v) => !allowed.has(v));

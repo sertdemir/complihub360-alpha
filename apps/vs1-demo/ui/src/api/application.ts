@@ -51,12 +51,13 @@ export interface Service {
   coverage: Coverage[];
   // Angaben je Leistung (serviceDetails.ts). Fehlt ein Feld, ist nichts hinterlegt.
   actions?: string[]; people_groups?: string[]; document_types?: string[]; product_groups?: string[];
-  subtopics?: string[]; delivery_modes?: string[]; transport_modes?: string[];
+  subtopics?: string[]; delivery_modes?: string[]; transport_modes?: string[]; document_actions?: string[];
 }
 
-export type DetailField = 'actions' | 'people_groups' | 'document_types' | 'product_groups' | 'subtopics' | 'delivery_modes' | 'transport_modes';
+export type DetailField = 'actions' | 'people_groups' | 'document_types' | 'product_groups' | 'subtopics' | 'delivery_modes' | 'transport_modes' | 'document_actions';
 /** Welche Werte ein Feld im Bereich traegt; `card` ist die Wizard-Karte, deren Beschriftung gilt. */
-export interface DetailSpec { field: DetailField; card: string; options: string[] }
+/** `pair`: die Werte sind Paare `<a>:<b>` — `a` aus der Karte `card`, `b` aus `pair.card`. */
+export interface DetailSpec { field: DetailField; card: string; options: string[]; pair?: { card: string } }
 
 export interface ChecklistItem {
   type: EvidenceType;
@@ -161,7 +162,7 @@ export interface ServiceInput {
   pricing_model?: Service['pricing_model']; price_min?: number | null; price_max?: number | null; currency?: string; pricing_basis?: string;
   response_time_hours?: number | null; completion_days_estimate?: number | null; capacity_status?: Service['capacity_status'];
   actions?: string[]; people_groups?: string[]; document_types?: string[]; product_groups?: string[];
-  subtopics?: string[]; delivery_modes?: string[]; transport_modes?: string[];
+  subtopics?: string[]; delivery_modes?: string[]; transport_modes?: string[]; document_actions?: string[];
 }
 
 export async function createService(input: ServiceInput, providerKey?: string): Promise<Service> {

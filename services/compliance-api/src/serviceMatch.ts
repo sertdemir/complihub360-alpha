@@ -560,6 +560,12 @@ export interface DetailResult {
  *  "Arbeitsvertrag pruefen" ergeben nicht "Kundenvertrag pruefen". */
 const PAIR_PREFIX = 'J03_contracts_and_agreements_';
 const PAIR_TYPE_CARD = 'J06';
+/** Feld im Anbieterprofil mit den Paaren `<vertragsart>:<handlung>`
+ *  (Migration 20261215000000). Vorgabe der Fachpruefung, 15.12.2026: nur ein
+ *  einzeln hinterlegtes Paar bestaetigt ein angefragtes Paar. Die flachen
+ *  Listen `document_types` und `actions` tun das nicht — wer AGB prueft und
+ *  Liefervertraege erstellt, haette sonst auch "AGB erstellen". */
+export const PAIR_FIELD = 'document_actions';
 
 /** `specs`: je Bereich, welches Feld zu welcher Karte gehoert (DETAIL_SPECS).
  *  `provided`: je Bereich die hinterlegten Werte je Feld — vom Aufrufer auf
@@ -572,7 +578,9 @@ export function detailCheck(
   const out: DetailResult = { listed: [], not_listed: [], unchecked: [] };
   const valuesOf = (area: string, card: string): string[] => {
     // Recht: eine Handlungskarte je Thema (`J03_<thema>`), ein Feld fuer alle.
-    const spec = (specs[area] ?? []).find((sp) => sp.card === card || card.startsWith(`${sp.card}_`));
+    // Das Paar-Feld traegt die Karte der Vertragsart, ist aber kein Feld
+    // fuer eine einzelne Karte.
+    const spec = (specs[area] ?? []).find((sp) => sp.field !== PAIR_FIELD && (sp.card === card || card.startsWith(`${sp.card}_`)));
     return spec ? provided[area]?.[spec.field] ?? [] : [];
   };
   // Vertragsarten, zu denen eine Handlung genannt ist: sie zaehlen nur im Paar.
@@ -581,11 +589,11 @@ export function detailCheck(
     if (a.card.startsWith(PAIR_PREFIX)) {
       const type = a.card.slice(PAIR_PREFIX.length);
       const withType = { card: PAIR_TYPE_CARD, option: type };
-      const actions = valuesOf(a.area, a.card);
-      const types = valuesOf(a.area, PAIR_TYPE_CARD);
-      // Eines der beiden Felder leer: das Paar ist nicht pruefbar.
-      if (!actions.length || !types.length) { out.unchecked.push({ ...a, with: withType }); continue; }
-      const yes = types.includes(type) ? a.options.filter((o) => actions.includes(o)) : [];
+      const pairs = provided[a.area]?.[PAIR_FIELD] ?? [];
+      // Keine Paare hinterlegt: nicht bestaetigt — auch wenn die flachen
+      // Listen beide Teile einzeln nennen.
+      if (!pairs.length) { out.unchecked.push({ ...a, with: withType }); continue; }
+      const yes = a.options.filter((o) => pairs.includes(`${type}:${o}`));
       const no = a.options.filter((o) => !yes.includes(o));
       if (yes.length) out.listed.push({ ...a, options: yes, with: withType });
       if (no.length) out.not_listed.push({ ...a, options: no, with: withType });
@@ -618,7 +626,7 @@ export function missesDecisiveDetail(details: DetailResult, specs: Record<string
   const groupOf = (e: DetailEntry): string | null => {
     if (e.with) return `${e.area}:pair`;
     if (DECISIVE_DETAIL_CARDS.has(e.card)) return `${e.area}:${e.card}`;
-    const spec = (specs[e.area] ?? []).find((sp) => sp.card === e.card || e.card.startsWith(`${sp.card}_`));
+    const spec = (specs[e.area] ?? []).find((sp) => sp.field !== PAIR_FIELD && (sp.card === e.card || e.card.startsWith(`${sp.card}_`)));
     return spec && DECISIVE_DETAIL_FIELDS.has(spec.field) ? `${e.area}:${spec.field}` : null;
   };
   const listed = new Set(details.listed.map(groupOf).filter(Boolean));

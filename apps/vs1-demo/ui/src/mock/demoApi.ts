@@ -1249,7 +1249,7 @@ function serviceChange(serviceId: string, body: Record<string, unknown>) {
     else held.push(f);
   }
   // Angaben je Leistung warten bei einer freigegebenen Leistung immer auf die Pruefung.
-  for (const k of ['actions', 'people_groups', 'document_types', 'product_groups', 'subtopics', 'delivery_modes', 'transport_modes']) {
+  for (const k of ['actions', 'people_groups', 'document_types', 'product_groups', 'subtopics', 'delivery_modes', 'transport_modes', 'document_actions']) {
     if (k in body) held.push({ field: k, old: svc?.[k] ?? [], new: body[k], change_type: 'services' });
   }
   const names = (xs: unknown[]) => (xs as Array<{ field: string }>).map((f) => f.field);

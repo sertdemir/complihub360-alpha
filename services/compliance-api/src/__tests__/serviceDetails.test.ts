@@ -25,6 +25,18 @@ describe('Angaben je Leistung', () => {
         expect(r.rejected).toEqual([{ field: 'people_groups', value: 'everyone' }]);
     });
 
+    it('Paare aus Vertragsart und Handlung: nur bekannte Paare, nur im Bereich Recht', () => {
+        const ok = detailPatchFrom('legal-advisory', { document_actions: ['customer_or_supplier:review', 'website_or_app_terms:create_new_documents'] });
+        expect(ok.rejected).toEqual([]);
+        expect(ok.patch).toEqual({ document_actions: ['customer_or_supplier:review', 'website_or_app_terms:create_new_documents'] });
+        // Eine Handlung, die der Wizard je Vertragsart nicht fragt, ist kein Paar.
+        expect(detailPatchFrom('legal-advisory', { document_actions: ['customer_or_supplier:applications_or_registrations'] }).rejected).toEqual([{ field: 'document_actions', value: 'customer_or_supplier:applications_or_registrations' }]);
+        expect(detailPatchFrom('legal-advisory', { document_actions: ['customer_or_supplier:not_sure'] }).rejected).toHaveLength(1);
+        expect(detailPatchFrom('data-privacy', { document_actions: ['customer_or_supplier:review'] }).rejected).toHaveLength(1);
+        // Bei einer freigegebenen Leistung wartet das Paar auf die Pruefung.
+        expect(classify({ document_actions: ['customer_or_supplier:review'] }, { document_actions: [] }, true).held.map((h) => h.field)).toEqual(['document_actions']);
+    });
+
     it('lehnt ein Feld ab, das der Bereich nicht fuehrt', () => {
         const r = detailPatchFrom('tax-vat', { transport_modes: ['air'] });
         expect(r.patch).toEqual({});
