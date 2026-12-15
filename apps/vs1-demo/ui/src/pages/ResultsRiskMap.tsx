@@ -349,6 +349,15 @@ export function riskMapScopeLine(assessment: AssessmentRecord | undefined, fallb
 // Liste der Risk Maps rufen dieselbe Funktion: bis 06.12.2026 baute die Liste
 // ihr PDF aus einer eigenen, flachen Abbildung ohne Abschnitte und ohne
 // Lager- und VAT-Pruefzeilen (Beta-Feedback EPR A4).
+/** Die Quellen einer Zeile fuer das PDF: dieselben Links wie in der Ansicht.
+ *  Eine Regel mit mehreren Quellen fuehrt alle, eine Hinweiszeile ihre
+ *  Beispielseiten, jede andere ihre eine Rechtsgrundlage. */
+export function pdfLinksOf(r: ClusterRow): Array<{ label: string; url: string }> {
+  if (r.storage?.sources && r.storage.sources.length > 1) return r.storage.sources.map((s) => ({ label: s.label, url: s.url }));
+  if (r.sourceLinks?.length) return r.sourceLinks;
+  return r.sourceUrl ? [{ label: r.sourceLabel ?? r.sourceUrl, url: r.sourceUrl }] : [];
+}
+
 export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | undefined, t: RiskT, basis: SelectionBasis = 'areas') {
   // F1: Stufe je Pflicht aus den Antworten. Aeltere Zustaende ('answer')
   // zaehlen als offen — sie sind ebenfalls noch keine Aussage.
@@ -493,6 +502,7 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
             sp.next ? `${t('status.next')} ${sp.next}` : '',
           ].filter(Boolean);
         })(),
+        links: pdfLinksOf(r),
         market: r.market,
         // Ob die Pflicht greift, ist offen: dann ist auch nichts faellig.
         due: r.evidence === 'open' ? '—' : r.due,

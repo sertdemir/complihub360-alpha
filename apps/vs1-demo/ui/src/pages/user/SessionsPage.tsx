@@ -66,6 +66,8 @@ type Row = {
   marketCount: number;
   /** Die ausgewerteten Laender, wie die geoeffnete Risk Map sie zeigt. */
   markets: string[];
+  /** Heute, geplant oder beides je Land. */
+  phase: Record<string, 'current' | 'planned' | 'both'>;
   severity: SessionSeverity;
   status: 'active' | 'archived';
   open: number | null;
@@ -99,6 +101,7 @@ function toRow(s: SessionRowData, dash: DashSession | undefined): Row {
   // Eintrag bleiben die gespeicherten Spalten der Sitzung.
   const fallbackMarkets = [...new Set([...(s.country ? [s.country] : []), ...(s.markets ?? [])].map((c) => c.toUpperCase()))];
   const markets = dash?.markets?.length ? dash.markets.map((c) => c.toUpperCase()) : fallbackMarkets;
+  const phase = Object.fromEntries(Object.entries(dash?.market_phase ?? {}).map(([c, p]) => [c.toUpperCase(), p]));
   return {
     id: s.id,
     label: s.label,
@@ -106,6 +109,7 @@ function toRow(s: SessionRowData, dash: DashSession | undefined): Row {
     categories,
     marketCount: markets.length,
     markets,
+    phase,
     severity: dash ? (dash.severity ?? 'low') : fallback,
     status: s.status === 'archived' ? 'archived' : 'active',
     open: dash ? dash.open : null,
@@ -272,7 +276,7 @@ export function SessionsPage() {
       title={title(r)}
       severity={r.severity}
       domains={r.categories.map(domainLabel)}
-      country={r.markets.join(' · ') || r.cc}
+      country={r.markets.map((m) => (r.phase[m] === 'planned' ? `${m} (${tResults('plannedTag')})` : m)).join(' · ') || r.cc}
       open={r.open}
       total={r.total}
       updatedLabel={relTime(r.daysAgo, t)}

@@ -13,6 +13,8 @@ export interface DashboardSession {
   /** Heimatland plus Zielmaerkte, so wie die Engine rechnet (seit 2026-09-27;
    *  aeltere Server liefern es nicht). */
   markets?: string[];
+  /** Heute, geplant oder beides je Land — wie die Detailansicht. */
+  market_phase?: Record<string, 'current' | 'planned' | 'both'>;
   categories: string[];
   /** Pflichten, die weder erledigt noch als nicht zutreffend markiert sind. */
   open: number;
