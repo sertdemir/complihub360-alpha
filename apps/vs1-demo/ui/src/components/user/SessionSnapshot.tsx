@@ -11,6 +11,7 @@ import { duplicateSession } from '../../api/sessions';
 import { fetchObligationStatus, setObligationStatus, type ObligationStatus, type ObligationStatusRow } from '../../api/obligations';
 import type { AnonProvider } from '../../api/search';
 import type { Priority } from '../../lib/priority';
+import { RowRoleNote } from '../results/RowRole';
 import { PLANNED_SURFACE, PriorityChip, SelectionBasisContext, chosenCopy, type RowStatusParts } from '../results/ObligationClusters';
 import { SECTION_ORDER, type SectionKey } from '../../lib/riskMapSections';
 import { USER_STAGE } from './stage';
@@ -299,6 +300,7 @@ function SectionRows({ rows, entered, offset, taskOf, statusRowOf, onSetTask, bu
                   entscheidet (Beta-Feedback EPR A2). */}
               {!(r.status && (r.status.hints.length > 0 || r.status.open.length > 0)) && r.clarify && <p data-testid="snapshot-clarify" className="mt-1 text-body-2xs text-fg-secondary">{r.clarify}</p>}
               {r.note && <p className="mt-1 text-body-2xs text-fg-secondary">{r.note}</p>}
+              <RowRoleNote rowKey={r.rowKey ?? r.title} />
             </div>
             <GeltungCell state={r.state} planned={r.planned} entered={entered} index={offset + i} />
             <div className="hidden justify-center sm:flex">

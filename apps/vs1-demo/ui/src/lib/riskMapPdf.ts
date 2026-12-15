@@ -46,6 +46,16 @@ export interface PdfSection {
 
 // i18n at the render point (results namespace). Backward compatible: without
 // a translator the canonical EN defaults render, exactly as before.
+/** "Support you asked for": die im Wizard gewaehlten Leistungen mit ihren
+ *  Laendern, Strecken und Angaben. Ein eigener Abschnitt nach den Pflichten
+ *  (Vorgabe der Mitgruenderin, 15.12.2026): das sind Wuensche des Nutzers,
+ *  keine Pflichten. Ohne gewaehlte Unterstuetzung entfaellt er. */
+export interface PdfSupport {
+  title: string;
+  sub: string;
+  areas: Array<{ name: string; lines: Array<{ label: string; value: string }> }>;
+}
+
 export type PdfTranslate = (key: string, options: { defaultValue: string; [key: string]: unknown }) => string;
 
 const fallbackT: PdfTranslate = (_key, { defaultValue, ...vars }) =>
@@ -122,6 +132,8 @@ export async function generateRiskMapPdf(opts: {
   /** Die Abschnitte der Risk Map, in ihrer Reihenfolge — der Export direkt
    *  von der Risk Map. Hat Vorrang vor `obligations`. */
   sections?: PdfSection[];
+  /** Die gewuenschte Unterstuetzung; fehlt sie oder ist sie leer, entsteht kein Abschnitt. */
+  support?: PdfSupport | null;
   /** Was geprueft wurde, als fertige Zeile (Maerkte · Bereiche) — die
    *  angemeldete Ansicht kennt sie aus der Sitzung. Hat Vorrang vor `profile`. */
   scope?: string;
@@ -384,6 +396,51 @@ export async function generateRiskMapPdf(opts: {
     }
   }
   y += 16;
+
+  // ── Support you asked for ───────────────────────────────────────────────
+  // Nach den Pflichten und sichtbar von ihnen getrennt: eigene getoente
+  // Kopfzeile, der Satz darunter sagt, dass diese Angaben keine Pflicht
+  // entscheiden.
+  const support = opts.support && opts.support.areas.some((a) => a.lines.length) ? opts.support : null;
+  if (support) {
+    const inner = W - 2 * M - 24;
+    const subLines = doc.setFont('helvetica', 'normal').setFontSize(8).splitTextToSize(pdfSafe(support.sub), inner) as string[];
+    const boxH = 30 + subLines.length * 10;
+    const labelW = 190;
+    const measured = support.areas.filter((a) => a.lines.length).map((a) => ({
+      name: pdfSafe(a.name),
+      lines: a.lines.map((l) => {
+        const label = doc.setFont('helvetica', 'normal').setFontSize(8).splitTextToSize(pdfSafe(l.label), labelW - 10) as string[];
+        const value = doc.setFont('helvetica', 'bold').setFontSize(8).splitTextToSize(pdfSafe(l.value), W - 2 * M - labelW) as string[];
+        return { label, value, h: Math.max(label.length, value.length) * 10 + 12 };
+      }),
+    }));
+    // Die Kopfzeile bleibt bei ihrer ersten Angabe.
+    ensureRoom(boxH + 16 + 18 + (measured[0]?.lines[0]?.h ?? 0));
+    doc.setFillColor(TINT).roundedRect(M, y - 10, W - 2 * M, boxH, 5, 5, 'F');
+    doc.setFont('helvetica', 'bold').setFontSize(12).setTextColor(INK);
+    doc.text(pdfSafe(support.title), M + 12, y + 7);
+    doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(PETROL_MID);
+    doc.text(subLines, M + 12, y + 19, { lineHeightFactor: 10 / 8 });
+    y += boxH + 16;
+    for (const a of measured) {
+      ensureRoom(18 + (a.lines[0]?.h ?? 0));
+      doc.setFont('helvetica', 'bold').setFontSize(7.5).setTextColor(MUTED);
+      doc.text(a.name.toUpperCase(), M, y);
+      y += 14;
+      for (const l of a.lines) {
+        ensureRoom(l.h);
+        doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(MUTED);
+        doc.text(l.label, M, y, { lineHeightFactor: 10 / 8 });
+        doc.setFont('helvetica', 'bold').setFontSize(8).setTextColor(INK);
+        doc.text(l.value, M + labelW, y, { lineHeightFactor: 10 / 8 });
+        y += l.h;
+        doc.setDrawColor(LINE).setLineWidth(0.5).line(M, y - 10, W - M, y - 10);
+      }
+      y += 8;
+    }
+    y += 8;
+  }
 
   // ── Sources ─────────────────────────────────────────────────────────────
   const found = SOURCES.filter((s) => allRows.some((o) => s.pattern.test(o.detail)));

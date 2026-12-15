@@ -373,14 +373,21 @@ function bareAnswerLabel(t: Translate, card: DomainCard | undefined, id: string,
   return null;
 }
 
-export function qAnswerLabel(t: Translate, id: string, option: string, ns = ''): string {
+/** Die Antwort allein, ohne das Thema der Frage davor — fuer Flaechen, die
+ *  den Fragetitel (und damit das Thema) schon nennen. */
+export function qAnswerText(t: Translate, id: string, option: string, ns = ''): string {
   const card = BY_ID.get(id);
   const lang = i18n.resolvedLanguage || 'en';
-  const answer = isRouteOption(option)
+  return isRouteOption(option)
     ? `${countryName(routeOf(option).from, lang)} → ${countryName(routeOf(option).to, lang)}`
     : isCountryOption(option)
     ? countryName(option.slice(1), lang)
     : bareAnswerLabel(t, card, id, option, ns) ?? t(`${ns}wizard.cards.q_${card?.copy ?? id}_${option}.title`);
+}
+
+export function qAnswerLabel(t: Translate, id: string, option: string, ns = ''): string {
+  const card = BY_ID.get(id);
+  const answer = qAnswerText(t, id, option, ns);
   if (!card?.topic) return answer;
   return t(`${ns}wizard.review.topicAnswer`, { topic: t(`${ns}wizard.cards.q_${card.topic.card}_${card.topic.option}.title`), answer });
 }

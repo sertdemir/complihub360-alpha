@@ -24,7 +24,7 @@ import { Banner } from '../components/ui/Banner';
 import { SessionSnapshot, type SnapshotRow } from '../components/user/SessionSnapshot';
 import { ObligationClusters, SelectionBasisContext, SCOPE_NOTE_IDS, chosenCopy, bestWizardQuestion, areaHints, classificationOf, statusPartsOf, type ClusterRow, type SelectionBasis } from '../components/results/ObligationClusters';
 import { RequestedSupport } from '../components/results/RequestedSupport';
-import { openDomainSteps, answeredDomainSteps, domainStepsFor } from '../components/home/wizardDomainCards';
+import { openDomainSteps, answeredDomainSteps, domainStepsFor, domainCard, qStep, selectionOfDomainAnswers } from '../components/home/wizardDomainCards';
 import { AddAreas } from '../components/results/AddAreas';
 import { bySection } from '../lib/riskMapSections';
 import type { ObligationStatus } from '../api/obligations';
@@ -36,6 +36,8 @@ import { MatchBasis, coverageLine } from '../components/user/PartnerCard';
 import { matchSummary } from '../lib/matchSummary';
 import { PartnerDrawer } from '../components/user/PartnerDrawer';
 import { loadBookingsByKey, type BookingByKey } from '../components/user/DomainProviders';
+import { pdfSupportOf } from '../lib/supportPdf';
+import { RowRoleContext, type RowRole } from '../components/results/RowRole';
 import { generateRiskMapPdf, type PdfObligation, type PdfSection } from '../lib/riskMapPdf';
 import {
   RiskMapStateHero,
@@ -942,6 +944,19 @@ export function ResultsRiskMap() {
     else navigate(`/${locale}/wizard?refine=1&step=${step}`);
   };
 
+  // Die Rollenangabe an der LUCID-Zeile (Vorgabe der Mitgruenderin,
+  // 15.12.2026): dieselbe Antwort wie im Wizard (E04) oder genau diese Frage,
+  // nie eine zweite. Die Antwort geht nicht in die Auswertung ein — aus der
+  // Rolle allein folgt keine Pflicht.
+  const roleOptions = domainCard('E04')?.options ?? [];
+  const roleValues = (domainAnswers?.E04 ?? []).filter((o) => roleOptions.includes(o));
+  const roleAsked = (searchData.query?.categories ?? []).includes('product-packaging')
+    && domainStepsFor('product-packaging', new Set([...selectionOfDomainAnswers(domainAnswers), ...domainFacts])).includes(qStep('E04'));
+  const lucidRow = clusterRows.find((r) => rowMeta.get(r)?.obligationId === 'prod-epr' && /\bDE\b/.test(r.market));
+  const rowRole: RowRole | null = lucidRow && (roleValues.length > 0 || roleAsked)
+    ? { rowKey: lucidRow.rowKey ?? lucidRow.title, values: roleValues, onEdit: roleAsked ? () => answerQuestion(qStep('E04')) : undefined }
+    : null;
+
   // "Leistung nennen" im Kopf der Anbieter (Zustand `open`): zur ersten
   // offenen Fachfrage, sonst zur Leistungsfrage des ersten gewaehlten Bereichs.
   const clarifyNeed = () => {
@@ -1082,6 +1097,8 @@ export function ResultsRiskMap() {
       ] : stats.map((s2, i) => ({ value: s2.value, label: statLabel(i, s2) })),
       statusHeading: tasks ? t('snapshot.col.status') : undefined,
       sections: pdfSections(tasks),
+      // Die gewuenschte Unterstuetzung als eigener Abschnitt nach den Pflichten.
+      support: await pdfSupportOf(searchData.query),
     });
   };
 
@@ -1108,7 +1125,7 @@ export function ResultsRiskMap() {
     // "US" (Beta-Befund EPR).
     const metaLine = riskMapScopeLine(searchData.assessment, session?.country ?? profile?.country ?? '', session?.categories?.length ?? profile?.categories?.length ?? 0, t);
     return (
-      <SelectionBasisContext.Provider value={basis}><SessionSnapshot
+      <RowRoleContext.Provider value={rowRole}><SelectionBasisContext.Provider value={basis}><SessionSnapshot
         rows={snapshotRows}
         // H3 (01.10.2026): kein Markt geprueft → keine Anbieter-Karten mit
         // "Does not cover your market", sondern der abgenommene Zustand.
@@ -1208,7 +1225,7 @@ export function ResultsRiskMap() {
             onSaved={() => setReloadKey((k) => k + 1)}
           />
         ) : null}
-      /></SelectionBasisContext.Provider>
+      /></SelectionBasisContext.Provider></RowRoleContext.Provider>
     );
   }
 
@@ -1444,7 +1461,7 @@ export function ResultsRiskMap() {
           <StorageLocations storage={searchData.assessment?.storage} />
           <RowAnswersContext.Provider value={{ inputs: (searchData.query?.details?.ruleInputs ?? {}) as Record<string, string>, save: saveRowAnswer, firstRowFor: firstRowsFor(clusterRows) }}>
             <RouteQuestions route={searchData.assessment?.vat?.route} />
-            <SelectionBasisContext.Provider value={basis}><ObligationClusters rows={clusterRows} /></SelectionBasisContext.Provider>
+            <RowRoleContext.Provider value={rowRole}><SelectionBasisContext.Provider value={basis}><ObligationClusters rows={clusterRows} /></SelectionBasisContext.Provider></RowRoleContext.Provider>
           </RowAnswersContext.Provider>
           {addableAreas.length > 0 && <div className="mt-4"><AddAreas areas={addableAreas} onAdd={addArea} basis={basis} /></div>}
           {/* Am Ende der Risk Map: das bestehende Geschaeft ist ein Angebot, keine
