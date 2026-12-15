@@ -448,6 +448,25 @@ describe('isolierter Testmodus: vorbereitete Zuordnungen (Fachpruefung, 12.12.20
         expect(lone.not_listed).toEqual([{ area: 'legal-advisory', card: 'J06', options: ['other_agreements'] }]);
     });
 
+    it('Zoll: Anmeldung und Vertretung tragen ihr Land getrennt', () => {
+        const base = { G01: ['customs_clearance'], GX_clearance: ['customs_declarations', 'customs_representation'] };
+        const of = (answers: Record<string, string[]>) => requestedServices(['logistics-customs'], answers, PREP)
+            .map((a) => [a.option, a.countries ?? null, a.country_open ?? false]);
+        // Ausfuhranmeldung in DE, Vertretung bei der Einfuhr im UK.
+        expect(of({ ...base, GX_declaration_direction: ['export'], GL_declarations_export: ['@DE'], GL_customs_representation: ['@UK'] }))
+            .toEqual([['customs_declarations', ['DE'], false], ['customs_representation', ['UK'], false]]);
+        // Ausfuhr und Einfuhr zusammen sind die Laender der Anmeldung.
+        expect(of({ ...base, GL_declarations_export: ['@DE'], GL_declarations_import: ['@UK'], GL_customs_representation: ['same_countries'] }))
+            .toEqual([['customs_declarations', ['DE', 'UK'], false], ['customs_representation', ['DE', 'UK'], false]]);
+        // Nichts wird uebernommen: ohne eigenes Land bleibt die Vertretung offen.
+        expect(of({ ...base, GL_declarations_export: ['@DE'], GL_customs_representation: ['not_sure'] }))
+            .toEqual([['customs_declarations', ['DE'], false], ['customs_representation', null, true]]);
+        // Keine Ableitung aus einer Versandstrecke.
+        expect(of({ ...base, G02_parcel: ['@DE>UK'] })).toEqual([['customs_declarations', null, true], ['customs_representation', null, true]]);
+        // Aeltere Anfrage: nur die gemeinsame Laenderfrage ist beantwortet.
+        expect(of({ ...base, GL_customs_clearance: ['@DE'] })).toEqual([['customs_declarations', ['DE'], false], ['customs_representation', ['DE'], false]]);
+    });
+
     it('"Both": nur Registered Agent ergibt einen Teiltreffer, nie einen vollstaendigen', () => {
         const answers = {
             C01: ['company_filings_and_ongoing_support'], C10: ['registered_address_or_agent_services'], C13: ['both'],

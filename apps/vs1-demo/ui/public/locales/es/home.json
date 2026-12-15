@@ -740,6 +740,18 @@
       "q_E12": {
         "title": "¿De qué productos eléctricos o electrónicos se trata?",
         "subtitle": "EPR y envases. Selección múltiple."
+      },
+      "q_GX_declaration_direction": {
+        "title": "¿Para qué sentido necesita declaraciones aduaneras?",
+        "subtitle": "Logística y aduanas. Selección múltiple. La exportación y la importación se registran por separado. No lo deducimos de una ruta de envío."
+      },
+      "q_E13": {
+        "title": "¿Qué materiales de envase intervienen?",
+        "subtitle": "EPR y envases. Selección múltiple. Lo preguntamos porque las cantidades y las tasas se calculan por material."
+      },
+      "q_E04": {
+        "title": "¿Cuál es su relación con estos productos?",
+        "subtitle": "EPR y envases. Selección múltiple. Sus respuestas describen lo que usted hace. No deciden qué función se aplica en un país; adquirir productos en otro país no le convierte por sí solo en importador."
       }
     },
     "cards": {
@@ -2685,6 +2697,54 @@
       },
       "q_J14_not_sure": {
         "title": "No lo sé con certeza en ninguno de los dos casos"
+      },
+      "q_GX_declaration_direction_export": {
+        "title": "Declaraciones de exportación"
+      },
+      "q_GX_declaration_direction_import": {
+        "title": "Declaraciones de importación"
+      },
+      "q_GX_declaration_direction_not_sure": {
+        "title": "No lo sé con certeza"
+      },
+      "q_GL_same_countries": {
+        "title": "Los mismos países que para las declaraciones aduaneras"
+      },
+      "q_E13_paper_cardboard": {
+        "title": "Papel / cartón"
+      },
+      "q_E13_plastic": {
+        "title": "Plástico"
+      },
+      "q_E13_glass": {
+        "title": "Vidrio"
+      },
+      "q_E13_metal": {
+        "title": "Metal"
+      },
+      "q_E13_wood": {
+        "title": "Madera"
+      },
+      "q_E13_other_materials": {
+        "title": "Otros materiales"
+      },
+      "q_E13_not_sure": {
+        "title": "No lo sé con certeza"
+      },
+      "q_E04_sell_other_brands": {
+        "title": "Vender otras marcas"
+      },
+      "q_E04_sell_under_our_own_brand": {
+        "title": "Vender con marca propia"
+      },
+      "q_E04_manufacture_products": {
+        "title": "Fabricar productos"
+      },
+      "q_E04_source_products_from_another_country": {
+        "title": "Adquirir productos en otro país"
+      },
+      "q_E04_not_sure": {
+        "title": "No lo sé con certeza"
       }
     },
     "footer": {

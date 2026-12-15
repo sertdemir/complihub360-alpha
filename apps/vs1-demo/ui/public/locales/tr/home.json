@@ -740,6 +740,18 @@
       "q_E12": {
         "title": "Hangi elektrikli veya elektronik ürünler söz konusu?",
         "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz."
+      },
+      "q_GX_declaration_direction": {
+        "title": "Gümrük beyannamelerine hangi yön için ihtiyacınız var?",
+        "subtitle": "Lojistik ve Gümrük. Birden fazla seçebilirsiniz. İhracat ve ithalat ayrı ayrı kaydedilir. Bunu bir sevkiyat güzergâhından çıkarmıyoruz."
+      },
+      "q_E13": {
+        "title": "Hangi ambalaj malzemeleri söz konusu?",
+        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Miktarlar ve ücretler malzemeye göre hesaplandığı için soruyoruz."
+      },
+      "q_E04": {
+        "title": "Bu ürünlerle ilişkiniz nedir?",
+        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Yanıtlarınız ne yaptığınızı anlatır. Bir ülkede hangi rolün geçerli olduğunu belirlemez; ürünleri başka bir ülkeden temin etmek sizi tek başına ithalatçı yapmaz."
       }
     },
     "cards": {
@@ -2685,6 +2697,54 @@
       },
       "q_J14_not_sure": {
         "title": "İkisinden de emin değilim"
+      },
+      "q_GX_declaration_direction_export": {
+        "title": "İhracat beyannameleri"
+      },
+      "q_GX_declaration_direction_import": {
+        "title": "İthalat beyannameleri"
+      },
+      "q_GX_declaration_direction_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_GL_same_countries": {
+        "title": "Gümrük beyannameleriyle aynı ülkeler"
+      },
+      "q_E13_paper_cardboard": {
+        "title": "Kâğıt / karton"
+      },
+      "q_E13_plastic": {
+        "title": "Plastik"
+      },
+      "q_E13_glass": {
+        "title": "Cam"
+      },
+      "q_E13_metal": {
+        "title": "Metal"
+      },
+      "q_E13_wood": {
+        "title": "Ahşap"
+      },
+      "q_E13_other_materials": {
+        "title": "Diğer malzemeler"
+      },
+      "q_E13_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_E04_sell_other_brands": {
+        "title": "Başka markaları satmak"
+      },
+      "q_E04_sell_under_our_own_brand": {
+        "title": "Kendi markamızla satmak"
+      },
+      "q_E04_manufacture_products": {
+        "title": "Ürün üretmek"
+      },
+      "q_E04_source_products_from_another_country": {
+        "title": "Ürünleri başka bir ülkeden temin etmek"
+      },
+      "q_E04_not_sure": {
+        "title": "Emin değilim"
       }
     },
     "footer": {

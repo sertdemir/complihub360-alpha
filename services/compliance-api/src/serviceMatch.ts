@@ -174,6 +174,21 @@ const ownCountry = (answers: Answers, card: string): Pick<ServiceAsk, 'countries
   const countries = countriesOf(answers, card);
   return countries.length ? { countries } : { country_open: true as const };
 };
+/** Land je Zollleistung (Fachpruefung, 15.12.2026): Anmeldung und Vertretung
+ *  tragen ihr Land getrennt; bei der Anmeldung zaehlen die Laender fuer
+ *  Ausfuhr und Einfuhr. "Gleiche Laender" bei der Vertretung meint die der
+ *  Anmeldung. Nichts kommt aus einer Versandstrecke. Aeltere Anfragen kennen
+ *  nur die gemeinsame Laenderfrage — sie gilt, solange die neue fehlt. */
+const DECLARATION_COUNTRY_CARDS = ['GL_declarations_export', 'GL_declarations_import', 'GL_customs_declarations'];
+function clearanceCountry(answers: Answers, kind: string): Pick<ServiceAsk, 'countries' | 'country_open'> {
+  const of = (cards: string[]) => [...new Set(cards.flatMap((c) => countriesOf(answers, c)))];
+  const has = (cards: string[]) => cards.some((c) => optionsOf(answers, c).length > 0);
+  const declarations = of(DECLARATION_COUNTRY_CARDS);
+  const own = kind === 'customs_declarations' ? DECLARATION_COUNTRY_CARDS : ['GL_customs_representation'];
+  let countries = kind === 'customs_representation' && optionsOf(answers, 'GL_customs_representation').includes('same_countries') ? declarations : of(own);
+  if (!countries.length && !has(own)) countries = countriesOf(answers, 'GL_customs_clearance');
+  return countries.length ? { countries } : { country_open: true as const };
+}
 const namedOptions = (answers: Answers, card: string) => optionsOf(answers, card).filter((o) => !NO_SERVICE.has(o));
 
 /** Testmodus: loest eine Antwort der Leistungskarte ueber ihre Folgeantworten
@@ -229,7 +244,7 @@ function preparedAsks(area: string, card: string, option: string, answers: Answe
   if (area === 'logistics-customs' && option === 'customs_clearance') {
     // Anmeldung und Vertretung sind zwei Leistungen; ohne Folgeantwort keine.
     const kinds = namedOptions(answers, 'GX_clearance');
-    return kinds.length ? kinds.map((o) => ({ area, card: 'GX_clearance', option: o, code: PREPARED_CLEARANCE[o] ?? null, ...ownCountry(answers, 'GL_customs_clearance') })) : null;
+    return kinds.length ? kinds.map((o) => ({ area, card: 'GX_clearance', option: o, code: PREPARED_CLEARANCE[o] ?? null, ...clearanceCountry(answers, o) })) : null;
   }
   return null;
 }

@@ -740,6 +740,18 @@
       "q_E12": {
         "title": "Um welche Elektro- oder Elektronikprodukte geht es?",
         "subtitle": "EPR & Verpackung. Mehrfachauswahl."
+      },
+      "q_GX_declaration_direction": {
+        "title": "Für welche Richtung brauchen Sie Zollanmeldungen?",
+        "subtitle": "Logistik & Zoll. Mehrfachauswahl. Ausfuhr und Einfuhr werden getrennt erfasst. Aus einer Versandstrecke leiten wir das nicht ab."
+      },
+      "q_E13": {
+        "title": "Um welche Verpackungsmaterialien geht es?",
+        "subtitle": "EPR & Verpackung. Mehrfachauswahl. Wir fragen danach, weil Mengen und Gebühren je Material berechnet werden."
+      },
+      "q_E04": {
+        "title": "Wie haben Sie mit diesen Produkten zu tun?",
+        "subtitle": "EPR & Verpackung. Mehrfachauswahl. Ihre Antworten beschreiben, was Sie tun. Welche Rolle in einem Land gilt, entscheiden sie nicht; der Bezug von Produkten aus einem anderen Land macht Sie allein noch nicht zum Importeur."
       }
     },
     "cards": {
@@ -2685,6 +2697,54 @@
       },
       "q_J14_not_sure": {
         "title": "Bei beidem nicht sicher"
+      },
+      "q_GX_declaration_direction_export": {
+        "title": "Ausfuhranmeldungen"
+      },
+      "q_GX_declaration_direction_import": {
+        "title": "Einfuhranmeldungen"
+      },
+      "q_GX_declaration_direction_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_GL_same_countries": {
+        "title": "Gleiche Länder wie bei den Zollanmeldungen"
+      },
+      "q_E13_paper_cardboard": {
+        "title": "Papier / Karton"
+      },
+      "q_E13_plastic": {
+        "title": "Kunststoff"
+      },
+      "q_E13_glass": {
+        "title": "Glas"
+      },
+      "q_E13_metal": {
+        "title": "Metall"
+      },
+      "q_E13_wood": {
+        "title": "Holz"
+      },
+      "q_E13_other_materials": {
+        "title": "Andere Materialien"
+      },
+      "q_E13_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_E04_sell_other_brands": {
+        "title": "Andere Marken verkaufen"
+      },
+      "q_E04_sell_under_our_own_brand": {
+        "title": "Unter eigener Marke verkaufen"
+      },
+      "q_E04_manufacture_products": {
+        "title": "Produkte herstellen"
+      },
+      "q_E04_source_products_from_another_country": {
+        "title": "Produkte aus einem anderen Land beziehen"
+      },
+      "q_E04_not_sure": {
+        "title": "Nicht sicher"
       }
     },
     "footer": {

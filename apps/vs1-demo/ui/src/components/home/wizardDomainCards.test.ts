@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { DOMAIN_CARDS, answeredDomainSteps, conditionsOf, domainStepsFor, openDomainSteps, qAnswerId, qAnswerLabel, qTitle, selectionOfDomainAnswers } from './wizardDomainCards';
+import { DOMAIN_CARDS, offeredOptions, answeredDomainSteps, conditionsOf, domainStepsFor, openDomainSteps, qAnswerId, qAnswerLabel, qTitle, selectionOfDomainAnswers } from './wizardDomainCards';
 import { applyQCountries, buildProfile, flowFor, pagesFor, qCountryExtras, qRoutes, selectionFromProfile, stepDefFor, toggleStepAnswer } from './AnimatedWizard';
 
 const bank = JSON.parse(readFileSync(resolve(__dirname, '../../../../../../docs/wizard/CompliHub360_Wizard_Question_Bank_v1.0_2026-10-20.json'), 'utf8')) as {
@@ -18,7 +18,7 @@ describe('domain cards · Question Bank v1.0', () => {
     for (const c of DOMAIN_CARDS) {
       // Land je Logistikleistung: nicht in der Question Bank v1.0, von der
       // Fachpruefung am 12.12.2026 vorgegeben.
-      if (c.copy === 'GL') { expect([c.area, c.countries, c.topic?.card === 'G01' || c.topic?.card === 'G06']).toEqual(['logistics-customs', true, true]); continue; }
+      if (c.copy === 'GL') { expect([c.area, c.countries, c.topic?.card === 'G01' || c.topic?.card === 'G06' || c.topic?.card === 'GX_clearance' || c.topic?.card === 'GX_declaration_direction']).toEqual(['logistics-customs', true, true]); continue; }
       // Zusatzfragen der Fachpruefung (12.12.2026) stehen nicht in der Question Bank.
       if (c.extra) { expect(bankCard(c.id), c.id).toBeFalsy(); continue; }
       const b = bankCard(c.copy ?? c.id);
@@ -36,7 +36,8 @@ describe('domain cards · Question Bank v1.0', () => {
 
   it('keeps the number and order of answers (R02 opens "More product types")', () => {
     for (const c of DOMAIN_CARDS) {
-      if (c.copy === 'GL') { expect(c.options).toEqual(['not_sure']); continue; }
+      // Zollvertretung bietet neben der Anmeldung "Gleiche Laender uebernehmen" an.
+      if (c.copy === 'GL') { expect(c.options).toEqual(c.id === 'GL_customs_representation' ? ['same_countries', 'not_sure'] : ['not_sure']); continue; }
       if (c.extra) { expect(c.options, c.id).toContain('not_sure'); continue; }
       // J03: Beratung, Pruefung, Neuerstellung und Aenderung sind getrennt (Fachpruefung, 12.12.2026).
       if (c.copy === 'J03') { expect(c.options.length, c.id).toBeLessThanOrEqual(9); continue; }
@@ -123,7 +124,7 @@ describe('domain cards · which questions are asked', () => {
   });
 
   it('warehousing and customs are asked separately (G06 only with warehousing)', () => {
-    expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'customs_clearance')]))).toEqual(['q_G01', 'q_G03', 'q_GL_customs_clearance', 'q_GX_clearance']);
+    expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'customs_clearance')]))).toEqual(['q_G01', 'q_G03', 'q_GX_clearance']);
     expect(domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'warehousing_fulfillment')]))).toEqual(['q_G01', 'q_G06', 'q_G07', 'q_G08']);
   });
 
@@ -538,5 +539,57 @@ describe('Antworten in der Zusammenfassung sind beschriftet', () => {
 
   it('eine sprechende Antwort bleibt unveraendert', () => {
     expect(qAnswerLabel(t, 'M05', 'email')).toBe('wizard.cards.q_M05_email.title');
+  });
+});
+
+// ─── Antworten der Fachpruefung vom 15.12.2026: E13, G09, E04 ───────────────
+describe('E13, E04 und das Land je Zollleistung', () => {
+  const epr = (sel: string[]) => domainStepsFor('product-packaging', new Set(sel));
+  const log = (sel: string[]) => domainStepsFor('logistics-customs', new Set([qAnswerId('G01', 'customs_clearance'), ...sel]));
+
+  it('E13 erscheint bei "Calculate quantities or fees" — nicht bei einer reinen Registrierung', () => {
+    expect(epr([qAnswerId('E06', 'reporting_and_fees'), qAnswerId('E09', 'calculate_quantities_or_fees')])).toContain('q_E13');
+    expect(epr([qAnswerId('E06', 'reporting_and_fees'), qAnswerId('E09', 'upcoming_reporting')])).not.toContain('q_E13');
+    expect(epr([qAnswerId('E06', 'register_update_or_close'), qAnswerId('E08', 'start_or_complete_a_registration'), qAnswerId('EX_registration', 'packaging')])).not.toContain('q_E13');
+  });
+
+  it('E04 fragt die Rolle bei einer konkreten Leistung, mit mehreren Antworten und "Not sure"', () => {
+    expect(epr([qAnswerId('E06', 'reporting_and_fees')])).toContain('q_E04');
+    expect(epr([qAnswerId('E06', 'not_sure')])).not.toContain('q_E04');
+    const card = DOMAIN_CARDS.find((c) => c.id === 'E04')!;
+    expect([card.single, card.exclusive]).toEqual([false, ['not_sure']]);
+  });
+
+  it('Zoll: Anmeldung und Vertretung fragen ihr Land getrennt, Ausfuhr und Einfuhr fuer sich', () => {
+    const both = log([qAnswerId('GX_clearance', 'customs_declarations'), qAnswerId('GX_clearance', 'customs_representation'),
+      qAnswerId('GX_declaration_direction', 'export')]);
+    expect(both).toEqual(['q_G01', 'q_G03', 'q_GX_clearance', 'q_GX_declaration_direction', 'q_GL_declarations_export', 'q_GL_customs_representation']);
+    const twoWays = log([qAnswerId('GX_clearance', 'customs_declarations'), qAnswerId('GX_declaration_direction', 'export'), qAnswerId('GX_declaration_direction', 'import')]);
+    expect(twoWays).toContain('q_GL_declarations_export');
+    expect(twoWays).toContain('q_GL_declarations_import');
+    expect(twoWays).not.toContain('q_GL_customs_representation');
+    // Richtung offen: ein Land fuer die Anmeldung, ohne Richtung zu unterstellen.
+    expect(log([qAnswerId('GX_clearance', 'customs_declarations'), qAnswerId('GX_declaration_direction', 'not_sure')])).toContain('q_GL_customs_declarations');
+    // Leistung selbst offen: die gemeinsame Laenderfrage bleibt.
+    expect(log([qAnswerId('GX_clearance', 'not_sure')])).toEqual(['q_G01', 'q_G03', 'q_GX_clearance', 'q_GL_customs_clearance']);
+  });
+
+  it('"Gleiche Laender uebernehmen" gibt es nur neben der Zollanmeldung', () => {
+    const card = DOMAIN_CARDS.find((c) => c.id === 'GL_customs_representation')!;
+    expect(offeredOptions(card, new Set([qAnswerId('GX_clearance', 'customs_representation')]))).toEqual(['not_sure']);
+    expect(offeredOptions(card, new Set([qAnswerId('GX_clearance', 'customs_representation'), qAnswerId('GX_clearance', 'customs_declarations')]))).toEqual(['same_countries', 'not_sure']);
+    // Die Antwort schliesst eigene Laender aus und laesst sich wieder abwaehlen.
+    expect(card.exclusive).toContain('same_countries');
+  });
+
+  it('die neuen Karten tragen Texte in allen vier Sprachen', () => {
+    for (const lang of ['en', 'de', 'es', 'tr']) {
+      const w = JSON.parse(readFileSync(resolve(__dirname, `../../../public/locales/${lang}/home.json`), 'utf8')).wizard;
+      for (const id of ['E04', 'E13', 'GX_declaration_direction']) {
+        expect(w.steps[`q_${id}`].title, `${lang} ${id}`).toBeTruthy();
+        for (const o of DOMAIN_CARDS.find((c) => c.id === id)!.options) expect(w.cards[`q_${id}_${o}`]?.title, `${lang} ${id} ${o}`).toBeTruthy();
+      }
+      expect(w.cards.q_GL_same_countries?.title, lang).toBeTruthy();
+    }
   });
 });

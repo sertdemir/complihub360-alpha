@@ -36,7 +36,7 @@ import { isKnownCountry, storageQuestionsFor, vatQuestionsFor, STORAGE_RULES } f
 import { isTestAccount, rulePreviewEnabled } from '../../lib/rulePreview';
 import { useAuthStore } from '../../store/useAuthStore';
 import { track } from '../../lib/analytics';
-import { domainCard, domainStepsFor, isQStep, isRouteOption, qAnswerId, qAnswerLabel, qCopyId, qStep, qTitle, routeOf, selectionOfDomainAnswers, type QStep } from './wizardDomainCards';
+import { domainCard, domainStepsFor, isQStep, offeredOptions, isRouteOption, qAnswerId, qAnswerLabel, qCopyId, qStep, qTitle, routeOf, selectionOfDomainAnswers, type QStep } from './wizardDomainCards';
 import { RouteEditor } from './RouteEditor';
 
 // ─── AnimatedWizard — auto-playing hero key-visual ───────────────────────────
@@ -591,7 +591,7 @@ function domainStep(k: QStep, marketCodes: string[] = [], selected: ReadonlySet<
     key: k,
     cards: [
       ...(card.countries ? [...marketCodes.map((c) => ({ id: `${k}:@${c}`, key: 'qMarket' })), { id: `${k}:Others`, key: 'others' }] : []),
-      ...card.options.map((o) => ({ id: qAnswerId(card.id, o), key: `q_${card.copy ?? card.id}_${o}` })),
+      ...offeredOptions(card, selected).map((o) => ({ id: qAnswerId(card.id, o), key: `q_${card.copy ?? card.id}_${o}` })),
     ],
     picks: [],
     footerKey: 'next',
