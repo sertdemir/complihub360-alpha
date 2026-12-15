@@ -17,6 +17,7 @@ import { fetchSessions, patchSession, type SessionRowData } from '../../api/sess
 import { fetchDashboard, type DashboardData } from '../../api/dashboard';
 import type { SearchProfile } from '../../components/wizard/WizardContext';
 import { generateRiskMapPdf } from '../../lib/riskMapPdf';
+import { pdfSupportOf } from '../../lib/supportPdf';
 import { liveObligations, riskMapStats, riskMapRows, riskMapScopeLine } from '../ResultsRiskMap';
 import { fetchObligationStatus, type ObligationStatus } from '../../api/obligations';
 import { lawsOf, runSearch } from '../../api/search';
@@ -223,6 +224,7 @@ export function SessionsPage() {
         ],
         statusHeading: tasks ? tResults('snapshot.col.status') : undefined,
         sections: map.pdfSections(tasks),
+        support: await pdfSupportOf(r.profile as SearchProfile),
       });
       setExportNote(null);
     } catch {

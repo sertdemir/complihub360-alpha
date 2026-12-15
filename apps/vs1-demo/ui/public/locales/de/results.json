@@ -967,5 +967,11 @@
     "nextAnswers": "Ergänzen Sie diese Angabe in Ihren Antworten. Danach ordnen wir die Zeile neu ein.",
     "nextHint": "Diese Angabe fragen wir noch nicht ab. Die verlinkten amtlichen Seiten sind der Ausgangspunkt, um das je Bundesstaat zu klären."
   },
-  "stateSources": "Beispiele amtlicher Seiten einzelner Bundesstaaten (keine vollständige Liste):"
+  "stateSources": "Beispiele amtlicher Seiten einzelner Bundesstaaten (keine vollständige Liste):",
+  "rowRole": {
+    "label": "Ihr Umgang mit diesen Produkten",
+    "change": "Ändern",
+    "ask": "Angeben, wie Sie mit diesen Produkten zu tun haben",
+    "note": "Ihre Antwort beschreibt, was Sie tun. Ob diese Registrierung für Sie gilt, entscheidet sie allein nicht."
+  }
 }

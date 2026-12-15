@@ -967,5 +967,11 @@
     "nextAnswers": "Bu bilgiyi yanıtlarınıza ekleyin. Ardından satırı yeniden değerlendiririz.",
     "nextHint": "Bu bilgiyi henüz sormuyoruz. Bağlantısı verilen resmî sayfalar, konuyu eyalet eyalet netleştirmek için başlangıç noktasıdır."
   },
-  "stateSources": "Eyaletlerin resmî sayfalarından örnekler (tam liste değildir):"
+  "stateSources": "Eyaletlerin resmî sayfalarından örnekler (tam liste değildir):",
+  "rowRole": {
+    "label": "Bu ürünlerle ilişkiniz",
+    "change": "Değiştir",
+    "ask": "Bu ürünlerle ilişkinizi belirtin",
+    "note": "Yanıtınız ne yaptığınızı açıklar. Bu kaydın sizin için geçerli olup olmadığına tek başına karar vermez."
+  }
 }

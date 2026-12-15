@@ -967,5 +967,11 @@
     "nextAnswers": "Add this detail to your answers. We then re-assess the row.",
     "nextHint": "We do not ask for this detail yet. The linked official pages are the starting point for clarifying it state by state."
   },
-  "stateSources": "Examples of official state pages (not a complete list):"
+  "stateSources": "Examples of official state pages (not a complete list):",
+  "rowRole": {
+    "label": "How you deal with these products",
+    "change": "Change",
+    "ask": "Tell us how you deal with these products",
+    "note": "Your answer describes what you do. On its own, it does not decide whether this registration applies to you."
+  }
 }

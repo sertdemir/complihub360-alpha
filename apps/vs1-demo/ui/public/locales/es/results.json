@@ -967,5 +967,11 @@
     "nextAnswers": "Añada este dato a sus respuestas. Después volvemos a evaluar la fila.",
     "nextHint": "Todavía no preguntamos este dato. Las páginas oficiales enlazadas son el punto de partida para aclararlo estado por estado."
   },
-  "stateSources": "Ejemplos de páginas oficiales de los estados (lista no exhaustiva):"
+  "stateSources": "Ejemplos de páginas oficiales de los estados (lista no exhaustiva):",
+  "rowRole": {
+    "label": "Su relación con estos productos",
+    "change": "Cambiar",
+    "ask": "Indicar cuál es su relación con estos productos",
+    "note": "Su respuesta describe lo que usted hace. Por sí sola no decide si este registro se le aplica."
+  }
 }

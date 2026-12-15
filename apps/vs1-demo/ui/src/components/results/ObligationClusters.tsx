@@ -6,6 +6,7 @@ import { DisclosureCard } from './DisclosureCard';
 import { PRIORITY_EN, priorityOf } from '../../lib/priority';
 import { bySection, type SectionKey } from '../../lib/riskMapSections';
 import { RowQuestions } from './RowQuestions';
+import { RowRoleNote } from './RowRole';
 
 // ─── Risk Map · Pflichten nach Abschnitt ─────────────────────────────────────
 // Bis 06.12.2026 drei Cards nach Beleg (Canvas-Wahl 1C · 2B · 3C · 4A · 5B vom
@@ -273,6 +274,7 @@ function Row({ row }: { row: ClusterRow }) {
         </button>
         {why && <WhyPanel row={row} id={whyId} />}
         <RowQuestions row={row} />
+        <RowRoleNote rowKey={row.rowKey ?? row.title} />
       </span>
       <span className="col-start-1 row-start-3 border-t border-stroke-subtle pt-2.5 text-body-sm text-fg-secondary lg:col-start-auto lg:row-start-auto lg:border-0 lg:pt-0">{row.market}</span>
       <span className="col-start-2 row-start-3 border-t border-stroke-subtle pt-2.5 text-right lg:col-start-auto lg:row-start-auto lg:border-0 lg:pt-0 lg:text-left">
