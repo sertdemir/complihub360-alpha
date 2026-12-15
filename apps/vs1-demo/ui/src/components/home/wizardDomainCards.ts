@@ -73,6 +73,9 @@ export type DomainCard = {
   countries?: true;
   /** Streckenfrage: Antworten sind gerichtete Paare (`@DE>UK`). */
   routes?: true;
+  /** Beschriftung der Paar-Eingabe, wenn die Paare keine Versandstrecken sind
+   *  (home: wizard.<routeCopy>). Ohne Angabe: `route`. */
+  routeCopy?: 'docRoute';
   /** Zusatzfrage ausserhalb der Question Bank (Vorgabe der Fachpruefung). */
   extra?: true;
   /** Laenderfrage, die nur die bei dieser Karte gewaehlten Laender anbietet
@@ -125,6 +128,12 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   // ist, wird gefragt und nie aus den Produktangaben abgeleitet; Ruecknahme
   // und Recycling sind getrennt.
   { id: 'EX_registration', area: 'product-packaging', single: false, options: ['packaging', 'weee', 'batteries', 'other', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E08', any: ['start_or_complete_a_registration', 'update_a_registration', 'close_a_registration'] }, extra: true },
+  // E11/E12 (Question Bank): nur bei ausdruecklich gewaehlter Batterie- bzw.
+  // WEEE-Registrierung. Die Antworten beschreiben das Anliegen in Alltags-
+  // begriffen; sie ordnen keine Rechtskategorie zu und aendern das Matching
+  // nicht, solange Anbieterdaten dazu fehlen (Fachpruefung, 10.12.2026).
+  { id: 'E11', area: 'product-packaging', single: false, options: ['phones_laptops_or_everyday_products', 'e_bikes_or_scooters', 'electric_or_hybrid_vehicles', 'vehicle_starting_or_ignition', 'industrial_equipment_or_energy_storage', 'other_uses', 'not_sure'], exclusive: ['not_sure'], when: { card: 'EX_registration', any: ['batteries'] } },
+  { id: 'E12', area: 'product-packaging', single: false, options: ['phones_computers_accessories', 'home_appliances', 'lighting', 'tools_or_industrial_equipment', 'toys_or_leisure_products', 'medical_or_specialist_equipment', 'other_products', 'not_sure'], exclusive: ['not_sure'], when: { card: 'EX_registration', any: ['weee'] } },
   { id: 'E09', area: 'product-packaging', single: false, options: ['upcoming_reporting', 'overdue_reporting', 'correct_past_reporting', 'calculate_quantities_or_fees', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['reporting_and_fees'] } },
   { id: 'E10', area: 'product-packaging', single: false, options: ['registration', 'reporting', 'fees_or_penalties', 'take_back_or_recycling', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['notice_or_existing_issue'] } },
   { id: 'EX_take_back', area: 'product-packaging', single: false, options: ['take_back', 'recycling', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['take_back_or_recycling'] }, extra: true },
@@ -235,6 +244,11 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   { id: 'J01', area: 'legal-advisory', single: false, options: ['trademarks_and_intellectual_property', 'contracts_and_agreements', 'employment_workplace', 'business_disputes_or_claims', 'company_transactions_or_ownership', 'commercial_property_or_leases', 'regulatory_advice_or_authority_notices', 'notary_services_and_document_authentication', 'not_sure'], exclusive: ['not_sure'], when: null },
   { id: 'J04', area: 'legal-advisory', single: false, options: ['trademarks_names_logos_or_brands', 'patents_inventions', 'design_rights_product_appearance', 'copyright_content_or_software', 'trade_secrets_confidential_know_how', 'other_intellectual_property', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['trademarks_and_intellectual_property'] } },
   { id: 'J03_trademarks_and_intellectual_property', area: 'legal-advisory', single: false, options: ['advice', 'review', 'create_new_documents', 'update_existing_documents', 'applications_or_registrations', 'help_with_a_dispute_or', 'ongoing_legal_support', 'change_provider_take_over_existing', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['trademarks_and_intellectual_property'] }, copy: 'J03', topic: { card: 'J01', option: 'trademarks_and_intellectual_property' } },
+  // J05 (Question Bank): Stand der Anmeldung oder des Rechts, nur wenn bei
+  // Marken & IP "Applications or registrations" gewaehlt ist. Die Auswahl je
+  // Recht und Land ("Different stages" als eigene Zeilen) ist noch nicht
+  // gebaut: die Antwort bleibt eine Angabe fuer das ganze Anliegen.
+  { id: 'J05', area: 'legal-advisory', single: true, options: ['new_application', 'application_in_progress', 'existing_registration_or_granted_right', 'different_stages', 'not_sure'], exclusive: [], when: { card: 'J03_trademarks_and_intellectual_property', any: ['applications_or_registrations'] } },
   { id: 'J02_trademarks_and_intellectual_property', area: 'legal-advisory', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['trademarks_and_intellectual_property'] }, countries: true, copy: 'J02', topic: { card: 'J01', option: 'trademarks_and_intellectual_property' } },
   { id: 'J06', area: 'legal-advisory', single: false, options: ['customer_or_supplier', 'employment_or_contractor', 'distribution_agency_or_franchise', 'confidentiality_or_intellectual_property', 'company_ownership_or_investment', 'website_or_app_terms', 'other_agreements', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['contracts_and_agreements'] } },
   // Vertraege: die Taetigkeit wird je gewaehlter Vertragsart gefragt (Vorgabe der
@@ -267,6 +281,11 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   { id: 'J03_regulatory_advice_or_authority_notices', area: 'legal-advisory', single: false, options: ['advice', 'review', 'create_new_documents', 'update_existing_documents', 'applications_or_registrations', 'help_with_a_dispute_or', 'ongoing_legal_support', 'change_provider_take_over_existing', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['regulatory_advice_or_authority_notices'] }, copy: 'J03', topic: { card: 'J01', option: 'regulatory_advice_or_authority_notices' } },
   { id: 'J02_regulatory_advice_or_authority_notices', area: 'legal-advisory', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['regulatory_advice_or_authority_notices'] }, countries: true, copy: 'J02', topic: { card: 'J01', option: 'regulatory_advice_or_authority_notices' } },
   { id: 'J13', area: 'legal-advisory', single: false, options: ['notarize_signatures_or_documents', 'certify_copies', 'notarial_deeds_or_transactions', 'apostille_or_legalization_support', 'not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['notary_services_and_document_authentication'] } },
+  // J14 (Question Bank): Herkunft und Verwendungsland der Dokumente als
+  // gerichtete Paare — dieselbe Eingabe wie bei Strecken, mit eigenen Worten.
+  // Ein Unterstuetzungsland ersetzt weder Herkunft noch Verwendungsland. Aus
+  // den Antworten folgt nicht, ob eine Apostille noetig oder ausreichend ist.
+  { id: 'J14', area: 'legal-advisory', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'J13', any: ['apostille_or_legalization_support'] }, routes: true, routeCopy: 'docRoute' },
   { id: 'J02_notary_services_and_document_authentication', area: 'legal-advisory', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'J01', any: ['notary_services_and_document_authentication'] }, countries: true, copy: 'J02', topic: { card: 'J01', option: 'notary_services_and_document_authentication' } },
   { id: 'J15', area: 'legal-advisory', single: true, options: ['in_person', 'online_where_available', 'no_preference'], exclusive: [], when: { card: 'J13', any: ['notarize_signatures_or_documents', 'notarial_deeds_or_transactions'] } },
   { id: 'J16', area: 'legal-advisory', single: false, options: ['not_sure_yet'], exclusive: ['not_sure_yet'], when: { card: 'J15', any: ['online_where_available'] }, countries: true },
@@ -313,6 +332,22 @@ export function qTitle(t: Translate, id: string, ns = '', selected?: ReadonlySet
 }
 /** Antworttext einer Fachfrage; bei Karten je Thema mit dem Thema davor,
  *  damit gleiche Antworten zweier Themen unterscheidbar bleiben. */
+/** Antworten, die ohne ihre Frage nichts sagen (Befund der Fachpruefung,
+ *  14.12.2026: dreimal nur "Both" in der Zusammenfassung). "Both" nennt die
+ *  beiden Antworten, die es meint; "Yes"/"No" stehen hinter ihrer Frage. */
+const BARE_ANSWERS = new Set(['yes', 'no']);
+function bareAnswerLabel(t: Translate, card: DomainCard | undefined, id: string, option: string, ns: string): string | null {
+  if (!card) return null;
+  const copyId = card.copy ?? id;
+  const title = (o: string) => t(`${ns}wizard.cards.q_${copyId}_${o}.title`);
+  if (option === 'both') {
+    const parts = card.options.filter((o) => o !== 'both' && o !== 'not_sure' && !card.exclusive.includes(o));
+    return parts.length === 2 ? t(`${ns}wizard.review.bothOf`, { a: title(parts[0]), b: title(parts[1]) }) : null;
+  }
+  if (BARE_ANSWERS.has(option)) return t(`${ns}wizard.review.questionAnswer`, { question: qTitle(t, id, ns), answer: title(option) });
+  return null;
+}
+
 export function qAnswerLabel(t: Translate, id: string, option: string, ns = ''): string {
   const card = BY_ID.get(id);
   const lang = i18n.resolvedLanguage || 'en';
@@ -320,7 +355,7 @@ export function qAnswerLabel(t: Translate, id: string, option: string, ns = ''):
     ? `${countryName(routeOf(option).from, lang)} → ${countryName(routeOf(option).to, lang)}`
     : isCountryOption(option)
     ? countryName(option.slice(1), lang)
-    : t(`${ns}wizard.cards.q_${card?.copy ?? id}_${option}.title`);
+    : bareAnswerLabel(t, card, id, option, ns) ?? t(`${ns}wizard.cards.q_${card?.copy ?? id}_${option}.title`);
   if (!card?.topic) return answer;
   return t(`${ns}wizard.review.topicAnswer`, { topic: t(`${ns}wizard.cards.q_${card.topic.card}_${card.topic.option}.title`), answer });
 }

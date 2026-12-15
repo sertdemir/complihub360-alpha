@@ -1485,6 +1485,7 @@ export function AnimatedWizard({
               {isQRouteStep(def.key) && interactive && (
                 <RouteEditor
                   routes={qRoutes(def.key as QStep, selected)}
+                  copy={domainCard(def.key)?.routeCopy}
                   onAdd={(r) => setSelected((prev) => {
                     const n = new Set(prev);
                     n.add(`${def.key}:@${r.from}>${r.to}`);

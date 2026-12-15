@@ -8,7 +8,7 @@ import {
   STEPS, selectionFromProfile, buildProfile, flowFor, stepDefFor, ownMarketsOf, isOthers,
   COUNTRY_PREFIX, isCountryStep, isCountryCard, isQCountryStep, isQRouteStep, qRoutes, qMarketCodes, qCountryExtras, applyQCountries, toggleStepAnswer, qCountryNameId, plannedMarketsOf, isOpenAnswer, type StepKey, type StepDef, type CountryStep, type CountryExtras,
 } from '../home/AnimatedWizard';
-import { isQStep, qAnswerLabel, qCopyId, qStep, qTitle, type QStep } from '../home/wizardDomainCards';
+import { domainCard, isQStep, qAnswerLabel, qCopyId, qStep, qTitle, type QStep } from '../home/wizardDomainCards';
 import { RouteEditor } from '../home/RouteEditor';
 import { WizardDrawerLayer } from '../home/MarketsDrawer';
 import { isCountryCode, countryName } from '../../lib/countries';
@@ -374,6 +374,7 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
                           <div className="-mt-3 mb-4">
                             <RouteEditor
                               routes={qRoutes(k as QStep, selected)}
+                  copy={domainCard(k)?.routeCopy}
                               onAdd={(r) => setSelected((prev) => {
                                 const n = new Set(prev);
                                 n.add(`${k}:@${r.from}>${r.to}`);

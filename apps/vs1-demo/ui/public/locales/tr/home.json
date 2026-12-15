@@ -724,6 +724,22 @@
         "title": "Tam olarak ne ile ilgili?",
         "titleFor": "{{topic}}: Tam olarak ne ile ilgili?",
         "subtitle": "Vergi ve KDV. Çoklu seçim. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_J05": {
+        "title": "Başvuru veya hak hangi aşamada?",
+        "subtitle": "Hukuki Destek. Birini seçin. Haklarınız farklı aşamalardaysa “Farklı aşamalar”ı seçin; uzman ayrıntıları sizinle netleştirir. Bir tescilin başka bir ülkede var olduğunu veya geçerli olduğunu varsaymıyoruz."
+      },
+      "q_J14": {
+        "title": "Belgeler nereden geliyor ve nerede kullanılacak?",
+        "subtitle": "Hukuki Destek. Her belge grubu için bir çift ekleyin: belgeyi düzenleyen makamın veya noterin ülkesi ve kullanılacağı ülke. Yalnızca bu yanıtlar, apostilin gerekli veya yeterli olup olmadığını göstermez."
+      },
+      "q_E11": {
+        "title": "Piller nerede kullanılıyor?",
+        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Bunlar gündelik tanımlardır; her ülkede geçerli kategoriyi uzman teyit eder."
+      },
+      "q_E12": {
+        "title": "Hangi elektrikli veya elektronik ürünler söz konusu?",
+        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz."
       }
     },
     "cards": {
@@ -2606,6 +2622,69 @@
       },
       "q_TXS_not_sure": {
         "title": "Emin değilim"
+      },
+      "q_J05_new_application": {
+        "title": "Yeni başvuru"
+      },
+      "q_J05_application_in_progress": {
+        "title": "Devam eden başvuru"
+      },
+      "q_J05_existing_registration_or_granted_right": {
+        "title": "Mevcut tescil veya verilmiş hak"
+      },
+      "q_J05_different_stages": {
+        "title": "Farklı aşamalar"
+      },
+      "q_J05_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_E11_phones_laptops_or_everyday_products": {
+        "title": "Telefonlar, dizüstü bilgisayarlar veya gündelik ürünler"
+      },
+      "q_E11_e_bikes_or_scooters": {
+        "title": "Elektrikli bisikletler veya scooterlar"
+      },
+      "q_E11_electric_or_hybrid_vehicles": {
+        "title": "Elektrikli veya hibrit araçlar"
+      },
+      "q_E11_vehicle_starting_or_ignition": {
+        "title": "Araç marş veya ateşleme"
+      },
+      "q_E11_industrial_equipment_or_energy_storage": {
+        "title": "Endüstriyel ekipman veya enerji depolama"
+      },
+      "q_E11_other_uses": {
+        "title": "Diğer kullanımlar"
+      },
+      "q_E11_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_E12_phones_computers_accessories": {
+        "title": "Telefonlar, bilgisayarlar ve aksesuarlar"
+      },
+      "q_E12_home_appliances": {
+        "title": "Ev aletleri"
+      },
+      "q_E12_lighting": {
+        "title": "Aydınlatma"
+      },
+      "q_E12_tools_or_industrial_equipment": {
+        "title": "El aletleri veya endüstriyel ekipman"
+      },
+      "q_E12_toys_or_leisure_products": {
+        "title": "Oyuncaklar veya hobi ürünleri"
+      },
+      "q_E12_medical_or_specialist_equipment": {
+        "title": "Tıbbi veya özel ekipman"
+      },
+      "q_E12_other_products": {
+        "title": "Diğer ürünler"
+      },
+      "q_E12_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J14_not_sure": {
+        "title": "İkisinden de emin değilim"
       }
     },
     "footer": {
@@ -2647,7 +2726,9 @@
       "storageText": "Risk Map’iniz bunları açık nokta olarak gösterir. Oradaki depolama hakkında bir beyanda bulunmaz.",
       "toConfirm": "(doğrulanacak)",
       "support": "{{area}} · istenen destek",
-      "topicAnswer": "{{topic}}: {{answer}}"
+      "topicAnswer": "{{topic}}: {{answer}}",
+      "bothOf": "{{a}} ve {{b}}",
+      "questionAnswer": "{{question}} {{answer}}"
     },
     "skipHint": "Emin değil misiniz? En uygun olanı seçin — haritanızı oluşturmadan önce her yanıtı değiştirebilirsiniz.",
     "needsMarket": "Bugün nerede satış yaptığınızı seçin — ya da henüz satış yapmadığınızı belirtin.",
@@ -2700,6 +2781,16 @@
       "same": "Çıkış ve varış ülkesi farklı olmalıdır.",
       "exists": "Bu güzergâh zaten listede.",
       "listLabel": "Güzergâhlarınız"
+    },
+    "docRoute": {
+      "from": "Belgenin geldiği ülke",
+      "to": "Kullanılacağı ülke",
+      "choose": "Ülke seçin",
+      "add": "Çift ekle",
+      "remove": "{{from}} → {{to}} çiftini kaldır",
+      "same": "Belgenin geldiği ülke ile kullanılacağı ülke farklı olmalıdır.",
+      "exists": "Bu çift zaten listede.",
+      "listLabel": "Belge gruplarınız"
     }
   },
   "marketsDrawer": {

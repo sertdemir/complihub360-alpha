@@ -724,6 +724,22 @@
         "title": "Worum geht es dabei genau?",
         "titleFor": "{{topic}}: Worum geht es dabei genau?",
         "subtitle": "Steuern & USt. Mehrfachauswahl. Die Auswahl sagt nur, wobei Sie Unterstützung möchten. Ob eine Pflicht gilt, entscheidet sie nicht."
+      },
+      "q_J05": {
+        "title": "In welchem Stadium ist die Anmeldung oder das Recht?",
+        "subtitle": "Rechtliche Unterstützung. Einfachauswahl. Sind Ihre Rechte in unterschiedlichen Stadien, wählen Sie „Unterschiedliche Stadien“; die Fachperson klärt die Einzelheiten mit Ihnen. Wir nehmen nicht an, dass eine Eintragung in einem anderen Land besteht oder gültig ist."
+      },
+      "q_J14": {
+        "title": "Woher stammen die Dokumente, und wo werden sie verwendet?",
+        "subtitle": "Rechtliche Unterstützung. Fügen Sie je Dokumentgruppe ein Paar hinzu: das Land der ausstellenden Behörde oder des Notars und das Land der Verwendung. Aus diesen Angaben allein folgt nicht, ob eine Apostille erforderlich oder ausreichend ist."
+      },
+      "q_E11": {
+        "title": "Wofür werden die Batterien verwendet?",
+        "subtitle": "EPR & Verpackung. Mehrfachauswahl. Das sind Alltagsbeschreibungen; welche Kategorie im jeweiligen Land gilt, bestätigt die Fachperson."
+      },
+      "q_E12": {
+        "title": "Um welche Elektro- oder Elektronikprodukte geht es?",
+        "subtitle": "EPR & Verpackung. Mehrfachauswahl."
       }
     },
     "cards": {
@@ -2606,6 +2622,69 @@
       },
       "q_TXS_not_sure": {
         "title": "Nicht sicher"
+      },
+      "q_J05_new_application": {
+        "title": "Neue Anmeldung"
+      },
+      "q_J05_application_in_progress": {
+        "title": "Laufende Anmeldung"
+      },
+      "q_J05_existing_registration_or_granted_right": {
+        "title": "Bestehende Eintragung oder erteiltes Recht"
+      },
+      "q_J05_different_stages": {
+        "title": "Unterschiedliche Stadien"
+      },
+      "q_J05_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_E11_phones_laptops_or_everyday_products": {
+        "title": "Handys, Laptops oder Alltagsprodukte"
+      },
+      "q_E11_e_bikes_or_scooters": {
+        "title": "E-Bikes oder E-Scooter"
+      },
+      "q_E11_electric_or_hybrid_vehicles": {
+        "title": "Elektro- oder Hybridfahrzeuge"
+      },
+      "q_E11_vehicle_starting_or_ignition": {
+        "title": "Starten oder Zünden von Fahrzeugen"
+      },
+      "q_E11_industrial_equipment_or_energy_storage": {
+        "title": "Industrieanlagen oder Energiespeicher"
+      },
+      "q_E11_other_uses": {
+        "title": "Andere Verwendung"
+      },
+      "q_E11_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_E12_phones_computers_accessories": {
+        "title": "Handys, Computer und Zubehör"
+      },
+      "q_E12_home_appliances": {
+        "title": "Haushaltsgeräte"
+      },
+      "q_E12_lighting": {
+        "title": "Beleuchtung"
+      },
+      "q_E12_tools_or_industrial_equipment": {
+        "title": "Werkzeuge oder Industriegeräte"
+      },
+      "q_E12_toys_or_leisure_products": {
+        "title": "Spielzeug oder Freizeitprodukte"
+      },
+      "q_E12_medical_or_specialist_equipment": {
+        "title": "Medizinische oder Spezialgeräte"
+      },
+      "q_E12_other_products": {
+        "title": "Andere Produkte"
+      },
+      "q_E12_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_J14_not_sure": {
+        "title": "Bei beidem nicht sicher"
       }
     },
     "footer": {
@@ -2647,7 +2726,9 @@
       "storageText": "Ihre Risk Map nennt sie als offenen Punkt. Sie trifft keine Aussage zur Lagerung dort.",
       "toConfirm": "(zu bestätigen)",
       "support": "{{area}} · gewünschte Unterstützung",
-      "topicAnswer": "{{topic}}: {{answer}}"
+      "topicAnswer": "{{topic}}: {{answer}}",
+      "bothOf": "{{a}} und {{b}}",
+      "questionAnswer": "{{question}} {{answer}}"
     },
     "skipHint": "Unsicher? Wählen Sie, was am ehesten passt — jede Antwort lässt sich vor dem Erstellen noch ändern.",
     "needsMarket": "Wählen Sie, wo Sie heute verkaufen — oder geben Sie an, dass Sie noch nicht verkaufen.",
@@ -2700,6 +2781,16 @@
       "same": "Abgangs- und Zielland müssen verschieden sein.",
       "exists": "Diese Strecke steht schon in der Liste.",
       "listLabel": "Ihre Strecken"
+    },
+    "docRoute": {
+      "from": "Herkunftsland des Dokuments",
+      "to": "Land der Verwendung",
+      "choose": "Land wählen",
+      "add": "Paar hinzufügen",
+      "remove": "{{from}} → {{to}} entfernen",
+      "same": "Herkunftsland und Land der Verwendung müssen verschieden sein.",
+      "exists": "Dieses Paar steht schon in der Liste.",
+      "listLabel": "Ihre Dokumentgruppen"
     }
   },
   "marketsDrawer": {
