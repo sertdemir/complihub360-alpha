@@ -1056,8 +1056,11 @@
         "product_groups": "Produktgruppen",
         "subtopics": "Teilgebiete",
         "delivery_modes": "Durchführung",
-        "transport_modes": "Verkehrsträger"
-      }
+        "transport_modes": "Verkehrsträger",
+        "document_actions": "Tätigkeiten je Vertragsart"
+      },
+      "pairsSub": "Eine Anfrage zu einer bestimmten Vertragsart und Tätigkeit wird nur mit den Kombinationen abgeglichen, die Sie hier auswählen.",
+      "pairsHint": "Wählen Sie unter „Dokumentarten“ eine Vertragsart, um die Tätigkeiten anzugeben, die Sie dafür übernehmen."
     }
   },
   "verification": {

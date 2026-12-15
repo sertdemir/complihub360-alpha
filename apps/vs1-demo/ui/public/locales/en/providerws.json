@@ -1056,8 +1056,11 @@
         "product_groups": "Product groups",
         "subtopics": "Sub-areas",
         "delivery_modes": "Delivery",
-        "transport_modes": "Transport modes"
-      }
+        "transport_modes": "Transport modes",
+        "document_actions": "Activities per contract type"
+      },
+      "pairsSub": "A request for a specific contract type and activity is matched only against the combinations you select here.",
+      "pairsHint": "Select a contract type under “Document types” to list the activities you cover for it."
     }
   },
   "verification": {

@@ -1056,8 +1056,11 @@
         "product_groups": "Ürün grupları",
         "subtopics": "Alt alanlar",
         "delivery_modes": "Uygulama şekli",
-        "transport_modes": "Taşıma türleri"
-      }
+        "transport_modes": "Taşıma türleri",
+        "document_actions": "Sözleşme türüne göre faaliyetler"
+      },
+      "pairsSub": "Belirli bir sözleşme türü ve faaliyete ilişkin bir talep, yalnızca burada seçtiğiniz kombinasyonlarla eşleştirilir.",
+      "pairsHint": "Üstlendiğiniz faaliyetleri belirtmek için “Belge türleri” altında bir sözleşme türü seçin."
     }
   },
   "verification": {

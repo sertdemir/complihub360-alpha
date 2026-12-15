@@ -1056,8 +1056,11 @@
         "product_groups": "Grupos de productos",
         "subtopics": "Subáreas",
         "delivery_modes": "Modalidad",
-        "transport_modes": "Modos de transporte"
-      }
+        "transport_modes": "Modos de transporte",
+        "document_actions": "Actividades por tipo de contrato"
+      },
+      "pairsSub": "Una solicitud sobre un tipo de contrato y una actividad concretos solo se compara con las combinaciones que usted seleccione aquí.",
+      "pairsHint": "Seleccione un tipo de contrato en «Tipos de documento» para indicar las actividades que cubre para él."
     }
   },
   "verification": {

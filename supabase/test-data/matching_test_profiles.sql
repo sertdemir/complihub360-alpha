@@ -193,4 +193,14 @@ FROM (VALUES
 ) AS v(provider_key, code, subtopics)
 WHERE s.provider_key = v.provider_key AND s.service_code = v.code;
 
+-- Paare aus Vertragsart und Handlung (Fachpruefung, 15.12.2026): nur ein
+-- einzeln hinterlegtes Paar bestaetigt ein angefragtes Paar.
+UPDATE public.provider_services s SET document_actions = v.document_actions
+FROM (VALUES
+  ('test-fiktiv-recht-vertraege', 'legal-advisory.contracts', ARRAY['customer_or_supplier:review']::text[]),
+  ('test-fiktiv-recht-vertraege-erstellung', 'legal-advisory.contracts', ARRAY['customer_or_supplier:create_new_documents']::text[]),
+  ('test-fiktiv-recht-arbeitsvertrag', 'legal-advisory.contracts', ARRAY['employment_or_contractor:review']::text[])
+) AS v(provider_key, code, document_actions)
+WHERE s.provider_key = v.provider_key AND s.service_code = v.code;
+
 COMMIT;

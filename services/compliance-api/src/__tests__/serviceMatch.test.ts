@@ -417,6 +417,37 @@ describe('isolierter Testmodus: vorbereitete Zuordnungen (Fachpruefung, 12.12.20
         expect(r.unchecked).toEqual([{ area: 'product-compliance', card: 'R08', options: ['review_or_update_existing_ones'] }]);
     });
 
+    it('Paare aus Vertragsart und Handlung: nur ein einzeln hinterlegtes Paar bestaetigt', () => {
+        const specs = { 'legal-advisory': [{ field: 'actions', card: 'J03' }, { field: 'document_types', card: 'J06' }, { field: 'document_actions', card: 'J06' }] };
+        const ask = (type: string, options: string[]) => ({ area: 'legal-advisory', card: `J03_contracts_and_agreements_${type}`, options });
+        const out = (type: string, options: string[]) => ({ ...ask(type, options), with: { card: 'J06', option: type } });
+        const attrs = [
+            { area: 'legal-advisory', card: 'J06', options: ['website_or_app_terms', 'customer_or_supplier'] },
+            ask('website_or_app_terms', ['create_new_documents']), ask('customer_or_supplier', ['review']),
+        ];
+        // Wer AGB prueft und Liefervertraege erstellt, hat die beiden
+        // Kreuzpaare nicht — auch wenn beide flachen Listen alles nennen.
+        const flat = { actions: ['review', 'create_new_documents'], document_types: ['website_or_app_terms', 'customer_or_supplier'] };
+        const crossed = detailCheck(attrs, specs, { 'legal-advisory': { ...flat, document_actions: ['website_or_app_terms:review', 'customer_or_supplier:create_new_documents'] } });
+        expect(crossed.listed).toEqual([]);
+        expect(crossed.not_listed).toEqual([out('website_or_app_terms', ['create_new_documents']), out('customer_or_supplier', ['review'])]);
+        expect(missesDecisiveDetail(crossed, specs)).toBe(true);
+        // Ohne hinterlegte Paare: nicht bestaetigt, nie "passt nicht" — die
+        // flachen Listen bestaetigen kein Paar.
+        const none = detailCheck(attrs, specs, { 'legal-advisory': flat });
+        expect(none).toEqual({ listed: [], not_listed: [], unchecked: [out('website_or_app_terms', ['create_new_documents']), out('customer_or_supplier', ['review'])] });
+        expect(missesDecisiveDetail(none, specs)).toBe(false);
+        // Eines von zwei Paaren hinterlegt: Teiltreffer.
+        const one = detailCheck(attrs, specs, { 'legal-advisory': { document_actions: ['customer_or_supplier:review'] } });
+        expect(one.listed).toEqual([out('customer_or_supplier', ['review'])]);
+        expect(one.not_listed).toEqual([out('website_or_app_terms', ['create_new_documents'])]);
+        expect(missesDecisiveDetail(one, specs)).toBe(false);
+        // Eine Vertragsart ohne eigene Handlungskarte prueft weiter das
+        // flache Feld — nicht das Paar-Feld.
+        const lone = detailCheck([{ area: 'legal-advisory', card: 'J06', options: ['other_agreements'] }], specs, { 'legal-advisory': { document_types: ['customer_or_supplier'], document_actions: ['other_agreements:review'] } });
+        expect(lone.not_listed).toEqual([{ area: 'legal-advisory', card: 'J06', options: ['other_agreements'] }]);
+    });
+
     it('"Both": nur Registered Agent ergibt einen Teiltreffer, nie einen vollstaendigen', () => {
         const answers = {
             C01: ['company_filings_and_ongoing_support'], C10: ['registered_address_or_agent_services'], C13: ['both'],
