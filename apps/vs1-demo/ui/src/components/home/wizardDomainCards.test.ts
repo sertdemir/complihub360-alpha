@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { DOMAIN_CARDS, answeredDomainSteps, conditionsOf, domainStepsFor, openDomainSteps, qAnswerId, qTitle, selectionOfDomainAnswers } from './wizardDomainCards';
+import { DOMAIN_CARDS, answeredDomainSteps, conditionsOf, domainStepsFor, openDomainSteps, qAnswerId, qAnswerLabel, qTitle, selectionOfDomainAnswers } from './wizardDomainCards';
 import { applyQCountries, buildProfile, flowFor, pagesFor, qCountryExtras, qRoutes, selectionFromProfile, stepDefFor, toggleStepAnswer } from './AnimatedWizard';
 
 const bank = JSON.parse(readFileSync(resolve(__dirname, '../../../../../../docs/wizard/CompliHub360_Wizard_Question_Bank_v1.0_2026-10-20.json'), 'utf8')) as {
@@ -25,6 +25,11 @@ describe('domain cards · Question Bank v1.0', () => {
       expect(b, c.id).toBeTruthy();
       expect(b.group, c.id).toBe(c.area);
       // Ortsfragen (C02, C07) sind in der Question Bank "Choose one"; der Ort wird als Land gewaehlt.
+      // J05 ist in der Question Bank "Choose one per right and country"; die
+      // Zeilen je Recht und Land sind noch nicht gebaut, gewaehlt wird einmal.
+      if (c.id === 'J05') { expect([b.mode, c.single]).toEqual(['Choose one per right and country', true]); continue; }
+      // J14 ("Paired country selections"): die Paare sind die Antwort.
+      if (c.routes) { expect(b.mode, c.id).toBe('Paired country selections'); continue; }
       if (!c.countries) expect(b.mode === 'Choose one', c.id).toBe(c.single);
     }
   });
@@ -42,6 +47,8 @@ describe('domain cards · Question Bank v1.0', () => {
       // Laenderfrage: die Laenderauswahl der Question Bank ist keine gespeicherte Antwort.
       // C02/C07 ("Choose a location") und C04 ("Multiple countries"): das Land selbst ist die Antwort.
       if (c.countries) { expect(c.options.length, c.id).toBeLessThanOrEqual(b.options.length - 1); continue; }
+      // Paare (J14): Herkunft, Verwendung und "weitere Gruppe" sind die Eingabe, gespeichert wird nur "Not sure".
+      if (c.routes) { expect(c.options, c.id).toEqual(['not_sure']); continue; }
       expect(c.options, c.id).toHaveLength(b.options.length);
     }
   });
@@ -462,5 +469,74 @@ describe('domain cards · Strecken als gerichtete Paare (Fachpruefung, 12.12.202
     const def = stepDefFor('q_G02_parcel', ['DE'], []);
     const next = toggleStepAnswer(def, new Set(['q_G02_parcel:@DE>UK']), 'q_G02_parcel:not_sure');
     expect([...next]).toEqual(['q_G02_parcel:not_sure']);
+  });
+});
+
+// ─── Beta-Bericht der Fachpruefung vom 14.12.2026: Pfadluecken und Zusammenfassung ─
+describe('Karten J05, J14, E11 und E12', () => {
+  const legal = (sel: string[]) => domainStepsFor('legal-advisory', new Set(sel));
+  const epr = (sel: string[]) => domainStepsFor('product-packaging', new Set(sel));
+
+  it('J05 erscheint nur bei Marken & IP mit "Applications or registrations"', () => {
+    const ip = qAnswerId('J01', 'trademarks_and_intellectual_property');
+    expect(legal([ip, qAnswerId('J03_trademarks_and_intellectual_property', 'applications_or_registrations')])).toContain('q_J05');
+    expect(legal([ip, qAnswerId('J03_trademarks_and_intellectual_property', 'advice')])).not.toContain('q_J05');
+    expect(legal([ip])).not.toContain('q_J05');
+  });
+
+  it('J14 fragt Herkunft und Verwendung nur bei Apostille oder Legalisation, als Paare', () => {
+    const notary = qAnswerId('J01', 'notary_services_and_document_authentication');
+    expect(legal([notary, qAnswerId('J13', 'apostille_or_legalization_support')])).toContain('q_J14');
+    expect(legal([notary, qAnswerId('J13', 'certify_copies')])).not.toContain('q_J14');
+    const card = DOMAIN_CARDS.find((c) => c.id === 'J14')!;
+    expect(card.routes).toBe(true);
+    expect(card.routeCopy).toBe('docRoute');
+    // Ein gespeichertes Paar bleibt ein Paar: Herkunft → Verwendung.
+    const sel = selectionOfDomainAnswers({ J01: ['notary_services_and_document_authentication'], J13: ['apostille_or_legalization_support'], J14: ['@DE>UK'] });
+    expect(qRoutes('q_J14', sel)).toEqual([{ from: 'DE', to: 'UK' }]);
+  });
+
+  it('E11 und E12 erscheinen nur bei ausdruecklich gewaehlter Batterie- bzw. WEEE-Registrierung', () => {
+    const base = [qAnswerId('E06', 'register_update_or_close'), qAnswerId('E08', 'start_or_complete_a_registration')];
+    const both = epr([...base, qAnswerId('EX_registration', 'batteries'), qAnswerId('EX_registration', 'weee')]);
+    expect(both).toContain('q_E11');
+    expect(both).toContain('q_E12');
+    const packaging = epr([...base, qAnswerId('EX_registration', 'packaging')]);
+    expect(packaging).not.toContain('q_E11');
+    expect(packaging).not.toContain('q_E12');
+    expect(epr([...base, qAnswerId('EX_registration', 'batteries')])).not.toContain('q_E12');
+  });
+
+  it('jede neue Karte traegt die Antworten der Question Bank und Texte in allen vier Sprachen', () => {
+    for (const id of ['J05', 'E11', 'E12']) {
+      const card = DOMAIN_CARDS.find((c) => c.id === id)!;
+      expect(card.options.length).toBe(bankCard(id).options.length);
+    }
+    for (const lang of ['en', 'de', 'es', 'tr']) {
+      const w = JSON.parse(readFileSync(resolve(__dirname, `../../../public/locales/${lang}/home.json`), 'utf8')).wizard;
+      for (const id of ['J05', 'J14', 'E11', 'E12']) {
+        expect(w.steps[`q_${id}`].title, `${lang} ${id}`).toBeTruthy();
+        for (const o of DOMAIN_CARDS.find((c) => c.id === id)!.options) expect(w.cards[`q_${id}_${o}`]?.title, `${lang} ${id} ${o}`).toBeTruthy();
+      }
+      for (const k of ['from', 'to', 'choose', 'add', 'remove', 'same', 'exists', 'listLabel']) expect(w.docRoute[k], `${lang} docRoute.${k}`).toBeTruthy();
+    }
+  });
+});
+
+describe('Antworten in der Zusammenfassung sind beschriftet', () => {
+  const t = (k: string, o?: Record<string, unknown>) => (o ? `${k}|${Object.values(o).join('|')}` : k);
+
+  it('"Both" nennt die beiden Antworten, die es meint', () => {
+    expect(qAnswerLabel(t, 'M04', 'both')).toBe('wizard.review.bothOf|wizard.cards.q_M04_website.title|wizard.cards.q_M04_app.title');
+    expect(qAnswerLabel(t, 'M05', 'both')).toBe('wizard.review.bothOf|wizard.cards.q_M05_email.title|wizard.cards.q_M05_sms_text_messages.title');
+    expect(qAnswerLabel(t, 'C13', 'both')).toBe('wizard.review.bothOf|wizard.cards.q_C13_registered_address.title|wizard.cards.q_C13_registered_agent.title');
+  });
+
+  it('"Yes" und "No" stehen hinter ihrer Frage', () => {
+    expect(qAnswerLabel(t, 'RX_consumer', 'no')).toBe('wizard.review.questionAnswer|wizard.steps.q_RX_consumer.title|wizard.cards.q_RX_consumer_no.title');
+  });
+
+  it('eine sprechende Antwort bleibt unveraendert', () => {
+    expect(qAnswerLabel(t, 'M05', 'email')).toBe('wizard.cards.q_M05_email.title');
   });
 });

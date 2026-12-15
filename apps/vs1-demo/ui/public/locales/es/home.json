@@ -724,6 +724,22 @@
         "title": "¿De qué se trata exactamente?",
         "titleFor": "{{topic}}: ¿de qué se trata exactamente?",
         "subtitle": "Impuestos e IVA. Selección múltiple. Su selección solo indica en qué desea apoyo. No decide si se aplica una obligación."
+      },
+      "q_J05": {
+        "title": "¿En qué fase se encuentra la solicitud o el derecho?",
+        "subtitle": "Apoyo jurídico. Elija una opción. Si sus derechos están en fases distintas, elija «Fases distintas»; el especialista aclarará los detalles con usted. No damos por hecho que un registro exista o sea válido en otro país."
+      },
+      "q_J14": {
+        "title": "¿De dónde proceden los documentos y dónde se utilizarán?",
+        "subtitle": "Apoyo jurídico. Añada un par por cada grupo de documentos: el país de la autoridad o del notario que los emite y el país de uso. Estas respuestas por sí solas no indican si una apostilla es necesaria o suficiente."
+      },
+      "q_E11": {
+        "title": "¿En qué se utilizan las baterías?",
+        "subtitle": "EPR y envases. Selección múltiple. Son descripciones cotidianas; el especialista confirma la categoría aplicable en cada país."
+      },
+      "q_E12": {
+        "title": "¿De qué productos eléctricos o electrónicos se trata?",
+        "subtitle": "EPR y envases. Selección múltiple."
       }
     },
     "cards": {
@@ -2606,6 +2622,69 @@
       },
       "q_TXS_not_sure": {
         "title": "No estoy seguro"
+      },
+      "q_J05_new_application": {
+        "title": "Nueva solicitud"
+      },
+      "q_J05_application_in_progress": {
+        "title": "Solicitud en curso"
+      },
+      "q_J05_existing_registration_or_granted_right": {
+        "title": "Registro existente o derecho concedido"
+      },
+      "q_J05_different_stages": {
+        "title": "Fases distintas"
+      },
+      "q_J05_not_sure": {
+        "title": "No lo sé con certeza"
+      },
+      "q_E11_phones_laptops_or_everyday_products": {
+        "title": "Teléfonos, portátiles o productos de uso diario"
+      },
+      "q_E11_e_bikes_or_scooters": {
+        "title": "Bicicletas o patinetes eléctricos"
+      },
+      "q_E11_electric_or_hybrid_vehicles": {
+        "title": "Vehículos eléctricos o híbridos"
+      },
+      "q_E11_vehicle_starting_or_ignition": {
+        "title": "Arranque o encendido de vehículos"
+      },
+      "q_E11_industrial_equipment_or_energy_storage": {
+        "title": "Equipos industriales o almacenamiento de energía"
+      },
+      "q_E11_other_uses": {
+        "title": "Otros usos"
+      },
+      "q_E11_not_sure": {
+        "title": "No lo sé con certeza"
+      },
+      "q_E12_phones_computers_accessories": {
+        "title": "Teléfonos, ordenadores y accesorios"
+      },
+      "q_E12_home_appliances": {
+        "title": "Electrodomésticos"
+      },
+      "q_E12_lighting": {
+        "title": "Iluminación"
+      },
+      "q_E12_tools_or_industrial_equipment": {
+        "title": "Herramientas o equipos industriales"
+      },
+      "q_E12_toys_or_leisure_products": {
+        "title": "Juguetes o productos de ocio"
+      },
+      "q_E12_medical_or_specialist_equipment": {
+        "title": "Equipos médicos o especializados"
+      },
+      "q_E12_other_products": {
+        "title": "Otros productos"
+      },
+      "q_E12_not_sure": {
+        "title": "No lo sé con certeza"
+      },
+      "q_J14_not_sure": {
+        "title": "No lo sé con certeza en ninguno de los dos casos"
       }
     },
     "footer": {
@@ -2647,7 +2726,9 @@
       "storageText": "Su Risk Map las indica como punto abierto. No afirma nada sobre el almacenamiento allí.",
       "toConfirm": "(por confirmar)",
       "support": "{{area}} · apoyo necesario",
-      "topicAnswer": "{{topic}}: {{answer}}"
+      "topicAnswer": "{{topic}}: {{answer}}",
+      "bothOf": "{{a}} y {{b}}",
+      "questionAnswer": "{{question}} {{answer}}"
     },
     "skipHint": "¿No está seguro? Elija lo que mejor encaje: puede cambiar cada respuesta antes de crear su mapa.",
     "needsMarket": "Elija dónde vende hoy, o indique que todavía no vende.",
@@ -2700,6 +2781,16 @@
       "same": "El país de salida y el de destino deben ser distintos.",
       "exists": "Esta ruta ya está en la lista.",
       "listLabel": "Sus rutas"
+    },
+    "docRoute": {
+      "from": "País de origen del documento",
+      "to": "País de uso",
+      "choose": "Elija un país",
+      "add": "Añadir par",
+      "remove": "Quitar {{from}} → {{to}}",
+      "same": "El país de origen y el país de uso deben ser distintos.",
+      "exists": "Este par ya está en la lista.",
+      "listLabel": "Sus grupos de documentos"
     }
   },
   "marketsDrawer": {

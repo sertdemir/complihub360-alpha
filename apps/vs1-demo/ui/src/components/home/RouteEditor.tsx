@@ -11,10 +11,12 @@ import { ISO_COUNTRIES, countryName } from '../../lib/countries';
 // Felder und eine Liste von Paaren statt zweier unabhaengiger Laenderlisten.
 export interface Route { from: string; to: string }
 
-export function RouteEditor({ routes, onAdd, onRemove }: {
+export function RouteEditor({ routes, onAdd, onRemove, copy = 'route' }: {
   routes: Route[];
   onAdd: (r: Route) => void;
   onRemove: (r: Route) => void;
+  /** Beschriftung: Versandstrecke oder Herkunft → Verwendung von Dokumenten. */
+  copy?: 'route' | 'docRoute';
 }) {
   const { t, i18n } = useTranslation(['home']);
   const lang = i18n.resolvedLanguage || 'en';
@@ -31,13 +33,13 @@ export function RouteEditor({ routes, onAdd, onRemove }: {
   return (
     <div className="mt-5 flex flex-col gap-4" data-testid="route-editor">
       {routes.length > 0 && (
-        <ul className="flex flex-col gap-2" aria-label={t('home:wizard.route.listLabel')}>
+        <ul className="flex flex-col gap-2" aria-label={t(`home:wizard.${copy}.listLabel`)}>
           {routes.map((r) => (
             <li key={`${r.from}>${r.to}`} data-testid="route-row" className="flex items-center justify-between gap-3 rounded-lg border border-stroke-brand bg-brand-subtle px-4 py-2.5 text-body-sm font-semibold text-fg">
               <span className="inline-flex items-center gap-2">
-                {countryName(r.from, lang)} <ArrowRight size={15} aria-label={t('home:wizard.route.to')} className="text-fg-brand" /> {countryName(r.to, lang)}
+                {countryName(r.from, lang)} <ArrowRight size={15} aria-label={t(`home:wizard.${copy}.to`)} className="text-fg-brand" /> {countryName(r.to, lang)}
               </span>
-              <button type="button" onClick={() => onRemove(r)} aria-label={t('home:wizard.route.remove', { from: countryName(r.from, lang), to: countryName(r.to, lang) })} className="rounded p-1 text-fg-secondary transition-colors hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus">
+              <button type="button" onClick={() => onRemove(r)} aria-label={t(`home:wizard.${copy}.remove`, { from: countryName(r.from, lang), to: countryName(r.to, lang) })} className="rounded p-1 text-fg-secondary transition-colors hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus">
                 <X size={16} />
               </button>
             </li>
@@ -46,25 +48,25 @@ export function RouteEditor({ routes, onAdd, onRemove }: {
       )}
       <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
         <label className="flex flex-col gap-1.5 text-body-xs font-semibold text-fg-secondary">
-          {t('home:wizard.route.from')}
+          {t(`home:wizard.${copy}.from`)}
           <Select value={from} onChange={(e) => setFrom(e.target.value)} data-testid="route-from">
-            <option value="">{t('home:wizard.route.choose')}</option>
+            <option value="">{t(`home:wizard.${copy}.choose`)}</option>
             {options.map((o) => <option key={o.code} value={o.code}>{o.name}</option>)}
           </Select>
         </label>
         <label className="flex flex-col gap-1.5 text-body-xs font-semibold text-fg-secondary">
-          {t('home:wizard.route.to')}
+          {t(`home:wizard.${copy}.to`)}
           <Select value={to} onChange={(e) => setTo(e.target.value)} data-testid="route-to">
-            <option value="">{t('home:wizard.route.choose')}</option>
+            <option value="">{t(`home:wizard.${copy}.choose`)}</option>
             {options.map((o) => <option key={o.code} value={o.code}>{o.name}</option>)}
           </Select>
         </label>
         <Button type="button" variant="outline" onClick={add} disabled={!ready} data-testid="route-add">
-          <Plus size={16} /> {t('home:wizard.route.add')}
+          <Plus size={16} /> {t(`home:wizard.${copy}.add`)}
         </Button>
       </div>
-      {!!from && from === to && <p className="text-body-xs text-fg-secondary">{t('home:wizard.route.same')}</p>}
-      {exists && <p className="text-body-xs text-fg-secondary">{t('home:wizard.route.exists')}</p>}
+      {!!from && from === to && <p className="text-body-xs text-fg-secondary">{t(`home:wizard.${copy}.same`)}</p>}
+      {exists && <p className="text-body-xs text-fg-secondary">{t(`home:wizard.${copy}.exists`)}</p>}
     </div>
   );
 }

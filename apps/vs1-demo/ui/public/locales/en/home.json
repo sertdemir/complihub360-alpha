@@ -724,6 +724,22 @@
         "title": "What exactly is this about?",
         "titleFor": "{{topic}}: What exactly is this about?",
         "subtitle": "Tax & VAT. Multi-select. Your selection only tells us what you want support with. It does not decide whether a requirement applies."
+      },
+      "q_J05": {
+        "title": "What stage is the application or right at?",
+        "subtitle": "Legal Support. Choose one. If your rights are at different stages, choose “Different stages”; the specialist clarifies the details with you. We do not assume that a registration exists or is valid in another country."
+      },
+      "q_J14": {
+        "title": "Where are the documents from, and where will they be used?",
+        "subtitle": "Legal Support. Add one pair per document group: the country of the issuing authority or notary, and the country of use. These answers alone do not show whether an apostille is required or sufficient."
+      },
+      "q_E11": {
+        "title": "What are the batteries used in?",
+        "subtitle": "EPR & Packaging. Choose all that apply. These are everyday descriptions; the specialist confirms the category that applies in each country."
+      },
+      "q_E12": {
+        "title": "Which electrical or electronic products are involved?",
+        "subtitle": "EPR & Packaging. Choose all that apply."
       }
     },
     "cards": {
@@ -2606,6 +2622,69 @@
       },
       "q_TXS_not_sure": {
         "title": "Not sure"
+      },
+      "q_J05_new_application": {
+        "title": "New application"
+      },
+      "q_J05_application_in_progress": {
+        "title": "Application in progress"
+      },
+      "q_J05_existing_registration_or_granted_right": {
+        "title": "Existing registration or granted right"
+      },
+      "q_J05_different_stages": {
+        "title": "Different stages"
+      },
+      "q_J05_not_sure": {
+        "title": "Not sure"
+      },
+      "q_E11_phones_laptops_or_everyday_products": {
+        "title": "Phones, laptops or everyday products"
+      },
+      "q_E11_e_bikes_or_scooters": {
+        "title": "E-bikes or scooters"
+      },
+      "q_E11_electric_or_hybrid_vehicles": {
+        "title": "Electric or hybrid vehicles"
+      },
+      "q_E11_vehicle_starting_or_ignition": {
+        "title": "Vehicle starting or ignition"
+      },
+      "q_E11_industrial_equipment_or_energy_storage": {
+        "title": "Industrial equipment or energy storage"
+      },
+      "q_E11_other_uses": {
+        "title": "Other uses"
+      },
+      "q_E11_not_sure": {
+        "title": "Not sure"
+      },
+      "q_E12_phones_computers_accessories": {
+        "title": "Phones, computers and accessories"
+      },
+      "q_E12_home_appliances": {
+        "title": "Home appliances"
+      },
+      "q_E12_lighting": {
+        "title": "Lighting"
+      },
+      "q_E12_tools_or_industrial_equipment": {
+        "title": "Tools or industrial equipment"
+      },
+      "q_E12_toys_or_leisure_products": {
+        "title": "Toys or leisure products"
+      },
+      "q_E12_medical_or_specialist_equipment": {
+        "title": "Medical or specialist equipment"
+      },
+      "q_E12_other_products": {
+        "title": "Other products"
+      },
+      "q_E12_not_sure": {
+        "title": "Not sure"
+      },
+      "q_J14_not_sure": {
+        "title": "Not sure for either"
       }
     },
     "footer": {
@@ -2647,7 +2726,9 @@
       "storageText": "Your Risk Map names them as an open point. It makes no statement about storage there.",
       "toConfirm": "(to confirm)",
       "support": "{{area}} · support needed",
-      "topicAnswer": "{{topic}}: {{answer}}"
+      "topicAnswer": "{{topic}}: {{answer}}",
+      "bothOf": "{{a}} and {{b}}",
+      "questionAnswer": "{{question}} {{answer}}"
     },
     "skipHint": "Not sure? Choose what fits best — you can change every answer before you create your map.",
     "needsMarket": "Choose where you sell today — or say that you don’t sell yet.",
@@ -2700,6 +2781,16 @@
       "same": "Departure and destination must be different countries.",
       "exists": "This route is already in the list.",
       "listLabel": "Your routes"
+    },
+    "docRoute": {
+      "from": "Country the document is from",
+      "to": "Country of use",
+      "choose": "Choose a country",
+      "add": "Add pair",
+      "remove": "Remove {{from}} → {{to}}",
+      "same": "The country of origin and the country of use must be different.",
+      "exists": "This pair is already in the list.",
+      "listLabel": "Your document groups"
     }
   },
   "marketsDrawer": {
