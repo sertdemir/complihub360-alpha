@@ -242,6 +242,32 @@ describe('MatchBasis · je Leistung und Markt', () => {
     expect(screen.getByTestId('match-details-not-listed').textContent).toMatch(/J06.*customer_or_supplier.*: .*create_new_documents/);
   });
 
+  // Befunde der Fachpruefung (16.12.2026).
+  it('Paar aus Vertragsart und Handlung: die Vertragsart steht nur einmal davor', () => {
+    const item = { kind: 'service' as const, area: 'legal-advisory', card: 'J01', option: 'contracts_and_agreements', markets: ['UK'], area_markets: [] };
+    const pair = { area: 'legal-advisory', card: 'J03_contracts_and_agreements_employment_or_contractor', options: ['review_existing_documents'], with: { card: 'J06', option: 'employment_or_contractor' } };
+    render(<MatchBasis basis={{ ...basis, markets_requested: ['UK'], markets_covered: ['UK'], items: [item], unverified: [], details_listed: [pair] }} />);
+    const text = screen.getByTestId('match-details-listed').textContent ?? '';
+    expect(text.match(/employment_or_contractor/g)).toHaveLength(1);
+    expect(text).not.toContain('topicAnswer');
+    expect(text).toContain('review_existing_documents');
+  });
+
+  it('Zollanmeldung: das gewaehlte Land steht je Richtung da, nie "Land offen"', () => {
+    const directions = [{ direction: 'export' as const, countries: ['DE'] }, { direction: 'import' as const, countries: ['UK'] }];
+    render(<MatchBasis basis={{ ...basis, markets_requested: ['DE', 'UK'], markets_covered: ['DE'],
+      items: [{ kind: 'service', area: 'logistics-customs', card: 'GX_clearance', option: 'customs_declarations', markets: ['DE'], area_markets: [], directions }],
+      unverified: [{ area: 'logistics-customs', card: 'GX_clearance', option: 'customs_declarations', countries: ['DE', 'UK'], directions }] }} />);
+    // Bestaetigte Zeile: die Richtung ist gesondert als nicht bestaetigt gekennzeichnet.
+    const note = screen.getByTestId('match-directions').textContent ?? '';
+    expect(note).toContain('matchBasis.directionsNote');
+    expect(note).toContain('matchBasis.direction.export');
+    expect(note).toContain('matchBasis.direction.import');
+    const box = screen.getByTestId('match-unverified').textContent ?? '';
+    expect(box).toContain('matchBasis.unverifiedIn');
+    expect(box).not.toContain('matchBasis.unverifiedCountryOpen');
+  });
+
   it('ohne offenes Detail bleibt es bei "bestaetigt"', () => {
     const item = { kind: 'service' as const, area: 'legal-advisory', card: 'J01', option: 'contracts_and_agreements', markets: ['UK'], area_markets: [] };
     render(<MatchBasis basis={{ ...basis, markets_requested: ['UK'], markets_covered: ['UK'], items: [item], unverified: [] }} />);

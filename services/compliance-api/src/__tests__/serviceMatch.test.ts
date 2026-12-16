@@ -467,6 +467,37 @@ describe('isolierter Testmodus: vorbereitete Zuordnungen (Fachpruefung, 12.12.20
         expect(of({ ...base, GL_customs_clearance: ['@DE'] })).toEqual([['customs_declarations', ['DE'], false], ['customs_representation', ['DE'], false]]);
     });
 
+    // Befund der Fachpruefung (16.12.2026): Risk Map und PDF nannten DE fuer
+    // die Ausfuhr- und UK fuer die Einfuhranmeldung, die Anbieter-Karte zeigte
+    // "country still open".
+    it('Zoll: das gewaehlte Land steht auch ohne Testmodus da, je Richtung', () => {
+        const answers = {
+            G01: ['customs_clearance'], GX_clearance: ['customs_declarations', 'customs_representation'],
+            GX_declaration_direction: ['export', 'import'], GL_declarations_export: ['@DE'], GL_declarations_import: ['@UK'], GL_customs_representation: ['@UK'],
+        };
+        const directions = [{ direction: 'export', countries: ['DE'] }, { direction: 'import', countries: ['UK'] }];
+        // Normales Konto: keine Leistung einzeln pruefbar, aber kein offenes Land.
+        const normal = requestedServices(['logistics-customs'], answers);
+        expect(normal).toEqual([
+            { area: 'logistics-customs', card: 'GX_clearance', option: 'customs_declarations', code: null, countries: ['DE', 'UK'], directions },
+            { area: 'logistics-customs', card: 'GX_clearance', option: 'customs_representation', code: null, countries: ['UK'] },
+        ]);
+        const fit = providerFit([row('DE', 'logistics-customs')], ['DE', 'UK'], ['logistics-customs'], normal);
+        expect(fit.unverified.map((u) => [u.option, u.countries, u.country_open ?? false, u.directions ?? null]))
+            .toEqual([['customs_declarations', ['DE', 'UK'], false, directions], ['customs_representation', ['UK'], false, null]]);
+        expect(isConfirmedMatch(fit)).toBe(false);
+        // Testmodus: geprueft wird je Land; die Richtung reist nur zur Anzeige mit.
+        const asks = requestedServices(['logistics-customs'], answers, PREP);
+        const onlyDe = providerFit([row('DE', 'logistics-customs.declarations')], ['DE', 'UK'], ['logistics-customs'], asks);
+        const decl = onlyDe.items.find((i) => i.option === 'customs_declarations')!;
+        expect(decl.markets).toEqual(['DE']);
+        expect(decl.directions).toEqual(directions);
+        expect(isFullMatch(onlyDe, ['DE', 'UK'])).toBe(false);
+        // Ohne Folgeantwort bleibt es bei der Sammelantwort mit offenem Land.
+        expect(requestedServices(['logistics-customs'], { G01: ['customs_clearance'] }))
+            .toEqual([{ area: 'logistics-customs', card: 'G01', option: 'customs_clearance', code: null, country_open: true }]);
+    });
+
     it('"Both": nur Registered Agent ergibt einen Teiltreffer, nie einen vollstaendigen', () => {
         const answers = {
             C01: ['company_filings_and_ongoing_support'], C10: ['registered_address_or_agent_services'], C13: ['both'],

@@ -379,7 +379,12 @@
     "baseCountOne": "Base service confirmed",
     "baseCountMarketsOne": "Base service confirmed in all of your markets",
     "countNotListed": "Not on file: {{items}}",
-    "countUnchecked": "Not confirmed: {{items}}"
+    "countUnchecked": "Not confirmed: {{items}}",
+    "direction": {
+      "export": "export: {{countries}}",
+      "import": "import: {{countries}}"
+    },
+    "directionsNote": "You asked for {{directions}}. Providers record this service by country, not by direction, so the direction is not confirmed."
   },
   "snapshot": {
     "fallbackTitle": "Your Risk Map",

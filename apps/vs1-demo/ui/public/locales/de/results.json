@@ -379,7 +379,12 @@
     "baseCountOne": "Basisleistung bestätigt",
     "baseCountMarketsOne": "Basisleistung in allen Ihren Märkten bestätigt",
     "countNotListed": "Nicht hinterlegt: {{items}}",
-    "countUnchecked": "Nicht bestätigt: {{items}}"
+    "countUnchecked": "Nicht bestätigt: {{items}}",
+    "direction": {
+      "export": "Ausfuhr: {{countries}}",
+      "import": "Einfuhr: {{countries}}"
+    },
+    "directionsNote": "Angefragt: {{directions}}. Anbieter hinterlegen diese Leistung je Land, nicht je Richtung. Die Richtung ist deshalb nicht bestätigt."
   },
   "snapshot": {
     "fallbackTitle": "Ihre Risk Map",

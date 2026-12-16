@@ -379,7 +379,12 @@
     "baseCountOne": "Servicio base confirmado",
     "baseCountMarketsOne": "Servicio base confirmado en todos sus mercados",
     "countNotListed": "No indicado: {{items}}",
-    "countUnchecked": "No confirmado: {{items}}"
+    "countUnchecked": "No confirmado: {{items}}",
+    "direction": {
+      "export": "exportación: {{countries}}",
+      "import": "importación: {{countries}}"
+    },
+    "directionsNote": "Solicitado: {{directions}}. Los proveedores registran este servicio por país, no por sentido, por lo que el sentido no está confirmado."
   },
   "snapshot": {
     "fallbackTitle": "Su Risk Map",

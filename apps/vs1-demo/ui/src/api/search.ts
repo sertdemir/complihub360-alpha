@@ -74,7 +74,7 @@ export interface AnonProvider {
      *  genannten Land bestaetigt, nichts Genanntes ungeprueft. */
     full?: boolean;
     /** Genannte Leistungen ohne Leistungscode: weder abgedeckt noch Luecke. */
-    unverified?: Array<{ area: string; card: string; option: string; countries?: string[]; country_open?: boolean; route?: boolean; routes?: Array<{ from: string; to: string }> }>;
+    unverified?: Array<{ area: string; card: string; option: string; countries?: string[]; country_open?: boolean; route?: boolean; routes?: Array<{ from: string; to: string }>; directions?: Array<{ direction: 'export' | 'import'; countries: string[] }> }>;
     /** Angaben des Nutzers, die Anbieter nicht hinterlegen (Personengruppe,
      *  Dokumentart, Produktgruppe): nicht pruefbar, getrennt gezeigt. */
     unchecked?: Array<{ area: string; card: string; options: string[]; with?: { card: string; option: string } }>;
@@ -111,6 +111,9 @@ export interface MatchItem {
   /** Paket und Fracht: je genannter gerichteter Strecke, ob sie fuer genau
    *  diese Leistung freigegeben ist. `markets` ist dann leer. */
   routes?: Array<{ from: string; to: string; confirmed: boolean }>;
+  /** Zollanmeldung: die Laender je genannter Richtung. Nur Anzeige: Anbieter
+   *  hinterlegen die Leistung je Land, nicht je Richtung. */
+  directions?: Array<{ direction: 'export' | 'import'; countries: string[] }>;
 }
 
 export interface PriceRange {
