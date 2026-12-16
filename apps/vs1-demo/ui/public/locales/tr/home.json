@@ -751,7 +751,11 @@
       },
       "q_E13": {
         "title": "Hangi ambalaj malzemeleri söz konusu?",
-        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Miktarlar ve ücretler malzemeye göre hesaplandığı için soruyoruz."
+        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Miktarlar ve ücretler malzemeye göre hesaplandığı için soruyoruz. Burada miktar girmeniz gerekmez."
+      },
+      "q_EX_report_scope": {
+        "title": "Bildirim neyi kapsıyor?",
+        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
       },
       "q_E04": {
         "title": "Bu ürünlerle ilişkiniz nedir?",
@@ -1172,7 +1176,22 @@
       "q_E09_calculate_quantities_or_fees": {
         "title": "Miktarları veya ücretleri hesaplamak"
       },
+      "q_E09_quote_packaging_system_participation_de": {
+        "title": "Almanya'da ambalaj sistemine katılım için teklif almak"
+      },
       "q_E09_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_EX_report_scope_packaging": {
+        "title": "Ambalaj"
+      },
+      "q_EX_report_scope_weee": {
+        "title": "Elektrikli cihazlar (WEEE)"
+      },
+      "q_EX_report_scope_batteries": {
+        "title": "Piller"
+      },
+      "q_EX_report_scope_not_sure": {
         "title": "Emin değilim"
       },
       "q_E10_registration": {

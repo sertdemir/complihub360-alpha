@@ -49,6 +49,11 @@ export type DomainCondition = {
   fact?: readonly string[];
 };
 
+/** Bedingung an EINER Antwort: bei `card` ist eine der Antworten `any` oder
+ *  eines der Laender `codes` gewaehlt (E09: das Angebot zur Systembeteiligung
+ *  gibt es nur, wenn Deutschland als Land der Unterstuetzung genannt ist). */
+export type OptionCondition = { card: string; any: readonly string[]; codes?: readonly string[] };
+
 export type DomainCard = {
   /** Frage-ID der Question Bank. */
   id: string;
@@ -87,7 +92,7 @@ export type DomainCard = {
   /** Antworten, die nur angeboten werden, wenn bei der genannten Karte eine
    *  der Antworten gewaehlt ist ("Gleiche Laender uebernehmen" setzt voraus,
    *  dass es die andere Leistung gibt). */
-  optionWhen?: Readonly<Record<string, { card: string; any: readonly string[] }>>;
+  optionWhen?: Readonly<Record<string, OptionCondition>>;
   /** Frage-ID, deren Texte diese Karte nutzt (J03 je Rechtsthema). */
   copy?: string;
   /** Die Antwort, fuer die diese Karte gefragt wird; der Titel nennt sie. */
@@ -143,10 +148,17 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   // nicht, solange Anbieterdaten dazu fehlen (Fachpruefung, 10.12.2026).
   { id: 'E11', area: 'product-packaging', single: false, options: ['phones_laptops_or_everyday_products', 'e_bikes_or_scooters', 'electric_or_hybrid_vehicles', 'vehicle_starting_or_ignition', 'industrial_equipment_or_energy_storage', 'other_uses', 'not_sure'], exclusive: ['not_sure'], when: { card: 'EX_registration', any: ['batteries'] } },
   { id: 'E12', area: 'product-packaging', single: false, options: ['phones_computers_accessories', 'home_appliances', 'lighting', 'tools_or_industrial_equipment', 'toys_or_leisure_products', 'medical_or_specialist_equipment', 'other_products', 'not_sure'], exclusive: ['not_sure'], when: { card: 'EX_registration', any: ['weee'] } },
-  { id: 'E09', area: 'product-packaging', single: false, options: ['upcoming_reporting', 'overdue_reporting', 'correct_past_reporting', 'calculate_quantities_or_fees', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['reporting_and_fees'] } },
-  // E13 (Fachpruefung, 15.12.2026): das Verpackungsmaterial nur, wenn Mengen
-  // oder Gebuehren zu berechnen sind. Eine reine Registrierung fragt es nicht.
-  { id: 'E13', area: 'product-packaging', single: false, options: ['paper_cardboard', 'plastic', 'glass', 'metal', 'wood', 'other_materials', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E09', any: ['upcoming_reporting', 'overdue_reporting', 'correct_past_reporting', 'calculate_quantities_or_fees'] } },
+  // Angebot zur Systembeteiligung (Fachpruefung, 16.12.2026): eigene Antwort,
+  // nur wenn Deutschland bei E05 als Land dieser Unterstuetzung genannt ist.
+  { id: 'E09', area: 'product-packaging', single: false, options: ['upcoming_reporting', 'overdue_reporting', 'correct_past_reporting', 'calculate_quantities_or_fees', 'quote_packaging_system_participation_de', 'not_sure'], exclusive: ['not_sure'], optionWhen: { quote_packaging_system_participation_de: { card: 'E05', any: [], codes: ['DE'] } }, when: { card: 'E06', any: ['reporting_and_fees'] } },
+  // Gegenstand der Meldung (Fachpruefung, 16.12.2026): die Meldungsfrage
+  // unterscheidet nicht zwischen Verpackung, Elektrogeraeten und Batterien.
+  { id: 'EX_report_scope', area: 'product-packaging', single: false, options: ['packaging', 'weee', 'batteries', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E09', any: ['upcoming_reporting', 'overdue_reporting', 'correct_past_reporting'] }, extra: true },
+  // E13 (Fachpruefung, 15. und 16.12.2026): das Verpackungsmaterial, wenn
+  // Mengen oder Gebuehren zu berechnen sind, ein Angebot zur Systembeteiligung
+  // gewuenscht ist oder eine Meldung VERPACKUNGEN betrifft. Reine WEEE- oder
+  // Batteriemeldungen, "Not sure" und eine reine Registrierung fragen es nicht.
+  { id: 'E13', area: 'product-packaging', single: false, options: ['paper_cardboard', 'plastic', 'glass', 'metal', 'wood', 'other_materials', 'not_sure'], exclusive: ['not_sure'], when: [{ card: 'E09', any: ['calculate_quantities_or_fees', 'quote_packaging_system_participation_de'] }, { card: 'EX_report_scope', any: ['packaging'] }] },
   { id: 'E10', area: 'product-packaging', single: false, options: ['registration', 'reporting', 'fees_or_penalties', 'take_back_or_recycling', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['notice_or_existing_issue'] } },
   { id: 'EX_take_back', area: 'product-packaging', single: false, options: ['take_back', 'recycling', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['take_back_or_recycling'] }, extra: true },
   { id: 'D01', area: 'data-privacy', single: false, options: ['privacy_review_and_advice', 'policies_and_agreements', 'ongoing_privacy_support', 'request_complaint_or_authority_notice', 'data_breach_or_suspected_incident', 'not_sure'], exclusive: ['not_sure'], when: null },
@@ -399,8 +411,15 @@ export function qAnswerLabel(t: Translate, id: string, option: string, ns = ''):
 /** Die Antworten einer Karte, die nach der bisherigen Auswahl angeboten werden. */
 export function offeredOptions(card: Pick<DomainCard, 'options' | 'optionWhen'>, selected: ReadonlySet<string>): readonly string[] {
   if (!card.optionWhen) return card.options;
-  return card.options.filter((o) => { const w = card.optionWhen![o]; return !w || w.any.some((x) => selected.has(qAnswerId(w.card, x))); });
+  return card.options.filter((o) => optionHolds(card.optionWhen![o], selected));
 }
+const optionHolds = (w: OptionCondition | undefined, selected: ReadonlySet<string>) =>
+  !w || w.any.some((x) => selected.has(qAnswerId(w.card, x))) || !!w.codes?.some((code) => selected.has(qAnswerId(w.card, `@${code}`)));
+/** Eine gespeicherte Antwort zaehlt nur, solange sie noch angeboten wird:
+ *  faellt das Land weg, an dem sie haengt, loest sie keine Folgefrage aus
+ *  und steht nicht mehr in der Zusammenfassung. */
+const optionCounts = (cardId: string, option: string, selected: ReadonlySet<string>) =>
+  selected.has(qAnswerId(cardId, option)) && optionHolds(BY_ID.get(cardId)?.optionWhen?.[option], selected);
 
 /** Die Bedingungen einer Karte als Liste; leer heisst: gehoert fest zum Bereich. */
 export function conditionsOf(card: Pick<DomainCard, 'when'>): readonly DomainCondition[] {
@@ -420,7 +439,7 @@ export function domainStepsFor(area: string, selected: ReadonlySet<string>): QSt
     const codesAt = (card: string) => { const pre = qAnswerId(card, '@'); return [...selected].filter((id) => id.startsWith(pre)).map((id) => id.slice(pre.length)); };
     const holds = (w: DomainCondition) => asked.has(w.card)
       && (!w.fact || w.fact.some((f) => selected.has(f)))
-      && (w.any.some((o) => selected.has(qAnswerId(w.card, o)))
+      && (w.any.some((o) => optionCounts(w.card, o, selected))
         || (!!w.country && codesAt(w.card).length > 0)
         || (!!w.atLeast && codesAt(w.card).length >= w.atLeast)
         || (!!w.eu && codesAt(w.card).some((code) => EU27.has(code))));
@@ -459,7 +478,7 @@ export function selectionOfDomainAnswers(answers: Record<string, string[]> | und
 function pickedOptions(card: DomainCard, selected: ReadonlySet<string>): string[] {
   const pre = qAnswerId(card.id, '@');
   const countries = card.countries || card.routes ? [...selected].filter((id) => id.startsWith(pre)).map((id) => id.slice(pre.length - 1)) : [];
-  return [...countries, ...card.options.filter((o) => selected.has(qAnswerId(card.id, o)))];
+  return [...countries, ...card.options.filter((o) => optionCounts(card.id, o, selected))];
 }
 
 export function openDomainSteps(
