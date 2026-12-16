@@ -47,6 +47,10 @@ export interface ServiceAsk {
   route?: true;
   /** Die genannten gerichteten Strecken dieser Leistung (G02). */
   routes?: Array<{ from: string; to: string }>;
+  /** Zollanmeldung: die Laender je genannter Richtung. Nur zur Anzeige —
+   *  Anbieter hinterlegen die Leistung je Land, nicht je Richtung; eine
+   *  Freigabe im Land bestaetigt deshalb keine Richtung. */
+  directions?: Array<{ direction: 'export' | 'import'; countries: string[] }>;
 }
 
 /** Logistik (Vorgabe der Fachpruefung, 12.12.2026): jede Leistung hat ihr
@@ -180,14 +184,17 @@ const ownCountry = (answers: Answers, card: string): Pick<ServiceAsk, 'countries
  *  Anmeldung. Nichts kommt aus einer Versandstrecke. Aeltere Anfragen kennen
  *  nur die gemeinsame Laenderfrage — sie gilt, solange die neue fehlt. */
 const DECLARATION_COUNTRY_CARDS = ['GL_declarations_export', 'GL_declarations_import', 'GL_customs_declarations'];
-function clearanceCountry(answers: Answers, kind: string): Pick<ServiceAsk, 'countries' | 'country_open'> {
+function clearanceCountry(answers: Answers, kind: string): Pick<ServiceAsk, 'countries' | 'country_open' | 'directions'> {
   const of = (cards: string[]) => [...new Set(cards.flatMap((c) => countriesOf(answers, c)))];
   const has = (cards: string[]) => cards.some((c) => optionsOf(answers, c).length > 0);
   const declarations = of(DECLARATION_COUNTRY_CARDS);
   const own = kind === 'customs_declarations' ? DECLARATION_COUNTRY_CARDS : ['GL_customs_representation'];
   let countries = kind === 'customs_representation' && optionsOf(answers, 'GL_customs_representation').includes('same_countries') ? declarations : of(own);
   if (!countries.length && !has(own)) countries = countriesOf(answers, 'GL_customs_clearance');
-  return countries.length ? { countries } : { country_open: true as const };
+  const directions = kind === 'customs_declarations'
+    ? (['export', 'import'] as const).map((direction) => ({ direction, countries: countriesOf(answers, `GL_declarations_${direction}`) })).filter((d) => d.countries.length > 0)
+    : [];
+  return { ...(countries.length ? { countries } : { country_open: true as const }), ...(directions.length ? { directions } : {}) };
 }
 const namedOptions = (answers: Answers, card: string) => optionsOf(answers, card).filter((o) => !NO_SERVICE.has(o));
 
@@ -240,11 +247,6 @@ function preparedAsks(area: string, card: string, option: string, answers: Answe
     const list = which === 'both' ? ['safety_data_sheets', 'hazard_labels'] : which === 'safety_data_sheets' || which === 'hazard_labels' ? [which] : [];
     const CODE: Record<string, string> = { safety_data_sheets: 'environment.safety-data-sheets', hazard_labels: 'environment.hazard-labels' };
     return list.length ? list.map((o) => ({ area, card: 'H07', option: o, code: CODE[o] })) : null;
-  }
-  if (area === 'logistics-customs' && option === 'customs_clearance') {
-    // Anmeldung und Vertretung sind zwei Leistungen; ohne Folgeantwort keine.
-    const kinds = namedOptions(answers, 'GX_clearance');
-    return kinds.length ? kinds.map((o) => ({ area, card: 'GX_clearance', option: o, code: PREPARED_CLEARANCE[o] ?? null, ...clearanceCountry(answers, o) })) : null;
   }
   return null;
 }
@@ -318,6 +320,18 @@ export function requestedServices(areas: string[], answers: Answers, opts: Match
         if (ready) { out.push(...ready); continue; }
       }
       if (area !== 'logistics-customs') { out.push({ area, card, option, code }); continue; }
+      if (option === 'customs_clearance') {
+        // Anmeldung und Vertretung sind zwei Leistungen, jede mit ihrem
+        // eigenen Land (Befund der Fachpruefung, 16.12.2026: die Karte zeigte
+        // "country still open", obwohl die Laender je Leistung genannt
+        // waren). Einzeln pruefbar sind sie nur im Testmodus; das genannte
+        // Land steht in beiden Faellen da.
+        const kinds = namedOptions(answers, 'GX_clearance');
+        if (kinds.length) {
+          out.push(...kinds.map((o) => ({ area, card: 'GX_clearance', option: o, code: opts.prepared ? PREPARED_CLEARANCE[o] ?? null : null, ...clearanceCountry(answers, o) })));
+          continue;
+        }
+      }
       // "Warehousing/fulfillment" ist eine Sammelantwort: nennt G06 die
       // einzelnen Leistungen, zaehlen sie — jede mit ihrem eigenen Land.
       const parts = option === 'warehousing_fulfillment' ? optionsOf(answers, 'G06').filter((o) => !NO_SERVICE.has(o)) : [];
@@ -420,6 +434,8 @@ export interface FitItem {
   /** Nur bei 'service': Maerkte mit Freigabe fuer den Bereich, aber nicht
    *  fuer diese Leistung. Nie zugleich in `markets`. */
   area_markets?: string[];
+  /** Zollanmeldung: die Laender je genannter Richtung, nur zur Anzeige. */
+  directions?: Array<{ direction: 'export' | 'import'; countries: string[] }>;
   /** Die Laender, gegen die dieser Eintrag geprueft wurde — nur gesetzt, wenn
    *  der Nutzer fuer den Bereich eigene Laender genannt hat und sie von den
    *  Maerkten der Anfrage abweichen. */
@@ -442,7 +458,7 @@ export interface ProviderFit {
   markets_covered: string[];
   items: FitItem[];
   /** Genannte Leistungen ohne Code: weder abgedeckt noch Luecke. */
-  unverified: Array<{ area: string; card: string; option: string; countries?: string[]; country_open?: true; route?: true; routes?: Array<{ from: string; to: string }> }>;
+  unverified: Array<{ area: string; card: string; option: string; countries?: string[]; country_open?: true; route?: true; routes?: Array<{ from: string; to: string }>; directions?: Array<{ direction: 'export' | 'import'; countries: string[] }> }>;
   cells_total: number;
   cells_covered: number;
 }
@@ -487,7 +503,7 @@ export function providerFit(rows: Row[], markets: string[], areas: string[], ask
         const askedOwn = a.countries?.length ? (same(a.countries, markets) ? {} : { asked: a.countries }) : asked;
         const own = mine.filter((m) => hit(m, (r) => r.service_code === a.code));
         const viaArea = mine.filter((m) => !own.includes(m) && hit(m, (r) => r.service_code === area));
-        items.push({ kind: 'service', area, card: a.card, option: a.option, markets: own, area_markets: viaArea, ...askedOwn });
+        items.push({ kind: 'service', area, card: a.card, option: a.option, markets: own, area_markets: viaArea, ...askedOwn, ...(a.directions ? { directions: a.directions } : {}) });
         cells_total += mine.length;
       }
     } else {

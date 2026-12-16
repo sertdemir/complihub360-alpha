@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRequestContext } from '../../lib/requestContext';
 import { DOMAIN_BY_SLUG } from '../../lib/domains';
-import { qAnswerLabel } from '../home/wizardDomainCards';
+import { qAnswerLabel, qAnswerText } from '../home/wizardDomainCards';
 import { Check, Bookmark, BookmarkCheck } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { usePriceText } from '../results/ProviderStates';
@@ -291,8 +291,11 @@ export function coverageLine(basis: AnonProvider['match_basis'] | null | undefin
 /** Ein Detail beim Namen. Ein Paar aus Vertragsart und Handlung steht als Paar
  *  da: "Kunden- oder Lieferantenvertrag: Pruefen". */
 export function detailLabel(t: TFunction, u: { card: string; with?: { card: string; option: string } }, option: string): string {
-  const own = qAnswerLabel(t, u.card, option, 'home:');
-  return u.with ? `${qAnswerLabel(t, u.with.card, u.with.option, 'home:')}: ${own}` : own;
+  // Die Karte der Handlung nennt ihr Thema (die Vertragsart) schon selbst —
+  // im Paar steht es deshalb nur einmal davor (Befund der Fachpruefung,
+  // 16.12.2026: "Employment or contractor: Employment or contractor: Review").
+  if (!u.with) return qAnswerLabel(t, u.card, option, 'home:');
+  return `${qAnswerLabel(t, u.with.card, u.with.option, 'home:')}: ${qAnswerText(t, u.card, option, 'home:')}`;
 }
 
 export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_basis']> }) {
@@ -337,6 +340,8 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
   // ist keine gespeicherte Ablehnung, nur keine hinterlegte Freigabe.
   // `own`: der Nutzer hat fuer den Bereich eigene Laender genannt. Dann
   // stehen die Laender immer beim Namen — sie sind nicht "Ihre Maerkte".
+  const directionText = (ds: Array<{ direction: 'export' | 'import'; countries: string[] }>) =>
+    ds.map((d) => t(`matchBasis.direction.${d.direction}`, { countries: names(d.countries) })).join('; ');
   const scope = (markets: string[], viaArea: string[], isService: boolean, own?: string[]) => {
     if (own) {
       const none = own.filter((m) => !markets.includes(m) && !viaArea.includes(m));
@@ -398,6 +403,7 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
                 ? t('matchBasis.service', { area: label(it.area), service: qAnswerLabel(t, it.card, it.option, 'home:') })
                 : label(it.area)}
               {where && <span className="block text-[11px] text-fg-tertiary">{where}</span>}
+              {it.directions?.length ? <span className="block text-[11px] text-fg-tertiary" data-testid="match-directions">{t('matchBasis.directionsNote', { directions: directionText(it.directions) })}</span> : null}
             </Row>
           );
         })}
@@ -412,6 +418,8 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
               // Auskunft, dass es offen ist bzw. die Strecke nicht pruefbar.
               if (u.route && u.routes?.length) return t('matchBasis.unverifiedRoutes', { service, routes: u.routes.map((r) => `${names([r.from])} → ${names([r.to])}`).join('; ') });
               if (u.route) return t('matchBasis.unverifiedRoute', { service });
+              // Zollanmeldung: das Land steht je genannter Richtung da.
+              if (u.directions?.length) return t('matchBasis.unverifiedIn', { service, countries: directionText(u.directions) });
               if (u.country_open) return t('matchBasis.unverifiedCountryOpen', { service });
               return u.countries?.length ? t('matchBasis.unverifiedIn', { service, countries: names(u.countries) }) : service;
             }).join(' · ')}
