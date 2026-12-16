@@ -751,7 +751,11 @@
       },
       "q_E13": {
         "title": "Which packaging materials are involved?",
-        "subtitle": "EPR & Packaging. Choose all that apply. We ask this because quantities and fees are calculated per material."
+        "subtitle": "EPR & Packaging. Choose all that apply. We ask this because quantities and fees are calculated per material. You do not need to enter quantities here."
+      },
+      "q_EX_report_scope": {
+        "title": "What does the report cover?",
+        "subtitle": "EPR & Packaging. Choose all that apply. Your choice only says what you want support with. It does not decide whether an obligation applies."
       },
       "q_E04": {
         "title": "How are you involved with these products?",
@@ -1172,7 +1176,22 @@
       "q_E09_calculate_quantities_or_fees": {
         "title": "Calculate quantities or fees"
       },
+      "q_E09_quote_packaging_system_participation_de": {
+        "title": "Get a quote for packaging system participation in Germany"
+      },
       "q_E09_not_sure": {
+        "title": "Not sure"
+      },
+      "q_EX_report_scope_packaging": {
+        "title": "Packaging"
+      },
+      "q_EX_report_scope_weee": {
+        "title": "Electrical equipment (WEEE)"
+      },
+      "q_EX_report_scope_batteries": {
+        "title": "Batteries"
+      },
+      "q_EX_report_scope_not_sure": {
         "title": "Not sure"
       },
       "q_E10_registration": {

@@ -43,6 +43,8 @@ describe('domain cards · Question Bank v1.0', () => {
       if (c.copy === 'J03') { expect(c.options.length, c.id).toBeLessThanOrEqual(9); continue; }
       const b = bankCard(c.copy ?? c.id);
       if (c.id === 'R02') { expect(c.options).toHaveLength(12); continue; }
+      // E09: das Angebot zur Systembeteiligung ist eine Zusatzantwort der Fachpruefung (16.12.2026).
+      if (c.id === 'E09') { expect(c.options.filter((o) => o !== 'quote_packaging_system_participation_de')).toHaveLength(b.options.length); continue; }
       // J03 je Rechtsthema: eine Teilmenge der Antworten, in derselben Reihenfolge.
       if (c.copy) { expect(c.options.length, c.id).toBeLessThanOrEqual(b.options.length); continue; }
       // Laenderfrage: die Laenderauswahl der Question Bank ist keine gespeicherte Antwort.
@@ -549,9 +551,39 @@ describe('E13, E04 und das Land je Zollleistung', () => {
 
   it('E13 erscheint bei "Calculate quantities or fees" — nicht bei einer reinen Registrierung', () => {
     expect(epr([qAnswerId('E06', 'reporting_and_fees'), qAnswerId('E09', 'calculate_quantities_or_fees')])).toContain('q_E13');
-    // Fachpruefung 16.12.2026: auch beim Erstellen oder Korrigieren einer Meldung.
-    for (const o of ['upcoming_reporting', 'overdue_reporting', 'correct_past_reporting']) expect(epr([qAnswerId('E06', 'reporting_and_fees'), qAnswerId('E09', o)]), o).toContain('q_E13');
     expect(epr([qAnswerId('E06', 'reporting_and_fees'), qAnswerId('E09', 'not_sure')])).not.toContain('q_E13');
+  });
+
+  it('Meldung: zuerst der Gegenstand, das Material nur bei Verpackungen (Fachpruefung 16.12.2026)', () => {
+    for (const o of ['upcoming_reporting', 'overdue_reporting', 'correct_past_reporting']) {
+      const base = [qAnswerId('E06', 'reporting_and_fees'), qAnswerId('E09', o)];
+      expect(epr(base), o).toContain('q_EX_report_scope');
+      expect(epr(base), o).not.toContain('q_E13');
+      expect(epr([...base, qAnswerId('EX_report_scope', 'packaging')]), o).toContain('q_E13');
+      // Mehrere Bereiche: die Materialfrage kommt wegen der Verpackungen.
+      expect(epr([...base, qAnswerId('EX_report_scope', 'packaging'), qAnswerId('EX_report_scope', 'weee')]), o).toContain('q_E13');
+      for (const scope of ['weee', 'batteries', 'not_sure']) expect(epr([...base, qAnswerId('EX_report_scope', scope)]), `${o} ${scope}`).not.toContain('q_E13');
+    }
+    // Nur "Calculate": kein Gegenstand, das Material direkt.
+    expect(epr([qAnswerId('E06', 'reporting_and_fees'), qAnswerId('E09', 'calculate_quantities_or_fees')])).not.toContain('q_EX_report_scope');
+    const scope = DOMAIN_CARDS.find((c) => c.id === 'EX_report_scope')!;
+    expect([scope.single, scope.options, scope.exclusive]).toEqual([false, ['packaging', 'weee', 'batteries', 'not_sure'], ['not_sure']]);
+    // Eine Frage, eine Antwort: die Materialien stehen nur einmal, egal ueber welchen Weg.
+    expect(epr([qAnswerId('E06', 'reporting_and_fees'), qAnswerId('E09', 'calculate_quantities_or_fees'), qAnswerId('E09', 'upcoming_reporting'), qAnswerId('EX_report_scope', 'packaging')]).filter((k) => k === 'q_E13')).toHaveLength(1);
+  });
+
+  it('Angebot zur Systembeteiligung: nur mit Deutschland als Land der Unterstuetzung', () => {
+    const e09 = DOMAIN_CARDS.find((c) => c.id === 'E09')!;
+    const Q = 'quote_packaging_system_participation_de';
+    expect(offeredOptions(e09, new Set([qAnswerId('E05', '@FR')]))).not.toContain(Q);
+    expect(offeredOptions(e09, new Set([qAnswerId('E05', 'not_sure')]))).not.toContain(Q);
+    expect(offeredOptions(e09, new Set([qAnswerId('E05', '@FR'), qAnswerId('E05', '@DE')]))).toContain(Q);
+    const sel = [qAnswerId('E06', 'reporting_and_fees'), qAnswerId('E09', Q)];
+    expect(epr([...sel, qAnswerId('E05', '@DE')])).toContain('q_E13');
+    // Deutschland wieder abgewaehlt: die gespeicherte Antwort zaehlt nicht mehr.
+    expect(epr([...sel, qAnswerId('E05', '@FR')])).not.toContain('q_E13');
+    expect(answeredDomainSteps(['product-packaging'], { E06: ['reporting_and_fees'], E05: ['@FR'], E09: [Q] }).flatMap((a) => a.cards).find((c) => c.id === 'E09')).toBeUndefined();
+    expect(answeredDomainSteps(['product-packaging'], { E06: ['reporting_and_fees'], E05: ['@DE'], E09: [Q] }).flatMap((a) => a.cards).find((c) => c.id === 'E09')?.options).toEqual([Q]);
     expect(epr([qAnswerId('E06', 'register_update_or_close'), qAnswerId('E08', 'start_or_complete_a_registration'), qAnswerId('EX_registration', 'packaging')])).not.toContain('q_E13');
   });
 
@@ -591,7 +623,7 @@ describe('E13, E04 und das Land je Zollleistung', () => {
   it('die neuen Karten tragen Texte in allen vier Sprachen', () => {
     for (const lang of ['en', 'de', 'es', 'tr']) {
       const w = JSON.parse(readFileSync(resolve(__dirname, `../../../public/locales/${lang}/home.json`), 'utf8')).wizard;
-      for (const id of ['E04', 'E13', 'GX_declaration_direction', 'GX_representation_direction']) {
+      for (const id of ['E04', 'E09', 'E13', 'EX_report_scope', 'GX_declaration_direction', 'GX_representation_direction']) {
         expect(w.steps[`q_${id}`].title, `${lang} ${id}`).toBeTruthy();
         for (const o of DOMAIN_CARDS.find((c) => c.id === id)!.options) expect(w.cards[`q_${id}_${o}`]?.title, `${lang} ${id} ${o}`).toBeTruthy();
       }

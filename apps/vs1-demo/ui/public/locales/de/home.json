@@ -751,7 +751,11 @@
       },
       "q_E13": {
         "title": "Um welche Verpackungsmaterialien geht es?",
-        "subtitle": "EPR & Verpackung. Mehrfachauswahl. Wir fragen danach, weil Mengen und Gebühren je Material berechnet werden."
+        "subtitle": "EPR & Verpackung. Mehrfachauswahl. Wir fragen danach, weil Mengen und Gebühren je Material berechnet werden. Mengen müssen Sie hier nicht eingeben."
+      },
+      "q_EX_report_scope": {
+        "title": "Worum geht es bei der Meldung?",
+        "subtitle": "EPR & Verpackung. Mehrfachauswahl. Die Auswahl sagt nur, wobei Sie Unterstützung möchten. Ob eine Pflicht gilt, entscheidet sie nicht."
       },
       "q_E04": {
         "title": "Wie haben Sie mit diesen Produkten zu tun?",
@@ -1172,7 +1176,22 @@
       "q_E09_calculate_quantities_or_fees": {
         "title": "Mengen oder Gebühren berechnen"
       },
+      "q_E09_quote_packaging_system_participation_de": {
+        "title": "Angebot zur Systembeteiligung für Verpackungen in Deutschland einholen"
+      },
       "q_E09_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_EX_report_scope_packaging": {
+        "title": "Verpackungen"
+      },
+      "q_EX_report_scope_weee": {
+        "title": "Elektrogeräte (WEEE)"
+      },
+      "q_EX_report_scope_batteries": {
+        "title": "Batterien"
+      },
+      "q_EX_report_scope_not_sure": {
         "title": "Nicht sicher"
       },
       "q_E10_registration": {
