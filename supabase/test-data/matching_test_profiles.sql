@@ -57,7 +57,11 @@ INSERT INTO public.providers (provider_key, name, is_test, partner_status, lifec
   ('test-fiktiv-schwellen-eu-de', 'TEST · Schwellen EU DE', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-nexus-us', 'TEST · Nexus US', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-marketing-sms', 'TEST · Marketing SMS Setup', true, 'active', 'active', 'Testregion', false),
-  ('test-fiktiv-recht-arbeitsvertrag', 'TEST · Recht Arbeitsvertragsprüfung', true, 'active', 'active', 'Testregion', false);
+  ('test-fiktiv-recht-arbeitsvertrag', 'TEST · Recht Arbeitsvertragsprüfung', true, 'active', 'active', 'Testregion', false),
+  -- Zoll je Land (Fachpruefung, 16.12.2026): bestaetigt, passt nicht, nicht bestaetigt.
+  ('test-fiktiv-zoll-de-uk', 'TEST · Zoll DE und UK', true, 'active', 'active', 'Testregion', false),
+  ('test-fiktiv-zollvertretung-de', 'TEST · Zollvertretung DE', true, 'active', 'active', 'Testregion', false),
+  ('test-fiktiv-zoll-bereich', 'TEST · Zoll nur Bereich', true, 'active', 'active', 'Testregion', false);
 
 INSERT INTO public.provider_services (provider_key, service_code, service_name, status, description, actions, people_groups, document_types, product_groups)
 SELECT v.provider_key, v.code, sc.label_en, 'approved', 'Fiktive Testleistung fuer die Abnahme des Matchings', v.actions, v.people_groups, v.document_types, v.product_groups
@@ -68,6 +72,10 @@ FROM (VALUES
   ('test-fiktiv-zoll', 'logistics-customs.declarations', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
   ('test-fiktiv-zoll', 'logistics-customs.broker', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
   ('test-fiktiv-zoll-anmeldung', 'logistics-customs.declarations', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-zoll-de-uk', 'logistics-customs.declarations', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-zoll-de-uk', 'logistics-customs.broker', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-zollvertretung-de', 'logistics-customs.broker', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
+  ('test-fiktiv-zoll-bereich', 'logistics-customs', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
   ('test-fiktiv-paket-de-uk', 'logistics-customs.parcel', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
   ('test-fiktiv-zoll-paket', 'logistics-customs.declarations', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
   ('test-fiktiv-zoll-paket', 'logistics-customs.broker', '{}'::text[], '{}'::text[], '{}'::text[], '{}'::text[]),
@@ -123,6 +131,12 @@ FROM public.provider_services s JOIN (VALUES
   ('test-fiktiv-zoll', 'logistics-customs.declarations', 'DE'),
   ('test-fiktiv-zoll', 'logistics-customs.broker', 'DE'),
   ('test-fiktiv-zoll-anmeldung', 'logistics-customs.declarations', 'DE'),
+  ('test-fiktiv-zoll-de-uk', 'logistics-customs.declarations', 'DE'),
+  ('test-fiktiv-zoll-de-uk', 'logistics-customs.declarations', 'UK'),
+  ('test-fiktiv-zoll-de-uk', 'logistics-customs.broker', 'UK'),
+  ('test-fiktiv-zollvertretung-de', 'logistics-customs.broker', 'DE'),
+  ('test-fiktiv-zoll-bereich', 'logistics-customs', 'DE'),
+  ('test-fiktiv-zoll-bereich', 'logistics-customs', 'UK'),
   ('test-fiktiv-paket-de-uk', 'logistics-customs.parcel', 'DE'),
   ('test-fiktiv-zoll-paket', 'logistics-customs.declarations', 'DE'),
   ('test-fiktiv-zoll-paket', 'logistics-customs.broker', 'DE'),

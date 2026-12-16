@@ -341,7 +341,7 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
   // `own`: der Nutzer hat fuer den Bereich eigene Laender genannt. Dann
   // stehen die Laender immer beim Namen — sie sind nicht "Ihre Maerkte".
   const directionText = (ds: Array<{ direction: 'export' | 'import'; countries: string[] }>) =>
-    ds.map((d) => t(`matchBasis.direction.${d.direction}`, { countries: names(d.countries) })).join('; ');
+    ds.map((d) => (d.countries.length ? t(`matchBasis.direction.${d.direction}`, { countries: names(d.countries) }) : t(`matchBasis.directionOnly.${d.direction}`))).join('; ');
   const scope = (markets: string[], viaArea: string[], isService: boolean, own?: string[]) => {
     if (own) {
       const none = own.filter((m) => !markets.includes(m) && !viaArea.includes(m));
@@ -419,6 +419,8 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
               if (u.route && u.routes?.length) return t('matchBasis.unverifiedRoutes', { service, routes: u.routes.map((r) => `${names([r.from])} → ${names([r.to])}`).join('; ') });
               if (u.route) return t('matchBasis.unverifiedRoute', { service });
               // Zollanmeldung: das Land steht je genannter Richtung da.
+              // Richtung genannt, Land noch offen (Zollvertretung): beides steht da.
+              if (u.directions?.length && u.country_open) return t('matchBasis.unverifiedCountryOpen', { service: `${service} (${directionText(u.directions)})` });
               if (u.directions?.length) return t('matchBasis.unverifiedIn', { service, countries: directionText(u.directions) });
               if (u.country_open) return t('matchBasis.unverifiedCountryOpen', { service });
               return u.countries?.length ? t('matchBasis.unverifiedIn', { service, countries: names(u.countries) }) : service;

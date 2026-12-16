@@ -549,7 +549,9 @@ describe('E13, E04 und das Land je Zollleistung', () => {
 
   it('E13 erscheint bei "Calculate quantities or fees" — nicht bei einer reinen Registrierung', () => {
     expect(epr([qAnswerId('E06', 'reporting_and_fees'), qAnswerId('E09', 'calculate_quantities_or_fees')])).toContain('q_E13');
-    expect(epr([qAnswerId('E06', 'reporting_and_fees'), qAnswerId('E09', 'upcoming_reporting')])).not.toContain('q_E13');
+    // Fachpruefung 16.12.2026: auch beim Erstellen oder Korrigieren einer Meldung.
+    for (const o of ['upcoming_reporting', 'overdue_reporting', 'correct_past_reporting']) expect(epr([qAnswerId('E06', 'reporting_and_fees'), qAnswerId('E09', o)]), o).toContain('q_E13');
+    expect(epr([qAnswerId('E06', 'reporting_and_fees'), qAnswerId('E09', 'not_sure')])).not.toContain('q_E13');
     expect(epr([qAnswerId('E06', 'register_update_or_close'), qAnswerId('E08', 'start_or_complete_a_registration'), qAnswerId('EX_registration', 'packaging')])).not.toContain('q_E13');
   });
 
@@ -563,11 +565,15 @@ describe('E13, E04 und das Land je Zollleistung', () => {
   it('Zoll: Anmeldung und Vertretung fragen ihr Land getrennt, Ausfuhr und Einfuhr fuer sich', () => {
     const both = log([qAnswerId('GX_clearance', 'customs_declarations'), qAnswerId('GX_clearance', 'customs_representation'),
       qAnswerId('GX_declaration_direction', 'export')]);
-    expect(both).toEqual(['q_G01', 'q_G03', 'q_GX_clearance', 'q_GX_declaration_direction', 'q_GL_declarations_export', 'q_GL_customs_representation']);
+    expect(both).toEqual(['q_G01', 'q_G03', 'q_GX_clearance', 'q_GX_declaration_direction', 'q_GL_declarations_export', 'q_GX_representation_direction', 'q_GL_customs_representation']);
     const twoWays = log([qAnswerId('GX_clearance', 'customs_declarations'), qAnswerId('GX_declaration_direction', 'export'), qAnswerId('GX_declaration_direction', 'import')]);
     expect(twoWays).toContain('q_GL_declarations_export');
     expect(twoWays).toContain('q_GL_declarations_import');
     expect(twoWays).not.toContain('q_GL_customs_representation');
+    // Die Richtung der Vertretung wird eigens gefragt, nicht aus der Anmeldung uebernommen.
+    expect(twoWays).not.toContain('q_GX_representation_direction');
+    const rep = DOMAIN_CARDS.find((c) => c.id === 'GX_representation_direction')!;
+    expect([rep.single, rep.options, rep.exclusive]).toEqual([false, ['export', 'import', 'not_sure'], ['not_sure']]);
     // Richtung offen: ein Land fuer die Anmeldung, ohne Richtung zu unterstellen.
     expect(log([qAnswerId('GX_clearance', 'customs_declarations'), qAnswerId('GX_declaration_direction', 'not_sure')])).toContain('q_GL_customs_declarations');
     // Leistung selbst offen: die gemeinsame Laenderfrage bleibt.
@@ -585,7 +591,7 @@ describe('E13, E04 und das Land je Zollleistung', () => {
   it('die neuen Karten tragen Texte in allen vier Sprachen', () => {
     for (const lang of ['en', 'de', 'es', 'tr']) {
       const w = JSON.parse(readFileSync(resolve(__dirname, `../../../public/locales/${lang}/home.json`), 'utf8')).wizard;
-      for (const id of ['E04', 'E13', 'GX_declaration_direction']) {
+      for (const id of ['E04', 'E13', 'GX_declaration_direction', 'GX_representation_direction']) {
         expect(w.steps[`q_${id}`].title, `${lang} ${id}`).toBeTruthy();
         for (const o of DOMAIN_CARDS.find((c) => c.id === id)!.options) expect(w.cards[`q_${id}_${o}`]?.title, `${lang} ${id} ${o}`).toBeTruthy();
       }

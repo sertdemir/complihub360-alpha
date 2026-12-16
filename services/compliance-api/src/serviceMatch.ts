@@ -193,7 +193,9 @@ function clearanceCountry(answers: Answers, kind: string): Pick<ServiceAsk, 'cou
   if (!countries.length && !has(own)) countries = countriesOf(answers, 'GL_customs_clearance');
   const directions = kind === 'customs_declarations'
     ? (['export', 'import'] as const).map((direction) => ({ direction, countries: countriesOf(answers, `GL_declarations_${direction}`) })).filter((d) => d.countries.length > 0)
-    : [];
+    // Vertretung: die Richtung ist eigens gefragt (GX_representation_direction)
+    // und traegt die Laender der Vertretung. Nur zur Anzeige, wie oben.
+    : optionsOf(answers, 'GX_representation_direction').filter((o): o is 'export' | 'import' => o === 'export' || o === 'import').map((direction) => ({ direction, countries }));
   return { ...(countries.length ? { countries } : { country_open: true as const }), ...(directions.length ? { directions } : {}) };
 }
 const namedOptions = (answers: Answers, card: string) => optionsOf(answers, card).filter((o) => !NO_SERVICE.has(o));

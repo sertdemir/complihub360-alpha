@@ -498,6 +498,23 @@ describe('isolierter Testmodus: vorbereitete Zuordnungen (Fachpruefung, 12.12.20
             .toEqual([{ area: 'logistics-customs', card: 'G01', option: 'customs_clearance', code: null, country_open: true }]);
     });
 
+    it('Zollvertretung: die eigens genannte Richtung reist mit, geprueft wird je Land', () => {
+        const base = { G01: ['customs_clearance'], GX_clearance: ['customs_representation'] };
+        const both = requestedServices(['logistics-customs'], { ...base, GX_representation_direction: ['export', 'import'], GL_customs_representation: ['@UK'] }, PREP);
+        expect(both).toEqual([{ area: 'logistics-customs', card: 'GX_clearance', option: 'customs_representation', code: 'logistics-customs.broker', countries: ['UK'],
+            directions: [{ direction: 'export', countries: ['UK'] }, { direction: 'import', countries: ['UK'] }] }]);
+        // "Not sure" nennt keine Richtung; die Leistung bleibt mit ihrem Land stehen.
+        const open = requestedServices(['logistics-customs'], { ...base, GX_representation_direction: ['not_sure'], GL_customs_representation: ['@UK'] });
+        expect(open).toEqual([{ area: 'logistics-customs', card: 'GX_clearance', option: 'customs_representation', code: null, countries: ['UK'] }]);
+        // Richtung genannt, Land offen: beides bleibt sichtbar.
+        const noCountry = requestedServices(['logistics-customs'], { ...base, GX_representation_direction: ['import'] });
+        expect(noCountry).toEqual([{ area: 'logistics-customs', card: 'GX_clearance', option: 'customs_representation', code: null, country_open: true, directions: [{ direction: 'import', countries: [] }] }]);
+        // Die Richtung der Anmeldung wird nie auf die Vertretung uebertragen.
+        const mixed = requestedServices(['logistics-customs'], { G01: ['customs_clearance'], GX_clearance: ['customs_declarations', 'customs_representation'],
+            GX_declaration_direction: ['export'], GL_declarations_export: ['@DE'], GL_customs_representation: ['same_countries'] });
+        expect(mixed[1]).toEqual({ area: 'logistics-customs', card: 'GX_clearance', option: 'customs_representation', code: null, countries: ['DE'] });
+    });
+
     it('"Both": nur Registered Agent ergibt einen Teiltreffer, nie einen vollstaendigen', () => {
         const answers = {
             C01: ['company_filings_and_ongoing_support'], C10: ['registered_address_or_agent_services'], C13: ['both'],

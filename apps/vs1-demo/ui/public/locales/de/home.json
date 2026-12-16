@@ -745,6 +745,10 @@
         "title": "Für welche Richtung brauchen Sie Zollanmeldungen?",
         "subtitle": "Logistik & Zoll. Mehrfachauswahl. Ausfuhr und Einfuhr werden getrennt erfasst. Aus einer Versandstrecke leiten wir das nicht ab."
       },
+      "q_GX_representation_direction": {
+        "title": "Für welche Richtung brauchen Sie eine Zollvertretung?",
+        "subtitle": "Logistik & Zoll. Mehrfachauswahl. Wir fragen das getrennt von den Zollanmeldungen und leiten es nicht aus einer Versandstrecke ab."
+      },
       "q_E13": {
         "title": "Um welche Verpackungsmaterialien geht es?",
         "subtitle": "EPR & Verpackung. Mehrfachauswahl. Wir fragen danach, weil Mengen und Gebühren je Material berechnet werden."
@@ -2705,6 +2709,15 @@
         "title": "Einfuhranmeldungen"
       },
       "q_GX_declaration_direction_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_GX_representation_direction_export": {
+        "title": "Ausfuhr"
+      },
+      "q_GX_representation_direction_import": {
+        "title": "Einfuhr"
+      },
+      "q_GX_representation_direction_not_sure": {
         "title": "Nicht sicher"
       },
       "q_GL_same_countries": {

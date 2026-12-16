@@ -384,6 +384,10 @@
       "export": "ihracat: {{countries}}",
       "import": "ithalat: {{countries}}"
     },
+    "directionOnly": {
+      "export": "ihracat",
+      "import": "ithalat"
+    },
     "directionsNote": "Talep edilen: {{directions}}. Sağlayıcılar bu hizmeti yön bazında değil ülke bazında kaydeder; bu nedenle yön onaylanmış değildir."
   },
   "snapshot": {

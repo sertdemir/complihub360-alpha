@@ -745,6 +745,10 @@
         "title": "For which direction do you need customs declarations?",
         "subtitle": "Logistics & Customs. Choose all that apply. Export and import are recorded separately. We do not derive this from a shipping route."
       },
+      "q_GX_representation_direction": {
+        "title": "For which direction do you need customs representation?",
+        "subtitle": "Logistics & Customs. Choose all that apply. We ask this separately from customs declarations and do not derive it from a shipping route."
+      },
       "q_E13": {
         "title": "Which packaging materials are involved?",
         "subtitle": "EPR & Packaging. Choose all that apply. We ask this because quantities and fees are calculated per material."
@@ -2705,6 +2709,15 @@
         "title": "Import declarations"
       },
       "q_GX_declaration_direction_not_sure": {
+        "title": "Not sure"
+      },
+      "q_GX_representation_direction_export": {
+        "title": "Export"
+      },
+      "q_GX_representation_direction_import": {
+        "title": "Import"
+      },
+      "q_GX_representation_direction_not_sure": {
         "title": "Not sure"
       },
       "q_GL_same_countries": {

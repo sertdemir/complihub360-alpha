@@ -146,7 +146,7 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   { id: 'E09', area: 'product-packaging', single: false, options: ['upcoming_reporting', 'overdue_reporting', 'correct_past_reporting', 'calculate_quantities_or_fees', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['reporting_and_fees'] } },
   // E13 (Fachpruefung, 15.12.2026): das Verpackungsmaterial nur, wenn Mengen
   // oder Gebuehren zu berechnen sind. Eine reine Registrierung fragt es nicht.
-  { id: 'E13', area: 'product-packaging', single: false, options: ['paper_cardboard', 'plastic', 'glass', 'metal', 'wood', 'other_materials', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E09', any: ['calculate_quantities_or_fees'] } },
+  { id: 'E13', area: 'product-packaging', single: false, options: ['paper_cardboard', 'plastic', 'glass', 'metal', 'wood', 'other_materials', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E09', any: ['upcoming_reporting', 'overdue_reporting', 'correct_past_reporting', 'calculate_quantities_or_fees'] } },
   { id: 'E10', area: 'product-packaging', single: false, options: ['registration', 'reporting', 'fees_or_penalties', 'take_back_or_recycling', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['notice_or_existing_issue'] } },
   { id: 'EX_take_back', area: 'product-packaging', single: false, options: ['take_back', 'recycling', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['take_back_or_recycling'] }, extra: true },
   { id: 'D01', area: 'data-privacy', single: false, options: ['privacy_review_and_advice', 'policies_and_agreements', 'ongoing_privacy_support', 'request_complaint_or_authority_notice', 'data_breach_or_suspected_incident', 'not_sure'], exclusive: ['not_sure'], when: null },
@@ -253,6 +253,10 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   { id: 'GL_declarations_export', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'GX_declaration_direction', any: ['export'] }, countries: true, copy: 'GL', topic: { card: 'GX_declaration_direction', option: 'export' } },
   { id: 'GL_declarations_import', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'GX_declaration_direction', any: ['import'] }, countries: true, copy: 'GL', topic: { card: 'GX_declaration_direction', option: 'import' } },
   { id: 'GL_customs_declarations', area: 'logistics-customs', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'GX_declaration_direction', any: ['not_sure'] }, countries: true, copy: 'GL', topic: { card: 'GX_clearance', option: 'customs_declarations' } },
+  // Richtung der Zollvertretung (Fachpruefung, 16.12.2026, G09): Einfuhr,
+  // Ausfuhr, beides oder offen — eigens gefragt, nie aus einer Versandstrecke
+  // und nie aus der Richtung der Anmeldung abgeleitet.
+  { id: 'GX_representation_direction', area: 'logistics-customs', single: false, options: ['export', 'import', 'not_sure'], exclusive: ['not_sure'], when: { card: 'GX_clearance', any: ['customs_representation'] }, extra: true },
   // "Gleiche Laender uebernehmen" gibt es nur neben der Anmeldung; die
   // Zuordnung bleibt aenderbar (die Antwort schliesst eigene Laender aus,
   // nicht umgekehrt fest).

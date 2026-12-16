@@ -745,6 +745,10 @@
         "title": "Gümrük beyannamelerine hangi yön için ihtiyacınız var?",
         "subtitle": "Lojistik ve Gümrük. Birden fazla seçebilirsiniz. İhracat ve ithalat ayrı ayrı kaydedilir. Bunu bir sevkiyat güzergâhından çıkarmıyoruz."
       },
+      "q_GX_representation_direction": {
+        "title": "Gümrük temsiline hangi yön için ihtiyacınız var?",
+        "subtitle": "Lojistik ve Gümrük. Birden fazla seçebilirsiniz. Bunu gümrük beyannamelerinden ayrı soruyoruz ve bir sevkiyat güzergâhından çıkarmıyoruz."
+      },
       "q_E13": {
         "title": "Hangi ambalaj malzemeleri söz konusu?",
         "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Miktarlar ve ücretler malzemeye göre hesaplandığı için soruyoruz."
@@ -2705,6 +2709,15 @@
         "title": "İthalat beyannameleri"
       },
       "q_GX_declaration_direction_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_GX_representation_direction_export": {
+        "title": "İhracat"
+      },
+      "q_GX_representation_direction_import": {
+        "title": "İthalat"
+      },
+      "q_GX_representation_direction_not_sure": {
         "title": "Emin değilim"
       },
       "q_GL_same_countries": {

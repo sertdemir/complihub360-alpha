@@ -34,6 +34,10 @@ Grenze: Die Handlung bei Produktkennzeichnung (R08) und die Produktgruppe werden
 | TEST · Zoll | `logistics-customs.declarations` | DE | – | Nur Zollabfertigung (Anmeldung und Vertretung) in DE |
 |  | `logistics-customs.broker` | DE | – |  |
 | TEST · Zollanmeldung | `logistics-customs.declarations` | DE | – | Zollanmeldung ohne Vertretung in DE |
+| TEST · Zoll DE und UK | `logistics-customs.declarations` | DE, UK | – | Stand 16.12.2026 · Zollabdeckung **bestätigt**: Anmeldung in DE und UK, Vertretung in UK |
+|  | `logistics-customs.broker` | UK | – |  |
+| TEST · Zollvertretung DE | `logistics-customs.broker` | DE | – | Stand 16.12.2026 · Zollabdeckung **passt nicht**, wenn die Vertretung im UK oder eine Anmeldung angefragt ist |
+| TEST · Zoll nur Bereich | `logistics-customs` | DE, UK | – | Stand 16.12.2026 · Zollabdeckung **nicht bestätigt**: nur Bereichsfreigabe, keine einzelne Zollleistung |
 | TEST · Paket DE nach UK | `logistics-customs.parcel` | DE | Strecke: DE → UK | Nur Paket, nur die Strecke DE → UK |
 | TEST · Zoll und Paket | `logistics-customs.declarations` | DE | – | Zollabfertigung in DE und Paket DE → UK |
 |  | `logistics-customs.broker` | DE | – |  |
@@ -120,11 +124,14 @@ Grenze: Die Handlung bei Produktkennzeichnung (R08) und die Produktgruppe werden
 | 33 | wie 31, ohne T02-Land · Land NL an der Leistung gewählt · Umfang Einfuhrumsatzsteuer | NL | Fiskal Einfuhr NL: Voll · Fiskal Fernverkauf NL: Teil |
 | 34 | Tax/VAT · „Tax registration" · VAT/GST · Schwellenüberwachung · Land DE · Umfang EU-Schwellen | DE | Schwellen EU DE: Voll · Steuer A: Teil (nur Registrierung) · Steuer B: Option |
 | 35 | wie 34, aber Land der Schwellenüberwachung USA, Umfang EU-Schwellen | DE | Nexus US: Teil (Leistung in den USA bestätigt, Umfang nicht hinterlegt) · Schwellen EU DE, Steuer A: Teil (nur Registrierung) · Steuer B: Option |
+| 37 | Logistics · „Customs clearance" · Anmeldung und Vertretung · Ausfuhranmeldung DE · Einfuhranmeldung UK · Vertretung bei der Einfuhr, Land UK | DE, UK | Zoll DE und UK: Voll (die Richtung steht als „nicht bestätigt" dabei, weil Profile je Land hinterlegen, nicht je Richtung) · Zoll, Zoll und Paket, Zollanmeldung: Teil (nur Anmeldung in DE) · Zollvertretung DE: Option (Vertretung nur in DE, passt nicht) · Zoll nur Bereich: Option (nur Bereichsfreigabe, nicht bestätigt) · Paket-, Fracht- und Lagerprofile: Option |
 | 36 | Als Gast oder mit normalem Konto, beliebige Anfrage | – | Kein Testprofil sichtbar, keine der neuen Zuordnungen, keine Strecken- oder Detailprüfung |
 
 Die Trefferliste zeigt Anbieter mit einer Freigabe in einem **Markt der Anfrage**, dazu Anbieter, die eine angefragte Leistung in **deren eigenem Land** freigegeben haben oder eine angefragte Streckenleistung führen.
 
-Jede Zeile 1 bis 35 ist als automatischer Test hinterlegt (`services/compliance-api/src/__tests__/api.test.ts`, „Testprofile der Matching-Abnahme").
+Seit dem 16.12.2026 erscheinen die drei neuen Zollprofile zusätzlich in den Logistik-Fällen 4 bis 12 (Zoll DE und UK und Zollvertretung DE in 4 und 12 als Teil, sonst als Option; Zollvertretung DE fehlt in den UK-Fällen 6 und 7; Zoll nur Bereich immer als Option).
+
+Jede Zeile 1 bis 35 und Zeile 37 ist als automatischer Test hinterlegt (`services/compliance-api/src/__tests__/api.test.ts`, „Testprofile der Matching-Abnahme").
 
 ## Testkonten
 
