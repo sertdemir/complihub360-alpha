@@ -384,6 +384,10 @@
       "export": "export: {{countries}}",
       "import": "import: {{countries}}"
     },
+    "directionOnly": {
+      "export": "export",
+      "import": "import"
+    },
     "directionsNote": "You asked for {{directions}}. Providers record this service by country, not by direction, so the direction is not confirmed."
   },
   "snapshot": {

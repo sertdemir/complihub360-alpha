@@ -384,6 +384,10 @@
       "export": "exportación: {{countries}}",
       "import": "importación: {{countries}}"
     },
+    "directionOnly": {
+      "export": "exportación",
+      "import": "importación"
+    },
     "directionsNote": "Solicitado: {{directions}}. Los proveedores registran este servicio por país, no por sentido, por lo que el sentido no está confirmado."
   },
   "snapshot": {

@@ -268,6 +268,14 @@ describe('MatchBasis · je Leistung und Markt', () => {
     expect(box).not.toContain('matchBasis.unverifiedCountryOpen');
   });
 
+  it('Zollvertretung: Richtung genannt, Land offen — beides steht da', () => {
+    render(<MatchBasis basis={{ ...basis, markets_requested: ['UK'], markets_covered: [], items: [],
+      unverified: [{ area: 'logistics-customs', card: 'GX_clearance', option: 'customs_representation', country_open: true, directions: [{ direction: 'import', countries: [] }] }] }} />);
+    const box = screen.getByTestId('match-unverified').textContent ?? '';
+    expect(box).toContain('matchBasis.unverifiedCountryOpen');
+    expect(box).toContain('matchBasis.directionOnly.import');
+  });
+
   it('ohne offenes Detail bleibt es bei "bestaetigt"', () => {
     const item = { kind: 'service' as const, area: 'legal-advisory', card: 'J01', option: 'contracts_and_agreements', markets: ['UK'], area_markets: [] };
     render(<MatchBasis basis={{ ...basis, markets_requested: ['UK'], markets_covered: ['UK'], items: [item], unverified: [] }} />);

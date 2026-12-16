@@ -384,6 +384,10 @@
       "export": "Ausfuhr: {{countries}}",
       "import": "Einfuhr: {{countries}}"
     },
+    "directionOnly": {
+      "export": "Ausfuhr",
+      "import": "Einfuhr"
+    },
     "directionsNote": "Angefragt: {{directions}}. Anbieter hinterlegen diese Leistung je Land, nicht je Richtung. Die Richtung ist deshalb nicht bestätigt."
   },
   "snapshot": {

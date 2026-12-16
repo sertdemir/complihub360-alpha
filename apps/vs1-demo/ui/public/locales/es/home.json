@@ -745,6 +745,10 @@
         "title": "¿Para qué sentido necesita declaraciones aduaneras?",
         "subtitle": "Logística y aduanas. Selección múltiple. La exportación y la importación se registran por separado. No lo deducimos de una ruta de envío."
       },
+      "q_GX_representation_direction": {
+        "title": "¿Para qué sentido necesita representación aduanera?",
+        "subtitle": "Logística y aduanas. Selección múltiple. Lo preguntamos por separado de las declaraciones aduaneras y no lo deducimos de una ruta de envío."
+      },
       "q_E13": {
         "title": "¿Qué materiales de envase intervienen?",
         "subtitle": "EPR y envases. Selección múltiple. Lo preguntamos porque las cantidades y las tasas se calculan por material."
@@ -2705,6 +2709,15 @@
         "title": "Declaraciones de importación"
       },
       "q_GX_declaration_direction_not_sure": {
+        "title": "No lo sé con certeza"
+      },
+      "q_GX_representation_direction_export": {
+        "title": "Exportación"
+      },
+      "q_GX_representation_direction_import": {
+        "title": "Importación"
+      },
+      "q_GX_representation_direction_not_sure": {
         "title": "No lo sé con certeza"
       },
       "q_GL_same_countries": {
