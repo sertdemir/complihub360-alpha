@@ -762,12 +762,15 @@ function detailsOf(selected: Set<string>, extraMarkets: string[], extras: Countr
         }
       : {}),
     helpIdentify: selected.has(HELP_IDENTIFY),
+    // Die Karten entstehen MIT der Auswahl: eine Antwort, die an einer anderen
+    // haengt (`optionWhen`), steht sonst nicht in der Liste und ginge beim
+    // Speichern verloren (Befund der Fachpruefung, 17.12.2026).
     // Fachfragen: nur, was im Ablauf steht und beantwortet ist. Faellt die
     // Antwort weg, an der eine Folgefrage haengt, faellt sie hier mit weg.
     ...(() => {
       const answers = Object.fromEntries(
         flow.filter(isQStep)
-          .map((k): [string, string[]] => [k.slice(2), [...qCountryCodes(k, selected).map((c) => '@' + c), ...strip(domainStep(k)).filter((o) => o !== 'Others')]])
+          .map((k): [string, string[]] => [k.slice(2), [...qCountryCodes(k, selected).map((c) => '@' + c), ...strip(domainStep(k, [], selected)).filter((o) => o !== 'Others')]])
           .filter(([, v]) => v.length > 0),
       );
       return Object.keys(answers).length ? { domainAnswers: answers } : {};
