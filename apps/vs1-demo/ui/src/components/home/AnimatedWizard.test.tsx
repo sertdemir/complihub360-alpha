@@ -586,3 +586,44 @@ describe('Handover v1.1 · acceptance', () => {
     expect(buildProfile(again.selected, again.extraMarkets, again.countryExtras).details).toEqual(profile.details);
   });
 });
+
+// Befund der Fachpruefung (17.12.2026): Antworten, die an einer anderen
+// haengen, gingen beim Speichern verloren. Geprueft wird der Speicherweg
+// selbst: Profil -> Auswahl -> Profil.
+describe('Speichern · Antworten mit Bedingung bleiben erhalten', () => {
+  const roundTrip = (categories: string[], markets: string[], domainAnswers: Record<string, string[]>) => {
+    const s = selectionFromProfile({ country: 'DE', markets, categories, details: { situation: 'existing', domainAnswers } } as never);
+    return (buildProfile(s.selected, s.extraMarkets, s.countryExtras).details as { domainAnswers?: Record<string, string[]> }).domainAnswers ?? {};
+  };
+  const Q = 'quote_packaging_system_participation_de';
+
+  it('Angebot zur Systembeteiligung: gespeichert, solange Deutschland das Land der Unterstuetzung ist', () => {
+    const alone = roundTrip(['product-packaging'], ['DE'], { E06: ['reporting_and_fees'], E05: ['@DE'], E09: [Q], E13: ['paper_cardboard'] });
+    expect(alone.E09).toEqual([Q]);
+    expect(alone.E13).toEqual(['paper_cardboard']);
+    // Zusammen mit einer Meldung.
+    const withReport = roundTrip(['product-packaging'], ['DE', 'FR'], { E06: ['reporting_and_fees'], E05: ['@DE', '@FR'], E09: ['upcoming_reporting', Q], EX_report_scope: ['packaging'], E13: ['paper_cardboard'] });
+    expect(withReport.E09).toEqual(['upcoming_reporting', Q]);
+    expect(withReport.EX_report_scope).toEqual(['packaging']);
+  });
+
+  it('Deutschland abgewaehlt: das Angebot entfaellt, die Meldung samt Material bleibt', () => {
+    const out = roundTrip(['product-packaging'], ['FR'], { E06: ['reporting_and_fees'], E05: ['@FR'], E09: ['upcoming_reporting', Q], EX_report_scope: ['packaging'], E13: ['paper_cardboard'] });
+    expect(out.E09).toEqual(['upcoming_reporting']);
+    expect(out.EX_report_scope).toEqual(['packaging']);
+    expect(out.E13).toEqual(['paper_cardboard']);
+    // Nur das Angebot, ohne Deutschland: nichts bleibt uebrig, auch kein Material.
+    const only = roundTrip(['product-packaging'], ['FR'], { E06: ['reporting_and_fees'], E05: ['@FR'], E09: [Q], E13: ['paper_cardboard'] });
+    expect(only.E09).toBeUndefined();
+    expect(only.E13).toBeUndefined();
+  });
+
+  it('Zollvertretung: "Gleiche Laender wie bei den Zollanmeldungen" wird gespeichert', () => {
+    const out = roundTrip(['logistics-customs'], ['DE'], { G01: ['customs_clearance'], GX_clearance: ['customs_declarations', 'customs_representation'],
+      GX_declaration_direction: ['export'], GL_declarations_export: ['@DE'], GX_representation_direction: ['import'], GL_customs_representation: ['same_countries'] });
+    expect(out.GL_customs_representation).toEqual(['same_countries']);
+    // Ohne die Anmeldung gibt es die Antwort nicht; sie wird nicht mitgespeichert.
+    const alone = roundTrip(['logistics-customs'], ['DE'], { G01: ['customs_clearance'], GX_clearance: ['customs_representation'], GL_customs_representation: ['same_countries'] });
+    expect(alone.GL_customs_representation).toBeUndefined();
+  });
+});
