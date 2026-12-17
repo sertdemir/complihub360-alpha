@@ -120,6 +120,7 @@ function supply() {
       { provider_key: 'baltika-tax', evidence_type: 'professional_licence', expires_at: dayIso(-19), days: 19 },
       { provider_key: 'nova-compliance', evidence_type: 'incorporation', expires_at: dayIso(-44), days: 44 },
     ],
+    evidenceToReview: [{ id: 'ev-packwise-taxid-2', provider_key: 'packwise', evidence_type: 'tax_id', since: dayIso(0), reason: 'resubmitted' }],
   };
 }
 
@@ -196,6 +197,7 @@ function today() {
       { kind: 'applications', count: 3, detail: null, to: 'applications' },
       { kind: 'disputes', count: 1, detail: null, to: 'quality' },
       { kind: 'invoices_overdue', count: 2, detail: 'C360-2026-11-014, C360-2026-11-021', to: 'finance' },
+      { kind: 'evidence_submitted', count: 1, detail: 'packwise', to: 'providers' },
       { kind: 'provider_attention', count: 3, detail: 'meridian-legal, baltika-tax, nova-compliance', to: 'providers' },
       { kind: 'evidence_expiring', count: 1, detail: 'lex-partners', to: 'supply' },
       { kind: 'market_requests', count: 21, detail: 'BR, MX, JP', to: 'demand' },

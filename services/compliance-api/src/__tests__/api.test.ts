@@ -4677,6 +4677,24 @@ describe('Review-Arbeitsplatz (6A/7A/8A): nur Admin, Zell-Aktionen, Gate', () =>
         expect(q.body.rows).toEqual([expect.objectContaining({ kind: 'application', provider_key: 'neue-kanzlei', risk: 'medium', lifecycle_status: 'submitted' })]);
     });
 
+    // Befund P01 (Nachtrag 17.12.2026): ein erneut eingereichter Nachweis
+    // stand nur in der Mail an das Pruefpostfach, nicht in der Queue.
+    it('zeigt einen erneut eingereichten Nachweis als eigene Zeile, bis darueber entschieden ist', async () => {
+        seedApplicant();
+        await fillDossier();
+        await own('/submit', { method: 'POST', body: '{}' });
+        const up = await own('/evidence/upload-url', { method: 'POST', body: JSON.stringify({ evidence_type: 'insurance', original_name: 'insurance-neu.pdf', mime_type: 'application/pdf', size_bytes: 1000 }) });
+        uploaded.add(up.body.file_ref);
+        await own(`/evidence/${up.body.evidence_id}/confirm`, { method: 'POST', body: '{}' });
+        const q = await adminApi('/api/v1/admin/review/queue');
+        const ev = q.body.rows.filter((r: any) => r.kind === 'evidence_submitted');
+        expect(ev.find((r: any) => r.ref_id === up.body.evidence_id)).toMatchObject({ detail: 'insurance · resubmitted' });
+        expect(ev.every((r: any) => r.provider_key === 'neue-kanzlei' && r.risk === 'medium' && r.due_at === null)).toBe(true);
+        expect(q.body.rows.filter((r: any) => r.kind === 'application')).toHaveLength(1);
+        // Das einzelne Gruendungsdokument der Bewerbung steht nicht als eigene Zeile da.
+        expect(ev.some((r: any) => String(r.detail).startsWith('incorporation'))).toBe(false);
+    });
+
     it('liefert dem Reviewer das Dossier mit signierter Download-URL je bestaetigtem Nachweis', async () => {
         seedApplicant();
         await fillDossier();

@@ -8,6 +8,7 @@ import { sendChangeDecisionMail, sendVerificationMail, type ChangeDecisionMailKi
 import { EVIDENCE_BUCKET, signedDownloadUrl } from './storage.js';
 import { scanFields } from './anonymity.js';
 import { same } from './changeControl.js';
+import { pendingEvidence, type PendingEvidenceReason } from './evidenceInbox.js';
 import { applyHeldValues, liveRows, liveValue, staleFields } from './changeSchedule.js';
 import { allowanceFor, coverageMatrix, loadDossier, readJson, reviewLog, type Dossier } from './providerApplication.js';
 import {
@@ -99,9 +100,11 @@ const QUEUE_STATUSES = ['submitted', 'more_info_required', 'under_verification',
 const EXPIRY_HORIZON_DAYS = 30;
 
 type Risk = 'high' | 'medium' | 'low';
+/** Die Queue ist intern und englisch (wie die ganze Admin-Oberflaeche). */
+const PENDING_REASON: Record<PendingEvidenceReason, string> = { resubmitted: 'resubmitted', answers_request: 'answers a request', new: 'new' };
 
 export interface QueueRow {
-    kind: 'application' | 'reverification' | 'change_request' | 'expiring_evidence';
+    kind: 'application' | 'reverification' | 'change_request' | 'expiring_evidence' | 'evidence_submitted';
     provider_key: string;
     provider_name: string;
     lifecycle_status: string;
@@ -116,7 +119,7 @@ export interface QueueRow {
 export function queueRisk(kind: QueueRow['kind'], areas: string[], lifecycle: string): Risk {
     if (lifecycle === 'suspended') return 'high';
     if (areas.some(isRegulatedArea)) return kind === 'expiring_evidence' ? 'medium' : 'high';
-    if (kind === 'application' || kind === 'change_request') return 'medium';
+    if (kind === 'application' || kind === 'change_request' || kind === 'evidence_submitted') return 'medium';
     return 'low';
 }
 
@@ -169,6 +172,24 @@ async function queue(res: ServerResponse, correlationId: string) {
             kind: 'expiring_evidence', provider_key: e.provider_key, provider_name: p.name, lifecycle_status: p.lifecycle_status,
             since: e.received_at ?? null, due_at: exp, risk: queueRisk('expiring_evidence', areasOf.get(e.provider_key) ?? [], p.lifecycle_status),
             detail: e.evidence_type, ref_id: e.id,
+        });
+    }
+    // Eingereichte Nachweise, ueber die noch nicht entschieden ist (P01,
+    // Regel in evidenceInbox.ts). `detail` nennt die Nachweisart und, warum
+    // die Zeile da ist.
+    const fulfilledRequests = (await supabaseApi.select('provider_evidence_requests', { status: 'fulfilled' }, { limit: 2000 })) as any[];
+    for (const e of pendingEvidence({ providers, evidence, fulfilledEvidenceIds: fulfilledRequests.map((r) => r.fulfilled_evidence_id).filter(Boolean) })) {
+        const p = providers.find((x) => x.provider_key === e.provider_key)!;
+        // Konten ausserhalb der Bewerbungs-Queue (z. B. aktive) haben oben noch
+        // keine Bereiche: sonst gaelte ein regulierter Bereich hier als unreguliert.
+        if (!areasOf.has(e.provider_key)) {
+            const services = (await supabaseApi.select('provider_services', { provider_key: e.provider_key }, { limit: 200 })) as any[];
+            areasOf.set(e.provider_key, Array.from(new Set(services.filter((s) => s.status !== 'retired').map((s) => String(s.service_code).split('.')[0]))));
+        }
+        rows.push({
+            kind: 'evidence_submitted', provider_key: e.provider_key, provider_name: p.name, lifecycle_status: p.lifecycle_status,
+            since: e.since, due_at: null, risk: queueRisk('evidence_submitted', areasOf.get(e.provider_key) ?? [], p.lifecycle_status),
+            detail: `${e.evidence_type} · ${PENDING_REASON[e.reason]}`, ref_id: e.id,
         });
     }
     const rank: Record<Risk, number> = { high: 0, medium: 1, low: 2 };

@@ -55,7 +55,7 @@ const NAV: { group: NavKey | null; items: NavDef[] }[] = [
     group: 'navAdmin',
     items: [
       { to: 'applications', label: 'navApplications', icon: FileText, counts: ['applications'] },
-      { to: 'providers', label: 'navProviders', icon: Briefcase, counts: ['provider_attention'] },
+      { to: 'providers', label: 'navProviders', icon: Briefcase, counts: ['provider_attention', 'evidence_submitted'] },
       { to: 'api-access', label: 'navApi', icon: KeyRound },
     ],
   },
