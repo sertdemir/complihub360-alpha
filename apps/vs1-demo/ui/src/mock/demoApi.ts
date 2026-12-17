@@ -1271,6 +1271,7 @@ function p2Queue() {
     { kind: 'application', provider_key: 'packwise', provider_name: 'Packwise Compliance', lifecycle_status: 'under_verification', since: iso(-2, 10, 0), due_at: null, risk: 'medium', detail: 'product-packaging', ref_id: null },
     { kind: 'application', provider_key: 'nordic-privacy', provider_name: 'Nordic Privacy Partners', lifecycle_status: 'submitted', since: plus(-5 * H), due_at: null, risk: 'medium', detail: 'data-privacy', ref_id: null },
     { kind: 'reverification', provider_key: 'schmidt-partner', provider_name: 'Schmidt & Partner', lifecycle_status: 'reverification_due', since: iso(-4, 6, 0), due_at: iso(10, 6, 0), risk: 'low', detail: 'tax-vat', ref_id: null },
+    { kind: 'evidence_submitted', provider_key: 'packwise', provider_name: 'Packwise Compliance', lifecycle_status: 'under_verification', since: plus(-2 * H), due_at: null, risk: 'medium', detail: 'tax_id · resubmitted', ref_id: 'ev-packwise-taxid-2' },
     { kind: 'expiring_evidence', provider_key: 'madrid-tax', provider_name: 'Madrid Tax Advisors', lifecycle_status: 'active', since: iso(-30, 9, 0), due_at: iso(23, 0, 0).slice(0, 10), risk: 'low', detail: 'insurance', ref_id: uuid(52, 7) },
   ];
   return { ok: true, rows, counts: { total: rows.length, high: rows.filter((r) => r.risk === 'high').length, applications: rows.filter((r) => r.kind === 'application').length } };

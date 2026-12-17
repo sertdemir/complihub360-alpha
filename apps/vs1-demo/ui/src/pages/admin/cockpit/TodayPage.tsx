@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, FileText, Scale, ReceiptEuro, Briefcase, CalendarClock, Globe2, ServerCrash, Timer } from 'lucide-react';
+import { ArrowRight, FileCheck2, FileText, Scale, ReceiptEuro, Briefcase, CalendarClock, Globe2, ServerCrash, Timer } from 'lucide-react';
 import type { InboxKind } from '../../../api/adminCockpit';
 import { toEur } from '../../../api/adminCockpit';
 import { Banner } from '../../../components/ui/Banner';
@@ -12,7 +12,7 @@ import { useCockpitStrings, type CockpitStrings } from './strings';
 
 const ICON: Record<InboxKind, typeof FileText> = {
   applications: FileText, disputes: Scale, invoices_overdue: ReceiptEuro, provider_attention: Briefcase,
-  evidence_expiring: CalendarClock, market_requests: Globe2, system_failing: ServerCrash, watchers_silent: Timer,
+  evidence_submitted: FileCheck2, evidence_expiring: CalendarClock, market_requests: Globe2, system_failing: ServerCrash, watchers_silent: Timer,
 };
 // Kein Alarmrot für Geschäftsvorgänge: Rot nur, wenn etwas technisch ausfällt.
 const URGENT = new Set<InboxKind>(['system_failing', 'watchers_silent']);

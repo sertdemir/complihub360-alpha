@@ -2,7 +2,7 @@ import { PAGE_SUB, PAGE_TITLE } from '../../components/ui/PageHeader';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Clock, FileText, PencilLine, RefreshCw } from 'lucide-react';
+import { Clock, FileCheck2, FileText, PencilLine, RefreshCw } from 'lucide-react';
 import { AdminShell } from '../../components/admin/AdminShell';
 import { KPICard } from '../../components/ui/Cards';
 import { Card } from '../../components/ui/Card';
@@ -26,6 +26,8 @@ const KIND: Record<QueueKind, { label: string; icon: typeof FileText }> = {
   reverification: { label: 'Re-verification', icon: RefreshCw },
   change_request: { label: 'Change request', icon: PencilLine },
   expiring_evidence: { label: 'Evidence expiring', icon: Clock },
+  // P01: ein eingereichter Nachweis, ueber den noch nicht entschieden ist.
+  evidence_submitted: { label: 'Evidence submitted', icon: FileCheck2 },
 };
 const RISK: Record<Risk, { label: string; tone: BadgeTone; appearance: 'solid' | 'soft' }> = {
   high: { label: 'High', tone: 'error', appearance: 'solid' },
@@ -39,7 +41,7 @@ export const LIFECYCLE: Record<LifecycleStatus, { label: string; tone: BadgeTone
   paused: { label: 'Paused', tone: 'neutral' }, suspended: { label: 'Suspended', tone: 'error' }, terminated: { label: 'Closed', tone: 'neutral' },
 };
 const FILTERS: Array<{ key: 'all' | QueueKind; label: string }> = [
-  { key: 'all', label: 'All' }, { key: 'application', label: 'Applications' }, { key: 'reverification', label: 'Re-verification' }, { key: 'change_request', label: 'Changes' }, { key: 'expiring_evidence', label: 'Expiring' },
+  { key: 'all', label: 'All' }, { key: 'application', label: 'Applications' }, { key: 'reverification', label: 'Re-verification' }, { key: 'change_request', label: 'Changes' }, { key: 'evidence_submitted', label: 'Evidence' }, { key: 'expiring_evidence', label: 'Expiring' },
 ];
 
 function relative(iso: string | null, locale: string): string {
@@ -72,7 +74,7 @@ export function AdminProvidersPage() {
       <div className="mx-auto flex max-w-[1140px] flex-col gap-6">
         <div>
           <h1 className={PAGE_TITLE}>Review <span className="text-fg-accent-emphasis">Queue</span></h1>
-          <p className={PAGE_SUB}>Applications, re-verifications, change requests and expiring evidence — sorted by risk, then deadline.</p>
+          <p className={PAGE_SUB}>Applications, re-verifications, change requests, submitted and expiring evidence — sorted by risk, then deadline.</p>
         </div>
         {error && <Banner status="warning" title={error} />}
         {!queue && !error && <div className="grid grid-cols-1 gap-4 md:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} variant="rect" height={100} />)}</div>}
@@ -101,7 +103,7 @@ export function AdminProvidersPage() {
                     {rows.map((r: QueueRow) => {
                       const Icon = KIND[r.kind].icon;
                       const lc = LIFECYCLE[r.lifecycle_status] ?? { label: r.lifecycle_status, tone: 'neutral' as BadgeTone };
-                      const primary = r.kind === 'application' && (r.lifecycle_status === 'submitted' || r.lifecycle_status === 'more_info_required');
+                      const primary = r.kind === 'evidence_submitted' || (r.kind === 'application' && (r.lifecycle_status === 'submitted' || r.lifecycle_status === 'more_info_required'));
                       return (
                         <tr key={`${r.kind}-${r.provider_key}-${r.ref_id ?? ''}`} className="border-t border-stroke-subtle">
                           <td className="px-4 py-3"><span className="flex items-center gap-2 text-fg"><Icon size={15} className="text-fg-tertiary" />{KIND[r.kind].label}</span></td>
@@ -120,7 +122,7 @@ export function AdminProvidersPage() {
                 </table>
               )}
               <div className="flex items-center justify-between border-t border-stroke-subtle px-4 py-3 text-[12px] text-fg-tertiary">
-                <span>Order: risk, then deadline. High = regulated area or suspension · Medium = new application or change · Low = expiry.</span>
+                <span>Order: risk, then deadline. High = regulated area or suspension · Medium = new application, change or submitted evidence · Low = expiry.</span>
                 <span>{rows.length} items</span>
               </div>
             </Card>
