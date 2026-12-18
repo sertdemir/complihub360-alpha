@@ -116,7 +116,9 @@
     "eyebrowFull_other": "{{count}} coincidencias completas",
     "eyebrowPartial_one": "{{count}} coincidencia parcial",
     "eyebrowPartial_other": "{{count}} coincidencias parciales",
-    "testProfile": "Perfil de prueba (ficticio): {{name}}"
+    "testProfile": "Perfil de prueba (ficticio): {{name}}",
+    "shownMatches": "Se muestran {{shown}} de {{count}} coincidencias.",
+    "optionLabel": "Opción en esta área: el servicio solicitado no está confirmado"
   },
   "cta": {
     "title": "Guarde este mapa. Conserve sus coincidencias.",

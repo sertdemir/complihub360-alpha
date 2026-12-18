@@ -40,9 +40,18 @@ describe('Eingereichte Nachweise ohne Entscheidung', () => {
         expect(rows.map((r) => [r.id, r.reason])).toEqual([['a', 'new']]);
     });
 
-    it('nach der Entscheidung faellt die Zeile weg; unbestaetigte Uploads und Registerabfragen zaehlen nicht', () => {
+    it('nach der Entscheidung faellt die Zeile weg; unbestaetigte Uploads zaehlen nicht', () => {
         const late = { uploaded_at: '2026-12-10T09:00:00Z' };
-        expect(run('active', [doc('a', { ...late, result: 'reviewed' }), doc('b', { ...late, upload_confirmed: false }), doc('c', { ...late, source: 'registry_check' })])).toEqual([]);
+        expect(run('active', [doc('a', { ...late, result: 'reviewed' }), doc('b', { ...late, upload_confirmed: false })])).toEqual([]);
+    });
+
+    it('Befund 18.12.: nachgereichte Steuernummer (Registerabfrage) eines aktiven Kontos erscheint als erneut eingereicht', () => {
+        const reg = { evidence_type: 'vat_id', source: 'registry_check', uploaded_at: null };
+        const rows = run('active', [
+            doc('alt', { ...reg, result: 'reviewed', received_at: '2026-12-06T00:39:42Z' }),
+            doc('neu', { ...reg, received_at: '2026-12-07T21:17:02Z' }),
+        ]);
+        expect(rows.map((r) => [r.id, r.reason])).toEqual([['neu', 'resubmitted']]);
     });
 
     it('Entwuerfe und beendete Konten melden sich nicht', () => {

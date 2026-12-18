@@ -1,3 +1,4 @@
+import { isConfirmedProvider } from '../../lib/matchSummary';
 import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -115,6 +116,11 @@ export function PartnerCard({ provider: p, basis, rankBasis, onDetails, onBook, 
             <OriginLine letter={p.letter} title={p.title} />
           ) : (
             <p className="text-[10.5px] leading-snug text-fg-secondary">{beschreibung({ areaCodes: p.area_codes, region: p.descriptor_region, fallback: p.descriptor })}</p>
+          )}
+          {/* Option nur fuer den Bereich, klar getrennt von Treffern
+              (Befund der Fachpruefung, 18.12.2026). */}
+          {p.match_basis?.items && !isConfirmedProvider(p.match_basis) && (
+            <p className="mt-0.5 text-[10.5px] font-semibold leading-snug text-fg-tertiary" data-testid="option-label">{t('partners.optionLabel')}</p>
           )}
           {p.test_label && (
             <p className="mt-0.5 text-[10.5px] font-semibold leading-snug text-fg-secondary" data-testid="test-profile">{t('partners.testProfile', { name: p.test_label })}</p>
