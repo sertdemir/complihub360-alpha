@@ -7,8 +7,8 @@ import { cn } from '../../lib/utils';
 // 22, 23, 26, 28, 30, 32 und 36 px, mal Serif, mal Sans, mal fett.
 //
 // Zwei Stufen:
-//  - start: die Startseite begruesst in Inclusive Sans 24 px. Genau ein Wort
-//    (der Name) traegt das Gold.
+//  - start: die Startseite begruesst in Inclusive Sans 24 px, Gewicht 600
+//    (Compass heading/h2). Genau ein Wort (der Name) traegt das Gold.
 //  - page:  jede andere Seite. Titel in Young Serif 32 px, darunter eine
 //    Unterzeile in Inclusive Sans 14 px, hoechstens 68 Zeichen breit. Aktionen
 //    rechts auf der Grundlinie.
@@ -22,7 +22,10 @@ import { cn } from '../../lib/utils';
 /** 28 px unter sm: "Benachrichtigungen" lief in 32 px bei 360 px ueber den Rand. */
 export const PAGE_TITLE = 'font-title text-[28px] leading-tight text-fg sm:text-[32px]';
 export const PAGE_SUB = 'mt-1.5 max-w-[68ch] font-copy text-[14px] leading-normal text-fg-secondary';
-export const START_TITLE = 'font-copy text-[24px] font-bold leading-tight text-fg';
+export const START_TITLE = 'font-copy text-[24px] font-semibold leading-tight text-fg';
+/** Abschnittstitel innerhalb einer Seite: Compass heading/h5, Inclusive Sans 16 px, Gewicht 600.
+ *  Titel unter 32 px sind nie fett und nie Serif (Typo-Konzept 7, 29.11.2026). */
+export const SECTION_TITLE = 'font-copy text-h5 font-semibold text-fg';
 /** Inhaltsbreite der Arbeitsbereiche. */
 export const WORKSPACE_WIDTH = 'mx-auto max-w-[1140px]';
 

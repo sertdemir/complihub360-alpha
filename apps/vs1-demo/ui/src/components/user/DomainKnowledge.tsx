@@ -10,6 +10,7 @@ import { penaltyText } from '../../lib/penaltyCeiling';
 import type { CountryCode } from '../compliance-areas/types';
 import type { DomainSlug } from '../../lib/domains';
 import type { DomainSession } from '../../api/domain';
+import { SECTION_TITLE } from '../ui/PageHeader';
 
 // ─── Wissen zum Bereich (Canvas 4B, 2026-09-13) ──────────────────────────────
 // Der Pflichten-Explorer der oeffentlichen Bereichsseite, in den Arbeitsbereich
@@ -97,7 +98,7 @@ export function DomainKnowledge({ slug, markets, sessions }: {
   return (
     <section className="mt-8">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-body-md font-bold text-fg">
+        <h2 className={SECTION_TITLE}>
           {t('domainPage.knowledgeTitle')} <span className="text-fg-brand">{entries.length}</span>
         </h2>
         {mine.length > 0 && (
@@ -118,7 +119,7 @@ export function DomainKnowledge({ slug, markets, sessions }: {
             <div className="flex items-start gap-2.5">
               <span className={`mt-[5px] h-2 w-2 shrink-0 rounded-full ${SEVERITY_STYLE[e.primary.severity].bar}`} />
               <div className="min-w-0 flex-1">
-                <h3 className="font-copy text-[16px] font-bold leading-tight text-fg">{ob.label(e.id, e.primary.label)}</h3>
+                <h3 className="font-copy text-[16px] font-semibold leading-tight text-fg">{ob.label(e.id, e.primary.label)}</h3>
                 <p className="mt-0.5 text-body-4xs text-fg-tertiary">
                   {e.primary.scope === 'placeholder' ? (
                     <span className="italic">{tc('compliance.area.fact.noNamedSource', 'No named source yet')}</span>

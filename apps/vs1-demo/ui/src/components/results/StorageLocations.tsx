@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { AssessmentRecord } from '@complihub/compliance-engine';
 import { countryName } from '../../lib/countries';
+import { SECTION_TITLE } from '../ui/PageHeader';
 
 // ─── Lagerorte am Ergebnis (Folgeauftrag Lagerung, 20.11.2026) ────────────────
 // Jeder benannte Lagerort steht mit Land, Phase (heute aktiv / geplant) und
@@ -31,7 +32,7 @@ export function StorageLocations({ storage }: { storage: Storage | undefined }) 
   if (!locations.length && !notes.length) return null;
   return (
     <section className="mb-6 rounded-xl border border-stroke-subtle bg-surface px-4 py-5 lg:px-6" data-testid="storage-locations" aria-label={t('storage.title')}>
-      <h3 className="text-body-md font-bold text-fg">{t('storage.title')}</h3>
+      <h3 className={SECTION_TITLE}>{t('storage.title')}</h3>
       <p className="mt-0.5 text-body-sm text-fg-secondary">{t('storage.sub')}</p>
       {locations.length > 0 && (
         <ul className="mt-3 flex flex-col">
