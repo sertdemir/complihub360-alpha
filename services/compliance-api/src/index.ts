@@ -1,5 +1,6 @@
 import { requestedServices, providerFit, relevanceOf, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch, detailCheck, missesDecisiveDetail, type ProviderExtras } from './serviceMatch.js';
 import { DETAIL_SPECS, detailSpecsFor } from './serviceDetails.js';
+import { takeoverState, type TakeoverState } from './takeover.js';
 import { searchCoverage, priceRangeOf, timelineRangeOf } from './searchCoverage.js';
 import { buildSharedSnapshot, providerSharedView, sharedPreview } from './sharedSnapshot.js';
 import { findSameSession } from './sessionReuse.js';
@@ -3902,6 +3903,16 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // passt, und dann getrennt in `providers_outside`, ohne match,
                 // match_tier und Preisspanne. Die Luecke bleibt sichtbar
                 // (coverage), sie wird nicht aufgefuellt.
+                // Anbieterwechsel (18.12.2026): nur wenn der Nutzer ihn genannt
+                // hat, und nur als Anzeige. Relevanz und Reihenfolge lesen das
+                // Feld nicht.
+                const takeoverByKey = new Map<string, TakeoverState>();
+                if (requestData.structured_answers?.takeover_requested === true && fitRowsByKey.size) {
+                    const coverageRows = (await supabaseApi.select('provider_service_coverage', {}, { limit: 5000 })) as any[];
+                    const byCoverage = new Map<string, boolean | null>(coverageRows.map((c: any) => [String(c.id), typeof c.takes_over_engagements === 'boolean' ? c.takes_over_engagements : null]));
+                    const askedCodes = new Set(serviceAsks.map((a) => a.code).filter((c): c is string => !!c));
+                    for (const [key, rows] of fitRowsByKey) takeoverByKey.set(key, takeoverState(rows, byCoverage, rawCats, askedCodes));
+                }
                 const scored = eligible.map((p: any) => ({ p, s: scoreOf(p) }));
                 const outsideFit = (s: { coveredIdx: number[] }) => rawCats.length > 0 && s.coveredIdx.length === 0;
                 const fitting = scored.filter(({ s }) => !outsideFit(s));
@@ -3966,6 +3977,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                                 // Nur wenn der Anbieter dazu etwas hinterlegt hat.
                                 ...(details.listed.length ? { details_listed: details.listed } : {}),
                                 ...(details.not_listed.length ? { details_not_listed: details.not_listed } : {}),
+                                // Selbstauskunft zum Anbieterwechsel, nur wenn
+                                // danach gefragt wurde. Ohne Einfluss auf den Rang.
+                                ...(takeoverByKey.size ? { takeover: takeoverByKey.get(p.provider_key) ?? 'not_stated' } : {}),
                             },
                             // Die Fakten hinter der REIHENFOLGE — Verifikationstiefe,
                             // Antwortzeit, Bestaetigungsrate, Bewertungen aus Buchungen.

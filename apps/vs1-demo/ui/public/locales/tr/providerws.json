@@ -723,6 +723,8 @@
       "colCountry": "Ülke",
       "colJurisdiction": "Yargı alanı",
       "colStatus": "Durum",
+      "colTakeover": "Devam eden işler",
+      "takeoverYes": "Başka sağlayıcıdan devralır",
       "colNote": "İnceleme ekibinin notu",
       "wholeCountry": "tüm ülke",
       "remove": "Kaldır",

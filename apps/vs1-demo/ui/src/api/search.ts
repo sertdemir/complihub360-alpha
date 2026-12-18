@@ -83,6 +83,9 @@ export interface AnonProvider {
     /** `with`: die Vertragsart, zu der die Handlung gehoert — als Paar geprueft. */
     details_listed?: Array<{ area: string; card: string; options: string[]; with?: { card: string; option: string } }>;
     details_not_listed?: Array<{ area: string; card: string; options: string[]; with?: { card: string; option: string } }>;
+    /** Nur wenn der Nutzer den Anbieter wechseln will: Selbstauskunft, ob
+     *  laufende Mandate uebernommen werden. Ohne Einfluss auf die Reihenfolge. */
+    takeover?: 'yes' | 'no' | 'not_stated';
   };
   rank_basis?: RankBasis;
   /** Spanne ueber die freigegebenen Leistungen in den angefragten Bereichen
@@ -254,7 +257,12 @@ export async function runSearch(profile: Partial<SearchProfile> & { country?: st
       domains: profile.categories || [],
       // Die Freitext-Frage bleibt im Browser und in der eigenen Sitzung: Die
       // Suche rechnet nur mit bestaetigten Antworten (Fachpruefung, 18.12.2026).
-      structured_answers: { ...profile, freeText: undefined },
+      // Nur ein Kennzeichen geht mit: Der Nutzer will den Anbieter wechseln.
+      // Die Karte zeigt dann die Selbstauskunft dazu, die Reihenfolge bleibt.
+      structured_answers: {
+        ...profile, freeText: undefined,
+        ...(profile.freeText?.intent.context.includes('changing_providers') ? { takeover_requested: true } : {}),
+      },
       // Testansicht fuer Regelentwuerfe; die API prueft ihren eigenen Schalter.
       ...(rulePreviewEnabled() ? { preview_rules: true } : {}),
     }),

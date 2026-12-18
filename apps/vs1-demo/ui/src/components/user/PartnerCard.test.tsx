@@ -128,6 +128,19 @@ describe('MatchBasis · Strecken und hinterlegte Angaben', () => {
       .toBe('results:matchBasis.confirmedCountOne{"n":1,"total":1}');
   });
 
+  it('Anbieterwechsel: zeigt die Selbstauskunft nur, wenn danach gefragt wurde', () => {
+    const { unmount } = render(<MatchBasis basis={basis} />);
+    expect(screen.queryByTestId('match-takeover')).toBeNull();
+    unmount();
+    const { unmount: u2 } = render(<MatchBasis basis={{ ...basis, takeover: 'yes' }} />);
+    expect(screen.getByTestId('match-takeover').textContent).toContain('matchBasis.takeoverYes');
+    expect(screen.getByTestId('match-takeover').textContent).toContain('matchBasis.takeoverSub');
+    u2();
+    render(<MatchBasis basis={{ ...basis, takeover: 'not_stated' }} />);
+    expect(screen.getByTestId('match-takeover').textContent).toContain('matchBasis.takeoverNotStated');
+    expect(screen.getByTestId('match-takeover').textContent).not.toContain('matchBasis.takeoverSub');
+  });
+
   it('trennt hinterlegte von nicht hinterlegten Angaben und sagt, dass das keine Ablehnung ist', () => {
     render(<MatchBasis basis={basis} />);
     expect(screen.getByTestId('match-details-listed')).toBeTruthy();

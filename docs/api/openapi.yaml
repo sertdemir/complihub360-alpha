@@ -1512,7 +1512,18 @@ paths:
                   items:
                     oneOf:
                       - { type: string, example: DE }
-                      - { type: object, properties: { country_code: { type: string }, jurisdiction_code: { type: string, nullable: true } } }
+                      - type: object
+                        properties:
+                          country_code: { type: string }
+                          jurisdiction_code: { type: string, nullable: true }
+                          takes_over_engagements:
+                            type: boolean
+                            nullable: true
+                            description: >-
+                              Selbstauskunft: uebernimmt laufende Mandate von einem
+                              anderen Anbieter (null = keine Angabe). Fehlt der
+                              Schluessel, bleibt die gespeicherte Angabe stehen.
+                              Aendert weder Status noch Rang.
       responses:
         '200': { description: coverage, added, removed, withdrawn }
 
@@ -2599,6 +2610,14 @@ components:
                 er das Feld gefuellt hat. Keine Ablehnung, aber kein
                 vollstaendiger Treffer. Nur im isolierten Testmodus gefuellt.
               items: { type: object, properties: { area: { type: string }, card: { type: string }, options: { type: array, items: { type: string } } } }
+            takeover:
+              type: string
+              enum: ['yes', 'no', not_stated]
+              description: >-
+                Nur wenn structured_answers.takeover_requested gesetzt ist (der
+                Nutzer will den Anbieter wechseln): Selbstauskunft, ob der
+                Anbieter laufende Mandate uebernimmt. Ohne Einfluss auf
+                Relevanz und Reihenfolge.
             unchecked:
               type: array
               description: >-

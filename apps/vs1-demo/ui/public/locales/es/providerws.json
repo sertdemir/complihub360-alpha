@@ -723,6 +723,8 @@
       "colCountry": "País",
       "colJurisdiction": "Jurisdicción",
       "colStatus": "Estado",
+      "colTakeover": "Encargos en curso",
+      "takeoverYes": "Asume encargos de otro proveedor",
       "colNote": "Nota del equipo de revisión",
       "wholeCountry": "todo el país",
       "remove": "Quitar",

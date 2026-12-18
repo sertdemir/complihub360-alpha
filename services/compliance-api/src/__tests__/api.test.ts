@@ -1055,6 +1055,30 @@ describe('POST /api/v1/search', () => {
                 p.match_basis.full ? 'Voll' : p.match_basis.confirmed ? 'Teil' : 'Option',
             ]));
         };
+        it('Anbieterwechsel: zeigt die Selbstauskunft nur auf Nachfrage und ändert die Reihenfolge nicht', async () => {
+            // Je Profil eine Abdeckungszeile; „Agent US" sagt zu, „Agent und Adresse US" verneint.
+            db.provider_service_coverage = [];
+            for (const row of db.matchable_test_provider_services) {
+                row.coverage_id = randomUUID();
+                const v = row.provider_key === 'test-fiktiv-Agent US' ? true : row.provider_key === 'test-fiktiv-Agent und Adresse US' ? false : null;
+                db.provider_service_coverage.push({ id: row.coverage_id, service_id: row.service_id, country_code: row.country_code, takes_over_engagements: v });
+            }
+            const search = (extra: Record<string, unknown>) => api('/api/v1/search', {
+                method: 'POST', auth: 'none',
+                headers: { authorization: `Bearer ${signJwt({ sub: randomUUID(), app_metadata: { test_account: true } })}` },
+                body: JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: ['corporate-structure'], details: { domainAnswers: {} }, ...extra } }),
+            });
+            const without = await search({});
+            const withFlag = await search({ takeover_requested: true });
+            const order = (r: any) => (r.body.providers as any[]).map((p) => p.test_label);
+            expect(order(withFlag)).toEqual(order(without));
+            expect((without.body.providers as any[]).every((p) => p.match_basis.takeover === undefined)).toBe(true);
+            const state = (label: string) => (withFlag.body.providers as any[]).find((p) => p.test_label === `TEST · ${label}`)?.match_basis.takeover;
+            expect(state('Agent US')).toBe('yes');
+            expect(state('Agent und Adresse US')).toBe('no');
+            delete (db as any).provider_service_coverage;
+        });
+
         it('Recht: ein Paar aus Vertragsart und Handlung wird nie aus zwei Paaren zusammengesetzt', async () => {
             const r = await api('/api/v1/search', {
                 method: 'POST', auth: 'none',
@@ -4451,6 +4475,23 @@ describe('Bewerbungsstrecke: Dossier, Leistungen, Nachweise (Phase 2)', () => {
         // Die Checkliste verlangt jetzt eine Zulassung je Land.
         const dossier = await own('/application');
         expect(dossier.body.checklist.filter((c: any) => c.type === 'professional_licence').map((c: any) => c.country_code).sort()).toEqual(['AT', 'DE']);
+    });
+
+    it('speichert „übernimmt laufende Mandate" je Land, ohne die Freigabe zu berühren', async () => {
+        seedApplicant();
+        const svc = await own('/services', { method: 'POST', body: JSON.stringify({ service_code: 'tax-vat.returns' }) });
+        const path = `/services/${svc.body.service.id}/coverage`;
+        await own(path, { method: 'PUT', body: JSON.stringify({ countries: ['DE', 'AT'] }) });
+        const set = await own(path, { method: 'PUT', body: JSON.stringify({ countries: [{ country_code: 'DE', takes_over_engagements: true }, 'AT'] }) });
+        expect(set.status).toBe(200);
+        const of = (b: any) => Object.fromEntries(b.coverage.map((c: any) => [c.country_code, [c.status, c.takes_over_engagements ?? null]]));
+        expect(of(set.body)).toEqual({ AT: ['pending', null], DE: ['pending', true] });
+        // Ein blosser Laendercode laesst die Angabe stehen.
+        const keep = await own(path, { method: 'PUT', body: JSON.stringify({ countries: ['DE', 'AT'] }) });
+        expect(of(keep.body).DE).toEqual(['pending', true]);
+        const bad = await own(path, { method: 'PUT', body: JSON.stringify({ countries: [{ country_code: 'DE', takes_over_engagements: 'yes' }] }) });
+        expect(bad.status).toBe(400);
+        expect(bad.body.field).toBe('takes_over_engagements');
     });
 
     it('weist unbekannte Codes und Dubletten ab', async () => {

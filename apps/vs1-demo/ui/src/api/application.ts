@@ -32,6 +32,9 @@ export interface Coverage {
   limitations: string | null;
   approved_at: string | null;
   expires_at: string | null;
+  /** Selbstauskunft: uebernimmt laufende Mandate von einem anderen Anbieter.
+   *  null oder fehlend = keine Angabe (kein Nein). Nur Anzeige in der Suche. */
+  takes_over_engagements?: boolean | null;
 }
 
 export interface Service {
@@ -178,7 +181,11 @@ export async function removeService(serviceId: string, providerKey?: string): Pr
   return apiFetch<{ ok: boolean; removed: boolean }>(`/api/v1/provider/${await key(providerKey)}/services/${serviceId}`, { method: 'DELETE' });
 }
 
-export async function putCoverage(serviceId: string, countries: string[], providerKey?: string): Promise<Coverage[]> {
+/** Ein blosser Laendercode laesst eine gespeicherte Angabe stehen; ein Objekt
+ *  mit `takes_over_engagements` setzt sie (null = keine Angabe). */
+export type CoverageInput = string | { country_code: string; jurisdiction_code?: string | null; takes_over_engagements?: boolean | null };
+
+export async function putCoverage(serviceId: string, countries: CoverageInput[], providerKey?: string): Promise<Coverage[]> {
   const res = await apiFetch<{ ok: boolean; coverage: Coverage[] }>(`/api/v1/provider/${await key(providerKey)}/services/${serviceId}/coverage`, {
     method: 'PUT', body: JSON.stringify({ countries }),
   });
