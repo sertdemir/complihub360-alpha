@@ -984,5 +984,45 @@
     "change": "Ändern",
     "ask": "Angeben, wie Sie mit diesen Produkten zu tun haben",
     "note": "Ihre Antwort beschreibt, was Sie tun. Ob diese Registrierung für Sie gilt, entscheidet sie allein nicht."
+  },
+  "freeText": {
+    "service": {
+      "vat_returns": "Umsatzsteuererklärungen",
+      "vat_registration": "Umsatzsteuer-Registrierung",
+      "sales_tax": "Sales Tax",
+      "payroll_taxes": "Lohnsteuer",
+      "business_income_tax": "Unternehmenssteuer"
+    },
+    "serviceChip": {
+      "vat_returns": "Umsatzsteuererklärungen",
+      "vat_registration": "Umsatzsteuer-Registrierung",
+      "sales_tax": "Sales Tax",
+      "payroll_taxes": "Lohnsteuer",
+      "business_income_tax": "Unternehmenssteuer"
+    },
+    "body": {
+      "takeoverIn": "Ein anderer Anbieter kann Ihre {{service}} ({{country}}) möglicherweise übernehmen. Das hängt von Ihrer Situation bei den Erklärungen ab und davon, wo die Übergabe steht.",
+      "takeover": "Ein anderer Anbieter kann Ihre {{service}} möglicherweise übernehmen. Das hängt von Ihrer Situation bei den Erklärungen ab und davon, wo die Übergabe steht.",
+      "serviceIn": "Unterstützung bei {{service}} ({{country}}) hängt von Ihrem Unternehmen und Ihrer Situation bei den Erklärungen ab.",
+      "service": "Unterstützung bei {{service}} hängt von Ihrem Unternehmen, den betroffenen Ländern und Ihrer Situation bei den Erklärungen ab.",
+      "area": "Ihre Frage klingt nach {{area}}. Was gilt, hängt von Ihren Märkten und Ihrem Geschäftsmodell ab."
+    },
+    "next": {
+      "serviceIn": "Beantworten Sie ein paar Fragen, damit wir nach Verified Providers für {{service}} ({{country}}) suchen können.",
+      "service": "Beantworten Sie ein paar Fragen, damit wir nach Verified Providers für {{service}} suchen können.",
+      "area": "Beantworten Sie ein paar Fragen, damit wir zeigen können, was für Sie gilt, und nach Verified Providers in diesem Bereich suchen können."
+    },
+    "limit": "Eine erste Orientierung aus dem Wortlaut Ihrer Frage, keine Prüfung Ihres Falls. Sie sagt nichts darüber, ob ein Anbieter verfügbar ist oder Ihren Fall übernimmt.",
+    "understood": "Was wir verstanden haben",
+    "context": {
+      "changing_providers": "Anbieterwechsel"
+    },
+    "ctaService": "Hilfe finden: {{service}}",
+    "ctaArea": "Hilfe finden: {{area}}",
+    "edit": "Frage bearbeiten",
+    "askedTitle": "Was Sie gefragt haben",
+    "askedQuestion": "Ihre Frage",
+    "askedAnswer": "Unsere erste Orientierung",
+    "askedNote": "Die Risk Map unten beruht auf den Antworten, die Sie bestätigt haben, nicht auf dem Wortlaut Ihrer Frage."
   }
 }

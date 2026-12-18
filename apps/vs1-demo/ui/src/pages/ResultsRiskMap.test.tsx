@@ -1561,3 +1561,24 @@ describe('ResultsRiskMap bookings', () => {
     await waitFor(() => expect(loadBookingsByKey).toHaveBeenCalled());
   });
 });
+
+// ─── "What you asked" (Fachpruefung, 18.12.2026) ─────────────────────────────
+describe('ResultsRiskMap · What you asked', () => {
+  afterEach(() => localStorage.removeItem('ch360_last_profile'));
+  const base = { country: 'DE', markets: ['DE'], categories: ['tax-vat'] };
+  it('Gast-Map zeigt Frage und Orientierung, wenn der Einstieg ueber den Freitext kam', async () => {
+    const question = 'Our accountant stopped doing our Dutch VAT returns. Can someone take over?';
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ ...base, freeText: { question, intent: { area: 'tax-vat', countries: ['NL'], service: { key: 'vat_returns', answers: { T01: ['returns_and_ongoing_support'], T03: ['vat_gst'] }, countryCard: 'T02' }, context: ['changing_providers'] } } }));
+    runSearch.mockResolvedValue({ providers: [], laws: [law({ id: 'vat', title: 'VAT return' })] });
+    renderPage();
+    expect(await screen.findByTestId('what-you-asked')).toBeInTheDocument();
+    expect(screen.getByTestId('what-you-asked-question')).toHaveTextContent(question);
+  });
+  it('direkter Wizard-Einstieg ohne Freitext: kein Abschnitt', async () => {
+    localStorage.setItem('ch360_last_profile', JSON.stringify(base));
+    runSearch.mockResolvedValue({ providers: [], laws: [law({ id: 'vat', title: 'VAT return' })] });
+    renderPage();
+    await screen.findByText('VAT return');
+    expect(screen.queryByTestId('what-you-asked')).not.toBeInTheDocument();
+  });
+});

@@ -1,4 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import type { FreeTextIntent } from '../../lib/freeTextIntent';
+import { useFreeTextSuggestions } from '../results/FreeTextAnswer';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
@@ -925,6 +927,7 @@ export function AnimatedWizard({
   initialProfile,
   initialMarkets,
   initialStep,
+  freeTextSuggested,
 }: {
   className?: string;
   /** User-driven: click cards to select, Back/Next to move; no auto-play, no cursor. */
@@ -949,8 +952,13 @@ export function AnimatedWizard({
       just answered. Back still reaches the Markets step, so the pick stays
       editable. */
   initialMarkets?: string[];
+  /** Vorschlaege aus einer Freitext-Frage (Fachpruefung, 18.12.2026): Der
+      Wizard nennt sie auf der ersten Seite, damit sie als Vorschlag und nicht
+      als bestaetigte Antwort gelesen werden. */
+  freeTextSuggested?: FreeTextIntent;
 }) {
   const { t, i18n } = useTranslation('home');
+  const suggestions = useFreeTextSuggestions(freeTextSuggested);
   const reduced = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
   // Ref, not effect dep: pausing must freeze the running loop in place, not
@@ -1447,6 +1455,11 @@ export function AnimatedWizard({
             </div>
           )}
 
+          {interactive && atStart && suggestions.length > 0 && (
+            <div className="mb-6 rounded-md bg-brand-light px-5 py-4 text-left" data-testid="free-text-suggested">
+              <p className="text-body-sm text-fg">{t('wizard.freeTextSuggested', { items: suggestions.join(' · ') })}</p>
+            </div>
+          )}
           {/* Eine oder zwei Fragen je Seite (Wahl 1B), getrennt durch eine Linie. */}
           {!isReview && page.map((k, qi) => {
             const def = stepOf(k);

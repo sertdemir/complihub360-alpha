@@ -252,7 +252,9 @@ export async function runSearch(profile: Partial<SearchProfile> & { country?: st
       // Kein stilles 'DE': ohne Land gibt es keine Gesetze statt deutscher.
       country: profile.country || '',
       domains: profile.categories || [],
-      structured_answers: profile,
+      // Die Freitext-Frage bleibt im Browser und in der eigenen Sitzung: Die
+      // Suche rechnet nur mit bestaetigten Antworten (Fachpruefung, 18.12.2026).
+      structured_answers: { ...profile, freeText: undefined },
       // Testansicht fuer Regelentwuerfe; die API prueft ihren eigenen Schalter.
       ...(rulePreviewEnabled() ? { preview_rules: true } : {}),
     }),

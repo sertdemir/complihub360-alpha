@@ -2883,7 +2883,8 @@
       "same": "The country of origin and the country of use must be different.",
       "exists": "This pair is already in the list.",
       "listLabel": "Your document groups"
-    }
+    },
+    "freeTextSuggested": "From your question we suggested: {{items}}. Please check them in the questions and change anything that does not fit."
   },
   "marketsDrawer": {
     "header": "Markets",

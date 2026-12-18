@@ -984,5 +984,45 @@
     "change": "Cambiar",
     "ask": "Indicar cuál es su relación con estos productos",
     "note": "Su respuesta describe lo que usted hace. Por sí sola no decide si este registro se le aplica."
+  },
+  "freeText": {
+    "service": {
+      "vat_returns": "declaraciones de IVA",
+      "vat_registration": "registro de IVA",
+      "sales_tax": "sales tax",
+      "payroll_taxes": "impuestos sobre nóminas",
+      "business_income_tax": "impuesto sobre beneficios"
+    },
+    "serviceChip": {
+      "vat_returns": "Declaraciones de IVA",
+      "vat_registration": "Registro de IVA",
+      "sales_tax": "Sales tax",
+      "payroll_taxes": "Impuestos sobre nóminas",
+      "business_income_tax": "Impuesto sobre beneficios"
+    },
+    "body": {
+      "takeoverIn": "Otra empresa podría hacerse cargo de {{service}} en {{country}}. Depende de su situación con las declaraciones y del estado del traspaso.",
+      "takeover": "Otra empresa podría hacerse cargo de {{service}}. Depende de su situación con las declaraciones y del estado del traspaso.",
+      "serviceIn": "La ayuda con {{service}} en {{country}} depende de su empresa y de su situación con las declaraciones.",
+      "service": "La ayuda con {{service}} depende de su empresa, de los países afectados y de su situación con las declaraciones.",
+      "area": "Su pregunta parece referirse a {{area}}. Lo que se aplica depende de sus mercados y de su modelo de negocio."
+    },
+    "next": {
+      "serviceIn": "Responda unas preguntas para que podamos buscar Verified Providers que se ocupen de {{service}} en {{country}}.",
+      "service": "Responda unas preguntas para que podamos buscar Verified Providers que se ocupen de {{service}}.",
+      "area": "Responda unas preguntas para que podamos mostrarle lo que se aplica y buscar Verified Providers en esta área."
+    },
+    "limit": "Una primera orientación a partir de las palabras de su pregunta, no una evaluación de su caso. No indica si un proveedor está disponible o se hará cargo de su caso.",
+    "understood": "Lo que hemos entendido",
+    "context": {
+      "changing_providers": "Cambio de proveedor"
+    },
+    "ctaService": "Buscar ayuda: {{service}}",
+    "ctaArea": "Buscar ayuda: {{area}}",
+    "edit": "Editar mi pregunta",
+    "askedTitle": "Lo que preguntó",
+    "askedQuestion": "Su pregunta",
+    "askedAnswer": "Nuestra primera orientación",
+    "askedNote": "El Risk Map de abajo se basa en las respuestas que confirmó, no en el texto de su pregunta."
   }
 }
