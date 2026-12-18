@@ -47,9 +47,12 @@ export function usePriceText() {
 
 /** A1 — Kopf der Anbieter-Spalte mit Konto. Ein Treffer: der Singular
  *  (Checklist: "One active provider returns the singular one-match state"). */
-export function ProviderStateHead({ summary, variant = 'account', onClarify }: {
+export function ProviderStateHead({ summary, variant = 'account', onClarify, shownMatches }: {
   summary: MatchSummary;
   variant?: 'account' | 'guest';
+  /** Wie viele der gezaehlten Treffer als Karte sichtbar sind. Weniger als
+   *  gezaehlt: Der Kopf sagt es (Befund der Fachpruefung, 18.12.2026). */
+  shownMatches?: number;
   /** Fuehrt zur Frage nach der gewuenschten Leistung (Zustand `open`). */
   onClarify?: () => void;
 }) {
@@ -77,6 +80,11 @@ export function ProviderStateHead({ summary, variant = 'account', onClarify }: {
       <p className={guest ? 'mt-1.5 text-body-sm leading-relaxed text-fg-secondary' : 'text-body-xs leading-[1.5] text-fg-secondary'}>
         {onlyPartial ? t('results:partners.state.partial.message') : matched ? t(`common:states.${key}.message`) : t(`results:partners.state.${summary.state}.message`)}
       </p>
+      {summary.state === 'confirmed' && shownMatches !== undefined && shownMatches < summary.confirmed && (
+        <p data-testid="match-head-shown" className={`${guest ? 'mt-1.5 text-body-sm' : 'text-body-xs'} leading-[1.5] text-fg-secondary`}>
+          {t('results:partners.shownMatches', { shown: shownMatches, count: summary.confirmed })}
+        </p>
+      )}
       {summary.state === 'confirmed' && summary.options > 0 && (
         <p data-testid="match-head-options" className={`${guest ? 'mt-1.5 text-body-sm' : 'text-body-xs'} leading-[1.5] text-fg-secondary`}>
           {t('results:partners.others', { count: summary.options })}

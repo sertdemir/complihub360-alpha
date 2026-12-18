@@ -4,8 +4,8 @@
 // Pruef-Queue und im Eingang von "Heute" stand nichts. Diese Liste ist die
 // gemeinsame Quelle fuer beide Stellen.
 //
-// Eine Zeile gibt es fuer ein hochgeladenes, bestaetigtes Dokument, ueber das
-// noch nicht entschieden ist (`result: 'received'`), wenn eines davon gilt:
+// Eine Zeile gibt es fuer ein hochgeladenes, bestaetigtes Dokument oder eine
+// eingereichte Steuernummer (Registerabfrage), ueber die noch nicht entschieden ist (`result: 'received'`), wenn eines davon gilt:
 //   - erneut eingereicht: zu dieser Nachweisart lag schon etwas vor
 //     (dieselbe Regel wie bei der Mail, providerApplication.ts),
 //   - es beantwortet eine Nachfrage des Pruefteams,
@@ -40,7 +40,10 @@ export function pendingEvidence(input: { providers: ProviderIn[]; evidence: Evid
     const answers = new Set(input.fulfilledEvidenceIds);
     const out: PendingEvidence[] = [];
     for (const e of input.evidence) {
-        if (e.source !== 'document' || !e.upload_confirmed || e.result !== 'received') continue;
+        // Auch die nachgereichte Steuernummer (Quelle registry_check) wartet auf
+        // eine Entscheidung (Befund der Fachpruefung, 18.12.2026: Alder Quay,
+        // "Waiting for review" beim Anbieter, aber 0 unter "Evidence").
+        if (!present(e) || e.result !== 'received') continue;
         const p = providerOf.get(e.provider_key);
         if (!p || SILENT.has(p.lifecycle_status)) continue;
         const since = e.uploaded_at ?? e.received_at ?? null;

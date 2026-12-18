@@ -17,4 +17,12 @@ describe('topMatches', () => {
     expect(topMatches([p('A', 60)])).toHaveLength(1);
     expect(topMatches([])).toEqual([]);
   });
+
+  it('Befund 18.12.: volle Treffer, dann Teiltreffer, Optionen nur zum Auffuellen', () => {
+    const b = (confirmed: boolean, full: boolean) => ({ items: [{ kind: 'service' as const, area: 'logistics-customs', markets: confirmed ? ['UK'] : [] }], confirmed, full });
+    const q = (ref: string, match: number, confirmed: boolean, full: boolean) => ({ public_ref: ref, match, match_basis: b(confirmed, full) as never });
+    const list = [q('Bereich', 90, false, false), q('Voll', 80, true, true), q('Teil1', 70, true, false), q('Teil2', 60, true, false), q('Teil3', 50, true, false)];
+    expect(topMatches(list).map((x) => x.public_ref)).toEqual(['Voll', 'Teil1', 'Teil2']);
+    expect(topMatches([q('Bereich', 90, false, false), q('Voll', 80, true, true)]).map((x) => x.public_ref)).toEqual(['Voll', 'Bereich']);
+  });
 });

@@ -180,8 +180,14 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
     }
     if (isQCountryStep(k) && id.startsWith(k + ':@')) return countryLabel(qCountryNameId(id));
     if (isQRouteStep(k) && id.startsWith(k + ':@')) return qAnswerLabel(th, k.slice(2), id.slice(k.length + 1));
-    const c = stepDefFor(k, own, planned).cards.find((x) => x.id === id) ?? stepDefFor(k, initialOwn, planned).cards.find((x) => x.id === id);
-    return c ? th(`wizard.cards.${c.key}.title`) : id;
+    // Mit Auswahl: Antworten mit Bedingung (optionWhen, z. B. E09 nur bei DE)
+    // gibt es nur, wenn ihre Bedingung erfuellt ist. Ohne Auswahl fehlten sie
+    // hier und der Drawer zeigte die rohe Id (Befund Fachpruefung 18.12.2026).
+    const c = stepDefFor(k, own, planned, selected).cards.find((x) => x.id === id)
+      ?? stepDefFor(k, initialOwn, plannedMarketsOf(initial.selected, initial.countryExtras.expand), initial.selected).cards.find((x) => x.id === id);
+    if (c) return th(`wizard.cards.${c.key}.title`);
+    if (isQStep(k) && id.startsWith(k + ':')) return qAnswerLabel(th, k.slice(2), id.slice(k.length + 1));
+    return id;
   };
   const isNotSure = (k: StepKey, id: string) => {
     const c = defOf(k).cards.find((x) => x.id === id);

@@ -116,7 +116,9 @@
     "eyebrowFull_other": "{{count}} tam eşleşme",
     "eyebrowPartial_one": "{{count}} kısmi eşleşme",
     "eyebrowPartial_other": "{{count}} kısmi eşleşme",
-    "testProfile": "Test profili (kurgusal): {{name}}"
+    "testProfile": "Test profili (kurgusal): {{name}}",
+    "shownMatches": "{{count}} eşleşmeden {{shown}} tanesi gösteriliyor.",
+    "optionLabel": "Bu alanda seçenek: talep ettiğiniz hizmet onaylanmadı"
   },
   "cta": {
     "title": "Bu haritayı kaydedin. Eşleşmelerinizi saklayın.",

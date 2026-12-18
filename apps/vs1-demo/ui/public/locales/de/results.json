@@ -116,7 +116,9 @@
     "eyebrowFull_other": "{{count}} vollständige Treffer",
     "eyebrowPartial_one": "{{count}} Teiltreffer",
     "eyebrowPartial_other": "{{count}} Teiltreffer",
-    "testProfile": "Testprofil (fiktiv): {{name}}"
+    "testProfile": "Testprofil (fiktiv): {{name}}",
+    "shownMatches": "{{shown}} von {{count}} Treffern werden angezeigt.",
+    "optionLabel": "Option im Bereich: Die angefragte Leistung ist nicht bestätigt"
   },
   "cta": {
     "title": "Karte speichern. Treffer behalten.",

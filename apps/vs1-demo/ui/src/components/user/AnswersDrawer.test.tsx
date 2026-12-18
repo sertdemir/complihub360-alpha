@@ -169,3 +169,24 @@ describe('AnswersDrawer · gespeicherte Strecken', () => {
     expect((screen.getByRole('button', { name: 'answersDrawer.save' }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
+
+// ─── Antwort mit Bedingung im Editor (Befund der Fachpruefung, 18.12.2026) ───
+describe('AnswersDrawer · Antwort mit Bedingung', () => {
+  const EPR: Partial<SearchProfile> = {
+    country: 'FR', markets: ['DE', 'FR'], categories: ['product-packaging'],
+    businessType: 'ecommerce', businessTypeNote: 'D2C e-commerce',
+    details: {
+      situation: 'existing', offering: ['physical'], establishment: ['FR'], stock: ['FR'], eprProducts: ['other'], packaging: ['shipping'],
+      domainAnswers: { E06: ['reporting_and_fees'], E05: ['@DE', '@FR'], E09: ['quote_packaging_system_participation_de'] },
+    },
+  };
+  const sectionOf = (k: string) => document.getElementById(`answers-${k}`) as HTMLElement;
+
+  it('zeigt die Bezeichnung statt der Id, zugeklappt und aufgeklappt', () => {
+    setup(EPR);
+    expect(sectionOf('q_E09').textContent).toContain('wizard.cards.q_E09_quote_packaging_system_participation_de.title');
+    expect(sectionOf('q_E09').textContent).not.toContain('q_E09:quote_packaging_system_participation_de');
+    fireEvent.click(sectionOf('q_E09').querySelector('button') as HTMLElement);
+    expect(sectionOf('q_E09').textContent).not.toContain('q_E09:quote_packaging_system_participation_de');
+  });
+});

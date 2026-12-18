@@ -33,7 +33,7 @@ import { AnswersDrawer } from '../components/user/AnswersDrawer';
 import { AreaInfoNeeded, type AreaHint } from '../components/results/AreaInfoNeeded';
 import type { StepKey } from '../components/home/AnimatedWizard';
 import { MatchBasis, coverageLine } from '../components/user/PartnerCard';
-import { matchSummary } from '../lib/matchSummary';
+import { isConfirmedProvider, matchSummary } from '../lib/matchSummary';
 import { PartnerDrawer } from '../components/user/PartnerDrawer';
 import { loadBookingsByKey, type BookingByKey } from '../components/user/DomainProviders';
 import { pdfSupportOf } from '../lib/supportPdf';
@@ -1114,7 +1114,7 @@ export function ResultsRiskMap() {
         asGuest={!user}
         onReviewMatch={() => { setPartnerStart('profil'); setPartnerOpen(shownProviders[0]); }}
       />
-    ) : <ProviderStateHead summary={matchSummary(shownProviders)} onClarify={clarifyNeed} />;
+    ) : <ProviderStateHead summary={matchSummary(shownProviders)} onClarify={clarifyNeed} shownMatches={topMatches(shownProviders).filter((p) => isConfirmedProvider(p.match_basis)).length} />;
 
   if (isLoggedIn) {
     const session = searchData.session;
@@ -1539,7 +1539,7 @@ export function ResultsRiskMap() {
                     dieselbe Matrix-Karte wie mit Konto (C2), neben den Teasern. */}
                 <div className={guestLimited ? 'mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]' : 'mt-6'}>
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-                  {anonProviders.slice(0, 3).map((p) => (
+                  {topMatches(anonProviders).map((p) => (
                     <div
                       key={p.public_ref}
                       data-testid="teaser-card"
