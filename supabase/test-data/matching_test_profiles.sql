@@ -15,12 +15,12 @@
 BEGIN;
 
 DELETE FROM public.provider_service_routes r USING public.provider_services s, public.providers p
- WHERE r.service_id = s.id AND s.provider_key = p.provider_key AND p.is_test AND p.provider_key LIKE 'test-fiktiv-%';
+ WHERE r.service_id = s.id AND s.provider_key = p.provider_key AND p.is_test AND p.provider_key LIKE 'test-fiktiv-%' AND p.provider_key NOT LIKE 'test-fiktiv-v2-%';
 DELETE FROM public.provider_service_coverage c USING public.provider_services s, public.providers p
- WHERE c.service_id = s.id AND s.provider_key = p.provider_key AND p.is_test AND p.provider_key LIKE 'test-fiktiv-%';
+ WHERE c.service_id = s.id AND s.provider_key = p.provider_key AND p.is_test AND p.provider_key LIKE 'test-fiktiv-%' AND p.provider_key NOT LIKE 'test-fiktiv-v2-%';
 DELETE FROM public.provider_services s USING public.providers p
- WHERE s.provider_key = p.provider_key AND p.is_test AND p.provider_key LIKE 'test-fiktiv-%';
-DELETE FROM public.providers WHERE is_test AND provider_key LIKE 'test-fiktiv-%';
+ WHERE s.provider_key = p.provider_key AND p.is_test AND p.provider_key LIKE 'test-fiktiv-%' AND p.provider_key NOT LIKE 'test-fiktiv-v2-%';
+DELETE FROM public.providers WHERE is_test AND provider_key LIKE 'test-fiktiv-%' AND provider_key NOT LIKE 'test-fiktiv-v2-%';
 
 INSERT INTO public.providers (provider_key, name, is_test, partner_status, lifecycle_status, region, billing_ready) VALUES
   ('test-fiktiv-tax-a', 'TEST · Steuer A', true, 'active', 'active', 'Testregion', false),
