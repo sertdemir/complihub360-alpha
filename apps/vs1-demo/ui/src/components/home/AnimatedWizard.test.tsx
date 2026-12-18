@@ -627,3 +627,25 @@ describe('Speichern · Antworten mit Bedingung bleiben erhalten', () => {
     expect(alone.GL_customs_representation).toBeUndefined();
   });
 });
+
+// ─── Freitext-Einstieg (Fachpruefung, 18.12.2026) ────────────────────────────
+import { profileFromFreeText, readFreeText } from '../../lib/freeTextIntent';
+describe('Wizard · Vorschlaege aus der Freitext-Frage', () => {
+  const intent = readFreeText('Our accountant stopped doing our Dutch VAT returns. Can someone take over?');
+  it('beginnt bei Business und nennt die Vorschlaege', () => {
+    setup({ initialProfile: profileFromFreeText(intent), initialStep: 'situation', freeTextSuggested: intent });
+    expect(heading('situation')).toBeInTheDocument();
+    expect(screen.getByTestId('free-text-suggested')).toHaveTextContent('wizard.freeTextSuggested');
+  });
+  it('die Vorschlaege bleiben aenderbare Auswahl: Leistung und Land der Unterstuetzung, kein Markt', () => {
+    const sel = selectionFromProfile(profileFromFreeText(intent));
+    expect(sel.selected.has('q_T01:returns_and_ongoing_support')).toBe(true);
+    expect(sel.selected.has('q_T03:vat_gst')).toBe(true);
+    expect(sel.selected.has('q_T02:@NL')).toBe(true);
+    expect(buildProfile(sel.selected, sel.extraMarkets, sel.countryExtras).markets).toEqual([]);
+  });
+  it('ohne Freitext kein Hinweis', () => {
+    setup();
+    expect(screen.queryByTestId('free-text-suggested')).not.toBeInTheDocument();
+  });
+});

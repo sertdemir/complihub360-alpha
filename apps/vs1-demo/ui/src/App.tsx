@@ -90,6 +90,7 @@ import { AuthGuard } from "./components/auth/AuthGuard";
 import { ResultsBetaGate } from "./components/auth/ResultsBetaGate";
 import { AnimatedWizard } from "./components/home/AnimatedWizard";
 import { domainStepsFor } from "./components/home/wizardDomainCards";
+import { profileFromFreeText, type FreeTextRecord } from "./lib/freeTextIntent";
 import { WizardDrawerProvider } from "./components/user/WizardDrawer";
 
 // Full-view assessment (/:locale/wizard, Figma 1705:262 light + · Dark): the
@@ -126,14 +127,23 @@ function WizardRoutes() {
     // must not reopen with the country question that page just answered. The
     // code is validated inside AnimatedWizard; unknown values start normally.
     const market = params.get('market');
+    // Freitext-Einstieg (Fachpruefung, 18.12.2026): Die Antwortseite reicht die
+    // Frage und das Verstandene herein. Der Wizard beginnt wie immer bei
+    // Business; nur Felder, die es schon gibt (Bereich, Leistung, Land der
+    // Unterstuetzung), stehen als aenderbare Vorschlaege drin. Die Frage reist
+    // im Profil mit (`freeText`) in die Risk Map — auch bei "refine".
+    const freeTextIn = (location.state as { freeText?: FreeTextRecord } | null)?.freeText;
+    const freeText: FreeTextRecord | undefined = freeTextIn ?? savedProfile?.freeText;
+    const freeTextProfile = freeTextIn && !savedProfile ? profileFromFreeText(freeTextIn.intent) : undefined;
     return (
         <AnimatedWizard
             spacious
             interactive
-            initialProfile={initialProfile}
+            initialProfile={initialProfile ?? freeTextProfile}
             initialMarkets={market ? market.split(',') : undefined}
-            initialStep={addStep ?? params.get('step') ?? undefined}
-            onComplete={(profile) => navigate(`/${locale}/results`, { state: { searchProfile: profile } })}
+            initialStep={addStep ?? params.get('step') ?? (freeTextProfile ? 'situation' : undefined)}
+            freeTextSuggested={freeTextProfile ? freeTextIn!.intent : undefined}
+            onComplete={(profile) => navigate(`/${locale}/results`, { state: { searchProfile: freeText ? { ...profile, freeText } : profile } })}
             className="min-h-screen !rounded-none !border-0"
         />
     );

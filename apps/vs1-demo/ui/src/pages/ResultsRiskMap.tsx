@@ -24,6 +24,7 @@ import { Banner } from '../components/ui/Banner';
 import { SessionSnapshot, type SnapshotRow } from '../components/user/SessionSnapshot';
 import { ObligationClusters, SelectionBasisContext, SCOPE_NOTE_IDS, chosenCopy, bestWizardQuestion, areaHints, classificationOf, statusPartsOf, type ClusterRow, type SelectionBasis } from '../components/results/ObligationClusters';
 import { RequestedSupport } from '../components/results/RequestedSupport';
+import { WhatYouAsked } from '../components/results/FreeTextAnswer';
 import { openDomainSteps, answeredDomainSteps, domainStepsFor, domainCard, qStep, selectionOfDomainAnswers } from '../components/home/wizardDomainCards';
 import { AddAreas } from '../components/results/AddAreas';
 import { bySection } from '../lib/riskMapSections';
@@ -1107,6 +1108,7 @@ export function ResultsRiskMap() {
   // es fehlt; sonst der Kopf im Singular oder Plural. Ohne Treffer nichts
   // (dort steht noProviderMatch bzw. partners.none).
   const shownProviders = marketUnavailable ? [] : anonProviders;
+  const askedRecord = ((sessionId ? searchData.session?.answers : profile) as SearchProfile | null | undefined)?.freeText ?? null;
   const providerHead = !providersLive || shownProviders.length === 0 ? null
     : searchData.coverage && isLimitedCoverage(shownProviders.length, searchData.coverage) ? (
       <LimitedCoverageCard
@@ -1160,8 +1162,9 @@ export function ResultsRiskMap() {
           </>
         ) : undefined}
         rowsBottom={addableAreas.length > 0 ? <AddAreas areas={addableAreas} onAdd={addArea} basis={basis} /> : undefined}
-        rowsTop={areaInfo.length > 0 || supportAreas.length > 0 ? (
+        rowsTop={areaInfo.length > 0 || supportAreas.length > 0 || askedRecord ? (
           <>
+            <WhatYouAsked record={askedRecord} />
             {areaInfo.length > 0 && (
               <AreaInfoNeeded hints={areaInfo} mapKey={sessionId ?? 'guest'} onAnswer={answerQuestion} />
             )}
@@ -1438,6 +1441,13 @@ export function ResultsRiskMap() {
             abgenommene Zustand "More information needed" je Bereich, nur wo
             eine Frage des heutigen Wizards dort etwas klaert. Der Knopf
             oeffnet genau diese Frage. */}
+        {/* "What you asked" (Fachpruefung, 18.12.2026): Frage und erste
+            Orientierung, getrennt von den Ergebnissen darunter. */}
+        {askedRecord && (
+          <div className="mt-10">
+            <WhatYouAsked record={askedRecord} />
+          </div>
+        )}
         {areaInfo.length > 0 && (
           <div className="mt-10">
             <AreaInfoNeeded

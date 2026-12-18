@@ -2883,7 +2883,8 @@
       "same": "Belgenin geldiği ülke ile kullanılacağı ülke farklı olmalıdır.",
       "exists": "Bu çift zaten listede.",
       "listLabel": "Belge gruplarınız"
-    }
+    },
+    "freeTextSuggested": "Sorunuza göre şunları önerdik: {{items}}. Lütfen sorularda kontrol edin ve uymayanı değiştirin."
   },
   "marketsDrawer": {
     "header": "Pazarlar",

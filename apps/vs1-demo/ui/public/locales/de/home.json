@@ -2883,7 +2883,8 @@
       "same": "Herkunftsland und Land der Verwendung müssen verschieden sein.",
       "exists": "Dieses Paar steht schon in der Liste.",
       "listLabel": "Ihre Dokumentgruppen"
-    }
+    },
+    "freeTextSuggested": "Aus Ihrer Frage haben wir vorgeschlagen: {{items}}. Bitte prüfen Sie das in den Fragen und ändern Sie, was nicht passt."
   },
   "marketsDrawer": {
     "header": "Märkte",
