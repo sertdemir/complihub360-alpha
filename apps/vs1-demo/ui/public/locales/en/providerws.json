@@ -723,6 +723,8 @@
       "colCountry": "Country",
       "colJurisdiction": "Jurisdiction",
       "colStatus": "Status",
+      "colTakeover": "Ongoing engagements",
+      "takeoverYes": "Takes over from another provider",
       "colNote": "Note from the review team",
       "wholeCountry": "whole country",
       "remove": "Remove",

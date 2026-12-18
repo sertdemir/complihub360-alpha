@@ -15,4 +15,16 @@ describe('runSearch · Freitext', () => {
     expect(body).not.toContain('Dutch VAT returns');
     expect(body).not.toContain('freeText');
   });
+
+  it('Anbieterwechsel: geht nur als Kennzeichen mit, ohne den Wortlaut', async () => {
+    apiFetch.mockClear();
+    apiFetch.mockResolvedValue({ ok: true, providers: [], laws: [] });
+    await runSearch({ country: 'DE', categories: ['tax-vat'], freeText: { question: 'switch our VAT accountant', intent: { area: 'tax-vat', countries: [], service: null, context: ['changing_providers'] } } });
+    const body = JSON.parse(String((apiFetch.mock.calls[0][1] as { body: string }).body));
+    expect(body.structured_answers.takeover_requested).toBe(true);
+    expect(JSON.stringify(body)).not.toContain('switch our VAT accountant');
+    apiFetch.mockClear();
+    await runSearch({ country: 'DE', categories: ['tax-vat'] });
+    expect(JSON.parse(String((apiFetch.mock.calls[0][1] as { body: string }).body)).structured_answers.takeover_requested).toBeUndefined();
+  });
 });

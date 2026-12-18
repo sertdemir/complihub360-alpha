@@ -25,7 +25,7 @@ import { FormErrorSummary, focusField, type FormError } from '../../components/u
 import { FieldError, errorAria } from '../../components/ui/FieldError';
 import {
   acceptAgreement, createService, fetchApplication, fetchServiceCatalog, fetchChanges, isPendingChange, patchApplication, previewService, putCoverage, removeService, saveService, submitApplication, uploadEvidence, withdrawChange,
-  type AgreementType, type Application, type ApplicationPatch, type ChangePreview, type ChecklistItem, type Evidence, type ProviderChange, type Service, type ServiceCatalog, type ServiceInput,
+  type AgreementType, type Application, type ApplicationPatch, type ChangePreview, type ChecklistItem, type Coverage, type Evidence, type ProviderChange, type Service, type ServiceCatalog, type ServiceInput,
 } from '../../api/application';
 import { cn } from '../../lib/utils';
 import { TaxIdForm } from '../../components/provider/TaxIdForm';
@@ -588,6 +588,16 @@ function ServiceCard({ service: s, changes, expanded, onToggle, onChanged }: { s
     finally { setBusy(false); }
   };
   const setCountries = async (next: string[]) => { setBusy(true); try { await putCoverage(s.id, next); await onChanged(); } finally { setBusy(false); } };
+  // Nur die Angabe dieses Landes; die anderen Laender gehen als blosse Codes
+  // mit und behalten ihre Angabe.
+  const setTakeover = async (c: Coverage, on: boolean) => {
+    setBusy(true); setCountryFailed(false);
+    try {
+      await putCoverage(s.id, s.coverage.map((x) => x.id === c.id ? { country_code: x.country_code, jurisdiction_code: x.jurisdiction_code, takes_over_engagements: on ? true : null } : x.country_code));
+      await onChanged();
+    } catch { setCountryFailed(true); }
+    finally { setBusy(false); }
+  };
   const remove = async () => { setBusy(true); try { await removeService(s.id); await onChanged(); } finally { setBusy(false); } };
   const Chevron = expanded ? ChevronDown : ChevronRight;
 
@@ -696,15 +706,25 @@ function ServiceCard({ service: s, changes, expanded, onToggle, onChanged }: { s
           {/* Fuenf feste Spalten (~700 px): auf schmalen Bildschirmen scrollt die
               Tabelle in ihrem Kasten, statt die Seite aufzuziehen. */}
           <div className="overflow-x-auto rounded-md border border-stroke-subtle">
-            <div className="min-w-[640px]">
-            <div className="grid grid-cols-[180px_160px_170px_1fr_40px] bg-surface-secondary px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-fg-tertiary">
-              <span>{t('application.services.colCountry')}</span><span>{t('application.services.colJurisdiction')}</span><span>{t('application.services.colStatus')}</span><span>{t('application.services.colNote')}</span><span />
+            <div className="min-w-[760px]">
+            <div className="grid grid-cols-[150px_140px_150px_170px_1fr_40px] bg-surface-secondary px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-fg-tertiary">
+              <span>{t('application.services.colCountry')}</span><span>{t('application.services.colJurisdiction')}</span><span>{t('application.services.colStatus')}</span><span>{t('application.services.colTakeover')}</span><span>{t('application.services.colNote')}</span><span />
             </div>
             {s.coverage.map((c) => (
-              <div key={c.id} className="grid grid-cols-[180px_160px_170px_1fr_40px] items-center border-t border-stroke-subtle px-3 py-2 text-[13px]">
+              <div key={c.id} className="grid grid-cols-[150px_140px_150px_170px_1fr_40px] items-center border-t border-stroke-subtle px-3 py-2 text-[13px]">
                 <span className="flex items-center gap-2"><Tag tone="neutral">{c.country_code}</Tag></span>
                 <span className="text-fg-secondary">{c.jurisdiction_code ?? t('application.services.wholeCountry')}</span>
                 <span><Badge tone={COVERAGE_TONE[c.status]} size="sm">{t(`application.coverageStatus.${c.status}`)}</Badge></span>
+                {/* Anbieterwechsel (18.12.2026): freiwillige Selbstauskunft je
+                    Land. Leer heisst "keine Angabe", kein Nein. Nur Anzeige in
+                    der Suche, nie Sortierung. */}
+                <span>
+                  {c.status !== 'suspended' && c.status !== 'rejected' && (
+                    <Checkbox size="sm" checked={c.takes_over_engagements === true} disabled={busy}
+                      onChange={(e) => setTakeover(c, e.target.checked)}
+                      label={<span className="text-[12px] text-fg-secondary">{t('application.services.takeoverYes')}</span>} />
+                  )}
+                </span>
                 <span className="text-fg-tertiary">{c.limitations ?? '—'}</span>
                 <button type="button" aria-label={t('application.services.remove')} disabled={busy} onClick={() => setCountries(codes.filter((x) => x !== c.country_code))} className="justify-self-end text-fg-tertiary hover:text-icon-error"><Trash2 size={15} /></button>
               </div>

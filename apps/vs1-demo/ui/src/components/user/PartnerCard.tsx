@@ -452,6 +452,17 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
           <p className="mt-1 text-[11px] leading-snug text-fg-tertiary">{t('matchBasis.detailsNotListedSub')}</p>
         </div>
       )}
+      {/* Anbieterwechsel (18.12.2026): nur wenn der Nutzer ihn genannt hat.
+          Selbstauskunft, ohne Einfluss auf die Reihenfolge. */}
+      {basis.takeover && (
+        <div className="rounded-md bg-surface-tertiary px-2.5 py-2" data-testid="match-takeover">
+          <p className="font-semibold text-fg-secondary">{t('matchBasis.takeoverTitle')}</p>
+          <p className="mt-0.5 text-fg-secondary">
+            {t(basis.takeover === 'yes' ? 'matchBasis.takeoverYes' : basis.takeover === 'no' ? 'matchBasis.takeoverNo' : 'matchBasis.takeoverNotStated')}
+          </p>
+          {basis.takeover !== 'not_stated' && <p className="mt-1 text-[11px] leading-snug text-fg-tertiary">{t('matchBasis.takeoverSub')}</p>}
+        </div>
+      )}
       {(basis.unchecked?.length ?? 0) > 0 && (
         <div className="rounded-md bg-surface-tertiary px-2.5 py-2" data-testid="match-unchecked">
           <p className="font-semibold text-fg-secondary">{t('matchBasis.uncheckedTitle')}</p>

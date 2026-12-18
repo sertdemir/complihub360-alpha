@@ -723,6 +723,8 @@
       "colCountry": "Land",
       "colJurisdiction": "Gerichtsbarkeit",
       "colStatus": "Status",
+      "colTakeover": "Laufende Mandate",
+      "takeoverYes": "Übernimmt von anderem Anbieter",
       "colNote": "Hinweis des Prüfteams",
       "wholeCountry": "ganzes Land",
       "remove": "Entfernen",
