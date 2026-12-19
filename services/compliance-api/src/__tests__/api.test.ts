@@ -1079,6 +1079,39 @@ describe('POST /api/v1/search', () => {
             delete (db as any).provider_service_coverage;
         });
 
+        // Nachtest 20b396a8 der Fachpruefung (18.12.2026).
+        const addProfile = (name: string, code: string, country: string, details: Record<string, string[]>) => {
+            const key = `test-fiktiv-${name}`;
+            db.providers.push({ ...db.providers[0], provider_key: key, public_ref: refOf(key), name: `TEST · ${name}`, is_test: true, contact_email: null });
+            const id = randomUUID();
+            db.provider_services.push({ id, provider_key: key, service_code: code, status: 'approved', ...details });
+            db.matchable_test_provider_services.push({ service_id: id, provider_key: key, service_code: code, service_name: code, area_code: code.split('.')[0], country_code: country });
+        };
+        it('Tax & VAT: das Land der Unterstützung zählt, auch wenn es kein aktueller Markt ist', async () => {
+            addProfile('Steuer UK', 'tax-vat.returns', 'UK', {});
+            const answers = { T01: ['returns_and_ongoing_support'], T03: ['vat_gst'], T05: ['upcoming_returns'], T02: ['@UK'] };
+            expect((await run(['DE', 'UK'], ['tax-vat'], answers))['Steuer UK']).toBe('Voll');
+            expect((await run(['DE'], ['tax-vat'], answers))['Steuer UK']).toBe('Voll');
+        });
+        it('Marketing: Cookie-Setup für eine App ist nicht bestätigt, für die Website schon', async () => {
+            addProfile('Cookies NL', 'marketing-seo.cookies', 'NL', { actions: ['setup_and_improvements'] });
+            const base = { M01: ['cookies_and_tracking'], M02: ['setup_and_improvements'], M03: ['@NL'] };
+            expect((await run(['NL'], ['marketing-seo'], { ...base, M04: ['website'] }))['Cookies NL']).toBe('Voll');
+            expect((await run(['NL'], ['marketing-seo'], { ...base, M04: ['app'] }))['Cookies NL']).toBe('Teil');
+            expect((await run(['NL'], ['marketing-seo'], { ...base, M04: ['both'] }))['Cookies NL']).toBe('Teil');
+        });
+        it('Product Compliance: eine Lebensmittel-Untergruppe gilt nur, wenn das Profil sie führt', async () => {
+            addProfile('Nahrungsergänzung US', 'product-compliance.labeling', 'US', { actions: ['review_or_update_existing_ones'], product_groups: ['food_drinks_or_supplements'], subtopics: ['food_dietary_supplements'] });
+            addProfile('Lebensmittel ohne Untergruppe US', 'product-compliance.labeling', 'US', { actions: ['review_or_update_existing_ones'], product_groups: ['food_drinks_or_supplements'] });
+            const base = { R01: ['labels_warnings_and_instructions'], R08: ['review_or_update_existing_ones'], R02: ['food_drinks_or_supplements'], R03: ['@US'] };
+            const supplements = await run(['US'], ['product-compliance'], { ...base, R13: ['food_dietary_supplements'] });
+            expect(supplements['Nahrungsergänzung US']).toBe('Voll');
+            expect(supplements['Lebensmittel ohne Untergruppe US']).toBe('Teil');
+            const infant = await run(['US'], ['product-compliance'], { ...base, R13: ['infant_foods_or_specialist_nutrition'] });
+            expect(infant['Nahrungsergänzung US']).toBe('Option');
+            expect(infant['Lebensmittel ohne Untergruppe US']).toBe('Teil');
+        });
+
         it('Recht: ein Paar aus Vertragsart und Handlung wird nie aus zwei Paaren zusammengesetzt', async () => {
             const r = await api('/api/v1/search', {
                 method: 'POST', auth: 'none',

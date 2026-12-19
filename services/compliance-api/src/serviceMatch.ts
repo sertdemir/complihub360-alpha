@@ -259,7 +259,10 @@ function preparedAsks(area: string, card: string, option: string, answers: Answe
 const PREPARED_UNCHECKED: Record<string, Array<{ card: string; prefix?: true }>> = {
   'tax-vat': [{ card: 'TXS_', prefix: true }],
   'data-privacy': [{ card: 'D08' }],
-  'marketing-seo': [{ card: 'M02' }, { card: 'M05' }],
+  // M04 (Website/App): Fachpruefung 18.12.2026. Die Basisleistung fuer
+  // Cookies und Tracking gilt fuer die Website; eine App muss der Anbieter
+  // eigens bestaetigen, und dafuer gibt es noch kein Feld.
+  'marketing-seo': [{ card: 'M02' }, { card: 'M04' }, { card: 'M05' }],
   'product-compliance': [{ card: 'R08' }],
   'environment': [{ card: 'H08' }],
   'legal-advisory': [{ card: 'J03_', prefix: true }],
@@ -400,7 +403,10 @@ export function namedCountries(areas: string[], answers: Answers): Record<string
  *  nichts darueber, und daraus entsteht kein vollstaendiger Treffer. */
 export const UNCHECKED_CARDS: Record<string, string[]> = {
   'data-privacy': ['D02', 'D07'],
-  'product-compliance': ['R02'],
+  // Untergruppen (Fachpruefung, 18.12.2026): Lebensmittel (R13) und
+  // Gesundheitsprodukte (R12). Eine Produktgruppe bestaetigt keine
+  // Untergruppe. R13 kann der Anbieter hinterlegen, R12 noch nicht.
+  'product-compliance': ['R02', 'R12', 'R13'],
   'environment': ['H01'],
   'legal-advisory': ['J06'],
 };
@@ -411,7 +417,10 @@ export function uncheckedAttributes(areas: string[], answers: Answers, opts: Mat
   const extra = (area: string) => (opts.prepared ? (PREPARED_UNCHECKED[area] ?? []).flatMap((c) => (c.prefix ? all.filter((k) => k.startsWith(c.card)) : [c.card])) : []);
   for (const area of areas) for (const card of [...(UNCHECKED_CARDS[area] ?? []), ...extra(area)]) {
     // "Both" bei den Kanaelen meint beide einzeln — nie einen eigenen Wert.
-    const options = optionsOf(answers, card).flatMap((o) => (card === 'M05' && o === 'both' ? ['email', 'sms_text_messages'] : [o])).filter((o) => !NO_ATTRIBUTE.has(o));
+    const options = optionsOf(answers, card).flatMap((o) => (card === 'M05' && o === 'both' ? ['email', 'sms_text_messages'] : [o]))
+      // M04: nur die App bleibt offen — "Both" meint Website UND App.
+      .flatMap((o) => (card !== 'M04' ? [o] : o === 'app' || o === 'both' ? ['app'] : []))
+      .filter((o) => !NO_ATTRIBUTE.has(o));
     if (options.length) out.push({ area, card, options });
   }
   return out;
@@ -651,7 +660,7 @@ export function detailCheck(
  *  Option, kein Treffer. Ein Teil davon bleibt ein Teiltreffer, und ein nicht
  *  gepruefter Punkt (`unchecked`) ist "nicht bestaetigt", nie "passt nicht". */
 export const DECISIVE_DETAIL_FIELDS: ReadonlySet<string> = new Set(['actions', 'document_types', 'product_groups']);
-export const DECISIVE_DETAIL_CARDS: ReadonlySet<string> = new Set(['M05']);
+export const DECISIVE_DETAIL_CARDS: ReadonlySet<string> = new Set(['M05', 'R13']);
 export function missesDecisiveDetail(details: DetailResult, specs: Record<string, Array<{ field: string; card: string }>> = {}): boolean {
   // Gruppe: alle Angaben, die dieselbe Frage beantworten. Mehrere Paare aus
   // Vertragsart und Handlung sind EINE Gruppe — ein bestaetigtes Paar von
