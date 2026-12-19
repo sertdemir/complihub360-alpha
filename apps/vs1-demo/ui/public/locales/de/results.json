@@ -996,26 +996,32 @@
       "vat_registration": "Umsatzsteuer-Registrierung",
       "sales_tax": "Sales Tax",
       "payroll_taxes": "Lohnsteuer",
-      "business_income_tax": "Unternehmenssteuer"
+      "business_income_tax": "Unternehmenssteuer",
+      "vat_close": "Abmeldung der Umsatzsteuer-Registrierung"
     },
     "serviceChip": {
       "vat_returns": "Umsatzsteuererklärungen",
       "vat_registration": "Umsatzsteuer-Registrierung",
       "sales_tax": "Sales Tax",
       "payroll_taxes": "Lohnsteuer",
-      "business_income_tax": "Unternehmenssteuer"
+      "business_income_tax": "Unternehmenssteuer",
+      "vat_close": "Umsatzsteuer-Registrierung abmelden"
     },
     "body": {
       "takeoverIn": "Ein anderer Anbieter kann Ihre {{service}} ({{country}}) möglicherweise übernehmen. Das hängt von Ihrer Situation bei den Erklärungen ab und davon, wo die Übergabe steht.",
       "takeover": "Ein anderer Anbieter kann Ihre {{service}} möglicherweise übernehmen. Das hängt von Ihrer Situation bei den Erklärungen ab und davon, wo die Übergabe steht.",
       "serviceIn": "Unterstützung bei {{service}} ({{country}}) hängt von Ihrem Unternehmen und Ihrer Situation bei den Erklärungen ab.",
       "service": "Unterstützung bei {{service}} hängt von Ihrem Unternehmen, den betroffenen Ländern und Ihrer Situation bei den Erklärungen ab.",
-      "area": "Ihre Frage klingt nach {{area}}. Was gilt, hängt von Ihren Märkten und Ihrem Geschäftsmodell ab."
+      "area": "Ihre Frage klingt nach {{area}}. Was gilt, hängt von Ihren Märkten und Ihrem Geschäftsmodell ab.",
+      "topicIn": "Ihre Frage betrifft {{topic}} ({{country}}). Was dort für Sie gilt, hängt von Einzelheiten Ihres Unternehmens und Ihrer Produkte ab; die nächsten Fragen klären das.",
+      "topic": "Ihre Frage betrifft {{topic}}. Was gilt, hängt von den betroffenen Ländern und von Einzelheiten Ihres Unternehmens ab.",
+      "areaIn": "Ihre Frage klingt nach {{area}} ({{country}}). Was dort für Sie gilt, hängt von Ihrem Unternehmen ab und davon, was Sie genau brauchen."
     },
     "next": {
       "serviceIn": "Beantworten Sie ein paar Fragen, damit wir nach Verified Providers für {{service}} ({{country}}) suchen können.",
       "service": "Beantworten Sie ein paar Fragen, damit wir nach Verified Providers für {{service}} suchen können.",
-      "area": "Beantworten Sie ein paar Fragen, damit wir zeigen können, was für Sie gilt, und nach Verified Providers in diesem Bereich suchen können."
+      "area": "Beantworten Sie ein paar Fragen, damit wir zeigen können, was für Sie gilt, und nach Verified Providers in diesem Bereich suchen können.",
+      "areaIn": "Beantworten Sie ein paar Fragen, damit wir zeigen können, was für Sie gilt ({{country}}), und nach Verified Providers in diesem Bereich suchen können."
     },
     "limit": "Eine erste Orientierung aus dem Wortlaut Ihrer Frage, keine Prüfung Ihres Falls. Sie sagt nichts darüber, ob ein Anbieter verfügbar ist oder Ihren Fall übernimmt.",
     "understood": "Was wir verstanden haben",
@@ -1028,6 +1034,26 @@
     "askedTitle": "Was Sie gefragt haben",
     "askedQuestion": "Ihre Frage",
     "askedAnswer": "Unsere erste Orientierung",
-    "askedNote": "Die Risk Map unten beruht auf den Antworten, die Sie bestätigt haben, nicht auf dem Wortlaut Ihrer Frage."
+    "askedNote": "Die Risk Map unten beruht auf den Antworten, die Sie bestätigt haben, nicht auf dem Wortlaut Ihrer Frage.",
+    "topic": {
+      "battery_registration": "die Registrierung von Batterien",
+      "weee_registration": "die Registrierung von Elektro- und Elektronikgeräten",
+      "environmental_claim": "Umweltaussagen in der Werbung",
+      "safety_data_sheets": "Sicherheitsdatenblätter",
+      "chemical_registration": "die Registrierung von Chemikalien nach REACH",
+      "substance_restrictions": "mögliche Beschränkungen für Stoffe oder Inhaltsstoffe",
+      "freight": "Fracht",
+      "customs_clearance": "die Zollabfertigung"
+    },
+    "topicChip": {
+      "battery_registration": "Batterie-Registrierung",
+      "weee_registration": "WEEE-Registrierung",
+      "environmental_claim": "Umweltaussagen",
+      "safety_data_sheets": "Sicherheitsdatenblätter",
+      "chemical_registration": "REACH-Registrierung",
+      "substance_restrictions": "Stoffbeschränkungen",
+      "freight": "Fracht",
+      "customs_clearance": "Zollabfertigung"
+    }
   }
 }
