@@ -444,6 +444,8 @@ const VERFUEGBARKEIT_AUSNAHMEN = {
   'common:compliance.area.ceiling.turnover': 'Rechtsbegriff (Art. 83 DSGVO: weltweiter Jahresumsatz)',
   'common:compliance.area.ceiling.turnoverOr': 'Rechtsbegriff (Art. 83 DSGVO: weltweiter Jahresumsatz)',
   'providerws:helpDrawer.intro': 'Bereiche des Dashboards, nicht Compliance-Bereiche',
+  'results:freeText.source.eyIntro': 'Werktitel der Quelle (EY Worldwide VAT, GST and Sales Tax Guide) — keine Reichweitenaussage',
+  'results:freeText.source.eyCitation': 'Werktitel der Quelle (EY Worldwide VAT, GST and Sales Tax Guide) — keine Reichweitenaussage',
 };
 const EN_DIR = resolve(ROOT, 'apps/vs1-demo/ui/public/locales/en');
 const genutzt = new Set();
