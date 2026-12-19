@@ -1056,6 +1056,45 @@
       "freight": "Fracht",
       "customs_clearance": "Zollabfertigung",
       "data_transfer": "Internationale Datenübermittlung"
+    },
+    "source": {
+      "eyIntro": "Der EY Worldwide VAT, GST and Sales Tax Guide (Ausgabe 03/2026) nennt für {{country}}:",
+      "eyCitation": "Fundstelle: EY Worldwide VAT, GST and Sales Tax Guide 03/2026, Kapitel {{country}}, S. {{page}}.",
+      "eyValueNote": "Werte im Wortlaut des Guides (Englisch).",
+      "cardCitation": "Fundstelle:",
+      "missing": "Für die Einordnung fehlt noch: {{missing}}.",
+      "noSource": "Eine geprüfte Fundstelle haben wir dazu noch nicht hinterlegt. Das geführte Assessment fragt die Angaben ab, die noch fehlen.",
+      "fact": {
+        "registration_threshold_established": "Registrierungsschwelle (ansässige Unternehmen)",
+        "registration_threshold_nonestablished": "Registrierungsschwelle (nicht ansässige Unternehmen)",
+        "return_periods": "Erklärungszeiträume",
+        "filing_deadline": "Abgabefrist",
+        "economic_nexus_threshold": "Schwelle für Economic Nexus",
+        "states_with_sales_tax": "Bundesstaaten mit Sales Tax"
+      },
+      "eyMissing": {
+        "vat_registration": "ob Sie in {{country}} ansässig sind und welche Umsätze Sie dort tätigen",
+        "vat_returns": "Ihr Umsatz in {{country}}, weil er den Erklärungszeitraum bestimmt",
+        "sales_tax": "in welchen US-Bundesstaaten Sie verkaufen und mit welchem Umsatz"
+      },
+      "preview": {
+        "title": "Testansicht: Quellenauswahl",
+        "draft": "Karte im Entwurf, nicht veröffentlicht",
+        "ey": "EY-Tabelle ({{country}}, S. {{page}}): {{keys}}",
+        "registry": "Behördenverzeichnis: Karte {{id}} ({{authority}}, Land {{country}}, geprüft {{checked}})",
+        "none": "Keine Quelle",
+        "langNote": "Kartentext bis zur Freigabe nur auf Deutsch und Englisch.",
+        "step": {
+          "ey_match": "EY-Tabelle hat eine passende Angabe",
+          "ey_no_fact_for_service": "EY-Guide hat zu diesem Anliegen keine Angabe",
+          "ey_country_missing": "Kein EY-Kapitel für dieses Land in der Tabelle",
+          "ey_no_rows": "EY-Abfrage ohne passende Zeile",
+          "tax_not_specific": "Tax & VAT ohne konkretes Anliegen",
+          "no_country": "Kein Land erkannt",
+          "registry_match": "Rückgriff auf das Behördenverzeichnis",
+          "registry_none": "Keine Karte zu Thema und Land"
+        }
+      }
     }
   }
 }

@@ -1056,6 +1056,45 @@
       "freight": "Yük taşımacılığı",
       "customs_clearance": "Gümrükleme",
       "data_transfer": "Yurt dışına veri aktarımı"
+    },
+    "source": {
+      "eyIntro": "EY Worldwide VAT, GST and Sales Tax Guide (03/2026 baskısı) {{country}} için şunları belirtir:",
+      "eyCitation": "Kaynak: EY Worldwide VAT, GST and Sales Tax Guide 03/2026, {{country}} bölümü, s. {{page}}.",
+      "eyValueNote": "Değerler kılavuzdaki ifadeyle (İngilizce).",
+      "cardCitation": "Kaynak:",
+      "missing": "Durumunuzu değerlendirmek için hâlâ eksik olan: {{missing}}.",
+      "noSource": "Bu konu için henüz doğrulanmış bir kaynak eklemedik. Yönlendirmeli değerlendirme eksik bilgileri sorar.",
+      "fact": {
+        "registration_threshold_established": "Kayıt eşiği (yerleşik işletmeler)",
+        "registration_threshold_nonestablished": "Kayıt eşiği (yerleşik olmayan işletmeler)",
+        "return_periods": "Beyan dönemleri",
+        "filing_deadline": "Beyan son tarihi",
+        "economic_nexus_threshold": "Ekonomik bağlantı (nexus) eşiği",
+        "states_with_sales_tax": "Satış vergisi olan eyaletler"
+      },
+      "eyMissing": {
+        "vat_registration": "{{country}} ülkesinde yerleşik olup olmadığınız ve orada hangi satışları yaptığınız",
+        "vat_returns": "{{country}} ülkesindeki cironuz, çünkü beyan dönemini o belirler",
+        "sales_tax": "hangi ABD eyaletlerinde ve hangi ciroyla satış yaptığınız"
+      },
+      "preview": {
+        "title": "Test görünümü: kaynak seçimi",
+        "draft": "Taslak kart, yayınlanmadı",
+        "ey": "EY tablosu ({{country}}, s. {{page}}): {{keys}}",
+        "registry": "Kurum dizini: kart {{id}} ({{authority}}, ülke {{country}}, kontrol {{checked}})",
+        "none": "Kaynak yok",
+        "langNote": "Kart metni onaya kadar yalnızca Almanca ve İngilizce.",
+        "step": {
+          "ey_match": "EY tablosunda uygun bir bilgi var",
+          "ey_no_fact_for_service": "EY kılavuzunda bu konu için bilgi yok",
+          "ey_country_missing": "Tabloda bu ülke için EY bölümü yok",
+          "ey_no_rows": "EY sorgusu uygun satır döndürmedi",
+          "tax_not_specific": "Belirli bir konu olmadan Tax & VAT",
+          "no_country": "Ülke tanınmadı",
+          "registry_match": "Kurum dizinine başvuruldu",
+          "registry_none": "Bu konu ve ülke için kart yok"
+        }
+      }
     }
   }
 }

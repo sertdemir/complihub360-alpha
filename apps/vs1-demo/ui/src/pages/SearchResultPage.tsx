@@ -8,6 +8,9 @@ import { DOMAINS } from '../lib/domains';
 import { COVERAGE_COUNTS } from '../lib/coverage';
 import { isUnderstood, linkedAreas, readFreeText, type FreeTextRecord } from '../lib/freeTextIntent';
 import { FreeTextAnswerText, FreeTextUnderstood, useFreeTextAnswer } from '../components/results/FreeTextAnswer';
+import { SourcedAnswer } from '../components/results/SourcedAnswer';
+import { isTestAccount, rulePreviewEnabled } from '../lib/rulePreview';
+import { useAuthStore } from '../store/useAuthStore';
 
 // ─── /search · die ehrliche Bruecke (Beta-Plan Mi 14.10.) ────────────────────
 // Canvas „Suche als ehrliche Brücke", Wahl 10.10.2026: A1 · B3 · C2 · D2;
@@ -50,6 +53,11 @@ export function SearchResultPage() {
   const areas = linkedAreas(initialQuery, intent).map((slug) => DOMAINS.find((d) => d.slug === slug)!).filter(Boolean);
   const understood = !!initialQuery.trim() && isUnderstood(intent);
   const answer = useFreeTextAnswer(intent);
+  // Antwort mit Fundstelle (EY-Tabelle, Behoerdenverzeichnis): von der
+  // Fachpruefung fuer Beta freigegeben, aber unveroeffentlicht — nur in der
+  // Testansicht mit gekennzeichnetem Testkonto (lib/rulePreview.ts).
+  const user = useAuthStore((s) => s.user);
+  const sourcePreview = rulePreviewEnabled() && isTestAccount(user);
   const inputRef = useRef<HTMLInputElement>(null);
   const startFromQuestion = () => {
     const freeText: FreeTextRecord = { question: initialQuery.trim(), intent };
@@ -95,7 +103,7 @@ export function SearchResultPage() {
 
         {understood ? (
           <section className="mt-6 rounded-xl border border-brand/40 bg-brand-light/40 px-6 py-6" data-testid="free-text-answer">
-            <FreeTextAnswerText intent={intent} />
+            {sourcePreview ? <SourcedAnswer intent={intent} /> : <FreeTextAnswerText intent={intent} />}
             <div className="mt-5">
               <FreeTextUnderstood intent={intent} />
             </div>

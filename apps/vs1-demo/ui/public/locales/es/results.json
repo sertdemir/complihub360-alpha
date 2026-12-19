@@ -1056,6 +1056,45 @@
       "freight": "Transporte de mercancías",
       "customs_clearance": "Despacho de aduanas",
       "data_transfer": "Transferencias internacionales de datos"
+    },
+    "source": {
+      "eyIntro": "La EY Worldwide VAT, GST and Sales Tax Guide (edición 03/2026) indica para {{country}}:",
+      "eyCitation": "Fuente: EY Worldwide VAT, GST and Sales Tax Guide 03/2026, capítulo {{country}}, p. {{page}}.",
+      "eyValueNote": "Valores citados de la guía (en inglés).",
+      "cardCitation": "Fuente:",
+      "missing": "Para valorar su caso aún falta: {{missing}}.",
+      "noSource": "Todavía no tenemos una fuente verificada para esto. La evaluación guiada pregunta por los datos que aún faltan.",
+      "fact": {
+        "registration_threshold_established": "Umbral de registro (empresas establecidas)",
+        "registration_threshold_nonestablished": "Umbral de registro (empresas no establecidas)",
+        "return_periods": "Periodos de declaración",
+        "filing_deadline": "Plazo de presentación",
+        "economic_nexus_threshold": "Umbral de nexo económico",
+        "states_with_sales_tax": "Estados con impuesto sobre las ventas"
+      },
+      "eyMissing": {
+        "vat_registration": "si su empresa está establecida en {{country}} y qué operaciones realiza allí",
+        "vat_returns": "su volumen de operaciones en {{country}}, porque determina el periodo de declaración",
+        "sales_tax": "en qué estados de EE. UU. vende y con qué volumen"
+      },
+      "preview": {
+        "title": "Vista de prueba: selección de fuente",
+        "draft": "Ficha en borrador, no publicada",
+        "ey": "Tabla EY ({{country}}, p. {{page}}): {{keys}}",
+        "registry": "Registro de autoridades: ficha {{id}} ({{authority}}, país {{country}}, revisada {{checked}})",
+        "none": "Sin fuente",
+        "langNote": "Texto de la ficha solo en alemán e inglés hasta su aprobación.",
+        "step": {
+          "ey_match": "La tabla EY tiene un dato que encaja",
+          "ey_no_fact_for_service": "La guía EY no tiene datos sobre esta consulta",
+          "ey_country_missing": "No hay capítulo EY para este país en la tabla",
+          "ey_no_rows": "La consulta EY no devolvió ninguna fila que encaje",
+          "tax_not_specific": "Tax & VAT sin una consulta concreta",
+          "no_country": "No se ha reconocido ningún país",
+          "registry_match": "Recurso al registro de autoridades",
+          "registry_none": "No hay ficha para este tema y país"
+        }
+      }
     }
   }
 }
