@@ -26,7 +26,7 @@ export type FreeTextContext = 'changing_providers';
  *  "import". Ein Thema bestimmt den Bereich und nennt sich in der Antwort. */
 export type FreeTextTopic =
   | 'battery_registration' | 'weee_registration' | 'environmental_claim' | 'safety_data_sheets'
-  | 'chemical_registration' | 'substance_restrictions' | 'freight' | 'customs_clearance';
+  | 'chemical_registration' | 'substance_restrictions' | 'freight' | 'customs_clearance' | 'data_transfer';
 
 export interface FreeTextService {
   /** Schluessel fuer die Texte (search.answer.service.*). */
@@ -81,7 +81,11 @@ const COUNTRY_WORDS: Record<string, string[]> = {
 // Steuer-Woerter fuer die Abmeldung; die Handlung allein ("closing my shop")
 // reicht nicht.
 const VAT_WORDS = ['vat', 'ust', 'umsatzsteuer', 'mehrwertsteuer', 'iva', 'kdv'];
-const CLOSE_WORDS = ['cancel', 'close', 'closing', 'deregist', 'de-regist', 'abmelden', 'abmeldung', 'löschen', 'loeschen', 'schließen', 'schliessen', 'dar de baja', 'baja', 'cerrar', 'kapat', 'iptal', 'terk'];
+// Deutsch auch in Beugung ("ich schließe", "abzumelden"); das getrennte
+// "melde ... ab" prueft CLOSE_SPLIT (Fachpruefung 19.12.2026, T05 DE).
+const CLOSE_WORDS = ['cancel', 'close', 'closing', 'deregist', 'de-regist', 'abmeld', 'abzumelden', 'löschen', 'loeschen', 'schließe', 'schliesse', 'schließt', 'schliesst', 'schließung', 'schliessung', 'aufgeben', 'dar de baja', 'baja', 'cerrar', 'cierro', 'cierre', 'kapat', 'iptal', 'terk'];
+// "ab" am Satzende, damit "melde mich an und ab Januar" nicht trifft.
+const CLOSE_SPLIT = /(^|[^\p{L}\p{N}])meld\p{L}*\s(?:[^.?!]*\s)?ab\s*(?=[.?!,;]|$)/u;
 
 const SERVICES: Array<{ words: string[]; all?: string[][]; service: FreeTextService }> = [
   {
@@ -117,20 +121,42 @@ const SERVICES: Array<{ words: string[]; all?: string[][]; service: FreeTextServ
 // damit nicht ein Gegenstand allein ("battery", "packaging") den Bereich setzt.
 // Vorschlaege (`answers`) nur, wo die Leistung eindeutig benannt ist.
 const AD_WORDS = ['ad', 'ads', 'advert', 'advertis', 'campaign', 'marketing', 'slogan', 'claim', 'werbung', 'werbe', 'anzeige', 'werbeaussage', 'publicidad', 'anuncio', 'reklam', 'ilan'];
-const GREEN_WORDS = ['eco', 'green', 'environmental', 'sustainab', 'climate', 'carbon', 'recyclable', 'recycled', 'biodegradable', 'umwelt', 'nachhaltig', 'klima', 'recycelbar', 'ecológic', 'ecologic', 'sostenible', 'çevre', 'sürdürülebilir'];
-const REGISTER_WORDS = ['register', 'registration', 'registrier', 'registro', 'registrar', 'kayıt', 'kaydı', 'enrol'];
-const TOPICS: Array<{ key: FreeTextTopic; area: DomainSlug; all: string[][]; answers?: Record<string, string[]>; answerWhen?: string[] }> = [
+const GREEN_WORDS = ['eco', 'green', 'environmental', 'sustainab', 'climate', 'carbon', 'recyclable', 'recycled', 'biodegradable', 'umwelt', 'nachhaltig', 'klima', 'recycelbar', 'ecológic', 'ecologic', 'sostenible', 'ambiental', 'medioambient', 'reciclable', 'çevre', 'sürdürülebilir', 'geri dönüştürülebilir', 'karbon'];
+// Registrieren in allen vier Sprachen, auch "anmelden", "dar de alta",
+// "inscribir", "kaydettirmek", "tescil".
+const REGISTER_WORDS = ['register', 'registration', 'registrier', 'anmeld', 'registro', 'registrar', 'inscrib', 'inscripci', 'dar de alta', 'darnos de alta', 'darse de alta', 'kayıt', 'kaydı', 'kaydet', 'kaydol', 'tescil', 'enrol'];
+const SAFE_WORDS = ['safe', 'sicher', 'segur', 'güvenli', 'güvenlik'];
+const HANDLING_DOC_WORDS = ['handl', 'handhab', 'umgang', 'document', 'unterlag', 'dokument', 'sheet', 'blatt', 'manipul', 'documento', 'ficha', 'instruccion', 'belge', 'form', 'kullanım', 'talimat'];
+const CHEMICAL_PRODUCT_WORDS = ['chemical', 'cleaning', 'detergent', 'solvent', 'reinigung', 'putzmittel', 'chemikal', 'chemisch', 'lösungsmittel', 'limpieza', 'químic', 'quimic', 'detergente', 'temizlik', 'kimyasal', 'deterjan'];
+const DATA_WORDS = ['data', 'daten', 'datos', 'veri'];
+const TRANSFER_WORDS = ['transfer', 'übermitt', 'uebermitt', 'übertrag', 'uebertrag', 'weitergeb', 'weitergab', 'transmit', 'transfier', 'transmisi', 'enviamos', 'envío de', 'aktar', 'gönder', 'paylaş'];
+// Fracht: ausdrueckliche Transportwoerter; "Zustellung" nur zusammen mit
+// Ware oder Lager, damit "deliveries" in einer Steuerfrage nichts verschiebt.
+const FREIGHT_WORDS = ['freight', 'truck', 'lorry', 'pallet', 'haulage', 'trucking', 'transport', 'shipping container', 'sea shipment', 'air shipment',
+  'fracht', 'spedition', 'lkw', 'palette', 'flete', 'camión', 'camion', 'palet', 'navlun', 'kamyon', 'tır', 'nakliye', 'taşıma', 'sevkiyat'];
+const DELIVERY_WORDS = ['deliver', 'zustell', 'auslieferung', 'entrega', 'entregar', 'teslim', 'dağıtım'];
+const GOODS_PLACE_WORDS = ['warehouse', 'goods', 'lager', 'ware', 'almacén', 'almacen', 'mercancía', 'mercancia', 'depo', 'ambar', 'mal'];
+// Zollabfertigung auch ohne das Wort "Zoll": Einfuhrpapiere sind Abfertigung.
+const CUSTOMS_DOC_WORDS = ['import document', 'import paper', 'import declaration', 'einfuhrpapier', 'einfuhrdokument', 'einfuhranmeldung', 'importpapier',
+  'documentos de importación', 'documentos de importacion', 'documentación de importación', 'declaración de importación', 'ithalat belge', 'ithalat evrak', 'ithalat beyan'];
+// `or`: ein zweiter Satz Gruppen, der dasselbe Thema in Alltagssprache trifft.
+const TOPICS: Array<{ key: FreeTextTopic; area: DomainSlug; all: string[][]; or?: string[][]; answers?: Record<string, string[]>; answerWhen?: string[] }> = [
+  // Zweck vor Form: Kundendaten in ein anderes Land zu uebermitteln ist
+  // Datenschutz, auch wenn ein Vertrag geprueft werden soll (D04).
+  { key: 'data_transfer', area: 'data-privacy', all: [DATA_WORDS, TRANSFER_WORDS] },
   { key: 'environmental_claim', area: 'marketing-seo', all: [AD_WORDS, GREEN_WORDS] },
-  { key: 'battery_registration', area: 'product-packaging', all: [REGISTER_WORDS, ['batter', 'akku', 'pila', 'pil']] },
-  { key: 'weee_registration', area: 'product-packaging', all: [REGISTER_WORDS, ['weee', 'electronic', 'electrical', 'elektro', 'aparatos eléctricos', 'raee', 'elektronik']] },
-  { key: 'safety_data_sheets', area: 'environment', all: [['safety data sheet', 'sds', 'msds', 'sicherheitsdatenbl', 'hoja de datos de seguridad', 'fichas de datos de seguridad', 'güvenlik bilgi formu']] },
+  { key: 'battery_registration', area: 'product-packaging', all: [REGISTER_WORDS, ['batter', 'bater', 'akku', 'pila', 'pil', 'pille', 'pilin', 'akü']] },
+  { key: 'weee_registration', area: 'product-packaging', all: [REGISTER_WORDS, ['weee', 'electronic', 'electrical', 'elektro', 'eléctric', 'electric', 'electrónic', 'raee', 'elektronik', 'elektrikli', 'aeee']] },
+  { key: 'safety_data_sheets', area: 'environment', all: [['safety data sheet', 'sds', 'msds', 'sicherheitsdatenbl', 'hoja de datos de seguridad', 'fichas de datos de seguridad', 'ficha de datos de seguridad', 'güvenlik bilgi formu']],
+    // H01 in Alltagssprache: Unterlagen zum sicheren Umgang mit Reinigungsmitteln.
+    or: [SAFE_WORDS, HANDLING_DOC_WORDS, CHEMICAL_PRODUCT_WORDS] },
   { key: 'chemical_registration', area: 'environment', all: [['reach', 'echa'], ['chemical', 'substance', 'stoff', 'chemikal', 'químic', 'quimic', 'sustancia', 'kimyasal', 'madde', ...REGISTER_WORDS]] },
   { key: 'substance_restrictions', area: 'environment', all: [['ingredient', 'substance', 'inhaltsstoff', 'stoff', 'ingrediente', 'sustancia', 'içerik', 'madde'], ['restrict', 'ban', 'banned', 'allowed', 'permitted', 'limit', 'beschränk', 'beschraenk', 'verbot', 'zulässig', 'zulaessig', 'restricci', 'prohib', 'kısıtla', 'yasak']] },
-  { key: 'freight', area: 'logistics-customs', all: [['freight', 'fracht', 'spedition', 'flete', 'navlun', 'shipping container', 'sea shipment', 'air shipment']], answers: { G01: ['shipping_freight'] } },
-  { key: 'customs_clearance', area: 'logistics-customs', all: [['customs', 'zoll', 'aduana', 'gümrük']], answers: { G01: ['customs_clearance'] },
+  { key: 'freight', area: 'logistics-customs', all: [FREIGHT_WORDS], or: [DELIVERY_WORDS, GOODS_PLACE_WORDS], answers: { G01: ['shipping_freight'] } },
+  { key: 'customs_clearance', area: 'logistics-customs', all: [['customs', 'zoll', 'aduana', 'gümrük', ...CUSTOMS_DOC_WORDS]], answers: { G01: ['customs_clearance'] },
     // "customs duties" ist eine andere Leistung (Zoelle, Einreihung): nur bei
     // ausdruecklicher Abfertigung oder Anmeldung vorschlagen.
-    answerWhen: ['clearance', 'clear ', 'cleared', 'declaration', 'declare', 'broker', 'abfertigung', 'anmeldung', 'despacho', 'declaración', 'gümrükleme', 'beyan'] },
+    answerWhen: ['clearance', 'clear ', 'cleared', 'declaration', 'declare', 'broker', 'abfertigung', 'anmeldung', 'despacho', 'declaración', 'gümrükleme', 'beyan', ...CUSTOMS_DOC_WORDS] },
 ];
 // REACH als Verordnung, nicht "reach customers": nur in Grossbuchstaben
 // oder zusammen mit einem Stoff-Wort (siehe Gruppe oben).
@@ -155,8 +181,14 @@ function pattern(word: string): RegExp {
 }
 const hits = (q: string, words: string[]) => words.some((w) => pattern(w).test(q));
 
+/** Klein geschrieben, Grossbuchstaben mit Punkt (tuerkisch "İ") ohne den
+ *  Kombinationspunkt: "İtalya" wird "italya", nicht "i̇talya". */
+export function foldQuery(query: string): string {
+  return query.trim().toLowerCase().replace(/\u0307/g, '');
+}
+
 export function readFreeText(query: string): FreeTextIntent {
-  const q = query.trim().toLowerCase();
+  const q = foldQuery(query);
   if (!q) return { area: null, countries: [], service: null, context: [], topics: [], topicAnswers: {} };
   // "US" als Laenderkuerzel nur in Grossbuchstaben: "help us" ist kein Land.
   const countries = Object.entries(COUNTRY_WORDS)
@@ -164,10 +196,11 @@ export function readFreeText(query: string): FreeTextIntent {
       ? hits(q, words.filter((w) => w !== 'us')) || /(^|[^\p{L}\p{N}])US(?![\p{L}\p{N}])/u.test(query)
       : hits(q, words)))
     .map(([code]) => code);
-  const service = SERVICES.find((s) => hits(q, s.words) || (!!s.all && s.all.every((g) => hits(q, g))))?.service ?? null;
+  const closing = (g: string[]) => g === CLOSE_WORDS && CLOSE_SPLIT.test(q);
+  const service = SERVICES.find((s) => hits(q, s.words) || (!!s.all && s.all.every((g) => hits(q, g) || closing(g))))?.service ?? null;
   const topics = TOPICS.filter((t) => (t.key === 'chemical_registration'
     ? (REACH_UPPER.test(query) || hits(q, ['echa'])) || (hits(q, ['reach']) && hits(q, t.all[1]))
-    : t.all.every((g) => hits(q, g)))).map((t) => t.key);
+    : t.all.every((g) => hits(q, g)) || (!!t.or && t.or.every((g) => hits(q, g))))).map((t) => t.key);
   // Nur Themen desselben Bereichs wie das erste zaehlen; ein Thema aus einem
   // anderen Bereich waere geraten.
   const topicArea = topics.length ? TOPICS.find((t) => t.key === topics[0])!.area : null;
@@ -183,6 +216,15 @@ export function readFreeText(query: string): FreeTextIntent {
     for (const [card, values] of Object.entries(t.answers)) topicAnswers[card] = [...new Set([...(topicAnswers[card] ?? []), ...values])];
   }
   return { area, countries, service, context, topics: shown, topicAnswers };
+}
+
+/** Bereichslinks unter der Antwort ("View area"): Hat eine Leistung oder ein
+ *  Thema den Bereich bestimmt, nur dieser Bereich — sonst widerspraechen die
+ *  Links dem Hauptbutton (Fachpruefung 19.12.2026: E03, M03, H03). */
+export function linkedAreas(query: string, intent: FreeTextIntent): DomainSlug[] {
+  if (intent.area && (intent.service || (intent.topics ?? []).length)) return [intent.area];
+  const areas = areasForQuery(query);
+  return intent.area ? [intent.area, ...areas.filter((a) => a !== intent.area)] : areas;
 }
 
 /** Themen, die tatsaechlich etwas im Wizard vorbelegt haben. */

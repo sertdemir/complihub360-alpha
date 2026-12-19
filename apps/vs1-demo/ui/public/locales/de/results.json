@@ -1043,7 +1043,8 @@
       "chemical_registration": "die Registrierung von Chemikalien nach REACH",
       "substance_restrictions": "mögliche Beschränkungen für Stoffe oder Inhaltsstoffe",
       "freight": "Fracht",
-      "customs_clearance": "die Zollabfertigung"
+      "customs_clearance": "die Zollabfertigung",
+      "data_transfer": "die Übermittlung personenbezogener Daten in andere Länder"
     },
     "topicChip": {
       "battery_registration": "Batterie-Registrierung",
@@ -1053,7 +1054,8 @@
       "chemical_registration": "REACH-Registrierung",
       "substance_restrictions": "Stoffbeschränkungen",
       "freight": "Fracht",
-      "customs_clearance": "Zollabfertigung"
+      "customs_clearance": "Zollabfertigung",
+      "data_transfer": "Internationale Datenübermittlung"
     }
   }
 }
