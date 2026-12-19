@@ -1043,7 +1043,8 @@
       "chemical_registration": "registering chemicals under REACH",
       "substance_restrictions": "possible restrictions on substances or ingredients",
       "freight": "freight",
-      "customs_clearance": "customs clearance"
+      "customs_clearance": "customs clearance",
+      "data_transfer": "transferring personal data to other countries"
     },
     "topicChip": {
       "battery_registration": "Battery registration",
@@ -1053,7 +1054,8 @@
       "chemical_registration": "REACH registration",
       "substance_restrictions": "Substance restrictions",
       "freight": "Freight",
-      "customs_clearance": "Customs clearance"
+      "customs_clearance": "Customs clearance",
+      "data_transfer": "International data transfers"
     }
   }
 }

@@ -5,9 +5,8 @@ import { Search, ArrowRight, BookOpen } from 'lucide-react';
 import { Logo } from '../components/ui/Logo';
 import { Button } from '../components/ui/Button';
 import { DOMAINS } from '../lib/domains';
-import { areasForQuery } from '../lib/searchAreas';
 import { COVERAGE_COUNTS } from '../lib/coverage';
-import { isUnderstood, readFreeText, type FreeTextRecord } from '../lib/freeTextIntent';
+import { isUnderstood, linkedAreas, readFreeText, type FreeTextRecord } from '../lib/freeTextIntent';
 import { FreeTextAnswerText, FreeTextUnderstood, useFreeTextAnswer } from '../components/results/FreeTextAnswer';
 
 // ─── /search · die ehrliche Bruecke (Beta-Plan Mi 14.10.) ────────────────────
@@ -43,12 +42,12 @@ export function SearchResultPage() {
   const startGuided = () => navigate(`/${locale}/wizard`);
   // Ohne Frage gibt es keine Frage-Ueberschrift; dann ist der Hinweis die h1.
   const HintTitle = initialQuery ? 'h2' : 'h1';
-  const areas = areasForQuery(initialQuery).map((slug) => DOMAINS.find((d) => d.slug === slug)!).filter(Boolean);
   // Antwortseite (Auftrag der Fachpruefung, 18.12.2026): Wird die Frage sicher
   // verstanden (mindestens der Bereich), gibt es zuerst eine kurze Orientierung
   // und den passenden naechsten Schritt. Sonst bleibt die ehrliche Bruecke —
   // ohne geratene Angaben.
   const intent = readFreeText(initialQuery);
+  const areas = linkedAreas(initialQuery, intent).map((slug) => DOMAINS.find((d) => d.slug === slug)!).filter(Boolean);
   const understood = !!initialQuery.trim() && isUnderstood(intent);
   const answer = useFreeTextAnswer(intent);
   const inputRef = useRef<HTMLInputElement>(null);

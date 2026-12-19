@@ -1043,7 +1043,8 @@
       "chemical_registration": "REACH kapsamında kimyasal kaydı",
       "substance_restrictions": "madde veya içeriklere yönelik olası kısıtlamalar",
       "freight": "yük taşımacılığı",
-      "customs_clearance": "gümrükleme"
+      "customs_clearance": "gümrükleme",
+      "data_transfer": "kişisel verilerin başka ülkelere aktarılması"
     },
     "topicChip": {
       "battery_registration": "Pil kaydı",
@@ -1053,7 +1054,8 @@
       "chemical_registration": "REACH kaydı",
       "substance_restrictions": "Madde kısıtlamaları",
       "freight": "Yük taşımacılığı",
-      "customs_clearance": "Gümrükleme"
+      "customs_clearance": "Gümrükleme",
+      "data_transfer": "Yurt dışına veri aktarımı"
     }
   }
 }

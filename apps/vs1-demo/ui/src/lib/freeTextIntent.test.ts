@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isUnderstood, profileFromFreeText, readFreeText, wizardPrefill } from './freeTextIntent';
+import { isUnderstood, profileFromFreeText, readFreeText, wizardPrefill, linkedAreas } from './freeTextIntent';
 
 // Auftrag der Fachpruefung, 18.12.2026: nur sicher Erkanntes, nur in Felder,
 // die es schon gibt; ein Land wird nie Sitz oder Absatzmarkt.
@@ -96,5 +96,86 @@ describe('Freitext lesen', () => {
     const duties = readFreeText('How much customs duty do we pay in the UK?');
     expect(duties.topics).toEqual(['customs_clearance']);
     expect(wizardPrefill(duties).domainAnswers).toEqual({});
+  });
+});
+
+// Nachtest der Fachpruefung auf 3cf6c68f in vier Sprachen (19.12.2026):
+// gleiche Absicht, gleicher Einstieg. Saetze sinngemaess nachgebaut.
+describe('Freitext in vier Sprachen', () => {
+  const area = (q: string) => readFreeText(q).area;
+
+  it('T05 DE: Abmeldung der britischen USt-ID, auch mit getrenntem "melde ... ab"', () => {
+    const i = readFreeText('Ich schließe meinen Laden in Großbritannien. Wie melde ich meine britische Umsatzsteuer-Identifikationsnummer ab?');
+    expect(i.service?.key).toBe('vat_close');
+    expect(i.countries).toEqual(['GB']);
+    expect(readFreeText('Wie melde ich meine Umsatzsteuer-ID ab?').service?.key).toBe('vat_close');
+    expect(readFreeText('Ich melde mich für die Umsatzsteuer an und ab Januar verkaufe ich in Spanien.').service?.key).not.toBe('vat_close');
+    expect(readFreeText('Schließlich brauche ich eine Umsatzsteuer-ID.').service?.key).toBe('vat_registration');
+  });
+
+  it('Tuerkisch: Laender mit "İ" werden erkannt (T03 Italien, T04 Spanien)', () => {
+    expect(readFreeText("İtalya'da KDV beyannamesi için destek arıyoruz").countries).toContain('IT');
+    expect(readFreeText("Almanya'dan İspanya'ya satış yapıyoruz, KDV kaydı gerekiyor mu?").countries).toEqual(expect.arrayContaining(['DE', 'ES']));
+    expect(readFreeText("İngiltere'deki KDV numaramı nasıl iptal ederim?").countries).toEqual(['GB']);
+  });
+
+  it('H01: Sicherheitsunterlagen fuer Reinigungsmittel in Alltagssprache, alle Sprachen', () => {
+    for (const q of [
+      'Can someone prepare the documents that explain how to handle our cleaning products safely in Türkiye?',
+      'Kann jemand die Unterlagen erstellen, in denen steht, wie man unsere Reinigungsmittel sicher handhabt?',
+      '¿Alguien puede preparar los documentos sobre cómo manipular de forma segura nuestros productos de limpieza en Turquía?',
+      "Türkiye'de temizlik ürünlerimizin güvenli kullanımını anlatan belgeleri kim hazırlayabilir?",
+    ]) expect([q, area(q)]).toEqual([q, 'environment']);
+  });
+
+  it('D04: Kundendaten in die USA uebermitteln ist Datenschutz, auch mit Vertrag', () => {
+    for (const q of [
+      'We transfer customer data from Germany to the US. Can someone review the contract?',
+      'Wir übermitteln Kundendaten von Deutschland in die USA. Kann jemand den Vertrag prüfen?',
+      'Transferimos datos de clientes de Alemania a Estados Unidos. ¿Alguien puede revisar el contrato?',
+      "Şirketimiz müşteri verilerini Almanya'dan ABD'ye aktarıyor. Sözleşmeyi biri inceleyebilir mi?",
+    ]) expect([q, area(q)]).toEqual([q, 'data-privacy']);
+  });
+
+  it('E03/E04: Batterie- und Elektrogeraete-Registrierung auf Spanisch und Tuerkisch', () => {
+    expect(readFreeText('Tenemos que registrar las baterías de nuestros altavoces en España').topics).toEqual(['battery_registration']);
+    expect(readFreeText("İspanya'da hoparlörlerimizdeki pilleri kaydettirmemiz gerekiyor").topics).toEqual(['battery_registration']);
+    expect(readFreeText('Necesitamos inscribirnos en el registro RAEE para aparatos electrónicos en Francia').topics).toEqual(['weee_registration']);
+    expect(readFreeText('Wir müssen unsere Elektrogeräte in Deutschland anmelden').topics).toEqual(['weee_registration']);
+    expect(readFreeText("Fransa'da elektronik ürünlerimiz için AEEE kaydı yaptırmamız gerekiyor").topics).toEqual(['weee_registration']);
+  });
+
+  it('G04/G05: Fracht und Zoll beide erkannt, beide als Vorschlag, kein "Customs duty"', () => {
+    for (const q of [
+      'We need to send two pallets by truck from Germany to the UK and need the import documents.',
+      'Wir schicken zwei Paletten per Lkw von Deutschland nach Großbritannien und brauchen die Einfuhrpapiere.',
+      'Enviamos dos palets en camión de Alemania al Reino Unido y necesitamos los documentos de importación.',
+      "Almanya'dan İngiltere'ye kamyonla iki palet gönderiyoruz ve ithalat belgelerine ihtiyacımız var.",
+    ]) {
+      const i = readFreeText(q);
+      expect([q, i.area, i.topics]).toEqual([q, 'logistics-customs', ['freight', 'customs_clearance']]);
+      expect(i.topicAnswers?.G01).toEqual(['shipping_freight', 'customs_clearance']);
+    }
+    const g05 = readFreeText('Goods from the US go to our warehouse in France. We need customs clearance and delivery.');
+    expect(g05.topics).toEqual(['freight', 'customs_clearance']);
+    expect(readFreeText('VAT on deliveries to Spain').area).toBe('tax-vat');
+  });
+
+  it('"View area" widerspricht dem Hauptbutton nicht', () => {
+    const e03 = 'We need to register the batteries in our speakers in Spain';
+    expect(linkedAreas(e03, readFreeText(e03))).toEqual(['product-packaging']);
+    const m03 = 'Can you check the environmental claim on recyclable packaging in our German ad?';
+    expect(linkedAreas(m03, readFreeText(m03))).toEqual(['marketing-seo']);
+    const h03 = 'Check REACH registration for a chemical we import into France';
+    expect(linkedAreas(h03, readFreeText(h03))).toEqual(['environment']);
+  });
+
+  it('Product Compliance und Gruendung: gezielter Einstieg statt allgemein', () => {
+    expect(area('Can you check the labels on our cosmetics for the US?')).toBe('product-compliance');
+    expect(area('Wir brauchen eine Konformitätserklärung für unser Spielzeug.')).toBe('product-compliance');
+    expect(area('Necesito revisar la etiqueta de un complemento alimenticio en Francia')).toBe('product-compliance');
+    expect(area('We want to set up a company in the Netherlands')).toBe('corporate-structure');
+    expect(area('Wir möchten in Spanien eine Firma gründen')).toBe('corporate-structure');
+    expect(area('Queremos constituir una sociedad en Italia')).toBe('corporate-structure');
   });
 });

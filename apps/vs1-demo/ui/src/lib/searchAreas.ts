@@ -15,10 +15,17 @@ import type { DomainSlug } from './domains';
 const KEYWORDS: Record<DomainSlug, string[]> = {
   'tax-vat': ['vat', 'ust', 'umsatzsteuer', 'mehrwertsteuer', 'mwst', 'oss', 'ioss', 'steuer', 'tax', 'iva', 'impuesto', 'kdv', 'vergi', 'reverse charge', 'fernverkauf', 'distance sell'],
   'product-packaging': ['epr', 'verpackung', 'packaging', 'verpackg', 'lucid', 'envase', 'embalaje', 'ambalaj', 'herstellerverantwortung', 'producer responsibility'],
-  'data-privacy': ['dsgvo', 'gdpr', 'datenschutz', 'privacy', 'cookie', 'tracking', 'einwilligung', 'consent', 'personenbezogen', 'personal data', 'avv', 'dpa', 'rgpd', 'protección de datos', 'kvkk', 'kişisel veri', 'çerez'],
+  'data-privacy': ['dsgvo', 'gdpr', 'datenschutz', 'privacy', 'cookie', 'tracking', 'einwilligung', 'consent', 'personenbezogen', 'personal data', 'avv', 'dpa', 'rgpd', 'protección de datos', 'proteccion de datos', 'datos personales', 'privacidad', 'consentimiento', 'kvkk', 'kişisel veri', 'çerez', 'gizlilik', 'veri koruma', 'aydınlatma metni', 'açık rıza', 'data protection', 'customer data', 'kundendaten', 'datos de clientes', 'müşteri veri'],
   'marketing-seo': ['werbung', 'marketing', 'advertis', 'impressum', 'abmahnung', 'uwg', 'influencer', 'claim', 'klimaneutral', 'climate neutral', 'green claim', 'publicidad', 'reklam', 'newsletter'],
-  'corporate-structure': ['gmbh', 'gesellschaft', 'company formation', 'niederlassung', 'branch office', 'subsidiary', 'tochter', 'handelsregister', 'transparenzregister', 'sociedad', 'şirket', 'betriebsstätte', 'permanent establishment'],
-  'product-compliance': ['ce-kennzeichnung', 'ce-zeichen', 'ce marking', 'ce-marking', 'marcado ce', 'ce işareti', 'produktsicherheit', 'product safety', 'gpsr', 'konformität', 'conformity', 'kennzeichnung', 'labelling', 'labeling', 'labeling', 'seguridad del producto', 'ürün güvenliği', 'reach-verordnung', 'reach regulation'],
+  'corporate-structure': ['gmbh', 'gesellschaft', 'company formation', 'niederlassung', 'branch office', 'subsidiary', 'tochter', 'handelsregister', 'transparenzregister', 'sociedad', 'şirket', 'betriebsstätte', 'permanent establishment',
+    'set up a company', 'setting up a company', 'register a company', 'company registration', 'incorporat', 'form a company', 'open a company', 'start a company', 'legal entity', 'companies house', 'annual accounts', 'annual return', 'beneficial owner',
+    'firma gründen', 'unternehmen gründen', 'gründung', 'gewerbeanmeldung', 'gewerbe anmelden', 'jahresabschluss', 'offenlegung',
+    'constituir', 'constitución de', 'crear una empresa', 'abrir una empresa', 'registro mercantil', 'cuentas anuales', 'sucursal', 'filial', 'titular real',
+    'şube', 'ticaret sicil', 'şirket kur', 'yıllık hesap'],
+  'product-compliance': ['ce-kennzeichnung', 'ce-zeichen', 'ce marking', 'ce-marking', 'marcado ce', 'ce işareti', 'produktsicherheit', 'product safety', 'gpsr', 'konformität', 'conformity', 'kennzeichnung', 'labelling', 'labeling', 'labeling', 'seguridad del producto', 'ürün güvenliği', 'reach-verordnung', 'reach regulation',
+    'label', 'etikett', 'etiqueta', 'etiket', 'packaging claim', 'cosmetic', 'kosmetik', 'cosmétic', 'kozmetik', 'toys', 'toy ', 'spielzeug', 'juguete', 'oyuncak',
+    'food supplement', 'dietary supplement', 'nahrungsergänzung', 'complemento alimenticio', 'suplemento', 'gıda takviye', 'takviye edici',
+    'declaration of conformity', 'konformitätserklärung', 'declaración de conformidad', 'uygunluk beyan', 'certific', 'zertifiz', 'sertifika', 'ukca', 'recall', 'rückruf', 'retirada del mercado', 'geri çağırma', 'product requirement', 'produktanforderung', 'requisitos del producto', 'ürün gereklilik'],
   'logistics-customs': ['zoll', 'customs', 'import', 'export', 'eori', 'incoterm', 'aduana', 'gümrük', 'einfuhr', 'ausfuhr', 'warenursprung', 'rules of origin'],
   'legal-advisory': ['agb', 'terms and conditions', 'terms of service', 'vertrag', 'contract', 'widerruf', 'withdrawal', 'haftung', 'liability', 'contrato', 'sözleşme', 'rechtsberatung', 'legal advice'],
   environment: ['weee', 'elektrogesetz', 'elektroaltgeräte', 'batterie', 'battery', 'stoffrecht', 'umwelt', 'environment', 'pfand', 'medio ambiente', 'çevre', 'atık pil'],
@@ -36,7 +43,7 @@ const PATTERNS: [DomainSlug, RegExp[]][] = (Object.entries(KEYWORDS) as [DomainS
 
 /** Bereiche, nach denen die Frage klingt — hoechstens drei, sonst leer. */
 export function areasForQuery(query: string): DomainSlug[] {
-  const q = query.trim().toLowerCase();
+  const q = query.trim().toLowerCase().replace(/\u0307/g, '');
   if (!q) return [];
   return PATTERNS
     .map(([slug, res], order) => ({ slug, order, hits: res.filter((re) => re.test(q)).length }))

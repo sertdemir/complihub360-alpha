@@ -1043,7 +1043,8 @@
       "chemical_registration": "el registro de sustancias químicas según REACH",
       "substance_restrictions": "posibles restricciones de sustancias o ingredientes",
       "freight": "el transporte de mercancías",
-      "customs_clearance": "el despacho de aduanas"
+      "customs_clearance": "el despacho de aduanas",
+      "data_transfer": "la transferencia de datos personales a otros países"
     },
     "topicChip": {
       "battery_registration": "Registro de baterías",
@@ -1053,7 +1054,8 @@
       "chemical_registration": "Registro REACH",
       "substance_restrictions": "Restricciones de sustancias",
       "freight": "Transporte de mercancías",
-      "customs_clearance": "Despacho de aduanas"
+      "customs_clearance": "Despacho de aduanas",
+      "data_transfer": "Transferencias internacionales de datos"
     }
   }
 }
