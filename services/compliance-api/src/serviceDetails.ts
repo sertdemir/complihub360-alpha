@@ -57,6 +57,10 @@ export const DETAIL_SPECS: Record<string, DetailSpec[]> = {
         // "Handlung X fuer Produktgruppe Y" bildet das Feld nicht ab: beide
         // werden an derselben Leistung einzeln geprueft.
         { field: 'actions', card: 'R08', options: ['create_new_labels_or_instructions', 'review_or_update_existing_ones', 'translate_or_adapt_for_another'] },
+        // Untergruppe bei Lebensmitteln (R13, Fachpruefung 18.12.2026): eine
+        // Freigabe fuer Nahrungsergaenzungsmittel ist keine fuer Saeuglings-
+        // nahrung. Das Feld `subtopics` ist in diesem Bereich sonst frei.
+        { field: 'subtopics', card: 'R13', options: ['general_food_or_drinks', 'food_dietary_supplements', 'infant_foods_or_specialist_nutrition', 'pet_food_or_animal_feed', 'other_food_or_feed_products'] },
     ],
     'logistics-customs': [
         { field: 'transport_modes', card: 'G05', options: ['air', 'sea', 'ground', 'rail'] },

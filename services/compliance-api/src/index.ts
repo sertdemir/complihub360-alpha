@@ -3706,9 +3706,15 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // eine angefragte Streckenleistung fuehrt, steht in der Liste —
                 // auch aus einem anderen Bereich. Ausserhalb des Testmodus
                 // bleibt es bei den Maerkten der Anfrage.
-                const listAsks = testMode ? serviceAsks.filter((a) => a.code && (a.route || a.countries?.length)) : [];
+                // Befund der Fachpruefung (18.12.2026, Tax & VAT): Das Land der
+                // Unterstuetzung steht oft nicht an der Leistung, sondern an der
+                // Laenderfrage des Bereichs (T02 & Co.). Auch dann zaehlt es —
+                // sonst fiel TAX-D (UK) heraus, sobald UK kein aktueller Markt war.
+                const askCountries = namedCountries(rawCats, requestData.structured_answers?.details?.domainAnswers);
+                const countriesOfAsk = (a: (typeof serviceAsks)[number]) => a.countries?.length ? a.countries : (askCountries[a.area] ?? []);
+                const listAsks = testMode ? serviceAsks.filter((a) => a.code && (a.route || countriesOfAsk(a).length)) : [];
                 const askedCodeSet = new Set(testMode ? serviceAsks.map((a) => a.code).filter((c): c is string => !!c) : []);
-                const listedByAsk = (r: any) => listAsks.some((a) => a.code === String(r.service_code) && (a.route || a.countries!.includes(String(r.country_code))));
+                const listedByAsk = (r: any) => listAsks.some((a) => a.code === String(r.service_code) && (a.route || countriesOfAsk(a).includes(String(r.country_code))));
                 const matchable = ((await supabaseApi.select(
                     matchView,
                     !testMode && fitMarkets.length === 1 ? { country_code: fitMarkets[0] } : {},

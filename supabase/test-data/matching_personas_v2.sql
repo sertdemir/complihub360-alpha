@@ -246,4 +246,9 @@ FROM (VALUES
 ) AS v(provider_key, code, document_actions)
 WHERE s.provider_key = v.provider_key AND s.service_code = v.code;
 
+-- Untergruppe bei Lebensmitteln (Nachtest 20b396a8, 18.12.2026): PRD-E ist
+-- nur fuer Nahrungsergaenzungsmittel gedacht, nicht fuer Saeuglingsnahrung.
+UPDATE public.provider_services SET subtopics = ARRAY['food_dietary_supplements']::text[]
+ WHERE provider_key = 'test-fiktiv-v2-prd-e' AND service_code = 'product-compliance.labeling';
+
 COMMIT;
