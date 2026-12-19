@@ -1056,6 +1056,45 @@
       "freight": "Freight",
       "customs_clearance": "Customs clearance",
       "data_transfer": "International data transfers"
+    },
+    "source": {
+      "eyIntro": "The EY Worldwide VAT, GST and Sales Tax Guide (edition 03/2026) states for {{country}}:",
+      "eyCitation": "Source: EY Worldwide VAT, GST and Sales Tax Guide 03/2026, chapter {{country}}, p. {{page}}.",
+      "eyValueNote": "Values as quoted in the guide (English).",
+      "cardCitation": "Source:",
+      "missing": "Still needed to place your case: {{missing}}.",
+      "noSource": "We have not yet stored a verified source for this. The guided assessment asks for the details that are still missing.",
+      "fact": {
+        "registration_threshold_established": "Registration threshold (established businesses)",
+        "registration_threshold_nonestablished": "Registration threshold (non-established businesses)",
+        "return_periods": "Return periods",
+        "filing_deadline": "Filing deadline",
+        "economic_nexus_threshold": "Economic nexus threshold",
+        "states_with_sales_tax": "States with sales tax"
+      },
+      "eyMissing": {
+        "vat_registration": "whether you are established in {{country}} and which sales you make there",
+        "vat_returns": "your turnover in {{country}}, because it determines the return period",
+        "sales_tax": "in which US states you sell and with what turnover"
+      },
+      "preview": {
+        "title": "Test view: source selection",
+        "draft": "Draft card, not published",
+        "ey": "EY table ({{country}}, p. {{page}}): {{keys}}",
+        "registry": "Authority registry: card {{id}} ({{authority}}, country {{country}}, checked {{checked}})",
+        "none": "No source",
+        "langNote": "Card text available in German and English only until approval.",
+        "step": {
+          "ey_match": "EY table has a matching entry",
+          "ey_no_fact_for_service": "EY guide has no entry for this concern",
+          "ey_country_missing": "No EY chapter in the table for this country",
+          "ey_no_rows": "EY query returned no matching row",
+          "tax_not_specific": "Tax & VAT without a specific concern",
+          "no_country": "No country recognized",
+          "registry_match": "Fallback to the authority registry",
+          "registry_none": "No card for this topic and country"
+        }
+      }
     }
   }
 }
