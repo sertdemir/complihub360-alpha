@@ -996,26 +996,32 @@
       "vat_registration": "registro de IVA",
       "sales_tax": "sales tax",
       "payroll_taxes": "impuestos sobre nóminas",
-      "business_income_tax": "impuesto sobre beneficios"
+      "business_income_tax": "impuesto sobre beneficios",
+      "vat_close": "baja del registro de IVA"
     },
     "serviceChip": {
       "vat_returns": "Declaraciones de IVA",
       "vat_registration": "Registro de IVA",
       "sales_tax": "Sales tax",
       "payroll_taxes": "Impuestos sobre nóminas",
-      "business_income_tax": "Impuesto sobre beneficios"
+      "business_income_tax": "Impuesto sobre beneficios",
+      "vat_close": "Baja del registro de IVA"
     },
     "body": {
       "takeoverIn": "Otra empresa podría hacerse cargo de {{service}} en {{country}}. Depende de su situación con las declaraciones y del estado del traspaso.",
       "takeover": "Otra empresa podría hacerse cargo de {{service}}. Depende de su situación con las declaraciones y del estado del traspaso.",
       "serviceIn": "La ayuda con {{service}} en {{country}} depende de su empresa y de su situación con las declaraciones.",
       "service": "La ayuda con {{service}} depende de su empresa, de los países afectados y de su situación con las declaraciones.",
-      "area": "Su pregunta parece referirse a {{area}}. Lo que se aplica depende de sus mercados y de su modelo de negocio."
+      "area": "Su pregunta parece referirse a {{area}}. Lo que se aplica depende de sus mercados y de su modelo de negocio.",
+      "topicIn": "Su pregunta trata sobre {{topic}} en {{country}}. Lo que se le aplica allí depende de detalles de su empresa y de sus productos, que cubren las siguientes preguntas.",
+      "topic": "Su pregunta trata sobre {{topic}}. Lo que se aplica depende de los países afectados y de detalles de su empresa.",
+      "areaIn": "Su pregunta parece referirse a {{area}} en {{country}}. Lo que se le aplica allí depende de su empresa y de lo que necesite exactamente."
     },
     "next": {
       "serviceIn": "Responda unas preguntas para que podamos buscar Verified Providers que se ocupen de {{service}} en {{country}}.",
       "service": "Responda unas preguntas para que podamos buscar Verified Providers que se ocupen de {{service}}.",
-      "area": "Responda unas preguntas para que podamos mostrarle lo que se aplica y buscar Verified Providers en esta área."
+      "area": "Responda unas preguntas para que podamos mostrarle lo que se aplica y buscar Verified Providers en esta área.",
+      "areaIn": "Responda unas preguntas para que podamos mostrarle lo que se aplica en {{country}} y buscar Verified Providers en esta área."
     },
     "limit": "Una primera orientación a partir de las palabras de su pregunta, no una evaluación de su caso. No indica si un proveedor está disponible o se hará cargo de su caso.",
     "understood": "Lo que hemos entendido",
@@ -1028,6 +1034,26 @@
     "askedTitle": "Lo que preguntó",
     "askedQuestion": "Su pregunta",
     "askedAnswer": "Nuestra primera orientación",
-    "askedNote": "El Risk Map de abajo se basa en las respuestas que confirmó, no en el texto de su pregunta."
+    "askedNote": "El Risk Map de abajo se basa en las respuestas que confirmó, no en el texto de su pregunta.",
+    "topic": {
+      "battery_registration": "el registro de baterías",
+      "weee_registration": "el registro de aparatos eléctricos y electrónicos",
+      "environmental_claim": "las afirmaciones ambientales en publicidad",
+      "safety_data_sheets": "las fichas de datos de seguridad",
+      "chemical_registration": "el registro de sustancias químicas según REACH",
+      "substance_restrictions": "posibles restricciones de sustancias o ingredientes",
+      "freight": "el transporte de mercancías",
+      "customs_clearance": "el despacho de aduanas"
+    },
+    "topicChip": {
+      "battery_registration": "Registro de baterías",
+      "weee_registration": "Registro RAEE",
+      "environmental_claim": "Afirmaciones ambientales",
+      "safety_data_sheets": "Fichas de datos de seguridad",
+      "chemical_registration": "Registro REACH",
+      "substance_restrictions": "Restricciones de sustancias",
+      "freight": "Transporte de mercancías",
+      "customs_clearance": "Despacho de aduanas"
+    }
   }
 }

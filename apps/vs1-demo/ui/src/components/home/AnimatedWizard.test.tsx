@@ -481,12 +481,38 @@ describe('Handover v1.1 · acceptance', () => {
     expect(heading('q_E09')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'wizard.steps.q_E08.title' })).toBeNull();
     fireEvent.click(card('q_E09_overdue_reporting'));
-    nextTimes(1);
+    // Der erste Klick fuehrt zur offenen Folgefrage, der zweite geht weiter.
+    nextTimes(2);
     const profile = done(onComplete);
     expect(profile.details?.domainAnswers).toEqual({ E06: ['reporting_and_fees'], E09: ['overdue_reporting'] });
     expect(profile.details?.eprProducts).toEqual(['batteries-inside', 'no-electronics']);
     expect(profile.details?.salesPackaging).toBe('fill');
     expect(profile.details?.salesPackagingAlsoShipping).toBe('yes');
+  });
+
+  // Fachpruefung 19.12.2026: Nach Zoll oder Fracht ging "Weiter" direkt zur
+  // Zusammenfassung, die Folgefragen standen ungesehen unter der Frage.
+  it('Logistics: "Next" first leads to the open follow-up questions, then moves on', () => {
+    const { onComplete } = setup({
+      initialProfile: { country: 'DE', markets: ['DE'], categories: ['logistics-customs'], details: { situation: 'existing' } } as unknown as SearchProfile,
+      initialStep: 'domains',
+    });
+    nextTimes(1);
+    expect(heading('q_G01')).toBeInTheDocument();
+    fireEvent.click(card('q_G01_customs_clearance'));
+    fireEvent.click(card('q_G01_shipping_freight'));
+    nextTimes(1);
+    // Noch auf derselben Seite: die Folgefragen sind erreichbar.
+    expect(heading('q_G04')).toBeInTheDocument();
+    expect(heading('q_GX_clearance')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /wizard\.generate/ })).toBeNull();
+    fireEvent.click(card('q_G04_freight'));
+    // Eine neue Folgefrage (Transportart) bekommt ebenfalls einen Hinweis.
+    nextTimes(1);
+    expect(screen.queryByRole('button', { name: /wizard\.generate/ })).toBeNull();
+    nextTimes(1);
+    const profile = done(onComplete);
+    expect(profile.details?.domainAnswers).toMatchObject({ G01: ['customs_clearance', 'shipping_freight'], G04: ['freight'] });
   });
 
   it('EPR: the sales packaging question is skipped where the packaging answer settles it', () => {

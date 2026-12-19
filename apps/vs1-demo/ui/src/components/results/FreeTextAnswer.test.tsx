@@ -23,4 +23,23 @@ describe('WhatYouAsked', () => {
     const { container: c2 } = render(<WhatYouAsked record={{ question: '  ', intent: readFreeText('') }} />);
     expect(c2).toBeEmptyDOMElement();
   });
+  // Fachpruefung 19.12.2026: Ein genanntes Land steht im Satz, das Thema statt
+  // nur des Bereichs; aeltere Eintraege ohne Themen bleiben lesbar.
+  it('nennt Thema und Land statt "haengt von Ihren Maerkten ab"', () => {
+    const question = 'Are there environmental restrictions on ingredients in our pet food supplement in Germany?';
+    render(<WhatYouAsked record={{ question, intent: readFreeText(question) }} />);
+    expect(screen.getByText(/freeText\.body\.topicIn/)).toBeInTheDocument();
+    expect(screen.queryByText(/freeText\.body\.area /)).toBeNull();
+  });
+  it('Bereich mit Land: eigener Satz mit Land', () => {
+    const question = 'Cookie consent rules in Germany';
+    render(<WhatYouAsked record={{ question, intent: readFreeText(question) }} />);
+    expect(screen.getByText(/freeText\.body\.areaIn/)).toBeInTheDocument();
+  });
+  it('gespeicherte Frage ohne Themen (vor dem 19.12.2026) bleibt lesbar', () => {
+    const question = 'Brauche ich eine Cookie-Einwilligung?';
+    const { topics: _t, topicAnswers: _a, ...old } = readFreeText(question);
+    render(<WhatYouAsked record={{ question, intent: old }} />);
+    expect(screen.getByText(/freeText\.body\.area /)).toBeInTheDocument();
+  });
 });

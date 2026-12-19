@@ -38,7 +38,7 @@ import { isKnownCountry, storageQuestionsFor, vatQuestionsFor, STORAGE_RULES } f
 import { isTestAccount, rulePreviewEnabled } from '../../lib/rulePreview';
 import { useAuthStore } from '../../store/useAuthStore';
 import { track } from '../../lib/analytics';
-import { domainCard, domainStepsFor, isQStep, offeredOptions, isRouteOption, qAnswerId, qAnswerLabel, qCopyId, qStep, qTitle, routeOf, selectionOfDomainAnswers, type QStep } from './wizardDomainCards';
+import { conditionsOf, domainCard, domainStepsFor, isQStep, offeredOptions, isRouteOption, qAnswerId, qAnswerLabel, qCopyId, qStep, qTitle, routeOf, selectionOfDomainAnswers, type QStep } from './wizardDomainCards';
 import { RouteEditor } from './RouteEditor';
 
 // ─── AnimatedWizard — auto-playing hero key-visual ───────────────────────────
@@ -1070,6 +1070,13 @@ export function AnimatedWizard({
   const blocked = needsMarket || needsCountry;
   // Aufgeklappte "More …"-Gruppen (R02). Kein Antwortwert, nur Anzeige.
   const [moreOpen, setMoreOpen] = useState<ReadonlySet<string>>(new Set());
+  // Folgefragen erscheinen auf derselben Seite unter der Frage, die sie
+  // ausloest, oft unterhalb des sichtbaren Bereichs. "Weiter" fuehrt deshalb
+  // einmal zur ersten noch offenen Folgefrage, statt die Seite zu verlassen
+  // (Fachpruefung 19.12.2026: nach Zoll oder Fracht ging es sonst direkt zur
+  // Zusammenfassung). Kein Zwang: der zweite Klick geht weiter, offen bleibt
+  // offen.
+  const [pointedTo, setPointedTo] = useState<ReadonlySet<string>>(new Set());
   const completedRef = useRef(false);
   const go = (k: StepKey | 'review') => {
     // Immer die erste Frage der Seite: "Edit" kann auf die zweite zeigen.
@@ -1097,6 +1104,14 @@ export function AnimatedWizard({
       return;
     }
     if (!isReview) {
+      const open = interactive ? page.filter((k) => isQStep(k) && !pointedTo.has(k)
+        && conditionsOf(domainCard(k) ?? { when: null }).length > 0
+        && ![...selected].some((id) => id.startsWith(`${k}:`))) : [];
+      if (open.length) {
+        setPointedTo((prev) => new Set([...prev, ...open]));
+        document.getElementById(`wizard-q-${open[0]}`)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+        return;
+      }
       go(pages[pageIndex + 1]?.[0] ?? 'review');
     } else {
       const profile = buildProfile(selected, extraMarkets, countryExtras);

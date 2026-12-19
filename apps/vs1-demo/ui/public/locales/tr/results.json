@@ -996,26 +996,32 @@
       "vat_registration": "KDV kaydı",
       "sales_tax": "satış vergisi (sales tax)",
       "payroll_taxes": "bordro vergileri",
-      "business_income_tax": "işletme gelir vergisi"
+      "business_income_tax": "işletme gelir vergisi",
+      "vat_close": "KDV kaydının kapatılması"
     },
     "serviceChip": {
       "vat_returns": "KDV beyannameleri",
       "vat_registration": "KDV kaydı",
       "sales_tax": "Satış vergisi (sales tax)",
       "payroll_taxes": "Bordro vergileri",
-      "business_income_tax": "İşletme gelir vergisi"
+      "business_income_tax": "İşletme gelir vergisi",
+      "vat_close": "KDV kaydını kapatma"
     },
     "body": {
       "takeoverIn": "Başka bir firma {{service}} işlerinizi ({{country}}) devralabilir. Bu, beyanname durumunuza ve devrin hangi aşamada olduğuna bağlıdır.",
       "takeover": "Başka bir firma {{service}} işlerinizi devralabilir. Bu, beyanname durumunuza ve devrin hangi aşamada olduğuna bağlıdır.",
       "serviceIn": "{{service}} ({{country}}) konusunda destek, işletmenize ve beyanname durumunuza bağlıdır.",
       "service": "{{service}} konusunda destek, işletmenize, ilgili ülkelere ve beyanname durumunuza bağlıdır.",
-      "area": "Sorunuz {{area}} alanıyla ilgili görünüyor. Neyin geçerli olduğu pazarlarınıza ve iş modelinize bağlıdır."
+      "area": "Sorunuz {{area}} alanıyla ilgili görünüyor. Neyin geçerli olduğu pazarlarınıza ve iş modelinize bağlıdır.",
+      "topicIn": "Sorunuz {{country}} için {{topic}} ile ilgili. Orada sizin için neyin geçerli olduğu işletmenizin ve ürünlerinizin ayrıntılarına bağlıdır; sonraki sorular bunu ele alır.",
+      "topic": "Sorunuz {{topic}} ile ilgili. Neyin geçerli olduğu ilgili ülkelere ve işletmenizin ayrıntılarına bağlıdır.",
+      "areaIn": "Sorunuz {{country}} için {{area}} alanıyla ilgili görünüyor. Orada sizin için neyin geçerli olduğu işletmenize ve tam olarak neye ihtiyaç duyduğunuza bağlıdır."
     },
     "next": {
       "serviceIn": "{{service}} ({{country}}) konusunda çalışan Verified Provider’ları arayabilmemiz için birkaç soruyu yanıtlayın.",
       "service": "{{service}} konusunda çalışan Verified Provider’ları arayabilmemiz için birkaç soruyu yanıtlayın.",
-      "area": "Sizin için neyin geçerli olduğunu gösterebilmemiz ve bu alanda Verified Provider’ları arayabilmemiz için birkaç soruyu yanıtlayın."
+      "area": "Sizin için neyin geçerli olduğunu gösterebilmemiz ve bu alanda Verified Provider’ları arayabilmemiz için birkaç soruyu yanıtlayın.",
+      "areaIn": "{{country}} için neyin geçerli olduğunu gösterebilmemiz ve bu alanda Verified Provider’ları arayabilmemiz için birkaç soruyu yanıtlayın."
     },
     "limit": "Sorunuzun ifadesinden çıkan ilk bir yönlendirmedir, durumunuzun değerlendirmesi değildir. Bir sağlayıcının müsait olup olmadığı veya durumunuzu üstlenip üstlenmeyeceği hakkında bir şey söylemez.",
     "understood": "Anladıklarımız",
@@ -1028,6 +1034,26 @@
     "askedTitle": "Sorduğunuz",
     "askedQuestion": "Sorunuz",
     "askedAnswer": "İlk yönlendirmemiz",
-    "askedNote": "Aşağıdaki Risk Map, sorunuzun ifadesine değil, onayladığınız yanıtlara dayanır."
+    "askedNote": "Aşağıdaki Risk Map, sorunuzun ifadesine değil, onayladığınız yanıtlara dayanır.",
+    "topic": {
+      "battery_registration": "pil kaydı",
+      "weee_registration": "elektrikli ve elektronik eşya kaydı",
+      "environmental_claim": "reklamlardaki çevre beyanları",
+      "safety_data_sheets": "güvenlik bilgi formları",
+      "chemical_registration": "REACH kapsamında kimyasal kaydı",
+      "substance_restrictions": "madde veya içeriklere yönelik olası kısıtlamalar",
+      "freight": "yük taşımacılığı",
+      "customs_clearance": "gümrükleme"
+    },
+    "topicChip": {
+      "battery_registration": "Pil kaydı",
+      "weee_registration": "AEEE kaydı",
+      "environmental_claim": "Çevre beyanları",
+      "safety_data_sheets": "Güvenlik bilgi formları",
+      "chemical_registration": "REACH kaydı",
+      "substance_restrictions": "Madde kısıtlamaları",
+      "freight": "Yük taşımacılığı",
+      "customs_clearance": "Gümrükleme"
+    }
   }
 }

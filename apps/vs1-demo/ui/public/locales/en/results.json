@@ -996,26 +996,32 @@
       "vat_registration": "VAT registration",
       "sales_tax": "sales tax",
       "payroll_taxes": "payroll taxes",
-      "business_income_tax": "business income tax"
+      "business_income_tax": "business income tax",
+      "vat_close": "closing a VAT registration"
     },
     "serviceChip": {
       "vat_returns": "VAT returns",
       "vat_registration": "VAT registration",
       "sales_tax": "Sales tax",
       "payroll_taxes": "Payroll taxes",
-      "business_income_tax": "Business income tax"
+      "business_income_tax": "Business income tax",
+      "vat_close": "Close VAT registration"
     },
     "body": {
       "takeoverIn": "Another firm may be able to take over your {{service}} in {{country}}. It depends on your filing situation and where the handover stands.",
       "takeover": "Another firm may be able to take over your {{service}}. It depends on your filing situation and where the handover stands.",
       "serviceIn": "Support with {{service}} in {{country}} depends on your business and your filing situation.",
       "service": "Support with {{service}} depends on your business, the countries involved and your filing situation.",
-      "area": "Your question sounds like {{area}}. What applies depends on your markets and your business model."
+      "area": "Your question sounds like {{area}}. What applies depends on your markets and your business model.",
+      "topicIn": "Your question is about {{topic}} in {{country}}. What applies to you there depends on details of your business and products, which the next questions cover.",
+      "topic": "Your question is about {{topic}}. What applies depends on the countries involved and details of your business.",
+      "areaIn": "Your question sounds like {{area}} in {{country}}. What applies to you there depends on your business and what exactly you need."
     },
     "next": {
       "serviceIn": "Answer a few questions so we can look for Verified Providers who handle {{service}} in {{country}}.",
       "service": "Answer a few questions so we can look for Verified Providers who handle {{service}}.",
-      "area": "Answer a few questions so we can show what applies to you and look for Verified Providers in this area."
+      "area": "Answer a few questions so we can show what applies to you and look for Verified Providers in this area.",
+      "areaIn": "Answer a few questions so we can show what applies to you in {{country}} and look for Verified Providers in this area."
     },
     "limit": "A first orientation from the words of your question, not an assessment of your case. It does not say whether a provider is available or will take on your case.",
     "understood": "What we understood",
@@ -1028,6 +1034,26 @@
     "askedTitle": "What you asked",
     "askedQuestion": "Your question",
     "askedAnswer": "Our first orientation",
-    "askedNote": "The Risk Map below is based on the answers you confirmed, not on the wording of your question."
+    "askedNote": "The Risk Map below is based on the answers you confirmed, not on the wording of your question.",
+    "topic": {
+      "battery_registration": "registering batteries",
+      "weee_registration": "registering electrical and electronic equipment",
+      "environmental_claim": "environmental claims in advertising",
+      "safety_data_sheets": "safety data sheets",
+      "chemical_registration": "registering chemicals under REACH",
+      "substance_restrictions": "possible restrictions on substances or ingredients",
+      "freight": "freight",
+      "customs_clearance": "customs clearance"
+    },
+    "topicChip": {
+      "battery_registration": "Battery registration",
+      "weee_registration": "WEEE registration",
+      "environmental_claim": "Environmental claims",
+      "safety_data_sheets": "Safety data sheets",
+      "chemical_registration": "REACH registration",
+      "substance_restrictions": "Substance restrictions",
+      "freight": "Freight",
+      "customs_clearance": "Customs clearance"
+    }
   }
 }
