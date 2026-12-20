@@ -8,21 +8,15 @@ vi.mock('react-i18next', () => ({
 }));
 
 const calls: Array<Record<string, unknown>> = [];
-vi.mock('../../lib/supabase', () => ({
-  getSupabase: async () => {
-    const q: Record<string, unknown> = {};
-    const chain = {
-      select: () => chain,
-      eq: (k: string, v: unknown) => { q[k] = v; return chain; },
-      in: (k: string, v: unknown) => {
-        q[k] = v; calls.push(q);
-        return Promise.resolve({ data: [
-          { fact_key: 'return_periods', value_text: 'Quarterly', source_page: 1868 },
-          { fact_key: 'registration_threshold_nonestablished', value_text: 'None', source_page: 1868 },
-        ], error: null });
-      },
-    };
-    return { from: () => chain };
+let failNext = false;
+vi.mock('../../lib/eyFacts', () => ({
+  fetchEyFacts: async (country: string, keys: string[]) => {
+    calls.push({ country_code: country, fact_key: keys });
+    if (failNext) { failNext = false; throw new Error('unreachable'); }
+    return [
+      { fact_key: 'return_periods', value_text: 'Quarterly', source_page: 1868 },
+      { fact_key: 'registration_threshold_nonestablished', value_text: 'None', source_page: 1868 },
+    ].filter((r) => keys.includes(r.fact_key));
   },
 }));
 
@@ -61,6 +55,23 @@ describe('SourcedAnswer', () => {
     expect(screen.getByText('freeText.source.valueNone')).toBeInTheDocument();
     expect(screen.queryByText('None')).toBeNull();
     expect(calls.at(-1)!.fact_key).toEqual(['registration_threshold_nonestablished']);
+  });
+
+  it('Tabelle nicht erreichbar: ehrlich benannt, nicht "keine Zeile"', async () => {
+    failNext = true;
+    render(<SourcedAnswer intent={readFreeText('When do I file VAT returns in Spain?')} />);
+    await waitFor(() => expect(screen.getByText('freeText.source.preview.step.ey_unavailable')).toBeInTheDocument());
+    expect(screen.queryByText('freeText.source.preview.step.ey_no_rows')).toBeNull();
+  });
+
+  it('neue Frage: liest nie die Zeilen der vorigen Frage (Fachpruefung 20.12.2026)', async () => {
+    const q1 = 'My business is not established in Spain. When do I need to register for VAT in Spain?';
+    const { rerender } = render(<SourcedAnswer intent={readFreeText(q1)} query={q1} />);
+    await waitFor(() => expect(screen.getByTestId('sourced-answer')).toHaveAttribute('data-source', 'ey'));
+    const q2 = 'When do I file VAT returns in Spain?';
+    rerender(<SourcedAnswer intent={readFreeText(q2)} query={q2} />);
+    expect(screen.queryByText('freeText.source.preview.step.ey_no_rows')).toBeNull();
+    await waitFor(() => expect(screen.getByText('Quarterly')).toBeInTheDocument());
   });
 
   it('US Sales Tax ohne Staat: fragt nach dem Staat, keine Zahl', () => {

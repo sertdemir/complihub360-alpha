@@ -49,11 +49,8 @@ export function readEstablishment(query: string): Establishment | null {
   return null;
 }
 
-const US_STATES = ['alabama', 'alaska', 'arizona', 'arkansas', 'california', 'colorado', 'connecticut', 'delaware', 'florida', 'georgia', 'hawaii', 'idaho', 'illinois', 'indiana', 'iowa', 'kansas', 'kentucky', 'louisiana', 'maine', 'maryland', 'massachusetts', 'michigan', 'minnesota', 'mississippi', 'missouri', 'montana', 'nebraska', 'nevada', 'new hampshire', 'new jersey', 'new mexico', 'new york', 'north carolina', 'north dakota', 'ohio', 'oklahoma', 'oregon', 'pennsylvania', 'rhode island', 'south carolina', 'south dakota', 'tennessee', 'texas', 'utah', 'vermont', 'virginia', 'washington', 'west virginia', 'wisconsin', 'wyoming', 'kalifornien', 'kalifornia', 'teksas', 'florida', 'nueva york', 'carolina del norte', 'carolina del sur'];
-export function namesUsState(query: string): boolean {
-  const q = query.toLowerCase();
-  return US_STATES.some((st) => new RegExp(`(^|[^\\p{L}])${st}(?![\\p{L}])`, 'u').test(q));
-}
+export { namesUsState } from './freeTextIntent';
+import { namesUsState } from './freeTextIntent';
 
 /** Laender mit EY-Kapitel in der Tabelle. Die Tabelle fuehrt UK als 'UK'. */
 const EY_COUNTRIES = new Set(['AT', 'DE', 'ES', 'FR', 'IT', 'NL', 'TR', 'GB', 'US']);
@@ -73,6 +70,7 @@ export type SourceReason =
   | 'ey_no_fact_for_service' // Anliegen steht im EY-Guide nicht als Fakt
   | 'ey_country_missing'  // Land hat kein EY-Kapitel in der Tabelle
   | 'ey_no_rows'          // Abfrage ohne passende Zeile
+  | 'ey_unavailable'      // Tabelle nicht erreichbar (auch nach zweitem Versuch)
   | 'tax_not_specific'    // Tax & VAT ohne konkretes Anliegen
   | 'no_country'          // kein Land erkannt
   | 'registry_match'      // Rueckfall auf eine Karte im Behoerdenverzeichnis
@@ -157,8 +155,15 @@ export type SourceOutcome =
 
 /** Nach der EY-Abfrage: passende Zeilen in der Reihenfolge der Schluessel,
  *  sonst Rueckfall auf die Karte, sonst keine Quelle. */
-export function resolveSource(plan: SourcePlan, rows: EyFact[] | null): SourceOutcome {
+export function resolveSource(plan: SourcePlan, rows: EyFact[] | null, unavailable = false): SourceOutcome {
   if (plan.kind !== 'ey') return plan;
+  // Nicht erreichbar ist nicht "keine Zeile": ehrlich benennen, dann wie sonst
+  // auf die Karte oder die Grenze — nie eine geratene Zahl.
+  if (unavailable) {
+    return plan.fallback
+      ? { kind: 'registry', hit: plan.fallback, steps: ['ey_unavailable', 'registry_match'] }
+      : { kind: 'none', steps: ['ey_unavailable', 'registry_none'] };
+  }
   const facts = plan.factKeys
     .map((k) => rows?.find((r) => r.fact_key === k))
     .filter((r): r is EyFact => !!r && !!r.value_text?.trim());

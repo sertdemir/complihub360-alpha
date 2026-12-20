@@ -1089,6 +1089,7 @@
           "ey_no_fact_for_service": "EY guide has no entry for this concern",
           "ey_country_missing": "No EY chapter in the table for this country",
           "ey_no_rows": "EY query returned no matching row",
+          "ey_unavailable": "EY table not reachable (also on a second attempt)",
           "tax_not_specific": "Tax & VAT without a specific concern",
           "no_country": "No country recognized",
           "registry_match": "Fallback to the authority registry",

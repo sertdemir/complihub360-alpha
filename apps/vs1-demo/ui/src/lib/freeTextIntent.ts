@@ -64,8 +64,8 @@ const COUNTRY_WORDS: Record<string, string[]> = {
   IT: ['italy', 'italian', 'italien', 'italienisch', 'italia', 'italiano', 'italya', 'italyan'],
   ES: ['spain', 'spanish', 'spanien', 'spanisch', 'españa', 'espana', 'español', 'espanol', 'ispanya', 'ispanyol'],
   NL: ['netherlands', 'dutch', 'holland', 'niederlande', 'niederländisch', 'niederlaendisch', 'países bajos', 'paises bajos', 'holanda', 'neerlandés', 'hollanda', 'hollandalı'],
-  GB: ['united kingdom', 'uk', 'britain', 'british', 'england', 'großbritannien', 'grossbritannien', 'britisch', 'reino unido', 'británico', 'birleşik krallık', 'ingiltere', 'ingiliz'],
-  US: ['united states', 'usa', 'us', 'america', 'american', 'vereinigte staaten', 'amerikanisch', 'estados unidos', 'estadounidense', 'abd', 'amerika'],
+  GB: ['united kingdom', 'uk', 'britain', 'vereinigte königreich', 'vereinigten königreich', 'vereinigtes königreich', 'british', 'england', 'großbritannien', 'grossbritannien', 'britisch', 'reino unido', 'británico', 'birleşik krallık', 'ingiltere', 'ingiliz'],
+  US: ['united states', 'usa', 'us', 'america', 'american', 'vereinigte staaten', 'amerikanisch', 'estados unidos', 'estadounidense', 'ee. uu', 'ee.uu', 'eeuu', 'ee uu', 'abd', 'amerika'],
   TR: ['turkey', 'türkiye', 'turkiye', 'turkish', 'türkei', 'tuerkei', 'türkisch', 'turquía', 'turquia', 'turco', 'türk'],
   AT: ['austria', 'austrian', 'österreich', 'oesterreich', 'avusturya'],
   BE: ['belgium', 'belgian', 'belgien', 'bélgica', 'belgica', 'belçika'],
@@ -103,6 +103,11 @@ const CLOSE_WORDS = ['cancel', 'close', 'closing', 'deregist', 'de-regist', 'abm
 // "ab" am Satzende, damit "melde mich an und ab Januar" nicht trifft.
 const CLOSE_SPLIT = /(^|[^\p{L}\p{N}])meld\p{L}*\s(?:[^.?!]*\s)?ab\s*(?=[.?!,;]|$)/u;
 
+const VAT_REGISTRATION: FreeTextService = { key: 'vat_registration', answers: { T01: ['tax_registration'], T03: ['vat_gst'] }, countryCard: 'T02' };
+// Nicht "anmelden": "Umsatzsteuer anmelden" heisst auf Deutsch meist die
+// Voranmeldung abgeben.
+const VAT_REGISTER_WORDS = ['register', 'registration', 'registrier', 'registro', 'registrar', 'dar de alta', 'darme de alta', 'darnos de alta', 'darse de alta', 'alta en', 'kayıt', 'kaydı', 'kaydol', 'kaydet', 'mükellef'];
+
 const SERVICES: Array<{ words: string[]; all?: string[][]; service: FreeTextService }> = [
   {
     // Vor der Registrierung: "cancel my VAT number" enthaelt "vat number".
@@ -112,15 +117,24 @@ const SERVICES: Array<{ words: string[]; all?: string[][]; service: FreeTextServ
   },
   {
     words: ['vat registration', 'register for vat', 'vat number', 'ust-id', 'umsatzsteuer-id', 'registro de iva', 'alta en el iva', 'kdv kaydı', 'kdv mükellefiyeti'],
-    service: { key: 'vat_registration', answers: { T01: ['tax_registration'], T03: ['vat_gst'] }, countryCard: 'T02' },
+    service: VAT_REGISTRATION,
   },
   {
     words: ['vat return', 'vat filing', 'vat declaration', 'umsatzsteuervoranmeldung', 'umsatzsteuer-voranmeldung', 'ust-voranmeldung', 'umsatzsteuererklärung', 'declaración de iva', 'declaraciones de iva', 'kdv beyanname'],
     service: { key: 'vat_returns', answers: { T01: ['returns_and_ongoing_support'], T03: ['vat_gst'] }, countryCard: 'T02' },
   },
   {
-    words: ['sales tax'],
+    // Fachpruefung 20.12.2026: auch in Alltagssprache auf ES/TR/DE.
+    words: ['sales tax', 'impuesto sobre las ventas', 'impuesto sobre ventas', 'impuesto a las ventas', 'impuesto de ventas', 'satış vergi', 'verkaufssteuer', 'us-umsatzsteuer'],
     service: { key: 'sales_tax', answers: {}, countryCard: 'T02' },
+  },
+  // Registrieren in Beugung zusammen mit einem Steuerwort ("mich fuer die
+  // Umsatzsteuer registrieren", "registrarme a efectos del IVA") — nach den
+  // ausdruecklichen Leistungen, damit "VAT return" nicht zur Registrierung wird.
+  {
+    words: [],
+    all: [VAT_REGISTER_WORDS, VAT_WORDS],
+    service: VAT_REGISTRATION,
   },
   {
     words: ['payroll', 'lohnsteuer', 'lohnabrechnung', 'nómina', 'nomina', 'bordro'],
@@ -140,7 +154,7 @@ const AD_WORDS = ['ad', 'ads', 'advert', 'advertis', 'campaign', 'marketing', 's
 const GREEN_WORDS = ['eco', 'green', 'environmental', 'sustainab', 'climate', 'carbon', 'recyclable', 'recycled', 'biodegradable', 'umwelt', 'nachhaltig', 'klima', 'recycelbar', 'ecológic', 'ecologic', 'sostenible', 'ambiental', 'medioambient', 'reciclable', 'çevre', 'sürdürülebilir', 'geri dönüştürülebilir', 'karbon'];
 // Registrieren in allen vier Sprachen, auch "anmelden", "dar de alta",
 // "inscribir", "kaydettirmek", "tescil".
-const REGISTER_WORDS = ['register', 'registration', 'registrier', 'anmeld', 'registro', 'registrar', 'inscrib', 'inscripci', 'dar de alta', 'darnos de alta', 'darse de alta', 'kayıt', 'kaydı', 'kaydet', 'kaydol', 'tescil', 'enrol', 'eintrag', 'melden', 'herstellerregister', 'producer register'];
+const REGISTER_WORDS = ['register', 'registration', 'registrier', 'anmeld', 'registro', 'registrar', 'inscrib', 'inscripci', 'dar de alta', 'darnos de alta', 'darse de alta', 'kayıt', 'kaydı', 'kaydet', 'kaydol', 'tescil', 'enrol', 'eintrag', 'einzutragen', 'anzumelden', 'melden', 'herstellerregister', 'producer register'];
 const SAFE_WORDS = ['safe', 'sicher', 'segur', 'güvenli', 'güvenlik'];
 const HANDLING_DOC_WORDS = ['handl', 'handhab', 'umgang', 'document', 'unterlag', 'dokument', 'sheet', 'blatt', 'manipul', 'documento', 'ficha', 'instruccion', 'belge', 'form', 'kullanım', 'talimat'];
 const CHEMICAL_PRODUCT_WORDS = ['chemical', 'cleaning', 'detergent', 'solvent', 'reinigung', 'putzmittel', 'chemikal', 'chemisch', 'lösungsmittel', 'limpieza', 'químic', 'quimic', 'detergente', 'temizlik', 'kimyasal', 'deterjan'];
@@ -151,9 +165,13 @@ const TRANSFER_WORDS = ['transfer', 'übermitt', 'uebermitt', 'übertrag', 'uebe
 // zusammen mit personenbezogenen Daten — "send packaging data to LUCID" ist
 // keine Datenuebermittlung im Sinne des Datenschutzes.
 const PERSONAL_DATA_WORDS = ['customer data', 'client data', 'personal data', 'user data', 'employee data', 'kundendaten', 'personenbezogen', 'nutzerdaten', 'mitarbeiterdaten',
-  'datos de clientes', 'datos de los clientes', 'datos personales', 'datos de usuarios', 'müşteri veri', 'müşterilerimizin veri', 'kişisel veri', 'kullanıcı veri'];
+  'customer details', 'client details', 'personal details', 'customer information', 'customer info', 'client information', 'kundeninformation', 'kundenangaben', 'kundendetails', 'datos de clientes', 'datos de los clientes', 'información de clientes', 'informacion de clientes', 'müşteri bilgi', 'datos personales', 'datos de usuarios', 'müşteri veri', 'müşterilerimizin veri', 'kişisel veri', 'kullanıcı veri'];
 const SHARE_WORDS = ['send', 'sending', 'share', 'sharing', 'pass on', 'passing on', 'hand over', 'give access', 'provide access', 'senden', 'schicken', 'teilen', 'zugriff', 'weitergeb',
   'compartir', 'compartimos', 'enviar', 'ceder', 'cesión', 'acceso', 'ilet', 'erişim', 'vermek', 'veriyoruz', 'aktar', 'gönder', 'paylaş', 'transfer'];
+// Verpackungsdaten an LUCID sind EPR, kein Datenschutz (Fachpruefung
+// 20.12.2026, TR "ambalaj verilerini LUCID'e"): Mit diesen Woertern zaehlt
+// "Daten + senden" nur, wenn ausdruecklich personenbezogene Daten gemeint sind.
+const EPR_WORDS = ['lucid', 'zsvr', 'packaging', 'verpackung', 'envase', 'embalaje', 'ambalaj', 'epr'];
 // Fracht: ausdrueckliche Transportwoerter; "Zustellung" nur zusammen mit
 // Ware oder Lager, damit "deliveries" in einer Steuerfrage nichts verschiebt.
 const FREIGHT_WORDS = ['freight', 'truck', 'lorry', 'pallet', 'haulage', 'trucking', 'transport', 'shipping container', 'sea shipment', 'air shipment',
@@ -178,12 +196,12 @@ const TOPICS: Array<{ key: FreeTextTopic; area: DomainSlug; all: string[][]; or?
   { key: 'chemical_registration', area: 'environment', all: [['reach', 'echa'], ['chemical', 'substance', 'stoff', 'chemikal', 'químic', 'quimic', 'sustancia', 'kimyasal', 'madde', ...REGISTER_WORDS]] },
   { key: 'substance_restrictions', area: 'environment', all: [['ingredient', 'substance', 'inhaltsstoff', 'stoff', 'ingrediente', 'sustancia', 'içerik', 'madde'], ['restrict', 'ban', 'banned', 'allowed', 'permitted', 'limit', 'beschränk', 'beschraenk', 'verbot', 'zulässig', 'zulaessig', 'restricci', 'prohib', 'kısıtla', 'yasak']] },
   { key: 'freight', area: 'logistics-customs', all: [FREIGHT_WORDS], or: [DELIVERY_WORDS, GOODS_PLACE_WORDS], answers: { G01: ['shipping_freight'] } },
-  { key: 'customs_clearance', area: 'logistics-customs', all: [['customs', 'zoll', 'verzoll', 'aduana', 'aduaner', 'aduanal', 'gümrük', ...CUSTOMS_DOC_WORDS]], answers: { G01: ['customs_clearance'] },
+  { key: 'customs_clearance', area: 'logistics-customs', all: [['customs', 'zoll', 'verzoll', 'einfuhrverzoll', 'ausfuhrverzoll', 'importverzoll', 'aduana', 'aduaner', 'aduanal', 'gümrük', ...CUSTOMS_DOC_WORDS]], answers: { G01: ['customs_clearance'] },
     // "customs duties" ist eine andere Leistung (Zoelle, Einreihung): nur bei
     // ausdruecklicher Abfertigung oder Anmeldung vorschlagen.
     answerWhen: ['clearance', 'clear ', 'cleared', 'declaration', 'declare', 'broker', 'abfertigung', 'anmeldung', 'despacho', 'declaración', 'gümrükleme', 'beyan', ...CUSTOMS_DOC_WORDS,
       // Fachpruefung 20.12.2026: Abfertigung auch in Alltagssprache.
-      'customs formalit', 'customs paperwork', 'import paperwork', 'verzoll', 'zollformalit', 'zollpapier', 'trámites aduaner', 'tramites aduaner', 'papeles de importación', 'papeles de aduana', 'gestión aduanera', 'gümrük işlem', 'gümrükten çek', 'ithalat işlem'] },
+      'customs formalit', 'customs paperwork', 'import paperwork', 'verzoll', 'einfuhrverzoll', 'ausfuhrverzoll', 'importverzoll', 'zollformalit', 'zollpapier', 'trámites aduaner', 'tramites aduaner', 'papeles de importación', 'papeles de aduana', 'gestión aduanera', 'gümrük işlem', 'gümrükten çek', 'ithalat işlem'] },
 ];
 // REACH als Verordnung, nicht "reach customers": nur in Grossbuchstaben
 // oder zusammen mit einem Stoff-Wort (siehe Gruppe oben).
@@ -191,12 +209,19 @@ const REACH_UPPER = /(^|[^\p{L}\p{N}])REACH(?![\p{L}\p{N}])/u;
 
 const CONTEXT_WORDS: Record<FreeTextContext, string[]> = {
   changing_providers: [
-    'take over', 'takeover', 'taking over', 'stopped doing', 'stopped handling', 'no longer does', 'switch provider', 'switch accountant',
+    'stopped doing', 'stopped handling', 'no longer does', 'switch provider', 'switch accountant',
     'new accountant', 'new provider', 'change accountant', 'change provider', 'changing provider',
-    'übernehmen', 'uebernehmen', 'übernimmt', 'wechseln', 'neuen steuerberater', 'neuer steuerberater',
-    'hacerse cargo', 'cambiar de asesor', 'nuevo asesor', 'devralmak', 'devralabilir', 'yeni muhasebeci', 'muhasebeci değiştir',
+    'wechseln', 'neuen steuerberater', 'neuer steuerberater',
+    'cambiar de asesor', 'nuevo asesor', 'yeni muhasebeci', 'muhasebeci değiştir',
   ],
 };
+// "Uebernehmen" heisst meist nur "erledigen" ("wer kann die Verzollung
+// uebernehmen?") — ein Anbieterwechsel erst, wenn ein bisheriger Anbieter
+// genannt ist (Fachpruefung 20.12.2026, G04/G05 DE).
+const TAKE_OVER_WORDS = ['take over', 'takeover', 'taking over', 'übernehmen', 'uebernehmen', 'übernimmt', 'hacerse cargo', 'se haga cargo', 'devralmak', 'devralabilir', 'devral'];
+const PREVIOUS_PROVIDER_WORDS = ['no longer', 'stopped', 'previous', 'current accountant', 'current provider', 'old provider', 'former', 'retir',
+  'nicht mehr', 'bisherig', 'aufgehört', 'aufgehoert', 'hört auf', 'hoert auf', 'vorherig', 'alter steuerberater', 'alte steuerberater',
+  'ya no', 'anterior', 'dejó', 'dejo de', 'antiguo', 'artık', 'önceki', 'bıraktı', 'eski muhasebeci'];
 
 function escape(word: string): string {
   return word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -207,6 +232,13 @@ function pattern(word: string): RegExp {
   return new RegExp(`(^|[^\\p{L}\\p{N}])${escape(word)}${end}`, 'iu');
 }
 const hits = (q: string, words: string[]) => words.some((w) => pattern(w).test(q));
+
+// US-Bundesstaaten: fuer Sales Tax ist der Staat die entscheidende Angabe.
+const US_STATES = ['alabama', 'alaska', 'arizona', 'arkansas', 'california', 'colorado', 'connecticut', 'delaware', 'florida', 'georgia', 'hawaii', 'idaho', 'illinois', 'indiana', 'iowa', 'kansas', 'kentucky', 'louisiana', 'maine', 'maryland', 'massachusetts', 'michigan', 'minnesota', 'mississippi', 'missouri', 'montana', 'nebraska', 'nevada', 'new hampshire', 'new jersey', 'new mexico', 'new york', 'north carolina', 'north dakota', 'ohio', 'oklahoma', 'oregon', 'pennsylvania', 'rhode island', 'south carolina', 'south dakota', 'tennessee', 'texas', 'utah', 'vermont', 'virginia', 'washington', 'west virginia', 'wisconsin', 'wyoming', 'kalifornien', 'kalifornia', 'teksas', 'florida', 'nueva york', 'carolina del norte', 'carolina del sur'];
+export function namesUsState(query: string): boolean {
+  const q = query.toLowerCase();
+  return US_STATES.some((st) => new RegExp(`(^|[^\\p{L}])${st}(?![\\p{L}])`, 'u').test(q));
+}
 
 /** Klein geschrieben, Grossbuchstaben mit Punkt (tuerkisch "İ") ohne den
  *  Kombinationspunkt: "İtalya" wird "italya", nicht "i̇talya". */
@@ -226,16 +258,19 @@ export function readFreeText(query: string): FreeTextIntent {
     .map(([code]) => code);
   const closing = (g: string[]) => g === CLOSE_WORDS && CLOSE_SPLIT.test(q);
   const service = SERVICES.find((s) => hits(q, s.words) || (!!s.all && s.all.every((g) => hits(q, g) || closing(g))))?.service ?? null;
+  // Sales Tax mit genanntem Bundesstaat: das Land ist die USA, auch wenn es
+  // nicht dasteht ("... in Florida").
+  if (service?.key === 'sales_tax' && !countries.includes('US') && namesUsState(q)) countries.push('US');
   const topics = TOPICS.filter((t) => (t.key === 'chemical_registration'
     ? (REACH_UPPER.test(query) || hits(q, ['echa'])) || (hits(q, ['reach']) && hits(q, t.all[1]))
-    : t.all.every((g) => hits(q, g)) || (!!t.or && t.or.every((g) => hits(q, g))))).map((t) => t.key);
+    : (t.all.every((g) => hits(q, g)) && !(t.key === 'data_transfer' && hits(q, EPR_WORDS))) || (!!t.or && t.or.every((g) => hits(q, g))))).map((t) => t.key);
   // Nur Themen desselben Bereichs wie das erste zaehlen; ein Thema aus einem
   // anderen Bereich waere geraten.
   const topicArea = topics.length ? TOPICS.find((t) => t.key === topics[0])!.area : null;
   const ownTopics = topics.filter((k) => TOPICS.find((t) => t.key === k)!.area === topicArea);
   const area = service ? 'tax-vat' : (topicArea ?? areasForQuery(q)[0] ?? null);
   const context = (Object.entries(CONTEXT_WORDS) as [FreeTextContext, string[]][])
-    .filter(([, words]) => hits(q, words)).map(([k]) => k);
+    .filter(([k, words]) => hits(q, words) || (k === 'changing_providers' && hits(q, TAKE_OVER_WORDS) && hits(q, PREVIOUS_PROVIDER_WORDS))).map(([k]) => k);
   const shown = service ? [] : ownTopics;
   const topicAnswers: Record<string, string[]> = {};
   for (const key of shown) {
