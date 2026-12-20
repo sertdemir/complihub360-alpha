@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Check, Lock } from 'lucide-react';
 import { Container } from '../components/ui/Container';
 import { Button } from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
 import { FaqList, SiteFooter } from '../components/home';
 import { HowOrchestrationWorks } from '../components/compliance-areas';
 import { SectionEyebrow, Reveal, Stagger, StaggerItem } from '../components/providers/SectionHeading';
@@ -464,8 +465,16 @@ function PricingHero() {
           >
             <div className="relative overflow-hidden rounded-xl bg-surface shadow-[0_40px_90px_-30px_rgba(2,22,17,0.4)] dark:bg-surface-secondary">
               <div className="flex items-center justify-between gap-4 border-b border-stroke-subtle px-5 py-4">
-                <span className="text-body-3xs font-bold uppercase tracking-[0.14em] text-fg-tertiary">
-                  {t('pricing.receipt.title', 'Your booking')}
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="text-body-3xs font-bold uppercase tracking-[0.14em] text-fg-tertiary">
+                    {t('pricing.receipt.title', 'Your booking')}
+                  </span>
+                  {/* The receipt is an illustration, not the visitor's own
+                      booking — it says so from the first frame, before any
+                      row has written itself. */}
+                  <Badge tone="neutral" appearance="outline" size="sm">
+                    {t('howItWorks.example.badge', 'Example')}
+                  </Badge>
                 </span>
                 <ReceiptRow on={step >= 7} reduced={reduced}>
                   <span className="inline-flex items-center gap-1.5 text-body-2xs font-semibold text-fg-brand">
