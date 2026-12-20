@@ -60,8 +60,8 @@ function useCountryName() {
   };
 }
 
-export function SourcedAnswer({ intent }: { intent: FreeTextIntent }) {
-  const plan = useMemo(() => planSource(intent, { includeDrafts: true }), [intent]);
+export function SourcedAnswer({ intent, query = '' }: { intent: FreeTextIntent; query?: string }) {
+  const plan = useMemo(() => planSource(intent, { includeDrafts: true, query }), [intent, query]);
   const { rows, loading } = useEyFacts(plan);
   if (loading) return <FreeTextAnswerText intent={intent} />;
   const outcome = resolveSource(plan, rows);
@@ -86,13 +86,15 @@ function SourcedBody({ intent, outcome }: { intent: FreeTextIntent; outcome: Sou
         <ul className="mt-2 list-disc space-y-1 pl-5 text-body leading-relaxed text-fg">
           {outcome.facts.map((f) => (
             <li key={f.fact_key}>
-              <span className="font-semibold">{t(`freeText.source.fact.${f.fact_key}`)}:</span> {f.value_text}
+              <span className="font-semibold">{t(`freeText.source.fact.${f.fact_key}`)}:</span> {readableValue(f.value_text, t)}
             </li>
           ))}
         </ul>
         <p className="mt-1 text-body-2xs text-fg-tertiary">{t('freeText.source.eyValueNote')}</p>
         <p className="mt-3 text-body leading-relaxed text-fg">
-          {t('freeText.source.missing', { missing: t(`freeText.source.eyMissing.${outcome.service}`, { country: name }) })}
+          {t('freeText.source.missing', {
+            missing: t(`freeText.source.eyMissing.${outcome.service === 'vat_registration' && outcome.establishment ? 'vat_registration_known' : outcome.service}`, { country: name }),
+          })}
         </p>
         <p className="mt-2 text-body-xs text-fg-secondary">
           {t('freeText.source.eyCitation', { country: name, page: outcome.page ?? '–' })}
@@ -125,12 +127,23 @@ function SourcedBody({ intent, outcome }: { intent: FreeTextIntent; outcome: Sou
     );
   }
 
+  // US Sales Tax: zuerst der Bundesstaat, keine allgemeine Schwelle.
+  const usState = outcome.steps.includes('us_state_missing') ? 'askState'
+    : outcome.steps.includes('us_state_no_source') ? 'stateNoSource' : null;
   return (
     <div>
       <FreeTextAnswerText intent={intent} />
-      <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">{t('freeText.source.noSource')}</p>
+      <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">{t(usState ? `freeText.source.${usState}` : 'freeText.source.noSource')}</p>
     </div>
   );
+}
+
+/** "None" aus dem Guide in verstaendliche Worte; alles andere im Wortlaut. */
+function readableValue(value: string, t: (k: string) => string): string {
+  const v = value.trim();
+  if (/^none$/i.test(v)) return t('freeText.source.valueNone');
+  if (/^none \(small businesses/i.test(v)) return t('freeText.source.valueNoneSmall');
+  return v;
 }
 
 /** Fuer den Nachtest: gewaehlte Quelle und die Stufen davor. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFreeText } from './freeTextIntent';
-import { findCard, planSource, resolveSource, eyCountryCode, type EyFact } from './sourceAnswer';
+import { findCard, planSource, readEstablishment, resolveSource, eyCountryCode, type EyFact } from './sourceAnswer';
 import { SOURCE_CARDS } from './sourceCards';
 
 const drafts = { includeDrafts: true };
@@ -99,5 +99,49 @@ describe('Quelle fuer die erste Freitext-Antwort', () => {
         expect(c.text[l].missing.length, c.id).toBeGreaterThan(10);
       }
     }
+  });
+});
+
+describe('Nachtest 20.12.2026', () => {
+  const p2 = (q: string) => planSource(readFreeText(q), { includeDrafts: true, query: q });
+
+  it('US Sales Tax ohne Staat: keine allgemeine Schwelle, zuerst der Staat', () => {
+    const q = 'What is the economic nexus threshold for US sales tax?';
+    const p = p2(q);
+    expect(p.kind).toBe('none');
+    expect(p.steps).toEqual(['us_state_missing']);
+  });
+
+  it('US Sales Tax mit Staat: offen sagen, dass keine Quelle vorliegt', () => {
+    const p = p2('What is the sales tax nexus threshold in Texas?');
+    expect(p.kind).toBe('none');
+    expect(p.steps).toEqual(['us_state_no_source']);
+  });
+
+  it('Genannte Nichtansaessigkeit: nur der passende Schwellenwert', () => {
+    const q = 'I want to register for VAT in Spain. What is the VAT registration threshold if my business is not established in Spain?';
+    const p = p2(q);
+    expect(p.kind).toBe('ey');
+    if (p.kind !== 'ey') return;
+    expect(p.factKeys).toEqual(['registration_threshold_nonestablished']);
+    expect(p.establishment).toBe('non_established');
+  });
+
+  it('Ansaessigkeit in DE/ES/TR', () => {
+    expect(readEstablishment('Wir sind nicht in Spanien ansässig')).toBe('non_established');
+    expect(readEstablishment('no estamos establecidos en España')).toBe('non_established');
+    expect(readEstablishment('İspanya’da yerleşik olmayan bir şirketiz')).toBe('non_established');
+    expect(readEstablishment('We are established in Spain')).toBe('established');
+    expect(readEstablishment('VAT registration in Spain')).toBeNull();
+  });
+
+  it('Nicht-Steuer-Thema: Karte direkt, nicht als Rueckfall', () => {
+    const p = p2('Can we say "eco-friendly" in our ads in Germany?');
+    expect(p.kind === 'registry' && p.hit.card.id).toBe('M03-DE');
+    expect(p.steps).toEqual(['registry_direct']);
+  });
+
+  it('Steuer-Rueckfall bleibt Rueckfall', () => {
+    expect(p2('How do I cancel my VAT registration in the UK?').steps).toEqual(['ey_no_fact_for_service', 'registry_match']);
   });
 });

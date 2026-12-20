@@ -103,7 +103,7 @@ export function SearchResultPage() {
 
         {understood ? (
           <section className="mt-6 rounded-xl border border-brand/40 bg-brand-light/40 px-6 py-6" data-testid="free-text-answer">
-            {sourcePreview ? <SourcedAnswer intent={intent} /> : <FreeTextAnswerText intent={intent} />}
+            {sourcePreview ? <SourcedAnswer intent={intent} query={initialQuery} /> : <FreeTextAnswerText intent={intent} />}
             <div className="mt-5">
               <FreeTextUnderstood intent={intent} />
             </div>

@@ -1075,7 +1075,7 @@
       "eyMissing": {
         "vat_registration": "{{country}} ülkesinde yerleşik olup olmadığınız ve orada hangi satışları yaptığınız",
         "vat_returns": "{{country}} ülkesindeki cironuz, çünkü beyan dönemini o belirler",
-        "sales_tax": "hangi ABD eyaletlerinde ve hangi ciroyla satış yaptığınız"
+        "vat_registration_known": "{{country}} ülkesinde hangi vergiye tabi satışları ve ne zamandan beri yaptığınız"
       },
       "preview": {
         "title": "Test görünümü: kaynak seçimi",
@@ -1092,9 +1092,16 @@
           "tax_not_specific": "Belirli bir konu olmadan Tax & VAT",
           "no_country": "Ülke tanınmadı",
           "registry_match": "Kurum dizinine başvuruldu",
-          "registry_none": "Bu konu ve ülke için kart yok"
+          "registry_none": "Bu konu ve ülke için kart yok",
+          "registry_direct": "Doğrudan kurum dizininden",
+          "us_state_missing": "Eyalet belirtilmeden ABD satış vergisi: önce eyaleti sor",
+          "us_state_no_source": "Eyalet belirtildi, henüz doğrulanmış kaynak yok"
         }
-      }
+      },
+      "valueNone": "eşik yok: kılavuza göre kayıt asgari bir ciroya bağlı değildir",
+      "valueNoneSmall": "eşik yok: kılavuza göre kayıt asgari bir ciroya bağlı değildir; küçük işletmeler için kılavuz küçük işletme muafiyetine atıfta bulunur",
+      "askState": "ABD satış vergisinde ekonomik bağlantı (nexus) eşiğini her eyalet kendisi belirler. Hangi eyalette satış yapıyorsunuz? Yönlendirmeli değerlendirme bunu sorar; o zamana kadar genel bir rakam göstermiyoruz.",
+      "stateNoSource": "ABD satış vergisinde ekonomik bağlantı (nexus) eşiğini her eyalet kendisi belirler. Bu eyalet için henüz doğrulanmış bir kaynak eklemedik. Yönlendirmeli değerlendirme eksik bilgileri sorar."
     }
   }
 }
