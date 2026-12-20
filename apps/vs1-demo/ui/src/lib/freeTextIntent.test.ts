@@ -219,4 +219,45 @@ describe('Nachtest 20.12.2026: Routing', () => {
     expect(readFreeText('Who can file the annual report for our company in the Netherlands?').area).toBe('corporate-structure');
     expect(readFreeText('We need a responsible person in the EU for our products').area).toBe('product-compliance');
   });
+
+  describe('Fachpruefung 20.12.2026, Nachtest 521346fa', () => {
+    it('USt-Registrierung in Beugung (DE/ES)', () => {
+      expect(readFreeText('Mein Unternehmen ist nicht in Spanien ansässig. Wann muss ich mich in Spanien für die Umsatzsteuer registrieren?').service?.key).toBe('vat_registration');
+      expect(readFreeText('Mi empresa no está establecida en España. ¿Cuándo debo registrarme a efectos del IVA en España?').service?.key).toBe('vat_registration');
+      expect(readFreeText('When do I file VAT returns in Spain?').service?.key).toBe('vat_returns');
+      expect(readFreeText('Wann muss ich die Umsatzsteuer in Spanien anmelden?').service?.key).not.toBe('vat_registration');
+    });
+    it('Sales Tax auf ES/TR, Bundesstaat setzt die USA', () => {
+      const es = readFreeText('¿Cuál es el umbral del impuesto sobre las ventas en Florida?');
+      expect(es.service?.key).toBe('sales_tax');
+      expect(es.countries).toEqual(['US']);
+      expect(readFreeText("ABD'de satış vergisi eşiği nedir?").service?.key).toBe('sales_tax');
+      expect(readFreeText("Florida'da satış vergisi eşiği nedir?").countries).toEqual(['US']);
+    });
+    it('D04: customer details sind personenbezogen; Verpackungsdaten an LUCID nicht', () => {
+      expect(readFreeText('We send customer details from Germany to a US software company. Can someone check the agreement?').area).toBe('data-privacy');
+      const tr = readFreeText("Almanya'da ambalaj verilerini LUCID'e göndermem için biri yardımcı olabilir mi?");
+      expect(tr.topics).not.toContain('data_transfer');
+      expect(tr.area).toBe('product-packaging');
+    });
+    it('G04 DE: Einfuhrverzollung + ausgeschriebenes UK, kein Anbieterwechsel', () => {
+      const i = readFreeText('Wer kann den Transport und die Einfuhrverzollung ins Vereinigte Königreich übernehmen?');
+      expect(i.topics).toEqual(expect.arrayContaining(['freight', 'customs_clearance']));
+      expect(i.countries).toContain('GB');
+      expect(i.context).toEqual([]);
+      expect(readFreeText('Unser bisheriger Dienstleister macht das nicht mehr, wer kann die Verzollung übernehmen?').context).toEqual(['changing_providers']);
+    });
+    it('G05 ES: EE. UU. ist die USA; T05 DE mit Vereinigtem Königreich', () => {
+      expect(readFreeText('Importamos mercancía desde EE. UU. y necesitamos flete y trámites aduaneros.').countries).toContain('US');
+      const t05 = readFreeText('Wie melde ich unsere Umsatzsteuer-Registrierung im Vereinigten Königreich ab?');
+      expect(t05.service?.key).toBe('vat_close');
+      expect(t05.countries).toEqual(['GB']);
+    });
+    it('E04/R04/C03/R03 DE und EN', () => {
+      expect(readFreeText('Wir müssen in Italien Elektrogeräte anzumelden.').topics).toContain('weee_registration');
+      expect(readFreeText('Wer prüft unser Lebensmitteletikett für Italien?').area).toBe('product-compliance');
+      expect(readFreeText('Who can handle the yearly filing for our company in Germany?').area).toBe('corporate-structure');
+      expect(readFreeText('We need help with the safety paperwork for our product in France.').area).toBe('product-compliance');
+    });
+  });
 });

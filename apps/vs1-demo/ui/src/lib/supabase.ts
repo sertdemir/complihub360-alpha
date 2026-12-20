@@ -9,6 +9,10 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 /** True only when real Supabase Auth is configured. Drives the auth strategy. */
 export const isSupabaseConfigured = Boolean(url && anonKey);
 
+/** Oeffentliche Tabellen (RLS: SELECT fuer alle) ohne Sitzung lesen: Basis-URL
+ *  der REST-Schnittstelle und der oeffentliche Schluessel, oder null. */
+export const publicRest = url && anonKey ? { base: `${url.replace(/\/$/, '')}/rest/v1`, key: anonKey } : null;
+
 // Mock-API-Modus (VITE_MOCK_API=1, nur `vite dev`): die Daten kommen aus dem
 // eingebauten Datensatz, ein echter Login waere ein Magic-Link ins Leere —
 // deshalb schaltet der Mock-Schalter den Demo-Login gleich mit frei.

@@ -1089,6 +1089,7 @@
           "ey_no_fact_for_service": "EY kılavuzunda bu konu için bilgi yok",
           "ey_country_missing": "Tabloda bu ülke için EY bölümü yok",
           "ey_no_rows": "EY sorgusu uygun satır döndürmedi",
+          "ey_unavailable": "EY tablosuna ulaşılamadı (ikinci denemede de)",
           "tax_not_specific": "Belirli bir konu olmadan Tax & VAT",
           "no_country": "Ülke tanınmadı",
           "registry_match": "Kurum dizinine başvuruldu",

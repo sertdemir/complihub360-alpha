@@ -1089,6 +1089,7 @@
           "ey_no_fact_for_service": "La guía EY no tiene datos sobre esta consulta",
           "ey_country_missing": "No hay capítulo EY para este país en la tabla",
           "ey_no_rows": "La consulta EY no devolvió ninguna fila que encaje",
+          "ey_unavailable": "Tabla EY no disponible (tampoco en un segundo intento)",
           "tax_not_specific": "Tax & VAT sin una consulta concreta",
           "no_country": "No se ha reconocido ningún país",
           "registry_match": "Recurso al registro de autoridades",

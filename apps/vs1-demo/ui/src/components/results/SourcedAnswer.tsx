@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
 import type { FreeTextIntent } from '../../lib/freeTextIntent';
-import { getSupabase } from '../../lib/supabase';
+import { fetchEyFacts } from '../../lib/eyFacts';
 import {
-  EY_SOURCE, eyCountryCode, planSource, resolveSource,
+  eyCountryCode, planSource, resolveSource,
   type EyFact, type SourceOutcome, type SourcePlan,
 } from '../../lib/sourceAnswer';
 import { FreeTextAnswerText } from './FreeTextAnswer';
@@ -17,39 +17,30 @@ import { FreeTextAnswerText } from './FreeTextAnswer';
 // Zusaetzlich zeigt sie, welche Quelle gewaehlt wurde und warum.
 //
 // Die EY-Abfrage schickt nur Landescode und Faktenschluessel an Supabase —
-// nie den Freitext. Die Tabelle ist oeffentlich lesbar (RLS: SELECT true).
+// nie den Freitext. Die Tabelle ist oeffentlich lesbar (RLS: SELECT true);
+// gelesen wird ohne Sitzung (lib/eyFacts.ts).
 
-function useEyFacts(plan: SourcePlan): { rows: EyFact[] | null; loading: boolean } {
-  const [state, setState] = useState<{ rows: EyFact[] | null; loading: boolean }>({ rows: null, loading: plan.kind === 'ey' });
+type EyState = { key: string; rows: EyFact[] | null; unavailable: boolean };
+
+/** Zeilen gehoeren zu genau einem Plan (Land + Schluessel). Solange fuer den
+ *  aktuellen Plan noch keine Antwort da ist, gilt er als ladend — nie werden
+ *  die Zeilen der vorigen Frage gegen die neue gelesen (bis 521346fa zeigte
+ *  das kurz "keine passende Zeile"). */
+function useEyFacts(plan: SourcePlan): { rows: EyFact[] | null; unavailable: boolean; loading: boolean } {
   const key = plan.kind === 'ey' ? `${plan.country}:${plan.factKeys.join(',')}` : '';
+  const [state, setState] = useState<EyState>({ key: '', rows: null, unavailable: false });
   useEffect(() => {
-    if (plan.kind !== 'ey') { setState({ rows: null, loading: false }); return; }
-    let alive = true;
-    setState({ rows: null, loading: true });
-    (async () => {
-      try {
-        const sb = await getSupabase();
-        if (!sb) throw new Error('no client');
-        const cc = eyCountryCode(plan.country);
-        const { data, error } = await sb
-          .from('jurisdiction_facts')
-          .select('fact_key, value_text, source_page')
-          .eq('source', EY_SOURCE)
-          .eq('country_code', cc)
-          .eq('jurisdiction_code', cc)
-          .in('fact_key', plan.factKeys);
-        if (error) throw error;
-        if (alive) setState({ rows: (data ?? []) as EyFact[], loading: false });
-      } catch {
-        // Ohne Antwort der Tabelle: wie "keine passende Zeile" — Rueckfall auf
-        // die Karte oder die Grenze, nie eine geratene Zahl.
-        if (alive) setState({ rows: [], loading: false });
-      }
-    })();
-    return () => { alive = false; };
+    if (plan.kind !== 'ey') return;
+    const ctl = new AbortController();
+    fetchEyFacts(plan.country, plan.factKeys, ctl.signal)
+      .then((rows) => { if (!ctl.signal.aborted) setState({ key, rows, unavailable: false }); })
+      .catch(() => { if (!ctl.signal.aborted) setState({ key, rows: null, unavailable: true }); });
+    return () => ctl.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  return state;
+  if (plan.kind !== 'ey') return { rows: null, unavailable: false, loading: false };
+  if (state.key !== key) return { rows: null, unavailable: false, loading: true };
+  return { rows: state.rows, unavailable: state.unavailable, loading: false };
 }
 
 function useCountryName() {
@@ -62,9 +53,9 @@ function useCountryName() {
 
 export function SourcedAnswer({ intent, query = '' }: { intent: FreeTextIntent; query?: string }) {
   const plan = useMemo(() => planSource(intent, { includeDrafts: true, query }), [intent, query]);
-  const { rows, loading } = useEyFacts(plan);
+  const { rows, unavailable, loading } = useEyFacts(plan);
   if (loading) return <FreeTextAnswerText intent={intent} />;
-  const outcome = resolveSource(plan, rows);
+  const outcome = resolveSource(plan, rows, unavailable);
   return (
     <div data-testid="sourced-answer" data-source={outcome.kind}>
       <SourcedBody intent={intent} outcome={outcome} />
