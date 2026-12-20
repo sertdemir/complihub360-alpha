@@ -23,8 +23,37 @@ export const EY_SOURCE = 'EY Global VAT Guide 03/2026';
 export const EY_FACTS_FOR_SERVICE: Partial<Record<FreeTextService['key'], string[]>> = {
   vat_registration: ['registration_threshold_established', 'registration_threshold_nonestablished'],
   vat_returns: ['return_periods', 'filing_deadline'],
-  sales_tax: ['economic_nexus_threshold', 'states_with_sales_tax'],
+  // sales_tax bewusst NICHT: Die Nexus-Schwelle gilt je Bundesstaat. Ohne
+  // Staat waere der "gaengige" Wayfair-Wert eine geratene Zahl (Fachpruefung
+  // 20.12.2026). Erst den Staat erfragen; fuer genannte Staaten gibt es noch
+  // keine gepruefte Quelle.
 };
+
+/** Ansaessigkeit, wenn die Frage sie ausdruecklich nennt — dann zeigt die
+ *  Antwort nur den passenden Schwellenwert und fragt nicht erneut danach. */
+export type Establishment = 'established' | 'non_established';
+const NON_ESTABLISHED = [
+  /\bnot (?:be |being )?established\b/, /\bnon-?established\b/, /\bno (?:fixed )?establishment\b/, /\bnot (?:resident|based)\b/, /\bnon-?resident\b/,
+  /\bnicht (?:in \S+ )?(?:ansässig|ansaessig|niedergelassen)/, /\bohne (?:sitz|niederlassung)\b/, /\bkeine niederlassung\b/,
+  /\bno (?:está |estamos |esté )?establecid/, /\bno resident/, /\bsin establecimiento\b/,
+  /yerleşik (?:olmayan|değil)/, /yerleşik olmadığ/,
+];
+const ESTABLISHED = [
+  /\b(?:we are|i am|we're|i'm|is|are) (?:established|based|resident) in\b/, /\bestablished in\b/,
+  /\b(?:ansässig|ansaessig|niedergelassen|sitz) in\b/, /\bestablecid[oa]s? en\b/, /\bresidente en\b/, /yerleşik(?:iz|im)?\b/,
+];
+export function readEstablishment(query: string): Establishment | null {
+  const q = query.toLowerCase().replace(/\u0307/g, '');
+  if (NON_ESTABLISHED.some((r) => r.test(q))) return 'non_established';
+  if (ESTABLISHED.some((r) => r.test(q))) return 'established';
+  return null;
+}
+
+const US_STATES = ['alabama', 'alaska', 'arizona', 'arkansas', 'california', 'colorado', 'connecticut', 'delaware', 'florida', 'georgia', 'hawaii', 'idaho', 'illinois', 'indiana', 'iowa', 'kansas', 'kentucky', 'louisiana', 'maine', 'maryland', 'massachusetts', 'michigan', 'minnesota', 'mississippi', 'missouri', 'montana', 'nebraska', 'nevada', 'new hampshire', 'new jersey', 'new mexico', 'new york', 'north carolina', 'north dakota', 'ohio', 'oklahoma', 'oregon', 'pennsylvania', 'rhode island', 'south carolina', 'south dakota', 'tennessee', 'texas', 'utah', 'vermont', 'virginia', 'washington', 'west virginia', 'wisconsin', 'wyoming', 'kalifornien', 'kalifornia', 'teksas', 'florida', 'nueva york', 'carolina del norte', 'carolina del sur'];
+export function namesUsState(query: string): boolean {
+  const q = query.toLowerCase();
+  return US_STATES.some((st) => new RegExp(`(^|[^\\p{L}])${st}(?![\\p{L}])`, 'u').test(q));
+}
 
 /** Laender mit EY-Kapitel in der Tabelle. Die Tabelle fuehrt UK als 'UK'. */
 const EY_COUNTRIES = new Set(['AT', 'DE', 'ES', 'FR', 'IT', 'NL', 'TR', 'GB', 'US']);
@@ -46,13 +75,23 @@ export type SourceReason =
   | 'ey_no_rows'          // Abfrage ohne passende Zeile
   | 'tax_not_specific'    // Tax & VAT ohne konkretes Anliegen
   | 'no_country'          // kein Land erkannt
-  | 'registry_match'      // Karte im Behoerdenverzeichnis
-  | 'registry_none';      // keine Karte zu Thema und Land
+  | 'registry_match'      // Rueckfall auf eine Karte im Behoerdenverzeichnis
+  | 'registry_direct'     // Karte direkt (kein EY-Schritt vorgesehen)
+  | 'registry_none'       // keine Karte zu Thema und Land
+  | 'us_state_missing'    // US Sales Tax ohne Bundesstaat
+  | 'us_state_no_source'; // Bundesstaat genannt, noch keine gepruefte Quelle
 
 export type SourcePlan =
-  | { kind: 'ey'; country: string; service: FreeTextService['key']; factKeys: string[]; fallback: RegistryHit | null; steps: SourceReason[] }
+  | { kind: 'ey'; country: string; service: FreeTextService['key']; factKeys: string[]; establishment: Establishment | null; fallback: RegistryHit | null; steps: SourceReason[] }
   | { kind: 'registry'; hit: RegistryHit; steps: SourceReason[] }
   | { kind: 'none'; steps: SourceReason[] };
+
+export interface PlanOptions {
+  includeDrafts: boolean;
+  /** Die Frage im Wortlaut, nur fuer Ansaessigkeit und US-Bundesstaat —
+   *  bleibt im Browser. */
+  query?: string;
+}
 
 export interface RegistryHit {
   card: SourceCard;
@@ -61,7 +100,7 @@ export interface RegistryHit {
 
 /** Die Karte fuer Thema/Leistung und Land: erst eine Karte genau fuer ein
  *  genanntes Land, dann der EU-Rueckfall fuer ein genanntes EU-Land. */
-export function findCard(intent: FreeTextIntent, opts: { includeDrafts: boolean }): RegistryHit | null {
+export function findCard(intent: FreeTextIntent, opts: Pick<PlanOptions, 'includeDrafts'>): RegistryHit | null {
   const visible = SOURCE_CARDS.filter((c) => c.status === 'approved' || opts.includeDrafts);
   const topics = intent.topics ?? [];
   const fits = (c: SourceCard) =>
@@ -80,27 +119,39 @@ export function findCard(intent: FreeTextIntent, opts: { includeDrafts: boolean 
   return null;
 }
 
-export function planSource(intent: FreeTextIntent, opts: { includeDrafts: boolean }): SourcePlan {
+export function planSource(intent: FreeTextIntent, opts: PlanOptions): SourcePlan {
+  const query = opts.query ?? '';
+  // US Sales Tax: zuerst der Bundesstaat, keine allgemeine Schwelle.
+  if (intent.service?.key === 'sales_tax') {
+    return { kind: 'none', steps: [namesUsState(query) ? 'us_state_no_source' : 'us_state_missing'] };
+  }
   if (intent.countries.length === 0) return { kind: 'none', steps: ['no_country'] };
   const steps: SourceReason[] = [];
 
   if (intent.area === 'tax-vat') {
     if (!intent.service) return { kind: 'none', steps: ['tax_not_specific'] };
-    const factKeys = EY_FACTS_FOR_SERVICE[intent.service.key];
+    let factKeys = EY_FACTS_FOR_SERVICE[intent.service.key];
     const country = intent.countries.find((c) => EY_COUNTRIES.has(c));
+    const establishment = readEstablishment(query);
+    // Genannte Ansaessigkeit: nur der passende Schwellenwert.
+    if (factKeys && intent.service.key === 'vat_registration' && establishment) {
+      factKeys = [establishment === 'established' ? 'registration_threshold_established' : 'registration_threshold_nonestablished'];
+    }
     if (factKeys && country) {
-      return { kind: 'ey', country, service: intent.service.key, factKeys, fallback: findCard(intent, opts), steps: [] };
+      return { kind: 'ey', country, service: intent.service.key, factKeys, establishment, fallback: findCard(intent, opts), steps: [] };
     }
     steps.push(factKeys ? 'ey_country_missing' : 'ey_no_fact_for_service');
   }
 
   const hit = findCard(intent, opts);
-  if (hit) return { kind: 'registry', hit, steps: [...steps, 'registry_match'] };
+  // Ohne vorgesehenen EY-Schritt ist die Karte kein Rueckfall, sondern der
+  // direkte Weg (Fachpruefung 20.12.2026, M03-DE).
+  if (hit) return { kind: 'registry', hit, steps: [...steps, steps.length ? 'registry_match' : 'registry_direct'] };
   return { kind: 'none', steps: [...steps, 'registry_none'] };
 }
 
 export type SourceOutcome =
-  | { kind: 'ey'; country: string; service: FreeTextService['key']; facts: EyFact[]; page: number | null; steps: SourceReason[] }
+  | { kind: 'ey'; country: string; service: FreeTextService['key']; facts: EyFact[]; page: number | null; establishment: Establishment | null; steps: SourceReason[] }
   | { kind: 'registry'; hit: RegistryHit; steps: SourceReason[] }
   | { kind: 'none'; steps: SourceReason[] };
 
@@ -112,7 +163,7 @@ export function resolveSource(plan: SourcePlan, rows: EyFact[] | null): SourceOu
     .map((k) => rows?.find((r) => r.fact_key === k))
     .filter((r): r is EyFact => !!r && !!r.value_text?.trim());
   if (facts.length > 0) {
-    return { kind: 'ey', country: plan.country, service: plan.service, facts, page: facts[0].source_page ?? null, steps: ['ey_match'] };
+    return { kind: 'ey', country: plan.country, service: plan.service, facts, page: facts[0].source_page ?? null, establishment: plan.establishment, steps: ['ey_match'] };
   }
   if (plan.fallback) return { kind: 'registry', hit: plan.fallback, steps: ['ey_no_rows', 'registry_match'] };
   return { kind: 'none', steps: ['ey_no_rows', 'registry_none'] };

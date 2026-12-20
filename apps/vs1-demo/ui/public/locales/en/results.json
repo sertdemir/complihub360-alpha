@@ -1075,7 +1075,7 @@
       "eyMissing": {
         "vat_registration": "whether you are established in {{country}} and which sales you make there",
         "vat_returns": "your turnover in {{country}}, because it determines the return period",
-        "sales_tax": "in which US states you sell and with what turnover"
+        "vat_registration_known": "which taxable sales you make in {{country}} and from when"
       },
       "preview": {
         "title": "Test view: source selection",
@@ -1092,9 +1092,16 @@
           "tax_not_specific": "Tax & VAT without a specific concern",
           "no_country": "No country recognized",
           "registry_match": "Fallback to the authority registry",
-          "registry_none": "No card for this topic and country"
+          "registry_none": "No card for this topic and country",
+          "registry_direct": "Directly from the authority registry",
+          "us_state_missing": "US sales tax without a state: ask for the state first",
+          "us_state_no_source": "State named, no verified source yet"
         }
-      }
+      },
+      "valueNone": "no threshold: according to the guide, registration does not depend on a minimum turnover",
+      "valueNoneSmall": "no threshold: according to the guide, registration does not depend on a minimum turnover; for small businesses, the guide refers to the small-business exemption",
+      "askState": "The economic nexus threshold for US sales tax is set by each state. In which state do you sell? The guided assessment asks for this, and we will not show a general figure until then.",
+      "stateNoSource": "The economic nexus threshold for US sales tax is set by each state. We have not yet stored a verified source for this state. The guided assessment asks for the details that are still missing."
     }
   }
 }

@@ -1075,7 +1075,7 @@
       "eyMissing": {
         "vat_registration": "ob Sie in {{country}} ansässig sind und welche Umsätze Sie dort tätigen",
         "vat_returns": "Ihr Umsatz in {{country}}, weil er den Erklärungszeitraum bestimmt",
-        "sales_tax": "in welchen US-Bundesstaaten Sie verkaufen und mit welchem Umsatz"
+        "vat_registration_known": "welche steuerpflichtigen Umsätze Sie in {{country}} tätigen und ab wann"
       },
       "preview": {
         "title": "Testansicht: Quellenauswahl",
@@ -1092,9 +1092,16 @@
           "tax_not_specific": "Tax & VAT ohne konkretes Anliegen",
           "no_country": "Kein Land erkannt",
           "registry_match": "Rückgriff auf das Behördenverzeichnis",
-          "registry_none": "Keine Karte zu Thema und Land"
+          "registry_none": "Keine Karte zu Thema und Land",
+          "registry_direct": "Direkt aus dem Behördenverzeichnis",
+          "us_state_missing": "US Sales Tax ohne Bundesstaat: zuerst den Staat erfragen",
+          "us_state_no_source": "Bundesstaat genannt, noch keine geprüfte Fundstelle"
         }
-      }
+      },
+      "valueNone": "keine Schwelle: Laut Guide hängt die Registrierung nicht von einem Mindestumsatz ab",
+      "valueNoneSmall": "keine Schwelle: Laut Guide hängt die Registrierung nicht von einem Mindestumsatz ab; für Kleinunternehmen verweist der Guide auf die Kleinunternehmerregelung",
+      "askState": "Die Schwelle für Economic Nexus bei der US Sales Tax legt jeder Bundesstaat selbst fest. In welchem Bundesstaat verkaufen Sie? Das geführte Assessment fragt das ab; bis dahin zeigen wir keine allgemeine Zahl.",
+      "stateNoSource": "Die Schwelle für Economic Nexus bei der US Sales Tax legt jeder Bundesstaat selbst fest. Für diesen Bundesstaat haben wir noch keine geprüfte Fundstelle hinterlegt. Das geführte Assessment fragt die Angaben ab, die noch fehlen."
     }
   }
 }

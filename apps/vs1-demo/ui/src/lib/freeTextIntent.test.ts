@@ -179,3 +179,44 @@ describe('Freitext in vier Sprachen', () => {
     expect(area('Queremos constituir una sociedad en Italia')).toBe('corporate-structure');
   });
 });
+
+describe('Nachtest 20.12.2026: Routing', () => {
+  it('R04: keine Laender aus der Sprache eines Dokuments', () => {
+    for (const q of [
+      'We sell cosmetics in Italy and the label is in English. What must be on it?',
+      'Wir verkaufen Kosmetik in Italien, das Etikett ist auf Englisch. Was muss drauf?',
+      'Vendemos cosméticos en Italia y la etiqueta está en inglés.',
+      'İtalya’da kozmetik satıyoruz, etiket İngilizce.',
+      'Do we need an English label for Italy?',
+    ]) expect(readFreeText(q).countries, q).toEqual(['IT']);
+    expect(readFreeText('We sell to England and Germany').countries.sort()).toEqual(['DE', 'GB']);
+    expect(readFreeText('İngiltere’deki KDV kaydı').countries).toEqual(['GB']);
+  });
+
+  it('D04: Zweck vor Wörtern wie Vertrag oder Unternehmen', () => {
+    for (const q of [
+      'We want to share customer data from Germany with a US software company. What agreement do we need?',
+      'Wir wollen Kundendaten aus Deutschland an ein US-Softwareunternehmen schicken. Welchen Vertrag brauchen wir?',
+      'Queremos compartir datos de clientes de Alemania con una empresa de software de EE. UU. ¿Qué contrato necesitamos?',
+      'Almanya’daki müşteri verilerini ABD’li bir yazılım şirketine iletmek istiyoruz. Hangi sözleşme gerekiyor?',
+    ]) expect(readFreeText(q).area, q).toBe('data-privacy');
+    expect(readFreeText('We send our packaging data to LUCID in Germany').area).not.toBe('data-privacy');
+  });
+
+  it('G04/G05: beide Leistungen als Vorschlag', () => {
+    const both = (q: string) => expect(readFreeText(q).topicAnswers?.G01?.sort(), q).toEqual(['customs_clearance', 'shipping_freight']);
+    both('Necesitamos transportar dos palets en camión de Alemania al Reino Unido y hacer los trámites aduaneros.');
+    both('Wir brauchen die Verzollung der Ware aus den USA und den Transport ins Lager in Frankreich.');
+    both('ABD’den gelen malların gümrük işlemlerini ve Fransa’daki depomuza teslimatını yapacak biri lazım.');
+  });
+
+  it('E04 auf Deutsch', () => {
+    expect(readFreeText('Wir müssen unsere Elektrogeräte in Italien eintragen lassen.').topics).toContain('weee_registration');
+  });
+
+  it('Gründung und Product Compliance auf Englisch', () => {
+    expect(readFreeText('We need a registered agent for our LLC in Delaware').area).toBe('corporate-structure');
+    expect(readFreeText('Who can file the annual report for our company in the Netherlands?').area).toBe('corporate-structure');
+    expect(readFreeText('We need a responsible person in the EU for our products').area).toBe('product-compliance');
+  });
+});

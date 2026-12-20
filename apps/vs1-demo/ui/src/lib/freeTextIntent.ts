@@ -64,7 +64,7 @@ const COUNTRY_WORDS: Record<string, string[]> = {
   IT: ['italy', 'italian', 'italien', 'italienisch', 'italia', 'italiano', 'italya', 'italyan'],
   ES: ['spain', 'spanish', 'spanien', 'spanisch', 'españa', 'espana', 'español', 'espanol', 'ispanya', 'ispanyol'],
   NL: ['netherlands', 'dutch', 'holland', 'niederlande', 'niederländisch', 'niederlaendisch', 'países bajos', 'paises bajos', 'holanda', 'neerlandés', 'hollanda', 'hollandalı'],
-  GB: ['united kingdom', 'uk', 'britain', 'british', 'england', 'english', 'großbritannien', 'grossbritannien', 'britisch', 'reino unido', 'británico', 'birleşik krallık', 'ingiltere', 'ingiliz'],
+  GB: ['united kingdom', 'uk', 'britain', 'british', 'england', 'großbritannien', 'grossbritannien', 'britisch', 'reino unido', 'británico', 'birleşik krallık', 'ingiltere', 'ingiliz'],
   US: ['united states', 'usa', 'us', 'america', 'american', 'vereinigte staaten', 'amerikanisch', 'estados unidos', 'estadounidense', 'abd', 'amerika'],
   TR: ['turkey', 'türkiye', 'turkiye', 'turkish', 'türkei', 'tuerkei', 'türkisch', 'turquía', 'turquia', 'turco', 'türk'],
   AT: ['austria', 'austrian', 'österreich', 'oesterreich', 'avusturya'],
@@ -72,6 +72,22 @@ const COUNTRY_WORDS: Record<string, string[]> = {
   PL: ['poland', 'polish', 'polen', 'polnisch', 'polonia', 'polonya'],
   CH: ['switzerland', 'swiss', 'schweiz', 'suiza', 'isviçre'],
 };
+
+// Sprachen sind keine Laender (Fachpruefung 20.12.2026, R04: "Etikett auf
+// Englisch" ergab zusaetzlich UK). Vor der Laendererkennung fallen Sprachangaben
+// weg: tuerkische Sprachformen ("ingilizce"), "in/auf/en <Sprache>",
+// "<Sprache> label/version/..." und "english" allein (das Land heisst
+// England, UK oder British).
+const LANG = '(?:english|englisch|inglés|ingles|german|deutsch|alemán|aleman|french|französisch|franzoesisch|francés|frances|spanish|spanisch|español|espanol|italian|italienisch|italiano|dutch|niederländisch|niederlaendisch|neerlandés|turkish|türkisch|tuerkisch|turco|polish|polnisch|polaco)';
+const LANGUAGE_PATTERNS: RegExp[] = [
+  /(^|[^\p{L}])(?:ingilizce|almanca|fransızca|ispanyolca|italyanca|hollandaca|türkçe|lehçe)(?![\p{L}])/gu,
+  new RegExp(`(^|[^\\p{L}])(?:in|auf|en|into|ins|al|to)\\s+${LANG}(?![\\p{L}])`, 'gu'),
+  new RegExp(`(^|[^\\p{L}])${LANG}[-\\s]+(?:label|labels|labelling|labeling|etikett\\p{L}*|etiqueta\\p{L}*|translation|übersetzung|traducci\\p{L}*|version|fassung|versión|text|texto|language|sprache|idioma|manual|instructions|anleitung|speaking|sprachig\\p{L}*)(?![\\p{L}])`, 'gu'),
+  /(^|[^\p{L}])english(?![\p{L}])/gu,
+];
+function withoutLanguages(q: string): string {
+  return LANGUAGE_PATTERNS.reduce((acc, re) => acc.replace(re, '$1 '), q);
+}
 
 // Konkrete Leistungen mit Feldern im Wizard (Tax & VAT: T01 Art der Hilfe,
 // T02 Land der Unterstuetzung, T03 Steuerart). Spezifisch vor allgemein.
@@ -124,16 +140,25 @@ const AD_WORDS = ['ad', 'ads', 'advert', 'advertis', 'campaign', 'marketing', 's
 const GREEN_WORDS = ['eco', 'green', 'environmental', 'sustainab', 'climate', 'carbon', 'recyclable', 'recycled', 'biodegradable', 'umwelt', 'nachhaltig', 'klima', 'recycelbar', 'ecológic', 'ecologic', 'sostenible', 'ambiental', 'medioambient', 'reciclable', 'çevre', 'sürdürülebilir', 'geri dönüştürülebilir', 'karbon'];
 // Registrieren in allen vier Sprachen, auch "anmelden", "dar de alta",
 // "inscribir", "kaydettirmek", "tescil".
-const REGISTER_WORDS = ['register', 'registration', 'registrier', 'anmeld', 'registro', 'registrar', 'inscrib', 'inscripci', 'dar de alta', 'darnos de alta', 'darse de alta', 'kayıt', 'kaydı', 'kaydet', 'kaydol', 'tescil', 'enrol'];
+const REGISTER_WORDS = ['register', 'registration', 'registrier', 'anmeld', 'registro', 'registrar', 'inscrib', 'inscripci', 'dar de alta', 'darnos de alta', 'darse de alta', 'kayıt', 'kaydı', 'kaydet', 'kaydol', 'tescil', 'enrol', 'eintrag', 'melden', 'herstellerregister', 'producer register'];
 const SAFE_WORDS = ['safe', 'sicher', 'segur', 'güvenli', 'güvenlik'];
 const HANDLING_DOC_WORDS = ['handl', 'handhab', 'umgang', 'document', 'unterlag', 'dokument', 'sheet', 'blatt', 'manipul', 'documento', 'ficha', 'instruccion', 'belge', 'form', 'kullanım', 'talimat'];
 const CHEMICAL_PRODUCT_WORDS = ['chemical', 'cleaning', 'detergent', 'solvent', 'reinigung', 'putzmittel', 'chemikal', 'chemisch', 'lösungsmittel', 'limpieza', 'químic', 'quimic', 'detergente', 'temizlik', 'kimyasal', 'deterjan'];
 const DATA_WORDS = ['data', 'daten', 'datos', 'veri'];
-const TRANSFER_WORDS = ['transfer', 'übermitt', 'uebermitt', 'übertrag', 'uebertrag', 'weitergeb', 'weitergab', 'transmit', 'transfier', 'transmisi', 'enviamos', 'envío de', 'aktar', 'gönder', 'paylaş'];
+const TRANSFER_WORDS = ['transfer', 'übermitt', 'uebermitt', 'übertrag', 'uebertrag', 'weitergeb', 'weitergab', 'transmit', 'transfier', 'transmisi', 'enviamos', 'envío de', 'aktar', 'gönder', 'paylaş',
+];
+// Fachpruefung 20.12.2026 (D04): Alltagsverben fuer Weitergabe, aber nur
+// zusammen mit personenbezogenen Daten — "send packaging data to LUCID" ist
+// keine Datenuebermittlung im Sinne des Datenschutzes.
+const PERSONAL_DATA_WORDS = ['customer data', 'client data', 'personal data', 'user data', 'employee data', 'kundendaten', 'personenbezogen', 'nutzerdaten', 'mitarbeiterdaten',
+  'datos de clientes', 'datos de los clientes', 'datos personales', 'datos de usuarios', 'müşteri veri', 'müşterilerimizin veri', 'kişisel veri', 'kullanıcı veri'];
+const SHARE_WORDS = ['send', 'sending', 'share', 'sharing', 'pass on', 'passing on', 'hand over', 'give access', 'provide access', 'senden', 'schicken', 'teilen', 'zugriff', 'weitergeb',
+  'compartir', 'compartimos', 'enviar', 'ceder', 'cesión', 'acceso', 'ilet', 'erişim', 'vermek', 'veriyoruz', 'aktar', 'gönder', 'paylaş', 'transfer'];
 // Fracht: ausdrueckliche Transportwoerter; "Zustellung" nur zusammen mit
 // Ware oder Lager, damit "deliveries" in einer Steuerfrage nichts verschiebt.
 const FREIGHT_WORDS = ['freight', 'truck', 'lorry', 'pallet', 'haulage', 'trucking', 'transport', 'shipping container', 'sea shipment', 'air shipment',
-  'fracht', 'spedition', 'lkw', 'palette', 'flete', 'camión', 'camion', 'palet', 'navlun', 'kamyon', 'tır', 'nakliye', 'taşıma', 'sevkiyat'];
+  'into our warehouse', 'to our warehouse', 'to the warehouse', 'ins lager', 'in unser lager', 'zum lager', 'bis ins lager', 'al almacén', 'a nuestro almacén', 'al almacen', 'depomuza', 'depoya',
+  'fracht', 'spedition', 'lkw', 'palette', 'anliefer', 'transportier', 'flete', 'camión', 'camion', 'palet', 'navlun', 'kamyon', 'tır', 'nakliye', 'taşıma', 'sevkiyat'];
 const DELIVERY_WORDS = ['deliver', 'zustell', 'auslieferung', 'entrega', 'entregar', 'teslim', 'dağıtım'];
 const GOODS_PLACE_WORDS = ['warehouse', 'goods', 'lager', 'ware', 'almacén', 'almacen', 'mercancía', 'mercancia', 'depo', 'ambar', 'mal'];
 // Zollabfertigung auch ohne das Wort "Zoll": Einfuhrpapiere sind Abfertigung.
@@ -143,7 +168,7 @@ const CUSTOMS_DOC_WORDS = ['import document', 'import paper', 'import declaratio
 const TOPICS: Array<{ key: FreeTextTopic; area: DomainSlug; all: string[][]; or?: string[][]; answers?: Record<string, string[]>; answerWhen?: string[] }> = [
   // Zweck vor Form: Kundendaten in ein anderes Land zu uebermitteln ist
   // Datenschutz, auch wenn ein Vertrag geprueft werden soll (D04).
-  { key: 'data_transfer', area: 'data-privacy', all: [DATA_WORDS, TRANSFER_WORDS] },
+  { key: 'data_transfer', area: 'data-privacy', all: [DATA_WORDS, TRANSFER_WORDS], or: [PERSONAL_DATA_WORDS, SHARE_WORDS] },
   { key: 'environmental_claim', area: 'marketing-seo', all: [AD_WORDS, GREEN_WORDS] },
   { key: 'battery_registration', area: 'product-packaging', all: [REGISTER_WORDS, ['batter', 'bater', 'akku', 'pila', 'pil', 'pille', 'pilin', 'akü']] },
   { key: 'weee_registration', area: 'product-packaging', all: [REGISTER_WORDS, ['weee', 'electronic', 'electrical', 'elektro', 'eléctric', 'electric', 'electrónic', 'raee', 'elektronik', 'elektrikli', 'aeee']] },
@@ -153,10 +178,12 @@ const TOPICS: Array<{ key: FreeTextTopic; area: DomainSlug; all: string[][]; or?
   { key: 'chemical_registration', area: 'environment', all: [['reach', 'echa'], ['chemical', 'substance', 'stoff', 'chemikal', 'químic', 'quimic', 'sustancia', 'kimyasal', 'madde', ...REGISTER_WORDS]] },
   { key: 'substance_restrictions', area: 'environment', all: [['ingredient', 'substance', 'inhaltsstoff', 'stoff', 'ingrediente', 'sustancia', 'içerik', 'madde'], ['restrict', 'ban', 'banned', 'allowed', 'permitted', 'limit', 'beschränk', 'beschraenk', 'verbot', 'zulässig', 'zulaessig', 'restricci', 'prohib', 'kısıtla', 'yasak']] },
   { key: 'freight', area: 'logistics-customs', all: [FREIGHT_WORDS], or: [DELIVERY_WORDS, GOODS_PLACE_WORDS], answers: { G01: ['shipping_freight'] } },
-  { key: 'customs_clearance', area: 'logistics-customs', all: [['customs', 'zoll', 'aduana', 'gümrük', ...CUSTOMS_DOC_WORDS]], answers: { G01: ['customs_clearance'] },
+  { key: 'customs_clearance', area: 'logistics-customs', all: [['customs', 'zoll', 'verzoll', 'aduana', 'aduaner', 'aduanal', 'gümrük', ...CUSTOMS_DOC_WORDS]], answers: { G01: ['customs_clearance'] },
     // "customs duties" ist eine andere Leistung (Zoelle, Einreihung): nur bei
     // ausdruecklicher Abfertigung oder Anmeldung vorschlagen.
-    answerWhen: ['clearance', 'clear ', 'cleared', 'declaration', 'declare', 'broker', 'abfertigung', 'anmeldung', 'despacho', 'declaración', 'gümrükleme', 'beyan', ...CUSTOMS_DOC_WORDS] },
+    answerWhen: ['clearance', 'clear ', 'cleared', 'declaration', 'declare', 'broker', 'abfertigung', 'anmeldung', 'despacho', 'declaración', 'gümrükleme', 'beyan', ...CUSTOMS_DOC_WORDS,
+      // Fachpruefung 20.12.2026: Abfertigung auch in Alltagssprache.
+      'customs formalit', 'customs paperwork', 'import paperwork', 'verzoll', 'zollformalit', 'zollpapier', 'trámites aduaner', 'tramites aduaner', 'papeles de importación', 'papeles de aduana', 'gestión aduanera', 'gümrük işlem', 'gümrükten çek', 'ithalat işlem'] },
 ];
 // REACH als Verordnung, nicht "reach customers": nur in Grossbuchstaben
 // oder zusammen mit einem Stoff-Wort (siehe Gruppe oben).
@@ -191,10 +218,11 @@ export function readFreeText(query: string): FreeTextIntent {
   const q = foldQuery(query);
   if (!q) return { area: null, countries: [], service: null, context: [], topics: [], topicAnswers: {} };
   // "US" als Laenderkuerzel nur in Grossbuchstaben: "help us" ist kein Land.
+  const cq = withoutLanguages(q);
   const countries = Object.entries(COUNTRY_WORDS)
     .filter(([code, words]) => (code === 'US'
-      ? hits(q, words.filter((w) => w !== 'us')) || /(^|[^\p{L}\p{N}])US(?![\p{L}\p{N}])/u.test(query)
-      : hits(q, words)))
+      ? hits(cq, words.filter((w) => w !== 'us')) || /(^|[^\p{L}\p{N}])US(?![\p{L}\p{N}])/u.test(query)
+      : hits(cq, words)))
     .map(([code]) => code);
   const closing = (g: string[]) => g === CLOSE_WORDS && CLOSE_SPLIT.test(q);
   const service = SERVICES.find((s) => hits(q, s.words) || (!!s.all && s.all.every((g) => hits(q, g) || closing(g))))?.service ?? null;

@@ -1075,7 +1075,7 @@
       "eyMissing": {
         "vat_registration": "si su empresa está establecida en {{country}} y qué operaciones realiza allí",
         "vat_returns": "su volumen de operaciones en {{country}}, porque determina el periodo de declaración",
-        "sales_tax": "en qué estados de EE. UU. vende y con qué volumen"
+        "vat_registration_known": "qué operaciones sujetas al impuesto realiza en {{country}} y desde cuándo"
       },
       "preview": {
         "title": "Vista de prueba: selección de fuente",
@@ -1092,9 +1092,16 @@
           "tax_not_specific": "Tax & VAT sin una consulta concreta",
           "no_country": "No se ha reconocido ningún país",
           "registry_match": "Recurso al registro de autoridades",
-          "registry_none": "No hay ficha para este tema y país"
+          "registry_none": "No hay ficha para este tema y país",
+          "registry_direct": "Directamente del registro de autoridades",
+          "us_state_missing": "Impuesto sobre las ventas de EE. UU. sin estado: preguntar primero por el estado",
+          "us_state_no_source": "Estado indicado, aún sin fuente verificada"
         }
-      }
+      },
+      "valueNone": "sin umbral: según la guía, el registro no depende de un volumen mínimo de operaciones",
+      "valueNoneSmall": "sin umbral: según la guía, el registro no depende de un volumen mínimo de operaciones; para pequeñas empresas, la guía remite a la exención para pequeñas empresas",
+      "askState": "El umbral de nexo económico del impuesto sobre las ventas de EE. UU. lo fija cada estado. ¿En qué estado vende? La evaluación guiada lo pregunta; hasta entonces no mostramos una cifra general.",
+      "stateNoSource": "El umbral de nexo económico del impuesto sobre las ventas de EE. UU. lo fija cada estado. Todavía no tenemos una fuente verificada para este estado. La evaluación guiada pregunta por los datos que aún faltan."
     }
   }
 }
