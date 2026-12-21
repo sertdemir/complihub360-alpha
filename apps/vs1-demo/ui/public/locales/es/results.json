@@ -1015,7 +1015,8 @@
       "area": "Su pregunta parece referirse a {{area}}. Lo que se aplica depende de sus mercados y de su modelo de negocio.",
       "topicIn": "Su pregunta trata sobre {{topic}} en {{country}}. Lo que se le aplica allí depende de detalles de su empresa y de sus productos, que cubren las siguientes preguntas.",
       "topic": "Su pregunta trata sobre {{topic}}. Lo que se aplica depende de los países afectados y de detalles de su empresa.",
-      "areaIn": "Su pregunta parece referirse a {{area}} en {{country}}. Lo que se le aplica allí depende de su empresa y de lo que necesite exactamente."
+      "areaIn": "Su pregunta parece referirse a {{area}} en {{country}}. Lo que se le aplica allí depende de su empresa y de lo que necesite exactamente.",
+      "topicRoute": "Su pregunta trata sobre {{topic}} desde {{origin}} hacia {{destination}}. Lo que aplica depende de detalles de su empresa y de sus productos, que cubren las siguientes preguntas."
     },
     "next": {
       "serviceIn": "Responda unas preguntas para que podamos buscar Verified Providers que se ocupen de {{service}} en {{country}}.",
@@ -1045,7 +1046,8 @@
       "product_ingredients": "los ingredientes de su producto",
       "freight": "el transporte de mercancías",
       "customs_clearance": "el despacho de aduanas",
-      "data_transfer": "la transferencia de datos personales a otros países"
+      "data_transfer": "la transferencia de datos personales a otros países",
+      "product_safety_docs": "la documentación de seguridad de su producto"
     },
     "topicChip": {
       "battery_registration": "Registro de baterías",
@@ -1057,7 +1059,8 @@
       "product_ingredients": "Ingredientes del producto",
       "freight": "Transporte de mercancías",
       "customs_clearance": "Despacho de aduanas",
-      "data_transfer": "Transferencias internacionales de datos"
+      "data_transfer": "Transferencias internacionales de datos",
+      "product_safety_docs": "Documentación de seguridad del producto"
     },
     "source": {
       "eyIntro": "La EY Worldwide VAT, GST and Sales Tax Guide (edición 03/2026) indica para {{country}}:",
@@ -1105,6 +1108,10 @@
       "valueNoneSmall": "sin umbral: según la guía, el registro no depende de un volumen mínimo de operaciones; para pequeñas empresas, la guía remite a la exención para pequeñas empresas",
       "askState": "El umbral de nexo económico del impuesto sobre las ventas de EE. UU. lo fija cada estado. ¿En qué estado vende? La evaluación guiada lo pregunta; hasta entonces no mostramos una cifra general.",
       "stateNoSource": "El umbral de nexo económico del impuesto sobre las ventas de EE. UU. lo fija cada estado. Todavía no tenemos una fuente verificada para este estado. La evaluación guiada pregunta por los datos que aún faltan."
+    },
+    "role": {
+      "origin": "Origen: {{country}}",
+      "destination": "Destino: {{country}}"
     }
   }
 }

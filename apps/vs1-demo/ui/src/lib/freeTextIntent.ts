@@ -26,7 +26,7 @@ export type FreeTextContext = 'changing_providers';
  *  "import". Ein Thema bestimmt den Bereich und nennt sich in der Antwort. */
 export type FreeTextTopic =
   | 'battery_registration' | 'weee_registration' | 'environmental_claim' | 'safety_data_sheets'
-  | 'chemical_registration' | 'substance_restrictions' | 'product_ingredients' | 'freight' | 'customs_clearance' | 'data_transfer';
+  | 'chemical_registration' | 'substance_restrictions' | 'product_ingredients' | 'product_safety_docs' | 'freight' | 'customs_clearance' | 'data_transfer';
 
 export interface FreeTextService {
   /** Schluessel fuer die Texte (search.answer.service.*). */
@@ -46,7 +46,12 @@ export interface FreeTextIntent {
   topics?: FreeTextTopic[];
   /** Eindeutige Vorschlaege der Themen fuer bestehende Wizard-Felder. */
   topicAnswers?: Record<string, string[]>;
+  /** Rolle eines Landes, wo die Frage sie ausdruecklich nennt ("from the
+   *  US", "nach Frankreich", "ABD'den"): Herkunft oder Ziel. Fehlt sonst. */
+  countryRoles?: Record<string, CountryRole>;
 }
+
+export type CountryRole = 'origin' | 'destination';
 
 /** Was gespeichert wird: die Frage im Wortlaut und das Verstandene. Die
  *  Antwort wird daraus in der Sprache der Ansicht neu gesetzt — dieselben
@@ -165,7 +170,7 @@ const TRANSFER_WORDS = ['transfer', 'übermitt', 'uebermitt', 'übertrag', 'uebe
 // zusammen mit personenbezogenen Daten — "send packaging data to LUCID" ist
 // keine Datenuebermittlung im Sinne des Datenschutzes.
 const PERSONAL_DATA_WORDS = ['customer data', 'client data', 'personal data', 'user data', 'employee data', 'kundendaten', 'personenbezogen', 'nutzerdaten', 'mitarbeiterdaten',
-  'customer details', 'client details', 'personal details', 'customer information', 'customer info', 'client information', 'kundeninformation', 'kundenangaben', 'kundendetails', 'datos de clientes', 'datos de los clientes', 'datos de nuestros clientes', 'datos de mis clientes', 'datos de sus clientes', 'datos del cliente', "customers' data", "customer's data", 'daten unserer kunden', 'daten meiner kunden', 'daten der kunden', 'daten von kunden', 'información de clientes', 'informacion de clientes', 'müşteri bilgi', 'datos personales', 'datos de usuarios', 'müşteri veri', 'müşterilerimizin veri', 'kişisel veri', 'kullanıcı veri'];
+  'customer details', 'client details', 'personal details', 'customer information', 'customer info', 'client information', 'kundeninformation', 'kundenangaben', 'kundendetails', 'datos de clientes', 'datos de los clientes', 'datos de nuestros clientes', 'datos de mis clientes', 'datos de sus clientes', 'datos del cliente', "customers' data", "customer's data", 'daten unserer kunden', 'daten meiner kunden', 'daten der kunden', 'daten von kunden', 'información de clientes', 'informacion de clientes', 'müşteri bilgi', 'müşterilerimizin bilgi', 'müşterilerin bilgi', 'müşterilerimizin kişisel', 'müşteri kişisel', 'datos personales', 'datos de usuarios', 'müşteri veri', 'müşterilerimizin veri', 'kişisel veri', 'kullanıcı veri'];
 const SHARE_WORDS = ['send', 'sending', 'share', 'sharing', 'pass on', 'passing on', 'hand over', 'give access', 'provide access', 'senden', 'schicken', 'teilen', 'zugriff', 'weitergeb',
   'compartir', 'compartimos', 'enviar', 'ceder', 'cesión', 'acceso', 'ilet', 'erişim', 'vermek', 'veriyoruz', 'aktar', 'gönder', 'paylaş', 'transfer'];
 // Verpackungsdaten an LUCID sind EPR, kein Datenschutz (Fachpruefung
@@ -181,6 +186,16 @@ const PRODUCT_WORDS = ['supplement', 'pet food', 'animal feed', 'feed', 'food', 
   'nahrungsergänzung', 'ergänzungsfutter', 'futter', 'lebensmittel', 'kosmetik', 'produkt',
   'suplemento', 'complemento', 'pienso', 'alimento', 'cosmétic', 'cosmetic', 'producto',
   'takviye', 'mama', 'gıda', 'yem', 'kozmetik', 'ürün'];
+// R03 (Fachpruefung 21.12.2026): Sicherheitsunterlagen fuer ein Produkt sind
+// Product Compliance, auch wenn die Frage Import oder Versand erwaehnt. Nicht
+// gemeint: Sozialversicherung, IT- und Datensicherheit, Arbeitsschutz.
+const SAFETY_WORDS = ['safety', 'sicherheit', 'seguridad', 'güvenlik'];
+const SAFETY_DOC_WORDS = ['paperwork', 'document', 'file', 'certificat', 'unterlag', 'dokument', 'nachweis', 'zertifikat',
+  'documentaci', 'documento', 'papeles', 'certificado', 'expediente', 'belge', 'evrak', 'doküman', 'dokümantasyon', 'sertifika'];
+const SAFETY_DOC_COMPOUNDS = ['sicherheitsunterlag', 'sicherheitsdokument', 'sicherheitsnachweis', 'sicherheitszertifikat', 'produktsicherheit'];
+const SAFETY_EXCLUDE_WORDS = ['seguridad social', 'social security', 'sozialversicherung', 'it security', 'it-sicherheit', 'cyber', 'data security', 'datensicherheit',
+  'seguridad de datos', 'seguridad de la información', 'seguridad de la informacion', 'veri güvenli', 'bilgi güvenli', 'workplace safety', 'occupational',
+  'arbeitssicherheit', 'arbeitsschutz', 'seguridad laboral', 'iş güvenli', 'sgk'];
 const ENV_EXPLICIT_WORDS = ['environment', 'umwelt', 'medio ambiente', 'medioambient', 'ambiental', 'çevre', 'reach', 'rohs', 'pops', 'echa'];
 // Fracht: ausdrueckliche Transportwoerter; "Zustellung" nur zusammen mit
 // Ware oder Lager, damit "deliveries" in einer Steuerfrage nichts verschiebt.
@@ -196,7 +211,9 @@ const CUSTOMS_DOC_WORDS = ['import document', 'import paper', 'import declaratio
 const TOPICS: Array<{ key: FreeTextTopic; area: DomainSlug; all: string[][]; or?: string[][]; answers?: Record<string, string[]>; answerWhen?: string[] }> = [
   // Zweck vor Form: Kundendaten in ein anderes Land zu uebermitteln ist
   // Datenschutz, auch wenn ein Vertrag geprueft werden soll (D04).
-  { key: 'data_transfer', area: 'data-privacy', all: [DATA_WORDS, TRANSFER_WORDS], or: [PERSONAL_DATA_WORDS, SHARE_WORDS] },
+  // D04 DE (21.12.2026): "personenbezogene Kundendaten ... uebermitteln" —
+  // personenbezogene Daten mit einem Uebermittlungs- ODER Alltagsverb.
+  { key: 'data_transfer', area: 'data-privacy', all: [DATA_WORDS, TRANSFER_WORDS], or: [PERSONAL_DATA_WORDS, [...SHARE_WORDS, ...TRANSFER_WORDS]] },
   { key: 'environmental_claim', area: 'marketing-seo', all: [AD_WORDS, GREEN_WORDS] },
   { key: 'battery_registration', area: 'product-packaging', all: [REGISTER_WORDS, ['batter', 'bater', 'akku', 'pila', 'pil', 'pille', 'pilin', 'akü']] },
   { key: 'weee_registration', area: 'product-packaging', all: [REGISTER_WORDS, ['weee', 'electronic', 'electrical', 'elektro', 'eléctric', 'electric', 'electrónic', 'raee', 'elektronik', 'elektrikli', 'aeee']] },
@@ -205,6 +222,7 @@ const TOPICS: Array<{ key: FreeTextTopic; area: DomainSlug; all: string[][]; or?
     or: [SAFE_WORDS, HANDLING_DOC_WORDS, CHEMICAL_PRODUCT_WORDS] },
   { key: 'chemical_registration', area: 'environment', all: [['reach', 'echa'], ['chemical', 'substance', 'stoff', 'chemikal', 'químic', 'quimic', 'sustancia', 'kimyasal', 'madde', ...REGISTER_WORDS]] },
   { key: 'product_ingredients', area: 'product-compliance', all: [INGREDIENT_WORDS, PRODUCT_WORDS] },
+  { key: 'product_safety_docs', area: 'product-compliance', all: [SAFETY_WORDS, SAFETY_DOC_WORDS], or: [SAFETY_DOC_COMPOUNDS] },
   { key: 'substance_restrictions', area: 'environment', all: [['ingredient', 'substance', 'inhaltsstoff', 'stoff', 'ingrediente', 'sustancia', 'içerik', 'içeriğ', 'madde'], ['restrict', 'ban', 'banned', 'allowed', 'permitted', 'limit', 'beschränk', 'beschraenk', 'verbot', 'zulässig', 'zulaessig', 'restricci', 'prohib', 'kısıtla', 'yasak']] },
   { key: 'freight', area: 'logistics-customs', all: [FREIGHT_WORDS], or: [DELIVERY_WORDS, GOODS_PLACE_WORDS], answers: { G01: ['shipping_freight'] } },
   { key: 'customs_clearance', area: 'logistics-customs', all: [['customs', 'zoll', 'verzoll', 'einfuhrverzoll', 'ausfuhrverzoll', 'importverzoll', 'aduana', 'aduaner', 'aduanal', 'gümrük', ...CUSTOMS_DOC_WORDS]], answers: { G01: ['customs_clearance'] },
@@ -275,6 +293,7 @@ export function readFreeText(query: string): FreeTextIntent {
   const topics = TOPICS.filter((t) => (t.key === 'chemical_registration'
     ? (REACH_UPPER.test(query) || hits(q, ['echa'])) || (hits(q, ['reach']) && hits(q, t.all[1]))
     : t.key === 'product_ingredients' && hits(q, ENV_EXPLICIT_WORDS) ? false
+    : t.key === 'product_safety_docs' && hits(q, SAFETY_EXCLUDE_WORDS) ? false
     : (t.all.every((g) => hits(q, g)) && !(t.key === 'data_transfer' && hits(q, EPR_WORDS))) || (!!t.or && t.or.every((g) => hits(q, g))))).map((t) => t.key);
   // Nur Themen desselben Bereichs wie das erste zaehlen; ein Thema aus einem
   // anderen Bereich waere geraten.
@@ -290,7 +309,48 @@ export function readFreeText(query: string): FreeTextIntent {
     if (!t.answers || (t.answerWhen && !hits(q, t.answerWhen))) continue;
     for (const [card, values] of Object.entries(t.answers)) topicAnswers[card] = [...new Set([...(topicAnswers[card] ?? []), ...values])];
   }
-  return { area, countries, service, context, topics: shown, topicAnswers };
+  const countryRoles = rolesOf(cq, countries);
+  return { area, countries, service, context, topics: shown, topicAnswers, ...(countryRoles ? { countryRoles } : {}) };
+}
+
+// G05 (Fachpruefung 21.12.2026): Herkunft und Ziel getrennt benennen, aber nur
+// an festen Markern direkt am Land — sonst bleibt das Land ohne Rolle.
+const ARTICLE = '(?:\\s+(?:the|den|dem|der|die|das|el|la|los|las))?';
+const ORIGIN_BEFORE = new RegExp(`(?:^|[^\\p{L}])(?:from|aus|von|desde|procedente de|proveniente de)${ARTICLE}\\s*$`, 'u');
+const DEST_BEFORE = new RegExp(`(?:^|[^\\p{L}])(?:to|into|nach|ins|in die|hacia|a|al|warehouse in|lager in|almacén en|almacen en)${ARTICLE}\\s*$`, 'u');
+// Tuerkische Endungen: -dan/-den = von, -(y)a/-(y)e = nach, -daki depo = Lager dort.
+const TR_ORIGIN_AFTER = /^\p{L}*['’]?(?:dan|den|tan|ten)(?![\p{L}])/u;
+const TR_DEST_AFTER = /^\p{L}*['’](?:ya|ye|a|e)(?![\p{L}])|^\p{L}*['’](?:daki|deki|taki|teki)\s+(?:depo|ambar)/u;
+
+function firstMatch(q: string, words: string[]): { index: number; end: number } | null {
+  let best: { index: number; end: number } | null = null;
+  for (const w of words) {
+    const m = pattern(w).exec(q);
+    if (!m) continue;
+    const index = m.index + m[1].length;
+    if (!best || index < best.index) best = { index, end: index + w.length };
+  }
+  return best;
+}
+
+function rolesOf(cq: string, countries: string[]): Record<string, CountryRole> | undefined {
+  const roles: Record<string, CountryRole> = {};
+  for (const code of countries) {
+    const m = firstMatch(cq, COUNTRY_WORDS[code]);
+    if (!m) continue;
+    const before = cq.slice(0, m.index);
+    const after = cq.slice(m.end);
+    if (ORIGIN_BEFORE.test(before) || TR_ORIGIN_AFTER.test(after)) roles[code] = 'origin';
+    else if (DEST_BEFORE.test(before) || TR_DEST_AFTER.test(after)) roles[code] = 'destination';
+  }
+  // Eine Herkunft und genau ein weiteres Land ohne Marker: das ist das Ziel.
+  const origins = countries.filter((c) => roles[c] === 'origin');
+  const open = countries.filter((c) => !roles[c]);
+  if (origins.length === 1 && open.length === 1 && countries.length === 2) roles[open[0]] = 'destination';
+  // Rollen nur, wenn sie sich nicht widersprechen.
+  const values = Object.values(roles);
+  if (!values.length || values.filter((r) => r === 'origin').length > 1 || values.filter((r) => r === 'destination').length > 1) return undefined;
+  return roles;
 }
 
 /** Bereichslinks unter der Antwort ("View area"): Hat eine Leistung oder ein

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import { WhatYouAsked } from './FreeTextAnswer';
+import { WhatYouAsked, FreeTextUnderstood } from './FreeTextAnswer';
 import { readFreeText } from '../../lib/freeTextIntent';
 
 vi.mock('react-i18next', () => ({
@@ -41,5 +41,16 @@ describe('WhatYouAsked', () => {
     const { topics: _t, topicAnswers: _a, ...old } = readFreeText(question);
     render(<WhatYouAsked record={{ question, intent: old }} />);
     expect(screen.getByText(/freeText\.body\.area /)).toBeInTheDocument();
+  });
+  // G05 (Fachpruefung 21.12.2026): Herkunft und Ziel getrennt beschriftet.
+  it('Route: Satz mit Herkunft und Ziel, Chips mit Rolle', () => {
+    const question = 'Goods from the US go to our warehouse in France. We need customs clearance and delivery.';
+    const intent = readFreeText(question);
+    render(<WhatYouAsked record={{ question, intent }} />);
+    expect(screen.getByText(/freeText\.body\.topicRoute/)).toBeInTheDocument();
+    expect(screen.getByText(/freeText\.next\.area$/)).toBeInTheDocument();
+    render(<FreeTextUnderstood intent={intent} />);
+    expect(screen.getByText('freeText.role.origin')).toBeInTheDocument();
+    expect(screen.getByText('freeText.role.destination')).toBeInTheDocument();
   });
 });

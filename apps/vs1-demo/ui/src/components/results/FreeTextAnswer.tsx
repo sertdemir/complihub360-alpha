@@ -47,7 +47,15 @@ export function useFreeTextAnswer(intent: FreeTextIntent) {
   const takeover = intent.context.includes('changing_providers');
 
   const inCountry = countries.length > 0;
-  const body = service
+  // G05 (Fachpruefung 21.12.2026): Herkunft und Ziel getrennt, wo die Frage
+  // beide ausdruecklich nennt. Ein Land der Unterstuetzung wird nicht geraten.
+  const roles = intent.countryRoles ?? {};
+  const origin = intent.countries.find((c) => roles[c] === 'origin');
+  const destination = intent.countries.find((c) => roles[c] === 'destination');
+  const route = !service && !!topic && !!origin && !!destination;
+  const body = route
+    ? t('freeText.body.topicRoute', { topic, origin: country(origin!), destination: country(destination!) })
+    : service
     ? (inCountry
       ? t(takeover ? 'freeText.body.takeoverIn' : 'freeText.body.serviceIn', { service, country: countryList })
       : t(takeover ? 'freeText.body.takeover' : 'freeText.body.service', { service }))
@@ -56,10 +64,10 @@ export function useFreeTextAnswer(intent: FreeTextIntent) {
       : t(inCountry ? 'freeText.body.areaIn' : 'freeText.body.area', { area, country: countryList });
   const next = service
     ? (inCountry ? t('freeText.next.serviceIn', { service, country: countryList }) : t('freeText.next.service', { service }))
-    : inCountry ? t('freeText.next.areaIn', { country: countryList }) : t('freeText.next.area');
+    : inCountry && !route ? t('freeText.next.areaIn', { country: countryList }) : t('freeText.next.area');
   // "What we understood": Laender, Leistung (sonst Themen, sonst Bereich), Kontext.
   const understood = [
-    ...countries,
+    ...intent.countries.map((c) => (roles[c] ? t(`freeText.role.${roles[c]}`, { country: country(c) }) : country(c))),
     ...(intent.service
       ? [t(`freeText.serviceChip.${intent.service.key}`)]
       : topicKeys.length ? topicKeys.map((k) => t(`freeText.topicChip.${k}`)) : [area]),
