@@ -17,6 +17,12 @@ import { EASE_OUT, HeroRise, HeroTitle } from '../home/HeroMotion';
 // quotes them, it does not write new ones. Any interaction (hover, focus, a
 // dot, an arrow, a swipe) stops the rotation for good.
 // prefers-reduced-motion: no rotation, no progress line, manual only.
+//
+// Desktop from desktop-m (request 2026-12-21): the card gives way to a room.
+// The AI is the gold trail — never a face, never a person — and what it says
+// stands around it as speech bubbles on a ring that runs into the depth. The
+// promise in front is sharp and large, the others wait further back. With each
+// change the trail flies one orbit and comes to rest at the bubble it speaks.
 
 const ROTATE_MS = 4000;
 const SWIPE_PX = 60;
@@ -72,7 +78,7 @@ export function TrustHero() {
 
           {count > 0 && (
             <motion.div
-              className="w-full shrink-0 desktop-s:w-[440px]"
+              className="w-full shrink-0 desktop-s:w-[440px] desktop-m:w-[560px]"
               initial={reduced ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4, duration: 0.6, ease: EASE_OUT }}
@@ -83,13 +89,15 @@ export function TrustHero() {
                 onMouseEnter={stop}
                 onFocusCapture={stop}
               >
+                <TrustRoom promises={promises} index={index} reduced={reduced} running={running} counter={counter} />
+
                 <motion.div
                   drag={reduced ? false : 'x'}
                   dragConstraints={{ left: 0, right: 0 }}
                   dragElastic={0.18}
                   onDragStart={stop}
                   onDragEnd={onDragEnd}
-                  className="relative overflow-hidden rounded-xl bg-surface shadow-[0_40px_90px_-30px_rgba(2,22,17,0.4)] dark:bg-surface-secondary"
+                  className="relative overflow-hidden rounded-xl bg-surface shadow-[0_40px_90px_-30px_rgba(2,22,17,0.4)] desktop-m:hidden dark:bg-surface-secondary"
                 >
                   <div className="flex items-center justify-between gap-4 border-b border-stroke-subtle px-6 py-4">
                     <span className="min-w-0 truncate text-body-3xs font-bold uppercase tracking-[0.14em] text-fg-tertiary">
@@ -182,5 +190,152 @@ export function TrustHero() {
         </div>
       </Container>
     </section>
+  );
+}
+
+// ─── Desktop: the trail and its bubbles ──────────────────────────────────────
+
+const RING_X = 250;
+const RING_Y = 84;
+const BUBBLE_W = 300;
+const ORBIT_MID = 215;
+const ORBIT = 'M130 366.6 A300 175 0 1 1 430 63.4 A300 175 0 1 1 130 366.6';
+const ORBIT_S = 1.5;
+const SWEEP_EASE = [0.65, 0, 0.35, 1] as const;
+const GOLD = 'rgb(var(--color-bg-accent))';
+// Tapered tail: four strokes that end at the same head, each shorter and wider.
+const TAIL = [
+  { len: 0.34, width: 2, opacity: 0.2 },
+  { len: 0.24, width: 3.5, opacity: 0.38 },
+  { len: 0.14, width: 5.5, opacity: 0.62 },
+  { len: 0.06, width: 8, opacity: 1 },
+];
+
+// The orbit is drawn twice: its far half behind the bubbles, its near half in
+// front of them. That split is what puts the bubbles inside the ring.
+function Trail({ half, index, reduced }: { half: 'far' | 'near'; index: number; reduced: boolean }) {
+  const id = `trust-trail-${half}`;
+  return (
+    <svg
+      viewBox="0 0 560 420"
+      className={`pointer-events-none absolute inset-0 h-full w-full overflow-visible ${half === 'near' ? 'z-[15]' : ''}`}
+      aria-hidden
+      fill="none"
+    >
+      <defs>
+        <clipPath id={id}>
+          <rect x="-200" y={half === 'far' ? -200 : ORBIT_MID} width="960" height={half === 'far' ? ORBIT_MID + 200 : 400} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${id})`}>
+        <path d={ORBIT} stroke={GOLD} strokeOpacity={0.28} strokeWidth={1} strokeDasharray="2 6" />
+        {TAIL.map((seg) => (
+          <motion.path
+            key={`${seg.len}-${index}`}
+            d={ORBIT}
+            pathLength={1}
+            stroke={GOLD}
+            strokeOpacity={seg.opacity}
+            strokeWidth={seg.width}
+            strokeLinecap="round"
+            strokeDasharray={`${seg.len} ${1 - seg.len}`}
+            initial={reduced ? false : { strokeDashoffset: seg.len }}
+            animate={{ strokeDashoffset: seg.len - 1 }}
+            transition={{ duration: ORBIT_S, ease: SWEEP_EASE }}
+          />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+function TrustRoom({
+  promises,
+  index,
+  reduced,
+  running,
+  counter,
+}: {
+  promises: string[];
+  index: number;
+  reduced: boolean;
+  running: boolean;
+  counter: (n: number) => string;
+}) {
+  const n = promises.length;
+  return (
+    <div className="relative hidden h-[420px] w-[560px] desktop-m:block">
+      <Trail half="far" index={index} reduced={reduced} />
+      <Trail half="near" index={index} reduced={reduced} />
+
+      {promises.map((p, i) => {
+        const k = (((i - index) % n) + n) % n;
+        const theta = (k / n) * Math.PI * 2;
+        const depth = Math.sqrt((1 - Math.cos(theta)) / 2);
+        const active = k === 0;
+        return (
+          <motion.div
+            key={i}
+            aria-hidden={!active}
+            className="absolute left-1/2 top-[40%]"
+            style={{ width: BUBBLE_W, marginLeft: -BUBBLE_W / 2, zIndex: Math.round((1 - depth) * 10) }}
+            initial={false}
+            animate={{
+              x: RING_X * Math.sin(theta),
+              y: `calc(-50% + ${(RING_Y * Math.cos(theta)).toFixed(1)}px)`,
+              scale: 1 - 0.56 * depth,
+              opacity: 1 - 0.72 * depth,
+              filter: `blur(${(3.2 * depth).toFixed(2)}px)`,
+            }}
+            transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 70, damping: 17, mass: 1 }}
+          >
+            <motion.div
+              animate={reduced ? undefined : { y: [0, -7, 0] }}
+              transition={{ duration: 5 + i * 0.45, repeat: Infinity, ease: 'easeInOut' }}
+              className="relative rounded-[1.375rem] bg-surface px-6 pb-6 pt-5 shadow-[0_34px_70px_-28px_rgba(2,22,17,0.45)] dark:bg-surface-secondary"
+            >
+              <span className="block text-body-3xs font-bold uppercase tracking-[0.14em] text-fg-accent-emphasis">
+                {counter(i + 1)}
+              </span>
+              <p
+                role={active ? 'group' : undefined}
+                aria-roledescription={active ? 'slide' : undefined}
+                aria-live={active && !running ? 'polite' : undefined}
+                className="mt-2 font-title text-[1.1875rem] leading-[1.3] tracking-tight text-fg"
+              >
+                {p}
+              </p>
+              {/* the bubble's tail points at the trail's resting place */}
+              <motion.span
+                aria-hidden
+                className="absolute -bottom-2 left-7 h-5 w-5 rotate-45 rounded-[4px] bg-surface dark:bg-surface-secondary"
+                initial={false}
+                animate={{ opacity: active ? 1 : 0 }}
+                transition={{ duration: reduced ? 0 : 0.3 }}
+              />
+            </motion.div>
+          </motion.div>
+        );
+      })}
+
+      {/* the head of the trail */}
+      <motion.span
+        key={`head-${index}`}
+        aria-hidden
+        className="absolute left-0 top-0 z-20 block h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-accent shadow-[0_0_18px_4px_rgba(212,175,55,0.55)]"
+        style={{ offsetPath: `path('${ORBIT}')`, offsetRotate: '0deg' }}
+        initial={reduced ? false : { offsetDistance: '0%' }}
+        animate={{ offsetDistance: '100%' }}
+        transition={{ duration: ORBIT_S, ease: SWEEP_EASE }}
+      >
+        {!reduced && (
+          <motion.span
+            className="absolute inset-0 rounded-full bg-brand-accent"
+            animate={{ scale: [1, 2.4, 1], opacity: [0.5, 0, 0.5] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut', delay: ORBIT_S }}
+          />
+        )}
+      </motion.span>
+    </div>
   );
 }
