@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Award, CheckCircle2, Clock, FileText, Link2, Mail, TrendingDown, TrendingUp } from 'lucide-react';
 import { Button } from '../components/ui/Button';
+import { HeroRise, HeroTitle } from '../components/home/HeroMotion';
 import { Container } from '../components/ui/Container';
 import { SiteFooter } from '../components/home';
-import { SectionEyebrow, GoldWord, Reveal, Stagger, StaggerItem } from '../components/providers/SectionHeading';
+import { SectionEyebrow, Reveal, Stagger, StaggerItem } from '../components/providers/SectionHeading';
 
 // ─── /platform · Die Partnerseite ────────────────────────────────────────────
 // Rebuilt 2026-08-28 (canvas "Partnerseite": P1 A, P2 A, P3 C, P4 C without a
@@ -77,15 +78,17 @@ export function PlatformPage() {
             Zahlen, die ein Partner als Erstes wissen will. */}
         <section className="flex flex-col justify-center bg-gradient-stage pb-24 pt-32 lg:min-h-[38.3125rem] lg:pb-28 lg:pt-40">
           <Container size="xl">
-            <Reveal className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
-              <SectionEyebrow tone="brand">{t('platform.hero.eyebrow')}</SectionEyebrow>
+            <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
+              <HeroRise>
+                <SectionEyebrow tone="brand">{t('platform.hero.eyebrow')}</SectionEyebrow>
+              </HeroRise>
               <h1 className="font-title text-[2.25rem] leading-tight tracking-tight text-fg lg:text-[3rem]">
-                {t('platform.hero.titlePre')}
-                <GoldWord>{t('platform.hero.titleGold')}</GoldWord>
-                {t('platform.hero.titlePost')}
+                <HeroTitle pre={t('platform.hero.titlePre')} gold={t('platform.hero.titleGold')} post={t('platform.hero.titlePost')} />
               </h1>
-              <p className="text-body-lg leading-relaxed text-fg-secondary">{t('platform.hero.lead')}</p>
-            </Reveal>
+              <HeroRise delay={0.5}>
+                <p className="text-body-lg leading-relaxed text-fg-secondary">{t('platform.hero.lead')}</p>
+              </HeroRise>
+            </div>
           </Container>
         </section>
 
