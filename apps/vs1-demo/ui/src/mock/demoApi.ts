@@ -1852,7 +1852,7 @@ export function route(method: string, path: string, body: Record<string, unknown
   if (p[0] === 'me' && p[1] === 'saved-providers' && p[2] && method === 'PUT') return saveProvider(p[2], body);
   if (p[0] === 'me' && p[1] === 'saved-providers' && p[2] && method === 'DELETE') return forgetProvider(p[2]);
   // Admin-Cockpit (06.12.2026): Bereiche, Audit, Ausgaben — mock/adminCockpitDemo.ts.
-  if (p[0] === 'admin' && ['areas', 'audit', 'operating-costs'].includes(p[1] ?? '')) {
+  if (p[0] === 'admin' && ['areas', 'audit', 'operating-costs', 'readiness'].includes(p[1] ?? '')) {
     if (role !== 'admin') return { __status: 403, errorCode: 'FORBIDDEN', message: 'Admin only' };
     const r = adminCockpitRoute(method, p, body, query);
     if (r !== undefined) return r;

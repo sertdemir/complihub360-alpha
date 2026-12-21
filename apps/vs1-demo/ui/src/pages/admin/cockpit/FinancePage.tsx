@@ -10,7 +10,7 @@ import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
 import { Table, THead, TBody, TR, TH, TD } from '../../../components/ui/Table';
-import { AreaPage, BarChart, Empty, Kpi, Legend, MissingNote, Panel, fmtDate, fmtMoney, monthLabel, type T } from './kit';
+import { AreaPage, BarChart, Empty, Kpi, Legend, MissingNote, Panel, Ring, budgetTone, fmtDate, fmtMoney, fmtPct, monthLabel, useArea, type T } from './kit';
 import { useCockpitStrings, type CockpitStrings, type Lang } from './strings';
 
 // ─── Umsatz & Finanzen (Variante 1a) ─────────────────────────────────────────
@@ -64,10 +64,11 @@ function Finance({ d, t, lang, reload }: { d: FinanceArea; t: T; lang: Lang; rel
           ]} />
         }>
           {d.revenue.leadFees || d.revenue.partnerSubscriptions
-            ? <BarChart labels={d.months.map((m) => monthLabel(m, lang))} stacks={stacks} colors={STREAM_COLORS} format={(v) => fmtMoney(v, lang)} />
+            ? <BarChart labels={d.months.map((m) => monthLabel(m, lang))} stacks={stacks} colors={STREAM_COLORS} height={260} format={(v) => fmtMoney(v, lang)} />
             : <Empty>—</Empty>}
         </Panel>
         <div className="space-y-4">
+          <LlmBudget t={t} lang={lang} />
           <MissingNote t={t} label={t('streamMonitoring')} reason={`${missing('monitoring_revenue')}${d.subscriptions?.monitoringActive != null ? ` (${d.subscriptions.monitoringActive} ${t('monitoringSubs')})` : ''}`} />
           <MissingNote t={t} label={t('streamAffiliate')} reason={missing('affiliate')} />
         </div>
@@ -94,6 +95,39 @@ function Finance({ d, t, lang, reload }: { d: FinanceArea; t: T; lang: Lang; rel
         </Panel>
       </div>
     </div>
+  );
+}
+
+/**
+ * LLM-Budget: dieselbe Quelle wie auf Privacy & AI (Bereich `privacy`), damit
+ * beide Seiten nie verschiedene Zahlen zeigen. Fällt sie aus, bleibt der Rest
+ * der Finanzseite stehen. Ohne Preis oder Budget steht der Grund, keine 0.
+ */
+function LlmBudget({ t, lang }: { t: T; lang: Lang }) {
+  const { res, loading } = useArea('privacy');
+  const u = res?.data.usage;
+  const cost = u?.priced ? u.monthCostCents : null;
+  const budget = u?.budgetCents ?? null;
+  const use = cost !== null && budget ? cost / budget : null;
+  const reason = !u ? t('usageUnreadable') : cost === null ? t('notPriced') : t('noBudget');
+  return (
+    <Panel title={t('llmBudget')}>
+      {!res && loading ? <Empty>{t('loading')}</Empty> : use === null || cost === null || budget === null ? (
+        <>
+          <p className="font-sans text-[22px] font-semibold tabular-nums text-fg">{fmtMoney(cost, lang)}</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-fg-secondary">{reason}</p>
+        </>
+      ) : (
+        <div className="flex items-center gap-4">
+          <Ring value={use} label={fmtPct(use, lang)} tone={budgetTone(use)} />
+          <div className="min-w-0 text-[12px] leading-relaxed text-fg-secondary">
+            <p className="font-sans text-[15px] font-semibold tabular-nums text-fg">{fmtMoney(cost, lang)} / {fmtMoney(budget, lang)}</p>
+            <p>{cost > budget ? t('budgetOver', { amount: fmtMoney(cost - budget, lang) }) : t('budgetFree', { amount: fmtMoney(budget - cost, lang) })}</p>
+            <p className="text-fg-tertiary">{t('budgetEstimate')}</p>
+          </div>
+        </div>
+      )}
+    </Panel>
   );
 }
 

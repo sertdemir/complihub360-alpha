@@ -69,6 +69,7 @@ const de = {
   schema: 'Datenbank-Schema', schema_current: 'aktuell', schema_behind: '{n} Migration(en) fehlen', schema_unknown: 'unbekannt',
   build: 'Build', env: 'Umgebung', commit: 'Commit', errors7: 'Fehlerereignisse (7 Tage)', noErrors: 'Keine Fehlerereignisse.',
   uptime: 'Uptime', ci: 'CI',
+  checkNow: 'Jetzt prüfen', checking: 'Prüft …', checkDone: 'Prüfung abgeschlossen.', checkFailed: 'Die Prüfung ist nicht durchgelaufen. Die Werte unten sind der letzte bekannte Stand.',
   s_ok: 'ok', s_degraded: 'eingeschränkt', s_down: 'ausgefallen', s_not_configured: 'nicht eingerichtet', s_misconfigured: 'falsch eingerichtet',
   d_database: 'Datenbank', d_stripe: 'Stripe', d_mail: 'Mail', d_calendar: 'Kalender', d_calendar_grants: 'Kalenderfreigaben', d_llm: 'Sprachmodell',
   // Privacy
@@ -76,11 +77,15 @@ const de = {
   aiRequests: 'AI-Anfragen', redacted: 'davon geschwärzt', reveals: 'Kontaktfreigaben', retention: 'Aufbewahrung gelöscht', consents: 'AI-Einwilligungen',
   aiPerDay: 'AI-Anfragen je Tag', tokenCost: 'Token und Kosten (Schätzung)', model: 'Modell', calls: 'Aufrufe', tokensIn: 'Token rein', tokensOut: 'Token raus', cost: 'Kosten',
   monthCost: 'Kosten im Monat', budget: 'Budget', notPriced: 'Ohne Preise (LLM_PRICE_EUR_PER_MTOK_IN/OUT) keine Kostenschätzung.',
-  unmetered: '{n} Aufrufe ohne Token-Angabe des Anbieters.', uploadGate: 'Upload-Gate', noUsage: 'Noch keine Modellaufrufe protokolliert.',
+  unmetered: '{n} Aufrufe ohne Token-Angabe des Anbieters.',
+  llmBudget: 'LLM-Budget', budgetFree: '{amount} frei bis Monatsende', budgetOver: '{amount} über dem Budget', budgetEstimate: 'Schätzung aus Aufrufen und Preisliste.', noBudget: 'Kein Monatsbudget hinterlegt (LLM_MONTHLY_BUDGET_EUR).', usageUnreadable: 'Der Verbrauch ist gerade nicht lesbar.',
+  dataPath: 'Weg der Daten', dp_upload: 'Upload', dp_upload_sub: 'Rohdaten bleiben im Raw Vault', dp_redact: 'Schwärzung', dp_redact_sub: 'Feste Regeln, keine AI', dp_vault: 'Sanitized Vault', dp_vault_sub: 'Nur die geschwärzte Fassung', dp_ai: 'AI-Endpunkt', dp_ai_sub: 'Bekommt nie Rohdaten', uploadGate: 'Upload-Gate', noUsage: 'Noch keine Modellaufrufe protokolliert.',
   // Audit
   auditTitle: 'Audit', auditSub: 'Das Betriebsprotokoll. Nur freigegebene Felder — keine Mailadressen, keine Freitexte.',
   search: 'Ereignistyp suchen', from: 'Von', to: 'Bis', exportCsv: 'CSV exportieren', more: 'Weitere laden', time: 'Zeit', area: 'Bereich', event: 'Ereignis', object: 'Objekt', correlation: 'Correlation-ID',
   noEvents: 'Keine Ereignisse für diese Suche.',
+  allAreas: 'Alle', noEventsArea: 'In den geladenen Zeilen gibt es keine Ereignisse aus diesem Bereich.', filterScope: 'Der Bereichsfilter gilt für die {n} geladenen Zeilen.',
+  details: 'Details', pickEvent: 'Wähle ein Ereignis, um alle freigegebenen Felder zu sehen.', copy: 'Kopieren', copied: 'Kopiert', copyFailed: 'Kopieren nicht möglich. Bitte markieren und von Hand kopieren.',
   a_money: 'Geld', a_leads: 'Leads', a_provider: 'Anbieter', a_ai: 'AI & Privacy', a_system: 'System', a_booking: 'Termine', a_other: 'Sonstiges',
 };
 
@@ -141,16 +146,21 @@ const en: CockpitStrings = {
   schema: 'Database schema', schema_current: 'current', schema_behind: '{n} migration(s) missing', schema_unknown: 'unknown',
   build: 'Build', env: 'Environment', commit: 'Commit', errors7: 'Error events (7 days)', noErrors: 'No error events.',
   uptime: 'Uptime', ci: 'CI',
+  checkNow: 'Check now', checking: 'Checking …', checkDone: 'Check finished.', checkFailed: 'The check did not complete. The values below are the last known state.',
   s_ok: 'ok', s_degraded: 'degraded', s_down: 'down', s_not_configured: 'not configured', s_misconfigured: 'misconfigured',
   d_database: 'Database', d_stripe: 'Stripe', d_mail: 'Mail', d_calendar: 'Calendar', d_calendar_grants: 'Calendar grants', d_llm: 'Language model',
   privacyTitle: 'Privacy & AI', privacySub: 'Boundary crossings, AI use and what it costs.',
   aiRequests: 'AI requests', redacted: 'of which redacted', reveals: 'Contact releases', retention: 'Retention deletions', consents: 'AI consents',
   aiPerDay: 'AI requests per day', tokenCost: 'Tokens and cost (estimate)', model: 'Model', calls: 'Calls', tokensIn: 'Tokens in', tokensOut: 'Tokens out', cost: 'Cost',
   monthCost: 'Cost this month', budget: 'Budget', notPriced: 'Without prices (LLM_PRICE_EUR_PER_MTOK_IN/OUT) there is no cost estimate.',
-  unmetered: '{n} calls without a token count from the provider.', uploadGate: 'Upload gate', noUsage: 'No model calls logged yet.',
+  unmetered: '{n} calls without a token count from the provider.',
+  llmBudget: 'LLM budget', budgetFree: '{amount} left until the end of the month', budgetOver: '{amount} over budget', budgetEstimate: 'Estimate from calls and price list.', noBudget: 'No monthly budget set (LLM_MONTHLY_BUDGET_EUR).', usageUnreadable: 'Usage cannot be read right now.',
+  dataPath: 'Path of the data', dp_upload: 'Upload', dp_upload_sub: 'Raw data stays in the raw vault', dp_redact: 'Redaction', dp_redact_sub: 'Fixed rules, no AI', dp_vault: 'Sanitized vault', dp_vault_sub: 'Redacted version only', dp_ai: 'AI endpoint', dp_ai_sub: 'Never receives raw data', uploadGate: 'Upload gate', noUsage: 'No model calls logged yet.',
   auditTitle: 'Audit', auditSub: 'The operations log. Approved fields only — no email addresses, no free text.',
   search: 'Search event type', from: 'From', to: 'To', exportCsv: 'Export CSV', more: 'Load more', time: 'Time', area: 'Area', event: 'Event', object: 'Object', correlation: 'Correlation ID',
   noEvents: 'No events for this search.',
+  allAreas: 'All', noEventsArea: 'The loaded rows contain no events from this area.', filterScope: 'The area filter applies to the {n} loaded rows.',
+  details: 'Details', pickEvent: 'Pick an event to see all approved fields.', copy: 'Copy', copied: 'Copied', copyFailed: 'Copying is not possible. Please select and copy by hand.',
   a_money: 'Money', a_leads: 'Leads', a_provider: 'Provider', a_ai: 'AI & privacy', a_system: 'System', a_booking: 'Appointments', a_other: 'Other',
 };
 
