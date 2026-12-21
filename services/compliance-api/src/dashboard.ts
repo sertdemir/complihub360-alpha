@@ -1,10 +1,8 @@
 import type { ServerResponse } from 'http';
-import {
-    generateRelevantSubdomains, isKnownCountry, ComplianceDomain,
-    type CountryCode, type IndustryType, businessModelFromAnswers, type EnrichedSubdomain,
-} from '@complihub/compliance-engine';
+import { ComplianceDomain, assessmentOf, vatChecksFor, type CountryCode, type EnrichedSubdomain } from '@complihub/compliance-engine';
 import { structuredLog } from '@complihub360/types';
 import { supabaseApi } from './supabase.js';
+import { riskRowPlan, riskRows, onAnswersBasis } from './riskRows.js';
 
 // ─── Kennzahlen des Arbeitsbereichs ──────────────────────────────────────────
 // Das Dashboard zeigte bis 2026-08-30 fest verdrahtete Zahlen — 3 Anfragen,
@@ -64,41 +62,60 @@ interface SessionRow {
     answers: Record<string, unknown> | null;
 }
 
-/** Die Pflichten EINER Sitzung, so wie die Ergebnisseite sie auch rechnet:
- *  dieselbe Engine, dieselben Eingaben. Faellt die Engine ueber ein
- *  unbekanntes Land, bleibt die Liste leer statt den Aufruf zu sprengen. */
-/** Die Laender einer Sitzung: Heimatland plus Zielmaerkte, ohne Doppel —
- *  dieselbe Liste, fuer die die Engine rechnet. */
-export function marketsForSession(row: SessionRow): CountryCode[] {
+/** Antworten, Heimatland und Bereiche einer Sitzung in der Form, in der die
+ *  Ergebnisseite sie an die Suche schickt. Aeltere Sitzungen tragen Maerkte
+ *  und Bereiche nur in den Spalten der Zeile; die Antworten gewinnen, wo sie
+ *  etwas sagen. Kein stilles 'DE': ohne Land gibt es keine Zeilen. */
+function scopeOfSession(row: SessionRow) {
     const answers = (row.answers ?? {}) as Record<string, unknown>;
-    const markets = Array.isArray(row.markets) && row.markets.length
-        ? row.markets
-        : (Array.isArray(answers.markets) ? (answers.markets as string[]) : []);
-    return [...new Set([row.country || answers.country || 'DE', ...markets])]
-        .filter((c): c is CountryCode => isKnownCountry(String(c)));
+    const markets = Array.isArray(answers.markets) && answers.markets.length ? answers.markets : (row.markets ?? []);
+    const slugs = (Array.isArray(answers.categories) && answers.categories.length
+        ? answers.categories
+        : (Array.isArray(row.categories) ? row.categories : [])) as string[];
+    const focusDomains = focusDomainsFor(slugs);
+    return { structured: { ...answers, markets }, country: answers.country || row.country || undefined, focusDomains };
 }
 
+/** Die Laender einer Sitzung, so wie die Ergebnisseite sie auswertet: heutige
+ *  und geplante Maerkte der Pruefung, dazu der Sitz. */
+export function marketsForSession(row: SessionRow): CountryCode[] {
+    const plan = riskRowPlan(scopeOfSession(row));
+    return [...new Set([...plan.engineCountries, ...plan.seatCountries])];
+}
+
+/** Die Pflichten EINER Sitzung: dieselbe Rechnung wie die Ergebnisseite
+ *  (riskRows.ts), nicht eine zweite. Bis 14.12.2026 rechnete das Dashboard mit
+ *  einer aelteren Eingabe und zeigte fuer dieselbe Bewertung andere Maerkte und
+ *  eine andere Zahl als das Detail. Scheitert die Engine, bleibt die Liste
+ *  leer statt den Aufruf zu sprengen. */
 export function obligationsForSession(row: SessionRow): EnrichedSubdomain[] {
-    const answers = (row.answers ?? {}) as Record<string, unknown>;
-    const countries = marketsForSession(row);
-    if (!countries.length) return [];
-
-    const slugs = (Array.isArray(row.categories) && row.categories.length
-        ? row.categories
-        : (Array.isArray(answers.categories) ? (answers.categories as string[]) : [])) as string[];
-    const focusDomains = focusDomainsFor(slugs);
-
+    const scope = scopeOfSession(row);
     try {
-        return generateRelevantSubdomains({
-            countries,
-            industry: answers.industry as IndustryType,
-            businessModel: businessModelFromAnswers(answers),
-            focusDomains,
-        });
+        return onAnswersBasis(riskRows(riskRowPlan(scope), scope), scope.focusDomains).rows;
     } catch {
-        // Fehlendes Laenderprofil ist kein Fehler des Nutzers.
         return [];
     }
+}
+
+/** Die Pruefzeilen aus Lager- und VAT-Regeln einer Sitzung — nur freigegebene
+ *  Regeln, nie Entwuerfe. Die Ergebnisseite fuehrt sie als eigene Zeilen neben
+ *  den Pflichten; ohne sie zeigte die Liste fuer denselben Fall eine Zeile
+ *  weniger als das Detail (Befund der Fachpruefung, 15.12.2026: 26 gegen 27).
+ *  Sie haben keinen Arbeitsstand und zaehlen deshalb immer als offen. */
+export function checkRowsForSession(row: SessionRow): Array<{ priority: string }> {
+    const scope = scopeOfSession(row);
+    const input = { markets: scope.structured.markets, country: scope.country, details: (scope.structured as Record<string, unknown>).details };
+    try {
+        const storage = (assessmentOf(input as never).storage.locations ?? []).flatMap((l) => l.checks ?? []);
+        return [...storage, ...vatChecksFor(input as never)].map((c) => ({ priority: String(c.priority ?? 'low') }));
+    } catch {
+        return [];
+    }
+}
+
+/** Heute, geplant oder beides je ausgewertetem Land — wie die Ergebnisseite. */
+export function marketPhaseForSession(row: SessionRow): Record<string, 'current' | 'planned' | 'both'> {
+    return riskRowPlan(scopeOfSession(row)).marketPhase;
 }
 
 type Erledigt = Record<string, Set<string>>;   // session_id → obligation_ids
@@ -152,6 +169,7 @@ export async function handleDashboard(
             const alle = obligationsForSession(s);
             const fertig = status[s.id] ?? new Set<string>();
             const rest = alle.filter((o) => !fertig.has(o.id));
+            const pruefzeilen = checkRowsForSession(s);
             let hoechste: string | null = null;
             // Je Sitzung die offenen Pflichten nach Stufe (Dashboard S2/S3:
             // ein Kaestchen je Pflicht, nach Risiko gefaerbt).
@@ -173,15 +191,25 @@ export async function handleDashboard(
                     if (schwer) byMarketHigh[String(m)] = (byMarketHigh[String(m)] ?? 0) + 1;
                 }
             }
+            // Pruefzeilen zaehlen in der Summe und nach Stufe mit, damit die
+            // Kennzahlen oben dieselbe Menge beschreiben wie die Kacheln.
+            for (const c of pruefzeilen) {
+                offen += 1;
+                const sev = c.priority in RANG ? c.priority : 'low';
+                bySeverity[sev] = (bySeverity[sev] ?? 0) + 1;
+                stufen[sev] = (stufen[sev] ?? 0) + 1;
+                if (hoechste === null || RANG[sev] > RANG[hoechste]) hoechste = sev;
+            }
             return {
                 id: s.id,
                 label: s.label,
                 country: s.country,
                 markets: marketsForSession(s),
+                market_phase: marketPhaseForSession(s),
                 categories: s.categories ?? [],
-                open: rest.length,
+                open: rest.length + pruefzeilen.length,
                 by_severity: stufen,
-                total: alle.length,
+                total: alle.length + pruefzeilen.length,
                 severity: hoechste,
                 created_at: s.created_at,
                 updated_at: s.updated_at ?? s.created_at,

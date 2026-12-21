@@ -1,12 +1,16 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Search, ArrowRight, BookOpen } from 'lucide-react';
 import { Logo } from '../components/ui/Logo';
 import { Button } from '../components/ui/Button';
 import { DOMAINS } from '../lib/domains';
-import { areasForQuery } from '../lib/searchAreas';
 import { COVERAGE_COUNTS } from '../lib/coverage';
+import { isUnderstood, linkedAreas, readFreeText, type FreeTextRecord } from '../lib/freeTextIntent';
+import { FreeTextAnswerText, FreeTextUnderstood, useFreeTextAnswer } from '../components/results/FreeTextAnswer';
+import { SourcedAnswer } from '../components/results/SourcedAnswer';
+import { isTestAccount, rulePreviewEnabled } from '../lib/rulePreview';
+import { useAuthStore } from '../store/useAuthStore';
 
 // ─── /search · die ehrliche Bruecke (Beta-Plan Mi 14.10.) ────────────────────
 // Canvas „Suche als ehrliche Brücke", Wahl 10.10.2026: A1 · B3 · C2 · D2;
@@ -41,7 +45,24 @@ export function SearchResultPage() {
   const startGuided = () => navigate(`/${locale}/wizard`);
   // Ohne Frage gibt es keine Frage-Ueberschrift; dann ist der Hinweis die h1.
   const HintTitle = initialQuery ? 'h2' : 'h1';
-  const areas = areasForQuery(initialQuery).map((slug) => DOMAINS.find((d) => d.slug === slug)!).filter(Boolean);
+  // Antwortseite (Auftrag der Fachpruefung, 18.12.2026): Wird die Frage sicher
+  // verstanden (mindestens der Bereich), gibt es zuerst eine kurze Orientierung
+  // und den passenden naechsten Schritt. Sonst bleibt die ehrliche Bruecke —
+  // ohne geratene Angaben.
+  const intent = readFreeText(initialQuery);
+  const areas = linkedAreas(initialQuery, intent).map((slug) => DOMAINS.find((d) => d.slug === slug)!).filter(Boolean);
+  const understood = !!initialQuery.trim() && isUnderstood(intent);
+  const answer = useFreeTextAnswer(intent);
+  // Antwort mit Fundstelle (EY-Tabelle, Behoerdenverzeichnis): von der
+  // Fachpruefung fuer Beta freigegeben, aber unveroeffentlicht — nur in der
+  // Testansicht mit gekennzeichnetem Testkonto (lib/rulePreview.ts).
+  const user = useAuthStore((s) => s.user);
+  const sourcePreview = rulePreviewEnabled() && isTestAccount(user);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const startFromQuestion = () => {
+    const freeText: FreeTextRecord = { question: initialQuery.trim(), intent };
+    navigate(`/${locale}/wizard`, { state: { freeText } });
+  };
 
   return (
     <div className="min-h-screen bg-surface text-fg">
@@ -63,6 +84,7 @@ export function SearchResultPage() {
         >
           <Search size={18} className="ml-2 shrink-0 text-fg-tertiary" />
           <input
+            ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('search.placeholder')}
@@ -79,6 +101,30 @@ export function SearchResultPage() {
           </h1>
         )}
 
+        {understood ? (
+          <section className="mt-6 rounded-xl border border-brand/40 bg-brand-light/40 px-6 py-6" data-testid="free-text-answer">
+            {sourcePreview ? <SourcedAnswer intent={intent} query={initialQuery} /> : <FreeTextAnswerText intent={intent} />}
+            <div className="mt-5">
+              <FreeTextUnderstood intent={intent} />
+            </div>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Button size="lg" onClick={startFromQuestion}>
+                {answer.cta} <ArrowRight size={16} />
+              </Button>
+              <Button size="lg" variant="outline" onClick={() => inputRef.current?.focus()}>
+                {t('freeText.edit')}
+              </Button>
+            </div>
+            <p className="mt-5 text-body-sm leading-relaxed text-fg-secondary">
+              {t('search.humanPre')}{' '}
+              <Link to={`/${locale}/contact?lane=support`} className="font-semibold text-fg-brand underline-offset-2 hover:underline">
+                {t('search.humanLink')}
+              </Link>{' '}
+              {t('search.humanPost')}
+            </p>
+          </section>
+        ) : (
+        <>
         {/* B3 · die Grenze benennen, zwei echte Wege */}
         <section className="mt-6 rounded-xl border border-stroke-subtle bg-surface-secondary px-6 py-5">
           <HintTitle className="text-body-md font-bold text-fg">{t('search.noAnswerTitle')}</HintTitle>
@@ -100,6 +146,9 @@ export function SearchResultPage() {
             {t('search.bridgeCta')} <ArrowRight size={16} />
           </Button>
         </section>
+
+        </>
+        )}
 
         {/* C2 · passende Bereiche nach Stichwort — ohne Treffer kein Block */}
         {areas.length > 0 && (

@@ -8,6 +8,7 @@ import { ERROR_RE, feedEvent, type EventRow } from "./adminStats.js";
 import type { DependencyReport } from "./dependencyCheck.js";
 import { schemaStatus } from "./schemaCheck.js";
 import { watcherConfig } from "./watchers.js";
+import { pendingEvidence, type PendingEvidence } from "./evidenceInbox.js";
 
 // ─── Admin-Cockpit: Lesemodelle je Bereich ────────────────────────────────────
 //
@@ -329,7 +330,9 @@ export function computeDemand(input: { now: Date; sessions30: SessionRow[] | nul
 // ── Angebot ──────────────────────────────────────────────────────────────────
 
 interface ApplicationRow { status: string; created_at: string }
-interface ProviderRow { provider_key: string; lifecycle_status: string }
+interface ProviderRow { provider_key: string; lifecycle_status: string; lifecycle_status_since?: string | null }
+interface SubmittedEvidenceRow { id: string; provider_key: string; evidence_type: string; source: string | null; result: string | null; upload_confirmed: boolean | null; uploaded_at: string | null; received_at: string | null }
+interface FulfilledRequestRow { fulfilled_evidence_id: string | null }
 interface ServiceRow { id: string; service_code: string; status: string }
 interface CoverageRow { service_id: string; country_code: string; status: string }
 interface EvidenceRow { provider_key: string; evidence_type: string; expires_at: string | null; result: string }
@@ -343,11 +346,14 @@ export interface SupplyArea {
     providers: { live: number; onboarding: number; paused: number; suspended: number; ended: number } | null;
     coverage: { areas: string[]; countries: string[]; supply: number[][]; demand: number[][] } | null;
     expiringEvidence: Array<{ provider_key: string; evidence_type: string; expires_at: string; days: number }> | null;
+    /** Eingereichte Nachweise ohne Entscheidung (Regel in evidenceInbox.ts); null, wenn eine Quelle fehlt. */
+    evidenceToReview: PendingEvidence[] | null;
 }
 
 export function computeSupply(input: {
     now: Date; applications: ApplicationRow[] | null; providers: ProviderRow[] | null; services: ServiceRow[] | null;
     coverage: CoverageRow[] | null; sessions90: SessionRow[] | null; evidence: EvidenceRow[] | null;
+    submittedEvidence?: SubmittedEvidenceRow[] | null; fulfilledRequests?: FulfilledRequestRow[] | null;
 }): SupplyArea {
     const apps = input.applications;
     const ps = input.providers;
@@ -402,6 +408,9 @@ export function computeSupply(input: {
             ? input.evidence.filter((e) => e.expires_at && e.expires_at <= horizon && e.result !== "rejected" && e.result !== "expired")
                 .map((e) => ({ provider_key: e.provider_key, evidence_type: e.evidence_type, expires_at: e.expires_at!, days: Math.round((Date.parse(e.expires_at!) - Date.parse(today)) / DAY) }))
                 .sort((a, b) => a.expires_at.localeCompare(b.expires_at)).slice(0, 20)
+            : null,
+        evidenceToReview: ps && input.submittedEvidence && input.fulfilledRequests
+            ? pendingEvidence({ providers: ps, evidence: input.submittedEvidence, fulfilledEvidenceIds: input.fulfilledRequests.map((r) => r.fulfilled_evidence_id).filter((x): x is string => !!x) })
             : null,
     };
 }
@@ -592,7 +601,7 @@ export function computePrivacy(input: { now: Date; events30: EventRow[] | null; 
 
 // ── Heute ────────────────────────────────────────────────────────────────────
 
-export type InboxKind = "applications" | "disputes" | "invoices_overdue" | "provider_attention" | "evidence_expiring" | "market_requests" | "system_failing" | "watchers_silent";
+export type InboxKind = "applications" | "disputes" | "invoices_overdue" | "provider_attention" | "evidence_submitted" | "evidence_expiring" | "market_requests" | "system_failing" | "watchers_silent";
 
 export interface TodayArea {
     inbox: Array<{ kind: InboxKind; count: number; detail: string | null; to: string }>;
@@ -622,6 +631,7 @@ export function computeToday(input: {
     push("disputes", cockpit?.voice.disputesOpen, "quality");
     const overdue = finance.openInvoices?.filter((i) => i.overdue) ?? [];
     push("invoices_overdue", overdue.length, "finance", overdue.slice(0, 3).map((i) => i.invoice_number).join(", ") || null);
+    push("evidence_submitted", supply.evidenceToReview?.length, "providers", [...new Set(supply.evidenceToReview?.map((e) => e.provider_key) ?? [])].slice(0, 3).join(", ") || null);
     push("provider_attention", cockpit?.trust.attentionTotal, "providers", cockpit?.trust.attention?.slice(0, 3).map((a) => a.provider_key).join(", ") ?? null);
     const soon = supply.expiringEvidence?.filter((e) => e.days <= 14) ?? [];
     push("evidence_expiring", soon.length, "supply", soon.slice(0, 3).map((e) => e.provider_key).join(", ") || null);
@@ -634,7 +644,7 @@ export function computeToday(input: {
         : null;
     return {
         inbox,
-        incomplete: !cockpit || !finance.openInvoices || supply.applicationsWaiting === null || !demand.marketRequests || !system.current,
+        incomplete: !cockpit || !finance.openInvoices || supply.applicationsWaiting === null || supply.evidenceToReview === null || !demand.marketRequests || !system.current,
         pulse: {
             revenueMonth,
             fx: finance.fx,
@@ -674,15 +684,18 @@ async function loadFinance(r: Reader, now: Date, env: Record<string, string | un
 }
 
 async function loadSupply(r: Reader, now: Date): Promise<SupplyArea> {
-    const [applications, providers, services, coverage, sessions90, evidence] = await Promise.all([
+    const [applications, providers, services, coverage, sessions90, evidence, submittedEvidence, fulfilledRequests] = await Promise.all([
         r.rows<ApplicationRow>("provider_applications", "provider_applications", { select: "status,created_at" }, { order: "created_at.desc" }),
-        r.rows<ProviderRow>("providers", "providers", { select: "provider_key,lifecycle_status" }, { order: "provider_key.asc" }),
+        r.rows<ProviderRow>("providers", "providers", { select: "provider_key,lifecycle_status,lifecycle_status_since" }, { order: "provider_key.asc" }),
         r.rows<ServiceRow>("provider_services", "provider_services", { select: "id,service_code,status" }, { order: "created_at.desc" }),
         r.rows<CoverageRow>("provider_service_coverage", "provider_service_coverage", { select: "service_id,country_code,status" }, { order: "created_at.desc" }),
         r.rows<SessionRow>("sessions", "sessions", { select: "created_at,country,markets,categories", created_at: `gte.${iso(daysAgo(now, 90))}` }, { order: "created_at.desc" }),
         r.rows<EvidenceRow>("provider_evidence", "provider_evidence", { select: "provider_key,evidence_type,expires_at,result", expires_at: `lte.${iso(new Date(now.getTime() + 60 * DAY)).slice(0, 10)}` }, { order: "expires_at.asc" }),
+        // Alle Nachweise, nicht nur die offenen: "erneut eingereicht" braucht die frueheren derselben Art.
+        r.rows<SubmittedEvidenceRow>("provider_evidence_submitted", "provider_evidence", { select: "id,provider_key,evidence_type,source,result,upload_confirmed,uploaded_at,received_at" }, { order: "received_at.desc" }),
+        r.rows<FulfilledRequestRow>("provider_evidence_requests", "provider_evidence_requests", { select: "fulfilled_evidence_id", status: "eq.fulfilled" }, { order: "fulfilled_at.desc" }),
     ]);
-    return computeSupply({ now, applications, providers, services, coverage, sessions90, evidence });
+    return computeSupply({ now, applications, providers, services, coverage, sessions90, evidence, submittedEvidence, fulfilledRequests });
 }
 
 async function loadDemand(r: Reader, now: Date): Promise<DemandArea> {

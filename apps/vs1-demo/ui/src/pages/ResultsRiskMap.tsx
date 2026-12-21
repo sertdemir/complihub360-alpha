@@ -5,7 +5,9 @@ import type { TFunction } from 'i18next';
 import type { PenaltyCeiling, AssessmentRecord } from '@complihub/compliance-engine';
 import { describeCeiling, penaltyText } from '../lib/penaltyCeiling';
 import { cadenceLabel, obligationLabel } from '../lib/obligationText';
-import { saveWizardSession, fetchSessions, type SessionRowData } from '../api/sessions';
+import { saveWizardSession, fetchSessions, updateSessionAnswers, type SessionRowData } from '../api/sessions';
+import { RowAnswersContext, firstRowsFor, RouteQuestions } from '../components/results/RowQuestions';
+import { inPlaceText } from '../components/results/ObligationClusters';
 import { StorageLocations } from '../components/results/StorageLocations';
 import { lawsOf, runSearch, type AnonProvider, type SearchCoverage, type SearchLaw } from '../api/search';
 import { coverageGaps, isLimitedCoverage } from '../lib/matchState';
@@ -20,15 +22,23 @@ import type { SearchProfile } from '../components/wizard/WizardContext';
 import { Button } from '../components/ui/Button';
 import { Banner } from '../components/ui/Banner';
 import { SessionSnapshot, type SnapshotRow } from '../components/user/SessionSnapshot';
-import { ObligationClusters, bestWizardQuestion, areaHints, classificationOf, type ClusterRow } from '../components/results/ObligationClusters';
+import { ObligationClusters, SelectionBasisContext, SCOPE_NOTE_IDS, chosenCopy, bestWizardQuestion, areaHints, classificationOf, statusPartsOf, type ClusterRow, type SelectionBasis } from '../components/results/ObligationClusters';
+import { RequestedSupport } from '../components/results/RequestedSupport';
+import { WhatYouAsked } from '../components/results/FreeTextAnswer';
+import { openDomainSteps, answeredDomainSteps, domainStepsFor, domainCard, qStep, selectionOfDomainAnswers } from '../components/home/wizardDomainCards';
+import { AddAreas } from '../components/results/AddAreas';
 import { bySection } from '../lib/riskMapSections';
 import type { ObligationStatus } from '../api/obligations';
 import { OutsideFitProviders, type OutsideProvider } from '../components/results/OutsideFitProviders';
 import { AnswersDrawer } from '../components/user/AnswersDrawer';
-import { AreaInfoNeeded } from '../components/results/AreaInfoNeeded';
-import { MatchBasis } from '../components/user/PartnerCard';
+import { AreaInfoNeeded, type AreaHint } from '../components/results/AreaInfoNeeded';
+import type { StepKey } from '../components/home/AnimatedWizard';
+import { MatchBasis, coverageLine } from '../components/user/PartnerCard';
+import { isConfirmedProvider, matchSummary } from '../lib/matchSummary';
 import { PartnerDrawer } from '../components/user/PartnerDrawer';
 import { loadBookingsByKey, type BookingByKey } from '../components/user/DomainProviders';
+import { pdfSupportOf } from '../lib/supportPdf';
+import { RowRoleContext, type RowRole } from '../components/results/RowRole';
 import { generateRiskMapPdf, type PdfObligation, type PdfSection } from '../lib/riskMapPdf';
 import {
   RiskMapStateHero,
@@ -61,7 +71,7 @@ import { priorityOf, type Priority } from '../lib/priority';
 import { fetchSavedProviders, saveProvider, forgetProvider } from '../api/savedProviders';
 import { slugForSubdomain } from '../lib/areaProfiles';
 import { DOMAIN_BY_SLUG } from '../lib/domains';
-import { ComplianceDomain } from '@complihub/compliance-engine';
+import { ComplianceDomain, EPR_DE_DUTY_OF_TEMPLATE } from '@complihub/compliance-engine';
 
 /** J3: ab hier gilt das Laden als "laenger als erwartet" (Entscheidung 2026-10-09). */
 const DELAYED_AFTER_MS = 8000;
@@ -107,6 +117,9 @@ type Obligation = {
    *  obligations and for the design fixture. */
   sourceLabel?: string;
   sourceUrl?: string;
+  /** Amtliche Seiten einer Hinweiszeile: Beispiele, keine vollstaendige Liste. */
+  sourceLinks?: Array<{ label: string; url: string }>;
+  hint?: boolean;
   /** Adopted law whose start date is past the deadline horizon — shown under
    *  "On the radar" instead of competing with what needs doing this quarter. */
   radar?: boolean;
@@ -127,6 +140,10 @@ type Obligation = {
   /** Was die Stufe traegt und was noch entscheidet (Engine evidence, F1). */
   supports?: string[];
   decides?: string[];
+  /** Rueckfragen, die direkt an der Zeile gestellt werden (Engine `ask`). */
+  ask?: string[];
+  /** Schon beantwortete Rueckfragen der Zeile (dort korrigierbar). */
+  answered?: string[];
   /** Laufende Pflicht (Turnus oder dauerhaft) — "erledigt" beendet sie nicht. */
   recurring?: boolean;
 };
@@ -232,7 +249,7 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
     // etwas sie zusammenhielt: hier stand "up to EUR 30,000 per year",
     // waehrend die Obergrenze zu derselben Pflicht 7.500 EUR JE EINHEIT
     // lautete und keinen Deckel hat. Eine Quelle, ein Satz.
-    detail: [l.source_url && !l.source_url_label ? null : l.source_scope === 'placeholder' ? keineNorm : l.source, bussgeldZeile(l, t, lang)]
+    detail: [l.source_links?.length ? `${t('stateSources')} ${l.source_links.map((s) => s.label).join(', ')}` : l.source_url && !l.source_url_label ? null : l.source_scope === 'placeholder' ? keineNorm : l.source, bussgeldZeile(l, t, lang)]
       .filter(Boolean)
       .join(' · '),
     // Beschriftung und Linkziel gehoeren zusammen (CW-F04): oeffnet der Link
@@ -242,6 +259,8 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
       ? (l.source_url_label ? t('euBasis', { act: l.source_url_label, defaultValue: `EU basis: ${l.source_url_label}` }) : (l.source ?? l.celex ?? undefined))
       : undefined,
     sourceUrl: l.source_url ?? undefined,
+    sourceLinks: l.source_links?.length ? l.source_links : undefined,
+    hint: l.hint === true || undefined,
     // Geplante Laender tragen den Zusatz "(planned)": die Pflicht betrifft dort
     // eine geplante, keine heutige Taetigkeit (Core Wizard Handover v1.1).
     market: l.markets && l.markets.length
@@ -249,7 +268,11 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
       : t('euWide'),
     // Die Norm im Klartext, wenn es keine verlinkbare Fundstelle gibt —
     // sonst stuende unter dem Titel nur der Markt (Befund 2026-09-05).
-    law: l.source_url && !l.source_url_label ? undefined : l.source_scope === 'placeholder' ? keineNorm : (l.source ?? undefined),
+    // Eine Hinweiszeile nennt keine Norm, sondern Beispiele amtlicher Seiten:
+    // als Text fuer PDF und Zusammenfassung, als Links in den Ansichten.
+    law: l.source_links?.length
+      ? `${t('stateSources')} ${l.source_links.map((s) => s.label).join(', ')}`
+      : l.source_url && !l.source_url_label ? undefined : l.source_scope === 'placeholder' ? keineNorm : (l.source ?? undefined),
     penalty: bussgeldZeile(l, t, lang) ?? undefined,
     // A duty that has not started yet must not read "Ongoing · Live" — that
     // would tell the user they are already in breach. Until its start date
@@ -275,6 +298,8 @@ export function liveObligations(laws: SearchLaw[], t: RiskT, lang: string, local
     state: { kind: l.state === 'confirmed' ? 'confirmed' : l.state === 'open' ? 'open' : 'likely' },
     supports: l.evidence?.supports ?? [],
     decides: l.evidence?.decides ?? [],
+    ask: l.evidence?.ask,
+    answered: l.evidence?.answered,
     // Same horizon as the stats: a duty landing in days is "now" even
     // though it has not started; one landing in 2030 is not.
     radar: daysUntil(l.applies_from) != null && withinHorizon(l.applies_from) == null,
@@ -292,7 +317,9 @@ export function riskMapStats(laws: SearchLaw[], rowCount: number, providers: num
   // a rule landing in two days would be invisible in the headline numbers.
   // Only inside the horizon, though: the 2030 tranche is a roadmap, and
   // averaging it in would report a median deadline three years out.
-  const days = laws.filter((l) => l.severity).map((l) => l.due_days ?? withinHorizon(l.applies_from))
+  // Nicht mit: was nach Angabe des Nutzers schon besteht. Die Frist des
+  // erfuellten Erstschritts ist keine anstehende Frist (Vorgabe 08.12.2026).
+  const days = laws.filter((l) => l.severity && !l.evidence?.supports?.includes('epr_reg_in_place')).map((l) => l.due_days ?? withinHorizon(l.applies_from))
     .filter((d): d is number => d != null).sort((a, b) => a - b);
   const median = days.length ? days[Math.floor(days.length / 2)] : null;
   const soon = days.filter((d) => d <= SOON_DAYS).length;
@@ -325,18 +352,40 @@ export function riskMapScopeLine(assessment: AssessmentRecord | undefined, fallb
 // Liste der Risk Maps rufen dieselbe Funktion: bis 06.12.2026 baute die Liste
 // ihr PDF aus einer eigenen, flachen Abbildung ohne Abschnitte und ohne
 // Lager- und VAT-Pruefzeilen (Beta-Feedback EPR A4).
-export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | undefined, t: RiskT) {
+/** Die Quellen einer Zeile fuer das PDF: dieselben Links wie in der Ansicht.
+ *  Eine Regel mit mehreren Quellen fuehrt alle, eine Hinweiszeile ihre
+ *  Beispielseiten, jede andere ihre eine Rechtsgrundlage. */
+export function pdfLinksOf(r: ClusterRow): Array<{ label: string; url: string }> {
+  if (r.storage?.sources && r.storage.sources.length > 1) return r.storage.sources.map((s) => ({ label: s.label, url: s.url }));
+  if (r.sourceLinks?.length) return r.sourceLinks;
+  return r.sourceUrl ? [{ label: r.sourceLabel ?? r.sourceUrl, url: r.sourceUrl }] : [];
+}
+
+export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | undefined, t: RiskT, basis: SelectionBasis = 'areas') {
   // F1: Stufe je Pflicht aus den Antworten. Aeltere Zustaende ('answer')
   // zaehlen als offen — sie sind ebenfalls noch keine Aussage.
   const evidenceOf = (o: Obligation): 'confirmed' | 'likely' | 'open' =>
     o.state.kind === 'confirmed' ? 'confirmed' : o.state.kind === 'likely' ? 'likely' : 'open';
-  const clusterRows: ClusterRow[] = rows.map((o) => ({
-    title: o.title, severity: o.severity, market: o.market, due: o.due, dueSub: o.dueSub,
-    sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, law: o.law, noSource: o.noSource, seat: o.seat, penalty: o.penalty,
-    radar: o.radar, evidence: evidenceOf(o), supports: o.supports ?? [], decides: o.decides ?? [],
-    rowKey: o.rowKey, phase: o.phase,
-    outside: o.outside, area: o.area,
-  }));
+  // Der Versandweg je Markt steht ueber den Abschnitten (`RouteQuestions`),
+  // nicht an einer Zeile: Die Zeilen zu Einfuhr und Union OSS entstehen erst
+  // mit der Antwort (Vorgabe der Mitgruenderin, 09.12.2026).
+  const clusterRows: ClusterRow[] = rows.map((o) => {
+    // "Besteht bereits" (Vorgabe der Mitgruenderin, 08.12.2026): Einordnung
+    // und Arbeitsstand bleiben. Dringlichkeitsstufe und die Frist des schon
+    // erfuellten Erstschritts entfallen; das Bussgeld steht nur noch in den
+    // Details, mit Fundstelle. Sichtbar bleibt, was konkret noch zu tun ist.
+    const duty = o.id ? EPR_DE_DUTY_OF_TEMPLATE[o.id] : undefined;
+    const inPlace = duty && o.supports?.includes('epr_reg_in_place')
+      ? { duty, handover: !!o.supports?.includes('epr_reg_handover'), penalty: o.penalty } : undefined;
+    return {
+      title: o.title, severity: o.severity, market: o.market, due: inPlace ? '—' : o.due, dueSub: inPlace ? '' : o.dueSub,
+      sourceLabel: o.sourceLabel, sourceUrl: o.sourceUrl, sourceLinks: o.sourceLinks, hint: o.hint, law: o.law, noSource: o.noSource, seat: o.seat, penalty: inPlace ? undefined : o.penalty,
+      radar: o.radar, evidence: evidenceOf(o), supports: o.supports ?? [], decides: o.decides ?? [],
+      ask: o.ask, answered: o.answered,
+      rowKey: o.rowKey, phase: o.phase,
+      outside: o.outside, area: o.area, inPlace,
+    };
+  });
   // Lagerbezogene Checks aus freigegebenen Lagerregeln (Folgeauftrag Lagerung
   // v1.3): eigene Zeilen in denselben Gruppen, mit Land, Phase und dem, was
   // noch offen ist. Ohne freigegebene Regel entsteht hier keine Zeile — das
@@ -360,7 +409,11 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
       // Bestimmt die Ausnahme das Ergebnis, ist ihr Satz schon die Erklaerung.
       exception: c.exception?.text && c.exception.text !== c.explanation ? c.exception.text : undefined,
       note: c.note?.text,
+      notes: (c.notes ?? (c.note ? [c.note] : [])).filter((n) => !SCOPE_NOTE_IDS.has(n.id)).map((n) => n.text),
+      scope: (c.notes ?? []).filter((n) => SCOPE_NOTE_IDS.has(n.id)).map((n) => n.text),
       guidance: c.source.kind === 'official_guidance',
+      // Eine Zeile aus einem Entwurf sagt das auf jeder Flaeche dazu.
+      preview: c.draft ? t('vat.preview', { version: c.rule_version }) : undefined,
       open: c.open.map((o) => (o.kind === 'location' ? t(`storage.openItem.location.${c.phase}`)
         : o.kind === 'input' ? (o.text ?? o.key)
         : t(`storage.openItem.answer.${o.key}`, { defaultValue: o.key }))),
@@ -398,8 +451,9 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
   // in der Gastansicht, in derselben Reihenfolge.
   const storageText = (r: ClusterRow): string => [
     r.storage?.preview,
+    ...(r.storage?.scope ?? []),
     r.storage?.exception ?? r.storage?.explanation,
-    r.storage?.note,
+    ...(r.storage?.notes ?? [r.storage?.note]),
     r.storage?.open.length ? `${t('why.decides')} ${r.storage.open.join('; ')}.` : '',
   ].filter(Boolean).join(' ');
   // Eine Ordnung fuer alle Flaechen (lib/riskMapSections): die Zeilen der
@@ -407,7 +461,7 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
   // wie die Gastansicht, in derselben Abschnittsreihenfolge. `meta` traegt,
   // was nur diese beiden Flaechen brauchen.
   const rowMeta = new Map<ClusterRow, { obligationId?: string; dueDays?: number; recurring?: boolean; detail?: string }>();
-  rows.forEach((o, i) => rowMeta.set(clusterRows[i], { obligationId: o.id, dueDays: o.dueDays, recurring: o.recurring, detail: o.detail }));
+  rows.forEach((o, i) => rowMeta.set(clusterRows[i], { obligationId: o.id, dueDays: clusterRows[i].inPlace ? undefined : o.dueDays, recurring: o.recurring, detail: o.detail }));
   // Auch Lager- und VAT-Pruefungen tragen einen Arbeitsstand (Beta-Feedback
   // EPR B6: fuer die Lager-VAT-Zeile gab es keinen Statuswaehler). Der
   // Schluessel entsteht aus Regel, Land und Phase, in der Form, die die API
@@ -417,25 +471,45 @@ export function riskMapRows(rows: Obligation[], assessment: AssessmentRecord | u
     if (id) rowMeta.set(r, { obligationId: id });
   }
   const sectioned = bySection(clusterRows);
+  // Kein Bereich gewaehlt ("I'm not sure what I need"): die Hauptkarte heisst
+  // dann nicht "Ihre Auswahl" — Ansicht und PDF lesen dieselben Schluessel.
+  const mainCopy = chosenCopy(basis);
   const pdfSections = (tasks?: Record<string, ObligationStatus> | null): PdfSection[] => sectioned.map((sec) => ({
+    // Heutige und geplante Massnahmen stehen unter "Ihre Auswahl", wie in
+    // der Ansicht.
+    group: sec.key === 'current' || sec.key === 'planned' ? t(mainCopy.title) : undefined,
+    groupSub: sec.key === 'current' || sec.key === 'planned' ? t(mainCopy.sub) : undefined,
     title: t(`sections.${sec.key}.title`),
-    sub: t(`sections.${sec.key}.sub`),
+    sub: t(sec.key === 'current' ? mainCopy.currentSub : `sections.${sec.key}.sub`),
     rows: sec.items.map((r): PdfObligation => {
       const m = rowMeta.get(r);
       const cls = classificationOf(r, t);
       return {
         severity: r.severity,
-        unclearLabel: r.evidence === 'open' ? t('priorityUnclear') : undefined,
+        unclearLabel: r.evidence === 'open' ? t('priorityUnclear') : r.inPlace ? t('inPlace.chip') : undefined,
         title: r.title,
         // Lagerzeilen: Ausloeser, offene Punkte und alle Quellen (VAT-Regeln
         // fuehren mehrere). Sonst Rechtsgrundlage und Bussgeld wie bisher,
         // dazu, was noch zu klaeren ist.
         detail: r.storage
           ? [storageText(r), r.storage.sources && r.storage.sources.length > 1 ? r.storage.sources.map((s2) => s2.label).join('; ') : r.sourceLabel].filter(Boolean).join(' ')
-          : [m?.detail, r.sourceUrl && r.sourceLabel ? r.sourceLabel : null, cls.clarify].filter(Boolean).join(' · '),
+          : [m?.detail, r.sourceUrl && r.sourceLabel ? r.sourceLabel : null, r.inPlace ? inPlaceText(r.inPlace, t) : null].filter(Boolean).join(' · '),
+        // Die Einordnung in Worten, wie an der Zeile der Ansicht: was darauf
+        // hindeutet, was fehlt bzw. die offene Frage, naechster Schritt.
+        statusLines: r.storage ? [] : (() => {
+          const sp = statusPartsOf(r, t);
+          return [
+            sp.hints.length ? `${t('status.hints')} ${sp.hints.join('; ')}.` : '',
+            sp.answered.length ? `${t('why.answered')} ${sp.answered.join('; ')}.` : '',
+            sp.open.length ? `${t(sp.question ? 'status.openQuestion' : 'status.missing')} ${sp.open.join('; ')}.` : '',
+            sp.next ? `${t('status.next')} ${sp.next}` : '',
+          ].filter(Boolean);
+        })(),
+        links: pdfLinksOf(r),
         market: r.market,
-        due: r.due,
-        dueSub: r.dueSub,
+        // Ob die Pflicht greift, ist offen: dann ist auch nichts faellig.
+        due: r.evidence === 'open' ? '—' : r.due,
+        dueSub: r.evidence === 'open' ? '' : r.dueSub,
         stateLabel: cls.label,
         statusLabel: tasks && m?.obligationId ? t(`snapshot.task.${tasks[m.obligationId] ?? 'open'}`) : undefined,
       };
@@ -480,6 +554,8 @@ export function ResultsRiskMap() {
   // Nach "Als Variante kopieren" landet man hier auf der Kopie mit
   // openAnswers im Router-State — die Schublade geht sofort auf.
   const [answersOpen, setAnswersOpen] = useState<boolean>(!!location.state?.openAnswers);
+  // Die Frage, die "Answer Questions" eines Bereichs in der Schublade aufklappt.
+  const [answerFocus, setAnswerFocus] = useState<string | null>(null);
   // Partner oeffnen als Schublade ueber der Sitzung (Canvas 1C, 2026-09-15) —
   // wie auf der Bereichsseite. Kein Seitenwechsel, die Ergebnisse bleiben stehen.
   const [partnerOpen, setPartnerOpen] = useState<AnonProvider | null>(null);
@@ -553,7 +629,7 @@ export function ResultsRiskMap() {
   // `query` haelt fest, womit tatsaechlich gesucht wurde — der Umfang der
   // leeren Zustaende (welche Maerkte geprueft wurden) muss dieselbe Frage
   // beschreiben, nicht das lokale Profil, wenn eine Sitzung es ersetzt hat.
-  const { data: searchData, source: searchSource, loading: searchLoading, error: searchError } = useApiData<{ providers: AnonProvider[]; providersOutside: OutsideProvider[]; laws: SearchLaw[]; coverage?: SearchCoverage; phases?: Record<string, 'current' | 'planned' | 'both'>; assessment?: AssessmentRecord; session: SessionRowData | null; query: Parameters<typeof runSearch>[0] | null }>(async () => {
+  const { data: searchData, source: searchSource, loading: searchLoading, error: searchError } = useApiData<{ providers: AnonProvider[]; providersOutside: OutsideProvider[]; laws: SearchLaw[]; basis?: SelectionBasis; heldBackIn?: { id: string; domain: string }[]; coverage?: SearchCoverage; phases?: Record<string, 'current' | 'planned' | 'both'>; assessment?: AssessmentRecord; session: SessionRowData | null; query: Parameters<typeof runSearch>[0] | null }>(async () => {
     let query: Parameters<typeof runSearch>[0] = profile ?? {};
     let session: SessionRowData | null = null;
     if (sessionId) {
@@ -581,7 +657,7 @@ export function ResultsRiskMap() {
     // Engine nicht gerechnet → riskMapFailed mit Referenz, nicht "keine
     // Pflichten" und auch keine Anbieter ohne die Pflichten dazu.
     const laws = lawsOf(res);
-    return { providers: res.providers, providersOutside: res.providers_outside ?? [], laws, coverage: res.coverage, phases: res.market_phase, assessment: res.assessment, session, query };
+    return { providers: res.providers, providersOutside: res.providers_outside ?? [], laws, basis: res.laws_basis ?? 'areas', heldBackIn: res.laws_held_back_in ?? [], coverage: res.coverage, phases: res.market_phase, assessment: res.assessment, session, query };
   }, { providers: [], providersOutside: [], laws: [], session: null, query: null }, [sessionId, reloadKey, reviewExisting]);
   // Anbieter zaehlen nur, wenn die Engine sie geliefert hat. Bis 2026-09-22
   // stand hier beim Laden und bei einem API-Fehler eine Design-Fixture mit drei
@@ -665,6 +741,23 @@ export function ResultsRiskMap() {
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoggedIn, savedId, sessionId]);
+  // Eine Rueckfrage an der Zeile (Entscheidung 06.12.2026): die Antwort geht
+  // in `details.ruleInputs` der Auswertung, die Karte rechnet neu. Angemeldet
+  // in die Sitzung; als Gast ins lokale Profil und in eine gespeicherte
+  // Sitzung mit diesem Stand, damit die Antwort die Anmeldung uebersteht.
+  const saveRowAnswer = async (id: string, value: string) => {
+    const base = (sessionId ? searchData.session?.answers : profile) as SearchProfile | null | undefined;
+    if (!base) throw new Error('no answers to extend');
+    const details = { ...(base.details ?? {}), ruleInputs: { ...(base.details?.ruleInputs ?? {}), [id]: value } } as SearchProfile['details'];
+    const next = { ...base, details } as SearchProfile;
+    if (sessionId) await updateSessionAnswers(sessionId, next);
+    else {
+      localStorage.setItem('ch360_last_profile', JSON.stringify(next));
+      navigate(`${location.pathname}${location.search}`, { replace: true, state: { ...(location.state ?? {}), searchProfile: next } });
+      saveWizardSession(next).then((sid) => { setSavedId(sid); setSaveState('saved'); }).catch(() => { /* offline/demo: das lokale Profil traegt die Antwort */ });
+    }
+    setReloadKey((k) => k + 1);
+  };
   // Antworten gelten als gespeichert, wenn das Speichern bestaetigt ist oder
   // die Suche aus einer gespeicherten Sitzung kommt.
   const answersSaved = saveState === 'saved' || !!sessionId;
@@ -769,7 +862,8 @@ export function ResultsRiskMap() {
     return { check };
   })();
   const prioritiesCovered = (p: AnonProvider, settled: ReadonlySet<string>) => prioritiesCoveredBy(liveLaws, rows, p, settled);
-  const { clusterRows, storageText, rowMeta, sectioned, pdfSections } = riskMapRows(rows, searchData.assessment, t);
+  const basis: SelectionBasis = searchData.basis ?? 'areas';
+  const { clusterRows, storageText, rowMeta, sectioned, pdfSections } = riskMapRows(rows, searchData.assessment, t, basis);
   // Variante 1 (25.10.2026): Die Engine fuellt auf mindestens vier Bereiche
   // auf. Die Unterzeile nennt diese Bereiche, statt nur die gewaehlten zu
   // zaehlen und fremde Pflichten still darunter zu mischen.
@@ -829,7 +923,63 @@ export function ResultsRiskMap() {
   // oeffnet genau sie statt der Uebersicht (Feedback CW-F06).
   const bestQuestion = bestWizardQuestion(clusterRows, { fullWizard: true, profile: searchData.query });
   // 5A: derselbe Massstab je Bereich.
-  const areaInfo = areaHints(clusterRows, { fullWizard: true, profile: searchData.query });
+  const factHints = areaHints(clusterRows, { fullWizard: true, profile: searchData.query });
+  // Fachfragen der gewaehlten Bereiche (Question Bank). Sind dort Fragen
+  // offen, fuehrt "Answer Questions" zur ersten offenen Frage DIESES Bereichs
+  // — nicht zu einer allgemeinen Frage. Erst wenn sie beantwortet sind, steht
+  // dort wieder der Hinweis, welche allgemeine Antwort Pflichten klaert.
+  const domainAnswers = (searchData.query?.details as { domainAnswers?: Record<string, string[]> } | undefined)?.domainAnswers;
+  // Allgemeine Antworten, die eine Fachfrage ersetzen (GPSR: Kundengruppe).
+  const customerFact = (searchData.query?.details as { customers?: string } | undefined)?.customers;
+  const domainFacts = customerFact ? [`cu:${customerFact}`] : [];
+  const serviceOpen = openDomainSteps(searchData.query?.categories, domainAnswers, domainFacts);
+  const supportAreas = answeredDomainSteps(searchData.query?.categories, domainAnswers, domainFacts);
+  const areaInfo: AreaHint[] = [
+    ...serviceOpen.map((s) => ({ area: s.area, count: s.open.length, step: s.open[0], kind: 'service' as const })),
+    ...factHints.filter((h) => !serviceOpen.some((s) => s.area === h.area)),
+  ];
+  // Welche Frage die Antworten-Schublade aufklappt: die des angeklickten
+  // Bereichs, sonst die eine, die am meisten klaert.
+  const answerQuestion = (step: string) => {
+    if (canReviewAnswers) { setAnswerFocus(step); setAnswersOpen(true); }
+    else navigate(`/${locale}/wizard?refine=1&step=${step}`);
+  };
+
+  // Die Rollenangabe an der LUCID-Zeile (Vorgabe der Mitgruenderin,
+  // 15.12.2026): dieselbe Antwort wie im Wizard (E04) oder genau diese Frage,
+  // nie eine zweite. Die Antwort geht nicht in die Auswertung ein — aus der
+  // Rolle allein folgt keine Pflicht.
+  const roleOptions = domainCard('E04')?.options ?? [];
+  const roleValues = (domainAnswers?.E04 ?? []).filter((o) => roleOptions.includes(o));
+  const roleAsked = (searchData.query?.categories ?? []).includes('product-packaging')
+    && domainStepsFor('product-packaging', new Set([...selectionOfDomainAnswers(domainAnswers), ...domainFacts])).includes(qStep('E04'));
+  const lucidRow = clusterRows.find((r) => rowMeta.get(r)?.obligationId === 'prod-epr' && /\bDE\b/.test(r.market));
+  const rowRole: RowRole | null = lucidRow && (roleValues.length > 0 || roleAsked)
+    ? { rowKey: lucidRow.rowKey ?? lucidRow.title, values: roleValues, onEdit: roleAsked ? () => answerQuestion(qStep('E04')) : undefined }
+    : null;
+
+  // "Leistung nennen" im Kopf der Anbieter (Zustand `open`): zur ersten
+  // offenen Fachfrage, sonst zur Leistungsfrage des ersten gewaehlten Bereichs.
+  const clarifyNeed = () => {
+    const first = serviceOpen[0]?.open[0] ?? domainStepsFor((searchData.query?.categories ?? [])[0] ?? '', new Set())[0];
+    if (first) answerQuestion(first); else navigate(`/${locale}/wizard?refine=1`);
+  };
+
+  // Bereiche ausserhalb der Auswahl, zu denen die Risk Map Zeilen zeigt und
+  // fuer die es Fachfragen gibt. Der Nutzer nimmt einen Bereich ausdruecklich
+  // auf; mit gespeicherter Sitzung in der Antworten-Schublade (Bereiche),
+  // sonst im Wizard, der mit dem Bereich und dessen erster Fachfrage oeffnet.
+  // Uebernommen wird er erst, wenn der Nutzer dort bestaetigt.
+  const chosenAreas = new Set<string>(searchData.query?.categories ?? []);
+  // Ohne gewaehlten Bereich gibt es kein "ausserhalb": angeboten werden dann
+  // die Bereiche, aus denen der Server allgemeine Zeilen weggelassen hat.
+  const heldBackAreas = (searchData.heldBackIn ?? []).map((l) => areaSlugOfLaw(l as SearchLaw)).filter((a): a is string => !!a);
+  const addableAreas = [...new Set(basis === 'answers' ? heldBackAreas : clusterRows.filter((r) => r.outside && r.area).map((r) => r.area as string))]
+    .filter((a) => !chosenAreas.has(a) && domainStepsFor(a, new Set()).length > 0);
+  const addArea = (area: string) => {
+    if (canReviewAnswers) { setAnswerFocus('domains'); setAnswersOpen(true); }
+    else navigate(`/${locale}/wizard?refine=1&add=${area}`);
+  };
 
   // Zurueck zur Marktwahl: mit gespeicherter Sitzung die Antworten-Schublade,
   // sonst der Wizard (wie "Edit answers" im Snapshot).
@@ -902,6 +1052,7 @@ export function ResultsRiskMap() {
     return {
       obligationId: m?.obligationId,
       severity: r.severity,
+      inPlace: !!r.inPlace || undefined,
       title: r.title,
       market: r.market,
       due: r.due,
@@ -914,6 +1065,7 @@ export function ResultsRiskMap() {
       state: r.evidence === 'open' ? { kind: 'answer', count: Math.max(1, (r.storage?.open ?? r.decides).length) } : { kind: r.evidence },
       sourceLabel: r.sourceLabel,
       sourceUrl: r.sourceUrl,
+      sourceLinks: r.sourceLinks,
       // Die nationale Fundstelle als Text; eine Lagerzeile ohne Link zeigt
       // ihre Quelle ebenfalls als Text.
       sourceText: r.storage ? (r.sourceUrl ? undefined : r.sourceLabel) : r.law,
@@ -921,6 +1073,9 @@ export function ResultsRiskMap() {
       // (seit 03.12.2026 auch hier, Beta-QA 02.12.2026: 23 Zeilen vor dem
       // Signup, 22 danach). Alle anderen Zeilen nennen, was noch zu klaeren ist.
       clarify: r.storage ? undefined : cls.clarify || undefined,
+      // Dieselben Bausteine wie an der Zeile der Gastansicht: was darauf
+      // hindeutet, was fehlt, naechster Schritt.
+      status: r.storage ? undefined : statusPartsOf(r, t),
       note: r.storage ? storageText(r) : undefined,
       rowKey: r.rowKey,
     };
@@ -943,6 +1098,8 @@ export function ResultsRiskMap() {
       ] : stats.map((s2, i) => ({ value: s2.value, label: statLabel(i, s2) })),
       statusHeading: tasks ? t('snapshot.col.status') : undefined,
       sections: pdfSections(tasks),
+      // Die gewuenschte Unterstuetzung als eigener Abschnitt nach den Pflichten.
+      support: await pdfSupportOf(searchData.query),
     });
   };
 
@@ -951,6 +1108,7 @@ export function ResultsRiskMap() {
   // es fehlt; sonst der Kopf im Singular oder Plural. Ohne Treffer nichts
   // (dort steht noProviderMatch bzw. partners.none).
   const shownProviders = marketUnavailable ? [] : anonProviders;
+  const askedRecord = ((sessionId ? searchData.session?.answers : profile) as SearchProfile | null | undefined)?.freeText ?? null;
   const providerHead = !providersLive || shownProviders.length === 0 ? null
     : searchData.coverage && isLimitedCoverage(shownProviders.length, searchData.coverage) ? (
       <LimitedCoverageCard
@@ -958,7 +1116,7 @@ export function ResultsRiskMap() {
         asGuest={!user}
         onReviewMatch={() => { setPartnerStart('profil'); setPartnerOpen(shownProviders[0]); }}
       />
-    ) : <ProviderStateHead count={shownProviders.length} />;
+    ) : <ProviderStateHead summary={matchSummary(shownProviders)} onClarify={clarifyNeed} shownMatches={topMatches(shownProviders).filter((p) => isConfirmedProvider(p.match_basis)).length} />;
 
   if (isLoggedIn) {
     const session = searchData.session;
@@ -969,7 +1127,7 @@ export function ResultsRiskMap() {
     // "US" (Beta-Befund EPR).
     const metaLine = riskMapScopeLine(searchData.assessment, session?.country ?? profile?.country ?? '', session?.categories?.length ?? profile?.categories?.length ?? 0, t);
     return (
-      <SessionSnapshot
+      <RowRoleContext.Provider value={rowRole}><SelectionBasisContext.Provider value={basis}><SessionSnapshot
         rows={snapshotRows}
         // H3 (01.10.2026): kein Markt geprueft → keine Anbieter-Karten mit
         // "Does not cover your market", sondern der abgenommene Zustand.
@@ -1003,6 +1161,16 @@ export function ResultsRiskMap() {
             {providerHead}
           </>
         ) : undefined}
+        rowsBottom={addableAreas.length > 0 ? <AddAreas areas={addableAreas} onAdd={addArea} basis={basis} /> : undefined}
+        rowsTop={areaInfo.length > 0 || supportAreas.length > 0 || askedRecord ? (
+          <>
+            <WhatYouAsked record={askedRecord} />
+            {areaInfo.length > 0 && (
+              <AreaInfoNeeded hints={areaInfo} mapKey={sessionId ?? 'guest'} onAnswer={answerQuestion} />
+            )}
+            {supportAreas.length > 0 && <RequestedSupport areas={supportAreas} onEdit={answerQuestion} />}
+          </>
+        ) : undefined}
         sessionId={sessionId}
         title={session?.label || t('snapshot.fallbackTitle')}
         meta={metaLine}
@@ -1012,9 +1180,9 @@ export function ResultsRiskMap() {
           total: snapshotRows.length,
           soon: Number(stats[1].value) || 0,
           open: snapshotRows.filter((r) => r.state.kind === 'answer').length,
-          critical: snapshotRows.filter((r) => r.state.kind !== 'answer' && r.severity === 'critical').length,
-          high: snapshotRows.filter((r) => r.state.kind !== 'answer' && r.severity === 'high').length,
-          rest: snapshotRows.filter((r) => r.state.kind !== 'answer' && (r.severity === 'medium' || r.severity === 'low')).length,
+          critical: snapshotRows.filter((r) => r.state.kind !== 'answer' && !r.inPlace && r.severity === 'critical').length,
+          high: snapshotRows.filter((r) => r.state.kind !== 'answer' && !r.inPlace && r.severity === 'high').length,
+          rest: snapshotRows.filter((r) => r.state.kind !== 'answer' && !r.inPlace && (r.severity === 'medium' || r.severity === 'low')).length,
         } : undefined}
         matchBasis={(p) => (p.match_basis ? <MatchBasis basis={p.match_basis} /> : null)}
         bookings={booked}
@@ -1047,10 +1215,10 @@ export function ResultsRiskMap() {
         answersDrawer={sessionId && session ? (
           <AnswersDrawer
             open={answersOpen}
-            onClose={() => setAnswersOpen(false)}
+            onClose={() => { setAnswersOpen(false); setAnswerFocus(null); }}
             sessionId={sessionId}
             sessionLabel={session.label || t('snapshot.fallbackTitle')}
-            focusStep={bestQuestion.step}
+            focusStep={(answerFocus ?? bestQuestion.step) as StepKey | null}
             profile={{
               country: session.country ?? '',
               markets: session.markets ?? [],
@@ -1060,7 +1228,7 @@ export function ResultsRiskMap() {
             onSaved={() => setReloadKey((k) => k + 1)}
           />
         ) : null}
-      />
+      /></SelectionBasisContext.Provider></RowRoleContext.Provider>
     );
   }
 
@@ -1273,25 +1441,39 @@ export function ResultsRiskMap() {
             abgenommene Zustand "More information needed" je Bereich, nur wo
             eine Frage des heutigen Wizards dort etwas klaert. Der Knopf
             oeffnet genau diese Frage. */}
+        {/* "What you asked" (Fachpruefung, 18.12.2026): Frage und erste
+            Orientierung, getrennt von den Ergebnissen darunter. */}
+        {askedRecord && (
+          <div className="mt-10">
+            <WhatYouAsked record={askedRecord} />
+          </div>
+        )}
         {areaInfo.length > 0 && (
           <div className="mt-10">
             <AreaInfoNeeded
               hints={areaInfo}
               mapKey={sessionId ?? 'guest'}
-              onAnswer={(step) => (canReviewAnswers
-                ? setAnswersOpen(true)
-                : navigate(`/${locale}/wizard?refine=1&step=${step}`))}
+              onAnswer={answerQuestion}
             />
+          </div>
+        )}
+        {supportAreas.length > 0 && (
+          <div className={areaInfo.length > 0 ? 'mt-3' : 'mt-10'}>
+            <RequestedSupport areas={supportAreas} onEdit={answerQuestion} />
           </div>
         )}
 
         {/* 4A · 1C · 2B (Canvas 23.10.2026, Figma 3881:6782): die Pflichten
             nach Beleg in drei auf- und zuklappbaren Cards. Die Stufe steht im
             Kartenkopf, nicht mehr als Spalte. */}
-        <div className={`${partial.length > 0 || areaInfo.length > 0 ? 'mt-5' : 'mt-12'}`}>
+        <div className={`${partial.length > 0 || areaInfo.length > 0 || supportAreas.length > 0 ? 'mt-5' : 'mt-12'}`}>
           {/* Lagerorte stehen am Ergebnis, nicht nur im Kopf (Folgeauftrag Lagerung). */}
           <StorageLocations storage={searchData.assessment?.storage} />
-          <ObligationClusters rows={clusterRows} />
+          <RowAnswersContext.Provider value={{ inputs: (searchData.query?.details?.ruleInputs ?? {}) as Record<string, string>, save: saveRowAnswer, firstRowFor: firstRowsFor(clusterRows) }}>
+            <RouteQuestions route={searchData.assessment?.vat?.route} />
+            <RowRoleContext.Provider value={rowRole}><SelectionBasisContext.Provider value={basis}><ObligationClusters rows={clusterRows} /></SelectionBasisContext.Provider></RowRoleContext.Provider>
+          </RowAnswersContext.Provider>
+          {addableAreas.length > 0 && <div className="mt-4"><AddAreas areas={addableAreas} onAdd={addArea} basis={basis} /></div>}
           {/* Am Ende der Risk Map: das bestehende Geschaeft ist ein Angebot, keine
               stille Zugabe. Erst nach dem Klick kommt seine Pruefung dazu. */}
           {!reviewExisting && (searchData.assessment?.existing_not_assessed?.length ?? 0) > 0 && (
@@ -1332,7 +1514,7 @@ export function ResultsRiskMap() {
                   {outsideBlock(false)}
                 </div>
               )
-            ) : anonProviders.length === 1 ? (
+            ) : anonProviders.length === 1 && ['confirmed', 'legacy'].includes(matchSummary(anonProviders).state) ? (
               // B3 (Canvas 09.10.2026, Figma 3634:2931): ein Treffer im
               // Singular, die Fakten offen, Name und Kontakt nicht.
               <div className="flex flex-col gap-5">
@@ -1350,26 +1532,16 @@ export function ResultsRiskMap() {
             ) : (
               <>
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-                  <div className="max-w-[720px]">
-                    <span className="text-body-2xs font-semibold uppercase tracking-[0.14em] text-fg-brand">
-                      {t('partners.eyebrow', { count: anonProviders.length })}
-                    </span>
-                    {/* A1 fuer Gaeste: der abgenommene Kopf ueber den gesperrten
-                        Karten. Der Knopf rechts bleibt "… with a free account" —
-                        er sagt ehrlich, dass ein Konto noetig ist. */}
-                    <h2 className="mt-2 font-copy text-[1.75rem] font-bold leading-tight text-fg">
-                      {t('common:states.multipleProviderMatches.heading')}
-                    </h2>
-                    <p className="mt-1.5 text-body-sm leading-relaxed text-fg-secondary">
-                      {t('common:states.multipleProviderMatches.message')}
-                    </p>
-                  </div>
+                  {/* A1 fuer Gaeste: der abgenommene Kopf ueber den gesperrten
+                      Karten. Gezaehlt werden nur bestaetigte Treffer (Beta-Befund
+                      12.12.2026). Der Knopf rechts bleibt "… with a free account". */}
+                  <ProviderStateHead summary={matchSummary(anonProviders)} variant="guest" onClarify={clarifyNeed} />
                   <button
                     type="button"
                     onClick={() => setSaveOpen(true)}
                     className="inline-flex items-center gap-1.5 text-body-sm font-semibold text-fg-brand transition-colors hover:text-brand"
                   >
-                    <Lock size={14} /> {t('partners.unlockCta')} <ArrowRight size={14} />
+                    <Lock size={14} /> {t(['confirmed', 'legacy'].includes(matchSummary(anonProviders).state) ? 'partners.unlockCta' : 'partners.unlockCtaArea')} <ArrowRight size={14} />
                   </button>
                 </div>
 
@@ -1377,7 +1549,7 @@ export function ResultsRiskMap() {
                     dieselbe Matrix-Karte wie mit Konto (C2), neben den Teasern. */}
                 <div className={guestLimited ? 'mt-6 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]' : 'mt-6'}>
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-                  {anonProviders.slice(0, 3).map((p) => (
+                  {topMatches(anonProviders).map((p) => (
                     <div
                       key={p.public_ref}
                       data-testid="teaser-card"
@@ -1388,7 +1560,9 @@ export function ResultsRiskMap() {
                         <div className="mx-auto h-2.5 w-3/4 rounded-full bg-neutral-200" />
                         <div className="mx-auto h-2.5 w-1/2 rounded-full bg-neutral-200" />
                       </div>
-                      <span className="text-body-md font-bold text-fg-brand">{t('partners.match', { pct: `${p.match}%` })}</span>
+                      {coverageLine(p.match_basis, t) && (
+                        <span className="text-center text-body-xs font-bold text-fg-brand">{coverageLine(p.match_basis, t)}</span>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -1396,6 +1570,13 @@ export function ResultsRiskMap() {
                   <LimitedCoverageCard coverage={searchData.coverage} asGuest onReviewMatch={() => setSaveOpen(true)} />
                 )}
                 </div>
+                {/* Beta-Feedback 2026-12-11: die Zeile darueber nennt alle Treffer,
+                    der Teaser zeigt drei. Die Differenz steht da, statt zu fehlen. */}
+                {anonProviders.length > 3 && (
+                  <p data-testid="teaser-shown" className="mt-3 text-body-xs text-fg-secondary">
+                    {t('partners.shown', { shown: 3, count: anonProviders.length })}
+                  </p>
+                )}
               </>
             )}
           </div>

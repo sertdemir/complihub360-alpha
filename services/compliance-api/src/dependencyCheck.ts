@@ -1,4 +1,5 @@
 import { structuredLog } from '@complihub360/types';
+import { isStripeKeyAllowed } from './stripeMode.js';
 
 // ─── Anbindungen pruefen (Systemcheck 24.11.2026, Befund 4) ──────────────────
 //
@@ -131,6 +132,10 @@ async function checkStripe(env: Env, f: FetchLike): Promise<Omit<DependencyResul
     // steht im Praefix des Schluessels; der Schluessel selbst verlaesst die
     // Funktion nicht.
     const mode = /^(sk|rk)_test_/.test(key) ? 'mode_test' : /^(sk|rk)_live_/.test(key) ? 'mode_live' : 'mode_unknown';
+    // Ein Live-Schluessel ohne Freigabe (stripe.ts, STRIPE_LIVE_APPROVED) wird
+    // gar nicht erst benutzt, auch nicht lesend: Die Anwendung behandelt
+    // Stripe dann als nicht verbunden, und genau das meldet die Pruefung.
+    if (!isStripeKeyAllowed(key)) return { state: 'not_configured', note: 'live_key_not_approved' };
     // Kunden lesen darf der Schluessel ohnehin (stripe.ts: customers: write).
     const r = await probe(f, 'https://api.stripe.com/v1/customers?limit=1', { Authorization: `Bearer ${key}` });
     if ('failed' in r) return { state: 'unreachable', note: mode };

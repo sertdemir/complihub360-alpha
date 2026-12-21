@@ -46,3 +46,16 @@ describe('formatPriceRange', () => {
     expect(formatPriceRange({ min: null, max: null, currency: 'EUR' }, 'en')).toBeNull();
   });
 });
+
+// Befund der Fachpruefung (14.12.2026): die Tabelle bewertet nur angefragte
+// Kombinationen aus Bereich und Land.
+describe('coverageGaps · eigene Laender eines Bereichs', () => {
+  it('eine nicht angefragte Kombination ist keine Luecke', () => {
+    const cov = { markets: ['DE', 'UK'], areas: ['legal-advisory', 'marketing-seo'], covered: { DE: ['marketing-seo'], UK: ['legal-advisory', 'marketing-seo'] }, asked: { 'legal-advisory': ['UK'] } };
+    // Recht ist nur fuer UK angefragt: DE × Recht fehlt nicht.
+    expect(coverageGaps(cov)).toEqual([]);
+    expect(isLimitedCoverage(2, cov)).toBe(false);
+    // Die angefragte Kombination bleibt eine Luecke, wenn sie fehlt.
+    expect(coverageGaps({ ...cov, covered: { DE: ['marketing-seo'], UK: ['marketing-seo'] } })).toEqual([{ market: 'UK', areas: ['legal-advisory'] }]);
+  });
+});

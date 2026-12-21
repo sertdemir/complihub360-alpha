@@ -40,6 +40,8 @@ export interface AnonProvider {
   area_codes?: string[];
   /** Region der Beschreibung (identitaets-geprueft). */
   descriptor_region?: string | null;
+  /** Nur im isolierten Testmodus: Name des fiktiven Testprofils. */
+  test_label?: string;
   region: string | null;
   active_since: number | null;
   specializations: string[];
@@ -58,6 +60,32 @@ export interface AnonProvider {
     country_covered: boolean;
     domains_requested: string[];   // the caller's own domain slugs
     domains_matched: string[];     // subset this provider actually covers
+    /** Build 2: die geprueften Maerkte der Anfrage und die, in denen dieser
+     *  Anbieter eine Freigabe hat. Fehlen bei aelteren Antworten. */
+    markets_requested?: string[];
+    markets_covered?: string[];
+    /** Je angefragter Leistung (oder je Bereich, wenn dort keine einzeln
+     *  pruefbare Leistung genannt ist) die Maerkte mit Freigabe. */
+    items?: MatchItem[];
+    /** Treffer nur mit mindestens einer bestaetigten angefragten Leistung;
+     *  sonst ist der Anbieter eine Option im Bereich. Fehlt bei aelteren Antworten. */
+    confirmed?: boolean;
+    /** Vollstaendiger Treffer: jede angefragte Leistung in jedem dafuer
+     *  genannten Land bestaetigt, nichts Genanntes ungeprueft. */
+    full?: boolean;
+    /** Genannte Leistungen ohne Leistungscode: weder abgedeckt noch Luecke. */
+    unverified?: Array<{ area: string; card: string; option: string; countries?: string[]; country_open?: boolean; route?: boolean; routes?: Array<{ from: string; to: string }>; directions?: Array<{ direction: 'export' | 'import'; countries: string[] }> }>;
+    /** Angaben des Nutzers, die Anbieter nicht hinterlegen (Personengruppe,
+     *  Dokumentart, Produktgruppe): nicht pruefbar, getrennt gezeigt. */
+    unchecked?: Array<{ area: string; card: string; options: string[]; with?: { card: string; option: string } }>;
+    /** Nur wenn der Anbieter zu einem angefragten Detail etwas hinterlegt hat
+     *  (heute nur im isolierten Testmodus): hinterlegt bzw. nicht hinterlegt. */
+    /** `with`: die Vertragsart, zu der die Handlung gehoert — als Paar geprueft. */
+    details_listed?: Array<{ area: string; card: string; options: string[]; with?: { card: string; option: string } }>;
+    details_not_listed?: Array<{ area: string; card: string; options: string[]; with?: { card: string; option: string } }>;
+    /** Nur wenn der Nutzer den Anbieter wechseln will: Selbstauskunft, ob
+     *  laufende Mandate uebernommen werden. Ohne Einfluss auf die Reihenfolge. */
+    takeover?: 'yes' | 'no' | 'not_stated';
   };
   rank_basis?: RankBasis;
   /** Spanne ueber die freigegebenen Leistungen in den angefragten Bereichen
@@ -69,6 +97,26 @@ export interface AnonProvider {
   timeline_days?: { min: number; max: number } | null;
   /** Die angefragten Maerkte, in denen dieser Anbieter freigegeben ist. */
   markets_covered?: string[];
+}
+
+export interface MatchItem {
+  kind: 'service' | 'area';
+  area: string;
+  card?: string;
+  option?: string;
+  markets: string[];
+  /** Nur bei 'service': Maerkte mit Freigabe fuer den Bereich, aber nicht
+   *  fuer diese Leistung. */
+  area_markets?: string[];
+  /** Die Laender, gegen die dieser Eintrag geprueft wurde — nur gesetzt, wenn
+   *  der Nutzer fuer den Bereich eigene Laender genannt hat. */
+  asked?: string[];
+  /** Paket und Fracht: je genannter gerichteter Strecke, ob sie fuer genau
+   *  diese Leistung freigegeben ist. `markets` ist dann leer. */
+  routes?: Array<{ from: string; to: string; confirmed: boolean }>;
+  /** Zollanmeldung: die Laender je genannter Richtung. Nur Anzeige: Anbieter
+   *  hinterlegen die Leistung je Land, nicht je Richtung. */
+  directions?: Array<{ direction: 'export' | 'import'; countries: string[] }>;
 }
 
 export interface PriceRange {
@@ -83,6 +131,8 @@ export interface SearchCoverage {
   markets: string[];
   areas: string[];
   covered: Record<string, string[]>;
+  /** Bereiche mit eigenen Laendern: nur diese Kombinationen sind angefragt. */
+  asked?: Record<string, string[]>;
 }
 
 // Enriched obligation from the engine's editorial map. Older payloads carry
@@ -102,6 +152,11 @@ export interface SearchLaw {
   /** Was `source_url` oeffnet, wenn es nicht `source` ist: der EU-Rechtsakt
    *  hinter einer nationalen Fundstelle. */
   source_url_label?: string | null;
+  /** Amtliche Seiten zu einer Hinweiszeile (z. B. Behoerden einzelner
+   *  US-Bundesstaaten). Beispiele, keine vollstaendige Liste. */
+  source_links?: Array<{ label: string; url: string }> | null;
+  /** Die Zeile ist ein Hinweis und behauptet keine Pflicht. */
+  hint?: boolean | null;
   title: string;
   description: string;
   domain?: string;
@@ -136,7 +191,7 @@ export interface SearchLaw {
    *  Die Oberflaeche zeigt 'open' bis zum F1-Rollout noch als "Likely". */
   state?: 'confirmed' | 'likely' | 'open';
   /** Was die Stufe traegt und was noch entscheidet (Schluessel, keine Texte). */
-  evidence?: { supports: string[]; decides: string[] };
+  evidence?: { supports: string[]; decides: string[]; ask?: string[]; answered?: string[] };
   /** true = aus einem gewaehlten Bereich; false = die Engine hat den Bereich
    *  aufgefuellt (mind. vier). Fehlt bei aelteren API-Staenden. */
   focus?: boolean;
@@ -160,6 +215,15 @@ export interface SearchResult {
    *  gefragte Pruefumfang, heutige Laender ausserhalb davon, Lager mit
    *  eigenem Status. Fehlt bei aelteren Antworten. */
   assessment?: AssessmentRecord;
+  /** Worauf die Zeilen beruhen: 'areas' = der Nutzer hat Bereiche gewaehlt;
+   *  'answers' = er hat keinen gewaehlt ("I'm not sure what I need"), und
+   *  die Karte zeigt nur, worauf seine Antworten deuten (Fachpruefung,
+   *  12.12.2026). Fehlt bei aelteren Antworten — dann gilt 'areas'. */
+  laws_basis?: 'areas' | 'answers';
+  /** Nur bei 'answers': wie viele allgemeine Zeilen weggelassen wurden und
+   *  aus welchen Bereichen — damit die Karte genau diese anbieten kann. */
+  laws_held_back?: number;
+  laws_held_back_in?: { id: string; domain: string }[];
   /** 'failed': die Engine hat nicht gerechnet — `laws` ist leer, weil nichts
    *  geprueft wurde, nicht weil nichts gilt. Fehlt das Feld (aeltere Antwort),
    *  gilt 'ok'. Gelesen wird es ueber `lawsOf`, nicht direkt. */
@@ -191,7 +255,14 @@ export async function runSearch(profile: Partial<SearchProfile> & { country?: st
       // Kein stilles 'DE': ohne Land gibt es keine Gesetze statt deutscher.
       country: profile.country || '',
       domains: profile.categories || [],
-      structured_answers: profile,
+      // Die Freitext-Frage bleibt im Browser und in der eigenen Sitzung: Die
+      // Suche rechnet nur mit bestaetigten Antworten (Fachpruefung, 18.12.2026).
+      // Nur ein Kennzeichen geht mit: Der Nutzer will den Anbieter wechseln.
+      // Die Karte zeigt dann die Selbstauskunft dazu, die Reihenfolge bleibt.
+      structured_answers: {
+        ...profile, freeText: undefined,
+        ...(profile.freeText?.intent.context.includes('changing_providers') ? { takeover_requested: true } : {}),
+      },
       // Testansicht fuer Regelentwuerfe; die API prueft ihren eigenen Schalter.
       ...(rulePreviewEnabled() ? { preview_rules: true } : {}),
     }),

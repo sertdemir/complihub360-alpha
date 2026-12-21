@@ -5,10 +5,15 @@ import { seoPlugin } from './vite-plugin-seo';
 import { mockApiPlugin } from './vite-plugin-mock-api';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
 const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
+
+const CHROMIUM_EXECUTABLE =
+  process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ||
+  (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
@@ -70,6 +75,9 @@ export default defineConfig({
       test: {
         name: 'unit',
         environment: 'happy-dom',
+        // Ein Klick auf einen Link mit target="_blank" oeffnet in happy-dom
+        // sonst eine echte neue Seite und laedt die Adresse aus dem Netz.
+        environmentOptions: { happyDOM: { settings: { navigation: { disableChildPageNavigation: true } } } },
         include: ['src/**/*.test.{ts,tsx}'],
         setupFiles: ['./src/test/setup.ts'],
       },
@@ -86,7 +94,13 @@ export default defineConfig({
         browser: {
           enabled: true,
           headless: true,
-          provider: playwright({}),
+          // Cloud-Sessions haben unter /opt/pw-browsers einen vorinstallierten
+          // Chromium, aber nicht die Version, die dieses Playwright erwartet;
+          // die Story-Tests scheiterten dort mit "Executable doesn't exist".
+          // Liegt der Pfad vor (oder PLAYWRIGHT_CHROMIUM_EXECUTABLE ist
+          // gesetzt), startet Playwright diesen Browser. In der CI und lokal
+          // auf dem Mac gibt es den Pfad nicht: dort bleibt alles wie bisher.
+          provider: playwright(CHROMIUM_EXECUTABLE ? { launchOptions: { executablePath: CHROMIUM_EXECUTABLE } } : {}),
           instances: [{
             browser: 'chromium'
           }]

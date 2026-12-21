@@ -332,21 +332,11 @@ export interface ImportRuleAnswers {
   importPlaceDE: 'germany' | 'other_eu' | 'not_sure' | null;
 }
 
-/** Der Versandursprung aus den Lagerantworten — nur dort, wo er daraus
- *  ZWINGEND folgt: Liegt aller Bestand ausserhalb der EU, kommt jede Sendung
- *  von dort; liegt aller Bestand in der EU, keine. Bei Bestand auf beiden
- *  Seiten sagt der Lagerort nichts ueber den Versandweg eines Marktes
- *  (US- und DE-Lager, Frankreich nur aus DE): `null`, es wird gefragt. */
-export function shipsFromOfStock(stockCountries: string[] | null | undefined): ShipsFrom {
-  if (!stockCountries?.length) return null;
-  const eu = stockCountries.filter((c) => EU27.has(c)).length;
-  return eu === 0 ? 'non_eu' : eu === stockCountries.length ? 'eu_stock' : null;
-}
-
 /** Der Versandweg fuer EINEN Markt. Ein Eintrag je Markt geht vor, auch wenn
- *  er `null` ist: dann ist der Weg fuer diesen Markt ausdruecklich nicht aus
- *  dem heutigen Lager ableitbar (geplanter Markt mit geplantem EU-Lager) und
- *  wird gefragt statt unterstellt. */
+ *  er `null` ist: dann ist der Weg fuer diesen Markt nicht angegeben und wird
+ *  gefragt statt unterstellt. Aus dem Lagerort wird er nicht abgeleitet
+ *  (Vorgabe der Mitgruenderin, 08.12.2026): Die Funktion `shipsFromOfStock`
+ *  gibt es deshalb nicht mehr. */
 export const routeOf = (a: Pick<ImportRuleAnswers, 'shipsFrom' | 'shipsFromByMarket'>, country: string): ShipsFrom =>
   a.shipsFromByMarket && country in a.shipsFromByMarket ? a.shipsFromByMarket[country] : a.shipsFrom;
 

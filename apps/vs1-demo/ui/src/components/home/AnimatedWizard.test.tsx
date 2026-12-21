@@ -118,6 +118,38 @@ describe('AnimatedWizard · pages', () => {
     expect(heading('establishment')).toBeInTheDocument();
   });
 
+  // Vorgabe 10.12.2026: "Answer Questions" fuehrt zur Fachfrage des Bereichs
+  // und von dort direkt zurueck zur Risk Map, mit den uebrigen Antworten.
+  it('a service question opened from the Risk Map returns straight to it', () => {
+    const { onComplete } = setup({
+      initialProfile: { country: 'DE', markets: ['DE'], categories: ['tax-vat', 'legal-advisory'], details: { situation: 'existing', domainAnswers: { T01: ['review_and_advice'] } } } as unknown as SearchProfile,
+      initialStep: 'q_J01',
+    });
+    fireEvent.click(card('q_J01_contracts_and_agreements'));
+    fireEvent.click(screen.getByRole('button', { name: /wizard\.footer\.backToMap/ }));
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    const p = onComplete.mock.calls[0][0] as SearchProfile;
+    expect((p.details as { domainAnswers?: Record<string, string[]> }).domainAnswers).toMatchObject({ T01: ['review_and_advice'], J01: ['contracts_and_agreements'] });
+    expect(p.markets).toEqual(['DE']);
+  });
+
+  // Question Bank R02: "More product types" ist ein Aufklapper, keine Antwort.
+  it('keeps the further product groups behind "More product types"', () => {
+    const { onComplete } = setup({
+      initialProfile: { country: 'DE', markets: ['DE'], categories: ['product-compliance'], details: { situation: 'existing', domainAnswers: { R01: ['review_and_advice'] } } } as unknown as SearchProfile,
+      initialStep: 'q_R02',
+    });
+    expect(screen.queryByText('wizard.cards.q_R02_other_products.title')).not.toBeInTheDocument();
+    const more = screen.getByRole('button', { name: 'wizard.cards.q_R02_more.title' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(more);
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(card('q_R02_other_products'));
+    fireEvent.click(screen.getByRole('button', { name: /wizard\.footer\.backToMap/ }));
+    const p = onComplete.mock.calls[0][0] as SearchProfile;
+    expect((p.details as { domainAnswers?: Record<string, string[]> }).domainAnswers?.R02).toEqual(['other_products']);
+  });
+
   it('an unknown step falls back to the review', () => {
     setup({ initialProfile: { markets: ['DE'], categories: ['tax-vat'] } as SearchProfile, initialStep: 'nonsense' });
     expect(generate()).toBeInTheDocument();
@@ -408,7 +440,9 @@ describe('Handover v1.1 · acceptance', () => {
     fireEvent.click(card('helpIdentify'));
     expect(card('eprPackaging')).toHaveAttribute('aria-pressed', 'true');
     expect(card('vatTax')).toHaveAttribute('aria-pressed', 'true');
-    nextTimes(4); // Produkte → Verpackung → Verkaufsverpackung → Review
+    // Tax (T01) → Produkte → Verpackung → Verkaufsverpackung → EPR (E06)
+    // → Product Compliance (R01) → Review
+    nextTimes(7);
     const profile = done(onComplete);
     expect(profile.categories).toEqual(['tax-vat', 'product-packaging', 'product-compliance']);
     expect(profile.details?.helpIdentify).toBe(false);
@@ -440,10 +474,45 @@ describe('Handover v1.1 · acceptance', () => {
     expect(heading('salesPackagingShipping')).toBeInTheDocument();
     fireEvent.click(card('spsYes'));
     nextTimes(1);
+    // Nach den Verpackungsfragen fragt EPR, welche Unterstuetzung gebraucht wird (E06).
+    expect(heading('q_E06')).toBeInTheDocument();
+    fireEvent.click(card('q_E06_reporting_and_fees'));
+    // Die Folgefrage (E09) erscheint auf derselben Seite, erst mit dieser Antwort.
+    expect(heading('q_E09')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'wizard.steps.q_E08.title' })).toBeNull();
+    fireEvent.click(card('q_E09_overdue_reporting'));
+    // Der erste Klick fuehrt zur offenen Folgefrage, der zweite geht weiter.
+    nextTimes(2);
     const profile = done(onComplete);
+    expect(profile.details?.domainAnswers).toEqual({ E06: ['reporting_and_fees'], E09: ['overdue_reporting'] });
     expect(profile.details?.eprProducts).toEqual(['batteries-inside', 'no-electronics']);
     expect(profile.details?.salesPackaging).toBe('fill');
     expect(profile.details?.salesPackagingAlsoShipping).toBe('yes');
+  });
+
+  // Fachpruefung 19.12.2026: Nach Zoll oder Fracht ging "Weiter" direkt zur
+  // Zusammenfassung, die Folgefragen standen ungesehen unter der Frage.
+  it('Logistics: "Next" first leads to the open follow-up questions, then moves on', () => {
+    const { onComplete } = setup({
+      initialProfile: { country: 'DE', markets: ['DE'], categories: ['logistics-customs'], details: { situation: 'existing' } } as unknown as SearchProfile,
+      initialStep: 'domains',
+    });
+    nextTimes(1);
+    expect(heading('q_G01')).toBeInTheDocument();
+    fireEvent.click(card('q_G01_customs_clearance'));
+    fireEvent.click(card('q_G01_shipping_freight'));
+    nextTimes(1);
+    // Noch auf derselben Seite: die Folgefragen sind erreichbar.
+    expect(heading('q_G04')).toBeInTheDocument();
+    expect(heading('q_GX_clearance')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /wizard\.generate/ })).toBeNull();
+    fireEvent.click(card('q_G04_freight'));
+    // Eine neue Folgefrage (Transportart) bekommt ebenfalls einen Hinweis.
+    nextTimes(1);
+    expect(screen.queryByRole('button', { name: /wizard\.generate/ })).toBeNull();
+    nextTimes(1);
+    const profile = done(onComplete);
+    expect(profile.details?.domainAnswers).toMatchObject({ G01: ['customs_clearance', 'shipping_freight'], G04: ['freight'] });
   });
 
   it('EPR: the sales packaging question is skipped where the packaging answer settles it', () => {
@@ -541,5 +610,68 @@ describe('Handover v1.1 · acceptance', () => {
     const again = selectionFromProfile(profile);
     expect(again.countryExtras.establishment).toEqual(['France']);
     expect(buildProfile(again.selected, again.extraMarkets, again.countryExtras).details).toEqual(profile.details);
+  });
+});
+
+// Befund der Fachpruefung (17.12.2026): Antworten, die an einer anderen
+// haengen, gingen beim Speichern verloren. Geprueft wird der Speicherweg
+// selbst: Profil -> Auswahl -> Profil.
+describe('Speichern · Antworten mit Bedingung bleiben erhalten', () => {
+  const roundTrip = (categories: string[], markets: string[], domainAnswers: Record<string, string[]>) => {
+    const s = selectionFromProfile({ country: 'DE', markets, categories, details: { situation: 'existing', domainAnswers } } as never);
+    return (buildProfile(s.selected, s.extraMarkets, s.countryExtras).details as { domainAnswers?: Record<string, string[]> }).domainAnswers ?? {};
+  };
+  const Q = 'quote_packaging_system_participation_de';
+
+  it('Angebot zur Systembeteiligung: gespeichert, solange Deutschland das Land der Unterstuetzung ist', () => {
+    const alone = roundTrip(['product-packaging'], ['DE'], { E06: ['reporting_and_fees'], E05: ['@DE'], E09: [Q], E13: ['paper_cardboard'] });
+    expect(alone.E09).toEqual([Q]);
+    expect(alone.E13).toEqual(['paper_cardboard']);
+    // Zusammen mit einer Meldung.
+    const withReport = roundTrip(['product-packaging'], ['DE', 'FR'], { E06: ['reporting_and_fees'], E05: ['@DE', '@FR'], E09: ['upcoming_reporting', Q], EX_report_scope: ['packaging'], E13: ['paper_cardboard'] });
+    expect(withReport.E09).toEqual(['upcoming_reporting', Q]);
+    expect(withReport.EX_report_scope).toEqual(['packaging']);
+  });
+
+  it('Deutschland abgewaehlt: das Angebot entfaellt, die Meldung samt Material bleibt', () => {
+    const out = roundTrip(['product-packaging'], ['FR'], { E06: ['reporting_and_fees'], E05: ['@FR'], E09: ['upcoming_reporting', Q], EX_report_scope: ['packaging'], E13: ['paper_cardboard'] });
+    expect(out.E09).toEqual(['upcoming_reporting']);
+    expect(out.EX_report_scope).toEqual(['packaging']);
+    expect(out.E13).toEqual(['paper_cardboard']);
+    // Nur das Angebot, ohne Deutschland: nichts bleibt uebrig, auch kein Material.
+    const only = roundTrip(['product-packaging'], ['FR'], { E06: ['reporting_and_fees'], E05: ['@FR'], E09: [Q], E13: ['paper_cardboard'] });
+    expect(only.E09).toBeUndefined();
+    expect(only.E13).toBeUndefined();
+  });
+
+  it('Zollvertretung: "Gleiche Laender wie bei den Zollanmeldungen" wird gespeichert', () => {
+    const out = roundTrip(['logistics-customs'], ['DE'], { G01: ['customs_clearance'], GX_clearance: ['customs_declarations', 'customs_representation'],
+      GX_declaration_direction: ['export'], GL_declarations_export: ['@DE'], GX_representation_direction: ['import'], GL_customs_representation: ['same_countries'] });
+    expect(out.GL_customs_representation).toEqual(['same_countries']);
+    // Ohne die Anmeldung gibt es die Antwort nicht; sie wird nicht mitgespeichert.
+    const alone = roundTrip(['logistics-customs'], ['DE'], { G01: ['customs_clearance'], GX_clearance: ['customs_representation'], GL_customs_representation: ['same_countries'] });
+    expect(alone.GL_customs_representation).toBeUndefined();
+  });
+});
+
+// ─── Freitext-Einstieg (Fachpruefung, 18.12.2026) ────────────────────────────
+import { profileFromFreeText, readFreeText } from '../../lib/freeTextIntent';
+describe('Wizard · Vorschlaege aus der Freitext-Frage', () => {
+  const intent = readFreeText('Our accountant stopped doing our Dutch VAT returns. Can someone take over?');
+  it('beginnt bei Business und nennt die Vorschlaege', () => {
+    setup({ initialProfile: profileFromFreeText(intent), initialStep: 'situation', freeTextSuggested: intent });
+    expect(heading('situation')).toBeInTheDocument();
+    expect(screen.getByTestId('free-text-suggested')).toHaveTextContent('wizard.freeTextSuggested');
+  });
+  it('die Vorschlaege bleiben aenderbare Auswahl: Leistung und Land der Unterstuetzung, kein Markt', () => {
+    const sel = selectionFromProfile(profileFromFreeText(intent));
+    expect(sel.selected.has('q_T01:returns_and_ongoing_support')).toBe(true);
+    expect(sel.selected.has('q_T03:vat_gst')).toBe(true);
+    expect(sel.selected.has('q_T02:@NL')).toBe(true);
+    expect(buildProfile(sel.selected, sel.extraMarkets, sel.countryExtras).markets).toEqual([]);
+  });
+  it('ohne Freitext kein Hinweis', () => {
+    setup();
+    expect(screen.queryByTestId('free-text-suggested')).not.toBeInTheDocument();
   });
 });

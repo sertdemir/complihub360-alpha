@@ -32,6 +32,9 @@ export interface Coverage {
   limitations: string | null;
   approved_at: string | null;
   expires_at: string | null;
+  /** Selbstauskunft: uebernimmt laufende Mandate von einem anderen Anbieter.
+   *  null oder fehlend = keine Angabe (kein Nein). Nur Anzeige in der Suche. */
+  takes_over_engagements?: boolean | null;
 }
 
 export interface Service {
@@ -49,7 +52,15 @@ export interface Service {
   capacity_status: 'open' | 'limited' | 'full';
   status: ServiceStatus;
   coverage: Coverage[];
+  // Angaben je Leistung (serviceDetails.ts). Fehlt ein Feld, ist nichts hinterlegt.
+  actions?: string[]; people_groups?: string[]; document_types?: string[]; product_groups?: string[];
+  subtopics?: string[]; delivery_modes?: string[]; transport_modes?: string[]; document_actions?: string[];
 }
+
+export type DetailField = 'actions' | 'people_groups' | 'document_types' | 'product_groups' | 'subtopics' | 'delivery_modes' | 'transport_modes' | 'document_actions';
+/** Welche Werte ein Feld im Bereich traegt; `card` ist die Wizard-Karte, deren Beschriftung gilt. */
+/** `pair`: die Werte sind Paare `<a>:<b>` — `a` aus der Karte `card`, `b` aus `pair.card`. */
+export interface DetailSpec { field: DetailField; card: string; options: string[]; pair?: { card: string } }
 
 export interface ChecklistItem {
   type: EvidenceType;
@@ -153,6 +164,8 @@ export interface ServiceInput {
   service_code: string; service_name?: string; description?: string;
   pricing_model?: Service['pricing_model']; price_min?: number | null; price_max?: number | null; currency?: string; pricing_basis?: string;
   response_time_hours?: number | null; completion_days_estimate?: number | null; capacity_status?: Service['capacity_status'];
+  actions?: string[]; people_groups?: string[]; document_types?: string[]; product_groups?: string[];
+  subtopics?: string[]; delivery_modes?: string[]; transport_modes?: string[]; document_actions?: string[];
 }
 
 export async function createService(input: ServiceInput, providerKey?: string): Promise<Service> {
@@ -168,7 +181,11 @@ export async function removeService(serviceId: string, providerKey?: string): Pr
   return apiFetch<{ ok: boolean; removed: boolean }>(`/api/v1/provider/${await key(providerKey)}/services/${serviceId}`, { method: 'DELETE' });
 }
 
-export async function putCoverage(serviceId: string, countries: string[], providerKey?: string): Promise<Coverage[]> {
+/** Ein blosser Laendercode laesst eine gespeicherte Angabe stehen; ein Objekt
+ *  mit `takes_over_engagements` setzt sie (null = keine Angabe). */
+export type CoverageInput = string | { country_code: string; jurisdiction_code?: string | null; takes_over_engagements?: boolean | null };
+
+export async function putCoverage(serviceId: string, countries: CoverageInput[], providerKey?: string): Promise<Coverage[]> {
   const res = await apiFetch<{ ok: boolean; coverage: Coverage[] }>(`/api/v1/provider/${await key(providerKey)}/services/${serviceId}/coverage`, {
     method: 'PUT', body: JSON.stringify({ countries }),
   });
@@ -233,7 +250,7 @@ export async function acceptAgreement(input: { agreement_type: AgreementType; ve
 // Die Auswahl im Dossier zeigt Namen; gespeichert wird `code`, derselbe Code,
 // den Wizard und Matching benutzen.
 export interface CatalogService { code: string; area_code: string; area_label: string; label: string; keywords: string[] }
-export interface ServiceCatalog { areas: Array<{ code: string; label: string }>; services: CatalogService[] }
+export interface ServiceCatalog { areas: Array<{ code: string; label: string }>; services: CatalogService[]; detail_fields?: Record<string, DetailSpec[]> }
 
 export async function fetchServiceCatalog(): Promise<ServiceCatalog> {
   return apiFetch<ServiceCatalog>('/api/v1/service-catalog');

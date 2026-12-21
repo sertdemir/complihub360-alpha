@@ -84,7 +84,14 @@ describe('checkDependencies', () => {
   it('Stripe: der Modus steht im Hinweis, aus dem Praefix gelesen', async () => {
     const { fetchImpl } = fetchWith({});
     expect(note(await checkDependencies({ env: ENV, fetchImpl }), 'stripe')).toBe('mode_test');
-    expect(note(await checkDependencies({ env: { ...ENV, STRIPE_SECRET_KEY: 'sk_live_x' }, fetchImpl }), 'stripe')).toBe('mode_live');
+  });
+
+  it('Stripe: ein Live-Schluessel ohne Freigabe gilt als nicht verbunden und wird nicht benutzt', async () => {
+    const { fetchImpl, calls } = fetchWith({});
+    const r = await checkDependencies({ env: { ...ENV, STRIPE_SECRET_KEY: 'sk_live_x' }, fetchImpl });
+    expect(state(r, 'stripe')).toBe('not_configured');
+    expect(note(r, 'stripe')).toBe('live_key_not_approved');
+    expect(calls.some((c) => c.url.includes('api.stripe.com'))).toBe(false);
   });
 
   it('Resend: ein Schluessel, der nur senden darf, gilt als gueltig', async () => {

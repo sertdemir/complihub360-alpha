@@ -184,3 +184,29 @@ describe('SessionsPage · PDF-Export', () => {
     expect(generateRiskMapPdf).not.toHaveBeenCalled();
   });
 });
+
+// Befund der Fachpruefung (14.12.2026): Die Kachel zeigte nur das Heimatland
+// und eine andere Zahl als die geoeffnete Risk Map.
+describe('SessionsPage · Maerkte und Zahl wie im Detail', () => {
+  it('kennzeichnet einen geplanten Markt wie die Detailansicht (Befund 15.12.2026)', async () => {
+    const { fetchDashboard } = await import('../../api/dashboard');
+    (fetchDashboard as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      sessions: { items: [{ id: 'a', markets: ['DE', 'UK'], market_phase: { DE: 'planned', UK: 'current' }, open: 27, total: 27, severity: 'high' }] },
+      obligations: { open: 27 },
+    });
+    renderPage();
+    expect(await screen.findByText(/DE \(.*plannedTag.*\) · UK/)).toBeTruthy();
+  });
+
+  it('zeigt die ausgewerteten Laender und die Zahl aus dem Dashboard, nicht nur das Heimatland', async () => {
+    const { fetchDashboard } = await import('../../api/dashboard');
+    (fetchDashboard as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      sessions: { items: [{ id: 'a', markets: ['DE', 'UK'], open: 18, total: 18, severity: 'high' }] },
+      obligations: { open: 18 },
+    });
+    renderPage();
+    expect(await screen.findByText('DE · UK')).toBeTruthy();
+    // Die zweite Sitzung hat keinen Dashboard-Eintrag: ihr gespeichertes Land bleibt.
+    expect(screen.getByText('AT')).toBeTruthy();
+  });
+});

@@ -86,7 +86,39 @@
     "unlocked": "Coincidencias guardadas",
     "unlockCta": "Vea sus mejores coincidencias con una cuenta gratuita",
     "match": "{{pct}} de coincidencia",
-    "requestQuote": "Solicitar presupuesto"
+    "requestQuote": "Solicitar presupuesto",
+    "shown": "Se muestran {{shown}} de {{count}} Verified Providers. Los demás aparecen con una cuenta gratuita.",
+    "eyebrowArea_one": "{{count}} Verified Provider aprobado para el área",
+    "eyebrowArea_other": "{{count}} Verified Providers aprobados para el área",
+    "others_one": "{{count}} Verified Provider más está aprobado para el área. El servicio solicitado no está confirmado allí.",
+    "others_other": "{{count}} Verified Providers más están aprobados para el área. El servicio solicitado no está confirmado allí.",
+    "state": {
+      "none": {
+        "heading": "Ningún Verified Provider ha confirmado todavía este servicio",
+        "message": "Los Verified Providers de abajo están aprobados para el área. Ninguno ha confirmado el servicio solicitado, por eso no los contamos como coincidencias. Aun así puede consultarles."
+      },
+      "unchecked": {
+        "heading": "Todavía no podemos comprobar este servicio de forma individual",
+        "message": "Los Verified Providers de abajo están aprobados para el área. No tenemos confirmado que asuman el servicio indicado, por eso no los contamos como coincidencias. Aclárelo en la primera conversación."
+      },
+      "open": {
+        "heading": "Indíquenos en qué necesita apoyo",
+        "message": "Todavía no ha indicado un servicio concreto. Hasta entonces mostramos Verified Providers aprobados para el área, no coincidencias.",
+        "cta": "Indicar el servicio"
+      },
+      "partial": {
+        "heading": "Estos Verified Providers cubren parte de su solicitud",
+        "message": "Cada tarjeta indica qué país está confirmado y cuál queda abierto. Ningún Verified Provider ha confirmado todavía todo lo que solicitó."
+      }
+    },
+    "unlockCtaArea": "Vea estos Verified Providers con una cuenta gratuita",
+    "eyebrowFull_one": "{{count}} coincidencia completa",
+    "eyebrowFull_other": "{{count}} coincidencias completas",
+    "eyebrowPartial_one": "{{count}} coincidencia parcial",
+    "eyebrowPartial_other": "{{count}} coincidencias parciales",
+    "testProfile": "Perfil de prueba (ficticio): {{name}}",
+    "shownMatches": "Se muestran {{shown}} de {{count}} coincidencias.",
+    "optionLabel": "Opción en esta área: el servicio solicitado no está confirmado"
   },
   "cta": {
     "title": "Guarde este mapa. Conserve sus coincidencias.",
@@ -314,7 +346,56 @@
     "marketMissing": "No cubre su mercado",
     "areas": "{{matched}} de {{total}} de sus áreas",
     "how": "El porcentaje es la cobertura de mercado más la parte de lo que usted solicitó que este especialista cubre realmente.",
-    "groupFit": "Encaja con su solicitud"
+    "groupFit": "Encaja con su solicitud",
+    "marketIn": "Con aprobación: {{country}}",
+    "marketNotIn": "Sin aprobación: {{country}}",
+    "service": "{{area}}: {{service}}",
+    "cellAll": "En todos sus mercados",
+    "cellNone": "Sin aprobación registrada en sus mercados",
+    "unverifiedTitle": "No comprobado individualmente",
+    "unverifiedSub": "Todavía no tenemos registrado un servicio aprobado específico para esto. No cuenta como cubierto ni como carencia. Si este especialista lo asume es algo que debe confirmar en la llamada.",
+    "cellAreaOnly": "Aprobado para el área. Este servicio no está confirmado individualmente.",
+    "partApproved": "Aprobado: {{markets}}.",
+    "partArea": "Aprobado solo para el área, servicio no confirmado individualmente: {{markets}}.",
+    "partNone": "Sin aprobación registrada: {{markets}}.",
+    "serviceNone": "No hay ninguna aprobación registrada para este servicio.",
+    "confirmedCount": "{{n}} de {{total}} servicios confirmados",
+    "confirmedCountMarkets": "{{n}} de {{total}} servicios confirmados en todos sus mercados",
+    "confirmedCountOne": "{{n}} de 1 servicio confirmado",
+    "confirmedCountMarketsOne": "{{n}} de 1 servicio confirmado en todos sus mercados",
+    "unverifiedIn": "{{service}} ({{countries}})",
+    "unverifiedCountryOpen": "{{service}} (país aún por definir)",
+    "unverifiedRoute": "{{service}} (ruta no comprobada)",
+    "uncheckedTitle": "Datos no confirmados",
+    "uncheckedSub": "Estos profesionales no registran estos datos con nosotros, por lo que no podemos comprobarlos. Un servicio confirmado no dice nada sobre ellos. Aclárelo en la primera conversación.",
+    "partlyCount_one": "{{count}} confirmado en parte",
+    "partlyCount_other": "{{count}} confirmados en parte",
+    "unverifiedRoutes": "{{service}}: {{routes}} (ruta no comprobada)",
+    "routeConfirmed": "{{route}}: confirmado.",
+    "routeNone": "{{route}}: no consta aprobación para esta ruta.",
+    "detailsListedTitle": "Indicado por el proveedor para este servicio",
+    "detailsNotListedTitle": "No indicado por el proveedor",
+    "detailsNotListedSub": "No es un rechazo. El proveedor no ha indicado este detalle para el servicio. Aclárelo en la primera conversación.",
+    "takeoverTitle": "Cambio de proveedor",
+    "takeoverYes": "El proveedor indica que asume encargos en curso de otro proveedor.",
+    "takeoverNo": "El proveedor indica que no asume encargos en curso de otro proveedor.",
+    "takeoverNotStated": "El proveedor no ha indicado si asume encargos en curso de otro proveedor. Aclárelo en la primera conversación.",
+    "takeoverSub": "Declaración del propio proveedor. No cambia el orden de los resultados.",
+    "baseCount": "{{n}} de {{total}} servicios base confirmados",
+    "baseCountMarkets": "{{n}} de {{total}} servicios base confirmados en todos sus mercados",
+    "baseCountOne": "Servicio base confirmado",
+    "baseCountMarketsOne": "Servicio base confirmado en todos sus mercados",
+    "countNotListed": "No indicado: {{items}}",
+    "countUnchecked": "No confirmado: {{items}}",
+    "direction": {
+      "export": "exportación: {{countries}}",
+      "import": "importación: {{countries}}"
+    },
+    "directionOnly": {
+      "export": "exportación",
+      "import": "importación"
+    },
+    "directionsNote": "Solicitado: {{directions}}. Los proveedores registran este servicio por país, no por sentido, por lo que el sentido no está confirmado."
   },
   "snapshot": {
     "fallbackTitle": "Su Risk Map",
@@ -444,7 +525,23 @@
       "packaging_shipping": "añade embalaje de envío",
       "packaging_empty": "fabrica o vende envases vacíos",
       "sales_packaging_filled": "llena usted mismo el envase de venta",
-      "sales_packaging_also_shipping": "el mismo envase se utiliza también para el envío, por lo que el límite del 50 % de espacio vacío para embalajes de envío no se le aplica (PPWR art. 24.5)"
+      "sales_packaging_also_shipping": "el mismo envase se utiliza también para el envío, por lo que el límite del 50 % de espacio vacío para embalajes de envío no se le aplica (PPWR art. 24.5)",
+      "epr_producer_product": "usted es el primero en poner el envase del producto a disposición en Alemania",
+      "epr_producer_shipping": "usted es el primero en poner el embalaje de envío a disposición en Alemania",
+      "epr_not_producer": "según sus respuestas, otra empresa pone este envase por primera vez a disposición en Alemania, por lo que usted no es su productor. Esto solo vale para el envase descrito",
+      "epr_system_shipping": "el embalaje de envío en la venta a distancia está sujeto a participación en un sistema",
+      "epr_direct_sales": "suministra directamente a usuarios finales en Alemania",
+      "epr_via_reseller": "según sus respuestas, suministra a través de una empresa que revende los productos, no directamente a usuarios finales en Alemania",
+      "epr_product_not_producer": "para el envase del producto que un proveedor en Alemania ya puso a disposición, usted no es el productor",
+      "epr_system_service": "el envase de servicio está sujeto a participación en un sistema. Solo queda por aclarar si su proveedor ya ha registrado en un sistema los envases de servicio entregados",
+      "epr_micro_exception": "a su embalaje de envío de marca propia se le aplica la excepción limitada para microempresas, por lo que el papel corresponde al proveedor. No es una exención general de la RAP de envases",
+      "epr_reg_in_place": "según su respuesta, esto ya está resuelto para Alemania",
+      "epr_reg_handover": "otro proveedor debe asumirlo; hasta entonces se queda como está",
+      "planned_formation": "tiene previsto constituir aquí una empresa",
+      "consumer_trader_contracts": "los consumidores pueden celebrar contratos con comerciantes a través de su plataforma",
+      "aml_obliged": "su actividad está sujeta a la normativa contra el blanqueo de capitales",
+      "consumer_use_yes": "los productos están destinados a consumidores o es probable que estos los usen",
+      "consumer_use_no": "los productos no están destinados a consumidores y no es probable que estos los usen"
     },
     "ask": {
       "consumer_sales": "si vende a consumidores",
@@ -472,11 +569,23 @@
       "producer_role": "si usted es el productor legalmente responsable de este envase en Alemania",
       "system_participation": "si este envase está sujeto a la participación en un sistema",
       "direct_end_user_sales": "si usted, como productor, vende directamente a usuarios finales en Alemania sin establecimiento allí",
-      "sales_packaging_filling": "si usted llena el envase de venta o solo añade un embalaje de envío separado"
+      "sales_packaging_filling": "si usted llena el envase de venta o solo añade un embalaje de envío separado",
+      "producer_role_third_party": "qué asume realmente el proveedor de fulfilment, el marketplace o el proveedor y quién pone por primera vez los productos envasados a disposición en Alemania",
+      "packaging_classification": "cómo se clasifica este envase en el catálogo de la ZSVR de envases sujetos a participación en un sistema",
+      "shipping_same_packaging": "si sus dos respuestas sobre el embalaje de envío describen el mismo embalaje",
+      "micro_enterprise_status": "si su empresa se considera microempresa según la definición de la UE",
+      "supplier_member_state": "si el proveedor de su embalaje de envío de marca propia tiene su sede en el mismo Estado miembro de la UE que su empresa",
+      "legal_form_and_place": "la forma jurídica y el lugar donde se registrará la empresa",
+      "consumer_trader_contracts": "si los consumidores pueden celebrar contratos con comerciantes a través de su plataforma",
+      "small_platform_exception": "si a su plataforma se le aplica la excepción para microempresas y pequeñas empresas",
+      "aml_obliged": "si su actividad está sujeta a la normativa contra el blanqueo de capitales",
+      "us_state_programs": "¿A qué estados de EE. UU. vende usted productos envasados? Que un programa de envases se aplique a su empresa depende del estado, del envase, de su función y de posibles excepciones",
+      "consumer_use": "si los productos están destinados a consumidores o es probable que estos los usen"
     },
     "factPlanned": {
       "eu_market": "usted planea vender en la UE"
-    }
+    },
+    "answered": "Su respuesta:"
   },
   "hint": {
     "message_one": "Aclara {{count}} obligación cuya relevancia aún está abierta. Solo unos segundos.",
@@ -490,7 +599,13 @@
   },
   "areaHint": {
     "later_one": "{{area}}: aún no está claro si se aplica {{count}} obligación.",
-    "later_other": "{{area}}: aún no está claro si se aplican {{count}} obligaciones."
+    "later_other": "{{area}}: aún no está claro si se aplican {{count}} obligaciones.",
+    "serviceTitle": "Indíquenos qué apoyo necesita",
+    "service_one": "Queda {{count}} pregunta abierta sobre el apoyo que busca en esta área.",
+    "service_other": "Quedan {{count}} preguntas abiertas sobre el apoyo que busca en esta área.",
+    "serviceNote": "Sus respuestas describen su solicitud. No cambian las obligaciones que se muestran.",
+    "serviceLater_one": "{{area}}: queda {{count}} pregunta abierta sobre el apoyo que necesita.",
+    "serviceLater_other": "{{area}}: quedan {{count}} preguntas abiertas sobre el apoyo que necesita."
   },
   "outside": {
     "title": "Verified Providers en {{market}} para otras áreas",
@@ -572,7 +687,8 @@
     "guestCaption": "Con una cuenta gratuita. El nombre y el contacto aparecen después de reservar.",
     "matrixLabel": "Cobertura por área y mercado",
     "legendCovered": "lo cubre una coincidencia verificada",
-    "legendGap": "aún sin coincidencia"
+    "legendGap": "aún sin coincidencia",
+    "legendNotAsked": "no solicitado para esta área"
   },
   "sharing": {
     "fields": {
@@ -635,6 +751,15 @@
     "open": {
       "title": "Aún no se sabe si aplica",
       "sub": "Merece la pena revisarlo. Nada en sus respuestas indica todavía que estas obligaciones apliquen."
+    },
+    "chosen": {
+      "title": "Lo que eligió",
+      "sub": "Las áreas que eligió: primero lo que aplica hoy, después lo que conviene tener listo antes de un inicio previsto."
+    },
+    "fromAnswers": {
+      "title": "Lo que se desprende de sus respuestas",
+      "sub": "No eligió ningún área. Estos pasos se desprenden de lo que nos indicó: primero lo que aplica hoy, después lo que conviene tener listo antes de un inicio previsto.",
+      "currentSub": "Lo que aplica a su actividad de hoy, según sus respuestas."
     }
   },
   "classification": {
@@ -651,5 +776,335 @@
     "clarify": "Por aclarar:"
   },
   "earliest": "no antes del {{date}}",
-  "priorityUnclear": "Primero aclarar"
+  "priorityUnclear": "Primero aclarar",
+  "rowAsk": {
+    "multi": "Puede seleccionar varias opciones.",
+    "save": "Guardar respuesta",
+    "saving": "Guardando…",
+    "error": "No se pudo guardar. Inténtelo de nuevo.",
+    "q": {
+      "product_packaging": {
+        "title": "¿Cómo obtiene y envasa los productos que vende en Alemania?",
+        "help": "Se refiere al envase en el que se vende el producto.",
+        "opt": {
+          "own_packaging": "Envasamos los productos en nuestro propio envase de venta y somos los primeros en ponerlos a disposición en Alemania",
+          "imported": "Traemos productos envasados a Alemania desde el extranjero y somos los primeros en ponerlos a disposición allí",
+          "direct_from_abroad": "Entregamos productos envasados desde el extranjero directamente a usuarios finales en Alemania",
+          "german_supplier": "Compramos productos ya envasados a un proveedor en Alemania y los revendemos sin cambios",
+          "third_party": "Un proveedor de fulfilment, un marketplace o un proveedor se encarga de uno de estos pasos",
+          "not_sure": "No estoy seguro"
+        },
+        "short": "Envase del producto"
+      },
+      "shipping_packaging": {
+        "title": "¿De dónde procede su embalaje de envío separado?",
+        "help": "Se refiere a la caja o el sobre que añade para el envío, no al envase del producto.",
+        "opt": {
+          "own_made": "Lo montamos nosotros a partir de componentes",
+          "own_brand": "Lo compramos completo, fabricado o impreso con nuestra propia marca",
+          "direct_from_abroad": "Lo usamos para enviar desde el extranjero directamente a usuarios finales en Alemania",
+          "bought_complete_de": "Lo compramos completo y sin nuestra marca a un proveedor en Alemania y lo usamos sin cambios",
+          "third_party": "Un proveedor de fulfilment, un marketplace o un proveedor lo suministra o lo añade",
+          "not_sure": "No estoy seguro"
+        },
+        "short": "Embalaje de envío"
+      },
+      "packaging_types": {
+        "title": "¿Qué tipos de envase utiliza para Alemania?",
+        "help": "Del tipo depende si un envase debe participar en un sistema de reciclaje.",
+        "opt": {
+          "sales": "Envase del producto o de venta",
+          "outer": "Envase colectivo que agrupa varias unidades de venta",
+          "shipping_distance": "Embalaje de envío para venta en línea o a distancia",
+          "transport_other": "Otro embalaje de transporte",
+          "service": "Envase de servicio que se llena en el punto de venta",
+          "not_sure": "No estoy seguro"
+        },
+        "short": "Tipos de envase"
+      },
+      "direct_sales": {
+        "title": "¿Suministra estos productos envasados directamente a usuarios finales en Alemania o a través de una empresa que los revende?",
+        "help": "Los usuarios finales también pueden ser empresas que usan los productos ellas mismas.",
+        "opt": {
+          "direct": "Directamente a usuarios finales",
+          "reseller": "A través de una empresa que los revende",
+          "both": "Ambos",
+          "not_sure": "No estoy seguro"
+        },
+        "short": "Suministro"
+      },
+      "shipping_same": {
+        "title": "¿Estas dos respuestas describen el mismo embalaje de envío o embalajes distintos?",
+        "help": "Ha elegido tanto «completo y sin nuestra marca» como «con nuestra propia marca».",
+        "short": "El mismo o distintos",
+        "opt": {
+          "same": "El mismo embalaje",
+          "different": "Embalajes distintos",
+          "not_sure": "No estoy seguro"
+        }
+      },
+      "micro_enterprise": {
+        "title": "¿Su empresa se considera microempresa según la definición de la UE?",
+        "help": "Menos de 10 unidades de trabajo anual y un volumen de negocios anual o un balance general anual que no supere los 2 millones de euros. Según la estructura de la empresa, también deben tenerse en cuenta los datos de las empresas asociadas y de las empresas vinculadas.",
+        "short": "Microempresa",
+        "opt": {
+          "yes": "Sí",
+          "no": "No",
+          "not_sure": "No estoy seguro"
+        }
+      },
+      "supplier_same_state": {
+        "title": "¿El proveedor de este embalaje tiene su sede en el mismo Estado miembro de la UE que su empresa?",
+        "help": "Lo determinante es la sede del proveedor, no el lugar de almacenamiento o de envío. Dos empresas en el mismo país no perteneciente a la UE no cumplen esta condición.",
+        "short": "Sede del proveedor",
+        "opt": {
+          "yes": "Sí",
+          "no": "No",
+          "not_sure": "No estoy seguro"
+        }
+      },
+      "reg_lucid": {
+        "title": "¿Ya está registrado en el registro de envases LUCID?",
+        "help": "Lo preguntamos para mostrar este paso como ya resuelto y no como algo pendiente de organizar. Su respuesta no cambia si la obligación se aplica.",
+        "short": "Registro LUCID",
+        "opt": {
+          "in_place": "Sí, estamos registrados",
+          "not_yet": "Todavía no",
+          "not_sure": "No estoy seguro"
+        }
+      },
+      "switch_lucid": {
+        "title": "¿Debe seguir el registro LUCID con quien lo gestiona hoy?",
+        "help": "Solo si quiere que otro lo asuma lo tratamos como algo por organizar. Un cambio previsto no marca el paso como hecho.",
+        "short": "Gestión",
+        "opt": {
+          "keep": "Se queda como está",
+          "switch": "Otro proveedor debe asumirlo",
+          "not_decided": "Aún no decidido"
+        }
+      },
+      "reg_system": {
+        "title": "¿Ya tiene un contrato con un sistema dual para Alemania?",
+        "help": "Lo preguntamos para mostrar este paso como ya resuelto y no como algo pendiente de organizar. Su respuesta no cambia si la obligación se aplica.",
+        "short": "Participación en el sistema",
+        "opt": {
+          "in_place": "Sí, hay un contrato",
+          "not_yet": "Todavía no",
+          "not_sure": "No estoy seguro"
+        }
+      },
+      "switch_system": {
+        "title": "¿Debe seguir la participación en el sistema con quien la gestiona hoy?",
+        "help": "Solo si quiere que otro lo asuma lo tratamos como algo por organizar. Un cambio previsto no marca el paso como hecho.",
+        "short": "Gestión",
+        "opt": {
+          "keep": "Se queda como está",
+          "switch": "Otro proveedor debe asumirlo",
+          "not_decided": "Aún no decidido"
+        }
+      },
+      "reg_representative": {
+        "title": "¿Ya ha designado un representante autorizado para Alemania?",
+        "help": "Lo preguntamos para mostrar este paso como ya resuelto y no como algo pendiente de organizar. Su respuesta no cambia si la obligación se aplica.",
+        "short": "Representante autorizado",
+        "opt": {
+          "in_place": "Sí, hay uno designado",
+          "not_yet": "Todavía no",
+          "not_sure": "No estoy seguro"
+        }
+      },
+      "switch_representative": {
+        "title": "¿Debe seguir el mismo representante autorizado?",
+        "help": "Solo si quiere que otro lo asuma lo tratamos como algo por organizar. Un cambio previsto no marca el paso como hecho.",
+        "short": "Gestión",
+        "opt": {
+          "keep": "Se queda como está",
+          "switch": "Otro proveedor debe asumirlo",
+          "not_decided": "Aún no decidido"
+        }
+      },
+      "ships_from": {
+        "title": "¿Cómo se envían los pedidos de consumidores en {{country}}?",
+        "help": "Nos referimos a la ruta de envío real, no solo a la ubicación del almacén. Si, por ejemplo, un proveedor de mercancía envía directamente a sus clientes, cuenta esa ruta.",
+        "short": "Ruta de envío {{country}}",
+        "opt": {
+          "eu_stock": "Desde existencias en la UE",
+          "non_eu": "Directamente desde un país tercero",
+          "both": "Ambas",
+          "not_sure": "No estoy seguro"
+        }
+      }
+    },
+    "change": "Cambiar"
+  },
+  "inPlace": {
+    "chip": "Ya existente",
+    "stated": "Según su respuesta, ya existe.",
+    "remains": {
+      "lucid": "No hace falta un nuevo registro. Actualice los datos cuando algo cambie.",
+      "system": "Por separado queda por ver si la participación cubre los envases y el periodo relevantes, y las declaraciones de cantidades.",
+      "representative": "No hace falta una nueva designación."
+    },
+    "handover": {
+      "representative": "Previsto: otro proveedor debe asumirlo. Una reserva o una firma por sí solas no completan el cambio; sigue siendo determinante la confirmación de la Oficina Central del Registro de Envases (ZSVR).",
+      "other": "Previsto: otro proveedor debe asumirlo. Hasta entonces se queda como está."
+    },
+    "penaltyLabel": "Para situarlo, no es un aviso actual:",
+    "penaltySource": "Fuente: {{source}}"
+  },
+  "route": {
+    "title": "Confirmar la ruta de envío",
+    "sub": "La ruta de envío decide qué comprobaciones de IVA mostramos para un mercado. Mientras esté abierta, aún no hay nada aclarado al respecto.",
+    "confirm": "Confirmar la ruta de envío para {{country}}",
+    "stillOpen": "La ruta de envío para {{country}} sigue abierta"
+  },
+  "support": {
+    "title": "Apoyo solicitado",
+    "sub": "Según sus respuestas. Estas respuestas no deciden si una obligación se aplica.",
+    "open": "No estoy seguro: {{question}}",
+    "edit": "Editar",
+    "editFor": "Editar respuestas de {{area}}"
+  },
+  "addArea": {
+    "title": "Añadir un área a su selección",
+    "sub": "Estas áreas están fuera de lo que eligió. Si desea apoyo en alguna, añádala a su selección y responda a sus preguntas. Es opcional; que una obligación se aplique no depende de ello.",
+    "add": "Añadir {{area}}",
+    "fromAnswers": {
+      "title": "Ver otra área",
+      "sub": "No eligió ningún área, por eso solo mostramos aquello a lo que apuntan sus respuestas. Si otra área pudiera afectarle, añádala y responda a sus preguntas. Es opcional; que una obligación se aplique no depende de ello."
+    }
+  },
+  "status": {
+    "hints": "Lo que lo indica:",
+    "missing": "Falta todavía:",
+    "openQuestion": "Pregunta abierta:",
+    "next": "Siguiente paso:",
+    "nextRow": "Responda la pregunta directamente en esta fila.",
+    "nextAnswers": "Añada este dato a sus respuestas. Después volvemos a evaluar la fila.",
+    "nextHint": "Todavía no preguntamos este dato. Las páginas oficiales enlazadas son el punto de partida para aclararlo estado por estado."
+  },
+  "stateSources": "Ejemplos de páginas oficiales de los estados (lista no exhaustiva):",
+  "rowRole": {
+    "label": "Su relación con estos productos",
+    "change": "Cambiar",
+    "ask": "Indicar cuál es su relación con estos productos",
+    "note": "Su respuesta describe lo que usted hace. Por sí sola no decide si este registro se le aplica."
+  },
+  "freeText": {
+    "service": {
+      "vat_returns": "declaraciones de IVA",
+      "vat_registration": "registro de IVA",
+      "sales_tax": "sales tax",
+      "payroll_taxes": "impuestos sobre nóminas",
+      "business_income_tax": "impuesto sobre beneficios",
+      "vat_close": "baja del registro de IVA"
+    },
+    "serviceChip": {
+      "vat_returns": "Declaraciones de IVA",
+      "vat_registration": "Registro de IVA",
+      "sales_tax": "Sales tax",
+      "payroll_taxes": "Impuestos sobre nóminas",
+      "business_income_tax": "Impuesto sobre beneficios",
+      "vat_close": "Baja del registro de IVA"
+    },
+    "body": {
+      "takeoverIn": "Otra empresa podría hacerse cargo de {{service}} en {{country}}. Depende de su situación con las declaraciones y del estado del traspaso.",
+      "takeover": "Otra empresa podría hacerse cargo de {{service}}. Depende de su situación con las declaraciones y del estado del traspaso.",
+      "serviceIn": "La ayuda con {{service}} en {{country}} depende de su empresa y de su situación con las declaraciones.",
+      "service": "La ayuda con {{service}} depende de su empresa, de los países afectados y de su situación con las declaraciones.",
+      "area": "Su pregunta parece referirse a {{area}}. Lo que se aplica depende de sus mercados y de su modelo de negocio.",
+      "topicIn": "Su pregunta trata sobre {{topic}} en {{country}}. Lo que se le aplica allí depende de detalles de su empresa y de sus productos, que cubren las siguientes preguntas.",
+      "topic": "Su pregunta trata sobre {{topic}}. Lo que se aplica depende de los países afectados y de detalles de su empresa.",
+      "areaIn": "Su pregunta parece referirse a {{area}} en {{country}}. Lo que se le aplica allí depende de su empresa y de lo que necesite exactamente."
+    },
+    "next": {
+      "serviceIn": "Responda unas preguntas para que podamos buscar Verified Providers que se ocupen de {{service}} en {{country}}.",
+      "service": "Responda unas preguntas para que podamos buscar Verified Providers que se ocupen de {{service}}.",
+      "area": "Responda unas preguntas para que podamos mostrarle lo que se aplica y buscar Verified Providers en esta área.",
+      "areaIn": "Responda unas preguntas para que podamos mostrarle lo que se aplica en {{country}} y buscar Verified Providers en esta área."
+    },
+    "limit": "Una primera orientación a partir de las palabras de su pregunta, no una evaluación de su caso. No indica si un proveedor está disponible o se hará cargo de su caso.",
+    "understood": "Lo que hemos entendido",
+    "context": {
+      "changing_providers": "Cambio de proveedor"
+    },
+    "ctaService": "Buscar ayuda: {{service}}",
+    "ctaArea": "Buscar ayuda: {{area}}",
+    "edit": "Editar mi pregunta",
+    "askedTitle": "Lo que preguntó",
+    "askedQuestion": "Su pregunta",
+    "askedAnswer": "Nuestra primera orientación",
+    "askedNote": "El Risk Map de abajo se basa en las respuestas que confirmó, no en el texto de su pregunta.",
+    "topic": {
+      "battery_registration": "el registro de baterías",
+      "weee_registration": "el registro de aparatos eléctricos y electrónicos",
+      "environmental_claim": "las afirmaciones ambientales en publicidad",
+      "safety_data_sheets": "las fichas de datos de seguridad",
+      "chemical_registration": "el registro de sustancias químicas según REACH",
+      "substance_restrictions": "posibles restricciones de sustancias o ingredientes",
+      "product_ingredients": "los ingredientes de su producto",
+      "freight": "el transporte de mercancías",
+      "customs_clearance": "el despacho de aduanas",
+      "data_transfer": "la transferencia de datos personales a otros países"
+    },
+    "topicChip": {
+      "battery_registration": "Registro de baterías",
+      "weee_registration": "Registro RAEE",
+      "environmental_claim": "Afirmaciones ambientales",
+      "safety_data_sheets": "Fichas de datos de seguridad",
+      "chemical_registration": "Registro REACH",
+      "substance_restrictions": "Restricciones de sustancias",
+      "product_ingredients": "Ingredientes del producto",
+      "freight": "Transporte de mercancías",
+      "customs_clearance": "Despacho de aduanas",
+      "data_transfer": "Transferencias internacionales de datos"
+    },
+    "source": {
+      "eyIntro": "La EY Worldwide VAT, GST and Sales Tax Guide (edición 03/2026) indica para {{country}}:",
+      "eyCitation": "Fuente: EY Worldwide VAT, GST and Sales Tax Guide 03/2026, capítulo {{country}}, p. {{page}}.",
+      "eyValueNote": "Valores citados de la guía (en inglés).",
+      "cardCitation": "Fuente:",
+      "missing": "Para valorar su caso aún falta: {{missing}}.",
+      "noSource": "Todavía no tenemos una fuente verificada para esto. La evaluación guiada pregunta por los datos que aún faltan.",
+      "fact": {
+        "registration_threshold_established": "Umbral de registro (empresas establecidas)",
+        "registration_threshold_nonestablished": "Umbral de registro (empresas no establecidas)",
+        "return_periods": "Periodos de declaración",
+        "filing_deadline": "Plazo de presentación",
+        "economic_nexus_threshold": "Umbral de nexo económico",
+        "states_with_sales_tax": "Estados con impuesto sobre las ventas"
+      },
+      "eyMissing": {
+        "vat_registration": "si su empresa está establecida en {{country}} y qué operaciones realiza allí",
+        "vat_returns": "su volumen de operaciones en {{country}}, porque determina el periodo de declaración",
+        "vat_registration_known": "qué operaciones sujetas al impuesto realiza en {{country}} y desde cuándo"
+      },
+      "preview": {
+        "title": "Vista de prueba: selección de fuente",
+        "draft": "Ficha en borrador, no publicada",
+        "ey": "Tabla EY ({{country}}, p. {{page}}): {{keys}}",
+        "registry": "Registro de autoridades: ficha {{id}} ({{authority}}, país {{country}}, revisada {{checked}})",
+        "none": "Sin fuente",
+        "langNote": "Texto de la ficha solo en alemán e inglés hasta su aprobación.",
+        "step": {
+          "ey_match": "La tabla EY tiene un dato que encaja",
+          "ey_no_fact_for_service": "La guía EY no tiene datos sobre esta consulta",
+          "ey_country_missing": "No hay capítulo EY para este país en la tabla",
+          "ey_no_rows": "La consulta EY no devolvió ninguna fila que encaje",
+          "ey_unavailable": "Tabla EY no disponible (tampoco en un segundo intento)",
+          "tax_not_specific": "Tax & VAT sin una consulta concreta",
+          "no_country": "No se ha reconocido ningún país",
+          "registry_match": "Recurso al registro de autoridades",
+          "registry_none": "No hay ficha para este tema y país",
+          "registry_direct": "Directamente del registro de autoridades",
+          "us_state_missing": "Impuesto sobre las ventas de EE. UU. sin estado: preguntar primero por el estado",
+          "us_state_no_source": "Estado indicado, aún sin fuente verificada"
+        }
+      },
+      "valueNone": "sin umbral: según la guía, el registro no depende de un volumen mínimo de operaciones",
+      "valueNoneSmall": "sin umbral: según la guía, el registro no depende de un volumen mínimo de operaciones; para pequeñas empresas, la guía remite a la exención para pequeñas empresas",
+      "askState": "El umbral de nexo económico del impuesto sobre las ventas de EE. UU. lo fija cada estado. ¿En qué estado vende? La evaluación guiada lo pregunta; hasta entonces no mostramos una cifra general.",
+      "stateNoSource": "El umbral de nexo económico del impuesto sobre las ventas de EE. UU. lo fija cada estado. Todavía no tenemos una fuente verificada para este estado. La evaluación guiada pregunta por los datos que aún faltan."
+    }
+  }
 }

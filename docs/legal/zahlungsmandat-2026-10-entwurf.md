@@ -40,8 +40,8 @@ Rechtsprüfung das Mandat bestätigt, bleibt dieser Einzug ausgeschaltet
    überraschende Klausel, Höhe und Zeitpunkt vorhersehbar)? Betrifft vor
    allem Abschnitt 3 (Wann) und 4 (Wie viel).
 4. **Anwendbares Recht und Vertragspartner.** Der Betreiber ist noch nicht
-   final festgelegt (siehe `struktur-addendum-2026-08.md`: US C-Corp plus
-   deutsche DevCo). Der Platzhalter `[Betreiber]` ist vor der Hinterlegung
+   final festgelegt (US-Gesellschaft, C-Corp oder S-Corp offen; keine
+   deutsche Gesellschaft, Stand 07.12.2026). Der Platzhalter `[Betreiber]` ist vor der Hinterlegung
    zu füllen; Gerichtsstand und Recht gehören in den Anbietervertrag, nicht
    in dieses Mandat.
 5. **Widerruf.** Abschnitt 7 sagt, der Widerruf wirkt sofort auf neue

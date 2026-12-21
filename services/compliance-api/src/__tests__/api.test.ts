@@ -694,6 +694,28 @@ describe('POST /api/v1/search', () => {
         expect((r.body.laws as any[]).some((l) => l.markets.includes('NL'))).toBe(false);
     });
 
+    // Beta-QA 29.11. und 11.12.2026: US-Verpackungs-EPR als Hinweis je Bundesstaat.
+    it('US packaging is an open hint with state pages, without amount or deadline', async () => {
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'DE', structured_answers: { markets: ['US'], domains: ['product-compliance'],
+                details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['DE'], packaging: ['shipping'] } } }),
+        });
+        const rows = (r.body.laws as any[]).filter((l) => l.id === 'prod-epr' && l.markets.includes('US'));
+        expect(rows).toHaveLength(1);
+        const [row] = rows;
+        expect(row.hint).toBe(true);
+        expect(row.title_key).toBe('prod-epr.US');
+        expect(row.state).toBe('open');
+        expect(row.evidence.decides).toEqual(['us_state_programs']);
+        expect(row.evidence.ask).toBeUndefined();
+        expect(row.source_scope).toBeNull();
+        expect(row.source_links.map((l: any) => l.label)).toEqual(['Oregon DEQ', 'CalRecycle (SB 54)', 'Washington Ecology']);
+        expect(row.penalty).toBeNull();
+        expect(row.penalty_max_eur).toBeNull();
+        expect(row.due_days ?? null).toBeNull();
+    });
+
     // Feedback CW-F04: eine Zeile je Rechtsgrundlage und Phase.
     it('each row carries the source, link and phase of its own countries', async () => {
         const r = await api('/api/v1/search', {
@@ -752,18 +774,63 @@ describe('POST /api/v1/search', () => {
         for (const p of again.body.providers as any[]) expect(p.match_basis.country).toBe('US');
     });
 
-    it('"I am not sure what I need" without any service chosen still shows the relevant checks for the scope', async () => {
-        const r = await api('/api/v1/search', {
-            method: 'POST',
-            body: JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: [],
-                details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'], helpIdentify: true } } }),
+    // Vorgabe der Fachpruefung (12.12.2026): ohne gewaehlten Bereich nur die
+    // Schritte, die aus der Taetigkeit folgen — nicht jede Zeile aller Bereiche.
+    describe('"I am not sure what I need": no area chosen', () => {
+        const run = async (country: string, markets: string[], details: Record<string, unknown>, domains: string[] = []) => {
+            const r = await api('/api/v1/search', { method: 'POST', body: JSON.stringify({ country, structured_answers: { markets, domains, details: { helpIdentify: true, ...details } } }) });
+            return { body: r.body, laws: r.body.laws as any[], ids: [...new Set((r.body.laws as any[]).map((l) => l.id))] };
+        };
+        const physical = { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'] };
+
+        it('shows what the answers point to, for the assessed market, and counts what it holds back', async () => {
+            const r = await run('US', ['US'], physical);
+            for (const id of ['tax-vat-registration', 'prod-epr', 'prod-safety', 'data-privacy', 'legal-consumer-terms', 'log-eori']) expect(r.ids, id).toContain(id);
+            // Jede gezeigte Zeile nennt eine Angabe, die auf sie deutet — der Markt allein zaehlt nicht.
+            for (const l of r.laws.filter((x) => x.id !== 'tax-vat-registration')) expect(l.evidence.supports.filter((f: string) => f !== 'eu_market').length, l.id).toBeGreaterThan(0);
+            // Worauf keine Antwort deutet, steht nicht da: keine Gesundheitsaussagen,
+            // keine Batterie-Zeile ohne Angabe zu Batterien.
+            for (const id of ['mktg-health-claims', 'env-batteries-epr', 'env-weee-registration']) expect(r.ids, id).not.toContain(id);
+            expect(r.body.laws_basis).toBe('answers');
+            expect(r.body.laws_held_back).toBeGreaterThan(0);
+            // Weggelassenes wird mit ID und Bereich genannt — ohne Titel, Stufe oder Frist.
+            expect(r.body.laws_held_back_in).toHaveLength(r.body.laws_held_back);
+            expect(Object.keys(r.body.laws_held_back_in[0]).sort()).toEqual(['domain', 'id']);
+            // Ohne Auswahl gibt es kein "nicht gewaehlt".
+            expect(r.laws.every((l) => l.focus === true)).toBe(true);
+            expect(r.laws.filter((l) => l.markets.includes('US'))).toEqual([]);
         });
-        const laws = r.body.laws as any[];
-        // Mehr als vier Bereiche, alle fuer Deutschland, keiner als "nicht gewaehlt" markiert.
-        expect(new Set(laws.map((l) => l.domain)).size).toBeGreaterThan(4);
-        for (const id of ['tax-vat-registration', 'prod-epr', 'prod-safety', 'data-privacy']) expect(laws.map((l) => l.id), id).toContain(id);
-        expect(laws.every((l) => l.focus === true)).toBe(true);
-        expect(laws.filter((l) => l.markets.includes('US'))).toEqual([]);
+
+        it('a digital or service business gets no goods, packaging or customs rows — and keeps the VAT row for the market it plans to sell in', async () => {
+            const r = await run('US', ['US'], { offering: ['digital', 'services'], customers: 'businesses', channels: ['direct'], establishment: ['US'], plannedMarkets: ['DE'], goals: ['expansion'] });
+            expect(r.ids).toContain('tax-vat-registration');
+            expect(r.ids).toContain('legal-commercial-contracts');
+            expect(r.laws.filter((l) => ['PRODUCT', 'ENVIRONMENT', 'LOGISTICS'].includes(l.domain))).toEqual([]);
+            // Direktvertrieb an Unternehmen: nichts deutet auf Datenschutz- oder Marketingzeilen.
+            expect(r.laws.filter((l) => ['DATA', 'MARKETING'].includes(l.domain))).toEqual([]);
+        });
+
+        it('trader verification appears only for someone who operates a marketplace', async () => {
+            const operator = await run('DE', ['DE'], { offering: ['services'], customers: 'both', channels: ['operating'], establishment: ['DE'], goals: ['check'] });
+            expect(operator.ids).toContain('monitor-trader-traceability');
+            const seller = await run('DE', ['DE'], { offering: ['physical'], customers: 'consumers', channels: ['marketplaces'], establishment: ['DE'], goals: ['check'] });
+            expect(seller.ids).not.toContain('monitor-trader-traceability');
+        });
+
+        it('before formation there is no general corporate tax row beside the formation step', async () => {
+            const r = await run('US', [], { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['not-yet'], plannedMarkets: ['DE'], goals: ['expansion'] });
+            expect(r.ids).not.toContain('tax-corporate');
+            // Keine Zeile ohne Angabe, die auf sie deutet.
+            expect(r.laws.filter((l) => l.id !== 'tax-vat-registration' && !l.evidence.supports.length)).toEqual([]);
+        });
+
+        it('with an area chosen nothing is held back: the choice decides, as before', async () => {
+            const r = await run('US', ['US'], physical, ['tax-vat']);
+            expect(r.body.laws_basis).toBe('areas');
+            expect(r.body.laws_held_back).toBe(0);
+            // Zeilen ohne passende Antwort bleiben sichtbar — unter "ausserhalb der Auswahl" oder "offen".
+            expect(r.ids).toContain('mktg-health-claims');
+        });
     });
 
     // Beta-QA 29.11.2026, T02: Verkauf in Deutschland, Sitz im UK.
@@ -810,6 +877,374 @@ describe('POST /api/v1/search', () => {
         expect(r.status).toBe(200);
         expect(r.body.laws).toEqual([]);
         expect(r.body.market_phase).toEqual({});
+    });
+
+    it('Build 2: Passung je Leistung und Markt — Bereich allein ist keine Leistung, zweiter Markt zaehlt', async () => {
+        seedProvider({ depth: 'independent' });
+        const view = db.matchable_provider_services as any[];
+        // Der Anbieter hat "VAT returns" in DE und "VAT registrations" in FR.
+        view.length = 0;
+        view.push(
+            { service_id: 's1', provider_key: 'test-kanzlei', service_code: 'tax-vat.returns', service_name: 'VAT returns', area_code: 'tax-vat', country_code: 'DE' },
+            { service_id: 's2', provider_key: 'test-kanzlei', service_code: 'tax-vat.registrations', service_name: 'VAT registrations', area_code: 'tax-vat', country_code: 'FR' },
+        );
+        const r = await api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'DE', structured_answers: {
+                markets: ['DE', 'FR'], domains: ['tax-vat'],
+                details: { domainAnswers: { T01: ['tax_registration', 'review_and_advice'], T03: ['vat_gst'] } },
+            } }),
+        });
+        expect(r.status).toBe(200);
+        const p = r.body.providers[0];
+        expect(p.match_basis.markets_requested).toEqual(['DE', 'FR']);
+        expect(p.match_basis.markets_covered).toEqual(['DE', 'FR']);
+        // Registrierung: nur FR. DE hat die Freigabe im Bereich, aber nicht fuer diese Leistung.
+        expect(p.match_basis.items).toEqual([
+            { kind: 'service', area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: ['FR'], area_markets: [] },
+        ]);
+        // Ohne Code: weder abgedeckt noch Luecke.
+        expect(p.match_basis.unverified).toEqual([{ area: 'tax-vat', card: 'T01', option: 'review_and_advice' }]);
+        // 60 × (2/2 Maerkte) + 40 × (1/2 Zellen)
+        expect(p.match).toBe(80);
+        expect(p.provider_key).toBeUndefined();
+    });
+
+    describe('isolierter Testmodus (Fachpruefung, 12.12.2026)', () => {
+        const ask = { country: 'DE', structured_answers: {
+            markets: ['DE'], domains: ['marketing-seo'],
+            details: { domainAnswers: { M01: ['email_sms_marketing'], M02: ['setup_and_improvements'] } },
+        } };
+        const search = (jwt?: string) => api('/api/v1/search', {
+            method: 'POST', auth: 'none', body: JSON.stringify(ask),
+            ...(jwt ? { headers: { authorization: `Bearer ${jwt}` } } : {}),
+        });
+        const seed = () => {
+            // Ein echter Anbieter in der normalen View, ein fiktiver nur in der Test-View.
+            seedProvider({ depth: 'independent', categories: ['marketing-seo'] });
+            const real = db.matchable_provider_services as any[];
+            real.length = 0;
+            real.push({ service_id: 'r1', provider_key: 'test-kanzlei', service_code: 'marketing-seo.email-sms', service_name: 'Email and SMS compliance', area_code: 'marketing-seo', country_code: 'DE' });
+            db.providers.push({ ...db.providers[0], provider_key: 'fiktiv-mail', public_ref: 'ref-fiktiv', name: 'TEST · Fiktiv Mail', is_test: true });
+            db.matchable_test_provider_services = [
+                { service_id: 't1', provider_key: 'fiktiv-mail', service_code: 'marketing-seo.email-sms', service_name: 'Email and SMS compliance', area_code: 'marketing-seo', country_code: 'DE' },
+            ];
+        };
+        const TEST_JWT = () => signJwt({ sub: randomUUID(), app_metadata: { test_account: true } });
+        afterEach(() => { delete process.env.MATCH_TEST_MODE; delete (db as any).matchable_test_provider_services; });
+
+        it('Testkonto im Test-Build: nur fiktive Anbieter, vorbereitete Zuordnung, gekennzeichnet', async () => {
+            seed();
+            process.env.MATCH_TEST_MODE = '1';
+            const r = await search(TEST_JWT());
+            expect(r.status).toBe(200);
+            expect(r.body.test_mode).toBe(true);
+            expect(r.body.providers).toHaveLength(1);
+            const p = r.body.providers[0];
+            expect(p.test_label).toBe('TEST · Fiktiv Mail');
+            expect(p.match_basis.items).toEqual([
+                { kind: 'service', area: 'marketing-seo', card: 'M01', option: 'email_sms_marketing', markets: ['DE'], area_markets: [] },
+            ]);
+            expect(p.match_basis.confirmed).toBe(true);
+            // Die Handlung ("Einrichten") laesst sich nicht pruefen: kein vollstaendiger Treffer.
+            expect(p.match_basis.unchecked).toEqual([{ area: 'marketing-seo', card: 'M02', options: ['setup_and_improvements'] }]);
+            expect(p.match_basis.full).toBe(false);
+        });
+
+        it.each([
+            ['Gast im Test-Build', true, 'guest'],
+            ['normales Konto im Test-Build', true, 'user'],
+            ['Testkonto ohne Test-Build', false, 'test'],
+        ])('%s: unveraendert — echter Anbieter, keine vorbereitete Zuordnung', async (_name, build, who) => {
+            seed();
+            if (build) process.env.MATCH_TEST_MODE = '1';
+            const r = await search(who === 'guest' ? undefined : who === 'user' ? signJwt({ sub: randomUUID() }) : TEST_JWT());
+            expect(r.status).toBe(200);
+            expect(r.body.test_mode).toBeUndefined();
+            expect(r.body.providers).toHaveLength(1);
+            const p = r.body.providers[0];
+            expect(p.test_label).toBeUndefined();
+            // Bereich zaehlt, die Leistung ist nicht einzeln geprueft.
+            expect(p.match_basis.items).toEqual([{ kind: 'area', area: 'marketing-seo', markets: ['DE'] }]);
+            expect(p.match_basis.unverified).toEqual([{ area: 'marketing-seo', card: 'M01', option: 'email_sms_marketing' }]);
+            expect(p.match_basis.confirmed).toBe(false);
+            expect(p.match_basis.unchecked).toEqual([]);
+        });
+    });
+
+    // Die Liste der Testprofile und die erwarteten Ergebnisse aus
+    // docs/wizard/testprofile-matching-2026-12-12.md, als Test. Wer hier etwas
+    // aendert, aendert auch die Liste und supabase/test-data/.
+    describe('Testprofile der Matching-Abnahme: erwartete Ergebnisse', () => {
+        // Je Profil: [Leistungscode, Laender, Angaben je Feld, Strecken].
+        const PROFILES: Record<string, Array<[string, string[], Record<string, string[]>, Array<[string, string]>]>> = {
+            "Steuer A": [["tax-vat.registrations", ["DE"], {}, []], ["tax-vat.returns", ["DE"], {}, []]],
+            "Steuer B": [["tax-vat", ["DE"], {}, []]],
+            "Zoll": [["logistics-customs.declarations", ["DE"], {}, []], ["logistics-customs.broker", ["DE"], {}, []]],
+            "Zollanmeldung": [["logistics-customs.declarations", ["DE"], {}, []]],
+            "Zoll DE und UK": [["logistics-customs.declarations", ["DE", "UK"], {}, []], ["logistics-customs.broker", ["UK"], {}, []]],
+            "Zollvertretung DE": [["logistics-customs.broker", ["DE"], {}, []]],
+            "Zoll nur Bereich": [["logistics-customs", ["DE", "UK"], {}, []]],
+            "Paket DE nach UK": [["logistics-customs.parcel", ["DE"], {}, [["DE", "UK"]]]],
+            "Zoll und Paket": [["logistics-customs.declarations", ["DE"], {}, []], ["logistics-customs.broker", ["DE"], {}, []], ["logistics-customs.parcel", ["DE"], {}, [["DE", "UK"]]]],
+            "Fracht DE nach UK": [["logistics-customs.freight", ["DE"], {}, [["DE", "UK"]]]],
+            "Lager UK": [["logistics-customs.warehousing", ["UK"], {}, []], ["logistics-customs.fulfillment", ["UK"], {}, []], ["logistics-customs.returns", ["UK"], {}, []]],
+            "Logistik UK und US": [["logistics-customs.warehousing", ["UK"], {}, []], ["logistics-customs.fulfillment", ["US"], {}, []], ["logistics-customs.returns", ["US"], {}, []]],
+            "Fulfilment US": [["logistics-customs.fulfillment", ["US"], {}, []]],
+            "Paket Kreuzstrecken": [["logistics-customs.parcel", ["DE"], {}, [["DE", "US"], ["NL", "UK"]]]],
+            "Fiskal Einfuhr NL": [["tax-vat.registrations", ["NL"], {}, []], ["tax-vat.fiscal-representation", ["NL"], {"subtopics": ["import_vat"]}, []]],
+            "Fiskal Fernverkauf NL": [["tax-vat.registrations", ["NL"], {}, []], ["tax-vat.fiscal-representation", ["NL"], {"subtopics": ["distance_sales"]}, []]],
+            "Schwellen EU DE": [["tax-vat.registrations", ["DE"], {}, []], ["tax-vat.threshold-monitoring", ["DE"], {"subtopics": ["eu_vat_thresholds"]}, []]],
+            "Nexus US": [["tax-vat.threshold-monitoring", ["US"], {"subtopics": ["us_sales_tax_nexus"]}, []]],
+            "Marketing E-Mail Setup": [["marketing-seo.email-sms", ["UK"], {"actions": ["setup_and_improvements"], "subtopics": ["email"]}, []]],
+            "Marketing E-Mail Beratung": [["marketing-seo.email-sms", ["UK"], {"actions": ["review_and_advice"], "subtopics": ["email"]}, []]],
+            "Marketing SMS Setup": [["marketing-seo.email-sms", ["UK"], {"actions": ["setup_and_improvements"], "subtopics": ["sms_text_messages"]}, []]],
+            "Marketing Cookies": [["marketing-seo.cookies", ["UK"], {}, []]],
+            "Datenschutz Personal": [["data-privacy.notices", ["UK"], {"document_types": ["staff_or_recruitment_privacy_notice"], "actions": ["review_existing_documents"], "people_groups": ["employees_or_job_applicants"]}, []]],
+            "Datenschutz Website": [["data-privacy.notices", ["UK"], {"document_types": ["website_or_app_privacy_notice"], "actions": ["create_new_documents"], "people_groups": ["website_or_app_users"]}, []]],
+            "Datenschutz AVV": [["data-privacy.dpa", ["UK"], {}, []]],
+            "Recht Vertragsprüfung": [["legal-advisory.contracts", ["UK"], {"actions": ["review"], "document_types": ["customer_or_supplier"], "document_actions": ["customer_or_supplier:review"]}, []]],
+            "Recht Vertragserstellung": [["legal-advisory.contracts", ["UK"], {"actions": ["create_new_documents"], "document_types": ["customer_or_supplier"], "document_actions": ["customer_or_supplier:create_new_documents"]}, []]],
+            "Recht Arbeitsvertragsprüfung": [["legal-advisory.contracts", ["UK"], {"actions": ["review"], "document_types": ["employment_or_contractor"], "document_actions": ["employment_or_contractor:review"]}, []]],
+            "Recht Arbeit": [["legal-advisory.employment", ["UK"], {}, []]],
+            "Kennzeichnung Kosmetik": [["product-compliance.labeling", ["DE"], {"product_groups": ["cosmetics_or_personal_care"], "actions": ["review_or_update_existing_ones"]}, []]],
+            "Kennzeichnung Elektro": [["product-compliance.labeling", ["DE"], {"product_groups": ["electrical_or_electronic_products"], "actions": ["create_new_labels_or_instructions"]}, []]],
+            "Produkt Prüfung": [["product-compliance.testing", ["DE"], {}, []]],
+            "Agent US": [["corporate-structure.registered-agent", ["US"], {}, []]],
+            "Agent und Adresse US": [["corporate-structure.registered-agent", ["US"], {}, []], ["corporate-structure.registered-address", ["US"], {}, []]],
+            "Verpackung DE": [["product-packaging.packaging", ["DE"], {}, []]],
+            "WEEE und Batterien DE": [["environment.weee", ["DE"], {}, []], ["environment.batteries", ["DE"], {}, []]],
+            "Sicherheitsdatenblatt DE": [["environment.safety-data-sheets", ["DE"], {"actions": ["review_or_update_existing_materials"]}, []]],
+            "Datenblatt und Etikett DE": [["environment.safety-data-sheets", ["DE"], {"actions": ["create_new_materials", "review_or_update_existing_materials"]}, []], ["environment.hazard-labels", ["DE"], {"actions": ["create_new_materials", "review_or_update_existing_materials"]}, []]],
+        };
+        beforeEach(() => {
+            seedProvider({ depth: 'independent' });
+            const base = db.providers[0];
+            db.matchable_test_provider_services = [];
+            db.provider_services = [];
+            db.provider_service_routes = [];
+            for (const [name, services] of Object.entries(PROFILES)) {
+                const key = `test-fiktiv-${name}`;
+                db.providers.push({ ...base, provider_key: key, public_ref: refOf(key), name: `TEST · ${name}`, is_test: true, contact_email: null });
+                for (const [code, countries, details, routes] of services) {
+                    const id = randomUUID();
+                    db.provider_services.push({ id, provider_key: key, service_code: code, status: 'approved', ...details });
+                    for (const country of countries) {
+                        db.matchable_test_provider_services.push({ service_id: id, provider_key: key, service_code: code, service_name: code, area_code: code.split('.')[0], country_code: country });
+                    }
+                    for (const [from, to] of routes) db.provider_service_routes.push({ id: randomUUID(), service_id: id, origin_country: from, destination_country: to, status: 'approved' });
+                }
+            }
+            process.env.MATCH_TEST_MODE = '1';
+        });
+        afterEach(() => {
+            delete process.env.MATCH_TEST_MODE;
+            for (const t of ['matchable_test_provider_services', 'provider_services', 'provider_service_routes']) delete (db as any)[t];
+        });
+
+        const run = async (markets: string[], domains: string[], domainAnswers: Record<string, string[]>) => {
+            const r = await api('/api/v1/search', {
+                method: 'POST', auth: 'none',
+                headers: { authorization: `Bearer ${signJwt({ sub: randomUUID(), app_metadata: { test_account: true } })}` },
+                body: JSON.stringify({ country: markets[0], structured_answers: { markets, domains, details: { domainAnswers } } }),
+            });
+            expect(r.status).toBe(200);
+            expect(r.body.test_mode).toBe(true);
+            return Object.fromEntries((r.body.providers as any[]).map((p) => [
+                String(p.test_label).replace('TEST · ', ''),
+                p.match_basis.full ? 'Voll' : p.match_basis.confirmed ? 'Teil' : 'Option',
+            ]));
+        };
+        it('Anbieterwechsel: zeigt die Selbstauskunft nur auf Nachfrage und ändert die Reihenfolge nicht', async () => {
+            // Je Profil eine Abdeckungszeile; „Agent US" sagt zu, „Agent und Adresse US" verneint.
+            db.provider_service_coverage = [];
+            for (const row of db.matchable_test_provider_services) {
+                row.coverage_id = randomUUID();
+                const v = row.provider_key === 'test-fiktiv-Agent US' ? true : row.provider_key === 'test-fiktiv-Agent und Adresse US' ? false : null;
+                db.provider_service_coverage.push({ id: row.coverage_id, service_id: row.service_id, country_code: row.country_code, takes_over_engagements: v });
+            }
+            const search = (extra: Record<string, unknown>) => api('/api/v1/search', {
+                method: 'POST', auth: 'none',
+                headers: { authorization: `Bearer ${signJwt({ sub: randomUUID(), app_metadata: { test_account: true } })}` },
+                body: JSON.stringify({ country: 'US', structured_answers: { markets: ['US'], domains: ['corporate-structure'], details: { domainAnswers: {} }, ...extra } }),
+            });
+            const without = await search({});
+            const withFlag = await search({ takeover_requested: true });
+            const order = (r: any) => (r.body.providers as any[]).map((p) => p.test_label);
+            expect(order(withFlag)).toEqual(order(without));
+            expect((without.body.providers as any[]).every((p) => p.match_basis.takeover === undefined)).toBe(true);
+            const state = (label: string) => (withFlag.body.providers as any[]).find((p) => p.test_label === `TEST · ${label}`)?.match_basis.takeover;
+            expect(state('Agent US')).toBe('yes');
+            expect(state('Agent und Adresse US')).toBe('no');
+            delete (db as any).provider_service_coverage;
+        });
+
+        // Nachtest 20b396a8 der Fachpruefung (18.12.2026).
+        const addProfile = (name: string, code: string, country: string, details: Record<string, string[]>) => {
+            const key = `test-fiktiv-${name}`;
+            db.providers.push({ ...db.providers[0], provider_key: key, public_ref: refOf(key), name: `TEST · ${name}`, is_test: true, contact_email: null });
+            const id = randomUUID();
+            db.provider_services.push({ id, provider_key: key, service_code: code, status: 'approved', ...details });
+            db.matchable_test_provider_services.push({ service_id: id, provider_key: key, service_code: code, service_name: code, area_code: code.split('.')[0], country_code: country });
+        };
+        it('Tax & VAT: das Land der Unterstützung zählt, auch wenn es kein aktueller Markt ist', async () => {
+            addProfile('Steuer UK', 'tax-vat.returns', 'UK', {});
+            const answers = { T01: ['returns_and_ongoing_support'], T03: ['vat_gst'], T05: ['upcoming_returns'], T02: ['@UK'] };
+            expect((await run(['DE', 'UK'], ['tax-vat'], answers))['Steuer UK']).toBe('Voll');
+            expect((await run(['DE'], ['tax-vat'], answers))['Steuer UK']).toBe('Voll');
+        });
+        it('Marketing: Cookie-Setup für eine App ist nicht bestätigt, für die Website schon', async () => {
+            addProfile('Cookies NL', 'marketing-seo.cookies', 'NL', { actions: ['setup_and_improvements'] });
+            const base = { M01: ['cookies_and_tracking'], M02: ['setup_and_improvements'], M03: ['@NL'] };
+            expect((await run(['NL'], ['marketing-seo'], { ...base, M04: ['website'] }))['Cookies NL']).toBe('Voll');
+            expect((await run(['NL'], ['marketing-seo'], { ...base, M04: ['app'] }))['Cookies NL']).toBe('Teil');
+            expect((await run(['NL'], ['marketing-seo'], { ...base, M04: ['both'] }))['Cookies NL']).toBe('Teil');
+        });
+        it('Product Compliance: eine Lebensmittel-Untergruppe gilt nur, wenn das Profil sie führt', async () => {
+            addProfile('Nahrungsergänzung US', 'product-compliance.labeling', 'US', { actions: ['review_or_update_existing_ones'], product_groups: ['food_drinks_or_supplements'], subtopics: ['food_dietary_supplements'] });
+            addProfile('Lebensmittel ohne Untergruppe US', 'product-compliance.labeling', 'US', { actions: ['review_or_update_existing_ones'], product_groups: ['food_drinks_or_supplements'] });
+            const base = { R01: ['labels_warnings_and_instructions'], R08: ['review_or_update_existing_ones'], R02: ['food_drinks_or_supplements'], R03: ['@US'] };
+            const supplements = await run(['US'], ['product-compliance'], { ...base, R13: ['food_dietary_supplements'] });
+            expect(supplements['Nahrungsergänzung US']).toBe('Voll');
+            expect(supplements['Lebensmittel ohne Untergruppe US']).toBe('Teil');
+            const infant = await run(['US'], ['product-compliance'], { ...base, R13: ['infant_foods_or_specialist_nutrition'] });
+            expect(infant['Nahrungsergänzung US']).toBe('Option');
+            expect(infant['Lebensmittel ohne Untergruppe US']).toBe('Teil');
+        });
+
+        it('Recht: ein Paar aus Vertragsart und Handlung wird nie aus zwei Paaren zusammengesetzt', async () => {
+            const r = await api('/api/v1/search', {
+                method: 'POST', auth: 'none',
+                headers: { authorization: `Bearer ${signJwt({ sub: randomUUID(), app_metadata: { test_account: true } })}` },
+                body: JSON.stringify({ country: 'UK', structured_answers: { markets: ['UK'], domains: ['legal-advisory'], details: { domainAnswers: {
+                    J01: ['contracts_and_agreements'], J02_contracts_and_agreements: ['@UK'], J06: ['customer_or_supplier', 'employment_or_contractor'],
+                    J03_contracts_and_agreements_customer_or_supplier: ['create_new_documents'], J03_contracts_and_agreements_employment_or_contractor: ['review'],
+                } } } }),
+            });
+            const basis = (label: string) => (r.body.providers as any[]).find((p) => p.test_label === `TEST · ${label}`).match_basis;
+            // Das Pruefprofil fuer Kundenvertraege hat KEINES der beiden Paare.
+            const review = basis('Recht Vertragsprüfung');
+            expect(review.details_listed).toBeUndefined();
+            expect(review.details_not_listed).toEqual([
+                { area: 'legal-advisory', card: 'J03_contracts_and_agreements_customer_or_supplier', options: ['create_new_documents'], with: { card: 'J06', option: 'customer_or_supplier' } },
+                { area: 'legal-advisory', card: 'J03_contracts_and_agreements_employment_or_contractor', options: ['review'], with: { card: 'J06', option: 'employment_or_contractor' } },
+            ]);
+            // Jedes der beiden anderen Profile erkennt genau sein eigenes Paar.
+            expect(basis('Recht Vertragserstellung').details_listed).toEqual([
+                { area: 'legal-advisory', card: 'J03_contracts_and_agreements_customer_or_supplier', options: ['create_new_documents'], with: { card: 'J06', option: 'customer_or_supplier' } },
+            ]);
+            expect(basis('Recht Arbeitsvertragsprüfung').details_listed).toEqual([
+                { area: 'legal-advisory', card: 'J03_contracts_and_agreements_employment_or_contractor', options: ['review'], with: { card: 'J06', option: 'employment_or_contractor' } },
+            ]);
+        });
+
+        it('Abdeckungstabelle: nur die fuer den Bereich genannten Laender sind angefragt', async () => {
+            const r = await api('/api/v1/search', {
+                method: 'POST', auth: 'none',
+                headers: { authorization: `Bearer ${signJwt({ sub: randomUUID(), app_metadata: { test_account: true } })}` },
+                body: JSON.stringify({ country: 'DE', structured_answers: { markets: ['DE', 'UK'], domains: ['legal-advisory', 'marketing-seo'], details: { domainAnswers: {
+                    J01: ['contracts_and_agreements'], J02_contracts_and_agreements: ['@UK'],
+                } } } }),
+            });
+            expect(r.body.coverage.asked).toEqual({ 'legal-advisory': ['UK'] });
+        });
+
+        const CUSTOMS = { GX_clearance: ['customs_declarations', 'customs_representation'], GL_customs_clearance: ['@DE'] };
+        const BOTH = { C01: ['company_filings_and_ongoing_support'], C10: ['registered_address_or_agent_services'], C13: ['both'] };
+        const NEW_REG = { E06: ['register_update_or_close'], E08: ['start_or_complete_a_registration'] };
+
+        it.each<[string, string[], string[], Record<string, string[]>, Record<string, string>]>([
+            ['1 USt-Registrierung DE', ['DE'], ['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst'] },
+                { 'Steuer A': 'Voll', 'Schwellen EU DE': 'Voll', 'Steuer B': 'Option' }],
+            ['2 andere Steuerart', ['DE'], ['tax-vat'], { T01: ['tax_registration'], T03: ['sales_tax'] },
+                { 'Steuer A': 'Option', 'Schwellen EU DE': 'Option', 'Steuer B': 'Option' }],
+            ['3 anstehende und verspaetete Erklaerungen', ['DE'], ['tax-vat'], { T01: ['returns_and_ongoing_support'], T03: ['vat_gst'], T05: ['upcoming_returns', 'overdue_returns'] },
+                { 'Steuer A': 'Teil', 'Schwellen EU DE': 'Option', 'Steuer B': 'Option' }],
+            ['4 Zollanmeldung und Vertretung DE', ['DE'], ['logistics-customs'], { G01: ['customs_clearance'], ...CUSTOMS },
+                { 'Zoll': 'Voll', 'Zoll und Paket': 'Voll', 'Zollanmeldung': 'Teil', 'Paket DE nach UK': 'Option', 'Fracht DE nach UK': 'Option', 'Paket Kreuzstrecken': 'Option', 'Zoll DE und UK': 'Teil', 'Zollvertretung DE': 'Teil', 'Zoll nur Bereich': 'Option' }],
+            ['5 Zollabfertigung ohne Folgeantwort', ['DE'], ['logistics-customs'], { G01: ['customs_clearance'], GL_customs_clearance: ['@DE'] },
+                { 'Zoll': 'Option', 'Zoll und Paket': 'Option', 'Zollanmeldung': 'Option', 'Paket DE nach UK': 'Option', 'Fracht DE nach UK': 'Option', 'Paket Kreuzstrecken': 'Option', 'Zoll DE und UK': 'Option', 'Zollvertretung DE': 'Option', 'Zoll nur Bereich': 'Option' }],
+            ['6 Lager UK, Fulfilment und Retouren US', ['UK'], ['logistics-customs'], { G01: ['warehousing_fulfillment'], G06: ['storage', 'order_fulfillment', 'returns_handling'], G07: ['@UK'], GL_order_fulfillment: ['@US'], GL_returns_handling: ['@US'] },
+                { 'Logistik UK und US': 'Voll', 'Lager UK': 'Teil', 'Fulfilment US': 'Teil', 'Zoll DE und UK': 'Option', 'Zoll nur Bereich': 'Option' }],
+            ['7 nur Lager UK', ['UK'], ['logistics-customs'], { G01: ['warehousing_fulfillment'], G06: ['storage'], G07: ['@UK'] },
+                { 'Logistik UK und US': 'Voll', 'Lager UK': 'Voll', 'Zoll DE und UK': 'Option', 'Zoll nur Bereich': 'Option' }],
+            ['8 Paket DE → UK', ['DE'], ['logistics-customs'], { G01: ['shipping_freight'], G04: ['parcel_courier'], G02_parcel: ['@DE>UK'] },
+                { 'Paket DE nach UK': 'Voll', 'Zoll und Paket': 'Voll', 'Fracht DE nach UK': 'Option', 'Zoll': 'Option', 'Zollanmeldung': 'Option', 'Paket Kreuzstrecken': 'Option', 'Zoll DE und UK': 'Option', 'Zollvertretung DE': 'Option', 'Zoll nur Bereich': 'Option' }],
+            ['9 Paket in der Gegenrichtung UK → DE', ['DE'], ['logistics-customs'], { G01: ['shipping_freight'], G04: ['parcel_courier'], G02_parcel: ['@UK>DE'] },
+                { 'Paket DE nach UK': 'Option', 'Zoll und Paket': 'Option', 'Fracht DE nach UK': 'Option', 'Zoll': 'Option', 'Zollanmeldung': 'Option', 'Paket Kreuzstrecken': 'Option', 'Zoll DE und UK': 'Option', 'Zollvertretung DE': 'Option', 'Zoll nur Bereich': 'Option' }],
+            ['10 Paket DE → UK und NL → US', ['DE'], ['logistics-customs'], { G01: ['shipping_freight'], G04: ['parcel_courier'], G02_parcel: ['@DE>UK', '@NL>US'] },
+                { 'Paket DE nach UK': 'Teil', 'Zoll und Paket': 'Teil', 'Fracht DE nach UK': 'Option', 'Zoll': 'Option', 'Zollanmeldung': 'Option', 'Paket Kreuzstrecken': 'Option', 'Zoll DE und UK': 'Option', 'Zollvertretung DE': 'Option', 'Zoll nur Bereich': 'Option' }],
+            ['11 Fracht DE → UK: Paket ist nicht Fracht', ['DE'], ['logistics-customs'], { G01: ['shipping_freight'], G04: ['freight'], G02_freight: ['@DE>UK'] },
+                { 'Fracht DE nach UK': 'Voll', 'Paket DE nach UK': 'Option', 'Zoll und Paket': 'Option', 'Zoll': 'Option', 'Zollanmeldung': 'Option', 'Paket Kreuzstrecken': 'Option', 'Zoll DE und UK': 'Option', 'Zollvertretung DE': 'Option', 'Zoll nur Bereich': 'Option' }],
+            ['12 Zollabfertigung und Paket DE → UK', ['DE'], ['logistics-customs'], { G01: ['customs_clearance', 'shipping_freight'], ...CUSTOMS, G04: ['parcel_courier'], G02_parcel: ['@DE>UK'] },
+                { 'Zoll und Paket': 'Voll', 'Zoll': 'Teil', 'Zollanmeldung': 'Teil', 'Paket DE nach UK': 'Teil', 'Fracht DE nach UK': 'Option', 'Paket Kreuzstrecken': 'Option', 'Zoll DE und UK': 'Teil', 'Zollvertretung DE': 'Teil', 'Zoll nur Bereich': 'Option' }],
+            ['13 E-Mail-Setup UK', ['UK'], ['marketing-seo'], { M01: ['email_sms_marketing'], M02: ['setup_and_improvements'], M05: ['email'] },
+                { 'Marketing E-Mail Setup': 'Voll', 'Marketing E-Mail Beratung': 'Option', 'Marketing SMS Setup': 'Option', 'Marketing Cookies': 'Option' }],
+            // Befund 14.12.2026 und Vorgabe 15.12.2026: passt das einzige angefragte Detail
+            // (Kanal, Handlung, Dokumentart, Produktgruppe) nachweislich nicht, ist der
+            // Anbieter eine Option, kein Treffer.
+            ['13b SMS-Setup UK: nur E-Mail ist kein Treffer', ['UK'], ['marketing-seo'], { M01: ['email_sms_marketing'], M02: ['setup_and_improvements'], M05: ['sms_text_messages'] },
+                { 'Marketing SMS Setup': 'Voll', 'Marketing E-Mail Setup': 'Option', 'Marketing E-Mail Beratung': 'Option', 'Marketing Cookies': 'Option' }],
+            ['13c E-Mail und SMS: je ein Kanal ist ein Teiltreffer', ['UK'], ['marketing-seo'], { M01: ['email_sms_marketing'], M02: ['setup_and_improvements'], M05: ['both'] },
+                { 'Marketing SMS Setup': 'Teil', 'Marketing E-Mail Setup': 'Teil', 'Marketing E-Mail Beratung': 'Option', 'Marketing Cookies': 'Option' }],
+            ['14 Datenschutzhinweis Personal pruefen UK', ['UK'], ['data-privacy'], { D01: ['policies_and_agreements'], D02: ['employees_or_job_applicants'], D07: ['staff_or_recruitment_privacy_notice'], D08: ['review_existing_documents'] },
+                { 'Datenschutz Personal': 'Voll', 'Datenschutz Website': 'Option', 'Datenschutz AVV': 'Option' }],
+            ['15 Kunden- und Lieferantenvertraege', ['UK'], ['data-privacy'], { D01: ['policies_and_agreements'], D07: ['client_or_supplier_data_agreements'] },
+                { 'Datenschutz Personal': 'Option', 'Datenschutz Website': 'Option', 'Datenschutz AVV': 'Option' }],
+            ['16 Vertragspruefung UK', ['UK'], ['legal-advisory'], { J01: ['contracts_and_agreements'], J02_contracts_and_agreements: ['@UK'], J03_contracts_and_agreements: ['review'], J06: ['customer_or_supplier'] },
+                { 'Recht Vertragsprüfung': 'Voll', 'Recht Vertragserstellung': 'Option', 'Recht Arbeitsvertragsprüfung': 'Option', 'Recht Arbeit': 'Option' }],
+            // Befund 14.12.2026: Vertragsart und Handlung zaehlen nur als Paar.
+            ['16b Kundenvertrag pruefen als Paar', ['UK'], ['legal-advisory'], { J01: ['contracts_and_agreements'], J02_contracts_and_agreements: ['@UK'], J06: ['customer_or_supplier'], J03_contracts_and_agreements_customer_or_supplier: ['review'] },
+                { 'Recht Vertragsprüfung': 'Voll', 'Recht Vertragserstellung': 'Option', 'Recht Arbeitsvertragsprüfung': 'Option', 'Recht Arbeit': 'Option' }],
+            ['16c Kundenvertrag erstellen und Arbeitsvertrag pruefen: kein Profil deckt beide Paare', ['UK'], ['legal-advisory'], { J01: ['contracts_and_agreements'], J02_contracts_and_agreements: ['@UK'], J06: ['customer_or_supplier', 'employment_or_contractor'], J03_contracts_and_agreements_customer_or_supplier: ['create_new_documents'], J03_contracts_and_agreements_employment_or_contractor: ['review'] },
+                { 'Recht Vertragsprüfung': 'Option', 'Recht Vertragserstellung': 'Teil', 'Recht Arbeitsvertragsprüfung': 'Teil', 'Recht Arbeit': 'Option' }],
+            ['17 Kennzeichnung Kosmetik DE', ['DE'], ['product-compliance'], { R01: ['labels_warnings_and_instructions'], R02: ['cosmetics_or_personal_care'] },
+                { 'Kennzeichnung Kosmetik': 'Voll', 'Kennzeichnung Elektro': 'Option', 'Produkt Prüfung': 'Option' }],
+            ['18 Kennzeichnung Kosmetik pruefen: Handlung und Produktgruppe hinterlegt', ['DE'], ['product-compliance'], { R01: ['labels_warnings_and_instructions'], R02: ['cosmetics_or_personal_care'], R08: ['review_or_update_existing_ones'] },
+                { 'Kennzeichnung Kosmetik': 'Voll', 'Kennzeichnung Elektro': 'Option', 'Produkt Prüfung': 'Option' }],
+            ['19 Adresse und Agent, beide USA', ['US'], ['corporate-structure'], { ...BOTH, CL_registered_address: ['@US'], CL_registered_agent: ['@US'] },
+                { 'Agent und Adresse US': 'Voll', 'Agent US': 'Teil' }],
+            ['20 Both, Land der Adresse offen', ['US'], ['corporate-structure'], { ...BOTH, CL_registered_agent: ['@US'] },
+                { 'Agent und Adresse US': 'Teil', 'Agent US': 'Teil' }],
+            ['21 Registrierung Verpackung, WEEE, Batterien DE', ['DE'], ['product-packaging'], { ...NEW_REG, EX_registration: ['packaging', 'weee', 'batteries'] },
+                { 'Verpackung DE': 'Teil', 'WEEE und Batterien DE': 'Teil' }],
+            ['22 Registrierung nur Verpackung DE', ['DE'], ['product-packaging'], { ...NEW_REG, EX_registration: ['packaging'] },
+                { 'Verpackung DE': 'Voll' }],
+            ['23 Registrierung aendern DE', ['DE'], ['product-packaging'], { E06: ['register_update_or_close'], E08: ['update_a_registration'], EX_registration: ['packaging'] },
+                { 'Verpackung DE': 'Option' }],
+            ['24 Umwelt WEEE und Batterien DE', ['DE'], ['environment'], { H03: ['registrations_or_notifications'], HX_topic: ['weee', 'batteries'] },
+                { 'WEEE und Batterien DE': 'Voll', 'Sicherheitsdatenblatt DE': 'Option', 'Datenblatt und Etikett DE': 'Option' }],
+            ['25 Sicherheitsdatenblatt pruefen DE', ['DE'], ['environment'], { H03: ['safety_data_sheets_hazard_labels'], H07: ['safety_data_sheets'], H08: ['review_or_update_existing_materials'] },
+                { 'Sicherheitsdatenblatt DE': 'Voll', 'Datenblatt und Etikett DE': 'Voll', 'WEEE und Batterien DE': 'Option' }],
+            ['26 Datenblatt und Gefahrenkennzeichnung', ['DE'], ['environment'], { H03: ['safety_data_sheets_hazard_labels'], H07: ['both'] },
+                { 'Datenblatt und Etikett DE': 'Voll', 'Sicherheitsdatenblatt DE': 'Teil', 'WEEE und Batterien DE': 'Option' }],
+            ['27 nur Gefahrenkennzeichnung', ['DE'], ['environment'], { H03: ['safety_data_sheets_hazard_labels'], H07: ['hazard_labels'] },
+                { 'Datenblatt und Etikett DE': 'Voll', 'Sicherheitsdatenblatt DE': 'Option', 'WEEE und Batterien DE': 'Option' }],
+            ['28 Datenblatt neu erstellen: nur pruefen ist hinterlegt', ['DE'], ['environment'], { H03: ['safety_data_sheets_hazard_labels'], H07: ['safety_data_sheets'], H08: ['create_new_materials'] },
+                { 'Datenblatt und Etikett DE': 'Voll', 'Sicherheitsdatenblatt DE': 'Option', 'WEEE und Batterien DE': 'Option' }],
+            ['29 Datenblatt, Folgefrage offen', ['DE'], ['environment'], { H03: ['safety_data_sheets_hazard_labels'] },
+                { 'Datenblatt und Etikett DE': 'Option', 'Sicherheitsdatenblatt DE': 'Option', 'WEEE und Batterien DE': 'Option' }],
+            ['30 Kennzeichnung Kosmetik fuer anderen Markt anpassen: nur pruefen ist hinterlegt', ['DE'], ['product-compliance'], { R01: ['labels_warnings_and_instructions'], R02: ['cosmetics_or_personal_care'], R08: ['translate_or_adapt_for_another'] },
+                { 'Kennzeichnung Kosmetik': 'Option', 'Kennzeichnung Elektro': 'Option', 'Produkt Prüfung': 'Option' }],
+            ['31 Fiskalvertretung NL fuer Fernverkaeufe: Einfuhr ist kein Fernverkauf', ['NL'], ['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst'], T02: ['@NL'], TX_schemes: ['fiscal_representation'], TXL_fiscal_representation: ['@NL'], TXS_fiscal_representation: ['distance_sales'] },
+                { 'Fiskal Fernverkauf NL': 'Voll', 'Fiskal Einfuhr NL': 'Teil' }],
+            ['32 Fiskalvertretung, Land nicht gewaehlt: das T02-Land wird nicht uebernommen', ['NL'], ['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst'], T02: ['@NL'], TX_schemes: ['fiscal_representation'] },
+                { 'Fiskal Fernverkauf NL': 'Teil', 'Fiskal Einfuhr NL': 'Teil' }],
+            ['33 Fiskalvertretung ohne T02-Land, Land an der Leistung gewaehlt', ['NL'], ['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst'], TX_schemes: ['fiscal_representation'], TXL_fiscal_representation: ['@NL'], TXS_fiscal_representation: ['import_vat'] },
+                { 'Fiskal Einfuhr NL': 'Voll', 'Fiskal Fernverkauf NL': 'Teil' }],
+            ['34 EU-Schwellenueberwachung DE', ['DE'], ['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst'], TX_schemes: ['threshold_monitoring'], TXL_threshold_monitoring: ['@DE'], TXS_threshold_monitoring: ['eu_vat_thresholds'] },
+                { 'Schwellen EU DE': 'Voll', 'Steuer A': 'Teil', 'Steuer B': 'Option' }],
+            ['35 Schwellenueberwachung US mit EU-Umfang: US-Nexus bestaetigt sie nicht', ['DE'], ['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst'], TX_schemes: ['threshold_monitoring'], TXL_threshold_monitoring: ['@US'], TXS_threshold_monitoring: ['eu_vat_thresholds'] },
+                { 'Nexus US': 'Teil', 'Schwellen EU DE': 'Teil', 'Steuer A': 'Teil', 'Steuer B': 'Option' }],
+            ['37 Zoll je Land: Ausfuhranmeldung DE, Einfuhranmeldung UK, Vertretung bei der Einfuhr UK', ['DE', 'UK'], ['logistics-customs'],
+                { G01: ['customs_clearance'], GX_clearance: ['customs_declarations', 'customs_representation'], GX_declaration_direction: ['export', 'import'],
+                    GL_declarations_export: ['@DE'], GL_declarations_import: ['@UK'], GX_representation_direction: ['import'], GL_customs_representation: ['@UK'] },
+                // Bestaetigt: Zoll DE und UK. Passt nicht: Zollvertretung DE (Vertretung nur in DE). Nicht bestaetigt: Zoll nur Bereich.
+                { 'Zoll DE und UK': 'Voll', 'Zoll': 'Teil', 'Zoll und Paket': 'Teil', 'Zollanmeldung': 'Teil', 'Zollvertretung DE': 'Option', 'Zoll nur Bereich': 'Option',
+                    'Paket DE nach UK': 'Option', 'Fracht DE nach UK': 'Option', 'Paket Kreuzstrecken': 'Option', 'Lager UK': 'Option', 'Logistik UK und US': 'Option' }],
+        ])('%s', async (_name, markets, domains, answers, expected) => {
+            expect(await run(markets, domains, answers)).toEqual(expected);
+        });
     });
 
     it('matches a wizard slug against an APPROVED service and anonymizes the result', async () => {
@@ -925,6 +1360,30 @@ describe('POST /api/v1/search', () => {
         expect(byId['prod-packaging-conformity'].state).toBe('open');
     });
 
+    // Befund der Fachpruefung (14.12.2026): ein ausdrueckliches "Nein" zur
+    // Verbrauchernutzung ist eine Antwort, keine fehlende Angabe.
+    it('keeps the product-safety row open and carries an explicit "no" on consumer use as the answer', async () => {
+        const run = (domainAnswers: Record<string, string[]>) => api('/api/v1/search', {
+            method: 'POST',
+            body: JSON.stringify({ country: 'DE', structured_answers: {
+                markets: ['DE'], categories: ['product-compliance'],
+                details: { situation: 'existing', offering: ['physical'], domainAnswers },
+            } }),
+        });
+        const law = async (d: Record<string, string[]>) => ((await run(d)).body.laws as any[]).find((l) => l.id === 'prod-safety');
+        const no = await law({ RX_consumer: ['no'] });
+        expect(no).toMatchObject({ state: 'open' });
+        expect(no.evidence.supports).toContain('consumer_use_no');
+        expect(no.evidence.decides).not.toContain('consumer_use');
+        expect(no.evidence.decides).not.toContain('consumer_sales');
+        const unsure = await law({ RX_consumer: ['not_sure'] });
+        expect(unsure).toMatchObject({ state: 'open' });
+        expect(unsure.evidence.decides).toContain('consumer_use');
+        const unanswered = await law({});
+        expect(unanswered.evidence.decides).toContain('consumer_use');
+        expect(unanswered.evidence.supports).not.toContain('consumer_use_no');
+    });
+
     // D1 (24.10.2026): die Wizard-v1a-Antworten kommen als `details` in
     // structured_answers an und werden zu Fakten — nur was die Karte sagt.
     it('reads the wizard details as facts (D1)', async () => {
@@ -1011,7 +1470,7 @@ describe('POST /api/v1/search', () => {
             expect(r.body).not.toHaveProperty('tutorials');
             expect(r.body).not.toHaveProperty('articles');
             expect(r.body).not.toHaveProperty('tips');
-            expect(Object.keys(r.body).sort()).toEqual(['assessment', 'coverage', 'laws', 'laws_status', 'market_phase', 'overview_summary', 'providers', 'providers_outside']);
+            expect(Object.keys(r.body).sort()).toEqual(['assessment', 'coverage', 'laws', 'laws_basis', 'laws_held_back', 'laws_held_back_in', 'laws_status', 'market_phase', 'overview_summary', 'providers', 'providers_outside']);
             // Erfolg: kein Fehlersignal, keine Referenz im Koerper.
             expect(r.body.laws_status).toBe('ok');
         } finally {
@@ -1088,6 +1547,74 @@ describe('POST /api/v1/search', () => {
 // das Log DIESELBE ID kennen. Der Browser schickt sie als `x-correlation-id`;
 // diese Tests halten fest, dass der Server sie annimmt, zurueckgibt und im
 // Fehlerfall ins Log schreibt — und dass er nichts Internes preisgibt.
+describe('POST /api/v1/search — Testansicht fuer Regelentwuerfe nur im Testkonto (Befund 14.12.2026)', () => {
+    // Der Fall aus den Engine-Tests: Sitz DE, Privatkunden in FR, Bestand in CA und DE.
+    const ask = {
+        country: 'DE', domains: ['tax-vat'], preview_rules: true,
+        structured_answers: { country: 'DE', markets: ['FR'], details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['DE'], stock: ['CA', 'DE'], ruleInputs: { 'vat-route.ships_from@DE': 'eu_stock', 'vat-route.ships_from@FR': 'eu_stock' } } },
+    };
+    const search = (jwt?: string, body: Record<string, unknown> = ask) => api('/api/v1/search', {
+        method: 'POST', auth: 'none', body: JSON.stringify(body),
+        ...(jwt ? { headers: { authorization: `Bearer ${jwt}` } } : {}),
+    });
+    afterEach(() => { delete process.env.RULE_DRAFT_PREVIEW; });
+
+    it('Testkonto im Test-Build mit eingeschalteter Testansicht: Entwurfszeilen, als Entwurf gekennzeichnet', async () => {
+        process.env.RULE_DRAFT_PREVIEW = '1';
+        const r = await search(signJwt({ sub: randomUUID(), app_metadata: { test_account: true } }));
+        expect(r.status).toBe(200);
+        expect(r.body.assessment.vat.preview).toBe(true);
+        expect(r.body.assessment.vat.checks.length).toBeGreaterThan(0);
+        expect(r.body.assessment.vat.checks.every((c: any) => c.draft === true)).toBe(true);
+    });
+
+    it.each([
+        ['Gast', () => undefined, true],
+        ['normales Konto', () => signJwt({ sub: randomUUID() }), true],
+        ['Konto, das sich selbst in user_metadata kennzeichnet', () => signJwt({ sub: randomUUID(), user_metadata: { test_account: true } }), true],
+        ['Testkonto ohne Test-Build', () => signJwt({ sub: randomUUID(), app_metadata: { test_account: true } }), false],
+    ])('%s: keine Entwurfszeile, auch wenn der Browser die Testansicht verlangt', async (_name, jwt, build) => {
+        if (build) process.env.RULE_DRAFT_PREVIEW = '1';
+        const r = await search(jwt());
+        expect(r.status).toBe(200);
+        expect(r.body.assessment.vat.preview).toBe(false);
+        expect(r.body.assessment.vat.checks).toEqual([]);
+        expect(JSON.stringify(r.body)).not.toMatch(/"draft":true/);
+    });
+
+    // Lager- und Zollentwuerfe haengen an derselben Bedingung.
+    const stockAsk = {
+        country: 'US', domains: ['logistics-customs'], preview_rules: true,
+        structured_answers: { country: 'US', markets: ['UK'], details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], stock: ['UK'] } },
+    };
+    const storageChecks = (body: any) => (body.assessment.storage.locations as any[]).flatMap((l) => l.checks ?? []);
+
+    it('Lagerentwuerfe: Testkonto mit Testansicht bekommt sie, gekennzeichnet', async () => {
+        process.env.RULE_DRAFT_PREVIEW = '1';
+        const r = await search(signJwt({ sub: randomUUID(), app_metadata: { test_account: true } }), stockAsk);
+        const drafts = storageChecks(r.body).filter((c) => c.draft === true);
+        expect(drafts.length).toBeGreaterThan(0);
+        expect(drafts.map((c) => c.rule_id)).toContain('uk-eori-stock');
+    });
+
+    it.each([
+        ['Gast', () => undefined],
+        ['normales Konto', () => signJwt({ sub: randomUUID() })],
+    ])('Lagerentwuerfe: %s bekommt keinen, auch mit verlangter Testansicht', async (_name, jwt) => {
+        process.env.RULE_DRAFT_PREVIEW = '1';
+        const r = await search(jwt(), stockAsk);
+        expect(r.status).toBe(200);
+        expect(storageChecks(r.body).some((c) => c.draft === true || c.rule_id === 'uk-eori-stock')).toBe(false);
+    });
+
+    it('Testkonto ohne eingeschaltete Testansicht: keine Entwurfszeile', async () => {
+        process.env.RULE_DRAFT_PREVIEW = '1';
+        const { preview_rules: _off, ...plain } = ask;
+        const r = await search(signJwt({ sub: randomUUID(), app_metadata: { test_account: true } }), plain);
+        expect(r.body.assessment.vat.checks).toEqual([]);
+    });
+});
+
 describe('POST /api/v1/search — Referenz-ID', () => {
     const REF = '3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b';
     const suche = (headers: Record<string, string>, body = JSON.stringify({ country: 'DE', structured_answers: { markets: ['DE'], domains: ['tax-vat'] } })) =>
@@ -3503,13 +4030,61 @@ describe('GET /api/v1/dashboard', () => {
         expect(summe).toBe(r.body.obligations.open);
     });
 
+    it('Liste und Ergebnisseite rechnen gleich: dieselben Laender, dieselbe Zahl (Befund 14.12.2026)', async () => {
+        // Der Fall der Fachpruefung: Sitz DE, Maerkte DE und UK, zwei Bereiche
+        // mit je eigenem Fachland.
+        const answers = {
+            country: 'DE', markets: ['DE', 'UK'], categories: ['data-privacy', 'marketing-seo'],
+            details: { situation: 'existing', offering: ['digital'], customers: 'consumers', channels: ['own-site'], establishment: ['DE'] },
+        };
+        seedSession({ country: 'DE', markets: ['DE', 'UK'], categories: answers.categories, answers });
+        const dash = (await api('/api/v1/dashboard', { auth: 'jwt' })).body.sessions.items[0];
+        const search = await api('/api/v1/search', {
+            method: 'POST', auth: 'jwt',
+            body: JSON.stringify({ country: 'DE', domains: answers.categories, structured_answers: answers }),
+        });
+        expect(search.status).toBe(200);
+        expect(search.body.laws.length).toBeGreaterThan(0);
+        expect(dash.total).toBe(search.body.laws.length);
+        expect(dash.open).toBe(search.body.laws.length);
+        expect([...dash.markets].sort()).toEqual(['DE', 'UK']);
+        const lawMarkets = [...new Set((search.body.laws as Array<{ markets: string[] }>).flatMap((l) => l.markets))].sort();
+        expect(lawMarkets).toEqual(['DE', 'UK']);
+    });
+
+    it('zaehlt die Pruefzeilen aus Lager- und VAT-Regeln mit, wie das Detail (Befund 15.12.2026)', async () => {
+        // Sitz US, Lager in DE: die freigegebene Lagerregel fuehrt eine eigene
+        // Pruefzeile, die das Detail neben den Pflichten zeigt.
+        const answers = {
+            country: 'US', markets: ['DE'], categories: ['tax-vat'],
+            details: { situation: 'existing', offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], stock: ['DE'] },
+        };
+        seedSession({ country: 'US', markets: ['DE'], categories: answers.categories, answers });
+        const dash = (await api('/api/v1/dashboard', { auth: 'jwt' })).body;
+        const item = dash.sessions.items[0];
+        const search = await api('/api/v1/search', {
+            method: 'POST', auth: 'jwt',
+            body: JSON.stringify({ country: 'US', domains: answers.categories, structured_answers: answers }),
+        });
+        const a = search.body.assessment;
+        const checks = (a.storage.locations as Array<{ checks?: unknown[] }>).reduce((n, l) => n + (l.checks?.length ?? 0), 0) + (a.vat?.checks?.length ?? 0);
+        expect(checks).toBeGreaterThan(0);
+        expect(item.total).toBe(search.body.laws.length + checks);
+        expect(item.open).toBe(search.body.laws.length + checks);
+        // Die Stufen summieren sich weiter auf die offenen Zeilen.
+        expect(Object.values(item.by_severity as Record<string, number>).reduce((x, y) => x + y, 0)).toBe(item.open);
+        expect(dash.obligations.open).toBe(item.open);
+        expect(item.market_phase).toEqual(search.body.market_phase);
+    });
+
     it('liefert je Sitzung die Maerkte und die offenen Pflichten nach Stufe', async () => {
         // Dashboard S2/S3 (2026-09-27): ein Kaestchen je Pflicht, nach Risiko
         // gefaerbt — die Stufen muessen sich zu "open" der Sitzung summieren.
         seedSession({ country: 'DE', markets: ['FR', 'DE'] });
         const r = await api('/api/v1/dashboard', { auth: 'jwt' });
         const s = r.body.sessions.items[0];
-        expect(s.markets).toEqual(['DE', 'FR']);
+        // Dieselben Laender wie auf der Ergebnisseite, in deren Reihenfolge.
+        expect([...s.markets].sort()).toEqual(['DE', 'FR']);
         const summe = Object.values(s.by_severity as Record<string, number>).reduce((a, b) => a + b, 0);
         expect(summe).toBe(s.open);
     });
@@ -3572,7 +4147,11 @@ describe('GET /api/v1/domain/:slug — Bereichs-Querschnitt', () => {
             session_id: id, obligation_id: 'tax-vat-registration', status: 'done', done_at: '2026-09-01',
         });
         const nachher = (await api('/api/v1/domain/tax-vat', { auth: 'jwt' })).body;
-        expect(nachher.open).toBe(vorher.open - 1);
+        // Die Liste fuehrt wie die Ergebnisseite eine Zeile je Land; der Stand
+        // haengt an der Pflicht und gilt fuer alle ihre Zeilen.
+        const zeilen = vorher.sessions[0].obligations.filter((o: { id: string }) => o.id === 'tax-vat-registration').length;
+        expect(zeilen).toBeGreaterThan(0);
+        expect(nachher.open).toBe(vorher.open - zeilen);
         const eintrag = nachher.sessions[0].obligations.find((o: { id: string }) => o.id === 'tax-vat-registration');
         expect(eintrag?.status).toBe('done');
     });
@@ -3931,6 +4510,23 @@ describe('Bewerbungsstrecke: Dossier, Leistungen, Nachweise (Phase 2)', () => {
         expect(dossier.body.checklist.filter((c: any) => c.type === 'professional_licence').map((c: any) => c.country_code).sort()).toEqual(['AT', 'DE']);
     });
 
+    it('speichert „übernimmt laufende Mandate" je Land, ohne die Freigabe zu berühren', async () => {
+        seedApplicant();
+        const svc = await own('/services', { method: 'POST', body: JSON.stringify({ service_code: 'tax-vat.returns' }) });
+        const path = `/services/${svc.body.service.id}/coverage`;
+        await own(path, { method: 'PUT', body: JSON.stringify({ countries: ['DE', 'AT'] }) });
+        const set = await own(path, { method: 'PUT', body: JSON.stringify({ countries: [{ country_code: 'DE', takes_over_engagements: true }, 'AT'] }) });
+        expect(set.status).toBe(200);
+        const of = (b: any) => Object.fromEntries(b.coverage.map((c: any) => [c.country_code, [c.status, c.takes_over_engagements ?? null]]));
+        expect(of(set.body)).toEqual({ AT: ['pending', null], DE: ['pending', true] });
+        // Ein blosser Laendercode laesst die Angabe stehen.
+        const keep = await own(path, { method: 'PUT', body: JSON.stringify({ countries: ['DE', 'AT'] }) });
+        expect(of(keep.body).DE).toEqual(['pending', true]);
+        const bad = await own(path, { method: 'PUT', body: JSON.stringify({ countries: [{ country_code: 'DE', takes_over_engagements: 'yes' }] }) });
+        expect(bad.status).toBe(400);
+        expect(bad.body.field).toBe('takes_over_engagements');
+    });
+
     it('weist unbekannte Codes und Dubletten ab', async () => {
         seedApplicant();
         expect((await own('/services', { method: 'POST', body: JSON.stringify({ service_code: 'astrologie' }) })).status).toBe(422);
@@ -4153,6 +4749,24 @@ describe('Review-Arbeitsplatz (6A/7A/8A): nur Admin, Zell-Aktionen, Gate', () =>
         const q = await adminApi('/api/v1/admin/review/queue');
         expect(q.status).toBe(200);
         expect(q.body.rows).toEqual([expect.objectContaining({ kind: 'application', provider_key: 'neue-kanzlei', risk: 'medium', lifecycle_status: 'submitted' })]);
+    });
+
+    // Befund P01 (Nachtrag 17.12.2026): ein erneut eingereichter Nachweis
+    // stand nur in der Mail an das Pruefpostfach, nicht in der Queue.
+    it('zeigt einen erneut eingereichten Nachweis als eigene Zeile, bis darueber entschieden ist', async () => {
+        seedApplicant();
+        await fillDossier();
+        await own('/submit', { method: 'POST', body: '{}' });
+        const up = await own('/evidence/upload-url', { method: 'POST', body: JSON.stringify({ evidence_type: 'insurance', original_name: 'insurance-neu.pdf', mime_type: 'application/pdf', size_bytes: 1000 }) });
+        uploaded.add(up.body.file_ref);
+        await own(`/evidence/${up.body.evidence_id}/confirm`, { method: 'POST', body: '{}' });
+        const q = await adminApi('/api/v1/admin/review/queue');
+        const ev = q.body.rows.filter((r: any) => r.kind === 'evidence_submitted');
+        expect(ev.find((r: any) => r.ref_id === up.body.evidence_id)).toMatchObject({ detail: 'insurance · resubmitted' });
+        expect(ev.every((r: any) => r.provider_key === 'neue-kanzlei' && r.risk === 'medium' && r.due_at === null)).toBe(true);
+        expect(q.body.rows.filter((r: any) => r.kind === 'application')).toHaveLength(1);
+        // Das einzelne Gruendungsdokument der Bewerbung steht nicht als eigene Zeile da.
+        expect(ev.some((r: any) => String(r.detail).startsWith('incorporation'))).toBe(false);
     });
 
     it('liefert dem Reviewer das Dossier mit signierter Download-URL je bestaetigtem Nachweis', async () => {

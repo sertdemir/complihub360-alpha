@@ -89,6 +89,9 @@ paths:
                       Nur Anbieter, die mindestens einen angefragten Bereich
                       freigegeben haben (Wizard-Audit F2). Wer keinen abdeckt,
                       bekommt keinen Prozentwert.
+                  test_mode:
+                    type: boolean
+                    description: "Nur gesetzt (true) im isolierten Testmodus: die Liste enthaelt ausschliesslich fiktive Testprofile, und es gelten vorbereitete, nicht freigegebene Zuordnungen. Gilt nie fuer Gaeste, normale Konten oder Produktions-Builds. Im Testmodus steht auch in der Liste, wer eine angefragte Leistung in deren eigenem Land freigegeben hat oder eine angefragte Streckenleistung fuehrt, selbst wenn der allgemeine Markt oder Bereich ein anderer ist."
                   providers_outside:
                     type: array
                     items: { $ref: '#/components/schemas/AnonProviderCard' }
@@ -98,6 +101,28 @@ paths:
                       `match_tier` und `price_range`. Die Oberflaeche zeigt sie
                       getrennt und sagt, dass sie das Angefragte nicht abdecken.
                   laws: { type: array, items: { type: object } }
+                  laws_basis:
+                    type: string
+                    enum: [areas, answers]
+                    description: >-
+                      Worauf `laws` beruht. `areas`: der Nutzer hat Bereiche gewaehlt.
+                      `answers`: er hat keinen gewaehlt ("I'm not sure what I need");
+                      `laws` enthaelt dann nur Zeilen, auf die eine seiner Antworten
+                      deutet. Das ist keine Aussage darueber, ob eine weggelassene
+                      Pflicht gilt.
+                  laws_held_back:
+                    type: integer
+                    description: >-
+                      Nur bei `laws_basis` = `answers` groesser 0 — Zahl der
+                      weggelassenen allgemeinen Zeilen.
+                  laws_held_back_in:
+                    type: array
+                    description: Die weggelassenen Zeilen mit ID und Bereich, damit die Oberflaeche genau diese Bereiche anbieten kann.
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        domain: { type: string }
                   laws_status:
                     type: string
                     enum: [ok, failed]
@@ -1487,7 +1512,18 @@ paths:
                   items:
                     oneOf:
                       - { type: string, example: DE }
-                      - { type: object, properties: { country_code: { type: string }, jurisdiction_code: { type: string, nullable: true } } }
+                      - type: object
+                        properties:
+                          country_code: { type: string }
+                          jurisdiction_code: { type: string, nullable: true }
+                          takes_over_engagements:
+                            type: boolean
+                            nullable: true
+                            description: >-
+                              Selbstauskunft: uebernimmt laufende Mandate von einem
+                              anderen Anbieter (null = keine Angabe). Fehlt der
+                              Schluessel, bleibt die gespeicherte Angabe stehen.
+                              Aendert weder Status noch Rang.
       responses:
         '200': { description: coverage, added, removed, withdrawn }
 
@@ -2499,6 +2535,7 @@ components:
         descriptor: { type: string, example: 'Tax and VAT · Norditalien', description: Freigegebene Bereiche und Region — vom System, nie vom Anbieter. }
         area_codes: { type: array, items: { type: string }, example: [tax-vat], description: Die Bereiche der Beschreibung als Codes — das UI zeigt sie in der Sprache des Nutzers. }
         descriptor_region: { type: string, nullable: true, description: Region der Beschreibung (hat den Identitaets-Scan passiert). }
+        test_label: { type: string, description: "Nur im isolierten Testmodus (Test-Build und gekennzeichnetes Testkonto): Name des fiktiven Testprofils. Fehlt sonst immer." }
         region: { type: string, nullable: true }
         active_since: { type: integer, nullable: true }
         specializations: { type: array, items: { type: string } }
@@ -2510,7 +2547,129 @@ components:
         is_verified: { type: boolean }
         match: { type: integer }
         match_tier: { type: string, enum: [high, strong, moderate] }
-        match_basis: { type: object }
+        match_basis:
+          type: object
+          description: >-
+            Woraus `match` besteht: 60 % Anteil der geprueften Maerkte mit
+            Freigabe, 40 % Anteil der abgedeckten Zellen aus Angefragtem ×
+            Maerkten. Angefragt ist je Bereich die genannte Leistung, wenn sie
+            einen Leistungscode hat, sonst der Bereich.
+          properties:
+            country: { type: string, nullable: true }
+            country_covered: { type: boolean }
+            domains_requested: { type: array, items: { type: string } }
+            domains_matched: { type: array, items: { type: string } }
+            markets_requested: { type: array, items: { type: string } }
+            markets_covered: { type: array, items: { type: string } }
+            items:
+              type: array
+              description: Je angefragter Leistung oder je Bereich die Maerkte mit Freigabe.
+              items:
+                type: object
+                properties:
+                  kind: { type: string, enum: [service, area] }
+                  area: { type: string }
+                  card: { type: string }
+                  option: { type: string }
+                  markets: { type: array, items: { type: string } }
+                  area_markets:
+                    type: array
+                    items: { type: string }
+                    description: >-
+                      Nur bei kind=service. Maerkte mit Freigabe fuer den
+                      Bereich, aber nicht fuer diese Leistung; zaehlen nicht als bestaetigt.
+                  asked:
+                    type: array
+                    items: { type: string }
+                    description: >-
+                      Die Laender, gegen die dieser Eintrag geprueft wurde. Nur
+                      gesetzt, wenn der Nutzer fuer den Bereich eigene Laender
+                      genannt hat und sie von markets_requested abweichen.
+                  routes:
+                    type: array
+                    description: >-
+                      Paket und Fracht: je genannter gerichteter Strecke, ob sie
+                      fuer genau diese Leistung freigegeben ist. `markets` ist
+                      dann leer. Nur im isolierten Testmodus gefuellt.
+                    items:
+                      type: object
+                      properties:
+                        from: { type: string }
+                        to: { type: string }
+                        confirmed: { type: boolean }
+            details_listed:
+              type: array
+              description: >-
+                Angefragte Angaben, die der Anbieter fuer die angefragte Leistung
+                hinterlegt hat. Nur im isolierten Testmodus gefuellt.
+              items: { type: object, properties: { area: { type: string }, card: { type: string }, options: { type: array, items: { type: string } } } }
+            details_not_listed:
+              type: array
+              description: >-
+                Angefragte Angaben, die der Anbieter nicht hinterlegt hat, obwohl
+                er das Feld gefuellt hat. Keine Ablehnung, aber kein
+                vollstaendiger Treffer. Nur im isolierten Testmodus gefuellt.
+              items: { type: object, properties: { area: { type: string }, card: { type: string }, options: { type: array, items: { type: string } } } }
+            takeover:
+              type: string
+              enum: ['yes', 'no', not_stated]
+              description: >-
+                Nur wenn structured_answers.takeover_requested gesetzt ist (der
+                Nutzer will den Anbieter wechseln): Selbstauskunft, ob der
+                Anbieter laufende Mandate uebernimmt. Ohne Einfluss auf
+                Relevanz und Reihenfolge.
+            unchecked:
+              type: array
+              description: >-
+                Angaben des Nutzers, die Anbieter nicht hinterlegen
+                (Personengruppe, Dokumentart, Produktgruppe, Vertragsart).
+                Nicht pruefbar; zaehlen weder als abgedeckt noch als Luecke.
+              items:
+                type: object
+                properties:
+                  area: { type: string }
+                  card: { type: string }
+                  options: { type: array, items: { type: string } }
+            confirmed:
+              type: boolean
+              description: >-
+                Treffer nur, wenn mindestens eine konkret angefragte Leistung
+                in mindestens einem dafuer genannten Land freigegeben ist.
+                Sonst ist der Anbieter eine Option im Bereich. Die Liste
+                fuehrt bestaetigte Treffer zuerst.
+            full:
+              type: boolean
+              description: >-
+                Vollstaendiger Treffer. Jede konkret angefragte Leistung ist in
+                jedem dafuer genannten Land freigegeben, und keine genannte
+                Leistung bleibt ungeprueft. Sonst ist ein bestaetigter Anbieter
+                ein Teiltreffer. Die Liste fuehrt vollstaendige Treffer vor
+                Teiltreffern vor Optionen im Bereich.
+            unverified:
+              type: array
+              description: >-
+                Genannte Leistungen ohne Leistungscode. Weder abgedeckt noch
+                Luecke; sie gehen nicht in `match` ein.
+              items:
+                type: object
+                properties:
+                  area: { type: string }
+                  card: { type: string }
+                  option: { type: string }
+                  countries:
+                    type: array
+                    items: { type: string }
+                    description: Logistik. Die fuer genau diese Leistung genannten Laender.
+                  country_open: { type: boolean, description: Logistik. Die Leistung hat eine eigene Laenderfrage, und sie ist offen. }
+                  route: { type: boolean, description: Paket und Fracht. Es zaehlt die Strecke; Anbieter hinterlegen Herkunft und Ziel nicht. }
+                  routes:
+                    type: array
+                    description: Die genannten gerichteten Strecken dieser Leistung (Abgang und Ziel). Kein Kreuzprodukt.
+                    items:
+                      type: object
+                      properties:
+                        from: { type: string }
+                        to: { type: string }
         rank_basis: { $ref: '#/components/schemas/RankBasis' }
         price_range:
           type: object

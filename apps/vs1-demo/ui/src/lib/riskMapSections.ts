@@ -28,7 +28,13 @@ export type Sectionable = {
   phase?: 'current' | 'planned';
   area?: string;
   severity: 'critical' | 'high' | 'medium' | 'low';
+  rowKey?: string;
 };
+
+/** "Unternehmen gruenden" ist der erste geplante Schritt: ohne Unternehmen
+ *  gibt es die uebrigen nicht (Beta-Feedback 11.12.2026). Die Engine kennzeichnet
+ *  die Zeile im Schluessel. */
+const isFormation = (r: Sectionable) => !!r.rowKey?.endsWith(':formation');
 
 export function sectionOf(r: Sectionable): SectionKey {
   if (r.evidence === 'open') return 'open';
@@ -39,23 +45,36 @@ export function sectionOf(r: Sectionable): SectionKey {
 
 const RANK = { critical: 0, high: 1, medium: 2, low: 3 } as const;
 
-/** Innerhalb eines Abschnitts: nach Leistung (Bereich), darin nach Prioritaet.
+/** Innerhalb eines Abschnitts.
+ *
+ *  Gewaehlte Leistungen (heute, geplant): nach Prioritaet, darin nach
+ *  Leistung (Bereich) — der Nutzer liest von oben, was zuerst zaehlt
+ *  (Redesign nach Beta-Feedback, 12.12.2026). Die Gruendung bleibt der erste
+ *  geplante Schritt.
+ *
+ *  Uebrige Abschnitte: nach Leistung, darin nach Prioritaet.
+ *
  *  Die Bereiche behalten die Reihenfolge, in der die Engine sie zuerst nennt;
  *  Zeilen ohne Bereich stehen am Ende. Stabil — gleiche Zeilen bleiben, wie
  *  die Engine sie sortiert hat. */
-export function sortInSection<T extends Sectionable>(rows: T[]): T[] {
+export function sortInSection<T extends Sectionable>(rows: T[], section?: SectionKey): T[] {
   const areaPos = new Map<string, number>();
-  for (const r of rows) if (r.area && !areaPos.has(r.area)) areaPos.set(r.area, areaPos.size);
+  for (const r of [...rows.filter(isFormation), ...rows]) if (r.area && !areaPos.has(r.area)) areaPos.set(r.area, areaPos.size);
   const pos = (r: T) => (r.area ? areaPos.get(r.area)! : areaPos.size);
+  const byPriority = section === 'current' || section === 'planned';
   return rows
     .map((r, i) => ({ r, i }))
-    .sort((a, b) => pos(a.r) - pos(b.r) || RANK[a.r.severity] - RANK[b.r.severity] || a.i - b.i)
+    .sort((a, b) => Number(isFormation(b.r)) - Number(isFormation(a.r))
+      || (byPriority
+        ? RANK[a.r.severity] - RANK[b.r.severity] || pos(a.r) - pos(b.r)
+        : pos(a.r) - pos(b.r) || RANK[a.r.severity] - RANK[b.r.severity])
+      || a.i - b.i)
     .map((x) => x.r);
 }
 
 /** Die Zeilen je Abschnitt, in Abschnittsreihenfolge; leere Abschnitte fehlen. */
 export function bySection<T extends Sectionable>(rows: T[]): Array<{ key: SectionKey; items: T[] }> {
   return SECTION_ORDER
-    .map((key) => ({ key, items: sortInSection(rows.filter((r) => sectionOf(r) === key)) }))
+    .map((key) => ({ key, items: sortInSection(rows.filter((r) => sectionOf(r) === key), key) }))
     .filter((s) => s.items.length > 0);
 }

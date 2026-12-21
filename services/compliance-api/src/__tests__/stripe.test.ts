@@ -151,3 +151,58 @@ describe('findPaymentIntentForLedger — Nachschau ohne Geldbewegung', () => {
         expect(await findPaymentIntentForLedger({ customerId: 'cus_a', ledgerId: 'led_x', createdAfter: new Date() })).toBeNull();
     });
 });
+
+// ─── Sperre fuer Live-Schluessel (07.12.2026) ────────────────────────────────
+// Bis Vertragspartner und Mandatstext freigegeben sind, darf kein echtes Geld
+// fliessen (stripeMode.ts). Was hier haelt: Nur ein Testschluessel verbindet
+// Stripe; jeder andere Schluessel gilt als nicht verbunden, und kein Aufruf
+// erreicht Stripe — auch keine Belastung, deren Ausgang dann offen waere.
+import { isStripeConfigured, isStripeKeyAllowed, STRIPE_LIVE_APPROVED } from '../stripe.js';
+
+describe('Sperre fuer Live-Schluessel', () => {
+    const realFetch = globalThis.fetch;
+    afterEach(() => { globalThis.fetch = realFetch; delete process.env.STRIPE_SECRET_KEY; });
+
+    it('ist im ausgelieferten Code nicht freigegeben', () => {
+        expect(STRIPE_LIVE_APPROVED).toBe(false);
+    });
+
+    it('laesst nur Testschluessel durch, unbekannte Praefixe eingeschlossen gesperrt', () => {
+        expect(isStripeKeyAllowed('sk_test_x')).toBe(true);
+        expect(isStripeKeyAllowed('rk_test_x')).toBe(true);
+        expect(isStripeKeyAllowed('sk_live_x')).toBe(false);
+        expect(isStripeKeyAllowed('rk_live_x')).toBe(false);
+        expect(isStripeKeyAllowed('pk_test_x')).toBe(false);
+        expect(isStripeKeyAllowed('irgendwas')).toBe(false);
+        expect(isStripeKeyAllowed('')).toBe(false);
+        expect(isStripeKeyAllowed(undefined)).toBe(false);
+        expect(isStripeKeyAllowed('sk_live_x', true)).toBe(true);
+    });
+
+    it('mit Live-Schluessel gilt Stripe als nicht verbunden', () => {
+        process.env.STRIPE_SECRET_KEY = 'rk_live_unit';
+        expect(isStripeConfigured()).toBe(false);
+        process.env.STRIPE_SECRET_KEY = 'rk_test_unit';
+        expect(isStripeConfigured()).toBe(true);
+    });
+
+    it('stripeRequest bricht mit Live-Schluessel vor dem Netz ab', async () => {
+        process.env.STRIPE_SECRET_KEY = 'sk_live_unit';
+        const fn = vi.fn();
+        globalThis.fetch = fn as unknown as typeof fetch;
+        await expect(stripeRequest('GET', 'customers/cus_a')).rejects.toMatchObject({ status: 403, message: expect.stringContaining('STRIPE_LIVE_NOT_APPROVED') });
+        expect(fn).not.toHaveBeenCalled();
+    });
+
+    it('eine Belastung mit Live-Schluessel scheitert eindeutig, nicht mit offenem Ausgang', async () => {
+        process.env.STRIPE_SECRET_KEY = 'sk_live_unit';
+        const fn = vi.fn();
+        globalThis.fetch = fn as unknown as typeof fetch;
+        const r = await createPaymentIntent({
+            customerId: 'cus_a', paymentMethodId: 'pm_1', amountCents: 12000, currency: 'EUR',
+            description: 'x', metadata: { ledger_id: 'l1' }, idempotencyKey: 'l1',
+        });
+        expect(r).toMatchObject({ ok: false, kind: 'stripe', reason: 'stripe_error' });
+        expect(fn).not.toHaveBeenCalled();
+    });
+});

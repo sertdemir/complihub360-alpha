@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import { ObligationClusters, settledByWizard, splitRows, type ClusterRow } from './ObligationClusters';
+import { SelectionBasisContext, ObligationClusters, areaHints, bestWizardQuestion, settledByWizard, splitRows, type ClusterRow } from './ObligationClusters';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -51,9 +51,32 @@ describe('ObligationClusters', () => {
       row({ title: 'Current', evidence: 'confirmed' }),
     ]} />);
     expect(screen.getAllByTestId(/^section-/).map((el) => el.getAttribute('data-testid')))
-      .toEqual(['section-current', 'section-planned', 'section-outside', 'section-radar', 'section-open']);
+      .toEqual(['section-chosen', 'section-current', 'section-planned', 'section-outside', 'section-radar', 'section-open']);
+    // Heute und geplant stehen IN der Card "Ihre Auswahl" (Redesign 12.12.2026).
+    const chosen = screen.getByTestId('section-chosen');
+    expect(chosen).toContainElement(screen.getByTestId('section-current'));
+    expect(chosen).toContainElement(screen.getByTestId('section-planned'));
+    expect(chosen).not.toContainElement(screen.getByTestId('section-outside'));
     // Offen stehen nur die gewaehlten Leistungen.
     expect(screen.getAllByTestId('obligation-row').map((el) => within(el).getByText(/^(Current|Planned)$/).textContent)).toEqual(['Current', 'Planned']);
+  });
+
+  // "I'm not sure what I need": ohne gewaehlten Bereich heisst die Karte
+  // nicht "Ihre Auswahl" (Fachpruefung, 12.12.2026).
+  it('titles the main card after the answers when no area was chosen', () => {
+    render(<SelectionBasisContext.Provider value="answers"><ObligationClusters rows={rows} /></SelectionBasisContext.Provider>);
+    const chosen = screen.getByTestId('section-chosen');
+    expect(chosen).toHaveTextContent('sections.fromAnswers.title');
+    expect(chosen).toHaveTextContent('sections.fromAnswers.sub');
+    expect(screen.getByTestId('section-current')).toHaveTextContent('sections.fromAnswers.currentSub');
+    expect(chosen).not.toHaveTextContent('sections.chosen.title');
+    expect(chosen).not.toHaveTextContent('sections.current.sub');
+  });
+
+  it('keeps "what you chose" when areas were chosen', () => {
+    render(<ObligationClusters rows={rows} />);
+    expect(screen.getByTestId('section-chosen')).toHaveTextContent('sections.chosen.title');
+    expect(screen.getByTestId('section-current')).toHaveTextContent('sections.current.sub');
   });
 
   // A2: "Likely" steht nie allein — die Zeile sagt, was noch zu klaeren ist.
@@ -63,9 +86,17 @@ describe('ObligationClusters', () => {
       row({ title: 'Planned VAT', evidence: 'likely', phase: 'planned', decides: ['establishment'] }),
     ]} />);
     const cls = (title: string) => within(screen.getByText(title).closest('[data-testid="obligation-row"]') as HTMLElement).getByTestId('row-classification');
-    expect(cls('Privacy')).toHaveTextContent(/^classification\.current\.confirmed$/);
-    expect(cls('VAT')).toHaveTextContent('classification.current.likely · classification.clarify why.ask.establishment.');
-    expect(cls('Planned VAT')).toHaveTextContent('classification.planned.likely · classification.clarify why.ask.establishment.');
+    const label = (title: string) => within(cls(title)).getByTestId('row-classification-label');
+    expect(label('Privacy')).toHaveTextContent(/^classification\.current\.confirmed$/);
+    // Bestaetigt: keine Hinweise, nichts offen, kein naechster Schritt.
+    expect(within(cls('Privacy')).queryByTestId('row-open')).toBeNull();
+    expect(label('VAT')).toHaveTextContent(/^classification\.current\.likely$/);
+    // Wahrscheinlich: worauf es hindeutet, was fehlt, was als Naechstes kommt.
+    expect(within(cls('VAT')).getByTestId('row-hints')).toHaveTextContent('status.hints why.fact.online_sales.');
+    expect(within(cls('VAT')).getByTestId('row-open')).toHaveTextContent('status.missing why.ask.establishment.');
+    expect(within(cls('VAT')).getByTestId('row-next')).toHaveTextContent('status.next status.nextAnswers');
+    expect(label('Planned VAT')).toHaveTextContent(/^classification\.planned\.likely$/);
+    expect(within(cls('Planned VAT')).getByTestId('row-open')).toHaveTextContent('status.missing why.ask.establishment.');
   });
 
   it('explains what supports a duty and what still decides (2B)', () => {
@@ -75,7 +106,8 @@ describe('ObligationClusters', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(within(vat).getByText(/why\.fact\.online_sales/)).toBeInTheDocument();
+    // Einmal an der Zeile (Einordnung), einmal in der Begruendung.
+    expect(within(vat).getAllByText(/why\.fact\.online_sales/)).toHaveLength(2);
     // Einmal an der Zeile (Einordnung), einmal in der Begruendung.
     expect(within(vat).getAllByText(/why\.ask\.establishment/)).toHaveLength(2);
   });
@@ -118,6 +150,26 @@ describe('ObligationClusters', () => {
 
   it('EPR facts only count when the wizard asks them (EPR & Packaging chosen)', () => {
     expect(settledByWizard([weee, battery], { fullWizard: true, profile: { categories: ['environment'] } })).toBe(0);
+  });
+
+  it('an answered customer and channel question is not promised again', () => {
+    const online = row({ evidence: 'open', decides: ['online_sales'] });
+    const answered = { details: { customers: 'consumers', channels: ['marketplaces'], offering: ['physical'] } };
+    expect(bestWizardQuestion([consumer, online], { fullWizard: true, profile: answered })).toEqual({ count: 0, step: null });
+    expect(areaHints([{ ...online, area: 'legal-advisory' }], { fullWizard: true, profile: answered })).toEqual([]);
+  });
+
+  it('"Not sure" or "Still deciding" keeps the question open, and the hint names it', () => {
+    const unsure = { details: { customers: 'not-sure', channels: ['marketplaces'], offering: ['physical'] } };
+    expect(bestWizardQuestion([consumer], { fullWizard: true, profile: unsure })).toEqual({ count: 1, step: 'customers' });
+    const deciding = { details: { customers: 'consumers', channels: ['deciding'], offering: ['physical'] } };
+    expect(bestWizardQuestion([consumer], { fullWizard: true, profile: deciding }).step).toBe('customers');
+  });
+
+  it('an answered offering is not promised again; an open one is', () => {
+    const base = { customers: 'consumers', channels: ['own-site'] };
+    expect(settledByWizard([physical], { fullWizard: true, profile: { details: { ...base, offering: ['digital'] } } })).toBe(0);
+    expect(bestWizardQuestion([physical], { fullWizard: true, profile: { details: { ...base, offering: ['not-sure'] } } })).toEqual({ count: 1, step: 'offering' });
   });
 
   it('an answered seat is not promised again', () => {
@@ -170,6 +222,37 @@ describe('ObligationClusters · seat and missing coverage', () => {
     expect(within(corp).getByTestId('why-seat')).toHaveTextContent('why.seat');
   });
 
+  it('a storage row shows every note on its own — one does not displace the other', () => {
+    render(<ObligationClusters rows={[row({ title: 'Commodity codes', market: 'UK', evidence: 'open', storage: { explanation: 'Explained.', open: [], notes: ['Northern Ireland is not assessed yet.', 'Only the first six digits are used worldwide.'] } })]} />);
+    const [r] = screen.getAllByTestId('obligation-row');
+    fireEvent.click(within(r).getByRole('button', { name: /why\.toggle/ }));
+    expect(within(r).getAllByTestId('storage-note').map((n) => n.textContent)).toEqual(['Northern Ireland is not assessed yet.', 'Only the first six digits are used worldwide.']);
+  });
+
+  it('a scope note stands before the row statement, other notes after it', () => {
+    render(<ObligationClusters rows={[row({ title: 'Commodity codes', market: 'UK', evidence: 'open', storage: { explanation: 'For Great Britain: check the code.', open: [], scope: ['Northern Ireland is not assessed yet.'], notes: ['Only the first six digits are used worldwide.'] } })]} />);
+    const [r] = screen.getAllByTestId('obligation-row');
+    fireEvent.click(within(r).getByRole('button', { name: /why\.toggle/ }));
+    const text = within(r).getByTestId('storage-why').textContent ?? '';
+    expect(within(r).getByTestId('storage-scope-note')).toHaveTextContent('Northern Ireland is not assessed yet.');
+    expect(text.indexOf('Northern Ireland')).toBeLessThan(text.indexOf('check the code'));
+    expect(text.indexOf('check the code')).toBeLessThan(text.indexOf('first six digits'));
+  });
+
+  it('a hint row links the state pages and names the open question instead of a norm', () => {
+    const links = [{ label: 'Oregon DEQ', url: 'https://www.oregon.gov/deq/x' }, { label: 'CalRecycle (SB 54)', url: 'https://calrecycle.ca.gov/y' }];
+    render(<ObligationClusters rows={[row({ title: 'US packaging', market: 'US', evidence: 'open', decides: ['us_state_programs'], hint: true, law: 'stateSources Oregon DEQ, CalRecycle (SB 54)', sourceLinks: links })]} />);
+    const [r] = screen.getAllByTestId('obligation-row');
+    const src = within(r).getByTestId('row-source-links');
+    expect(src).toHaveTextContent('stateSources');
+    expect(within(src).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(links.map((l) => l.url));
+    expect(within(r).getByTestId('row-open')).toHaveTextContent('why.ask.us_state_programs');
+    // Der Wizard fragt die Angabe nicht ab: kein Versprechen einer neuen Einordnung.
+    expect(r).toHaveTextContent('status.nextHint');
+    expect(r).not.toHaveTextContent('status.nextAnswers');
+    expect(within(r).queryByTestId('why-no-coverage')).toBeNull();
+  });
+
   it('a row without a source states the missing coverage — not as a question to the user', () => {
     render(<ObligationClusters rows={[row({ title: 'Batteries', market: 'US', evidence: 'open', noSource: true, law: 'No named source yet' })]} />);
     const [r] = screen.getAllByTestId('obligation-row');
@@ -188,13 +271,17 @@ describe('ObligationClusters · See more checks', () => {
     // Kein gewaehlter Bereich in dieser Gruppe: die ersten Zeilen stehen da.
     expect(splitRows(many(8, { outside: true }))).toMatchObject({ first: { length: 5 }, more: { length: 3 } });
     // Gar kein Bereich gewaehlt und eine lange Liste: ebenfalls die ersten.
-    expect(splitRows(many(12))).toMatchObject({ first: { length: 5 }, more: { length: 7 } });
+    expect(splitRows(many(12, { severity: 'low' }))).toMatchObject({ first: { length: 5 }, more: { length: 7 } });
+    // Wichtige Schritte stehen nie hinter dem Knopf (Redesign 12.12.2026):
+    // die Liste reicht mindestens bis zur letzten Zeile der Stufen Sofort und Hoch.
+    expect(splitRows([...many(7, { severity: 'critical' }), ...many(5, { severity: 'low' })])).toMatchObject({ first: { length: 7 }, more: { length: 5 } });
+    expect(splitRows(many(12))).toMatchObject({ first: { length: 12 }, more: { length: 0 } });
     // Eine kurze Liste bleibt ganz.
     expect(splitRows(many(6))).toMatchObject({ first: { length: 6 }, more: { length: 0 } });
   });
 
   it('a long section shows its first rows; the button names how many more there are', () => {
-    render(<ObligationClusters rows={many(12)} />);
+    render(<ObligationClusters rows={many(12, { severity: 'low' })} />);
     expect(screen.getAllByTestId('obligation-row')).toHaveLength(5);
     const more = screen.getByTestId('more-checks');
     expect(more).toHaveTextContent('moreChecks.show#7');
@@ -220,6 +307,50 @@ describe('ObligationClusters · relevance before warning level', () => {
     expect(within(epr).getByText('priority.immediate')).toBeInTheDocument();
     // B1: die Begruendung nennt die Verpackungsantwort des Nutzers.
     fireEvent.click(within(epr).getByRole('button', { name: /why\.toggle/ }));
-    expect(within(epr).getByText(/why\.fact\.packaging_shipping/)).toBeInTheDocument();
+    // An der Zeile (Einordnung) und in der Begruendung.
+    expect(within(epr).getAllByText(/why\.fact\.packaging_shipping/)).toHaveLength(2);
+    // Offen heisst auch: nichts ist faellig.
+    expect(within(weee).getByTestId('row-due')).toHaveTextContent(/^—$/);
+  });
+});
+
+// Vorgabe der Mitgruenderin, 08.12.2026: "besteht bereits" ist keine Warnung.
+describe('ObligationClusters · already in place, according to the user', () => {
+  const lucid = (over: Partial<ClusterRow> = {}) => row({
+    title: 'LUCID', severity: 'critical', due: '—', evidence: 'likely', law: '§ 9 VerpackG',
+    supports: ['physical_goods', 'epr_reg_in_place'], inPlace: { duty: 'lucid', handover: false, penalty: 'detail.penalty' }, ...over,
+  });
+  const open = (title: string) => screen.getByText(title).closest('[data-testid="obligation-row"]') as HTMLElement;
+
+  it('carries no priority level; says neutrally that it is in place and what remains', () => {
+    render(<ObligationClusters rows={[lucid()]} />);
+    const r = open('LUCID');
+    expect(within(r).getByTestId('priority-in-place')).toHaveTextContent('inPlace.chip');
+    expect(within(r).queryByText(/^priority\./)).toBeNull();
+    expect(within(r).getByTestId('row-in-place')).toHaveTextContent('inPlace.stated inPlace.remains.lucid');
+    // Die Einordnung bleibt unveraendert.
+    expect(within(r).getByTestId('row-classification')).toHaveTextContent('classification.current.likely');
+  });
+  it('shows the fine only in the details, with its source', () => {
+    render(<ObligationClusters rows={[lucid()]} />);
+    const r = open('LUCID');
+    expect(within(r).queryByTestId('why-penalty')).toBeNull();
+    expect(r).not.toHaveTextContent('detail.penalty');
+    fireEvent.click(within(r).getByRole('button', { name: /why\.toggle/ }));
+    expect(within(r).getByTestId('why-penalty')).toHaveTextContent('inPlace.penaltyLabel detail.penalty · inPlace.penaltySource');
+  });
+  it('a planned change stands apart; for the representative with the confirmation that completes it', () => {
+    render(<ObligationClusters rows={[
+      lucid({ title: 'Rep', inPlace: { duty: 'representative', handover: true } }),
+      lucid({ title: 'System', inPlace: { duty: 'system', handover: true } }),
+    ]} />);
+    expect(within(open('Rep')).getByTestId('row-in-place')).toHaveTextContent('inPlace.remains.representative');
+    expect(within(open('Rep')).getByTestId('row-handover')).toHaveTextContent('inPlace.handover.representative');
+    expect(within(open('System')).getByTestId('row-handover')).toHaveTextContent('inPlace.handover.other');
+  });
+  it('an open relevance still comes first', () => {
+    // Die einzige Card ist offen: kein Klick noetig.
+    render(<ObligationClusters rows={[lucid({ evidence: 'open', decides: ['producer_role'] })]} />);
+    expect(within(open('LUCID')).getByTestId('priority-unclear')).toBeInTheDocument();
   });
 });

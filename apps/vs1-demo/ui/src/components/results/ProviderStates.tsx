@@ -4,10 +4,12 @@ import { ArrowRight, Check, Lock, Minus } from 'lucide-react';
 import { Button, outlineBrandClass } from '../ui/Button';
 import { DOMAIN_BY_SLUG } from '../../lib/domains';
 import { useRequestContext } from '../../lib/requestContext';
-import { coverageGaps, formatPriceRange } from '../../lib/matchState';
+import { isAskedCell, coverageGaps, formatPriceRange } from '../../lib/matchState';
 import { requestMarket } from '../../api/marketRequests';
 import { fetchSlots } from '../../api/bookings';
 import type { AnonProvider, PriceRange, SearchCoverage } from '../../api/search';
+import { coverageLine } from '../user/PartnerCard';
+import type { MatchSummary } from '../../lib/matchSummary';
 
 // ─── Treffer-Zustaende (EN-Launch Schritt 2) ─────────────────────────────────
 // Figma: Section 3634:2866 — A1 3634:2867 (mehrere, mit Konto), B3 3634:2931
@@ -45,16 +47,54 @@ export function usePriceText() {
 
 /** A1 — Kopf der Anbieter-Spalte mit Konto. Ein Treffer: der Singular
  *  (Checklist: "One active provider returns the singular one-match state"). */
-export function ProviderStateHead({ count }: { count: number }) {
+export function ProviderStateHead({ summary, variant = 'account', onClarify, shownMatches }: {
+  summary: MatchSummary;
+  variant?: 'account' | 'guest';
+  /** Wie viele der gezaehlten Treffer als Karte sichtbar sind. Weniger als
+   *  gezaehlt: Der Kopf sagt es (Befund der Fachpruefung, 18.12.2026). */
+  shownMatches?: number;
+  /** Fuehrt zur Frage nach der gewuenschten Leistung (Zustand `open`). */
+  onClarify?: () => void;
+}) {
   const { t } = useTranslation(['common', 'results']);
-  const key = count === 1 ? 'oneProviderMatch' : 'multipleProviderMatches';
+  const matched = summary.state === 'confirmed' || summary.state === 'legacy';
+  const key = summary.full === 1 ? 'oneProviderMatch' : 'multipleProviderMatches';
+  // Teiltreffer stehen getrennt von vollstaendigen Treffern (Fachpruefung,
+  // 12.12.2026): "1 vollstaendiger Treffer · 2 Teiltreffer".
+  const onlyPartial = summary.state === 'confirmed' && summary.full === 0;
+  const eyebrow = summary.state === 'legacy' ? t('results:partners.eyebrow', { count: summary.confirmed })
+    : [summary.full > 0 ? t('results:partners.eyebrowFull', { count: summary.full }) : null,
+       summary.partial > 0 ? t('results:partners.eyebrowPartial', { count: summary.partial }) : null].filter(Boolean).join(' · ');
+  const guest = variant === 'guest';
+  // Beta-Befund 12.12.2026: gezaehlt werden nur bestaetigte Treffer. Wer nur
+  // fuer den Bereich freigegeben ist, steht als Option da — mit eigenem Kopf,
+  // wenn es keinen bestaetigten Treffer gibt.
   return (
-    <div className="flex flex-col gap-2 px-0.5 pb-1">
-      <span className="text-body-2xs font-semibold uppercase tracking-[0.14em] text-fg-tertiary">
-        {t('results:partners.eyebrow', { count })}
+    <div className={guest ? 'max-w-[720px]' : 'flex flex-col gap-2 px-0.5 pb-1'} data-testid="match-head" data-state={summary.state}>
+      <span className={`text-body-2xs font-semibold uppercase tracking-[0.14em] ${guest ? 'text-fg-brand' : 'text-fg-tertiary'}`}>
+        {matched ? eyebrow : t('results:partners.eyebrowArea', { count: summary.options })}
       </span>
-      <h2 className="font-copy text-[20px] font-bold leading-[1.22] text-fg">{t(`common:states.${key}.heading`)}</h2>
-      <p className="text-body-xs leading-[1.5] text-fg-secondary">{t(`common:states.${key}.message`)}</p>
+      <h2 className={guest ? 'mt-2 font-copy text-[1.75rem] font-bold leading-tight text-fg' : 'font-copy text-[20px] font-bold leading-[1.22] text-fg'}>
+        {onlyPartial ? t('results:partners.state.partial.heading') : matched ? t(`common:states.${key}.heading`) : t(`results:partners.state.${summary.state}.heading`)}
+      </h2>
+      <p className={guest ? 'mt-1.5 text-body-sm leading-relaxed text-fg-secondary' : 'text-body-xs leading-[1.5] text-fg-secondary'}>
+        {onlyPartial ? t('results:partners.state.partial.message') : matched ? t(`common:states.${key}.message`) : t(`results:partners.state.${summary.state}.message`)}
+      </p>
+      {summary.state === 'confirmed' && shownMatches !== undefined && shownMatches < summary.confirmed && (
+        <p data-testid="match-head-shown" className={`${guest ? 'mt-1.5 text-body-sm' : 'text-body-xs'} leading-[1.5] text-fg-secondary`}>
+          {t('results:partners.shownMatches', { shown: shownMatches, count: summary.confirmed })}
+        </p>
+      )}
+      {summary.state === 'confirmed' && summary.options > 0 && (
+        <p data-testid="match-head-options" className={`${guest ? 'mt-1.5 text-body-sm' : 'text-body-xs'} leading-[1.5] text-fg-secondary`}>
+          {t('results:partners.others', { count: summary.options })}
+        </p>
+      )}
+      {summary.state === 'open' && onClarify && (
+        <button type="button" onClick={onClarify} className={`${guest ? 'mt-3' : 'mt-1'} inline-flex items-center gap-1.5 self-start text-body-sm font-semibold text-fg-brand transition-colors hover:text-brand`}>
+          {t('results:partners.state.open.cta')} <ArrowRight size={14} />
+        </button>
+      )}
     </div>
   );
 }
@@ -115,6 +155,14 @@ export function LimitedCoverageCard({ coverage, asGuest, onReviewMatch }: {
           <div key={a} role="row" className="grid items-center gap-1.5" style={{ gridTemplateColumns: cols }}>
             <span role="rowheader" className="text-body-3xs font-semibold text-fg">{names.area(a)}</span>
             {coverage.markets.map((m) => {
+              // Fuer diesen Bereich nicht angefragt: weder abgedeckt noch Luecke.
+              if (!isAskedCell(coverage, a, m)) {
+                return (
+                  <span key={m} role="cell" data-testid="coverage-not-asked" aria-label={`${names.area(a)} · ${names.market(m)}: ${t('results:matchStates.legendNotAsked')}`} className="grid h-[30px] place-items-center text-[11px] text-fg-tertiary">
+                    <span aria-hidden>·</span>
+                  </span>
+                );
+              }
               const ok = (coverage.covered[m] ?? []).includes(a);
               return <Cell key={m} ok={ok} label={`${names.area(a)} · ${names.market(m)}: ${t(ok ? 'results:matchStates.legendCovered' : 'results:matchStates.legendGap')}`} />;
             })}
@@ -124,6 +172,7 @@ export function LimitedCoverageCard({ coverage, asGuest, onReviewMatch }: {
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-fg-tertiary">
         <span className="inline-flex items-center gap-1.5"><Check size={12} strokeWidth={2.4} className="text-fg-brand" aria-hidden />{t('results:matchStates.legendCovered')}</span>
         <span className="inline-flex items-center gap-1.5"><Minus size={12} aria-hidden />{t('results:matchStates.legendGap')}</span>
+        {coverage.asked && <span className="inline-flex items-center gap-1.5"><span aria-hidden>·</span>{t('results:matchStates.legendNotAsked')}</span>}
       </p>
       <div className="mt-1 flex flex-col gap-2">
         <Button className="w-full" onClick={onReviewMatch}>{t('common:states.actions.reviewAvailableMatch')}</Button>
@@ -211,7 +260,9 @@ export function OneMatchGuest({ provider: p, requestedMarkets, onReview }: {
           <div className="min-w-0">
             <p className="text-body-sm font-bold text-fg">{t('results:snapshot.verifiedPartner')}</p>
             <p className="text-body-3xs text-fg-secondary">{beschreibung({ areaCodes: p.area_codes, region: p.descriptor_region, fallback: p.descriptor })}</p>
-            <p className="mt-1.5 text-body-md font-bold text-fg-brand">{t('results:partners.match', { pct: `${p.match}%` })}</p>
+            {coverageLine(p.match_basis, t) && (
+              <p className="mt-1.5 text-body-xs font-bold text-fg-brand">{coverageLine(p.match_basis, t)}</p>
+            )}
           </div>
         </div>
         <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">

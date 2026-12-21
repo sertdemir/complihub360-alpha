@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowRight, BookOpen, Clock, HandHeart, LifeBuoy, Map, ShieldCheck, Tag } from 'lucide-react';
 import { Button } from '../components/ui/Button';
+import { HeroRise, HeroTitle } from '../components/home/HeroMotion';
 import { Container } from '../components/ui/Container';
 import { Input } from '../components/ui/Input';
 import { Textarea } from '../components/ui/Textarea';
@@ -11,7 +12,7 @@ import { FormField } from '../components/ui/FormField';
 import { SiteFooter } from '../components/home';
 import { FaqList } from '../components/home/HomeFaq';
 import { Segment } from '../components/compliance-areas';
-import { SectionEyebrow, GoldWord, Reveal } from '../components/providers/SectionHeading';
+import { SectionEyebrow, Reveal } from '../components/providers/SectionHeading';
 import { InboxAddress, SendFailed } from '../components/contact/SendStates';
 import { CONTACT_INBOX, EMAIL_RE, failureOf, invalidFieldOf, sendContact, type SendFailure } from '../api/contact';
 
@@ -134,17 +135,19 @@ export function ContactPage() {
             Hairline-Zeile. Höhe 613px wie site-weit seit 2026-08-28. */}
         <section className="flex flex-col justify-center bg-surface pb-20 pt-32 lg:min-h-[38.3125rem] lg:pb-24 lg:pt-40">
           <Container size="xl">
-            <Reveal className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
-              <SectionEyebrow tone="brand">{t('contact.hero.eyebrow')}</SectionEyebrow>
+            <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
+              <HeroRise>
+                <SectionEyebrow tone="brand">{t('contact.hero.eyebrow')}</SectionEyebrow>
+              </HeroRise>
               <h1 className="font-title text-[2.25rem] leading-tight tracking-tight text-fg lg:text-[3rem]">
-                {t('contact.hero.titlePre')}
-                <GoldWord>{t('contact.hero.titleGold')}</GoldWord>
-                {t('contact.hero.titlePost')}
+                <HeroTitle pre={t('contact.hero.titlePre')} gold={t('contact.hero.titleGold')} post={t('contact.hero.titlePost')} />
               </h1>
-              <p className="max-w-[620px] text-body-lg leading-relaxed text-fg-secondary">
-                {t('contact.hero.lead')}
-              </p>
-            </Reveal>
+              <HeroRise delay={0.5}>
+                <p className="max-w-[620px] text-body-lg leading-relaxed text-fg-secondary">
+                  {t('contact.hero.lead')}
+                </p>
+              </HeroRise>
+            </div>
 
             <Reveal delay={0.1} className="mx-auto mt-11 max-w-[900px]">
               <div className="grid grid-cols-1 gap-y-6 border-y border-stroke-subtle py-7 tablet:grid-cols-3 tablet:divide-x tablet:divide-stroke-subtle">

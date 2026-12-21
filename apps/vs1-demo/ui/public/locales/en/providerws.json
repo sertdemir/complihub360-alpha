@@ -723,6 +723,8 @@
       "colCountry": "Country",
       "colJurisdiction": "Jurisdiction",
       "colStatus": "Status",
+      "colTakeover": "Ongoing engagements",
+      "takeoverYes": "Takes over from another provider",
       "colNote": "Note from the review team",
       "wholeCountry": "whole country",
       "remove": "Remove",
@@ -980,7 +982,14 @@
         "required_user_documents": "Documents needed",
         "uses_subcontractors": "Subcontractors",
         "service_name": "Service name",
-        "description": "Description"
+        "description": "Description",
+        "actions": "Activities",
+        "people_groups": "Groups of people",
+        "document_types": "Document types",
+        "product_groups": "Product groups",
+        "subtopics": "Sub-areas",
+        "delivery_modes": "Delivery",
+        "transport_modes": "Transport modes"
       },
       "whenLabel": "When does the change apply?",
       "whenNow": "Right away",
@@ -1032,6 +1041,28 @@
       "countryError": "Please enter the two-letter code of the issuing country, for example DE, TR or US.",
       "numberError": "Please enter the full number.",
       "sendError": "That did not go through. Nothing was saved. Please try again."
+    },
+    "details": {
+      "title": "What you cover with this service",
+      "sub": "Select only what you actually cover with this service. We review these details before we use them to match requests.",
+      "edit": "Edit details",
+      "save": "Save",
+      "none": "Nothing listed yet",
+      "failed": "The details could not be saved. Please try again.",
+      "loadFailed": "The options could not be loaded.",
+      "retry": "Load again",
+      "field": {
+        "actions": "Activities",
+        "people_groups": "Groups of people",
+        "document_types": "Document types",
+        "product_groups": "Product groups",
+        "subtopics": "Sub-areas",
+        "delivery_modes": "Delivery",
+        "transport_modes": "Transport modes",
+        "document_actions": "Activities per contract type"
+      },
+      "pairsSub": "A request for a specific contract type and activity is matched only against the combinations you select here.",
+      "pairsHint": "Select a contract type under “Document types” to list the activities you cover for it."
     }
   },
   "verification": {

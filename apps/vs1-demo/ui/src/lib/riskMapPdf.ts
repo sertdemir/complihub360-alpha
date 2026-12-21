@@ -25,10 +25,20 @@ export interface PdfObligation {
   /** Arbeitsstand des Nutzers ("In progress" …) — nur aus der angemeldeten
    *  Ansicht; steht unter der Einordnung, mit eigener Beschriftung. */
   statusLabel?: string;
+  /** Die Einordnung in Worten, je eine Zeile: was darauf hindeutet, was fehlt
+   *  bzw. die offene Frage, naechster Schritt. Steht unter dem Detail. */
+  statusLines?: string[];
+  /** Quellen der Zeile als anklickbare Links, wie in der Ansicht (Befund der
+   *  Fachpruefung, 14.12.2026). Nur https-Adressen werden verlinkt. */
+  links?: Array<{ label: string; url: string }>;
 }
 
 /** Ein Abschnitt der Risk Map (lib/riskMapSections) mit seinen Zeilen. */
 export interface PdfSection {
+  /** Uebergeordnete Gruppe ("Ihre Auswahl"). Wechselt sie, steht ihr Titel
+   *  einmal ueber den Abschnitten, die sie teilen. */
+  group?: string;
+  groupSub?: string;
   title: string;
   sub?: string;
   rows: PdfObligation[];
@@ -36,6 +46,16 @@ export interface PdfSection {
 
 // i18n at the render point (results namespace). Backward compatible: without
 // a translator the canonical EN defaults render, exactly as before.
+/** "Support you asked for": die im Wizard gewaehlten Leistungen mit ihren
+ *  Laendern, Strecken und Angaben. Ein eigener Abschnitt nach den Pflichten
+ *  (Vorgabe der Mitgruenderin, 15.12.2026): das sind Wuensche des Nutzers,
+ *  keine Pflichten. Ohne gewaehlte Unterstuetzung entfaellt er. */
+export interface PdfSupport {
+  title: string;
+  sub: string;
+  areas: Array<{ name: string; lines: Array<{ label: string; value: string }> }>;
+}
+
 export type PdfTranslate = (key: string, options: { defaultValue: string; [key: string]: unknown }) => string;
 
 const fallbackT: PdfTranslate = (_key, { defaultValue, ...vars }) =>
@@ -48,6 +68,9 @@ const PETROL_DEEP = '#004D40';
 const PETROL_MID = '#0F524D';
 const GOLD = '#C5913B';  // Logo-Gold (Compass 712:266)
 const LINE = '#E4E4E7';
+// Heller Petrol-Tint aus dem "Gradient" des Projekts (sein erster Farbwert):
+// die Flaeche hinter dem Gruppentitel. Papier traegt keinen Verlauf.
+const TINT = '#EAF3F1';
 
 // Severity chips, mirroring --color-risk-* in its LIGHT values: paper is a
 // fixed white surface, so the dark-mode tones never apply here. Each fill is
@@ -109,6 +132,8 @@ export async function generateRiskMapPdf(opts: {
   /** Die Abschnitte der Risk Map, in ihrer Reihenfolge — der Export direkt
    *  von der Risk Map. Hat Vorrang vor `obligations`. */
   sections?: PdfSection[];
+  /** Die gewuenschte Unterstuetzung; fehlt sie oder ist sie leer, entsteht kein Abschnitt. */
+  support?: PdfSupport | null;
   /** Was geprueft wurde, als fertige Zeile (Maerkte · Bereiche) — die
    *  angemeldete Ansicht kennt sie aus der Sitzung. Hat Vorrang vor `profile`. */
   scope?: string;
@@ -219,11 +244,21 @@ export async function generateRiskMapPdf(opts: {
       dueSub: pdfSafe(raw.dueSub),
       stateLabel: pdfSafe(raw.stateLabel),
       statusLabel: raw.statusLabel ? pdfSafe(raw.statusLabel) : '',
+      statusLines: (raw.statusLines ?? []).map(pdfSafe),
+      links: (raw.links ?? []).filter((l) => /^https:\/\//.test(l.url) && l.label).map((l) => ({ label: pdfSafe(l.label), url: l.url })),
     };
     const split = (text: string, style: 'bold' | 'normal', size: number, width: number) =>
       (text ? doc.setFont('helvetica', style).setFontSize(size).splitTextToSize(text, width) : []) as string[];
     const title = split(o.title, 'bold', 9, widths.title);
     const detail = split(o.detail, 'normal', 7.5, widths.title);
+    // Jede Zeile der Einordnung bricht fuer sich um; ein kleiner Abstand
+    // trennt sie vom Detail.
+    const notes = o.statusLines.map((line) => split(line, 'normal', 7.5, widths.title));
+    const notesH = notes.length ? 3 + notes.reduce((n, l) => n + l.length * 9 + 2, 0) : 0;
+    // Je Quelle eine Zeile; eine lange Beschriftung wird gekuerzt, nicht umbrochen —
+    // der Link liegt auf genau dieser Zeile.
+    const links = o.links.map((l) => ({ url: l.url, text: split(l.label, 'normal', 7.5, widths.title)[0] ?? '' })).filter((l) => l.text);
+    const linksH = links.length ? 3 + links.length * 10 : 0;
     const market = split(o.market, 'normal', 8, widths.market);
     const due = split(o.due, 'normal', 8, widths.due);
     const dueSub = split(o.dueSub, 'normal', 7.5, widths.due);
@@ -231,8 +266,8 @@ export async function generateRiskMapPdf(opts: {
     const statusHead = o.statusLabel && opts.statusHeading ? split(pdfSafe(opts.statusHeading), 'normal', 6.5, widths.state) : [];
     const status = split(o.statusLabel, 'bold', 8, widths.state);
     const stateH = state.length * 10 + (status.length ? 6 + statusHead.length * 8 + status.length * 10 : 0);
-    const rowH = Math.max(30, 6 + title.length * 11 + detail.length * 9 + 6, 6 + market.length * 10 + 6, 6 + due.length * 10 + dueSub.length * 9 + 6, 6 + stateH + 6);
-    return { o, title, detail, market, due, dueSub, state, statusHead, status, rowH };
+    const rowH = Math.max(30, 6 + title.length * 11 + detail.length * 9 + notesH + linksH + 6, 6 + market.length * 10 + 6, 6 + due.length * 10 + dueSub.length * 9 + 6, 6 + stateH + 6);
+    return { o, title, detail, notes, links, market, due, dueSub, state, statusHead, status, rowH };
   };
 
   const drawRow = (m: ReturnType<typeof measure>) => {
@@ -255,6 +290,22 @@ export async function generateRiskMapPdf(opts: {
     doc.text(m.title, cols.title, y, { lineHeightFactor: 11 / 9 });
     doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(MUTED);
     doc.text(m.detail, cols.title, y + m.title.length * 11, { lineHeightFactor: 9 / 7.5 });
+    let ny = y + m.title.length * 11 + m.detail.length * 9 + 3;
+    doc.setTextColor(INK);
+    for (const lines of m.notes) {
+      doc.text(lines, cols.title, ny, { lineHeightFactor: 9 / 7.5 });
+      ny += lines.length * 9 + 2;
+    }
+    if (m.links.length) {
+      ny += 3;
+      doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(PETROL_MID);
+      for (const l of m.links) {
+        doc.textWithLink(l.text, cols.title, ny, { url: l.url });
+        const w = doc.getTextWidth(l.text);
+        doc.setDrawColor(PETROL_MID).setLineWidth(0.4).line(cols.title, ny + 1.5, cols.title + w, ny + 1.5);
+        ny += 10;
+      }
+    }
 
     doc.setFontSize(8).setTextColor(INK);
     doc.text(m.market, cols.market, y, { lineHeightFactor: 10 / 8 });
@@ -280,6 +331,7 @@ export async function generateRiskMapPdf(opts: {
 
   tableHead();
   if (opts.sections) {
+    let openGroup: string | undefined;
     for (const sec of opts.sections) {
       if (!sec.rows.length) continue;
       const first = measure(sec.rows[0]);
@@ -289,7 +341,26 @@ export async function generateRiskMapPdf(opts: {
       const headH = 30 + subLines.length * 10;
       // Die Abschnittszeile bleibt bei ihrer ersten Zeile — keine Ueberschrift
       // allein am Seitenende.
-      roomFor(headH + first.rowH + 8);
+      const newGroup = sec.group && sec.group !== openGroup;
+      const groupSub = newGroup && sec.groupSub
+        ? doc.setFont('helvetica', 'normal').setFontSize(8).splitTextToSize(pdfSafe(sec.groupSub), W - 2 * M - 24) as string[]
+        : [];
+      const groupH = newGroup ? 30 + groupSub.length * 10 + 16 : 0;
+      roomFor(groupH + headH + first.rowH + 8);
+      openGroup = sec.group;
+      if (newGroup) {
+        // Gruppentitel auf getoenter Flaeche: er fasst die folgenden
+        // Abschnitte zusammen, ohne selbst Zeilen zu fuehren.
+        const boxH = 30 + groupSub.length * 10;
+        doc.setFillColor(TINT).roundedRect(M, y - 10, W - 2 * M, boxH, 5, 5, 'F');
+        doc.setFont('helvetica', 'bold').setFontSize(12).setTextColor(INK);
+        doc.text(pdfSafe(sec.group as string), M + 12, y + 7);
+        if (groupSub.length) {
+          doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(PETROL_MID);
+          doc.text(groupSub, M + 12, y + 19, { lineHeightFactor: 10 / 8 });
+        }
+        y += groupH;
+      }
       doc.setFont('helvetica', 'bold').setFontSize(11).setTextColor(INK);
       const secTitle = pdfSafe(sec.title);
       doc.text(secTitle, M, y + 4);
@@ -325,6 +396,51 @@ export async function generateRiskMapPdf(opts: {
     }
   }
   y += 16;
+
+  // ── Support you asked for ───────────────────────────────────────────────
+  // Nach den Pflichten und sichtbar von ihnen getrennt: eigene getoente
+  // Kopfzeile, der Satz darunter sagt, dass diese Angaben keine Pflicht
+  // entscheiden.
+  const support = opts.support && opts.support.areas.some((a) => a.lines.length) ? opts.support : null;
+  if (support) {
+    const inner = W - 2 * M - 24;
+    const subLines = doc.setFont('helvetica', 'normal').setFontSize(8).splitTextToSize(pdfSafe(support.sub), inner) as string[];
+    const boxH = 30 + subLines.length * 10;
+    const labelW = 190;
+    const measured = support.areas.filter((a) => a.lines.length).map((a) => ({
+      name: pdfSafe(a.name),
+      lines: a.lines.map((l) => {
+        const label = doc.setFont('helvetica', 'normal').setFontSize(8).splitTextToSize(pdfSafe(l.label), labelW - 10) as string[];
+        const value = doc.setFont('helvetica', 'bold').setFontSize(8).splitTextToSize(pdfSafe(l.value), W - 2 * M - labelW) as string[];
+        return { label, value, h: Math.max(label.length, value.length) * 10 + 12 };
+      }),
+    }));
+    // Die Kopfzeile bleibt bei ihrer ersten Angabe.
+    ensureRoom(boxH + 16 + 18 + (measured[0]?.lines[0]?.h ?? 0));
+    doc.setFillColor(TINT).roundedRect(M, y - 10, W - 2 * M, boxH, 5, 5, 'F');
+    doc.setFont('helvetica', 'bold').setFontSize(12).setTextColor(INK);
+    doc.text(pdfSafe(support.title), M + 12, y + 7);
+    doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(PETROL_MID);
+    doc.text(subLines, M + 12, y + 19, { lineHeightFactor: 10 / 8 });
+    y += boxH + 16;
+    for (const a of measured) {
+      ensureRoom(18 + (a.lines[0]?.h ?? 0));
+      doc.setFont('helvetica', 'bold').setFontSize(7.5).setTextColor(MUTED);
+      doc.text(a.name.toUpperCase(), M, y);
+      y += 14;
+      for (const l of a.lines) {
+        ensureRoom(l.h);
+        doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(MUTED);
+        doc.text(l.label, M, y, { lineHeightFactor: 10 / 8 });
+        doc.setFont('helvetica', 'bold').setFontSize(8).setTextColor(INK);
+        doc.text(l.value, M + labelW, y, { lineHeightFactor: 10 / 8 });
+        y += l.h;
+        doc.setDrawColor(LINE).setLineWidth(0.5).line(M, y - 10, W - M, y - 10);
+      }
+      y += 8;
+    }
+    y += 8;
+  }
 
   // ── Sources ─────────────────────────────────────────────────────────────
   const found = SOURCES.filter((s) => allRows.some((o) => s.pattern.test(o.detail)));

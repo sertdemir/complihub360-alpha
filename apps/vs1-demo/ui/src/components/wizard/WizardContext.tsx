@@ -1,3 +1,4 @@
+import type { FreeTextRecord } from '../../lib/freeTextIntent';
 import { createContext, useContext, useReducer, ReactNode } from "react";
 
 // Canonical nine domains (lib/domains.ts): the final eight of 2026-08-04 —
@@ -70,6 +71,10 @@ export interface WizardDetails {
     /** Antworten auf Zusatzfragen einer Lagerregel: `<regel-id>.<key>` → Wert.
      *  Der Wizard stellt sie im Lagerschritt, nur fuer freigegebene Regeln. */
     ruleInputs?: Record<string, string>;
+    /** Fachfragen je Bereich (Question Bank): Frage-ID → gewaehlte Antworten.
+     *  Nur gestellte und beantwortete Fragen. Die Antworten beschreiben das
+     *  Anliegen; sie entscheiden nicht, ob eine Pflicht gilt. */
+    domainAnswers?: Record<string, string[]>;
     /** In der Risk Map gewaehlt: "Also review my existing business". Nimmt die
      *  heutigen Maerkte und den Sitz zusaetzlich in die Pruefung. */
     reviewExisting?: boolean;
@@ -101,6 +106,10 @@ export interface SearchProfile {
     existingProvider: boolean | null;
     /** Fehlt bei Profilen vor Wizard v1a und bei Teil-Profilen. */
     details?: WizardDetails;
+    /** Die Freitext-Frage samt Verstandenem, wenn der Einstieg ueber die
+     *  Antwortseite kam (Fachpruefung, 18.12.2026). Nur Anzeige in der Risk
+     *  Map — das Matching rechnet mit den bestaetigten Antworten. */
+    freeText?: FreeTextRecord;
 }
 
 const DEFAULT_PROFILE: SearchProfile = {

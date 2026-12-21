@@ -20,3 +20,19 @@ test('Queue → Pruefung: das Gate nennt die fehlenden Bedingungen und sperrt di
   await expect(page.getByRole('button', { name: 'Activate as limited' })).toBeDisabled();
   await expect(page.getByRole('heading', { name: 'Approvals per service and country' })).toBeVisible();
 });
+
+// UI-Check 2026-11-29, Befund 16: Die Queue verlinkte Dossiers, die der Mock
+// nicht kannte („Provider not found“). Jede verlinkte Zeile muss ein Dossier
+// öffnen, mit Gate und Matrix.
+test('jede verlinkte Queue-Zeile öffnet ein Dossier', async ({ page }) => {
+  await page.goto('/en/admin/providers', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('link', { name: 'Review' }).first()).toBeVisible();
+  const hrefs = await page.locator('main table a[href*="/admin/providers/"]').evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute('href')!))]);
+  expect(hrefs.length).toBe(6);
+  for (const href of hrefs) {
+    await page.goto(href, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { name: 'Activation gate' }), href).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Approvals per service and country' }), href).toBeVisible();
+    await expect(page.locator('main'), href).not.toContainText('Provider not found');
+  }
+});

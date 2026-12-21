@@ -1,3 +1,6 @@
+import { requestedServices, providerFit, relevanceOf, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch, detailCheck, missesDecisiveDetail, type ProviderExtras } from './serviceMatch.js';
+import { DETAIL_SPECS, detailSpecsFor } from './serviceDetails.js';
+import { takeoverState, type TakeoverState } from './takeover.js';
 import { searchCoverage, priceRangeOf, timelineRangeOf } from './searchCoverage.js';
 import { buildSharedSnapshot, providerSharedView, sharedPreview } from './sharedSnapshot.js';
 import { findSameSession } from './sessionReuse.js';
@@ -8,7 +11,7 @@ import { Orchestrator } from "@complihub/task-orchestrator";
 import { createDefaultRegistry } from "@complihub/agent-registry";
 import { DefaultPolicyEngine } from "@complihub/policy-engine";
 import { createTaskContext, ComplianceCheckRequest, type TaskContext, normalizeCorrelationId, structuredLog, type AnalyticsEvent } from "@complihub360/types";
-import { generateRelevantSubdomains, factsFromAnswers, answeredQuestions, countryPhases, assessmentOf, vatChecksFor, genericVatRowOpenByDirectImport, VAT_BASIS_BEYOND_DESTINATION, isKnownCountry, type CountryCode, type IndustryType, businessModelFromAnswers, type EnrichedSubdomain } from "@complihub/compliance-engine";
+import { assessmentOf, vatChecksFor, vatRouteAsksFor, genericVatRowOpenByDirectImport, VAT_BASIS_BEYOND_DESTINATION, type EnrichedSubdomain } from "@complihub/compliance-engine";
 
 import { nylasConfigured, fetchBusy, createEvent, cancelEvent, updateEventTime, calendarRefFor, subtractBusy } from './nylas.js';
 import { supabaseApi } from "./supabase.js";
@@ -20,9 +23,10 @@ import { handleAssistantChat, handleAssistantCheckout, handleAssistantVerify } f
 import { handleDomain } from "./domain.js";
 import { handleAuthAdopt } from "./adoption.js";
 import { handleDashboard, focusDomainsFor } from "./dashboard.js";
+import { riskRowPlan, riskRows, onAnswersBasis } from "./riskRows.js";
 import { checkMarketRequest, mergeMarketRequest } from "./marketRequests.js";
 import { handleContact, resendSender, contactRateLimited } from "./contact.js";
-import { handleServiceCatalog } from "./serviceCatalog.js";
+import { handleServiceCatalog, visibleServiceName } from "./serviceCatalog.js";
 import { handleProviderInvites, applicationRowOf, supabaseUserCreator, INVITE_PUBLIC_ROUTES } from "./providerInvites.js";
 import { hostedAuthConfigured, signState, verifyState, authUrl, exchangeCode, revokeGrant, settingsUrl } from "./nylasAuth.js";
 import { notify, notifyProviderMembers, handleNotificationsList, handleNotificationsRead } from "./notifications.js";
@@ -205,10 +209,23 @@ function maskDossier(p: any) {
 }
 
 /** Freigegebene Bereichs- und Leistungsnamen eines Anbieters aus der View. */
-function approvedNamesOf(rows: any[]): { areas: string[]; services: string[] } {
+function approvedNamesOf(rows: any[], serviceLabels?: ReadonlyMap<string, string>): { areas: string[]; services: string[] } {
     const areas = new Set<string>(); const services = new Set<string>();
-    for (const r of rows) { if (r.area_code) areas.add(r.area_code); if (r.service_name) services.add(r.service_name); }
+    for (const r of rows) {
+        if (r.area_code) areas.add(r.area_code);
+        const name = visibleServiceName(r, serviceLabels);
+        if (name) services.add(name);
+    }
     return { areas: [...areas], services: [...services].sort() };
+}
+
+/** Bezeichnung je Leistungscode aus der Taxonomie — fuer Zeilen, deren Name
+ *  nur den Code wiederholt (visibleServiceName). */
+async function serviceLabelMap(): Promise<Map<string, string>> {
+    const out = new Map<string, string>();
+    const cats = (await supabaseApi.select('service_categories', {}, { limit: 500 })) as any[];
+    for (const c of cats) if (c.parent_code != null && c.code && c.label_en) out.set(c.code, c.label_en);
+    return out;
 }
 
 /** Bereichsname aus der Taxonomie; faellt auf den Code zurueck. */
@@ -342,6 +359,10 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
     // app_metadata. NUR app_metadata: user_metadata schreibt der Nutzer selbst
     // (supabase.auth.updateUser), eine Rolle von dort waere selbst verliehen.
     let authIsAdmin = false;
+    // Gekennzeichnetes Testkonto (app_metadata.test_account, nur mit dem
+    // Service-Schluessel setzbar). Wirkt allein in einem Test-Build, siehe
+    // MATCH_TEST_MODE in der Suche.
+    let authIsTestAccount = false;
 
     // Public routes (audit P1 #4): guest-usable by DESIGN — the funnel runs
     // pre-registration (spec v2 §3: wizard → risk map before the gate), and
@@ -399,6 +420,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     // machen. user_metadata ist Profil, keine Berechtigung.
                     const appRole = payload.app_metadata && typeof payload.app_metadata.role === 'string' ? payload.app_metadata.role : undefined;
                     if (appRole === 'admin') authIsAdmin = true;
+                    if (payload.app_metadata && payload.app_metadata.test_account === true) authIsTestAccount = true;
                 } else {
                     rejected = !notExpired ? 'expired' : !active ? 'not_yet_valid' : 'role';
                 }
@@ -1134,7 +1156,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     : [];
                 const revealed = ownBookings.some((b: any) => b.identity_revealed === true);
                 const reg = await visibilityRegister();
-                const { areas, services: specializations } = approvedNamesOf(view);
+                const { areas, services: specializations } = approvedNamesOf(view, await serviceLabelMap());
                 const labels = await areaLabels(areas);
                 const evidence = (await supabaseApi.select('provider_evidence', { provider_key: providerKey }, { limit: 200 })) as any[];
                 const { required, usable } = depthFor(view, evidence);
@@ -3548,26 +3570,26 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     country: requestData.country,
                     details: requestData.structured_answers?.details,
                 };
-                const phases = countryPhases(scopeInput);
-                const assessment = assessmentOf(scopeInput);
+                // Laender, Phasen und Zeilen rechnet riskRows.ts — dieselbe
+                // Stelle, die auch die Liste der Risk Maps nutzt (dashboard.ts).
+                const plan = riskRowPlan({ structured: requestData.structured_answers, country: requestData.country });
+                const { engineCountries, seatCountries, marketPhase } = plan;
                 // VAT-Regeln (Einfuhr und IOSS, deutscher Lieferort, Union OSS):
                 // im Betrieb nur freigegebene. Entwuerfe wertet die API allein
                 // in einem Test-Build aus (RULE_DRAFT_PREVIEW=1, gesetzt von den
-                // Workflows fuer Staging und Beta) und nur, wenn die Anfrage
-                // die Testansicht ausdruecklich verlangt.
-                const previewRules = process.env.RULE_DRAFT_PREVIEW === '1' && requestData.preview_rules === true;
-                assessment.vat = { preview: previewRules, checks: vatChecksFor(scopeInput, { includeDrafts: previewRules }) };
-                const engineCountries = [...new Set([...phases.current, ...phases.planned])]
-                    .filter((c): c is CountryCode => isKnownCountry(String(c)));
-                const seatCountries = phases.seat.filter((c): c is CountryCode => isKnownCountry(String(c)));
+                // Workflows fuer Staging und Beta), nur, wenn die Anfrage die
+                // Testansicht ausdruecklich verlangt, und nur fuer ein
+                // gekennzeichnetes Testkonto. Der Schalter im Browser allein
+                // genuegt nicht: Er bliebe sonst in jedem Konto wirksam, das
+                // denselben Browser nutzt, samt PDF (Befund 14.12.2026).
+                const previewRules = process.env.RULE_DRAFT_PREVIEW === '1' && requestData.preview_rules === true && authIsTestAccount;
+                // Dieselbe Bedingung gilt fuer die Entwuerfe der Lager- und
+                // Zollregeln: ausgewertet nur in der Testansicht des Testkontos.
+                const assessment = assessmentOf(scopeInput, undefined, { includeDrafts: previewRules });
+                assessment.vat = { preview: previewRules, checks: vatChecksFor(scopeInput, { includeDrafts: previewRules }), route: vatRouteAsksFor(scopeInput, { includeDrafts: previewRules }) };
                 // Je ausgewertetem Land: heute, geplant oder beides. Die Risk Map
                 // zeigt damit, ob eine Pflicht eine heutige oder eine geplante
                 // Taetigkeit betrifft.
-                const marketPhase: Record<string, 'current' | 'planned' | 'both'> = {};
-                for (const c of engineCountries) {
-                    const cur = phases.current.includes(c), pl = phases.planned.includes(c);
-                    marketPhase[c] = cur && pl ? 'both' : pl ? 'planned' : 'current';
-                }
                 // Wizard domain slugs → engine domains (focus = user-selected;
                 // always included and sorted first — interest, not proof).
                 const requestedSlugs: string[] = requestData.structured_answers?.domains
@@ -3577,26 +3599,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 try {
                     // No known market at all → no laws rather than a silent DE
                     // fallback (foreign users must not see German statutes).
-                    if (engineCountries.length || seatCountries.length) {
-                        engineResults = generateRelevantSubdomains({
-                            countries: [...engineCountries, ...seatCountries],
-                            industry: requestData.structured_answers?.industry as IndustryType,
-                            businessModel: businessModelFromAnswers(requestData.structured_answers),
-                            focusDomains,
-                            // Ob eine Pflicht gilt, sagen die Antworten, nicht
-                            // der Klick auf den Bereich (Wizard-Audit F1).
-                            facts: factsFromAnswers(requestData.structured_answers),
-                            // Eine Zeile je Rechtsgrundlage und Phase (CW-F04):
-                            // jede Zeile traegt die Quelle, die Frist und die
-                            // Fakten IHRER Laender, nicht die des ersten Landes.
-                            perCountry: {
-                                phase: { ...marketPhase, ...Object.fromEntries(seatCountries.map((c) => [c, 'current' as const])) },
-                                seat: seatCountries,
-                                factsFor: (cs) => factsFromAnswers(requestData.structured_answers, cs),
-                                row: answeredQuestions(requestData.structured_answers?.details),
-                            },
-                        });
-                    }
+                    engineResults = riskRows(plan, { structured: requestData.structured_answers, country: requestData.country, focusDomains });
                 } catch (engineErr) {
                     engineFailed = true;
                     // Unbekannte Laender sind oben schon herausgefiltert — wer
@@ -3611,6 +3614,24 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         countries: engineCountries,
                         detail: String(engineErr).slice(0, 500),
                     });
+                }
+
+                // Kein Bereich gewaehlt ("I'm not sure what I need"): nur die
+                // Zeilen, auf die eine Antwort deutet — nicht jede Zeile aller
+                // Bereiche (Vorgabe der Fachpruefung, 12.12.2026). Was
+                // weggelassen wird, wird gezaehlt: Die Risk Map sagt es und
+                // bietet an, den Bereich aufzunehmen.
+                const lawsBasis: 'areas' | 'answers' = focusDomains.length ? 'areas' : 'answers';
+                let lawsHeldBack = 0;
+                // Aus welchen Bereichen etwas weggelassen wurde: nur ID und
+                // Bereich, damit die Risk Map genau diese Bereiche anbieten
+                // kann — keine Titel, keine Stufe, keine Frist.
+                let lawsHeldBackIn: { id: string; domain: string }[] = [];
+                if (lawsBasis === 'answers') {
+                    const basis = onAnswersBasis(engineResults, focusDomains);
+                    lawsHeldBackIn = basis.heldBack.map((r) => ({ id: r.id, domain: String(r.domain) }));
+                    lawsHeldBack = basis.heldBack.length;
+                    engineResults = basis.rows;
                 }
 
                 // 2. Kein Korpus-Abruf. Bis 2026-10-18 stand hier eine "RAG"-Suche
@@ -3656,10 +3677,48 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // `partner_status` und `countries_supported` entscheiden ab hier
                 // nichts mehr. Sie bleiben Anzeige- und Ranking-Merkmale (Verified-
                 // Badge, Watchdog-Abzug), bis sie entfallen.
-                const matchable = (await supabaseApi.select(
-                    'matchable_provider_services',
-                    country ? { country_code: country } : {},
-                )) as any[];
+                //
+                // Wizard Build 2 (10.12.2026): nicht mehr nur der erste Markt.
+                // Die Passung wird je geprueftem Markt und je angefragter
+                // Leistung gerechnet (serviceMatch.ts); deshalb liest die Suche
+                // die Zeilen ALLER geprueften Maerkte. Ohne bekanntes Land in der
+                // Pruefung bleibt es beim einen Land wie bisher.
+                const fitMarkets: string[] = engineCountries.length ? engineCountries.map(String) : (country ? [country] : []);
+                // Isolierter Testmodus (Vorgabe der Fachpruefung, 12.12.2026):
+                // nur in einem Test-Build (MATCH_TEST_MODE=1, gesetzt von den
+                // Workflows fuer Staging und Beta) UND nur fuer ein
+                // gekennzeichnetes Testkonto. Dann liest die Suche
+                // ausschliesslich fiktive Anbieter und wendet die vorbereiteten,
+                // nicht freigegebenen Zuordnungen an. Jede andere Anfrage — Gast
+                // wie angemeldet — sieht weder das eine noch das andere:
+                // `matchable_provider_services` schliesst Testanbieter aus.
+                const testMode = process.env.MATCH_TEST_MODE === '1' && authIsTestAccount;
+                const matchView = testMode ? 'matchable_test_provider_services' : 'matchable_provider_services';
+                const matchOpts = { prepared: testMode };
+                // Was der Nutzer je Bereich als Leistung genannt hat. Antworten
+                // ohne Leistungscode bleiben "nicht einzeln pruefbar".
+                const serviceAsks = requestedServices(rawCats, requestData.structured_answers?.details?.domainAnswers, matchOpts);
+                // Testmodus (Vorgabe der Fachpruefung, 12.12.2026): die Liste
+                // wird nicht vorab auf den allgemeinen Markt oder Bereich
+                // beschraenkt, wenn eine konkrete Leistung anders angegeben
+                // ist. Wer eine angefragte Leistung in DEREN eigenem Land
+                // freigegeben hat (Fulfilment in den USA bei Markt UK) oder
+                // eine angefragte Streckenleistung fuehrt, steht in der Liste —
+                // auch aus einem anderen Bereich. Ausserhalb des Testmodus
+                // bleibt es bei den Maerkten der Anfrage.
+                // Befund der Fachpruefung (18.12.2026, Tax & VAT): Das Land der
+                // Unterstuetzung steht oft nicht an der Leistung, sondern an der
+                // Laenderfrage des Bereichs (T02 & Co.). Auch dann zaehlt es —
+                // sonst fiel TAX-D (UK) heraus, sobald UK kein aktueller Markt war.
+                const askCountries = namedCountries(rawCats, requestData.structured_answers?.details?.domainAnswers);
+                const countriesOfAsk = (a: (typeof serviceAsks)[number]) => a.countries?.length ? a.countries : (askCountries[a.area] ?? []);
+                const listAsks = testMode ? serviceAsks.filter((a) => a.code && (a.route || countriesOfAsk(a).length)) : [];
+                const askedCodeSet = new Set(testMode ? serviceAsks.map((a) => a.code).filter((c): c is string => !!c) : []);
+                const listedByAsk = (r: any) => listAsks.some((a) => a.code === String(r.service_code) && (a.route || countriesOfAsk(a).includes(String(r.country_code))));
+                const matchable = ((await supabaseApi.select(
+                    matchView,
+                    !testMode && fitMarkets.length === 1 ? { country_code: fitMarkets[0] } : {},
+                )) as any[]).filter((r: any) => !fitMarkets.length || fitMarkets.includes(r.country_code) || listedByAsk(r));
 
                 // Je Anbieter: die freigegebenen Bereiche und die freigegebenen
                 // Leistungsnamen. `area_code` rollt eine Unterkategorie auf den
@@ -3668,6 +3727,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // die Zuordnung lebt in `service_categories`, an einer Stelle.
                 const approvedAreas = new Map<string, Set<string>>();
                 const approvedNames = new Map<string, Set<string>>();
+                const serviceLabels = matchable.length ? await serviceLabelMap() : new Map<string, string>();
                 for (const row of matchable) {
                     const key = row.provider_key as string;
                     if (!approvedAreas.has(key)) {
@@ -3675,7 +3735,8 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         approvedNames.set(key, new Set<string>());
                     }
                     if (row.area_code) approvedAreas.get(key)!.add(row.area_code);
-                    if (row.service_name) approvedNames.get(key)!.add(row.service_name);
+                    const visibleName = visibleServiceName(row, serviceLabels);
+                    if (visibleName) approvedNames.get(key)!.add(visibleName);
                 }
 
                 // Bewertung, Reaktionszeit und Region haengen weiter am Anbieter,
@@ -3713,25 +3774,92 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     if (!viewByKey.has(row.provider_key)) viewByKey.set(row.provider_key, []);
                     viewByKey.get(row.provider_key)!.push(row);
                 }
+                // Land je Leistung (Beta-Feedback 11.12.2026): Nennt der Nutzer
+                // fuer einen Bereich eigene Laender, wird dessen Leistung gegen
+                // diese geprueft. Die Zeilen dafuer kommen dazu, ohne die
+                // Trefferliste zu aendern: wer gelistet wird, entscheiden weiter
+                // die Maerkte der Anfrage.
+                const serviceCountries = namedCountries(rawCats, requestData.structured_answers?.details?.domainAnswers);
+                const extraCountries = [...new Set([...Object.values(serviceCountries).flat(), ...(testMode ? serviceAsks.flatMap((a) => a.countries ?? []) : [])])].filter((c) => !fitMarkets.includes(c));
+                const fitRowsByKey = new Map<string, any[]>([...viewByKey].map(([k, v]) => [k, [...v]]));
+                if (extraCountries.length) {
+                    const extra = ((await supabaseApi.select(matchView, extraCountries.length === 1 ? { country_code: extraCountries[0] } : {})) as any[])
+                        .filter((r: any) => extraCountries.includes(r.country_code));
+                    for (const row of extra) {
+                        if (!fitRowsByKey.has(row.provider_key)) fitRowsByKey.set(row.provider_key, []);
+                        fitRowsByKey.get(row.provider_key)!.push(row);
+                    }
+                }
                 const reg = await visibilityRegister();
                 const labels = await areaLabels([...new Set(matchable.map((r: any) => r.area_code as string).filter(Boolean))]);
 
+                // Ein angefragtes, nicht pruefbares Detail verhindert den
+                // vollstaendigen Treffer.
+                const unchecked = uncheckedAttributes(rawCats, requestData.structured_answers?.details?.domainAnswers, matchOpts);
+                // Strecken und Angaben je Leistung (Handlung, Dokumentart,
+                // Personen- und Produktgruppe): nur im isolierten Testmodus
+                // gelesen, also nur von fiktiven Profilen. Fuer echte Anbieter
+                // bleibt beides "nicht geprueft".
+                const extrasByKey = new Map<string, ProviderExtras>();
+                const detailsByKey = new Map<string, Record<string, Record<string, string[]>>>();
+                if (testMode && fitRowsByKey.size) {
+                    const askedCodes = new Set(serviceAsks.map((a) => a.code).filter((c): c is string => !!c));
+                    const services = ((await supabaseApi.select('provider_services', {}, { limit: 5000 })) as any[])
+                        .filter((sv: any) => fitRowsByKey.has(sv.provider_key) && ['approved', 'limited'].includes(String(sv.status)));
+                    const byId = new Map<string, any>(services.map((sv: any) => [String(sv.id), sv]));
+                    const nowMs = Date.now();
+                    const routeRows = ((await supabaseApi.select('provider_service_routes', {}, { limit: 5000 })) as any[])
+                        .filter((r: any) => byId.has(String(r.service_id)) && ['approved', 'limited'].includes(String(r.status)) && (!r.expires_at || Date.parse(r.expires_at) > nowMs));
+                    for (const r of routeRows) {
+                        const sv = byId.get(String(r.service_id));
+                        const ex = extrasByKey.get(sv.provider_key) ?? {};
+                        ((ex.routes ??= {})[sv.service_code] ??= []).push({ from: String(r.origin_country), to: String(r.destination_country) });
+                        extrasByKey.set(sv.provider_key, ex);
+                    }
+                    // Angaben zaehlen nur von Leistungen, die angefragt sind:
+                    // was der Anbieter zu einer anderen Leistung hinterlegt
+                    // hat, sagt nichts ueber diese.
+                    for (const sv of services) {
+                        if (!askedCodes.has(String(sv.service_code))) continue;
+                        const area = String(sv.service_code).split('.')[0];
+                        const perArea = detailsByKey.get(sv.provider_key) ?? {};
+                        const fields = (perArea[area] ??= {});
+                        for (const spec of detailSpecsFor(area)) {
+                            const vals = Array.isArray(sv[spec.field]) ? (sv[spec.field] as unknown[]).filter((v): v is string => typeof v === 'string') : [];
+                            if (vals.length) fields[spec.field] = [...new Set([...(fields[spec.field] ?? []), ...vals])];
+                        }
+                        detailsByKey.set(sv.provider_key, perArea);
+                    }
+                }
                 const scoreOf = (p: any) => {
                     // Die View ist bereits nach `country` gefiltert: wer hier steht,
                     // hat eine gueltige Freigabe fuer diesen Markt. Ohne Land in der
                     // Anfrage gibt es nichts zu treffen.
-                    const countryMatch = country ? 1 : 0;
+                    const fit = providerFit(fitRowsByKey.get(p.provider_key) ?? [], fitMarkets, rawCats, serviceAsks, serviceCountries, extrasByKey.get(p.provider_key));
+                    // Je Anbieter: was er zu den angefragten Details hinterlegt
+                    // hat. Ohne Angabe bleibt alles "nicht geprueft".
+                    const details = detailCheck(unchecked, DETAIL_SPECS, detailsByKey.get(p.provider_key));
+                    const detailsOpen = details.unchecked.length > 0 || details.not_listed.length > 0;
+                    // Deckt der Anbieter den einzigen angefragten Kanal nicht ab,
+                    // erfuellt er die Anfrage nicht: Option, kein Treffer.
+                    const confirmedMatch = isConfirmedMatch(fit) && !missesDecisiveDetail(details, DETAIL_SPECS);
+                    const countryMatch = country && (!fitMarkets.length || fit.markets_covered.includes(country)) ? 1 : 0;
                     const areas = approvedAreas.get(p.provider_key) ?? new Set<string>();
                     // Welche der ANGEFRAGTEN Bereiche dieser Anbieter freigegeben hat —
                     // nicht, welche er von sich behauptet. Als Indizes auf rawCats,
                     // damit der Draht die Slugs des Aufrufers zurueckgibt.
+                    // Testmodus: auch wer eine angefragte Leistung aus einem
+                    // anderen Bereich freigegeben hat (WEEE-Registrierung in
+                    // einer EPR-Anfrage), deckt den Bereich der Anfrage.
+                    const ownCodes = new Set((fitRowsByKey.get(p.provider_key) ?? []).map((r: any) => String(r.service_code)));
+                    const viaCode = new Set(serviceAsks.filter((a) => a.code && askedCodeSet.has(a.code) && ownCodes.has(a.code)).map((a) => a.area));
                     const coveredIdx = rawCats
-                        .map((slug, i) => (areas.has(slug) ? i : -1))
+                        .map((slug, i) => (areas.has(slug) || viaCode.has(slug) ? i : -1))
                         .filter((i) => i >= 0);
-                    const catOverlap = rawCats.length
-                        ? coveredIdx.length / rawCats.length
-                        : (areas.size ? 0.5 : 0);
-                    const relevance = 0.6 * countryMatch + 0.4 * catOverlap;
+                    // 60 % Markt, 40 % Angefragtes — je Markt und je Leistung
+                    // gezaehlt. Mit einem Markt und ohne genannte Leistung ist
+                    // das die Rechnung von vorher.
+                    const relevance = relevanceOf(fit, fitMarkets, areas.size > 0);
 
                     const ownReviews = reviewsAll.filter((r: any) => r.provider_key === p.provider_key);
                     const ratingFromBookings = ownReviews.length
@@ -3758,7 +3886,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         rating: ratingFromBookings != null ? Math.round(ratingFromBookings * 10) / 10 : null, reviews_count: ownReviews.length,
                         completed, bookings: ownBookings.length, incidents: ownIncidents.length, window_days: perfPolicy.windowDays, neutral: q.neutral,
                     });
-                    return { relevance, total, countryMatch, coveredIdx, basis };
+                    return { relevance, total, countryMatch, coveredIdx, basis, fit, details, detailsOpen, confirmedMatch };
                 };
                 const tierOf = (pct: number) => pct >= 90 ? 'high' : pct >= 75 ? 'strong' : 'moderate';
 
@@ -3769,11 +3897,10 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // ueber alle Maerkte, die die Engine kennt — Unbekannte (BR) haben
                 // ihre eigene Flaeche (I1 · J1 · K3).
                 const coverageMarkets = engineCountries.map(String);
-                const allMatchable = coverageMarkets.length > 1
-                    ? ((await supabaseApi.select('matchable_provider_services', {})) as any[])
-                        .filter((r: any) => coverageMarkets.includes(r.country_code))
-                    : matchable;
-                const coverage = searchCoverage(allMatchable, coverageMarkets, rawCats);
+                const allMatchable = matchable;
+                // Nur die Kombinationen, die der Nutzer fuer einen Bereich genannt
+                // hat, sind angefragt (Befund der Fachpruefung, 14.12.2026).
+                const coverage = searchCoverage(allMatchable, coverageMarkets, rawCats, namedCountries(rawCats, requestData.structured_answers?.details?.domainAnswers));
 
                 // Wizard-Audit F2 (23.10.2026): Wer keinen der angefragten Bereiche
                 // freigegeben hat, bekommt keinen Prozentwert. Vorher stand so ein
@@ -3782,13 +3909,23 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 // passt, und dann getrennt in `providers_outside`, ohne match,
                 // match_tier und Preisspanne. Die Luecke bleibt sichtbar
                 // (coverage), sie wird nicht aufgefuellt.
+                // Anbieterwechsel (18.12.2026): nur wenn der Nutzer ihn genannt
+                // hat, und nur als Anzeige. Relevanz und Reihenfolge lesen das
+                // Feld nicht.
+                const takeoverByKey = new Map<string, TakeoverState>();
+                if (requestData.structured_answers?.takeover_requested === true && fitRowsByKey.size) {
+                    const coverageRows = (await supabaseApi.select('provider_service_coverage', {}, { limit: 5000 })) as any[];
+                    const byCoverage = new Map<string, boolean | null>(coverageRows.map((c: any) => [String(c.id), typeof c.takes_over_engagements === 'boolean' ? c.takes_over_engagements : null]));
+                    const askedCodes = new Set(serviceAsks.map((a) => a.code).filter((c): c is string => !!c));
+                    for (const [key, rows] of fitRowsByKey) takeoverByKey.set(key, takeoverState(rows, byCoverage, rawCats, askedCodes));
+                }
                 const scored = eligible.map((p: any) => ({ p, s: scoreOf(p) }));
                 const outsideFit = (s: { coveredIdx: number[] }) => rawCats.length > 0 && s.coveredIdx.length === 0;
                 const fitting = scored.filter(({ s }) => !outsideFit(s));
                 const outside = fitting.length ? [] : scored.filter(({ s }) => outsideFit(s));
 
                 const anonymize = ({ p, s }: { p: any; s: ReturnType<typeof scoreOf> }) => {
-                        const { relevance, total, countryMatch, coveredIdx, basis } = s;
+                        const { relevance, total, countryMatch, coveredIdx, basis, fit, details, detailsOpen, confirmedMatch } = s;
                         const match = Math.round(relevance * 100);
                         return {
                             // Nur Felder der Klasse anonymous (Register §13) plus
@@ -3797,6 +3934,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             ...serializeProvider(p, reg, 'anonymous'),
                             region: typeof p.region === 'string' ? maskIdentity(p.region, identityCtx(p)) : null,
                             active_since: p.active_since ?? null,
+                            // Testmodus: der fiktive Profilname, damit sich die Karte der
+                            // Liste der Testprofile zuordnen laesst. Fiktiv, keine Identitaet.
+                            ...(testMode ? { test_label: String(p.name ?? p.provider_key) } : {}),
                             // Freigegebene Leistungsnamen aus der Taxonomie, nicht die
                             // Selbstauskunft aus `categories`.
                             specializations: Array.from(approvedNames.get(p.provider_key) ?? []).sort(),
@@ -3818,6 +3958,34 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                                 country_covered: countryMatch === 1,
                                 domains_requested: rawCats,
                                 domains_matched: coveredIdx.map((i: number) => rawCats[i]),
+                                // Build 2: dieselbe Zahl, aufgeschluesselt je
+                                // Markt und je angefragter Leistung. `items`
+                                // traegt je Leistung (oder je Bereich, wenn dort
+                                // keine pruefbare Leistung genannt ist) die
+                                // Maerkte mit Freigabe; `unverified` die
+                                // genannten Leistungen ohne Code — weder
+                                // abgedeckt noch Luecke.
+                                markets_requested: fitMarkets,
+                                markets_covered: fit.markets_covered,
+                                // Treffer nur, wer mindestens eine konkret
+                                // angefragte Leistung bestaetigt hat. Alle
+                                // anderen sind Optionen im Bereich.
+                                confirmed: confirmedMatch,
+                                // Vollstaendig: jede angefragte Leistung in
+                                // jedem dafuer genannten Land. Sonst Teiltreffer.
+                                full: isFullMatch(fit, fitMarkets) && !detailsOpen,
+                                items: fit.items,
+                                unverified: fit.unverified,
+                                // Angaben, die Anbieter nicht hinterlegen
+                                // (Personengruppe, Dokumentart, Produktgruppe):
+                                // nicht pruefbar, getrennt gezeigt.
+                                unchecked: details.unchecked,
+                                // Nur wenn der Anbieter dazu etwas hinterlegt hat.
+                                ...(details.listed.length ? { details_listed: details.listed } : {}),
+                                ...(details.not_listed.length ? { details_not_listed: details.not_listed } : {}),
+                                // Selbstauskunft zum Anbieterwechsel, nur wenn
+                                // danach gefragt wurde. Ohne Einfluss auf den Rang.
+                                ...(takeoverByKey.size ? { takeover: takeoverByKey.get(p.provider_key) ?? 'not_stated' } : {}),
                             },
                             // Die Fakten hinter der REIHENFOLGE — Verifikationstiefe,
                             // Antwortzeit, Bestaetigungsrate, Bewertungen aus Buchungen.
@@ -3832,16 +4000,19 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             timeline_days: timelineRangeOf(viewByKey.get(p.provider_key) ?? [], rawCats),
                             markets_covered: coverage.marketsOf(p.provider_key),
                             _rank: total,
+                            _confirmed: !confirmedMatch ? 0 : isFullMatch(fit, fitMarkets) && !detailsOpen ? 2 : 1,
                             _areas: Array.from(approvedAreas.get(p.provider_key) ?? []),
                             _region: p.region ?? null,
                         };
                 };
                 const listOf = (rows: typeof scored) => rows
                     .map(anonymize)
-                    .sort((a: any, b: any) => b._rank - a._rank)
+                    // Vollstaendige Treffer vor Teiltreffern vor den Optionen im
+                    // Bereich; innerhalb der Gruppen entscheidet der Rang.
+                    .sort((a: any, b: any) => (Number(b._confirmed) - Number(a._confirmed)) || (b._rank - a._rank))
                     // Der Buchstabe ist die Position in DIESER Liste (A, B, C …);
                     // die Beschreibung kommt aus freigegebenen Bereichen und Region.
-                    .map(({ _rank, _areas, _region, ...pub }: any, i: number) => {
+                    .map(({ _rank, _confirmed, _areas, _region, ...pub }: any, i: number) => {
                         const title = publicTitle(i, _areas.map((a: string) => labels.get(a) ?? a), pub.region ?? _region);
                         return { ...pub, title: title.label, letter: title.letter, descriptor: title.descriptor, area_codes: [..._areas].sort(), descriptor_region: pub.region ?? _region };
                     });
@@ -3868,6 +4039,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     // braucht nur sie); ob sie erscheinen, entscheidet die Flaeche.
                     laws_status: engineFailed ? 'failed' : 'ok',
                     ...(engineFailed ? { correlationId } : {}),
+                    // Nur im isolierten Testmodus gesetzt: fiktive Anbieter und nicht
+                    // freigegebene Zuordnungen. Die Oberflaeche sagt das dazu.
+                    ...(testMode ? { test_mode: true } : {}),
                     providers: anonProviders,
                     // F2: nur gefuellt, wenn `providers` leer ist, weil niemand einen
                     // angefragten Bereich abdeckt. Ohne match — die UI zeigt sie
@@ -3882,6 +4056,13 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     // Pruefumfang, Laender ausserhalb davon, Lager mit eigenem
                     // Status. Nur Laendercodes und Statuswerte.
                     assessment,
+                    // Woraus die Zeilen folgen: aus den gewaehlten Bereichen,
+                    // oder — ohne Auswahl — aus den Antworten. Dann zaehlt
+                    // `laws_held_back`, wie viele Zeilen ohne passende Antwort
+                    // nicht gezeigt werden.
+                    laws_basis: lawsBasis,
+                    laws_held_back: lawsHeldBack,
+                    laws_held_back_in: lawsHeldBackIn,
                     // Enriched obligations payload: severity + statute + penalty +
                     // cadence from the engine's editorial map. `state` mirrors the
                     // wizard: explicitly selected domains are 'confirmed', the
@@ -3917,6 +4098,11 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         // Was der Link oeffnet, wenn es nicht `source` ist: der
                         // EU-Rechtsakt hinter einer nationalen Fundstelle.
                         source_url_label: r.sourceUrlLabel ?? null,
+                        // Amtliche Seiten zu einer Hinweiszeile (z. B. die
+                        // Behoerden einzelner US-Gliedstaaten). `hint`: die
+                        // Zeile behauptet keine Pflicht.
+                        source_links: r.sourceLinks ?? null,
+                        hint: r.hint ?? null,
                         penalty: r.penalty ?? null,
                         // Der Schluessel, unter dem die UI `penalty` in der
                         // Sprache des Lesers zeigt (compliance.penaltyText.*).
@@ -3949,7 +4135,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         // Einfuhrregel wirkt (freigegeben oder Testansicht).
                         ...(genericVatRowOpenByDirectImport(scopeInput, { id: r.id, basis: r.basis, markets: r.markets, state: r.evidence.state }, { includeDrafts: previewRules })
                             ? { state: 'open' as const, evidence: { supports: r.evidence.supports, decides: [...r.evidence.decides.filter((d) => d !== 'establishment' && d !== 'establishment_assessment'), VAT_BASIS_BEYOND_DESTINATION] } }
-                            : { state: r.evidence.state, evidence: { supports: r.evidence.supports, decides: r.evidence.decides } }),
+                            : { state: r.evidence.state, evidence: { supports: r.evidence.supports, decides: r.evidence.decides, ...(r.evidence.ask?.length ? { ask: r.evidence.ask } : {}), ...(r.evidence.answered?.length ? { answered: r.evidence.answered } : {}) } }),
                         // Ob die Pflicht aus einem gewaehlten Bereich stammt oder
                         // aus dem Auffuellen der Engine (mind. vier Bereiche).
                         // Die Risk Map sagt das dazu (Variante 1, 25.10.2026),

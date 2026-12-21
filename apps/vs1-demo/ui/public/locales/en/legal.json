@@ -1,8 +1,9 @@
 {
   "draftBanner": "BETA — This page describes the actual data processing of the system and was written without review by legal counsel. It is not legal advice. Anything still open is marked in the text.",
+  "englishOnly": "The text of this page is currently available in English and German only. The English version is shown below.",
   "privacy": {
     "title": "Privacy Policy",
-    "updated": "Last updated: October 2026 · Beta",
+    "updated": "Last updated: December 2026 · Beta",
     "headings": {
       "controller": "1. Controller",
       "data": "2. Data we process",
@@ -23,7 +24,7 @@
       "contact": "Contact",
       "register": "Register entry",
       "responsible": "Responsible pursuant to § 18 (2) MStV",
-      "dispute": "EU dispute resolution",
+      "dispute": "Consumer dispute resolution",
       "notice": "Notice"
     }
   },

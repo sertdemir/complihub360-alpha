@@ -1,4 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import type { FreeTextIntent } from '../../lib/freeTextIntent';
+import { useFreeTextSuggestions } from '../results/FreeTextAnswer';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
@@ -24,7 +26,7 @@ import {
   Leaf,
   type LucideIcon,
 } from 'lucide-react';
-import { X } from 'lucide-react';
+import { X, ChevronDown } from 'lucide-react';
 import { Logo } from '../ui/Logo';
 import { WizardDrawerLayer, COUNTRY_INFO } from './MarketsDrawer';
 import type { SearchProfile, WizardCategory, BusinessType, WizardDetails } from '../wizard/WizardContext';
@@ -33,8 +35,11 @@ import { Toggle } from '../ui/Toggle';
 import { Button } from '../ui/Button';
 import { isCountryCode, countryName } from '../../lib/countries';
 import { isKnownCountry, storageQuestionsFor, vatQuestionsFor, STORAGE_RULES } from '@complihub/compliance-engine';
-import { rulePreviewEnabled } from '../../lib/rulePreview';
+import { isTestAccount, rulePreviewEnabled } from '../../lib/rulePreview';
+import { useAuthStore } from '../../store/useAuthStore';
 import { track } from '../../lib/analytics';
+import { conditionsOf, domainCard, domainStepsFor, isQStep, offeredOptions, isRouteOption, qAnswerId, qAnswerLabel, qCopyId, qStep, qTitle, routeOf, selectionOfDomainAnswers, type QStep } from './wizardDomainCards';
+import { RouteEditor } from './RouteEditor';
 
 // ─── AnimatedWizard — auto-playing hero key-visual ───────────────────────────
 // A fake cursor moves across the wizard, clicks option cards (they select), then
@@ -58,7 +63,9 @@ export type Card = { id: string; key: string; icon?: LucideIcon; title?: string;
 export type StepKey =
   | 'situation' | 'reason' | 'operations' | 'offering' | 'customers' | 'channels'
   | 'markets' | 'establishment' | 'planned' | 'check' | 'expand' | 'stock' | 'plannedStock'
-  | 'domains' | 'eprProducts' | 'packaging' | 'salesPackaging' | 'salesPackagingShipping';
+  | 'domains' | 'eprProducts' | 'packaging' | 'salesPackaging' | 'salesPackagingShipping'
+  // Fachfragen je Bereich (Question Bank): q_<Frage-ID>, siehe wizardDomainCards.
+  | QStep;
 
 export type StepDef = {
   rail: number;
@@ -74,6 +81,8 @@ export type StepDef = {
    *  Schritts zu beruehren: ein ausdrueckliches Nein und das Ja derselben
    *  Kategorie. Beide Richtungen eintragen. */
   conflicts?: Record<string, string[]>;
+  /** Karten hinter einem Aufklapper (Question Bank R02). */
+  more?: string[];
 };
 
 const RAIL = ['business', 'markets', 'domains', 'review'] as const;
@@ -463,15 +472,21 @@ export function pagesFor(selected: Set<string>): StepKey[][] {
     // Lager heute und geplant stehen zusammen, auch ohne Expansionsziel.
     ...(selected.has('off:physical') ? [['stock', 'plannedStock'] as StepKey[]] : []),
     ['domains'],
-    ...(selected.has('EPR & Packaging')
-      ? [
-          ['eprProducts'] as StepKey[],
-          ['packaging'] as StepKey[],
-          ...(asksSalesPackaging(selected)
-            ? [['salesPackaging', ...(selected.has('sp:fill') || selected.has('sp:both') ? ['salesPackagingShipping'] : [])] as StepKey[]]
-            : []),
-        ]
-      : []),
+    // Je gewaehltem Bereich eine Seite mit seinen Fachfragen, in der
+    // Reihenfolge der Bereichskarten. EPR stellt zuerst seine Produkt- und
+    // Verpackungsfragen, dann die Leistungsfrage (E06).
+    ...DOMAINS.cards.filter((c) => selected.has(c.id)).flatMap((c): StepKey[][] => [
+      ...(c.id === 'EPR & Packaging'
+        ? [
+            ['eprProducts'] as StepKey[],
+            ['packaging'] as StepKey[],
+            ...(asksSalesPackaging(selected)
+              ? [['salesPackaging', ...(selected.has('sp:fill') || selected.has('sp:both') ? ['salesPackagingShipping'] : [])] as StepKey[]]
+              : []),
+          ]
+        : []),
+      ...(domainStepsFor(CATEGORY_CODE[c.id], selected).length ? [domainStepsFor(CATEGORY_CODE[c.id], selected) as StepKey[]] : []),
+    ]),
   ];
 }
 export function flowFor(selected: Set<string>): StepKey[] {
@@ -483,7 +498,7 @@ const DEMO_FLOW: StepKey[] = ['channels', 'markets', 'domains'];
 /** Die Karten eines Schritts. Die Laenderfragen haengen an den heutigen und
  *  geplanten Maerkten. Wizard und Antworten-Schublade teilen sich diese
  *  Definition. */
-export function stepDefFor(k: StepKey, ownMarkets: string[], plannedMarkets: string[] = []): StepDef {
+export function stepDefFor(k: StepKey, ownMarkets: string[], plannedMarkets: string[] = [], selected: ReadonlySet<string> = new Set()): StepDef {
   switch (k) {
     case 'markets': return MARKETS;
     case 'operations': return OPERATIONS;
@@ -497,7 +512,7 @@ export function stepDefFor(k: StepKey, ownMarkets: string[], plannedMarkets: str
     case 'packaging': return PACKAGING;
     case 'salesPackaging': return SALES_PACKAGING;
     case 'salesPackagingShipping': return SALES_PACKAGING_SHIPPING;
-    default: return countryStep(k, ownMarkets, plannedMarkets);
+    default: return isQStep(k) ? domainStep(k, qMarketCodes(ownMarkets, plannedMarkets), selected) : countryStep(k, ownMarkets, plannedMarkets);
   }
 }
 
@@ -517,6 +532,79 @@ export function toggleAnswer(def: StepDef, prev: Set<string>, id: string): Set<s
   n.add(id);
   return n;
 }
+
+/** Eine Fachfrage als Schritt: Karten-Ids `q_<ID>:<antwort>`, Texte unter
+ *  wizard.steps.q_<ID> und wizard.cards.q_<ID>_<antwort>. */
+/** Fachfrage mit Laenderauswahl (Question Bank "Choose countries"). */
+export const isQCountryStep = (k: string): k is QStep => isQStep(k) && !!domainCard(k)?.countries;
+/** Fachfrage mit gerichteten Strecken (`<frage>:@DE>UK`). */
+export const isQRouteStep = (k: string): boolean => isQStep(k) && !!domainCard(k)?.routes;
+/** Die in einer Streckenfrage gewaehlten Paare, in der Reihenfolge der Eingabe. */
+export const qRoutes = (k: QStep, selected: ReadonlySet<string>): Array<{ from: string; to: string }> =>
+  [...selected].filter((id) => id.startsWith(k + ':@') && isRouteOption(id.slice(k.length + 1))).map((id) => routeOf(id.slice(k.length + 1)));
+/** Die Laendercodes, die als eigene Karte in einer Laender-Fachfrage stehen:
+ *  die heutigen und geplanten Maerkte des Nutzers — als Angebot, nie
+ *  vorausgewaehlt (Question Bank: "do not assume"). */
+export const qMarketCodes = (ownMarkets: string[], plannedMarkets: string[]): string[] =>
+  [...new Set([...ownMarkets, ...plannedMarkets].map(codeOf))].filter((c) => /^[A-Z]{2}$/.test(c));
+/** Alle in einer Laender-Fachfrage gewaehlten Laendercodes. */
+export const qCountryCodes = (k: QStep, selected: ReadonlySet<string>): string[] =>
+  [...selected].filter((id) => id.startsWith(k + ':@')).map((id) => id.slice(k.length + 2));
+/** Die gewaehlten Laender ohne eigene Karte, als Ids des Laender-Drawers. */
+export const qCountryExtras = (k: QStep, selected: ReadonlySet<string>, marketCodes: string[]): string[] =>
+  qCountryCodes(k, selected).filter((c) => !marketCodes.includes(c)).map((c) => NAME_OF[c] ?? c);
+/** Setzt die Laender ohne eigene Karte (Auswahl des Drawers). Ein Land hebt
+ *  die Antworten ohne Land auf. */
+export function applyQCountries(k: QStep, selected: ReadonlySet<string>, marketCodes: string[], drawerIds: string[]): Set<string> {
+  const n = new Set(selected);
+  for (const c of qCountryCodes(k, selected)) if (!marketCodes.includes(c)) n.delete(`${k}:@${c}`);
+  for (const id of drawerIds) n.add(`${k}:@${codeOf(id)}`);
+  if (drawerIds.length) for (const o of domainCard(k)?.exclusive ?? []) n.delete(`${k}:${o}`);
+  return n;
+}
+/** Wie `toggleAnswer`; eine Antwort ohne Land ("Not sure") nimmt in einer
+ *  Laender-Fachfrage auch die Laender ohne eigene Karte mit. */
+export function toggleStepAnswer(def: StepDef, prev: Set<string>, id: string): Set<string> {
+  const next = toggleAnswer(def, prev, id);
+  if ((isQCountryStep(def.key) || isQRouteStep(def.key)) && def.exclusive?.includes(id) && next.has(id)) {
+    for (const x of prev) if (x.startsWith(def.key + ':@')) next.delete(x);
+  }
+  return next;
+}
+/** Landesname einer Laenderkarte einer Fachfrage als Drawer-/Karten-Id. */
+export const qCountryNameId = (cardId: string): string => { const c = cardId.slice(cardId.indexOf(':@') + 2); return NAME_OF[c] ?? c; };
+
+function domainStep(k: QStep, marketCodes: string[] = [], selected: ReadonlySet<string> = new Set()): StepDef {
+  const card = domainCard(k);
+  if (!card) return { rail: 2, key: k, cards: [], picks: [], footerKey: 'next' };
+  // `pick`: die bei der genannten Karte gewaehlten Laender, dazu "Weitere" —
+  // das Land je Leistung bleibt auch ohne Vorauswahl waehlbar.
+  if (card.pick) {
+    const from = qCountryCodes(qStep(card.pick), selected);
+    return {
+      rail: 2, key: k,
+      cards: [...from.map((c) => ({ id: `${k}:@${c}`, key: 'qMarket' })), { id: `${k}:Others`, key: 'others' }, ...card.options.map((o) => ({ id: qAnswerId(card.id, o), key: `q_${card.copy ?? card.id}_${o}` }))],
+      picks: [], footerKey: 'next', single: card.single,
+      exclusive: card.exclusive.map((o) => qAnswerId(card.id, o)),
+    };
+  }
+  return {
+    rail: 2,
+    key: k,
+    cards: [
+      ...(card.countries ? [...marketCodes.map((c) => ({ id: `${k}:@${c}`, key: 'qMarket' })), { id: `${k}:Others`, key: 'others' }] : []),
+      ...offeredOptions(card, selected).map((o) => ({ id: qAnswerId(card.id, o), key: `q_${card.copy ?? card.id}_${o}` })),
+    ],
+    picks: [],
+    footerKey: 'next',
+    single: card.single,
+    exclusive: card.exclusive.map((o) => qAnswerId(card.id, o)),
+    more: card.more?.map((o) => qAnswerId(card.id, o)),
+  };
+}
+/** "Not sure" einer Fachfrage — in der Uebersicht sichtbar offen wie bei den
+ *  uebrigen Fragen. */
+export const isOpenAnswer = (c: Card) => c.key === 'notSure' || c.key === 'sitNotSure' || c.id.endsWith(':not_sure');
 
 const FOOTER = '__footer';
 
@@ -619,6 +707,7 @@ export function selectionFromProfile(p: SearchProfile): {
       for (const [code, v] of Object.entries(status ?? {})) if (v === 'confirmed') sel.add(STORAGE_OK[key] + (NAME_OF[code] ?? code));
     }
     for (const [k, v] of Object.entries(d.ruleInputs ?? {})) if (typeof v === 'string' && v) sel.add(`${RULE_INPUT}${k}=${v}`);
+    for (const id of selectionOfDomainAnswers(d.domainAnswers)) sel.add(id);
     if (d.checkScope?.mode === 'all-current') sel.add('chk:all-current');
     else if (d.checkScope?.mode === 'unknown') sel.add('chk:not-sure');
     else restore('check', d.checkScope?.countries ?? [], planned);
@@ -675,6 +764,19 @@ function detailsOf(selected: Set<string>, extraMarkets: string[], extras: Countr
         }
       : {}),
     helpIdentify: selected.has(HELP_IDENTIFY),
+    // Die Karten entstehen MIT der Auswahl: eine Antwort, die an einer anderen
+    // haengt (`optionWhen`), steht sonst nicht in der Liste und ginge beim
+    // Speichern verloren (Befund der Fachpruefung, 17.12.2026).
+    // Fachfragen: nur, was im Ablauf steht und beantwortet ist. Faellt die
+    // Antwort weg, an der eine Folgefrage haengt, faellt sie hier mit weg.
+    ...(() => {
+      const answers = Object.fromEntries(
+        flow.filter(isQStep)
+          .map((k): [string, string[]] => [k.slice(2), [...qCountryCodes(k, selected).map((c) => '@' + c), ...strip(domainStep(k, [], selected)).filter((o) => o !== 'Others')]])
+          .filter(([, v]) => v.length > 0),
+      );
+      return Object.keys(answers).length ? { domainAnswers: answers } : {};
+    })(),
     eprProducts: flow.includes('eprProducts') ? strip(EPR_PRODUCTS) : [],
     packaging: flow.includes('packaging') ? strip(PACKAGING) : [],
     // Nur wenn gefragt: nicht gefragt heisst leer, nie "nein".
@@ -825,6 +927,7 @@ export function AnimatedWizard({
   initialProfile,
   initialMarkets,
   initialStep,
+  freeTextSuggested,
 }: {
   className?: string;
   /** User-driven: click cards to select, Back/Next to move; no auto-play, no cursor. */
@@ -849,8 +952,13 @@ export function AnimatedWizard({
       just answered. Back still reaches the Markets step, so the pick stays
       editable. */
   initialMarkets?: string[];
+  /** Vorschlaege aus einer Freitext-Frage (Fachpruefung, 18.12.2026): Der
+      Wizard nennt sie auf der ersten Seite, damit sie als Vorschlag und nicht
+      als bestaetigte Antwort gelesen werden. */
+  freeTextSuggested?: FreeTextIntent;
 }) {
   const { t, i18n } = useTranslation('home');
+  const suggestions = useFreeTextSuggestions(freeTextSuggested);
   const reduced = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
   // Ref, not effect dep: pausing must freeze the running loop in place, not
@@ -891,7 +999,7 @@ export function AnimatedWizard({
   const [cursor, setCursor] = useState({ x: 120, y: 60 });
   const [pulse, setPulse] = useState(0);
   // Welcher Schritt den Laender-Drawer geoeffnet hat: Maerkte, Sitz oder Lager.
-  const [drawerFor, setDrawerFor] = useState<'markets' | CountryStep | null>(null);
+  const [drawerFor, setDrawerFor] = useState<'markets' | CountryStep | QStep | null>(null);
   const [extraMarkets, setExtraMarkets] = useState<string[]>(() => prefill?.extraMarkets ?? []);
   const [countryExtras, setCountryExtras] = useState<CountryExtras>(
     () => prefill?.countryExtras ?? emptyExtras(),
@@ -912,12 +1020,14 @@ export function AnimatedWizard({
   const stepOf = (k: StepKey): StepDef => {
     if (interactive && k === 'markets') return MARKETS_ASK;
     if (interactive && k === 'domains') return DOMAINS_ASK;
-    return stepDefFor(k, ownMarkets, plannedMarkets);
+    return stepDefFor(k, ownMarkets, plannedMarkets, selected);
   };
   const step = stepOf(isReview ? flow[flow.length - 1] : stepKey);
 
   // Commit the drawer's picks; the "Others" card of that step reflects them.
-  const applyExtra = (target: 'markets' | CountryStep, v: string[]) => {
+  const qCodes = qMarketCodes(ownMarkets, plannedMarkets);
+  const applyExtra = (target: 'markets' | CountryStep | QStep, v: string[]) => {
+    if (isQStep(target)) { setSelected((prev) => applyQCountries(target, prev, qCodes, v)); return; }
     const others = target === 'markets' ? 'Others' : COUNTRY_PREFIX[target] + 'Others';
     if (target === 'markets') setExtraMarkets(v);
     else setCountryExtras((prev) => ({ ...prev, [target]: v }));
@@ -932,13 +1042,13 @@ export function AnimatedWizard({
     });
   };
   const extrasFor = (k: StepKey) =>
-    k === 'markets' ? extraMarkets : isCountryStep(k) ? countryExtras[k] : [];
+    k === 'markets' ? extraMarkets : isCountryStep(k) ? countryExtras[k] : isQCountryStep(k) ? qCountryExtras(k, selected, qCodes) : [];
 
   // Interactive handlers (no-ops in auto-play mode). Einzelwahl ersetzt die
   // bisherige Antwort; eine exklusive Antwort (Not sure, None …) ersetzt alle
   // anderen des Schritts, jede andere Antwort hebt die exklusive auf.
   const toggle = (def: StepDef, id: string) => {
-    const next = toggleAnswer(def, selected, id);
+    const next = toggleStepAnswer(def, selected, id);
     // Hat eine exklusive Antwort "Others" abgewaehlt, gehen dessen Laender mit.
     if (isCountryStep(def.key) && !next.has(COUNTRY_PREFIX[def.key] + 'Others')) {
       setCountryExtras((p) => ({ ...p, [def.key]: [] }));
@@ -958,15 +1068,50 @@ export function AnimatedWizard({
   const anyCountry = isReview && buildProfile(selected, extraMarkets, countryExtras).country !== '';
   const needsCountry = interactive && isReview && !anyCountry;
   const blocked = needsMarket || needsCountry;
+  // Aufgeklappte "More …"-Gruppen (R02). Kein Antwortwert, nur Anzeige.
+  const [moreOpen, setMoreOpen] = useState<ReadonlySet<string>>(new Set());
+  // Folgefragen erscheinen auf derselben Seite unter der Frage, die sie
+  // ausloest, oft unterhalb des sichtbaren Bereichs. "Weiter" fuehrt deshalb
+  // einmal zur ersten noch offenen Folgefrage, statt die Seite zu verlassen
+  // (Fachpruefung 19.12.2026: nach Zoll oder Fracht ging es sonst direkt zur
+  // Zusammenfassung). Kein Zwang: der zweite Klick geht weiter, offen bleibt
+  // offen.
+  const [pointedTo, setPointedTo] = useState<ReadonlySet<string>>(new Set());
   const completedRef = useRef(false);
   const go = (k: StepKey | 'review') => {
     // Immer die erste Frage der Seite: "Edit" kann auf die zweite zeigen.
     setStepKey(k === 'review' ? k : pages.find((p) => p.includes(k))?.[0] ?? k);
     setActive(null);
   };
+  // "Answer Questions" an der Risk Map oeffnet die Seite eines Bereichs. Von
+  // dort geht es direkt zurueck zur Risk Map — nicht durch die uebrigen
+  // Seiten und die Zusammenfassung (Vorgabe 10.12.2026).
+  // Mit einer Zielfrage geoeffnet ("Answer Questions"): die Frage steht oft
+  // unter anderen derselben Seite — einmal zu ihr springen.
+  useEffect(() => {
+    if (!interactive || !initialStep) return;
+    const el = document.getElementById(`wizard-q-${initialStep}`);
+    if (el && el.previousElementSibling) el.scrollIntoView?.({ block: 'start' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const returnsToMap = interactive && !isReview && !!initialStep && isQStep(initialStep)
+    && page.includes(initialStep as StepKey) && !!onComplete;
   const goNext = () => {
     if (blocked) return;
+    if (returnsToMap) {
+      completedRef.current = true;
+      onComplete?.(buildProfile(selected, extraMarkets, countryExtras));
+      return;
+    }
     if (!isReview) {
+      const open = interactive ? page.filter((k) => isQStep(k) && !pointedTo.has(k)
+        && conditionsOf(domainCard(k) ?? { when: null }).length > 0
+        && ![...selected].some((id) => id.startsWith(`${k}:`))) : [];
+      if (open.length) {
+        setPointedTo((prev) => new Set([...prev, ...open]));
+        document.getElementById(`wizard-q-${open[0]}`)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+        return;
+      }
       go(pages[pageIndex + 1]?.[0] ?? 'review');
     } else {
       const profile = buildProfile(selected, extraMarkets, countryExtras);
@@ -1076,6 +1221,7 @@ export function AnimatedWizard({
   const cardTitle = (c: Card) => {
     const pre = Object.values(COUNTRY_PREFIX).find((x) => c.id.startsWith(x)) ?? '';
     if (pre && isCountryCard(c)) return countryLabel(c.id.slice(pre.length));
+    if (c.key === 'qMarket') return countryLabel(qCountryNameId(c.id));
     return t(`wizard.cards.${c.key}.title`);
   };
 
@@ -1110,10 +1256,15 @@ export function AnimatedWizard({
       ...def.cards
         .filter((c) => selected.has(c.id) && !isOthers(c.id))
         .filter((c) => c.id !== HELP_IDENTIFY)
-        .map((c) => (c.key === 'notSure' || c.key === 'sitNotSure'
+        .map((c) => (isOpenAnswer(c)
           ? { text: t('wizard.review.notSure'), muted: true }
-          : { text: cardTitle(c) })),
-      ...(def.cards.some((c) => isOthers(c.id) && selected.has(c.id)) ? extrasFor(k).map((m) => ({ text: countryLabel(m) })) : []),
+          // Fachfrage je Thema (J03): in der Uebersicht steht das Thema davor.
+          : { text: isQStep(k) ? qAnswerLabel(t, k.slice(2), c.id.slice(c.id.indexOf(':') + 1)) : cardTitle(c) })),
+      ...(isQRouteStep(k)
+        ? qRoutes(k as QStep, selected).map((r) => ({ text: qAnswerLabel(t, k.slice(2), `@${r.from}>${r.to}`) }))
+        : isQCountryStep(k)
+        ? extrasFor(k).map((m) => ({ text: qAnswerLabel(t, k.slice(2), '@' + codeOf(m)) }))
+        : def.cards.some((c) => isOthers(c.id) && selected.has(c.id)) ? extrasFor(k).map((m) => ({ text: countryLabel(m) })) : []),
     ];
   };
   // Sitz und Lager: Laender mit Vorsatz ("established in Germany"), eine
@@ -1188,6 +1339,14 @@ export function AnimatedWizard({
         ...(flow.includes('eprProducts')
           ? [row('epr', 'wizard.review.epr', [...segsOf('eprProducts'), ...segsOf('packaging'), ...(flow.includes('salesPackaging') ? segsOf('salesPackaging') : []), ...(flow.includes('salesPackagingShipping') ? segsOf('salesPackagingShipping') : [])], 'eprProducts')]
           : []),
+        // Fachfragen: je Bereich eine Zeile mit allen Antworten; "Bearbeiten"
+        // fuehrt zur ersten Frage des Bereichs.
+        ...DOMAINS.cards.filter((c) => selected.has(c.id)).flatMap((c) => {
+          const steps = flow.filter((k) => isQStep(k) && domainCard(k)?.area === CATEGORY_CODE[c.id]);
+          if (!steps.length) return [];
+          const value = steps.flatMap(segsOf);
+          return [{ id: `q-${CATEGORY_CODE[c.id]}`, label: t('wizard.review.support', { area: t(`wizard.cards.${c.key}.title`) }), value, edit: steps[0] }];
+        }),
       ]
     : [
         row('markets', 'wizard.review.markets', segsOf('markets'), 'markets'),
@@ -1198,7 +1357,9 @@ export function AnimatedWizard({
   // Laender-Drawer fuer Sitz und Lager: Hauptlaender, die keine eigene Karte
   // sind, oben; eigene Maerkte fallen aus der Liste.
   const drawerShown = drawerFor && drawerFor !== 'markets'
-    ? stepOf(drawerFor).cards.filter((c) => !isOthers(c.id)).map((c) => c.id.slice(COUNTRY_PREFIX[drawerFor].length))
+    ? isQStep(drawerFor)
+      ? qCodes.map((c) => NAME_OF[c] ?? c)
+      : stepOf(drawerFor).cards.filter((c) => !isOthers(c.id)).map((c) => c.id.slice(COUNTRY_PREFIX[drawerFor].length))
     : [];
   const drawerPrimary =
     drawerFor && drawerFor !== 'markets'
@@ -1309,26 +1470,70 @@ export function AnimatedWizard({
             </div>
           )}
 
+          {interactive && atStart && suggestions.length > 0 && (
+            <div className="mb-6 rounded-md bg-brand-light px-5 py-4 text-left" data-testid="free-text-suggested">
+              <p className="text-body-sm text-fg">{t('wizard.freeTextSuggested', { items: suggestions.join(' · ') })}</p>
+            </div>
+          )}
           {/* Eine oder zwei Fragen je Seite (Wahl 1B), getrennt durch eine Linie. */}
           {!isReview && page.map((k, qi) => {
             const def = stepOf(k);
             // Die Demo im Hero (compact) zeigt 6 Karten. Wer selbst waehlt, sieht
             // immer alle — sonst waere eine Antwort nicht erreichbar.
             const cards = sp || interactive ? def.cards : def.cards.slice(0, 6);
+            // R02: die weiteren Gruppen stehen hinter "More product types" und
+            // erscheinen erst beim Aufklappen — ausser eine ist schon gewaehlt.
+            const more = def.more ?? [];
+            const moreShown = more.length > 0 && (moreOpen.has(def.key) || more.some((id) => selected.has(id)));
+            const moreLocked = more.some((id) => selected.has(id));
+            const shown = more.length > 0 && !moreShown ? cards.filter((c) => !more.includes(c.id)) : cards;
+            const toggleBefore = more.length === 0 ? null
+              : moreShown ? more[0] : cards[cards.findIndex((c) => c.id === more[0]) + more.length]?.id ?? null;
+            const flipMore = () => setMoreOpen((prev) => { const n = new Set(prev); if (n.has(def.key)) n.delete(def.key); else n.add(def.key); return n; });
+            const moreToggle = (
+              <button
+                key={`${def.key}:more`}
+                type="button"
+                aria-expanded={moreShown}
+                disabled={moreLocked}
+                onClick={flipMore}
+                className={
+                  'flex items-center justify-between gap-2 rounded-xl border border-dashed border-stroke bg-surface text-left font-semibold text-fg transition-colors duration-200 hover:border-stroke-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-stroke-focus disabled:cursor-default disabled:opacity-70 ' +
+                  (sp ? 'p-[18px] text-body-md' : 'p-3.5 text-body-xs')
+                }
+              >
+                {t(`wizard.cards.${def.key}_more.title`)}
+                <ChevronDown size={18} className={'shrink-0 text-fg-tertiary transition-transform ' + (moreShown ? 'rotate-180' : '')} />
+              </button>
+            );
             return (
-              <section key={k} className={qi > 0 ? 'mt-10 border-t border-stroke-subtle pt-9' : undefined}>
+              <section key={k} id={`wizard-q-${k}`} className={(qi > 0 ? 'mt-10 border-t border-stroke-subtle pt-9 ' : '') + 'scroll-mt-24'}>
                 {heading(
-                  t(`wizard.steps.${def.key}.title`),
+                  isQStep(def.key) ? qTitle(t, def.key.slice(2), '', selected) : t(`wizard.steps.${def.key}.title`),
                   // Sitz (3B) nennt die eigenen Maerkte im Untertitel.
-                  t(`wizard.steps.${def.key}.subtitle`, { markets: ownMarkets.map(countryLabel).join(', ') }),
+                  t(`wizard.steps.${isQStep(def.key) ? qStep(qCopyId(def.key.slice(2))) : def.key}.subtitle`, { markets: ownMarkets.map(countryLabel).join(', ') }),
                 )}
+              {isQRouteStep(def.key) && interactive && (
+                <RouteEditor
+                  routes={qRoutes(def.key as QStep, selected)}
+                  copy={domainCard(def.key)?.routeCopy}
+                  onAdd={(r) => setSelected((prev) => {
+                    const n = new Set(prev);
+                    n.add(`${def.key}:@${r.from}>${r.to}`);
+                    for (const x of def.exclusive ?? []) n.delete(x);
+                    return n;
+                  })}
+                  onRemove={(r) => setSelected((prev) => { const n = new Set(prev); n.delete(`${def.key}:@${r.from}>${r.to}`); return n; })}
+                />
+              )}
               <div className={'grid ' + (sp ? 'mt-5 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'mt-5 grid-cols-3 gap-3')}>
-                {cards.map((c) => {
-                  const on = selected.has(c.id);
+                {shown.flatMap((c) => {
                   const others = isOthers(c.id);
-                  const openDrawer = () => setDrawerFor(def.key === 'markets' ? 'markets' : (def.key as CountryStep));
+                  const openDrawer = () => setDrawerFor(def.key === 'markets' ? 'markets' : (def.key as CountryStep | QStep));
                   const cardExtras = others ? extrasFor(def.key) : [];
-                  return (
+                  // Laender-Fachfrage: "Weitere" gilt als gewaehlt, sobald ein Land darunter steht.
+                  const on = selected.has(c.id) || (others && isQCountryStep(def.key) && cardExtras.length > 0);
+                  const el = (
                     <div
                       key={c.id}
                       ref={setTarget(c.id)}
@@ -1375,7 +1580,7 @@ export function AnimatedWizard({
                                     aria-label={t('wizard.removeMarket', { market: marketLabel(id) })}
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      applyExtra(def.key === 'markets' ? 'markets' : (def.key as CountryStep), cardExtras.filter((x) => x !== id));
+                                      applyExtra(def.key === 'markets' ? 'markets' : (def.key as CountryStep | QStep), cardExtras.filter((x) => x !== id));
                                     }}
                                     className="-mr-0.5 text-fg-brand/70 transition-colors hover:text-fg-brand"
                                   >
@@ -1421,7 +1626,9 @@ export function AnimatedWizard({
                       )}
                     </div>
                   );
+                  return c.id === toggleBefore ? [moreToggle, el] : [el];
                 })}
+                {more.length > 0 && toggleBefore === null && moreToggle}
               </div>
 
                 {/* Lager: je benanntem Land, ob der Standort feststeht. Ein Land
@@ -1462,7 +1669,10 @@ export function AnimatedWizard({
                 {interactive && (def.key === 'stock' || def.key === 'plannedStock') && (() => {
                   const here = new Set(storageNamesOf(def.key, selected, countryExtras[def.key]).map(codeOf));
                   const profile = buildProfile(selected, extraMarkets, countryExtras);
-                  const questions = storageQuestionsFor(profile, STORAGE_RULES, { includeDrafts: STORAGE_DRAFT_PREVIEW }).filter((q) => here.has(q.country));
+                  // Entwuerfe fragen nur in der Testansicht: lokal per Schalter, sonst im
+                  // Test-Build mit eingeschalteter Testansicht und Testkonto.
+                  const draftView = STORAGE_DRAFT_PREVIEW || (rulePreviewEnabled() && isTestAccount(useAuthStore.getState().user));
+                  const questions = storageQuestionsFor(profile, STORAGE_RULES, { includeDrafts: draftView }).filter((q) => here.has(q.country));
                   if (!questions.length) return null;
                   return (
                     <div className="mt-5 flex flex-col gap-5 rounded-md bg-surface-secondary px-5 py-4" data-testid={`storage-questions-${def.key}`}>
@@ -1487,6 +1697,7 @@ export function AnimatedWizard({
                           </fieldset>
                         );
                       })}
+                      {questions.some((q) => STORAGE_RULES.find((r) => r.id === q.rule_id)?.review.status !== 'released') && <p className="text-body-sm text-fg-secondary" data-testid="storage-questions-preview">{t('wizard.vat.preview')}</p>}
                       <p className="text-body-sm text-fg-secondary">{t('wizard.storage.questionsNote')}</p>
                     </div>
                   );
@@ -1499,7 +1710,7 @@ export function AnimatedWizard({
                     solche gekennzeichnet. Keine Antwort ist erlaubt. */}
                 {interactive && def.key === 'stock' && (() => {
                   const profile = buildProfile(selected, extraMarkets, countryExtras);
-                  const questions = vatQuestionsFor(profile, { includeDrafts: rulePreviewEnabled() });
+                  const questions = vatQuestionsFor(profile, { includeDrafts: rulePreviewEnabled() && isTestAccount(useAuthStore.getState().user) });
                   if (!questions.length) return null;
                   return (
                     <div className="mt-5 flex flex-col gap-5 rounded-md bg-surface-secondary px-5 py-4" data-testid="vat-questions">
@@ -1643,7 +1854,7 @@ export function AnimatedWizard({
                 ' btn-action-edge bg-action text-fg-on-action'
               }
             >
-              {isReview ? t('wizard.generate') : t('wizard.footer.next')} <ArrowRight size={sp ? 16 : 14} />
+              {isReview ? t('wizard.generate') : returnsToMap ? t('wizard.footer.backToMap') : t('wizard.footer.next')} <ArrowRight size={sp ? 16 : 14} />
             </button>
           </>
         ) : (
@@ -1694,7 +1905,7 @@ export function AnimatedWizard({
         <WizardDrawerLayer
           marketsOpen={drawerFor !== null}
           onMarketsClose={() => setDrawerFor(null)}
-          value={drawerFor && drawerFor !== 'markets' ? countryExtras[drawerFor] : extraMarkets}
+          value={drawerFor && drawerFor !== 'markets' ? (isQStep(drawerFor) ? qCountryExtras(drawerFor, selected, qCodes) : countryExtras[drawerFor]) : extraMarkets}
           onChange={(v) => drawerFor && applyExtra(drawerFor, v)}
           primary={drawerPrimary}
           exclude={drawerFor && drawerFor !== 'markets' ? drawerShown : undefined}

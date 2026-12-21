@@ -5,17 +5,17 @@ import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import {
   AreaCard,
+  ComplianceHero,
   AREAS,
   CountrySelector,
   HowOrchestrationWorks,
-  KPIStrip,
   RiskShowcase,
   useCountrySelection,
 } from '../components/compliance-areas';
 import { SiteFooter } from '../components/home';
 import { Button } from '../components/ui/Button';
 import { Container } from '../components/ui/Container';
-import { SectionEyebrow, GoldWord, Reveal } from '../components/providers/SectionHeading';
+import { SectionEyebrow } from '../components/providers/SectionHeading';
 import { COVERAGE_COUNTS } from '../lib/coverage';
 
 // ─── /compliance · the hub ───────────────────────────────────────────────────
@@ -130,52 +130,11 @@ export function ComplianceAreasPage() {
         )}
       </AnimatePresence>
 
-      {/* ── HERO on the full-bleed Gradient ──────────────────────────── */}
-      {/* (canvas "Compliance-Hub · Hero" · Variante B "Schwebende KPI-Karte",
-          2026-08-26): the Gradient carries copy left — serif headline with the
-          gold closing line, the homepage hero's language — and the market
-          picker as a white card right. The header is fixed and 81px tall at
-          lg; pt-32/pt-40 clears it, as on /how-it-works. */}
-      {/* lg:min-h pins the shared marketing-hero height (user ask 2026-08-28):
-          613px is THIS hero's natural desktop height, so the floor changes
-          nothing here — it makes this the reference the other pages match. */}
-      <section className="flex flex-col justify-center bg-gradient-stage pb-24 pt-32 lg:min-h-[38.3125rem] lg:pb-28 lg:pt-40">
-        <Container gutter="flat" className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between lg:gap-[60px]">
-          <Reveal className="min-w-0 max-w-[680px]">
-            <SectionEyebrow tone="brand">{t('compliance.heroOverline', 'Compliance Areas')}</SectionEyebrow>
-            <h1 className="mt-3.5 font-title text-[2.25rem] leading-[1.14] tracking-tight text-fg lg:text-[3rem]">
-              {t('compliance.heroTitlePre', 'Find Your Regulatory Challenge.')}
-              <br />
-              <GoldWord>{t('compliance.heroTitleGold', 'Start Here.')}</GoldWord>
-            </h1>
-            <p className="mt-5 max-w-[56ch] text-body-lg leading-relaxed text-fg-secondary">
-              {t(
-                'compliance.heroBody',
-                'Each compliance area is a gateway to your specific assessment. Identify your topic, understand your risks in about two minutes, then see your matched specialists.',
-              )}
-            </p>
-          </Reveal>
-
-          {/* The plain wrapper carries the dock-observer ref — Reveal's own
-              motion div does not forward one. */}
-          <div ref={heroPickerRef} className="w-full shrink-0 lg:w-[300px]">
-            <Reveal
-              delay={0.15}
-              className="rounded-xl bg-surface p-6 shadow-[0_32px_70px_-30px_rgba(2,22,17,0.38)] dark:bg-surface-secondary"
-            >
-              <CountrySelector value={selectedCountry} onChange={setSelectedCountry} />
-            </Reveal>
-          </div>
-        </Container>
-      </section>
-
-      {/* Floating KPI card — ONE white card pulled up over the Gradient's
-          bottom edge, clamping hero and content together. */}
-      <Container gutter="flat" className="relative z-10 -mt-14">
-        <Reveal delay={0.1}>
-          <KPIStrip />
-        </Reveal>
-      </Container>
+      {/* ── HERO "Schaufenster" (canvas "Compliance · Hero" · Variante F,
+          Abnahme 2026-12-09): headline + facts left, the market picker over
+          ONE rotating area card right. It replaces the white picker card and
+          the floating KPI card below it; the facts moved into the hero. */}
+      <ComplianceHero ref={heroPickerRef} selectedCountry={selectedCountry} onCountryChange={setSelectedCountry} />
 
       {/* ── The eight areas ───────────────────────────────────────────── */}
       {/* Directly after the KPI card since 2026-08-26: the JTBD outcome grid
@@ -183,7 +142,7 @@ export function ComplianceAreasPage() {
           its five cards duplicated the page CTA (wizard), one scrolled to
           this very grid, one duplicated the resource teaser and one led
           logged-out visitors to the dashboard login wall. */}
-      <Section id="areas" className="pb-12 pt-14 desktop-s:pt-16">
+      <Section id="areas" className="pb-12 pt-16 desktop-s:pt-20">
         <Container gutter="flat">
           {/* Two columns since 2026-08-27 (canvas "Die acht Bereiche" ·
               Variante B, on white): four across squeezed the long German

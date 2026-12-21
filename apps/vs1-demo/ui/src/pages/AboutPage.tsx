@@ -1,10 +1,11 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
+import { HeroRise, HeroTitle } from '../components/home/HeroMotion';
 import { Container } from '../components/ui/Container';
 import { Button } from '../components/ui/Button';
 import { SiteFooter } from '../components/home';
-import { SectionEyebrow, GoldWord, Reveal, Stagger, StaggerItem } from '../components/providers/SectionHeading';
+import { SectionEyebrow, Reveal, Stagger, StaggerItem } from '../components/providers/SectionHeading';
 
 // ─── /about ──────────────────────────────────────────────────────────────────
 // Built 2026-08-20 from the Developer DNA & Website Audit Addendum V2 (section 8,
@@ -39,15 +40,17 @@ export function AboutPage() {
     <main className="bg-surface">
       <section className="border-b border-stroke-subtle bg-surface-secondary pb-20 pt-32 lg:pb-28 lg:pt-40">
         <Container size="xl">
-          <Reveal className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
-            <SectionEyebrow tone="brand">{t('about.eyebrow')}</SectionEyebrow>
+          <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
+            <HeroRise>
+              <SectionEyebrow tone="brand">{t('about.eyebrow')}</SectionEyebrow>
+            </HeroRise>
             <h1 className="font-title text-[2.25rem] leading-tight tracking-tight text-fg lg:text-[3rem]">
-              {t('about.title.pre')}
-              <GoldWord>{t('about.title.gold')}</GoldWord>
-              {t('about.title.post')}
+              <HeroTitle pre={t('about.title.pre')} gold={t('about.title.gold')} post={t('about.title.post')} />
             </h1>
-            <p className="text-body-lg leading-relaxed text-fg-secondary">{t('about.lead')}</p>
-          </Reveal>
+            <HeroRise delay={0.5}>
+              <p className="text-body-lg leading-relaxed text-fg-secondary">{t('about.lead')}</p>
+            </HeroRise>
+          </div>
         </Container>
       </section>
 

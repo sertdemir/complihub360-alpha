@@ -113,6 +113,13 @@ export interface SubnationalCeiling {
 }
 
 export interface ObligationEnrichment {
+    /** Nur ein Hinweis: die Zeile behauptet keine Pflicht. Sie steht immer
+     *  unter "open" und nennt, was noch entscheidet (`hint.decides`). Gebaut
+     *  fuer Regime, die es nur in einzelnen Teilgebieten gibt (US-Gliedstaaten):
+     *  der Verkauf ins Land allein belegt dort nichts. */
+    hint?: { decides: string };
+    /** Amtliche Seiten zur Zeile, wo es nicht EINEN Rechtsakt gibt. */
+    links?: Array<{ label: string; url: string }>;
     /** Primary legal source, e.g. 'UStG §18i (OSS)'. */
     source: string;
     /** Human penalty phrasing, e.g. 'up to €50,000'. English, canonical —
@@ -287,6 +294,27 @@ export const ObligationEnrichmentMap: EnrichmentMap = {
         UK: { source: 'UK Packaging Waste Regs 2023 §7 (PackUK)', penalty: 'unlimited fine; fixed penalty £1,000', penaltyMaxEur: 50000, due: 'Annual', dueDays: 90, penaltyCeiling: { kind: 'unlimited', basis: 'SI 2024/1332 Reg. 119 Buchst. a und b Nr. i (Producer Responsibility Obligations (Packaging and Packaging Waste) Regulations 2024)', note: 'Auf Anklage und in England und Wales auch im abgekürzten Verfahren "by a fine" — ohne Höchstbetrag. Die variable Verwaltungsstrafe ist nach Sch. 13 Abs. 10 Nr. 2 auf das Höchstmaß dieser Geldstrafe begrenzt, das es nicht gibt; nur die Festbetragsstrafe nennt eine Zahl (1.000 GBP, Sch. 13 Abs. 2 Nr. 1).' } },
         ES: { source: 'RD 1055/2022 (Envases) / Ley 7/2022', penalty: 'up to €3,500,000 (very serious infringement)', penaltyMaxEur: 3500000, due: 'Annual', dueDays: 60, penaltyCeiling: { kind: 'amount', value: 3500000, currency: 'EUR', basis: 'Ley 7/2022 Art. 109 Abs. 1 Buchst. a Nr. 1 (infracción muy grave)', asOf: '2026-09-17' } },
         IT: { source: 'D.Lgs. 152/2006 (CONAI)', penalty: '€15,500 to €46,500', penaltyMaxEur: 46500, due: 'Annual', dueDays: 60, penaltyCeiling: { kind: 'amount', value: 46500, currency: 'EUR', basis: 'D.Lgs. 152/2006 Art. 261 Abs. 2 (kein eigenes System und kein Beitritt zu einem Konsortium nach Art. 223)', asOf: '2026-09-19' } },
+        // USA: Einzelne Gliedstaaten fuehren eigene Programme. Den pauschalen
+        // Satz zum Bundesgesetz hat die Pruefung am 14.12.2026 gestrichen:
+        // ob ein Programm gilt, haengt vom Staat, der Verpackung, der Rolle
+        // und moeglichen Ausnahmen ab. Der Verkauf in die USA allein belegt keine Pflicht in
+        // einem bestimmten Staat (Beta-QA 29.11. und 11.12.2026). Deshalb nur
+        // ein Hinweis: kein Betrag, keine Frist, immer "open". Die drei Seiten
+        // hat die Pruefung genannt; von uns am 13.12.2026 nicht abrufbar
+        // (Hosts in der Session nicht erreichbar) und deshalb nicht gelesen.
+        // Die Liste ist NICHT vollstaendig — weitere Staaten koennen eigene
+        // Programme haben.
+        US: {
+            source: 'State packaging producer-responsibility programs',
+            penalty: '',
+            due: 'Ongoing',
+            hint: { decides: 'us_state_programs' },
+            links: [
+                { label: 'Oregon DEQ', url: 'https://www.oregon.gov/deq/recycling/Pages/Producers-of-Covered-Products.aspx' },
+                { label: 'CalRecycle (SB 54)', url: 'https://calrecycle.ca.gov/packaging/packaging-epr/' },
+                { label: 'Washington Ecology', url: 'https://ecology.wa.gov/waste-toxics/reducing-recycling-waste/our-recycling-programs/recycling-reform-act' },
+            ],
+        },
         NL: { source: 'Besluit beheer verpakkingen (Afvalfonds)', penalty: 'recovery + administrative fines', penaltyMaxEur: 25000, due: 'Annual', dueDays: 60 },
         default: { source: 'EU PPWR 2025/40', penalty: 'national EPR fines + sales ban', penaltyMaxEur: 50000, due: 'Annual', dueDays: 60, scope: 'national-pending', penaltyCeiling: { kind: 'delegated', basis: 'PPWR (EU) 2025/40 Art. 68', note: 'Die Verordnung nennt keinen Betrag: nach Art. 68 Abs. 1 erlassen die Mitgliedstaaten die Sanktionen bis zum 12. Februar 2027. Für Verstöße gegen Art. 24-29 müssen Geldbußen dabei sein (Abs. 2), ohne Höhe.' } },
     },
@@ -397,6 +425,11 @@ export const ObligationEnrichmentMap: EnrichmentMap = {
         NL: { source: 'Handelsregisterwet (KVK-inschrijving)', penalty: 'fine + non-registration', penaltyMaxEur: 27500, due: 'One-off', dueDays: 8, penaltyCeiling: { kind: 'amount', value: 27500, currency: 'EUR', basis: 'WED Art. 6 Abs. 1 Nr. 5 i.V.m. Art. 1 Nr. 4 und Sr Art. 23 Abs. 4', basisNote: 'nlFourthCategory', asOf: '2026-09-17' } },
         US: { source: 'State incorporation + foreign qualification', penalty: 'loss of good standing + back fees', penaltyMaxEur: 5000, due: 'One-off', dueDays: 30, penaltyCeiling: { kind: 'subnational', level: 'states50AndDc', basis: 'Gesellschaftsrecht der Einzelstaaten, z.B. Del. Code tit. 8 § 502 Buchst. c', note: 'Die Gründung und die Registrierung einer auswärtigen Gesellschaft sind Landesrecht; der Bund kennt dafür keine Vorschrift. Die Folge ist zudem meist nicht eine Buße, sondern der Verlust des good standing und die Nachzahlung rückständiger Gebühren.' } },
         default: { source: 'National commercial register act', penalty: 'administrative fines', penaltyMaxEur: 5000, due: 'One-off', dueDays: 30, scope: 'placeholder' },
+    },
+    // Digital Services Act Art. 30 (Traceability of traders), gelesen am
+    // 12.12.2026. Kein Betrag: die Sanktionen legen die Mitgliedstaaten fest.
+    'monitor-trader-traceability': {
+        default: { source: 'Digital Services Act (EU) 2022/2065 Art. 30', penalty: '', due: 'Ongoing', scope: 'eu' },
     },
     'monitor-kyb': {
         DE: { source: 'GwG §10 / §20 (Transparenzregister)', penalty: '€1,000–€5,000, serious cases up to €1M', penaltyMaxEur: 1000000, due: 'Ongoing', penaltyCeiling: { kind: 'amount', value: 1000000, currency: 'EUR', basis: 'GwG § 56 Abs. 3 Satz 1 Nr. 1', basisNote: 'seriousRepeated', asOf: '2026-09-17' } },

@@ -688,7 +688,9 @@
       "planned": "Planned in",
       "check": "Compliance check for",
       "expand": "Planned expansion",
-      "plannedStock": "Planned stock"
+      "plannedStock": "Planned stock",
+      "salesPackaging": "EPR · Sales packaging",
+      "salesPackagingShipping": "EPR · Shipping in the sales packaging"
     },
     "otherCountry": "+ Other country…",
     "removes": {

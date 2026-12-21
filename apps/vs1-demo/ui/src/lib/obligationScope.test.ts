@@ -179,6 +179,11 @@ describe('EU-Standard ausserhalb der EU', () => {
     // weil eine Richtlinie ohnehin nur ueber nationales Umsetzungsrecht gilt.
     'TR/env-batteries-epr', 'UK/env-batteries-epr', 'US/env-batteries-epr',
     'TR/env-reach-substances', 'UK/env-reach-substances', 'US/env-reach-substances',
+    // Digital Services Act (12.12.2026): Unionsrecht, gilt ausserhalb der EU
+    // nicht. Nationale Entsprechungen (etwa der UK Online Safety Act oder
+    // US-Bundesstaatenrecht zu Marktplaetzen) sind nicht am Primaertext
+    // geprueft; die Risk Map erzeugt die Zeile dort gar nicht.
+    'TR/monitor-trader-traceability', 'UK/monitor-trader-traceability', 'US/monitor-trader-traceability',
   ]);
 
   const gefunden = () => {

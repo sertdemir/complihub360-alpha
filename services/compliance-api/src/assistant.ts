@@ -1,7 +1,7 @@
 import { IncomingMessage, ServerResponse } from "http";
 import { structuredLog } from "@complihub360/types";
 import { supabaseApi } from "./supabase.js";
-import { stripeRequest } from "./stripe.js";
+import { isStripeConfigured, stripeRequest } from "./stripe.js";
 import { DOMAIN_SLUGS, domainKnowledge, loadDomainSessions } from "./domain.js";
 import { jurisdictionChain, resolveFacts } from './jurisdiction.js';
 import { resolveLlm, sameEmbedModel, type LlmProvider } from './llm.js';
@@ -396,8 +396,9 @@ export function handleAssistantCheckout(req: IncomingMessage, res: ServerRespons
     req.on('end', async () => {
         res.setHeader('x-correlation-id', correlationId);
         try {
-            const stripeKey = process.env.STRIPE_SECRET_KEY;
-            if (!stripeKey) {
+            // isStripeConfigured statt der rohen Variable: ein Live-Schluessel
+            // ohne Freigabe gilt als nicht verbunden (stripeMode.ts).
+            if (!isStripeConfigured()) {
                 res.writeHead(503, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ errorCode: 'STRIPE_NOT_CONFIGURED', message: 'Stripe is not connected yet', correlationId }));
                 return;
@@ -444,8 +445,9 @@ export function handleAssistantVerify(req: IncomingMessage, res: ServerResponse,
     req.on('end', async () => {
         res.setHeader('x-correlation-id', correlationId);
         try {
-            const stripeKey = process.env.STRIPE_SECRET_KEY;
-            if (!stripeKey) {
+            // isStripeConfigured statt der rohen Variable: ein Live-Schluessel
+            // ohne Freigabe gilt als nicht verbunden (stripeMode.ts).
+            if (!isStripeConfigured()) {
                 res.writeHead(503, { 'Content-Type': 'application/json' });
                 res.end(JSON.stringify({ errorCode: 'STRIPE_NOT_CONFIGURED', message: 'Stripe is not connected yet', correlationId }));
                 return;

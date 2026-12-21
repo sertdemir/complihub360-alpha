@@ -47,20 +47,26 @@ function WizardDrawer({ open, onClose, label, children }: {
             transition={{ duration: 0.3 }}
             onClick={onClose}
           />
-          <motion.aside
-            ref={panelRef}
-            aria-modal="true"
-            tabIndex={-1}
-            role="dialog"
-            aria-label={label}
-            className="absolute right-0 top-0 z-40 flex h-full w-full max-w-[520px] flex-col bg-surface shadow-2xl"
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'tween', ease: [0.32, 0.72, 0, 1], duration: 0.42 }}
-          >
-            {children}
-          </motion.aside>
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-40 w-full max-w-[520px]">
+            <motion.aside
+              ref={panelRef}
+              aria-modal="true"
+              tabIndex={-1}
+              role="dialog"
+              aria-label={label}
+              // Der Wizard-Container kann seitenhoch sein (lange Fachfragen-Seite).
+              // Das Panel bleibt deshalb im sichtbaren Bereich: hoechstens
+              // bildschirmhoch und oben angeheftet, Kopf und Bestaetigung sind
+              // ohne Scrollen der Seite erreichbar.
+              className="pointer-events-auto sticky top-0 flex h-full max-h-[100dvh] w-full flex-col bg-surface shadow-2xl"
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'tween', ease: [0.32, 0.72, 0, 1], duration: 0.42 }}
+            >
+              {children}
+            </motion.aside>
+          </div>
         </>
       )}
     </AnimatePresence>
@@ -87,10 +93,18 @@ type Market = { id: string; name: string; desc: string };
 // (exclude) — sonst stuende ein Land doppelt da.
 export type DrawerCountry = { id: string; name: string; desc: string };
 
-function MarketsContent({ value, onChange, onClose, primary = [], exclude = [], variant = 'markets' }: {
+function MarketsContent({ value, onChange, onClose, requestClose, onDirty, askLeave = false, onStay, primary = [], exclude = [], variant = 'markets' }: {
   value: string[];
   onChange: (v: string[]) => void;
+  /** Schliesst ohne Rueckfrage (nach Uebernehmen oder Verwerfen). */
   onClose: () => void;
+  /** Schliessen ueber X: fragt nach, wenn eine Auswahl noch nicht uebernommen ist. */
+  requestClose: () => void;
+  /** Meldet, ob die Auswahl von der uebernommenen abweicht. */
+  onDirty: (dirty: boolean) => void;
+  /** Der Nutzer wollte mit nicht uebernommener Auswahl schliessen. */
+  askLeave?: boolean;
+  onStay: () => void;
   primary?: DrawerCountry[];
   exclude?: string[];
   variant?: 'markets' | 'countries';
@@ -103,6 +117,8 @@ function MarketsContent({ value, onChange, onClose, primary = [], exclude = [], 
     setLocal(value);
     setQuery('');
   }, [value]);
+  const dirty = local.length !== value.length || local.some((id) => !value.includes(id));
+  useEffect(() => { onDirty(dirty); }, [dirty, onDirty]);
 
   const toMarket = (id: string): Market => ({
     id,
@@ -146,12 +162,12 @@ function MarketsContent({ value, onChange, onClose, primary = [], exclude = [], 
     <>
       <div className="flex items-center justify-between border-b border-stroke-subtle px-8 py-5">
         <span className="text-body-2xs font-semibold uppercase tracking-[0.14em] text-fg-tertiary">{t(`${copy}.header`)}</span>
-        <button onClick={onClose} aria-label={t('drawer.close')} className="text-fg-tertiary transition-colors hover:text-fg">
+        <button onClick={requestClose} aria-label={t('drawer.close')} className="text-fg-tertiary transition-colors hover:text-fg">
           <X size={22} />
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-8 pt-6">
+      <div className="min-h-0 flex-1 overflow-y-auto px-8 pt-6">
         <h3 className="font-title text-[32px] leading-none text-fg">{t(`${copy}.title`)}</h3>
         <p className="mt-3 text-body-sm font-semibold text-fg-brand">
           {t(`${copy}.count`, { selected: local.length, total })}
@@ -206,22 +222,40 @@ function MarketsContent({ value, onChange, onClose, primary = [], exclude = [], 
         <div className="h-6" />
       </div>
 
-      <div className="border-t border-stroke-subtle px-8 py-5">
-        <p className="text-body-xs text-fg-tertiary">{t(`${copy}.footNote`)}</p>
-        <Button
-          size="lg"
-          shape="soft"
-          fullWidth
-          type="button"
-          onClick={() => {
-            onChange(local);
-            onClose();
-          }}
-          className="mt-3 flex transition-transform duration-200 hover:-translate-y-0.5"
-        >
-          {local.length > 0 ? t('marketsDrawer.add', { count: local.length }) : t('marketsDrawer.done')}
-          <ArrowRight size={17} />
-        </Button>
+      <div className="shrink-0 border-t border-stroke-subtle bg-surface px-8 py-5">
+        {askLeave ? (
+          // Schliessen mit nicht uebernommener Auswahl: der Nutzer entscheidet,
+          // nichts geht still verloren und nichts wird still uebernommen.
+          <div role="alertdialog" aria-label={t('marketsDrawer.leave.title')}>
+            <p className="text-body-sm font-semibold text-fg">{t('marketsDrawer.leave.title')}</p>
+            <p className="mt-1 text-body-xs text-fg-secondary">{t('marketsDrawer.leave.body')}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button size="md" shape="soft" type="button" onClick={() => { onChange(local); onClose(); }}>{t('marketsDrawer.leave.apply')}</Button>
+              <Button size="md" shape="soft" variant="ghost" type="button" onClick={onClose}>{t('marketsDrawer.leave.discard')}</Button>
+              <Button size="md" shape="soft" variant="ghost" type="button" onClick={onStay}>{t('marketsDrawer.leave.stay')}</Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <p className="text-body-xs text-fg-tertiary">{t(`${copy}.footNote`)}</p>
+            <Button
+              size="lg"
+              shape="soft"
+              fullWidth
+              type="button"
+              onClick={() => {
+                onChange(local);
+                onClose();
+              }}
+              className="mt-3 flex transition-transform duration-200 hover:-translate-y-0.5"
+            >
+              {local.length > 0
+                ? t(variant === 'countries' ? 'marketsDrawer.countries.apply' : 'marketsDrawer.add', { count: local.length })
+                : t('marketsDrawer.done')}
+              <ArrowRight size={17} />
+            </Button>
+          </>
+        )}
       </div>
     </>
   );
@@ -479,10 +513,16 @@ export function WizardDrawerLayer({
   draft?: SearchProfile;
 }) {
   const { t } = useTranslation('home');
+  // Laenderliste: Schliessen (X, Hintergrund, Escape) mit nicht uebernommener
+  // Auswahl fragt nach, statt sie still zu verwerfen.
+  const [dirty, setDirty] = useState(false);
+  const [askLeave, setAskLeave] = useState(false);
+  const closeMarkets = () => { setAskLeave(false); setDirty(false); onMarketsClose(); };
+  const requestClose = () => { if (dirty) setAskLeave(true); else closeMarkets(); };
   return (
     <>
-      <WizardDrawer open={marketsOpen} onClose={onMarketsClose} label={t(variant === 'countries' ? 'marketsDrawer.countries.title' : 'marketsDrawer.title')}>
-        <MarketsContent value={value} onChange={onChange} onClose={onMarketsClose} primary={primary} exclude={exclude} variant={variant} />
+      <WizardDrawer open={marketsOpen} onClose={requestClose} label={t(variant === 'countries' ? 'marketsDrawer.countries.title' : 'marketsDrawer.title')}>
+        <MarketsContent value={value} onChange={onChange} onClose={closeMarkets} requestClose={requestClose} onDirty={setDirty} askLeave={askLeave} onStay={() => setAskLeave(false)} primary={primary} exclude={exclude} variant={variant} />
       </WizardDrawer>
       <WizardDrawer open={!!infoCountry} onClose={onInfoClose} label={t('countryInfo.drawerLabel')}>
         {infoCountry && <CountryInfoContent id={infoCountry} onSelect={onSelectCountry} onClose={onInfoClose} />}

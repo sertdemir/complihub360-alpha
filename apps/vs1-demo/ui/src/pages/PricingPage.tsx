@@ -5,9 +5,11 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Check, Lock } from 'lucide-react';
 import { Container } from '../components/ui/Container';
 import { Button } from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
 import { FaqList, SiteFooter } from '../components/home';
 import { HowOrchestrationWorks } from '../components/compliance-areas';
-import { SectionEyebrow, GoldWord, Reveal, Stagger, StaggerItem } from '../components/providers/SectionHeading';
+import { SectionEyebrow, Reveal, Stagger, StaggerItem } from '../components/providers/SectionHeading';
+import { BlurWords, EASE_OUT, GoldMarker, markerDelayFor, wordCount } from '../components/home/HeroMotion';
 import { useInViewOnce } from '../lib/useInViewOnce';
 
 // ─── /pricing ────────────────────────────────────────────────────────────────
@@ -343,40 +345,100 @@ function Teaser({
   );
 }
 
-export function PricingPage() {
+// ─── Hero "Quittung, die sich schreibt" (Abnahme 2026-12-20) ─────────────────
+// Canvas "Preise · Hero mit Motion" → Variante A → Figma 0tJtkBs5hsgswwBi9m1slJ,
+// page "Entwurf · Preise · Hero", screen 4631:3.
+//
+// Left: eyebrow, the headline in the shared hero motion (blur words, gold
+// marker under the gold word), lead, the two ways onward.
+// Right: the receipt of 2026-08-28 stays, but writes itself once on load —
+// the three free items at 0 € each, then the sum with its gold stroke, then
+// who carries the platform fee and what the specialist costs, last the
+// confirmation. The 3px gold line at the card's foot runs along while it
+// writes and leaves when it is done. Once, no loop: a price is not a ticker.
+//
+// The card keeps its full height from the first frame (rows fade, they do not
+// mount), and the fee note stands from the start — the honest part is never
+// behind a delay. prefers-reduced-motion: the finished receipt, no line.
+
+const RECEIPT_STEPS = 7;
+const RECEIPT_STEP_MS = 550;
+const RECEIPT_START_MS = 700;
+
+function ReceiptRow({
+  on,
+  reduced,
+  className = '',
+  children,
+}: {
+  on: boolean;
+  reduced: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <motion.div
+      initial={false}
+      animate={{ opacity: on ? 1 : 0, y: on || reduced ? 0 : 10 }}
+      transition={{ duration: reduced ? 0 : 0.4, ease: EASE_OUT }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function PricingHero() {
   const { t } = useTranslation('common');
   const navigate = useNavigate();
   const { locale } = useParams();
+  const reduced = useReducedMotion() ?? false;
+
+  const [step, setStep] = useState(reduced ? RECEIPT_STEPS : 0);
+  useEffect(() => {
+    if (reduced) {
+      setStep(RECEIPT_STEPS);
+      return;
+    }
+    if (step >= RECEIPT_STEPS) return;
+    const id = window.setTimeout(() => setStep((s) => s + 1), step === 0 ? RECEIPT_START_MS : RECEIPT_STEP_MS);
+    return () => window.clearTimeout(id);
+  }, [step, reduced]);
+
+  const pre = t('pricing.title.pre').trim();
+  const gold = `${t('pricing.title.gold')}${t('pricing.title.post')}`.trim();
+  const preWords = wordCount(pre);
+  const markerDelay = markerDelayFor(preWords + wordCount(gold));
 
   return (
-    <main className="bg-surface">
-      {/* ── Hero on the full-bleed Gradient (canvas "Preise · Hero" ·
-          Variante B "Gradient-Split mit Buchungs-Quittung", 2026-08-28) ────
-          The grey statement band retires: copy stands left on the Gradient
-          with the two ways onward, and the whole pricing story floats right
-          as ONE receipt card — your cost 0 €, the platform fee the partner's,
-          the specialist's fee quantified up front. Height pinned to the
-          shared 613px hero band; the fixed header (81px at lg) floats over
-          the tint like on the hub. */}
-      <section className="flex flex-col justify-center bg-gradient-stage pb-24 pt-32 lg:min-h-[38.3125rem] lg:pb-28 lg:pt-40">
-        <Container size="xl">
-          <div className="flex flex-col gap-14 desktop-s:flex-row desktop-s:items-center desktop-s:gap-[4.75rem]">
-            <Reveal className="min-w-0 flex-1">
+    <section className="flex flex-col justify-center overflow-hidden bg-gradient-stage pb-24 pt-32 lg:min-h-[38.3125rem] lg:pb-28 lg:pt-40">
+      <Container size="xl">
+        <div className="flex flex-col gap-14 desktop-s:flex-row desktop-s:items-center desktop-s:gap-[4.75rem]">
+          <div className="min-w-0 flex-1">
+            <motion.div
+              initial={reduced ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: EASE_OUT }}
+            >
               <SectionEyebrow tone="brand">{t('pricing.eyebrow')}</SectionEyebrow>
-              <h1 className="mt-3.5 font-title text-[2.25rem] leading-[1.1] tracking-tight text-fg lg:text-[3.25rem]">
-                {t('pricing.title.pre')}
-                <GoldWord>{t('pricing.title.gold')}</GoldWord>
-                {t('pricing.title.post')}
-              </h1>
+            </motion.div>
+            <h1 className="mt-3.5 font-title text-[2.25rem] leading-[1.1] tracking-tight text-fg lg:text-[3.25rem]">
+              <BlurWords text={pre} from={0} reduced={reduced} />{' '}
+              <span className="relative inline-block pb-1 text-fg-accent-emphasis">
+                <BlurWords text={gold} from={preWords} reduced={reduced} />
+                <GoldMarker delay={markerDelay} reduced={reduced} />
+              </span>
+            </h1>
+            <motion.div
+              initial={reduced ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.45, duration: 0.6, ease: EASE_OUT }}
+            >
               <p className="mt-4 max-w-[540px] text-body-lg leading-relaxed text-fg-secondary">
                 {t('pricing.lead')}
               </p>
               <div className="mt-8 flex flex-col gap-3 tablet:flex-row">
-                <Button
-                  size="lg"
-                  variant="primary"
-                  onClick={() => navigate(`/${locale ?? 'en'}/wizard`)}
-                >
+                <Button size="lg" variant="primary" onClick={() => navigate(`/${locale ?? 'en'}/wizard`)}>
                   {t('hero.cta.start', { ns: 'home', defaultValue: 'Assess My Needs' })}
                   <ArrowRight size={17} className="ml-1.5" />
                 </Button>
@@ -391,56 +453,121 @@ export function PricingPage() {
                   {t('pricing.faq.eyebrow')}
                 </Button>
               </div>
-            </Reveal>
+            </motion.div>
+          </div>
 
-            {/* The receipt — the FeeVignette's honesty condensed into the
-                hero: every row is a claim the page below substantiates. */}
-            <Reveal delay={0.15} className="w-full shrink-0 desktop-s:w-[380px]">
-              <div className="overflow-hidden rounded-xl bg-surface shadow-[0_40px_90px_-30px_rgba(2,22,17,0.4)] dark:bg-surface-secondary">
-                <div className="flex items-center justify-between border-b border-stroke-subtle px-5 py-4">
+          {/* The receipt — every row is a claim the page below substantiates. */}
+          <motion.div
+            className="w-full shrink-0 desktop-s:w-[380px]"
+            initial={reduced ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4, duration: 0.6, ease: EASE_OUT }}
+          >
+            <div className="relative overflow-hidden rounded-xl bg-surface shadow-[0_40px_90px_-30px_rgba(2,22,17,0.4)] dark:bg-surface-secondary">
+              <div className="flex items-center justify-between gap-4 border-b border-stroke-subtle px-5 py-4">
+                <span className="flex min-w-0 items-center gap-2">
                   <span className="text-body-3xs font-bold uppercase tracking-[0.14em] text-fg-tertiary">
                     {t('pricing.receipt.title', 'Your booking')}
                   </span>
+                  {/* The receipt is an illustration, not the visitor's own
+                      booking — it says so from the first frame, before any
+                      row has written itself. */}
+                  <Badge tone="neutral" appearance="outline" size="sm">
+                    {t('howItWorks.example.badge', 'Example')}
+                  </Badge>
+                </span>
+                <ReceiptRow on={step >= 7} reduced={reduced}>
                   <span className="inline-flex items-center gap-1.5 text-body-2xs font-semibold text-fg-brand">
                     <Check size={14} aria-hidden />
                     {t('pricing.vignette.confirmed')}
                   </span>
-                </div>
-                <div className="px-5 pb-5 pt-4">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <span className="text-body-sm font-bold text-fg">
-                      {t('pricing.vignette.yourCost')}
-                    </span>
-                    <span className="font-ui text-[2.5rem] font-semibold leading-none tabular-nums text-fg">
-                      0 €
-                    </span>
-                  </div>
-                  <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-stroke-subtle pt-3.5">
-                    <span className="text-body-2xs text-fg-tertiary">{t('pricing.vignette.fee')}</span>
-                    <span className="text-body-2xs font-bold text-fg">
-                      {t('pricing.vignette.feePaidBy')}
-                    </span>
-                  </div>
-                  <div className="mt-3.5 flex items-baseline justify-between gap-4 border-t border-stroke-subtle pt-3.5">
-                    <span className="text-body-2xs text-fg-tertiary">
-                      {t('pricing.receipt.specialistFee', "The specialist's fee")}
-                    </span>
-                    <span className="text-body-2xs font-bold tabular-nums text-fg-accent-strong">
-                      {t('pricing.vignette.range')} {t('pricing.vignette.perHour')}
-                    </span>
-                  </div>
-                </div>
-                <p className="border-t border-stroke-subtle bg-surface-secondary px-5 py-3.5 text-body-3xs leading-relaxed text-fg-tertiary dark:bg-white/[0.04]">
-                  {t('pricing.receipt.note', {
-                    defaultValue:
-                      'The fee is quantified before you commit — published before first contact, no intro call just to learn the price.',
-                  })}
-                </p>
+                </ReceiptRow>
               </div>
-            </Reveal>
-          </div>
-        </Container>
-      </section>
+              <div className="px-5 pt-1.5">
+                {Array.from({ length: FREE_COUNT }, (_, i) => (
+                  <ReceiptRow
+                    key={i}
+                    on={step >= i + 1}
+                    reduced={reduced}
+                    className="flex items-baseline justify-between gap-4 border-b border-stroke-subtle py-2.5"
+                  >
+                    <span className="text-body-2xs text-fg-tertiary">{t(`pricing.free.items.${i}.title`)}</span>
+                    <span className="text-body-2xs font-bold tabular-nums text-fg">0 €</span>
+                  </ReceiptRow>
+                ))}
+                <ReceiptRow
+                  on={step >= 4}
+                  reduced={reduced}
+                  className="flex items-baseline justify-between gap-4 pb-5 pt-4"
+                >
+                  <span className="text-body-sm font-bold text-fg">{t('pricing.vignette.yourCost')}</span>
+                  <span className="relative font-ui text-[2.5rem] font-semibold leading-none tabular-nums text-fg">
+                    0 €
+                    <motion.span
+                      aria-hidden
+                      className="absolute -bottom-2 left-0 h-[3px] w-full origin-left rounded-full bg-brand-accent"
+                      initial={false}
+                      animate={{ scaleX: step >= 4 ? 1 : 0 }}
+                      transition={{ delay: reduced ? 0 : 0.2, duration: reduced ? 0 : 0.7, ease: [0.65, 0, 0.35, 1] }}
+                    />
+                  </span>
+                </ReceiptRow>
+                <ReceiptRow
+                  on={step >= 5}
+                  reduced={reduced}
+                  className="flex items-baseline justify-between gap-4 border-t border-stroke-subtle py-3.5"
+                >
+                  <span className="text-body-2xs text-fg-tertiary">{t('pricing.vignette.fee')}</span>
+                  <span className="text-body-2xs font-bold text-fg">{t('pricing.vignette.feePaidBy')}</span>
+                </ReceiptRow>
+                <ReceiptRow
+                  on={step >= 6}
+                  reduced={reduced}
+                  className="flex items-baseline justify-between gap-4 border-t border-stroke-subtle py-3.5"
+                >
+                  <span className="text-body-2xs text-fg-tertiary">
+                    {t('pricing.receipt.specialistFee', "The specialist's fee")}
+                  </span>
+                  <span className="text-body-2xs font-bold tabular-nums text-fg-accent-strong">
+                    {t('pricing.vignette.range')} {t('pricing.vignette.perHour')}
+                  </span>
+                </ReceiptRow>
+              </div>
+              <p className="border-t border-stroke-subtle bg-surface-secondary px-5 py-3.5 text-body-3xs leading-relaxed text-fg-tertiary dark:bg-white/[0.04]">
+                {t('pricing.receipt.note', {
+                  defaultValue:
+                    'The fee is quantified before you commit — published before first contact, no intro call just to learn the price.',
+                })}
+              </p>
+              {/* Progress: the gold line runs while the receipt writes. */}
+              {!reduced && (
+                <motion.span
+                  aria-hidden
+                  className="absolute bottom-0 left-0 h-[3px] w-full origin-left bg-brand-accent"
+                  initial={false}
+                  animate={{ scaleX: Math.min(step, RECEIPT_STEPS) / RECEIPT_STEPS, opacity: step >= RECEIPT_STEPS ? 0 : 1 }}
+                  transition={{
+                    scaleX: { duration: RECEIPT_STEP_MS / 1000, ease: 'linear' },
+                    opacity: { delay: step >= RECEIPT_STEPS ? 0.6 : 0, duration: 0.4 },
+                  }}
+                />
+              )}
+            </div>
+          </motion.div>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+export function PricingPage() {
+  const { t } = useTranslation('common');
+  const navigate = useNavigate();
+  const { locale } = useParams();
+
+  return (
+    <main className="bg-surface">
+      <PricingHero />
 
       {/* ── The three free items (canvas "Preise · Was kostenlos ist" ·
           Variante B "Karten-Trio auf Gradient-Panel", 2026-08-28) ──────────

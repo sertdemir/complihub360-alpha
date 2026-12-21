@@ -688,7 +688,9 @@
       "planned": "Prevista en",
       "check": "Revisión de cumplimiento para",
       "expand": "Expansión prevista",
-      "plannedStock": "Existencias previstas"
+      "plannedStock": "Existencias previstas",
+      "salesPackaging": "EPR · Envase de venta",
+      "salesPackagingShipping": "EPR · Envío en el envase de venta"
     },
     "otherCountry": "+ Otro país…",
     "removes": {

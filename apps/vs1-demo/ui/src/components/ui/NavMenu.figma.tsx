@@ -20,7 +20,7 @@ figma.connect(
   {
     props: {
       panel: figma.enum("Panel", { Sheet: "sheet", Popover: "popover" }),
-      columns: figma.enum("Columns", { "1": 1, "2": 2 } as const),
+      columns: figma.enum<1 | 2>("Columns", { "1": 1, "2": 2 }),
     },
     example: ({ panel, columns }) => (
       <NavMenu panel={panel} columns={columns}>

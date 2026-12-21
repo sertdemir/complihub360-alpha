@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { evaluateEvidence, factsFromAnswers, marketPhases, countryPhases, checkScopeOf, storageOf, assessmentOf, answeredQuestions, EVIDENCE_RULES } from '../evidence';
+import { STORAGE_RULES } from '../storage-rules';
 import { DomainTemplateLibrary } from '../domain-schema';
 import { generateRelevantSubdomains } from '../generator';
 import { ComplianceDomain } from '../domain-schema';
@@ -286,6 +287,50 @@ describe('rows per legal source and phase (CW-F04)', () => {
     }).filter((r) => r.focus);
   };
   const of = (rs: ReturnType<typeof rows>, id: string) => rs.filter((r) => r.id === id);
+
+  // Beta-QA 29.11. und 11.12.2026: US-Verpackungs-EPR als Hinweis mit
+  // Bundesstaatbezug und Quelle, ohne pauschale US-Pflicht.
+  describe('US packaging programs are a hint per state, not a US-wide duty', () => {
+    const P = [ComplianceDomain.PRODUCT];
+    const us = (details: Record<string, unknown>, markets = ['US']) =>
+      of(rows({ country: 'DE', markets, details: { ...base, establishment: ['DE'], packaging: ['shipping'], ...details } }, P), 'prod-epr').filter((r) => r.markets.includes('US'));
+
+    it('a seller of physical goods to US consumers gets one open hint row', () => {
+      const [row, ...rest] = us({});
+      expect(rest).toEqual([]);
+      expect(row.markets).toEqual(['US']);
+      expect(row.label).toBe('Packaging programs in individual US states');
+      expect(row.hint).toBe(true);
+      expect(row.evidence.state).toBe('open');
+      expect(row.evidence.decides).toEqual(['us_state_programs']);
+      expect(row.evidence.ask).toBeUndefined();
+      expect(row.scope).toBeUndefined();
+      expect(row.source).toBe('State packaging producer-responsibility programs');
+      expect(`${row.source} ${row.description}`).not.toMatch(/federal/i);
+    });
+
+    it('names the state agencies and claims neither an amount nor a date', () => {
+      const [row] = us({});
+      expect(row.sourceLinks?.map((l) => l.label)).toEqual(['Oregon DEQ', 'CalRecycle (SB 54)', 'Washington Ecology']);
+      expect(row.sourceLinks?.every((l) => /^https:\/\/[a-z.]+\.(gov)\//.test(l.url))).toBe(true);
+      expect(row.penalty).toBeUndefined();
+      expect(row.penaltyMaxEur).toBeUndefined();
+      expect(row.appliesFrom).toBeUndefined();
+      expect(row.description).toContain('depends on the state, the packaging, your role and possible exceptions');
+    });
+
+    it('stays separate from the German rows and leaves them as they were', () => {
+      const all = of(rows({ country: 'TR', markets: ['DE', 'US'], details: { ...base, establishment: ['TR'], packaging: ['shipping'] } }, P), 'prod-epr');
+      expect(all.map((r) => r.markets.join('+')).filter((m) => m !== 'TR').sort()).toEqual(['DE', 'US']);
+      const de = all.find((r) => r.markets[0] === 'DE')!;
+      expect(de.hint).toBeUndefined();
+      expect(de.source).toBe('VerpackDG § 6 (LUCID)');
+    });
+
+    it('a purely digital offer gets no US packaging row', () => {
+      expect(us({ offering: ['digital'], packaging: undefined })).toEqual([]);
+    });
+  });
 
   // Rueckmeldung der Mitgruenderin, 06.12.2026: deutsche Verpackungs-EPR in
   // vier Schritten, jeder mit eigener Fundstelle.
@@ -654,5 +699,354 @@ describe('EPR feedback: known packaging answer and conditional start dates', () 
     expect(byId['prod-packaging-recyclability'].source).toContain('Art. 6(3)');
     expect(byId['prod-packaging-recycled-content'].source).toContain('Art. 7(1)');
     expect(byId['prod-packaging-empty-space'].source).toContain('Art. 24(1)');
+  });
+});
+
+describe('German packaging EPR: the follow-up answers at the row (decision table of 06.12.2026)', () => {
+  const facts = { physical_goods: true, consumer_sales: true, established_in_market: false } as const;
+  const row = (inputs: Record<string, string>, extra: Record<string, unknown> = {}) => ({
+    ...answeredQuestions({ packaging: ['packaged', 'shipping'], establishment: ['FR'], ruleInputs: inputs, ...extra }),
+    markets: ['DE'], euRow: true,
+  });
+  const ev = (id: string, inputs: Record<string, string>, extra: Record<string, unknown> = {}) => evaluateEvidence(id, facts, row(inputs, extra));
+
+  it('asks for the origin of each packaging before anything is confirmed', () => {
+    const e = ev('prod-epr', {});
+    expect(e.state).toBe('likely');
+    expect(e.decides).toEqual(['producer_role']);
+    expect(e.ask).toEqual(['product_packaging', 'shipping_packaging']);
+  });
+
+  it('own sales packaging first made available here: producer, LUCID row applies', () => {
+    const e = ev('prod-epr', { 'epr-de.product_packaging': 'own_packaging', 'epr-de.shipping_packaging': 'bought_complete_de' });
+    expect(e.state).toBe('confirmed');
+    expect(e.supports).toContain('epr_producer_product');
+    expect(e.supports).not.toContain('epr_producer_shipping');
+    // Die Rolle steht fest: jetzt (und erst jetzt) die Frage nach einer bestehenden Registrierung.
+    expect(e.ask).toEqual(['reg_lucid']);
+  });
+
+  it('packaged goods from a German supplier, resold unchanged: not the producer for it, row stays visible and open', () => {
+    const e = ev('prod-epr', { 'epr-de.product_packaging': 'german_supplier', 'epr-de.shipping_packaging': 'bought_complete_de' });
+    expect(e.state).toBe('open');
+    expect(e.supports).toContain('epr_not_producer');
+    expect(e.decides).toEqual([]);
+  });
+
+  it('adding shipping packaging alone says nothing: the shipping question stays open', () => {
+    const e = ev('prod-epr', { 'epr-de.product_packaging': 'german_supplier' });
+    expect(e.state).toBe('likely');
+    expect(e.decides).toEqual(['producer_role']);
+    expect(e.ask).toEqual(['shipping_packaging']);
+  });
+
+  it('a third party handles a step: only the responsibility that is actually unclear stays open', () => {
+    // Die Versandverpackung traegt die Rolle; die Produktverpackung bleibt fuer sich offen.
+    expect(ev('prod-epr', { 'epr-de.product_packaging': 'third_party', 'epr-de.shipping_packaging': 'own_made' }).state).toBe('confirmed');
+    // Ein Ja neben einem Dritten gilt fuer den Teil, den es beschreibt.
+    expect(ev('prod-epr', { 'epr-de.product_packaging': 'imported,third_party', 'epr-de.shipping_packaging': 'bought_complete_de' }).state).toBe('confirmed');
+    const open = ev('prod-epr', { 'epr-de.product_packaging': 'third_party', 'epr-de.shipping_packaging': 'not_sure' });
+    expect(open.state).toBe('likely');
+    expect(open.decides).toEqual(['producer_role_third_party']);
+    expect(open.ask).toBeUndefined();
+  });
+
+  it('per packaging: unchanged goods from a German supplier stay a no next to an own shipping box', () => {
+    const e = ev('prod-epr', { 'epr-de.product_packaging': 'german_supplier', 'epr-de.shipping_packaging': 'own_made' });
+    expect(e.state).toBe('confirmed');
+    expect(e.supports).toEqual(expect.arrayContaining(['epr_producer_shipping', 'epr_product_not_producer']));
+    expect(e.supports).not.toContain('epr_producer_product');
+  });
+
+  it('own brand: two follow-ups decide the micro-enterprise exception', () => {
+    const base = { 'epr-de.product_packaging': 'german_supplier', 'epr-de.shipping_packaging': 'own_brand' };
+    const first = ev('prod-epr', base);
+    expect(first.state).toBe('likely');
+    expect(first.ask).toEqual(['micro_enterprise']);
+    expect(ev('prod-epr', { ...base, 'epr-de.micro_enterprise': 'yes' }).ask).toEqual(['supplier_same_state']);
+    // Zweimal Ja: die Rolle liegt beim Lieferanten. Keine pauschale Befreiung — die Zeile bleibt.
+    const exception = ev('prod-epr', { ...base, 'epr-de.micro_enterprise': 'yes', 'epr-de.supplier_same_state': 'yes' });
+    expect(exception.state).toBe('open');
+    expect(exception.supports).toEqual(expect.arrayContaining(['epr_micro_exception', 'epr_not_producer']));
+    // Ein bestaetigtes Nein schliesst die Ausnahme aus: regulaere Zuordnung. Die zweite Frage entfaellt.
+    const regular = ev('prod-epr', { ...base, 'epr-de.micro_enterprise': 'no' });
+    expect(regular.state).toBe('confirmed');
+    expect(regular.supports).toContain('epr_producer_shipping');
+    expect(ev('prod-epr', { ...base, 'epr-de.micro_enterprise': 'yes', 'epr-de.supplier_same_state': 'no' }).state).toBe('confirmed');
+    // Nicht sicher: nur diese Angabe bleibt offen.
+    const unsure = ev('prod-epr', { ...base, 'epr-de.micro_enterprise': 'yes', 'epr-de.supplier_same_state': 'not_sure' });
+    expect(unsure.state).toBe('likely');
+    expect(unsure.decides).toEqual(['supplier_member_state']);
+    expect(unsure.ask).toBeUndefined();
+  });
+
+  it('two descriptions of the shipping packaging that cannot both fit one packaging: one question', () => {
+    const base = { 'epr-de.product_packaging': 'german_supplier', 'epr-de.shipping_packaging': 'own_brand,bought_complete_de' };
+    expect(ev('prod-epr', base).ask).toEqual(['shipping_same']);
+    // Unterschiedliche Verpackungen: getrennt bewerten, die Marken-Verpackung geht in die Ausnahmepruefung.
+    expect(ev('prod-epr', { ...base, 'epr-de.shipping_same': 'different' }).ask).toEqual(['micro_enterprise']);
+    const same = ev('prod-epr', { ...base, 'epr-de.shipping_same': 'not_sure' });
+    expect(same.decides).toEqual(['shipping_same_packaging']);
+    // Ein eigener Versandkarton neben Ware vom deutschen Lieferanten loest keine Rueckfrage aus.
+    expect(ev('prod-epr', { 'epr-de.product_packaging': 'german_supplier', 'epr-de.shipping_packaging': 'own_made' }).ask).toEqual(['reg_lucid']);
+  });
+
+  it('no separate shipping packaging: no question about it', () => {
+    const e = ev('prod-epr', {}, { packaging: ['packaged'] });
+    expect(e.ask).toEqual(['product_packaging']);
+  });
+
+  it('system participation applies only once the responsibility for that very packaging is established', () => {
+    const producer = { 'epr-de.product_packaging': 'imported', 'epr-de.shipping_packaging': 'own_made' };
+    expect(ev('prod-epr-system-participation', producer).ask).toEqual(['packaging_types']);
+    const shipping = ev('prod-epr-system-participation', { ...producer, 'epr-de.packaging_types': 'sales,shipping_distance' });
+    expect(shipping.state).toBe('confirmed');
+    expect(shipping.supports).toContain('epr_system_shipping');
+    // Hersteller nur fuer die Produktverpackung, der Versandkarton stammt von einem anderen:
+    // die Versandverpackung loest nichts aus, die Verkaufsverpackung braucht den Katalog.
+    const bought = { 'epr-de.product_packaging': 'imported', 'epr-de.shipping_packaging': 'bought_complete_de' };
+    const sales = ev('prod-epr-volume-reporting', { ...bought, 'epr-de.packaging_types': 'sales,shipping_distance' });
+    expect(sales.state).toBe('likely');
+    expect(sales.decides).toEqual(['packaging_classification']);
+    // Die Rolle fuer die Versandverpackung ist offen (Dritter): genau das bleibt offen.
+    const third = ev('prod-epr-system-participation', { 'epr-de.product_packaging': 'imported', 'epr-de.shipping_packaging': 'third_party', 'epr-de.packaging_types': 'shipping_distance' });
+    expect(third.state).toBe('likely');
+    expect(third.decides).toEqual(['producer_role_third_party']);
+    // Nie ein Nein: "nicht sicher" laesst den Punkt offen.
+    expect(ev('prod-epr-system-participation', { ...producer, 'epr-de.packaging_types': 'not_sure' }).decides).toEqual(['system_participation']);
+  });
+
+  it('service packaging: the duty applies once the responsibility is established; open is only the prior participation', () => {
+    const e = ev('prod-epr-system-participation', { 'epr-de.product_packaging': 'own_packaging', 'epr-de.shipping_packaging': 'bought_complete_de', 'epr-de.packaging_types': 'service' });
+    expect(e.state).toBe('confirmed');
+    expect(e.supports).toContain('epr_system_service');
+    expect(e.decides).toEqual([]);
+    // Ohne feststehende Verantwortung fuer diese Verpackung: offen.
+    const open = ev('prod-epr-system-participation', { 'epr-de.product_packaging': 'third_party', 'epr-de.shipping_packaging': 'own_made', 'epr-de.packaging_types': 'service' });
+    expect(open.state).toBe('likely');
+    expect(open.decides).toEqual(['producer_role_third_party']);
+  });
+
+  it('authorized representative: producer role, direct sales to end users and no German establishment', () => {
+    const producer = { 'epr-de.product_packaging': 'direct_from_abroad', 'epr-de.shipping_packaging': 'direct_from_abroad' };
+    expect(ev('prod-epr-authorized-representative', producer).ask).toEqual(['direct_sales']);
+    expect(ev('prod-epr-authorized-representative', { ...producer, 'epr-de.direct_sales': 'direct' }).state).toBe('confirmed');
+    const reseller = ev('prod-epr-authorized-representative', { ...producer, 'epr-de.direct_sales': 'reseller' });
+    expect(reseller.state).toBe('open');
+    expect(reseller.supports).toContain('epr_via_reseller');
+    // Ohne beantworteten Sitz bleibt er daneben offen.
+    const noSeat = evaluateEvidence('prod-epr-authorized-representative', { physical_goods: true }, { ...answeredQuestions({ packaging: ['packaged'], ruleInputs: { ...producer, 'epr-de.direct_sales': 'direct' } }), markets: ['DE'], euRow: true });
+    expect(noSeat.state).toBe('likely');
+    expect(noSeat.decides).toContain('establishment');
+  });
+
+  it('other markets are untouched: the answers are stored for Germany only', () => {
+    const e = evaluateEvidence('prod-epr', facts, { ...row({ 'epr-de.product_packaging': 'own_packaging' }), markets: ['FR'] });
+    expect(e.ask).toBeUndefined();
+    expect(e.state).toBe('likely');
+  });
+  // Vorgabe der Mitgruenderin (06.12.2026): bestehende Registrierungen nur fuer
+  // Deutschland, je Pflicht getrennt; beim Wechsel getrennt fragen, was
+  // uebernommen werden soll. Ein geplanter Wechsel erledigt nichts.
+  describe('existing registrations and a change of provider', () => {
+    const producer = { 'epr-de.product_packaging': 'own_packaging', 'epr-de.shipping_packaging': 'own_made' };
+
+    it('is not asked while the role is open or lies with someone else', () => {
+      expect(ev('prod-epr', {}).ask).not.toContain('reg_lucid');
+      expect(ev('prod-epr', { 'epr-de.product_packaging': 'third_party', 'epr-de.shipping_packaging': 'third_party' }).ask ?? []).not.toContain('reg_lucid');
+      expect(ev('prod-epr', { 'epr-de.product_packaging': 'german_supplier', 'epr-de.shipping_packaging': 'bought_complete_de' }).ask).toBeUndefined();
+    });
+
+    it('asks each duty on its own row', () => {
+      expect(ev('prod-epr', producer).ask).toEqual(['reg_lucid']);
+      const system = ev('prod-epr-system-participation', { ...producer, 'epr-de.packaging_types': 'shipping_distance' });
+      expect(system.ask).toEqual(['reg_system']);
+      // Eine Antwort zu LUCID sagt nichts ueber die Systembeteiligung.
+      expect(ev('prod-epr-system-participation', { ...producer, 'epr-de.packaging_types': 'shipping_distance', 'epr-de.reg_lucid': 'in_place' }).ask).toEqual(['reg_system']);
+    });
+
+    it('asks who should handle it only when something is in place', () => {
+      expect(ev('prod-epr', { ...producer, 'epr-de.reg_lucid': 'not_yet' }).ask).toBeUndefined();
+      expect(ev('prod-epr', { ...producer, 'epr-de.reg_lucid': 'not_sure' }).ask).toBeUndefined();
+      const have = ev('prod-epr', { ...producer, 'epr-de.reg_lucid': 'in_place' });
+      expect(have.ask).toEqual(['switch_lucid']);
+      expect(have.answered).toContain('reg_lucid');
+      expect(have.supports).toContain('epr_reg_in_place');
+    });
+
+    it('a planned change of provider changes neither the classification nor anything else', () => {
+      const before = ev('prod-epr', producer);
+      const after = ev('prod-epr', { ...producer, 'epr-de.reg_lucid': 'in_place', 'epr-de.switch_lucid': 'switch' });
+      expect(after.state).toBe(before.state);
+      expect(after.decides).toEqual(before.decides);
+      expect(after.supports).toContain('epr_reg_handover');
+      expect(after.ask).toBeUndefined();
+      expect(after.answered).toEqual(expect.arrayContaining(['reg_lucid', 'switch_lucid']));
+      expect(ev('prod-epr', { ...producer, 'epr-de.reg_lucid': 'in_place', 'epr-de.switch_lucid': 'keep' }).supports).not.toContain('epr_reg_handover');
+    });
+
+    it('the representative row asks once role and direct sales are established', () => {
+      const e = ev('prod-epr-authorized-representative', { ...producer, 'epr-de.direct_sales': 'direct' });
+      expect(e.ask).toEqual(['reg_representative']);
+    });
+  });
+
+});
+
+// ─── Beta-Feedback 11.12.2026: Relevanzfilter, Marktplatz, Gruendung ─────────
+describe('relevance filter, marketplace and planned formation (Beta feedback 11.12.2026)', () => {
+  const rows = (a: { country?: string; markets: string[]; details: Record<string, unknown> }) => {
+    const ph = countryPhases(a);
+    const phase: Record<string, 'current' | 'planned'> = {};
+    for (const c of [...ph.current, ...ph.planned]) phase[c] = ph.current.includes(c) ? 'current' : 'planned';
+    for (const c of ph.seat) phase[c] ??= 'current';
+    return generateRelevantSubdomains({
+      countries: Object.keys(phase) as never, focusDomains: Object.values(ComplianceDomain), facts: factsFromAnswers(a),
+      perCountry: { phase, factsFor: (cs) => factsFromAnswers(a, cs), row: answeredQuestions(a.details), seat: ph.seat },
+    });
+  };
+  const GOODS = ['prod-safety', 'prod-epr', 'prod-packaging-conformity', 'env-batteries-epr', 'env-weee-registration', 'env-reach-substances', 'log-eori', 'log-customs-classification', 'log-intrastat'];
+  const ids = (rs: ReturnType<typeof rows>) => new Set(rs.map((r) => r.id));
+
+  it.each([['digital'], ['services'], ['digital', 'services']])('offering %s only: no packaging, battery, WEEE or customs row', (...offering) => {
+    const got = ids(rows({ markets: ['DE'], details: { offering, customers: 'consumers', channels: ['own-site', 'marketplaces'] } }));
+    for (const id of GOODS) expect(got.has(id), id).toBe(false);
+    // Was nicht an Ware haengt, bleibt.
+    expect(got.has('tax-vat-registration')).toBe(true);
+  });
+
+  it('physical or mixed offering keeps the goods rows; an undecided offering keeps them open', () => {
+    for (const offering of [['physical'], ['physical', 'digital']]) {
+      const got = ids(rows({ markets: ['DE'], details: { offering, customers: 'consumers', channels: ['own-site'] } }));
+      expect(got.has('log-customs-classification'), offering.join()).toBe(true);
+      expect(got.has('prod-safety'), offering.join()).toBe(true);
+    }
+    const undecided = rows({ markets: ['DE'], details: { offering: ['digital', 'deciding'], customers: 'consumers', channels: ['own-site'] } });
+    const customs = undecided.find((r) => r.id === 'log-customs-classification')!;
+    expect(customs.evidence.state).toBe('open');
+    expect(customs.evidence.decides).toContain('physical_goods');
+  });
+
+  it('selling on marketplaces is not operating one', () => {
+    const seller = factsFromAnswers({ markets: ['DE'], details: { offering: ['digital'], channels: ['marketplaces'] } });
+    expect(seller.marketplace_operator).toBe(false);
+    // Der Marktplatzkanal allein macht keinen Warenfall.
+    expect(seller.physical_goods).toBe(false);
+    expect(factsFromAnswers({ markets: ['DE'], details: { channels: ['operating', 'own-site'] } }).marketplace_operator).toBe(true);
+    for (const channels of [[], ['own-site', 'deciding'], ['not-sure']]) {
+      expect(factsFromAnswers({ markets: ['DE'], details: { channels } }).marketplace_operator, channels.join()).toBeUndefined();
+    }
+  });
+
+  it('the operator row: open with its two named points for operators, absent for sellers', () => {
+    const of = (channels: string[], id: string) => rows({ markets: ['DE'], details: { offering: ['digital'], customers: 'businesses', channels } }).filter((r) => r.id === id);
+    expect(of(['marketplaces', 'own-site'], 'monitor-trader-traceability')).toHaveLength(0);
+    const operator = of(['operating'], 'monitor-trader-traceability');
+    expect(operator).toHaveLength(1);
+    // "Operating" allein genuegt nicht: offen sind der Vertragsabschluss mit
+    // Verbrauchern und die Ausnahme fuer Kleinst- und Kleinunternehmen.
+    expect([operator[0].evidence.state, operator[0].evidence.supports, operator[0].evidence.decides]).toEqual(['open', ['marketplace_operator', 'eu_market'], ['consumer_trader_contracts', 'small_platform_exception']]);
+    expect([operator[0].label, operator[0].source, operator[0].penalty]).toEqual(['Verify traders on your marketplace', 'Digital Services Act (EU) 2022/2065 Art. 30', undefined]);
+    // Solange der Vertriebsweg offen ist, bleibt auch der Betrieb offen.
+    expect(of(['deciding'], 'monitor-trader-traceability')[0].evidence.decides).toContain('marketplace_operator');
+    // Ausserhalb der EU entsteht daraus keine Zeile.
+    expect(rows({ markets: ['US'], details: { offering: ['digital'], channels: ['operating'] } }).some((r) => r.id === 'monitor-trader-traceability')).toBe(false);
+  });
+
+  it('the money-laundering row no longer hangs on running a marketplace', () => {
+    for (const channels of [['operating'], ['marketplaces'], ['deciding']]) {
+      expect(rows({ markets: ['DE'], details: { offering: ['digital'], channels } }).some((r) => r.id === 'monitor-kyb'), channels.join()).toBe(false);
+    }
+  });
+
+  describe('planned formation', () => {
+    const founder = { markets: [], details: { situation: 'starting', establishment: ['not-yet'], plannedEstablishment: ['DE'], offering: ['services'], customers: 'businesses', channels: ['direct'] } };
+    it('"Set up your company" is a planned step, not an open check', () => {
+      const reg = rows(founder).filter((r) => r.id === 'corp-registration');
+      expect(reg).toHaveLength(1);
+      const r = reg[0];
+      expect([r.label, r.labelKey, r.phase, r.markets]).toEqual(['Set up your company', 'corp-registration.formation', 'planned', ['DE']]);
+      expect(r.evidence).toEqual({ state: 'likely', supports: ['planned_formation'], decides: ['legal_form_and_place'] });
+      // Ort und Rechtsform sind offen: kein konkreter Schritt, also weder
+      // Quelle noch Frist noch Bussgeld.
+      expect([r.source, r.scope, r.penalty, r.appliesFrom, r.sourceUrl]).toEqual([undefined, undefined, undefined, undefined, undefined]);
+    });
+    it('one row for several formation countries; a country without a plan keeps the register row', () => {
+      const two = rows({ ...founder, details: { ...founder.details, plannedEstablishment: ['DE', 'US'] } }).filter((r) => r.id === 'corp-registration');
+      expect(two.map((r) => [r.labelKey, r.markets])).toEqual([['corp-registration.formation', ['DE', 'US']]]);
+      const established = rows({ markets: ['DE'], details: { establishment: ['DE'], offering: ['services'], customers: 'businesses', channels: ['direct'] } }).filter((r) => r.id === 'corp-registration');
+      expect(established).toHaveLength(1);
+      expect(established[0].labelKey).toBeUndefined();
+      expect(established[0].label).toBe('Commercial Register');
+    });
+  });
+});
+
+describe('storage drafts are evaluated only in the test view', () => {
+  const a = { country: 'US', markets: ['UK'], details: { offering: ['physical'], customers: 'consumers', channels: ['own-site'], establishment: ['US'], stock: ['UK'] } };
+  const checksOf = (r: ReturnType<typeof assessmentOf>) => r.storage.locations.flatMap((l) => l.checks ?? []);
+  it('in operation a draft yields no check', () => {
+    expect(checksOf(assessmentOf(a)).filter((c) => STORAGE_RULES.find((r) => r.id === c.rule_id)?.review.status !== 'released')).toEqual([]);
+    expect(checksOf(assessmentOf(a)).some((c) => c.draft)).toBe(false);
+  });
+  it('in the test view a draft yields checks, each marked as a draft', () => {
+    const drafts = checksOf(assessmentOf(a, STORAGE_RULES, { includeDrafts: true })).filter((c) => STORAGE_RULES.find((r) => r.id === c.rule_id)?.review.status !== 'released');
+    expect(drafts.length).toBeGreaterThan(0);
+    expect(drafts.every((c) => c.draft === true)).toBe(true);
+    expect(drafts.some((c) => c.rule_id === 'uk-eori-stock')).toBe(true);
+  });
+  it('a released rule is never marked as a draft, also in the test view', () => {
+    const released = checksOf(assessmentOf({ ...a, details: { ...a.details, stock: ['DE'] } }, STORAGE_RULES, { includeDrafts: true })).filter((c) => STORAGE_RULES.find((r) => r.id === c.rule_id)?.review.status === 'released');
+    expect(released.every((c) => !c.draft)).toBe(true);
+  });
+});
+
+// Befund der Fachpruefung (14.12.2026): Die Zeile zur Produktsicherheit wertete
+// ein ausdrueckliches "Nein" zur Verbrauchernutzung wie eine fehlende Antwort.
+describe('product safety follows the answer on consumer use', () => {
+  const b2b = { physical_goods: true, business_sales: true, eu_market: true } as const;
+  const ctx = (use?: 'yes' | 'no' | 'not_sure') => ({ ...answeredQuestions({ domainAnswers: use ? { RX_consumer: [use] } : {} }), euRow: true, markets: ['DE'] });
+
+  it('reads the targeted answer from the wizard', () => {
+    expect(ctx('no').consumerUse).toBe('no');
+    expect(ctx('not_sure').consumerUse).toBe('not_sure');
+    expect(ctx().consumerUse).toBeUndefined();
+    expect(answeredQuestions({ domainAnswers: { RX_consumer: ['maybe'] } }).consumerUse).toBeUndefined();
+  });
+  it('an explicit no is an answer: open, with the reason, and no repeated question', () => {
+    const e = evaluateEvidence('prod-safety', b2b, ctx('no'));
+    expect(e.state).toBe('open');
+    expect(e.supports).toContain('consumer_use_no');
+    expect(e.decides).not.toContain('consumer_use');
+    expect(e.decides).not.toContain('consumer_sales');
+  });
+  it('"not sure" is open and asks about consumer use, not about the buyer', () => {
+    const e = evaluateEvidence('prod-safety', b2b, ctx('not_sure'));
+    expect(e.state).toBe('open');
+    expect(e.decides).toContain('consumer_use');
+    expect(e.decides).not.toContain('consumer_sales');
+    expect(e.supports).not.toContain('consumer_use_no');
+  });
+  it('a yes carries the row like a consumer sale, and says which answer it was', () => {
+    const e = evaluateEvidence('prod-safety', b2b, ctx('yes'));
+    expect(e.state).toBe('confirmed');
+    expect(e.supports).toContain('consumer_use_yes');
+    expect(e.supports).not.toContain('consumer_sales');
+  });
+  it('without the targeted answer the open point is consumer use, the state as before', () => {
+    const e = evaluateEvidence('prod-safety', b2b, ctx());
+    expect(e.state).toBe('likely');
+    expect(e.decides).toContain('consumer_use');
+    expect(e.decides).not.toContain('consumer_sales');
+  });
+  it('selling to consumers outweighs a no on the follow-up question', () => {
+    const e = evaluateEvidence('prod-safety', { ...b2b, consumer_sales: true }, ctx('no'));
+    expect(e.state).toBe('confirmed');
+    expect(e.supports).toContain('consumer_sales');
+  });
+  it('other rows keep asking about the buyer', () => {
+    const e = evaluateEvidence('legal-consumer-terms', { online_sales: true }, ctx('no'));
+    expect(e.decides).toContain('consumer_sales');
+    expect(e.supports).not.toContain('consumer_use_no');
   });
 });

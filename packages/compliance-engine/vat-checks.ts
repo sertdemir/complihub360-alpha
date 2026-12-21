@@ -13,10 +13,10 @@ import { EU27 } from './eu.js';
 import type { RuleSource } from './storage-rules.js';
 import { storageOf, storageRuleAnswers } from './evidence.js';
 import {
-  IMPORT_RULES, IMPORT_FOLLOW_UPS, importChecks, importQuestions, released, routeOf, shipsFromOfStock, destinationAloneNoLongerLikely,
+  IMPORT_RULES, IMPORT_FOLLOW_UPS, importChecks, importQuestions, released, routeOf, evaluateImportRule, destinationAloneNoLongerLikely,
   type ImportRuleAnswers, type ShipsFrom,
 } from './import-rules.js';
-import { OSS_RULES, ossChecks, ossQuestions, dispatchFromEstablishmentOfStock, type OssRuleAnswers } from './oss-rules.js';
+import { OSS_RULES, ossChecks, ossQuestions, evaluateOssRule, dispatchFromEstablishmentOfStock, type OssRuleAnswers } from './oss-rules.js';
 
 type Answers = { markets?: unknown; country?: unknown; details?: unknown } | null | undefined;
 
@@ -37,15 +37,14 @@ function common(answers: Answers) {
     const v = oneOf(s.inputs[`${VAT_ROUTE}@${c}`], ['non_eu', 'eu_stock', 'both', 'not_sure'] as const);
     if (v) byMarket[c] = v;
   }
-  // Ein geplanter Markt: weder das heutige noch ein geplantes Lager sagt, wie
-  // er beliefert werden wird. Ohne eigene Antwort ist der Weg offen und wird
-  // je Zielmarkt gefragt (Beta-Feedback EPR, Punkt B3; Entscheidung der
-  // Mitgruenderin, 06.12.2026). Bis dahin unterstellte die Einfuhrregel
-  // Direktversand, sobald das heutige Lager ausserhalb der EU lag.
-  for (const c of s.plannedMarkets) {
-    if (EU27.has(c) && !s.currentMarkets.includes(c) && !(c in byMarket)) byMarket[c] = null;
-  }
-  return { s, stock, shipsFrom: shipsFromOfStock(stock), shipsFromByMarket: byMarket };
+  // Der Versandweg folgt NICHT aus dem Lagerort (Vorgabe der Mitgruenderin,
+  // 08.12.2026): Dass aller Bestand in der EU oder ausserhalb liegt, belegt
+  // den Weg eines Marktes nicht, etwa wenn ein Lieferant direkt an Kunden
+  // versendet. Ohne eigene Antwort je Markt ist der Weg offen und wird
+  // gefragt, fuer heutige Maerkte wie seit dem 06.12.2026 fuer geplante.
+  // Keine der bisherigen Wizard-Antworten belegt ihn eindeutig, deshalb gibt
+  // es keine Vorbelegung.
+  return { s, stock, shipsFrom: null as ShipsFrom, shipsFromByMarket: byMarket };
 }
 
 /** Die Wizard-Antworten in der Form, die Regel A lesen darf. */
@@ -129,6 +128,24 @@ export function vatQuestionsFor(answers: Answers, opts: { includeDrafts?: boolea
     }
   }
   return out;
+}
+
+/** Der Versandweg je Markt als Rueckfrage an der Risk-Map-Zeile (Vorgabe der
+ *  Mitgruenderin, 08.12.2026). `ask`: Maerkte, deren Weg fehlt und den eine
+ *  wirksame Regel braucht. `answered`: Maerkte mit gegebener Antwort, dort
+ *  korrigierbar. Liest keine wirksame Regel den Weg (alle Entwurf, keine
+ *  Testansicht, oder der Fall liegt ausserhalb der Regeln), bleibt beides
+ *  leer: Es wird nichts gefragt, was am Ergebnis nichts aendert. */
+export function vatRouteAsksFor(answers: Answers, opts: { includeDrafts?: boolean } = {}): { ask: string[]; answered: string[] } {
+  const live = (r: { review: { status: string } }) => released(r as never) || !!opts.includeDrafts;
+  const ia = importRuleAnswersOf(answers), oa = ossRuleAnswersOf(answers);
+  const eu = [...new Set([...ia.currentMarkets, ...ia.plannedMarkets].filter((c) => EU27.has(c)))];
+  const unsure = Object.fromEntries(eu.map((c) => [c, 'not_sure' as ShipsFrom]));
+  const read = (c: string) =>
+    IMPORT_RULES.filter(live).some((r) => evaluateImportRule(r, { ...ia, shipsFromByMarket: unsure }, [])?.countries.includes(c))
+    || OSS_RULES.filter(live).some((r) => evaluateOssRule(r, { ...oa, shipsFromByMarket: unsure })?.countries.includes(c));
+  const relevant = eu.filter(read);
+  return { ask: relevant.filter((c) => routeOf(ia, c) === null), answered: relevant.filter((c) => routeOf(ia, c) !== null) };
 }
 
 /** Eine Zeile fuer Risk Map und Export. Nie eine festgestellte Pflicht. */

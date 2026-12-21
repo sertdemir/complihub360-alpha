@@ -169,6 +169,23 @@ describe('Heute', () => {
         });
         expect(t.inbox.map((i) => i.kind)).toEqual(['applications', 'invoices_overdue']);
         expect(t.incomplete).toBe(true);
+        // P01: eingereichte Nachweise ohne Entscheidung stehen im Eingang und fuehren zur Pruef-Queue.
+        const withEvidence = computeSupply({
+            now: NOW, applications: [], providers: [{ provider_key: 'p', lifecycle_status: 'active', lifecycle_status_since: d(30) }], services: [], coverage: [], sessions90: [], evidence: [],
+            submittedEvidence: [
+                { id: 'alt', provider_key: 'p', evidence_type: 'tax_id', source: 'document', result: 'rejected', upload_confirmed: true, uploaded_at: d(20), received_at: d(20) },
+                { id: 'neu', provider_key: 'p', evidence_type: 'tax_id', source: 'document', result: 'received', upload_confirmed: true, uploaded_at: d(1), received_at: d(1) },
+            ],
+            fulfilledRequests: [],
+        });
+        expect(withEvidence.evidenceToReview).toEqual([expect.objectContaining({ id: 'neu', reason: 'resubmitted' })]);
+        const t2 = computeToday({
+            now: NOW, cockpit: null, finance, supply: withEvidence, demand, leads7: 0,
+            system: { current: null, history: null, watchers: null, errors7: null, schema: null, build: { env: null, commit: null }, missing: [] },
+        });
+        expect(t2.inbox.find((i) => i.kind === 'evidence_submitted')).toEqual({ kind: 'evidence_submitted', count: 1, detail: 'p', to: 'providers' });
+        // Ohne die Quelle ist die Liste unbekannt, nicht leer.
+        expect(supply.evidenceToReview).toBeNull();
         expect(t.pulse).toMatchObject({ leads7: 3, sessions7: 0, system: { ok: null } });
     });
 });

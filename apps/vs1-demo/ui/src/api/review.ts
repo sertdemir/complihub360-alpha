@@ -5,7 +5,7 @@ import type { Agreement, AnsweredRequest, ChecklistItem, CoverageStatus, Evidenc
 // Gegenstueck zu services/compliance-api/src/providerReview.ts. Alle Routen
 // unter /api/v1/admin/review/… — Admin-JWT oder Server-Key, sonst 403.
 
-export type QueueKind = 'application' | 'reverification' | 'change_request' | 'expiring_evidence';
+export type QueueKind = 'application' | 'reverification' | 'change_request' | 'expiring_evidence' | 'evidence_submitted';
 export type Risk = 'high' | 'medium' | 'low';
 
 export interface QueueRow {

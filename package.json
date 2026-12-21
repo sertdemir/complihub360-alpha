@@ -40,7 +40,8 @@
     "release:patch": "npm version patch",
     "release:minor": "npm version minor",
     "preversion": "npm run typecheck && npm run test",
-    "version": "node scripts/generate-changelog.js && git add CHANGELOG.md"
+    "version": "node scripts/generate-changelog.js && git add CHANGELOG.md",
+    "handbook:build": "node docs/handbook/build.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

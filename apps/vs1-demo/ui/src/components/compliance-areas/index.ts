@@ -12,6 +12,7 @@ export { MarketWeights } from './MarketWeights';
 export { MarketCalendar } from './MarketCalendar';
 export { MarketRelatedAreas } from './MarketRelatedAreas';
 export { AreaTimeline } from './AreaTimeline';
+export { ComplianceHero } from './ComplianceHero';
 export { CountrySelector } from './CountrySelector';
 export { HowOrchestrationWorks } from './HowOrchestrationWorks';
 export { KPIStrip } from './KPIStrip';

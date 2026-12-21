@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SiteFooter } from '../../components/home/SiteFooter';
@@ -36,12 +37,37 @@ export function LegalShell({ title, updated, children }: { title: string; update
   );
 }
 
+// Sprache des Fliesstexts, wenn sie von der Seitensprache abweicht. Auf /es und
+// /tr stehen Datenschutz, Impressum und Cookies unter uebersetzten Ueberschriften
+// noch auf Englisch (Uebersetzung wartet auf die Rechtspruefung, Audit 2026-12
+// L6). Ohne lang="en" lesen Screenreader den englischen Text mit spanischer bzw.
+// tuerkischer Aussprache (WCAG 3.1.2).
+const BodyLangContext = createContext<string | undefined>(undefined);
+
 export function Section({ heading, children }: { heading: string; children: React.ReactNode }) {
+  const bodyLang = useContext(BodyLangContext);
   return (
     <section>
       <h2 className="text-[17px] font-semibold text-fg">{heading}</h2>
-      <div className="mt-3 space-y-3 text-[14px] leading-relaxed text-fg-secondary">{children}</div>
+      <div lang={bodyLang} className="mt-3 space-y-3 text-[14px] leading-relaxed text-fg-secondary">{children}</div>
     </section>
+  );
+}
+
+// Englischer Fliesstext fuer jede Sprache ausser DE: auf /en nichts zu tun, auf
+// /es und /tr ein Hinweis oben und lang="en" an jedem Abschnittstext.
+function EnglishBody({ locale, children }: { locale?: string; children: React.ReactNode }) {
+  const { t } = useTranslation('legal');
+  const foreign = !!locale && locale !== 'en';
+  return (
+    <BodyLangContext.Provider value={foreign ? 'en' : undefined}>
+      {foreign && (
+        <p className="rounded-lg border border-stroke bg-surface px-4 py-3 text-[13px] leading-relaxed text-fg-secondary">
+          {t('englishOnly')}
+        </p>
+      )}
+      {children}
+    </BodyLangContext.Provider>
   );
 }
 
@@ -81,7 +107,10 @@ export function PrivacyPage() {
         <Section heading={t('privacy.headings.data')}>
           <p>
             <strong className="text-fg">Kontodaten:</strong> E-Mail-Adresse, Rolle (Nutzer/Provider), Länderkontext,
-            Einwilligungs-Status. <strong className="text-fg">Anfragedaten:</strong> Ihre strukturierten Wizard-Antworten und
+            Einwilligungs-Status; wenn Sie ein Passwort festlegen, speichert unser Anmeldedienst davon nur einen nicht
+            umkehrbaren Hashwert. <strong className="text-fg">Gast-Sitzungen:</strong> Speichern Sie ein Ergebnis, bevor Sie
+            sich registrieren, legen wir Ihre Wizard-Antworten unter einer zufälligen Kennung ab, ohne Name oder E-Mail;
+            registrieren Sie sich später, ordnen wir sie Ihrem Konto zu. <strong className="text-fg">Anfragedaten:</strong> Ihre strukturierten Wizard-Antworten und
             Nachrichten an Provider. <strong className="text-fg">Dokumente:</strong> Von Ihnen hochgeladene Inhalte werden vor
             der Speicherung automatisiert um personenbezogene Angaben bereinigt (Redaktions-Pipeline); gespeichert wird nur die
             bereinigte Fassung samt Redaktionsbericht. <strong className="text-fg">Protokolldaten:</strong> Sicherheits- und
@@ -93,6 +122,16 @@ export function PrivacyPage() {
             Vertragserfüllung und Vermittlung an Verified Provider (Art. 6 Abs. 1 lit. b DSGVO) · KI-gestützte Analyse Ihrer
             Dokumente ausschließlich nach ausdrücklicher Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, jederzeit widerruflich) ·
             Sicherheits-Protokollierung und Missbrauchsabwehr (Art. 6 Abs. 1 lit. f DSGVO).
+          </p>
+          <p>
+            Sie sind weder gesetzlich noch vertraglich verpflichtet, uns Daten bereitzustellen. Den Assistenten und die
+            Risk Map können Sie ohne Konto nutzen; ohne E-Mail-Adresse können wir aber kein Konto anlegen und keine Anfrage
+            an einen Provider weiterleiten.
+          </p>
+          <p>
+            Risk Map und Provider-Vorschläge berechnen wir automatisiert aus Ihren Angaben. Es sind Vorschläge: Ob und an wen
+            Sie eine Anfrage richten, entscheiden Sie selbst. Eine ausschließlich automatisierte Entscheidung mit rechtlicher
+            oder ähnlich erheblicher Wirkung für Sie im Sinne von Art. 22 DSGVO treffen wir nicht.
           </p>
         </Section>
         <Section heading={t('privacy.headings.ai')}>
@@ -145,6 +184,7 @@ export function PrivacyPage() {
 
   return (
     <LegalShell title={t('privacy.title')} updated={t('privacy.updated')}>
+      <EnglishBody locale={locale}>
       <DraftBanner />
       <Section heading={t('privacy.headings.controller')}>
         <p>
@@ -162,7 +202,10 @@ export function PrivacyPage() {
       <Section heading={t('privacy.headings.data')}>
         <p>
           <strong className="text-fg">Account data:</strong> e-mail address, role (user/provider), country context, consent
-          status. <strong className="text-fg">Request data:</strong> your structured wizard answers and messages to providers.{' '}
+          status; if you set a password, our sign-in service stores only a one-way hash of it.{' '}
+          <strong className="text-fg">Guest sessions:</strong> if you save a result before you register, we store your
+          wizard answers under a random identifier, without a name or e-mail address; if you register later, we link them
+          to your account. <strong className="text-fg">Request data:</strong> your structured wizard answers and messages to providers.{' '}
           <strong className="text-fg">Documents:</strong> uploaded content is automatically stripped of personal identifiers
           before storage (redaction pipeline); only the sanitized version and its redaction report are stored.{' '}
           <strong className="text-fg">Log data:</strong> security and audit events (e.g. request created, provider confirmed,
@@ -174,6 +217,16 @@ export function PrivacyPage() {
           Contract performance and matching with Verified Providers (Art. 6(1)(b) GDPR) · AI-assisted analysis of your documents
           only after explicit consent (Art. 6(1)(a) GDPR, revocable at any time) · security logging and abuse prevention
           (Art. 6(1)(f) GDPR).
+        </p>
+        <p>
+          You are under no statutory or contractual obligation to provide data to us. You can use the wizard and the Risk
+          Map without an account; without an e-mail address, however, we cannot create an account or pass a request on to a
+          provider.
+        </p>
+        <p>
+          We calculate the Risk Map and the provider suggestions automatically from your input. They are suggestions: whether
+          and to whom you send a request is your decision. We make no decision based solely on automated processing that has
+          legal or similarly significant effects on you within the meaning of Art. 22 GDPR.
         </p>
       </Section>
       <Section heading={t('privacy.headings.ai')}>
@@ -217,6 +270,7 @@ export function PrivacyPage() {
           <a href="mailto:dataprivacy@complihub360.com" className="text-fg-brand underline">dataprivacy@complihub360.com</a>.
         </p>
       </Section>
+      </EnglishBody>
     </LegalShell>
   );
 }
@@ -262,12 +316,10 @@ export function ImprintPage() {
           <p>Demet Kale, Anschrift wie oben.</p>
         </Section>
         <Section heading={t('imprint.headings.dispute')}>
+          {/* Kein Link zur OS-Plattform mehr: Die EU hat sie am 20.07.2025 eingestellt
+              (VO (EU) 2024/3228). Audit 2026-12, L10. */}
           <p>
-            Plattform der EU-Kommission zur Online-Streitbeilegung:{' '}
-            <a href="https://ec.europa.eu/consumers/odr/" className="text-fg-brand underline" target="_blank" rel="noreferrer">
-              ec.europa.eu/consumers/odr
-            </a>
-            . Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer
+            Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer
             Verbraucherschlichtungsstelle teilzunehmen.
           </p>
         </Section>
@@ -283,6 +335,7 @@ export function ImprintPage() {
 
   return (
     <LegalShell title={t('imprint.title')} updated={t('imprint.updated')}>
+      <EnglishBody locale={locale}>
       <DraftBanner />
       <Section heading={t('imprint.headings.provider')}>
         <p>
@@ -310,13 +363,12 @@ export function ImprintPage() {
           number.
         </p>
       </Section>
+      <Section heading={t('imprint.headings.responsible')}>
+        <p>Demet Kale, address as above.</p>
+      </Section>
       <Section heading={t('imprint.headings.dispute')}>
         <p>
-          EU Commission platform for online dispute resolution:{' '}
-          <a href="https://ec.europa.eu/consumers/odr/" className="text-fg-brand underline" target="_blank" rel="noreferrer">
-            ec.europa.eu/consumers/odr
-          </a>
-          . We are neither obliged nor willing to participate in dispute resolution proceedings before a consumer arbitration
+          We are neither obliged nor willing to participate in dispute resolution proceedings before a consumer arbitration
           board.
         </p>
       </Section>
@@ -326,6 +378,7 @@ export function ImprintPage() {
           Verified Providers under their own professional liability.
         </p>
       </Section>
+      </EnglishBody>
     </LegalShell>
   );
 }
@@ -509,8 +562,8 @@ const STORAGE_KEYS: ({ name: string; scope: 'local' | 'session' } & Record<Stora
   { name: 'sb-…-auth-token', scope: 'local',
     en: 'Your sign-in. Keeps you signed in and is sent with each request so we know it is you. Removed when you sign out.',
     de: 'Ihre Anmeldung. Hält Sie angemeldet und wird bei jeder Anfrage mitgeschickt, damit wir wissen, dass Sie es sind. Wird beim Abmelden entfernt.',
-    es: 'Su inicio de sesión. Le mantiene con la sesión iniciada y se envía con cada petición para que sepamos que es usted. Se elimina al cerrar sesión.',
-    tr: 'Girişiniz. Oturumunuzu açık tutar ve siz olduğunuzu bilmemiz için her istekle birlikte gönderilir. Çıkış yaptığınızda silinir.' },
+    es: 'Su inicio de sesión. Mantiene su sesión iniciada y se envía con cada solicitud para que sepamos que es usted. Se elimina al cerrar sesión.',
+    tr: 'Oturum bilginiz. Oturumunuzu açık tutar ve siz olduğunuzu bilmemiz için her istekle birlikte gönderilir. Çıkış yaptığınızda silinir.' },
   { name: 'sb-…-auth-token-code-verifier', scope: 'local',
     en: 'A one-time check value while you sign in with an e-mail link. Used once to complete the sign-in.',
     de: 'Ein einmaliger Prüfwert, während Sie sich per E-Mail-Link anmelden. Wird einmal verwendet, um die Anmeldung abzuschließen.',
@@ -519,7 +572,7 @@ const STORAGE_KEYS: ({ name: string; scope: 'local' | 'session' } & Record<Stora
   { name: 'ch360_logout_at', scope: 'local',
     en: 'When you last signed out, so other open tabs do not mistake it for an expired session. Only read for ten seconds.',
     de: 'Zeitpunkt Ihrer letzten Abmeldung, damit andere offene Tabs sie nicht für eine abgelaufene Sitzung halten. Wird nur zehn Sekunden lang ausgewertet.',
-    es: 'El momento en que cerró sesión por última vez, para que otras pestañas abiertas no lo confundan con una sesión caducada. Solo se tiene en cuenta durante diez segundos.',
+    es: 'El momento en que cerró sesión por última vez, para que otras pestañas abiertas no confundan ese cierre con una sesión caducada. Solo se tiene en cuenta durante diez segundos.',
     tr: 'En son ne zaman çıkış yaptığınız; böylece açık olan diğer sekmeler bunu süresi dolmuş bir oturum sanmaz. Yalnızca on saniye boyunca dikkate alınır.' },
   { name: 'ch360_return_to', scope: 'local',
     en: 'The page you were on when your session expired, so you return there after signing in. Deleted once used, ignored after one hour.',
@@ -529,8 +582,8 @@ const STORAGE_KEYS: ({ name: string; scope: 'local' | 'session' } & Record<Stora
   { name: 'ch360_session_expired', scope: 'session',
     en: 'A note that your session has expired, with your e-mail address, so the sign-in page can say so and fill in the address. Cleared when you close the tab.',
     de: 'Ein Hinweis, dass Ihre Sitzung abgelaufen ist, mit Ihrer E-Mail-Adresse, damit die Anmeldeseite das sagen und die Adresse vorbelegen kann. Wird beim Schließen des Tabs verworfen.',
-    es: 'Un aviso de que su sesión ha caducado, con su dirección de correo electrónico, para que la página de inicio de sesión pueda indicarlo y rellenar la dirección. Se borra al cerrar la pestaña.',
-    tr: 'Oturumunuzun süresinin dolduğuna dair, e-posta adresinizi de içeren bir not; böylece giriş sayfası bunu belirtebilir ve adresi doldurabilir. Sekmeyi kapattığınızda silinir.' },
+    es: 'Un aviso de que su sesión ha caducado, con su dirección de correo electrónico, para que la página de inicio de sesión pueda indicarlo y rellenar la dirección de antemano. Se borra al cerrar la pestaña.',
+    tr: 'Oturumunuzun süresinin dolduğuna dair, e-posta adresinizi de içeren bir not; böylece giriş sayfası bunu belirtebilir ve adresi önceden doldurabilir. Sekmeyi kapattığınızda silinir.' },
   // components/user/SetPasswordPrompt.tsx (Canvas-Wahl L3-A, 28.11.2026).
   { name: 'ch360_pw_prompt_later', scope: 'local',
     en: 'A note that you chose “Later” when asked to set a password, with your account ID and the time of that sign-in, so the window stays closed until your next sign-in.',
@@ -545,8 +598,8 @@ const STORAGE_KEYS: ({ name: string; scope: 'local' | 'session' } & Record<Stora
   { name: 'ch360_last_profile', scope: 'local',
     en: 'Your most recent wizard answers, so the Risk Map can be restored when you come back.',
     de: 'Ihre zuletzt im Assistenten gemachten Angaben, damit die Risk Map beim Wiederkommen erhalten bleibt.',
-    es: 'Sus respuestas más recientes en el asistente, para que la Risk Map pueda restaurarse cuando vuelva.',
-    tr: 'Sihirbazdaki en son yanıtlarınız; geri döndüğünüzde Risk Map yeniden yüklenebilsin diye.' },
+    es: 'Sus respuestas más recientes en el asistente, para que su Risk Map siga disponible cuando vuelva.',
+    tr: 'Sihirbazdaki en son yanıtlarınız; geri döndüğünüzde Risk Map\'iniz korunsun diye.' },
   { name: 'ch360_guest_key', scope: 'local',
     en: 'A random identifier that lets sessions be saved before you register. Not linked to a name or e-mail.',
     de: 'Eine Zufallskennung, mit der Sitzungen schon vor der Registrierung gespeichert werden. Ohne Bezug zu Name oder E-Mail.',
@@ -555,8 +608,8 @@ const STORAGE_KEYS: ({ name: string; scope: 'local' | 'session' } & Record<Stora
   { name: 'ch360_adopted_for', scope: 'local',
     en: 'Records that a guest session has already been transferred to your account, to avoid doing it twice.',
     de: 'Hält fest, dass eine Gast-Sitzung bereits Ihrem Konto zugeordnet wurde, damit das nicht doppelt geschieht.',
-    es: 'Registra que una sesión de invitado ya se ha transferido a su cuenta, para no hacerlo dos veces.',
-    tr: 'Bir misafir oturumunun hesabınıza zaten aktarıldığını kaydeder; böylece bu iki kez yapılmaz.' },
+    es: 'Registra que una sesión de invitado ya se ha transferido a su cuenta, para que no se transfiera dos veces.',
+    tr: 'Bir misafir oturumunun hesabınıza zaten aktarıldığını kaydeder; böylece aktarım iki kez yapılmaz.' },
   { name: 'ch360_keep_waiting', scope: 'local',
     en: 'Requests for which you chose “Keep Waiting”, so that reminder stays hidden. Only in this browser.',
     de: 'Anfragen, bei denen Sie „Weiter warten“ gewählt haben, damit dieser Hinweis ausgeblendet bleibt. Nur in diesem Browser.',
@@ -566,12 +619,12 @@ const STORAGE_KEYS: ({ name: string; scope: 'local' | 'session' } & Record<Stora
   { name: 'ch360_info_later', scope: 'local',
     en: 'Areas of a Risk Map for which you chose “Do This Later”, so that note stays folded into one line. Only in this browser.',
     de: 'Bereiche einer Risk Map, bei denen Sie „Später erledigen“ gewählt haben, damit dieser Hinweis auf eine Zeile eingeklappt bleibt. Nur in diesem Browser.',
-    es: 'Áreas de una Risk Map en las que eligió «Hacerlo más tarde», para que esa nota permanezca plegada en una línea. Solo en este navegador.',
+    es: 'Áreas de una Risk Map en las que eligió «Hacerlo más tarde», para que esa nota permanezca contraída en una sola línea. Solo en este navegador.',
     tr: 'Bir Risk Map içinde “Daha sonra yap” seçeneğini seçtiğiniz alanlar; böylece o not tek satıra katlanmış kalır. Yalnızca bu tarayıcıda.' },
   { name: 'ch360_booking_confirmed_<id>', scope: 'session',
     en: 'The confirmation of a booking you have just made, including your message, so the page survives a reload. Cleared when you close the tab.',
     de: 'Die Bestätigung einer gerade getätigten Buchung samt Ihrer Nachricht, damit die Seite ein Neuladen übersteht. Wird beim Schließen des Tabs verworfen.',
-    es: 'La confirmación de una reserva que acaba de hacer, incluido su mensaje, para que la página resista una recarga. Se borra al cerrar la pestaña.',
+    es: 'La confirmación de una reserva que acaba de hacer, incluido su mensaje, para que no se pierda al recargar la página. Se borra al cerrar la pestaña.',
     tr: 'Az önce aldığınız bir randevunun, mesajınızı da içeren onayı; böylece sayfa yeniden yüklendiğinde kaybolmaz. Sekmeyi kapattığınızda silinir.' },
   { name: 'ch360-theme', scope: 'local',
     en: 'Your light/dark mode choice.',
@@ -586,13 +639,13 @@ const STORAGE_KEYS: ({ name: string; scope: 'local' | 'session' } & Record<Stora
   { name: 'ch360_assistant', scope: 'local',
     en: 'Switch for the VAT assistant, set only if you open a link carrying that parameter.',
     de: 'Schalter für den USt-Assistenten, wird nur gesetzt, wenn Sie einen Link mit diesem Parameter öffnen.',
-    es: 'Interruptor del Asistente de IVA; solo se establece si abre un enlace que lleva ese parámetro.',
-    tr: 'KDV Asistanı için açma kapama ayarı; yalnızca bu parametreyi taşıyan bir bağlantıyı açarsanız yazılır.' },
+    es: 'Interruptor del Asistente de IVA; solo se establece si abre un enlace que contiene ese parámetro.',
+    tr: 'KDV Asistanı için açma/kapama anahtarı; yalnızca bu parametreyi içeren bir bağlantıyı açarsanız kaydedilir.' },
   { name: 'ch360_rule_preview', scope: 'local',
     en: 'Switch for a test view of checks that are not released yet. Set only on our test sites, and only if you open a link carrying that parameter.',
     de: 'Schalter für eine Testansicht noch nicht freigegebener Prüfpunkte. Wird nur auf unseren Testseiten gesetzt und nur, wenn Sie einen Link mit diesem Parameter öffnen.',
-    es: 'Interruptor de una vista de prueba de comprobaciones que aún no están aprobadas. Solo se establece en nuestros sitios de prueba, y solo si abre un enlace que lleva ese parámetro.',
-    tr: 'Henüz onaylanmamış kontrollerin test görünümü için açma kapama ayarı. Yalnızca test sitelerimizde ve yalnızca bu parametreyi taşıyan bir bağlantıyı açarsanız yazılır.' },
+    es: 'Interruptor de una vista de prueba de comprobaciones que aún no están aprobadas. Solo se establece en nuestros sitios de prueba, y solo si abre un enlace que contiene ese parámetro.',
+    tr: 'Henüz onaylanmamış kontrollerin test görünümü için açma/kapama anahtarı. Yalnızca test sitelerimizde ve yalnızca bu parametreyi içeren bir bağlantıyı açarsanız kaydedilir.' },
   { name: 'c360_nav_domains_open', scope: 'local',
     en: 'Whether the compliance areas in the side menu are expanded.',
     de: 'Ob die Compliance-Bereiche im Seitenmenü aufgeklappt sind.',
@@ -602,7 +655,7 @@ const STORAGE_KEYS: ({ name: string; scope: 'local' | 'session' } & Record<Stora
     en: 'When the page last reloaded itself after an update, so it never does so in a loop. Cleared when you close the tab.',
     de: 'Zeitpunkt, zu dem sich die Seite nach einem Update zuletzt selbst neu geladen hat, damit das nie in einer Schleife geschieht. Wird beim Schließen des Tabs verworfen.',
     es: 'El momento en que la página se recargó por sí sola por última vez tras una actualización, para que nunca lo haga en bucle. Se borra al cerrar la pestaña.',
-    tr: 'Sayfanın bir güncellemeden sonra kendini en son ne zaman yeniden yüklediği; böylece bunu asla döngü halinde yapmaz. Sekmeyi kapattığınızda silinir.' },
+    tr: 'Sayfanın bir güncellemeden sonra kendini en son ne zaman yeniden yüklediği; böylece bu hiçbir zaman döngüye girmez. Sekmeyi kapattığınızda silinir.' },
   { name: 'complihub360.compliance.country', scope: 'session',
     en: 'The country you selected on the compliance areas page. Cleared when you close the tab.',
     de: 'Das auf der Seite „Compliance-Bereiche" gewählte Land. Wird beim Schließen des Tabs verworfen.',
@@ -611,8 +664,8 @@ const STORAGE_KEYS: ({ name: string; scope: 'local' | 'session' } & Record<Stora
   { name: 'demo_is_logged_in, demo_user_role, demo_user_name', scope: 'local',
     en: 'Demo login state. Only written in demo mode, never in the production build. There, the role is sent along with requests.',
     de: 'Zustand des Demo-Logins. Wird nur im Demo-Modus geschrieben, nie im Produktivstand. Dort wird die Rolle bei Anfragen mitgeschickt.',
-    es: 'Estado del inicio de sesión de demostración. Solo se escribe en el modo demo, nunca en la versión de producción. Allí, el rol se envía junto con las peticiones.',
-    tr: 'Demo girişinin durumu. Yalnızca demo modunda yazılır, canlı sürümde asla yazılmaz. Orada rol, isteklerle birlikte gönderilir.' },
+    es: 'Estado del inicio de sesión de demostración. Solo se escribe en el modo demo, nunca en la versión de producción. En ese modo, el rol se envía junto con las solicitudes.',
+    tr: 'Demo girişinin durumu. Yalnızca demo modunda yazılır, canlı sürümde asla yazılmaz. Demo modunda rol, isteklerle birlikte gönderilir.' },
 ];
 
 // Unter sm steht jeder Eintrag als Block: Schluessel, Ablage, Zweck untereinander.
@@ -624,7 +677,8 @@ const STORAGE_KEYS: ({ name: string; scope: 'local' | 'session' } & Record<Stora
 function StorageTable({ lang }: { lang: StorageLang }) {
   const head = STORAGE_HEAD[lang];
   return (
-    <div className="sm:overflow-x-auto">
+    // lang: die Tabelle steht in der Sprache der Seite, auch wenn der Text drumherum englisch ist.
+    <div lang={lang} className="sm:overflow-x-auto">
       <table className="block w-full border-collapse text-left text-[13px] sm:table">
         <thead className="max-sm:sr-only">
           <tr className="border-b border-stroke-subtle text-fg-tertiary">
@@ -728,6 +782,7 @@ export function CookiePage() {
 
   return (
     <LegalShell title={t('cookies.title')} updated={t('cookies.updated')}>
+      <EnglishBody locale={locale}>
       <DraftBanner />
       <Section heading={t('cookies.headings.summary')}>
         <p>
@@ -791,6 +846,7 @@ export function CookiePage() {
           <a href="mailto:dataprivacy@complihub360.com" className="text-fg-brand underline">dataprivacy@complihub360.com</a>.
         </p>
       </Section>
+      </EnglishBody>
     </LegalShell>
   );
 }

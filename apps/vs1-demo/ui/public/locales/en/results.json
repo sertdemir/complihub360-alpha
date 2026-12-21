@@ -86,7 +86,39 @@
     "unlocked": "Matches saved",
     "unlockCta": "See my best matches with a free account",
     "match": "{{pct}} match",
-    "requestQuote": "Request quote"
+    "requestQuote": "Request quote",
+    "shown": "Showing {{shown}} of {{count}} Verified Providers. The others appear with a free account.",
+    "eyebrowArea_one": "{{count}} Verified Provider approved for the area",
+    "eyebrowArea_other": "{{count}} Verified Providers approved for the area",
+    "others_one": "{{count}} more Verified Provider is approved for the area. The service you asked for is not confirmed there.",
+    "others_other": "{{count}} more Verified Providers are approved for the area. The service you asked for is not confirmed there.",
+    "state": {
+      "none": {
+        "heading": "No Verified Provider has confirmed this service yet",
+        "message": "The Verified Providers below are approved for the area. None of them has confirmed the service you asked for, so we do not count them as matches. You can still ask them."
+      },
+      "unchecked": {
+        "heading": "We cannot check this service individually yet",
+        "message": "The Verified Providers below are approved for the area. Whether they take on the service you named is not confirmed with us, so we do not count them as matches. Clarify it in your first conversation."
+      },
+      "open": {
+        "heading": "Tell us what you need support with",
+        "message": "You have not named a specific service yet. Until you do, we show Verified Providers approved for the area, not matches.",
+        "cta": "Name the service"
+      },
+      "partial": {
+        "heading": "These Verified Providers cover part of your request",
+        "message": "Each card shows which country is confirmed and which remains open. No Verified Provider has confirmed everything you asked for yet."
+      }
+    },
+    "unlockCtaArea": "See these Verified Providers with a free account",
+    "eyebrowFull_one": "{{count}} full match",
+    "eyebrowFull_other": "{{count}} full matches",
+    "eyebrowPartial_one": "{{count}} partial match",
+    "eyebrowPartial_other": "{{count}} partial matches",
+    "testProfile": "Test profile (fictitious): {{name}}",
+    "shownMatches": "Showing {{shown}} of {{count}} matches.",
+    "optionLabel": "Option in this area: the service you asked for is not confirmed"
   },
   "cta": {
     "title": "Save this map. Keep your matches.",
@@ -314,7 +346,56 @@
     "marketMissing": "Does not cover your market",
     "areas": "{{matched}} of {{total}} of your areas",
     "how": "The percentage is market coverage plus how much of what you asked for this specialist actually does.",
-    "groupFit": "Fits your request"
+    "groupFit": "Fits your request",
+    "marketIn": "Approved: {{country}}",
+    "marketNotIn": "No approval: {{country}}",
+    "service": "{{area}}: {{service}}",
+    "cellAll": "In all of your markets",
+    "cellNone": "No approval on file in your markets",
+    "unverifiedTitle": "Not checked individually",
+    "unverifiedSub": "We do not yet hold a specific approved service for these. They count neither as covered nor as a gap. Whether this specialist takes them on is something to confirm in your call.",
+    "cellAreaOnly": "Approved for the area. This service is not confirmed individually.",
+    "partApproved": "Approved: {{markets}}.",
+    "partArea": "Approved for the area only, service not confirmed individually: {{markets}}.",
+    "partNone": "No approval on file: {{markets}}.",
+    "serviceNone": "No approval on file for this service.",
+    "confirmedCount": "{{n}} of {{total}} services confirmed",
+    "confirmedCountMarkets": "{{n}} of {{total}} services confirmed in all of your markets",
+    "confirmedCountOne": "{{n}} of 1 service confirmed",
+    "confirmedCountMarketsOne": "{{n}} of 1 service confirmed in all of your markets",
+    "unverifiedIn": "{{service}} ({{countries}})",
+    "unverifiedCountryOpen": "{{service}} (country still open)",
+    "unverifiedRoute": "{{service}} (route not checked)",
+    "uncheckedTitle": "Details not confirmed",
+    "uncheckedSub": "These professionals do not record these details with us, so we cannot check them. A confirmed service says nothing about them. Clarify this in your first conversation.",
+    "partlyCount_one": "{{count}} confirmed in part",
+    "partlyCount_other": "{{count}} confirmed in part",
+    "unverifiedRoutes": "{{service}}: {{routes}} (route not checked)",
+    "routeConfirmed": "{{route}}: confirmed.",
+    "routeNone": "{{route}}: no approval on file for this route.",
+    "detailsListedTitle": "On file from the provider for this service",
+    "detailsNotListedTitle": "Not on file from the provider",
+    "detailsNotListedSub": "This is not a refusal. The provider has not listed this detail for the service. Clarify it in the first conversation.",
+    "takeoverTitle": "Changing providers",
+    "takeoverYes": "The provider states that it takes over ongoing engagements from another provider.",
+    "takeoverNo": "The provider states that it does not take over ongoing engagements from another provider.",
+    "takeoverNotStated": "The provider has not said whether it takes over ongoing engagements from another provider. Clarify it in the first conversation.",
+    "takeoverSub": "The provider's own statement. It does not change the order of the results.",
+    "baseCount": "{{n}} of {{total}} base services confirmed",
+    "baseCountMarkets": "{{n}} of {{total}} base services confirmed in all of your markets",
+    "baseCountOne": "Base service confirmed",
+    "baseCountMarketsOne": "Base service confirmed in all of your markets",
+    "countNotListed": "Not on file: {{items}}",
+    "countUnchecked": "Not confirmed: {{items}}",
+    "direction": {
+      "export": "export: {{countries}}",
+      "import": "import: {{countries}}"
+    },
+    "directionOnly": {
+      "export": "export",
+      "import": "import"
+    },
+    "directionsNote": "You asked for {{directions}}. Providers record this service by country, not by direction, so the direction is not confirmed."
   },
   "snapshot": {
     "fallbackTitle": "Your Risk Map",
@@ -425,7 +506,8 @@
     "guestCaption": "With a free account. Name and contact appear after booking.",
     "matrixLabel": "Coverage by area and market",
     "legendCovered": "a verified match covers it",
-    "legendGap": "no match yet"
+    "legendGap": "no match yet",
+    "legendNotAsked": "not requested for this area"
   },
   "sharing": {
     "fields": {
@@ -480,7 +562,23 @@
       "packaging_shipping": "you add shipping packaging",
       "packaging_empty": "you make or sell empty packaging",
       "sales_packaging_filled": "you fill the sales packaging yourself",
-      "sales_packaging_also_shipping": "the same packaging is also used for shipping, so the 50% empty-space limit for shipping packaging does not apply to it (PPWR Art. 24(5))"
+      "sales_packaging_also_shipping": "the same packaging is also used for shipping, so the 50% empty-space limit for shipping packaging does not apply to it (PPWR Art. 24(5))",
+      "epr_producer_product": "you are the first to make the product packaging available in Germany",
+      "epr_producer_shipping": "you are the first to make the shipping packaging available in Germany",
+      "epr_not_producer": "according to your answers, another business first makes this packaging available in Germany, so you are not the producer for it. This applies only to the packaging you described",
+      "epr_system_shipping": "shipping packaging for distance selling is subject to system participation",
+      "epr_direct_sales": "you supply directly to end users in Germany",
+      "epr_via_reseller": "according to your answers, you supply through a business that resells the goods, not directly to end users in Germany",
+      "epr_product_not_producer": "for product packaging that a supplier in Germany already made available, you are not the producer",
+      "epr_system_service": "service packaging is subject to system participation. Still open is only whether your supplier has already registered the service packaging it delivered with a system",
+      "epr_micro_exception": "for your own-brand shipping packaging, the narrow exception for micro-enterprises applies, so the supplier holds the role for it. This is not a general exemption from packaging EPR",
+      "epr_reg_in_place": "you told us this is already in place for Germany",
+      "epr_reg_handover": "you want a different provider to take this over; until then it stays as it is",
+      "planned_formation": "you plan to set up a company here",
+      "consumer_trader_contracts": "consumers can conclude contracts with traders through your platform",
+      "aml_obliged": "your activity falls under anti-money-laundering law",
+      "consumer_use_yes": "the products are intended for consumers or likely to be used by them",
+      "consumer_use_no": "the products are not intended for consumers and not likely to be used by them"
     },
     "ask": {
       "consumer_sales": "whether you sell to consumers",
@@ -508,11 +606,23 @@
       "producer_role": "whether you are the producer legally responsible for this packaging in Germany",
       "system_participation": "whether this packaging is subject to system participation",
       "direct_end_user_sales": "whether you, as the producer, sell directly to end users in Germany without an establishment there",
-      "sales_packaging_filling": "whether you fill the sales packaging yourself or only add separate shipping packaging"
+      "sales_packaging_filling": "whether you fill the sales packaging yourself or only add separate shipping packaging",
+      "producer_role_third_party": "what the fulfillment provider, marketplace or supplier actually takes over, and who first makes the packaged goods available in Germany",
+      "packaging_classification": "how this packaging is classified in the ZSVR catalog of packaging subject to system participation",
+      "shipping_same_packaging": "whether your two answers on the shipping packaging describe the same packaging",
+      "micro_enterprise_status": "whether your business counts as a micro-enterprise under the EU definition",
+      "supplier_member_state": "whether the supplier of your own-brand shipping packaging is based in the same EU member state as your business",
+      "legal_form_and_place": "the legal form and the place where the company will be registered",
+      "consumer_trader_contracts": "whether consumers can conclude contracts with traders through your platform",
+      "small_platform_exception": "whether the exception for micro and small enterprises applies to your platform",
+      "aml_obliged": "whether your activity falls under anti-money-laundering law",
+      "us_state_programs": "Which US states do you sell packaged goods into? Whether a packaging program applies to your business depends on the state, the packaging, your role and possible exceptions",
+      "consumer_use": "whether the products are intended for consumers or likely to be used by them"
     },
     "factPlanned": {
       "eu_market": "you plan to sell into the EU"
-    }
+    },
+    "answered": "Your answer:"
   },
   "hint": {
     "message_one": "It settles {{count}} obligation whose relevance is still open. Takes a few seconds.",
@@ -526,7 +636,13 @@
   },
   "areaHint": {
     "later_one": "{{area}}: whether {{count}} obligation applies is still open.",
-    "later_other": "{{area}}: whether {{count}} obligations apply is still open."
+    "later_other": "{{area}}: whether {{count}} obligations apply is still open.",
+    "serviceTitle": "Tell us which support you need",
+    "service_one": "{{count}} question about the support you are looking for in this area is still open.",
+    "service_other": "{{count}} questions about the support you are looking for in this area are still open.",
+    "serviceNote": "Your answers describe your request. They do not change which obligations are shown.",
+    "serviceLater_one": "{{area}}: {{count}} question about the support you need is still open.",
+    "serviceLater_other": "{{area}}: {{count}} questions about the support you need are still open."
   },
   "outside": {
     "title": "Verified Providers in {{market}} for other areas",
@@ -635,6 +751,15 @@
     "open": {
       "title": "Whether it applies is open",
       "sub": "Worth checking. Nothing in your answers shows yet that these apply."
+    },
+    "chosen": {
+      "title": "What you chose",
+      "sub": "The areas you chose: first what applies today, then what to have in place before a planned start."
+    },
+    "fromAnswers": {
+      "title": "What follows from your answers",
+      "sub": "You did not choose an area. These steps follow from what you told us: first what applies today, then what to have in place before a planned start.",
+      "currentSub": "What applies to what you do today, according to your answers."
     }
   },
   "classification": {
@@ -651,5 +776,335 @@
     "clarify": "Still to clarify:"
   },
   "earliest": "{{date}} at the earliest",
-  "priorityUnclear": "To clarify first"
+  "priorityUnclear": "To clarify first",
+  "rowAsk": {
+    "multi": "Select all that apply.",
+    "save": "Save answer",
+    "saving": "Saving…",
+    "error": "That could not be saved. Please try again.",
+    "q": {
+      "product_packaging": {
+        "title": "How do you source and pack the goods you sell in Germany?",
+        "help": "This is about the packaging the product is sold in.",
+        "opt": {
+          "own_packaging": "We pack the goods in our own sales packaging and are the first to make them available in Germany",
+          "imported": "We bring packaged goods into Germany from abroad and are the first to make them available there",
+          "direct_from_abroad": "We deliver packaged goods from abroad directly to end users in Germany",
+          "german_supplier": "We buy goods already packaged from a supplier in Germany and resell them unchanged",
+          "third_party": "A fulfillment provider, marketplace or supplier handles one of these steps",
+          "not_sure": "Not sure"
+        },
+        "short": "Product packaging"
+      },
+      "shipping_packaging": {
+        "title": "Where does your separate shipping packaging come from?",
+        "help": "This is about the box or mailer you add for shipping, not the product packaging.",
+        "opt": {
+          "own_made": "We assemble it ourselves from components",
+          "own_brand": "We buy it complete, made or printed under our own brand",
+          "direct_from_abroad": "We use it to ship from abroad directly to end users in Germany",
+          "bought_complete_de": "We buy it complete and unbranded from a supplier in Germany and use it unchanged",
+          "third_party": "A fulfillment provider, marketplace or supplier provides or adds it",
+          "not_sure": "Not sure"
+        },
+        "short": "Shipping packaging"
+      },
+      "packaging_types": {
+        "title": "Which types of packaging do you use for Germany?",
+        "help": "The type decides whether packaging has to take part in a recycling system.",
+        "opt": {
+          "sales": "Product or sales packaging",
+          "outer": "Outer packaging that bundles several sales units",
+          "shipping_distance": "Shipping packaging for online or distance selling",
+          "transport_other": "Other transport packaging",
+          "service": "Service packaging filled at the point of sale",
+          "not_sure": "Not sure"
+        },
+        "short": "Packaging types"
+      },
+      "direct_sales": {
+        "title": "Do you supply these packaged goods directly to end users in Germany, or through a business that resells them?",
+        "help": "End users can also be businesses that use the goods themselves.",
+        "opt": {
+          "direct": "Directly to end users",
+          "reseller": "Through a business that resells them",
+          "both": "Both",
+          "not_sure": "Not sure"
+        },
+        "short": "Supply"
+      },
+      "shipping_same": {
+        "title": "Do these two answers describe the same shipping packaging or different ones?",
+        "help": "You chose both “complete and unbranded” and “under our own brand”.",
+        "short": "Same or different",
+        "opt": {
+          "same": "The same packaging",
+          "different": "Different packaging",
+          "not_sure": "Not sure"
+        }
+      },
+      "micro_enterprise": {
+        "title": "Does your business count as a micro-enterprise under the EU definition?",
+        "help": "Fewer than 10 annual work units and no more than €2 million in annual turnover or balance sheet total. Depending on the structure of your business, figures of partner enterprises and linked enterprises must also be taken into account.",
+        "short": "Micro-enterprise",
+        "opt": {
+          "yes": "Yes",
+          "no": "No",
+          "not_sure": "Not sure"
+        }
+      },
+      "supplier_same_state": {
+        "title": "Is the supplier of this packaging based in the same EU member state as your business?",
+        "help": "What counts is where the supplier is based, not where goods are stored or shipped from. Two businesses in the same non-EU country do not meet this condition.",
+        "short": "Supplier location",
+        "opt": {
+          "yes": "Yes",
+          "no": "No",
+          "not_sure": "Not sure"
+        }
+      },
+      "reg_lucid": {
+        "title": "Are you already registered in the LUCID packaging register?",
+        "help": "We ask so that this step is shown as already arranged, not as something to set up. Your answer does not change whether the obligation applies.",
+        "short": "LUCID registration",
+        "opt": {
+          "in_place": "Yes, we are registered",
+          "not_yet": "Not yet",
+          "not_sure": "Not sure"
+        }
+      },
+      "switch_lucid": {
+        "title": "Should the LUCID registration stay with whoever handles it today?",
+        "help": "Only if you want someone else to take this over do we treat it as something to arrange. A planned change does not mark the step as done.",
+        "short": "Handling",
+        "opt": {
+          "keep": "It stays as it is",
+          "switch": "A different provider should take this over",
+          "not_decided": "Not decided yet"
+        }
+      },
+      "reg_system": {
+        "title": "Do you already have a contract with a dual system for Germany?",
+        "help": "We ask so that this step is shown as already arranged, not as something to set up. Your answer does not change whether the obligation applies.",
+        "short": "System participation",
+        "opt": {
+          "in_place": "Yes, a contract is in place",
+          "not_yet": "Not yet",
+          "not_sure": "Not sure"
+        }
+      },
+      "switch_system": {
+        "title": "Should the system participation stay with whoever handles it today?",
+        "help": "Only if you want someone else to take this over do we treat it as something to arrange. A planned change does not mark the step as done.",
+        "short": "Handling",
+        "opt": {
+          "keep": "It stays as it is",
+          "switch": "A different provider should take this over",
+          "not_decided": "Not decided yet"
+        }
+      },
+      "reg_representative": {
+        "title": "Have you already appointed an authorized representative for Germany?",
+        "help": "We ask so that this step is shown as already arranged, not as something to set up. Your answer does not change whether the obligation applies.",
+        "short": "Authorized representative",
+        "opt": {
+          "in_place": "Yes, one is appointed",
+          "not_yet": "Not yet",
+          "not_sure": "Not sure"
+        }
+      },
+      "switch_representative": {
+        "title": "Should the authorized representative stay the same?",
+        "help": "Only if you want someone else to take this over do we treat it as something to arrange. A planned change does not mark the step as done.",
+        "short": "Handling",
+        "opt": {
+          "keep": "It stays as it is",
+          "switch": "A different provider should take this over",
+          "not_decided": "Not decided yet"
+        }
+      },
+      "ships_from": {
+        "title": "How are orders for consumers in {{country}} shipped?",
+        "help": "We mean the actual shipping route, not the stock location alone. If a supplier ships directly to your customers, for example, that route counts.",
+        "short": "Shipping route {{country}}",
+        "opt": {
+          "eu_stock": "From stock inside the EU",
+          "non_eu": "Directly from a non-EU country",
+          "both": "Both",
+          "not_sure": "Not sure"
+        }
+      }
+    },
+    "change": "Change"
+  },
+  "inPlace": {
+    "chip": "Already in place",
+    "stated": "Already in place, according to your answer.",
+    "remains": {
+      "lucid": "No new registration is needed. Update your details when something changes.",
+      "system": "Looked at separately: whether the participation covers the relevant packaging and period, and the volume reports.",
+      "representative": "No new appointment is needed for this."
+    },
+    "handover": {
+      "representative": "Planned: a different provider should take this over. A booking or a signature alone does not complete the change; the confirmation of the Central Agency Packaging Register (ZSVR) remains decisive.",
+      "other": "Planned: a different provider should take this over. Until then it stays as it is."
+    },
+    "penaltyLabel": "For context, not a current warning:",
+    "penaltySource": "Source: {{source}}"
+  },
+  "route": {
+    "title": "Confirm the shipping route",
+    "sub": "The shipping route decides which VAT checks we show for a market. While it is open, nothing has been settled on that yet.",
+    "confirm": "Confirm the shipping route for {{country}}",
+    "stillOpen": "The shipping route for {{country}} is still open"
+  },
+  "support": {
+    "title": "Support you asked for",
+    "sub": "As you stated in your answers. Whether an obligation applies is not decided by these answers.",
+    "open": "Not sure: {{question}}",
+    "edit": "Edit",
+    "editFor": "Edit answers for {{area}}"
+  },
+  "addArea": {
+    "title": "Add an area to your selection",
+    "sub": "These areas are outside what you chose. If you would like support with one, add it to your selection and answer its questions. This is optional; whether an obligation applies does not depend on it.",
+    "add": "Add {{area}}",
+    "fromAnswers": {
+      "title": "Look at another area",
+      "sub": "You did not choose an area, so we list only what your answers point to. If another area could concern you, add it and answer its questions. This is optional; whether an obligation applies does not depend on it."
+    }
+  },
+  "status": {
+    "hints": "What points to it:",
+    "missing": "Still missing:",
+    "openQuestion": "Open question:",
+    "next": "Next step:",
+    "nextRow": "Answer the question right at this row.",
+    "nextAnswers": "Add this detail to your answers. We then re-assess the row.",
+    "nextHint": "We do not ask for this detail yet. The linked official pages are the starting point for clarifying it state by state."
+  },
+  "stateSources": "Examples of official state pages (not a complete list):",
+  "rowRole": {
+    "label": "How you deal with these products",
+    "change": "Change",
+    "ask": "Tell us how you deal with these products",
+    "note": "Your answer describes what you do. On its own, it does not decide whether this registration applies to you."
+  },
+  "freeText": {
+    "service": {
+      "vat_returns": "VAT returns",
+      "vat_registration": "VAT registration",
+      "sales_tax": "sales tax",
+      "payroll_taxes": "payroll taxes",
+      "business_income_tax": "business income tax",
+      "vat_close": "closing a VAT registration"
+    },
+    "serviceChip": {
+      "vat_returns": "VAT returns",
+      "vat_registration": "VAT registration",
+      "sales_tax": "Sales tax",
+      "payroll_taxes": "Payroll taxes",
+      "business_income_tax": "Business income tax",
+      "vat_close": "Close VAT registration"
+    },
+    "body": {
+      "takeoverIn": "Another firm may be able to take over your {{service}} in {{country}}. It depends on your filing situation and where the handover stands.",
+      "takeover": "Another firm may be able to take over your {{service}}. It depends on your filing situation and where the handover stands.",
+      "serviceIn": "Support with {{service}} in {{country}} depends on your business and your filing situation.",
+      "service": "Support with {{service}} depends on your business, the countries involved and your filing situation.",
+      "area": "Your question sounds like {{area}}. What applies depends on your markets and your business model.",
+      "topicIn": "Your question is about {{topic}} in {{country}}. What applies to you there depends on details of your business and products, which the next questions cover.",
+      "topic": "Your question is about {{topic}}. What applies depends on the countries involved and details of your business.",
+      "areaIn": "Your question sounds like {{area}} in {{country}}. What applies to you there depends on your business and what exactly you need."
+    },
+    "next": {
+      "serviceIn": "Answer a few questions so we can look for Verified Providers who handle {{service}} in {{country}}.",
+      "service": "Answer a few questions so we can look for Verified Providers who handle {{service}}.",
+      "area": "Answer a few questions so we can show what applies to you and look for Verified Providers in this area.",
+      "areaIn": "Answer a few questions so we can show what applies to you in {{country}} and look for Verified Providers in this area."
+    },
+    "limit": "A first orientation from the words of your question, not an assessment of your case. It does not say whether a provider is available or will take on your case.",
+    "understood": "What we understood",
+    "context": {
+      "changing_providers": "Changing providers"
+    },
+    "ctaService": "Find help with my {{service}}",
+    "ctaArea": "Find help with {{area}}",
+    "edit": "Edit my question",
+    "askedTitle": "What you asked",
+    "askedQuestion": "Your question",
+    "askedAnswer": "Our first orientation",
+    "askedNote": "The Risk Map below is based on the answers you confirmed, not on the wording of your question.",
+    "topic": {
+      "battery_registration": "registering batteries",
+      "weee_registration": "registering electrical and electronic equipment",
+      "environmental_claim": "environmental claims in advertising",
+      "safety_data_sheets": "safety data sheets",
+      "chemical_registration": "registering chemicals under REACH",
+      "substance_restrictions": "possible restrictions on substances or ingredients",
+      "product_ingredients": "ingredients in your product",
+      "freight": "freight",
+      "customs_clearance": "customs clearance",
+      "data_transfer": "transferring personal data to other countries"
+    },
+    "topicChip": {
+      "battery_registration": "Battery registration",
+      "weee_registration": "WEEE registration",
+      "environmental_claim": "Environmental claims",
+      "safety_data_sheets": "Safety data sheets",
+      "chemical_registration": "REACH registration",
+      "substance_restrictions": "Substance restrictions",
+      "product_ingredients": "Product ingredients",
+      "freight": "Freight",
+      "customs_clearance": "Customs clearance",
+      "data_transfer": "International data transfers"
+    },
+    "source": {
+      "eyIntro": "The EY Worldwide VAT, GST and Sales Tax Guide (edition 03/2026) states for {{country}}:",
+      "eyCitation": "Source: EY Worldwide VAT, GST and Sales Tax Guide 03/2026, chapter {{country}}, p. {{page}}.",
+      "eyValueNote": "Values as quoted in the guide (English).",
+      "cardCitation": "Source:",
+      "missing": "Still needed to place your case: {{missing}}.",
+      "noSource": "We have not yet stored a verified source for this. The guided assessment asks for the details that are still missing.",
+      "fact": {
+        "registration_threshold_established": "Registration threshold (established businesses)",
+        "registration_threshold_nonestablished": "Registration threshold (non-established businesses)",
+        "return_periods": "Return periods",
+        "filing_deadline": "Filing deadline",
+        "economic_nexus_threshold": "Economic nexus threshold",
+        "states_with_sales_tax": "States with sales tax"
+      },
+      "eyMissing": {
+        "vat_registration": "whether you are established in {{country}} and which sales you make there",
+        "vat_returns": "your turnover in {{country}}, because it determines the return period",
+        "vat_registration_known": "which taxable sales you make in {{country}} and from when"
+      },
+      "preview": {
+        "title": "Test view: source selection",
+        "draft": "Draft card, not published",
+        "ey": "EY table ({{country}}, p. {{page}}): {{keys}}",
+        "registry": "Authority registry: card {{id}} ({{authority}}, country {{country}}, checked {{checked}})",
+        "none": "No source",
+        "langNote": "Card text available in German and English only until approval.",
+        "step": {
+          "ey_match": "EY table has a matching entry",
+          "ey_no_fact_for_service": "EY guide has no entry for this concern",
+          "ey_country_missing": "No EY chapter in the table for this country",
+          "ey_no_rows": "EY query returned no matching row",
+          "ey_unavailable": "EY table not reachable (also on a second attempt)",
+          "tax_not_specific": "Tax & VAT without a specific concern",
+          "no_country": "No country recognized",
+          "registry_match": "Fallback to the authority registry",
+          "registry_none": "No card for this topic and country",
+          "registry_direct": "Directly from the authority registry",
+          "us_state_missing": "US sales tax without a state: ask for the state first",
+          "us_state_no_source": "State named, no verified source yet"
+        }
+      },
+      "valueNone": "no threshold: according to the guide, registration does not depend on a minimum turnover",
+      "valueNoneSmall": "no threshold: according to the guide, registration does not depend on a minimum turnover; for small businesses, the guide refers to the small-business exemption",
+      "askState": "The economic nexus threshold for US sales tax is set by each state. In which state do you sell? The guided assessment asks for this, and we will not show a general figure until then.",
+      "stateNoSource": "The economic nexus threshold for US sales tax is set by each state. We have not yet stored a verified source for this state. The guided assessment asks for the details that are still missing."
+    }
+  }
 }

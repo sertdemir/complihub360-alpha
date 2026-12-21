@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'http';
+import { detailPatchFrom } from './serviceDetails.js';
 import { createHash } from 'node:crypto';
 import { structuredLog } from '@complihub360/types';
 import { supabaseApi } from './supabase.js';
@@ -531,6 +532,14 @@ function servicePatchFrom(d: any): Record<string, unknown> {
     return p;
 }
 
+/** Eine Angabe, die fuer den Bereich nicht vorgesehen ist, wird benannt und
+ *  abgelehnt — nicht still verworfen. `true`, wenn geantwortet wurde. */
+function rejectDetails(res: ServerResponse, correlationId: string, rejected: Array<{ field: string; value: string }>): boolean {
+    if (!rejected.length) return false;
+    json(res, 422, { errorCode: 'SERVICE_DETAIL_INVALID', message: 'A service detail is not available for this service', rejected, correlationId });
+    return true;
+}
+
 /**
  * Das Kategorie-Kontingent (Spec B): Essential eine Hauptkategorie, Growth
  * bis fuenf, Global alle. Gemessen an den Bereichen der nicht stillgelegten
@@ -578,6 +587,11 @@ async function createService(req: IncomingMessage, res: ServerResponse, correlat
     }
     const patch = servicePatchFrom(d);
     {
+        const details = detailPatchFrom(areaCodeOf(code), d);
+        if (rejectDetails(res, correlationId, details.rejected)) return;
+        Object.assign(patch, details.patch);
+    }
+    {
         const own = (await supabaseApi.select('providers', { provider_key: providerKey }, { limit: 1 })) as any[];
         if (rejectIdentity(res, correlationId, scanFields(serviceTexts(patch), identityCtx(own[0])))) return;
     }
@@ -607,6 +621,11 @@ async function patchService(req: IncomingMessage, res: ServerResponse, correlati
         json(res, 422, { errorCode: 'SERVICE_CODE_FIXED', message: 'Retire this service and add a new one to change its category', correlationId }); return;
     }
     const patch = servicePatchFrom(d);
+    {
+        const details = detailPatchFrom(areaCodeOf(s.service_code), d);
+        if (rejectDetails(res, correlationId, details.rejected)) return;
+        Object.assign(patch, details.patch);
+    }
     if (!Object.keys(patch).length) { json(res, 400, { errorCode: 'VALIDATION_ERROR', message: 'No valid service fields', correlationId }); return; }
     {
         const own = (await supabaseApi.select('providers', { provider_key: providerKey }, { limit: 1 })) as any[];
@@ -665,12 +684,18 @@ async function putCoverage(req: IncomingMessage, res: ServerResponse, correlatio
     const s = await ownService(providerKey, serviceId);
     if (!s) { json(res, 404, { errorCode: 'NOT_FOUND', message: 'Service not found', correlationId }); return; }
     if (s.status === 'retired') { json(res, 409, { errorCode: 'SERVICE_RETIRED', message: 'A retired service has no markets', correlationId }); return; }
-    const wanted: Array<{ country_code: string; jurisdiction_code: string | null }> = [];
+    // `takes_over_engagements` (Anbieterwechsel, 18.12.2026): freiwillige
+    // Angabe je Land, true/false/null. Fehlt der Schluessel (auch bei einem
+    // blossen Laendercode), bleibt die gespeicherte Angabe unberuehrt.
+    const wanted: Array<{ country_code: string; jurisdiction_code: string | null; takeover?: boolean | null }> = [];
     for (const raw of Array.isArray(d.countries) ? d.countries : []) {
         const cc = typeof raw === 'string' ? raw : raw?.country_code;
         const jur = typeof raw === 'object' && raw ? str(raw.jurisdiction_code, 20) || null : null;
         if (!isCountry(cc)) { json(res, 400, { errorCode: 'VALIDATION_ERROR', field: 'country_code', message: `country_code must be ISO-2 upper case: ${String(cc)}`, correlationId }); return; }
-        if (!wanted.some((w) => w.country_code === cc && w.jurisdiction_code === jur)) wanted.push({ country_code: cc, jurisdiction_code: jur });
+        const hasTakeover = typeof raw === 'object' && raw !== null && 'takes_over_engagements' in raw;
+        const tv = hasTakeover ? raw.takes_over_engagements : undefined;
+        if (hasTakeover && tv !== null && typeof tv !== 'boolean') { json(res, 400, { errorCode: 'VALIDATION_ERROR', field: 'takes_over_engagements', message: 'takes_over_engagements must be true, false or null', correlationId }); return; }
+        if (!wanted.some((w) => w.country_code === cc && w.jurisdiction_code === jur)) wanted.push({ country_code: cc, jurisdiction_code: jur, ...(hasTakeover ? { takeover: tv as boolean | null } : {}) });
     }
     const current = (await supabaseApi.select('provider_service_coverage', { service_id: serviceId }, { limit: 200 })) as any[];
     const key = (c: { country_code: string; jurisdiction_code: string | null }) => `${c.country_code}/${c.jurisdiction_code ?? ''}`;
@@ -678,9 +703,19 @@ async function putCoverage(req: IncomingMessage, res: ServerResponse, correlatio
     const now = new Date().toISOString();
     const added: string[] = []; const removed: string[] = []; const withdrawn: string[] = [];
 
+    const takeoverSet: string[] = [];
     for (const w of wanted) {
-        if (have.has(key(w))) continue;
-        await supabaseApi.insert('provider_service_coverage', { service_id: serviceId, country_code: w.country_code, jurisdiction_code: w.jurisdiction_code, status: 'pending' });
+        const existing = have.get(key(w));
+        if (existing) {
+            // Eine Selbstauskunft ohne Pruefschritt: sie aendert weder den
+            // Status der Freigabe noch die Reihenfolge in der Suche.
+            if (w.takeover !== undefined && (existing.takes_over_engagements ?? null) !== w.takeover) {
+                await supabaseApi.update('provider_service_coverage', { id: existing.id }, { takes_over_engagements: w.takeover, updated_at: now });
+                takeoverSet.push(`${key(w)}=${w.takeover}`);
+            }
+            continue;
+        }
+        await supabaseApi.insert('provider_service_coverage', { service_id: serviceId, country_code: w.country_code, jurisdiction_code: w.jurisdiction_code, status: 'pending', ...(w.takeover !== undefined ? { takes_over_engagements: w.takeover } : {}) });
         added.push(key(w));
     }
     for (const c of current) {
@@ -697,6 +732,9 @@ async function putCoverage(req: IncomingMessage, res: ServerResponse, correlatio
     }
     if (added.length || removed.length || withdrawn.length) {
         await reviewLog({ providerKey, subject: 'coverage', subjectId: serviceId, action: 'countries_set', to: wanted.map(key).join(','), reason: withdrawn.length ? `withdrawn: ${withdrawn.join(',')}` : null, actorId: caller.userId, actorKind: 'provider' });
+    }
+    if (takeoverSet.length) {
+        await reviewLog({ providerKey, subject: 'coverage', subjectId: serviceId, action: 'takeover_set', to: takeoverSet.join(','), actorId: caller.userId, actorKind: 'provider' });
     }
     const after = (await supabaseApi.select('provider_service_coverage', { service_id: serviceId }, { order: 'country_code.asc', limit: 200 })) as any[];
     json(res, 200, { ok: true, coverage: after, added, removed, withdrawn, correlationId });

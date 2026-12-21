@@ -8,8 +8,9 @@ import type { CountryCode } from './types';
 interface CountrySelectorProps {
   value: CountryCode;
   onChange: (next: CountryCode) => void;
-  /** Compact variant for the sticky area switcher. */
-  size?: 'md' | 'sm';
+  /** Compact variant for the sticky area switcher; inline = label left of the
+   *  picker, no hint (the /compliance hero "Schaufenster", 2026-12-09). */
+  size?: 'md' | 'sm' | 'inline';
 }
 
 // ─── Market picker ───────────────────────────────────────────────────────────
@@ -58,6 +59,20 @@ export function CountrySelector({ value, onChange, size = 'md' }: CountrySelecto
       aria-labelledby={compact ? 'country-select-compact-label' : undefined}
     />
   );
+
+  if (size === 'inline') {
+    return (
+      <div className="flex items-center gap-3">
+        <label
+          htmlFor="country-select"
+          className="shrink-0 font-sans text-caption font-semibold uppercase tracking-wider text-fg-tertiary"
+        >
+          {t('compliance.country.label', 'Your primary market')}
+        </label>
+        <div className="w-[220px]">{select}</div>
+      </div>
+    );
+  }
 
   if (compact) {
     return (

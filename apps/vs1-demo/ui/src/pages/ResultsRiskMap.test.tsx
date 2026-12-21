@@ -142,7 +142,9 @@ describe('ResultsRiskMap grouping', () => {
     // Section counts render next to the titles.
     const head = (key: string) => within(screen.getByTestId(`section-${key}`)).getByRole('button', { name: new RegExp(`sections\\.${key}\\.title`) });
     expect(within(head('radar')).getByText('2')).toBeInTheDocument();
-    expect(within(head('current')).getByText('1')).toBeInTheDocument();
+    // "Current actions" ist seit dem Redesign ein Block in "What you chose",
+    // keine eigene aufklappbare Card: die Anzahl steht an seiner Ueberschrift.
+    expect(within(within(screen.getByTestId('section-current')).getByRole('heading', { level: 3 }).parentElement as HTMLElement).getByText('1')).toBeInTheDocument();
 
     // Inside the horizon the row counts down; beyond it the date stands alone,
     // because "applies in 1200 days" is not something anyone can act on.
@@ -187,15 +189,18 @@ describe('ResultsRiskMap provider teaser', () => {
     expect(screen.queryByText('partners.unlockCta')).not.toBeInTheDocument();
   });
 
-  it('shows the real count and the real match percentages', async () => {
+  // Seit 10.12.2026 steht kein Prozentwert mehr auf der Flaeche: er mischt
+  // Marktabdeckung und bestaetigten Anteil und las sich als bestaetigter Anteil.
+  it('shows the real count and no match percentage', async () => {
     runSearch.mockResolvedValue({ providers: [prov('a', 87), prov('b', 60)], laws: [law({ id: 'vat', title: 'VAT return' })] });
     renderPage();
 
-    expect(await screen.findByText('partners.eyebrow#2')).toBeInTheDocument();
+    expect(await screen.findByText(/partners\.eyebrow#2$/)).toBeInTheDocument();
     const cards = screen.getAllByTestId('teaser-card');
     expect(cards).toHaveLength(2);
-    expect(within(cards[0]).getByText('partners.match@87%')).toBeInTheDocument();
-    expect(within(cards[1]).getByText('partners.match@60%')).toBeInTheDocument();
+    expect(screen.queryByTestId('teaser-shown')).not.toBeInTheDocument();
+    expect(within(cards[0]).queryByText(/partners\.match/)).not.toBeInTheDocument();
+    expect(within(cards[1]).queryByText(/87|60/)).not.toBeInTheDocument();
     expect(screen.queryByText('partners.none')).not.toBeInTheDocument();
   });
 
@@ -206,8 +211,52 @@ describe('ResultsRiskMap provider teaser', () => {
     });
     renderPage();
 
-    expect(await screen.findByText('partners.eyebrow#5')).toBeInTheDocument();
+    expect(await screen.findByText(/partners\.eyebrow#5$/)).toBeInTheDocument();
     expect(screen.getAllByTestId('teaser-card')).toHaveLength(3);
+    // Die Differenz zwischen Zaehlung und Karten steht ausdruecklich da.
+    expect(screen.getByTestId('teaser-shown')).toBeInTheDocument();
+  });
+
+  // Beta-Befund 12.12.2026: "2 Verified Providers matched" ueber zwei Karten
+  // mit "0 of 1 service confirmed". Gezaehlt wird nur, wer bestaetigt hat.
+  it('counts only providers with a confirmed service as matches', async () => {
+    const basis = (markets: string[]) => ({ country: 'DE', country_covered: true, domains_requested: ['tax-vat'], domains_matched: ['tax-vat'], markets_requested: ['DE'], markets_covered: ['DE'], items: [{ kind: 'service' as const, area: 'tax-vat', card: 'T01', option: 'tax_registration', markets }], unverified: [] });
+    runSearch.mockResolvedValue({
+      providers: [{ ...prov('a', 100), match_basis: basis(['DE']) }, { ...prov('b', 60), match_basis: basis([]) }, { ...prov('c', 60), match_basis: basis([]) }],
+      laws: [law({ id: 'vat', title: 'VAT return' })],
+    });
+    renderPage();
+    expect(await screen.findByText(/partners\.eyebrowFull#1$/)).toBeInTheDocument();
+    expect(screen.getByTestId('match-head')).toHaveAttribute('data-state', 'confirmed');
+    expect(screen.getByTestId('match-head-options')).toHaveTextContent('partners.others#2');
+  });
+
+  it('shows full and partial matches separately', async () => {
+    const basis = (markets: string[]) => ({ country: 'DE', country_covered: true, domains_requested: ['tax-vat'], domains_matched: ['tax-vat'], markets_requested: ['DE', 'FR'], markets_covered: ['DE'], items: [{ kind: 'service' as const, area: 'tax-vat', card: 'T01', option: 'tax_registration', markets }], unverified: [] });
+    runSearch.mockResolvedValue({
+      providers: [{ ...prov('a', 100), match_basis: basis(['DE', 'FR']) }, { ...prov('b', 60), match_basis: basis(['DE']) }, { ...prov('c', 60), match_basis: basis(['FR']) }],
+      laws: [law({ id: 'vat', title: 'VAT return' })],
+    });
+    renderPage();
+    expect(await screen.findByText(/partners\.eyebrowFull#1 · .*partners\.eyebrowPartial#2$/)).toBeInTheDocument();
+  });
+
+  it('names no match when nobody confirmed the requested service', async () => {
+    const basis = { country: 'DE', country_covered: true, domains_requested: ['tax-vat'], domains_matched: ['tax-vat'], markets_requested: ['DE'], markets_covered: ['DE'], items: [{ kind: 'service' as const, area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: [] }], unverified: [] };
+    runSearch.mockResolvedValue({ providers: [{ ...prov('a', 60), match_basis: basis }, { ...prov('b', 60), match_basis: basis }], laws: [law({ id: 'vat', title: 'VAT return' })] });
+    renderPage();
+    expect(await screen.findByText(/partners\.eyebrowArea#2$/)).toBeInTheDocument();
+    expect(screen.getByTestId('match-head')).toHaveAttribute('data-state', 'none');
+    expect(screen.queryByText(/partners\.eyebrow#/)).not.toBeInTheDocument();
+  });
+
+  it('asks for the service first when none is named ("Not sure")', async () => {
+    const basis = { country: 'GB', country_covered: true, domains_requested: ['marketing-seo'], domains_matched: ['marketing-seo'], markets_requested: ['GB'], markets_covered: ['GB'], items: [{ kind: 'area' as const, area: 'marketing-seo', markets: ['GB'] }], unverified: [] };
+    runSearch.mockResolvedValue({ providers: [{ ...prov('a', 60), match_basis: basis }, { ...prov('b', 60), match_basis: basis }], laws: [law({ id: 'vat', title: 'VAT return' })] });
+    renderPage();
+    expect(await screen.findByText(/partners\.state\.open\.heading$/)).toBeInTheDocument();
+    expect(screen.getByTestId('match-head')).toHaveAttribute('data-state', 'open');
+    expect(screen.getByRole('button', { name: /partners\.state\.open\.cta/ })).toBeInTheDocument();
   });
 
   it('claims nothing when the engine did not answer — the fixture is not a match', async () => {
@@ -979,6 +1028,46 @@ describe('ResultsRiskMap header subtitle', () => {
       expect(pdf.stats.map((x) => x.value)).toEqual(['2', '0', '0']);
     });
 
+    // Redesign 12.12.2026: die angemeldete Ansicht und das PDF fuehren
+    // dieselbe Ordnung und dieselbe Einordnung in Worten wie die Gastansicht.
+    it('groups the selection in one card and says in words what points to a row, what is missing and what is open', async () => {
+      auth.isLoggedIn = true;
+      fetchSessions.mockResolvedValue([session]);
+      runSearch.mockResolvedValue({ providers: [], market_phase: { US: 'current' }, laws: [
+        law({ id: 'likely', title: 'Likely row', due: inDays(10), domain: 'TAX', focus: true, state: 'likely', evidence: { supports: ['consumer_sales'], decides: ['physical_goods'] } }),
+        law({ id: 'open', title: 'Open row', due: inDays(20), domain: 'TAX', focus: true, state: 'open', evidence: { supports: [], decides: ['online_sales'] } }),
+      ] });
+      renderPage('/en/results?session=s1');
+      const chosen = await screen.findByTestId('snapshot-section-chosen');
+      expect(chosen).toHaveTextContent('sections.chosen.title');
+      expect(within(chosen).getByTestId('snapshot-section-current')).toHaveTextContent('Likely row');
+      const likely = screen.getByText('Likely row').closest('[data-testid="snapshot-row"]') as HTMLElement;
+      expect(within(likely).getByTestId('snapshot-hints')).toHaveTextContent('status.hints consumer_sales.');
+      expect(within(likely).getByTestId('snapshot-open')).toHaveTextContent('status.missing physical_goods.');
+      expect(within(likely).getByTestId('snapshot-next')).toHaveTextContent('status.next status.nextAnswers');
+      // Ob die Pflicht greift, ist offen: der Abschnitt ist zugeklappt, die
+      // Zeile nennt die Frage und fuehrt keine Frist.
+      const openCard = screen.getByTestId('snapshot-section-open');
+      expect(within(openCard).queryByText('Open row')).not.toBeInTheDocument();
+      fireEvent.click(within(openCard).getByRole('button', { expanded: false }));
+      const open = within(openCard).getByText('Open row').closest('[data-testid="snapshot-row"]') as HTMLElement;
+      expect(within(open).getByTestId('snapshot-open')).toHaveTextContent('status.openQuestion online_sales.');
+      expect(within(open).getByTestId('snapshot-due')).toHaveTextContent('—');
+      fireEvent.click(screen.getByRole('button', { name: 'snapshot.exportPdf' }));
+      await waitFor(() => expect(generateRiskMapPdf).toHaveBeenCalled());
+      const sections = vi.mocked(generateRiskMapPdf).mock.calls.at(-1)![0].sections!;
+      expect(sections.map((sec) => [sec.group, sec.title])).toEqual([
+        ['sections.chosen.title', 'sections.current.title'],
+        [undefined, 'sections.open.title'],
+      ]);
+      expect(sections[0].rows[0].statusLines).toEqual([
+        'status.hints consumer_sales.',
+        'status.missing physical_goods.',
+        'status.next status.nextAnswers',
+      ]);
+      expect(sections[1].rows[0]).toMatchObject({ due: '—', dueSub: '', statusLines: ['status.openQuestion online_sales.', 'status.next status.nextAnswers'] });
+    });
+
     // Negativkontrolle: Direktversand ohne deutschen Bestand → keine Lagerpruefung.
     it('shows no storage check when the engine returns none', async () => {
       auth.isLoggedIn = true;
@@ -1320,18 +1409,21 @@ describe('ResultsRiskMap · More information needed per area (5A)', () => {
   beforeEach(() => localStorage.clear());
 
   it('a guest sees one state per area that a wizard question settles — not for settled areas', async () => {
-    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['product-compliance', 'tax-vat', 'data-privacy'] }));
+    // Die Fachfragen der Bereiche sind beantwortet — sonst stuende dort zuerst ihr Hinweis.
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['product-compliance', 'tax-vat', 'data-privacy'], details: { domainAnswers: { R01: ['not_sure'], T01: ['not_sure'], D01: ['not_sure'] } } }));
     runSearch.mockResolvedValue({ providers: [], laws: [physical, vat, settled] });
     renderPage();
     expect(await screen.findByText('Product safety')).toBeInTheDocument();
     expect(screen.getAllByText('common:states.moreInfoNeeded.heading')).toHaveLength(2);
-    expect(screen.getByText('userws:domain.productCompliance')).toBeInTheDocument();
-    expect(screen.getByText('userws:domain.taxVat')).toBeInTheDocument();
-    expect(screen.queryByText('userws:domain.dataPrivacy')).not.toBeInTheDocument();
+    // Die Bereichsnamen stehen auch im Block "gewuenschte Unterstuetzung" — gezaehlt wird im Hinweis.
+    const hints = within(screen.getByTestId('area-info-needed'));
+    expect(hints.getByText('userws:domain.productCompliance')).toBeInTheDocument();
+    expect(hints.getByText('userws:domain.taxVat')).toBeInTheDocument();
+    expect(hints.queryByText('userws:domain.dataPrivacy')).not.toBeInTheDocument();
   });
 
   it('"Do This Later" folds the area to one line that keeps the way to the question', async () => {
-    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['product-compliance'] }));
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['product-compliance'], details: { domainAnswers: { R01: ['not_sure'], T01: ['not_sure'], D01: ['not_sure'] } } }));
     runSearch.mockResolvedValue({ providers: [], laws: [physical] });
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: 'common:states.actions.doThisLater' }));
@@ -1340,19 +1432,114 @@ describe('ResultsRiskMap · More information needed per area (5A)', () => {
     expect(screen.getByRole('button', { name: 'common:states.actions.answerQuestions' })).toBeInTheDocument();
   });
 
-  // Angemeldete sehen die Sitzungsansicht (SessionSnapshot); dort fuehrt
-  // "Edit answers" zu den Antworten, ein Hinweis steht dort nicht.
-  it('the signed-in snapshot shows no area state', async () => {
+  // Fachfragen (Question Bank, Build 1): Ist in einem gewaehlten Bereich die
+  // Leistungsfrage offen, fuehrt "Answer Questions" zu IHR — nicht zu einer
+  // allgemeinen Frage — und die Copy verspricht keine genauere Pruefung.
+  it('an area whose service question is open asks for it first and opens that question', async () => {
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['legal-advisory', 'tax-vat'], details: { domainAnswers: { T01: ['not_sure'] } } }));
+    runSearch.mockResolvedValue({ providers: [], laws: [vat] });
+    const Probe = () => { const l = useLocation(); return <p data-testid="probe">{l.pathname + l.search}</p>; };
+    render(
+      <MemoryRouter initialEntries={['/en/results']}>
+        <Routes>
+          <Route path="/en/results" element={<ResultsRiskMap />} />
+          <Route path="/en/wizard" element={<Probe />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('areaHint.serviceTitle')).toBeInTheDocument();
+    expect(screen.getByText('areaHint.service#1')).toBeInTheDocument();
+    expect(screen.getByText('areaHint.serviceNote')).toBeInTheDocument();
+    // Tax: Fachfrage beantwortet → dort steht wieder der Hinweis zur allgemeinen Frage.
+    expect(screen.getAllByText('common:states.moreInfoNeeded.heading')).toHaveLength(1);
+    fireEvent.click(screen.getAllByRole('button', { name: 'common:states.actions.answerQuestions' })[0]);
+    expect(await screen.findByTestId('probe')).toHaveTextContent('/en/wizard?refine=1&step=q_J01');
+  });
+
+  it('offers to add an area outside the selection, and only on the user\'s click', async () => {
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['tax-vat'], details: { domainAnswers: { T01: ['not_sure'] } } }));
+    runSearch.mockResolvedValue({ providers: [], laws: [
+      law({ id: 'vat', title: 'VAT return', due: inDays(10), domain: 'TAX', focus: true }),
+      law({ id: 'data-privacy', title: 'Privacy', due: inDays(20), domain: 'DATA', focus: false }),
+    ] });
+    const Probe = () => { const l = useLocation(); return <p data-testid="probe">{l.pathname + l.search}</p>; };
+    render(
+      <MemoryRouter initialEntries={['/en/results']}>
+        <Routes>
+          <Route path="/en/results" element={<ResultsRiskMap />} />
+          <Route path="/en/wizard" element={<Probe />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    const block = within(await screen.findByTestId('add-areas'));
+    // Nur der Bereich ausserhalb der Auswahl, nicht der gewaehlte.
+    expect(block.getAllByRole('button')).toHaveLength(1);
+    fireEvent.click(block.getByRole('button'));
+    expect(await screen.findByTestId('probe')).toHaveTextContent('/en/wizard?refine=1&add=data-privacy');
+  });
+
+  // "I'm not sure what I need": kein Bereich gewaehlt. Die Karte nennt die
+  // Antworten als Grundlage und bietet genau die Bereiche an, aus denen der
+  // Server allgemeine Zeilen weggelassen hat.
+  it('without a chosen area: titles the card after the answers and offers the held-back areas', async () => {
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: [], details: { helpIdentify: true } }));
+    runSearch.mockResolvedValue({
+      providers: [],
+      laws: [law({ id: 'vat', title: 'VAT return', due: inDays(10), domain: 'TAX', focus: true })],
+      laws_basis: 'answers', laws_held_back: 2,
+      laws_held_back_in: [{ id: 'data-privacy', domain: 'DATA' }, { id: 'data-dsar', domain: 'DATA' }],
+    });
+    renderPage();
+    const chosen = await screen.findByTestId('section-chosen');
+    expect(chosen).toHaveTextContent('sections.fromAnswers.title');
+    expect(chosen).not.toHaveTextContent('sections.chosen.title');
+    const block = screen.getByTestId('add-areas');
+    expect(block).toHaveAttribute('data-basis', 'answers');
+    expect(block).toHaveTextContent('addArea.fromAnswers.title');
+    // Zwei weggelassene Zeilen desselben Bereichs: ein Knopf.
+    expect(within(block).getAllByRole('button')).toHaveLength(1);
+  });
+
+  it('with chosen areas the response without a basis reads as "what you chose"', async () => {
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['tax-vat'], details: {} }));
+    runSearch.mockResolvedValue({ providers: [], laws: [law({ id: 'vat', title: 'VAT return', due: inDays(10), domain: 'TAX', focus: true })] });
+    renderPage();
+    expect(await screen.findByTestId('section-chosen')).toHaveTextContent('sections.chosen.title');
+  });
+
+  it('shows no "add an area" block when every area with rows is chosen', async () => {
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['tax-vat'], details: { domainAnswers: { T01: ['not_sure'] } } }));
+    runSearch.mockResolvedValue({ providers: [], laws: [law({ id: 'vat', title: 'VAT return', due: inDays(10), domain: 'TAX', focus: true })] });
+    renderPage();
+    await screen.findByTestId('requested-support');
+    expect(screen.queryByTestId('add-areas')).not.toBeInTheDocument();
+  });
+
+  it('shows the support the user asked for as their own statement, with "Not sure" kept open', async () => {
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ country: 'DE', markets: ['DE'], categories: ['tax-vat'], details: { domainAnswers: { T01: ['returns_and_ongoing_support'], T02: ['@DE'], T03: ['vat_gst'], TX_schemes: ['none_of_these'], T05: ['not_sure'] } } }));
+    runSearch.mockResolvedValue({ providers: [], laws: [settled] });
+    renderPage();
+    const block = await screen.findByTestId('requested-support');
+    expect(within(block).getByText('home:wizard.cards.q_T01_returns_and_ongoing_support.title')).toBeInTheDocument();
+    expect(within(block).getByText('home:wizard.cards.q_T03_vat_gst.title')).toBeInTheDocument();
+    expect(within(block).getByText(/^support\.open/)).toBeInTheDocument();
+    expect(screen.queryByText('areaHint.serviceTitle')).not.toBeInTheDocument();
+  });
+
+  // Angemeldete sehen die Sitzungsansicht (SessionSnapshot). Seit 10.12.2026
+  // stehen die offenen Fachfragen und die gewuenschte Unterstuetzung auch dort.
+  it('the signed-in snapshot shows open service questions and the requested support', async () => {
     auth.isLoggedIn = true;
     fetchSessions.mockResolvedValue([{
-      id: 's1', country: 'DE', markets: ['DE'], categories: ['product-compliance'], label: 'Germany',
-      answers: null, status: 'active', risk_summary: null,
+      id: 's1', country: 'DE', markets: ['DE'], categories: ['tax-vat', 'legal-advisory'], label: 'Germany',
+      answers: { details: { domainAnswers: { T01: ['review_and_advice'] } } }, status: 'active', risk_summary: null,
       created_at: '2026-09-01T00:00:00Z', updated_at: '2026-09-01T00:00:00Z',
     }]);
-    runSearch.mockResolvedValue({ providers: [], laws: [physical] });
+    runSearch.mockResolvedValue({ providers: [], laws: [settled] });
     renderPage('/en/results?session=s1');
-    expect(await screen.findByText('Product safety')).toBeInTheDocument();
-    expect(screen.queryByText('common:states.moreInfoNeeded.heading')).not.toBeInTheDocument();
+    expect(await screen.findAllByText('areaHint.serviceTitle')).toHaveLength(2);
+    const block = screen.getByTestId('requested-support');
+    expect(within(block).getByText('home:wizard.cards.q_T01_review_and_advice.title')).toBeInTheDocument();
   });
 });
 
@@ -1372,5 +1559,26 @@ describe('ResultsRiskMap bookings', () => {
     runSearch.mockResolvedValue({ providers: [], laws: [] });
     renderPage();
     await waitFor(() => expect(loadBookingsByKey).toHaveBeenCalled());
+  });
+});
+
+// ─── "What you asked" (Fachpruefung, 18.12.2026) ─────────────────────────────
+describe('ResultsRiskMap · What you asked', () => {
+  afterEach(() => localStorage.removeItem('ch360_last_profile'));
+  const base = { country: 'DE', markets: ['DE'], categories: ['tax-vat'] };
+  it('Gast-Map zeigt Frage und Orientierung, wenn der Einstieg ueber den Freitext kam', async () => {
+    const question = 'Our accountant stopped doing our Dutch VAT returns. Can someone take over?';
+    localStorage.setItem('ch360_last_profile', JSON.stringify({ ...base, freeText: { question, intent: { area: 'tax-vat', countries: ['NL'], service: { key: 'vat_returns', answers: { T01: ['returns_and_ongoing_support'], T03: ['vat_gst'] }, countryCard: 'T02' }, context: ['changing_providers'] } } }));
+    runSearch.mockResolvedValue({ providers: [], laws: [law({ id: 'vat', title: 'VAT return' })] });
+    renderPage();
+    expect(await screen.findByTestId('what-you-asked')).toBeInTheDocument();
+    expect(screen.getByTestId('what-you-asked-question')).toHaveTextContent(question);
+  });
+  it('direkter Wizard-Einstieg ohne Freitext: kein Abschnitt', async () => {
+    localStorage.setItem('ch360_last_profile', JSON.stringify(base));
+    runSearch.mockResolvedValue({ providers: [], laws: [law({ id: 'vat', title: 'VAT return' })] });
+    renderPage();
+    await screen.findByText('VAT return');
+    expect(screen.queryByTestId('what-you-asked')).not.toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
 import { isKnownCountry } from './country-profile.js';
 import { EU27 } from './eu.js';
+import { eprDeAnswersOf, evaluateEprDe, eprDeQuestionsFor, eprDeAnsweredFor, eprDeRegistrationQuestions, EPR_DE_DUTY_OF_TEMPLATE, type EprDeAnswers, type EprDeQuestionKey } from './epr-de.js';
 import { STORAGE_RULES, evaluateStorageRule, storageQuestions, type StorageCheck, type StorageQuestion, type StorageRule, type StorageRuleAnswers } from './storage-rules.js';
 
 // ─── Evidence: worauf eine Pflicht in der Risk Map beruht (Wizard-Audit F1) ───
@@ -35,12 +36,17 @@ export type Fact =
   | 'batteries'           // Batterien, einzeln oder in Geraeten
   | 'health_claims'       // Werbeaussagen zu Gesundheit
   | 'marketplace_operator'// betreibt selbst einen Marktplatz
+  | 'consumer_trader_contracts' // Verbraucher koennen ueber die Plattform Fernabsatzvertraege mit Haendlern schliessen
+  | 'aml_obliged'         // die Taetigkeit faellt unter das Geldwaescherecht (z. B. § 2 GwG)
   | 'established_in_market'; // Unternehmen sitzt in einem der Zielmaerkte
 
 /** Die eine Angabe, die eine "likely"-Pflicht noch entscheidet. Schluessel,
  *  keine Texte: die Oberflaeche fuehrt die Fragen in ihren Sprachdateien. */
 export type DecidingQuestion =
   | 'establishment'
+  // Sind die Produkte fuer Verbraucher bestimmt oder werden sie
+  // voraussichtlich von ihnen genutzt? Nicht: wer kauft.
+  | 'consumer_use'
   | 'packaging_role'
   | 'tracking'
   | 'data_location'
@@ -53,6 +59,11 @@ export type DecidingQuestion =
   /** Sitz bzw. Verpackungs-Taetigkeit sind beantwortet; offen ist, was das
    *  Recht des Marktes daraus macht. Keine Wizard-Frage. */
   | 'establishment_assessment'
+  /** Geplante Gruendung: Ort und Rechtsform bestimmen den konkreten Schritt. */
+  | 'legal_form_and_place'
+  /** Marktplatzbetreiber: greift die Ausnahme fuer Kleinst- und
+   *  Kleinunternehmen (DSA Art. 29)? */
+  | 'small_platform_exception'
   | 'packaging_assessment'
   /** Deutsche Verpackungs-EPR und PPWR Art. 24 Abs. 4 (Klarstellung der
    *  Mitgruenderin, 06.12.2026): die eine Angabe, die genau diese Pflicht
@@ -60,7 +71,19 @@ export type DecidingQuestion =
   | 'producer_role'             // fuer diese Verpackung im Land als Hersteller verantwortlich
   | 'system_participation'      // Verpackung systembeteiligungspflichtig
   | 'direct_end_user_sales'     // als Hersteller direkt an Endabnehmer im Land, ohne Niederlassung dort
-  | 'sales_packaging_filling';  // befuellt die Verkaufsverpackung selbst
+  | 'sales_packaging_filling'   // befuellt die Verkaufsverpackung selbst
+  /** Was nach den Rueckfragen an der Zeile genau noch fehlt (Vorgaben vom
+   *  06.12.2026): was ein Dritter tatsaechlich uebernimmt, die Einordnung
+   *  nach dem ZSVR-Katalog, eine moegliche Vorbeteiligung. */
+  | 'producer_role_third_party'
+  | 'packaging_classification'
+  /** Versandverpackung unter eigener Marke: was nach "nicht sicher" offen bleibt. */
+  | 'shipping_same_packaging'
+  | 'micro_enterprise_status'
+  /** USA: in welche Gliedstaaten verkauft wird und ob dort ein eigenes
+   *  Verpackungsprogramm den Verkaeufer erfasst. Der Wizard fragt das nicht. */
+  | 'us_state_programs'
+  | 'supplier_member_state';
 
 /** Bekannt wahr (true), bekannt falsch (false), unbekannt (fehlt). */
 export type Facts = Partial<Record<Fact, boolean>>;
@@ -87,14 +110,37 @@ export interface Evidence {
   state: EvidenceState;
   /** Fakten, die bekannt und wahr sind und den Ausloeser tragen — und, wo
    *  die Verpackungsrolle entscheidet, was der Nutzer dazu geantwortet hat. */
-  supports: Array<Fact | PackagingAnswer>;
+  supports: Array<Fact | PackagingAnswer | EprSupport>;
   /** Was noch entscheidet: ein fehlender Fakt oder die offene Frage. */
   decides: Array<Fact | DecidingQuestion>;
+  /** Rueckfragen, die die Oberflaeche direkt an der Zeile stellt
+   *  (`EPR_DE_QUESTIONS`). Fehlt, wenn nichts zu fragen ist. */
+  ask?: EprDeQuestionKey[];
+  /** Schon beantwortete Rueckfragen der Zeile: dort korrigierbar. */
+  answered?: EprDeQuestionKey[];
 }
+
+/** Was die Antworten auf die Rueckfragen ergeben haben — fuer die Begruendung. */
+export type EprSupport =
+  | 'epr_producer_product' | 'epr_producer_shipping' | 'epr_not_producer' | 'epr_product_not_producer'
+  // Die gezielte Antwort zur Verbrauchernutzung (Wizard RX_consumer).
+  | 'consumer_use_yes' | 'consumer_use_no'
+  | 'epr_micro_exception' | 'epr_system_shipping' | 'epr_system_service' | 'epr_direct_sales' | 'epr_via_reseller'
+  // Bestehende Registrierung: eine Angabe des Nutzers, kein Beleg. Sie aendert
+  // die Einordnung der Pflicht nicht.
+  | 'epr_reg_in_place' | 'epr_reg_handover'
+  // Geplante Gruendung in diesem Land (Angabe des Nutzers).
+  | 'planned_formation';
 
 interface Rule {
   /** Alle muessen bekannt und wahr sein, damit die Pflicht bestaetigt ist. */
   requires: Fact[];
+  /** Ein Teil der Fakten macht die Pflicht nicht "likely": bis alle wahr
+   *  sind, bleibt die Zeile offen. */
+  allRequired?: true;
+  /** Die Zeile haengt an der Verbrauchernutzung der Produkte: die gezielte
+   *  Antwort darauf (`RowContext.consumerUse`) geht vor "verkauft an Verbraucher". */
+  consumerUse?: true;
   /** Eine Frage, die auch bei erfuellten Fakten noch entscheidet. */
   question?: DecidingQuestion;
   /** Was genau diese Pflicht entscheidet, wo eine fachliche Vorgabe das
@@ -131,13 +177,26 @@ export const EVIDENCE_RULES: Record<string, Rule> = {
   'prod-packaging-sales-empty-space': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role', specifics: { decides: ['sales_packaging_filling'] } },
   'prod-packaging-format-bans': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
   'prod-packaging-reuse-targets': { requires: ['physical_goods', 'eu_market'], question: 'packaging_role' },
-  'prod-safety': { requires: ['physical_goods', 'consumer_sales', 'eu_market'] },
+  // Produktsicherheit haengt an der Verbrauchernutzung, nicht am Kaeufer:
+  // die gezielte Antwort darauf geht vor (Befund der Fachpruefung, 14.12.2026).
+  'prod-safety': { requires: ['physical_goods', 'consumer_sales', 'eu_market'], consumerUse: true },
   'mktg-consent': { requires: ['online_sales'], question: 'tracking' },
   'mktg-health-claims': { requires: ['health_claims'] },
   'data-privacy': { requires: ['online_sales', 'consumer_sales', 'eu_market'] },
   'data-hosting': { requires: ['online_sales'], question: 'data_location' },
   'corp-registration': { requires: ['established_in_market'] },
-  'monitor-kyb': { requires: ['marketplace_operator'] },
+  // Vorgabe der Fachpruefung (12.12.2026): Geldwaeschepflichten haengen nicht
+  // am Betrieb eines Marktplatzes, sondern daran, ob die konkrete Taetigkeit
+  // unter das Geldwaescherecht faellt. Das fragt heute keine Karte; die Zeile
+  // erscheint auf der Risk Map deshalb nur bei einem ausdruecklichen Ja
+  // (generator: ONLY_ON_EXPLICIT_YES).
+  'monitor-kyb': { requires: ['aml_obliged'] },
+  // Digital Services Act Art. 30: trifft Plattformen, ueber die Verbraucher
+  // Fernabsatzvertraege mit Haendlern schliessen koennen. "Operating" allein
+  // genuegt nicht — solange der Vertragsabschluss offen ist, bleibt die Zeile
+  // "open" und nennt ihn, dazu die Ausnahme fuer Kleinst- und
+  // Kleinunternehmen nach Art. 29.
+  'monitor-trader-traceability': { requires: ['marketplace_operator', 'consumer_trader_contracts', 'eu_market'], question: 'small_platform_exception', allRequired: true },
   'log-eori': { requires: ['physical_goods'], question: 'cross_border_shipping' },
   'log-customs-classification': { requires: ['physical_goods'], question: 'cross_border_shipping' },
   'log-intrastat': { requires: ['physical_goods', 'eu_market'], question: 'intra_eu_volume' },
@@ -169,15 +228,51 @@ export interface RowContext {
    *  auch fuer den Versand dient. */
   salesPackaging?: SalesPackaging;
   salesPackagingAlsoShipping?: boolean;
+  /** Antworten auf die Rueckfragen zur deutschen Verpackungs-EPR. */
+  eprDe?: EprDeAnswers;
+  /** Laender, in denen der Nutzer ein Unternehmen erst gruenden will
+   *  (`details.plannedEstablishment`). */
+  formation?: readonly string[];
+  /** Die gezielte Antwort zur Verbrauchernutzung der Produkte. */
+  consumerUse?: 'yes' | 'no' | 'not_sure';
 }
 
-export function evaluateEvidence(templateId: string, facts: Facts, row: RowContext = {}): Evidence {
+/** Gibt es nach den Antworten eine separate Versandverpackung? */
+export function hasSeparateShipping(row: RowContext): boolean {
+  if (row.salesPackaging === 'shipping-only' || row.salesPackaging === 'both') return true;
+  if (row.salesPackaging === 'neither') return false;
+  return !!row.packagingAnswers?.includes('packaging_shipping') && !row.salesPackagingAlsoShipping;
+}
+
+/** Folgt eine Zeile aus dem, was der Nutzer gesagt hat?
+ *
+ *  Wer im Wizard keinen Bereich waehlt ("I'm not sure what I need"), bekam bis
+ *  13.12.2026 jede Zeile aller Bereiche — auch die, auf die keine Antwort
+ *  deutet (Vorgabe der Fachpruefung vom 12.12.2026: nur die Schritte zeigen,
+ *  die aus der Taetigkeit folgen). Eine Zeile folgt aus den Antworten, wenn
+ *  mindestens eine Angabe auf sie deutet. Der Zielmarkt allein (`eu_market`)
+ *  ist keine Taetigkeit. Die Umsatzsteuer-Zeile bleibt immer: dass dort
+ *  verkauft wird oder werden soll, ist die Taetigkeit, die sie ausloest.
+ *
+ *  Das ist KEINE rechtliche Aussage ueber die weggelassenen Zeilen. Der
+ *  Aufrufer sagt dem Nutzer, dass etwas weggelassen wurde, und bietet an, den
+ *  Bereich aufzunehmen. */
+const FOLLOWS_FROM_A_MARKET = new Set(['tax-vat-registration']);
+export function followsFromAnswers(row: { id: string; evidence: Pick<Evidence, 'supports'> }): boolean {
+  return FOLLOWS_FROM_A_MARKET.has(row.id) || row.evidence.supports.some((f) => f !== 'eu_market');
+}
+
+export function evaluateEvidence(templateId: string, given_: Facts, row: RowContext = {}): Evidence {
   const rule = EVIDENCE_RULES[templateId];
   if (!rule) return { state: 'open', supports: [], decides: [] };
+  // Ein Ja zur Verbrauchernutzung traegt die Zeile wie "verkauft an
+  // Verbraucher"; ein Nein oder "nicht sicher" wird unten eigens behandelt.
+  const use = rule.consumerUse ? row.consumerUse : undefined;
+  const facts: Facts = use === 'yes' ? { ...given_, consumer_sales: true } : given_;
   const facts_ = rule.requires.filter((f) => facts[f] === true);
   // Die Antwort zur Verpackung steht in der Begruendung, zaehlt aber nicht
   // als Beleg: die Stufe haengt weiter allein an den Fakten der Regel.
-  const supports: Array<Fact | PackagingAnswer> = [...facts_, ...(rule.question === 'packaging_role' && !row.packagingNone ? row.packagingAnswers ?? [] : [])];
+  const supports: Array<Fact | PackagingAnswer | EprSupport> = [...facts_.map((f) => (f === 'consumer_sales' && use === 'yes' && given_.consumer_sales !== true ? 'consumer_use_yes' as const : f)), ...(rule.question === 'packaging_role' && !row.packagingNone ? row.packagingAnswers ?? [] : [])];
   const missing = rule.requires.filter((f) => facts[f] !== true);
   // Eine beantwortete Frage wird nicht noch einmal gestellt (CW-F06). Erledigt
   // ist sie damit nicht — ob die Antwort die Pflicht traegt, bleibt eine
@@ -197,7 +292,77 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
   // nach Art. 24 Abs. 4 beantwortet: das ist das Merkmal, an dem die Pflicht
   // haengt.
   const fills = row.salesPackaging === 'fill' || row.salesPackaging === 'both';
-  const spDecides = (sp?.decides ?? []).filter((q) => !(q === 'sales_packaging_filling' && fills));
+  let spDecides = (sp?.decides ?? []).filter((q) => !(q === 'sales_packaging_filling' && fills));
+  // Deutsche Verpackungs-EPR: die Rueckfragen an der Zeile entscheiden die
+  // drei Punkte einzeln (epr-de.ts). Ein Nein blendet nichts aus.
+  let ask: EprDeQuestionKey[] = [];
+  let given: EprDeQuestionKey[] = [];
+  let eprNo = false;
+  const needs = { producer: spDecides.includes('producer_role'), system: spDecides.includes('system_participation'), direct: spDecides.includes('direct_end_user_sales') };
+  if (sp && (needs.producer || needs.system || needs.direct)) {
+    const a = row.eprDe ?? eprDeAnswersOf(null);
+    const r = evaluateEprDe(a, hasSeparateShipping(row));
+    ask = eprDeQuestionsFor(needs, a, r);
+    given = eprDeAnsweredFor(needs, a, r);
+    const drop = new Set<DecidingQuestion>();
+    const add: DecidingQuestion[] = [];
+    if (r.ownBrand.exception && (needs.producer || needs.system)) supports.push('epr_micro_exception');
+    if (needs.producer) {
+      if (r.producer === 'yes') {
+        drop.add('producer_role');
+        if (r.product === 'yes') supports.push('epr_producer_product');
+        if (r.shipping === 'yes') supports.push('epr_producer_shipping');
+        // Je Verpackung: fuer die bereits in Deutschland bereitgestellte
+        // Produktverpackung bleibt es beim Nein, auch neben einem eigenen
+        // Versandkarton.
+        if (r.product === 'no') supports.push('epr_product_not_producer');
+      } else if (r.producer === 'no') { eprNo = true; supports.push('epr_not_producer'); }
+      else if (r.thirdParty || r.ownBrand.open.length) {
+        drop.add('producer_role');
+        if (r.thirdParty) add.push('producer_role_third_party');
+        add.push(...r.ownBrand.open);
+      }
+    }
+    if (needs.system) {
+      if (r.system === 'yes') {
+        drop.add('system_participation');
+        supports.push(r.servicePriorNote && !(r.shipping === 'yes' && a.types.includes('shipping_distance')) ? 'epr_system_service' : 'epr_system_shipping');
+        if (r.servicePriorNote && r.shipping === 'yes' && a.types.includes('shipping_distance')) supports.push('epr_system_service');
+      } else if (r.systemAwaitsRole) {
+        // Die Art ist systembeteiligungspflichtig; offen ist die Rolle fuer
+        // genau diese Verpackung — auch wenn eine andere sie schon traegt.
+        drop.add('system_participation');
+        if (r.thirdParty) { if (!add.includes('producer_role_third_party')) add.push('producer_role_third_party'); }
+        else if (r.ownBrand.open.length) { for (const o of r.ownBrand.open) if (!add.includes(o)) add.push(o); }
+        else { drop.delete('producer_role'); if (!spDecides.includes('producer_role')) add.push('producer_role'); }
+      } else if (r.classificationOpen) { drop.add('system_participation'); add.push('packaging_classification'); }
+    }
+    if (needs.direct) {
+      if (r.direct === 'yes') { drop.add('direct_end_user_sales'); supports.push('epr_direct_sales'); }
+      else if (r.direct === 'no') { eprNo = true; supports.push('epr_via_reseller'); }
+    }
+    spDecides = [...spDecides.filter((q) => !drop.has(q)), ...add];
+    // Bestehende Registrierung und Anbieterwechsel: erst, wenn die Zeile
+    // nichts mehr zur Rolle fragt, und nur, wenn die Rolle feststeht.
+    const duty = EPR_DE_DUTY_OF_TEMPLATE[templateId];
+    if (duty) {
+      const reg = eprDeRegistrationQuestions(duty, a);
+      given = [...given, ...reg.answered];
+      // Gefragt wird nur, wo die Antworten die Pflicht tragen: solange die
+      // Rolle offen ist oder bei jemand anderem liegt, hat die Frage nach
+      // einer bestehenden Registrierung keinen Zweck.
+      const settled = !eprNo && !add.length && !r.ownBrand.exception
+        && !spDecides.some((q) => q === 'producer_role' || q === 'system_participation' || q === 'direct_end_user_sales');
+      if (!ask.length && settled) ask = reg.ask;
+      const have = a.registrations[duty];
+      if (have.status === 'in_place') supports.push('epr_reg_in_place');
+      if (have.status === 'in_place' && have.handover === 'switch') supports.push('epr_reg_handover');
+    }
+  }
+  // Gefragt wird erst, wenn die Antworten die Pflicht ueberhaupt nahelegen:
+  // solange offen ist, ob jemand physische Ware verkauft, waere die Frage
+  // nach der Herkunft der Verpackung verfrueht.
+  const withAsk = (e: Evidence, asking = true): Evidence => ({ ...e, ...(asking && ask.length ? { ask } : {}), ...(given.length ? { answered: given } : {}) });
   const questions: DecidingQuestion[] = sp ? [...(general === 'establishment' ? [general] : []), ...spDecides] : general ? [general] : [];
   if (sp?.decides.includes('sales_packaging_filling') && fills) {
     supports.push('sales_packaging_filled');
@@ -205,30 +370,48 @@ export function evaluateEvidence(templateId: string, facts: Facts, row: RowConte
   }
   const decides: Array<Fact | DecidingQuestion> = [
     // In einer Zeile ohne EU-Land entscheidet "verkauft in die EU" nichts.
-    ...missing.filter((f) => !(f === 'eu_market' && row.euRow === false)),
+    // Wo die Verbrauchernutzung entscheidet, fragt die Zeile danach — nicht
+    // danach, an wen verkauft wird.
+    ...missing.filter((f) => !(f === 'eu_market' && row.euRow === false)).map((f) => (rule.consumerUse && f === 'consumer_sales' ? 'consumer_use' as const : f)),
     ...questions,
   ];
+  // Ein ausdrueckliches Nein ist eine Antwort, keine fehlende Angabe: Die Zeile
+  // bleibt sichtbar und offen, nennt den Grund und fragt nicht erneut. Ob das
+  // Nein die Pflicht ausschliesst, entscheidet die Regel nicht.
+  if (use === 'no' && given_.consumer_sales !== true) {
+    return { state: 'open', supports: [...supports, 'consumer_use_no'], decides: decides.filter((d) => d !== 'consumer_use') };
+  }
+  // "Nicht sicher" bleibt offen und nennt genau diese Frage.
+  if (use === 'not_sure' && given_.consumer_sales !== true) return { state: 'open', supports, decides };
   // "Keine Verpackung" ist eine Antwort, keine Befreiung: die Pflicht bleibt
   // sichtbar, aber offen, und nennt genau diesen Punkt statt erneut zu
   // fragen, wer verpackt (CW-F06, S18).
   if (rule.question === 'packaging_role' && row.packagingNone) {
     return { state: 'open', supports, decides: [...decides.filter((d) => d !== 'packaging_role' && d !== 'packaging_assessment' && !sp?.decides.includes(d as DecidingQuestion)), 'packaging_none'] };
   }
+  // Nach den Antworten ist der Nutzer fuer diese Verpackung nicht Hersteller
+  // bzw. liefert nicht direkt an Endabnehmer. Die Zeile bleibt sichtbar und
+  // offen, nennt den Grund und stellt keine weitere Frage: das Nein gilt nur
+  // fuer die angegebene Verpackung und Rolle.
+  if (eprNo) return withAsk({ state: 'open', supports, decides: decides.filter((d) => !['producer_role', 'system_participation', 'direct_end_user_sales', 'packaging_classification', 'shipping_same_packaging', 'micro_enterprise_status', 'supplier_member_state'].includes(d)) });
   // Ein bekannt falscher Fakt schliesst die Pflicht nicht aus der Karte aus —
   // ausblenden waere eine Rechtsaussage, die die Regel nicht treffen kann.
   // Sie bleibt "open", damit niemand sie fuer erledigt haelt.
-  if (rule.requires.some((f) => facts[f] === false)) return { state: 'open', supports, decides };
+  if (rule.requires.some((f) => facts[f] === false)) return withAsk({ state: 'open', supports, decides }, false);
   // Ein Markt allein ist Rahmen, kein Beleg: "verkauft in die EU" macht keine
   // Verpackungs- oder Datenschutzpflicht wahrscheinlich, solange nichts ueber
   // das Geschaeft bekannt ist.
-  if (!facts_.some((f) => !SCOPE_FACTS.has(f))) return { state: 'open', supports, decides };
-  if (missing.length === 0 && (!rule.question || (!!sp && questions.length === 0))) return { state: 'confirmed', supports, decides: [] };
-  return { state: 'likely', supports, decides };
+  if (!facts_.some((f) => !SCOPE_FACTS.has(f))) return withAsk({ state: 'open', supports, decides }, false);
+  // Wo die Vorgabe es verlangt, traegt ein einzelner Fakt die Zeile nicht:
+  // sie bleibt offen, bis alle Fakten der Regel bekannt und wahr sind.
+  if (rule.allRequired && missing.length > 0) return withAsk({ state: 'open', supports, decides }, false);
+  if (missing.length === 0 && (!rule.question || (!!sp && questions.length === 0))) return withAsk({ state: 'confirmed', supports, decides: [] });
+  return withAsk({ state: 'likely', supports, decides });
 }
 
 /** Welche entscheidenden Fragen die Antworten schon beantworten. "Nicht
  *  sicher" ist keine Antwort. */
-export function answeredQuestions(details: unknown): { answered: Set<DecidingQuestion>; packagingNone: boolean; packagingAnswers: PackagingAnswer[]; salesPackaging?: SalesPackaging; salesPackagingAlsoShipping?: boolean } {
+export function answeredQuestions(details: unknown): { answered: Set<DecidingQuestion>; consumerUse?: 'yes' | 'no' | 'not_sure'; packagingNone: boolean; packagingAnswers: PackagingAnswer[]; salesPackaging?: SalesPackaging; salesPackagingAlsoShipping?: boolean; eprDe: EprDeAnswers; formation: string[] } {
   const d = (details && typeof details === 'object' && !Array.isArray(details) ? details : {}) as Record<string, unknown>;
   const answered = new Set<DecidingQuestion>();
   const est = list(d.establishment);
@@ -236,8 +419,15 @@ export function answeredQuestions(details: unknown): { answered: Set<DecidingQue
   const pkg = list(d.packaging);
   if (pkg.some((x) => x !== 'not-sure')) answered.add('packaging_role');
   const sales = typeof d.salesPackaging === 'string' && SALES_PACKAGING.has(d.salesPackaging) ? d.salesPackaging as SalesPackaging : undefined;
+  // Die gezielte Antwort zur Verbrauchernutzung (Fachfrage RX_consumer).
+  const da = (d.domainAnswers && typeof d.domainAnswers === 'object' && !Array.isArray(d.domainAnswers) ? d.domainAnswers : {}) as Record<string, unknown>;
+  const cu = list(da.RX_consumer)[0];
+  const consumerUse = cu === 'yes' || cu === 'no' || cu === 'not_sure' ? cu : undefined;
   return {
     answered, packagingNone: pkg.includes('none'), packagingAnswers: pkg.map((x) => PACKAGING_ANSWERS[x]).filter((x): x is PackagingAnswer => !!x),
+    eprDe: eprDeAnswersOf(d),
+    formation: [...new Set(list(d.plannedEstablishment).filter((x) => /^[A-Za-z]{2}$/.test(x)).map((x) => x.toUpperCase()))],
+    ...(consumerUse ? { consumerUse } : {}),
     ...(sales ? { salesPackaging: sales } : {}),
     // Nur ein ausdrueckliches Ja zaehlt, und nur zusammen mit "befuellt selbst".
     ...((sales === 'fill' || sales === 'both') && d.salesPackagingAlsoShipping === 'yes' ? { salesPackagingAlsoShipping: true } : {}),
@@ -481,13 +671,19 @@ export interface AssessmentRecord {
   storage: { current: StorageAnswer; planned: StorageAnswer; open_countries: { current: string[]; planned: string[] }; locations: StorageLocation[] };
   /** Die Zeilen der VAT-Regeln (Einfuhr und IOSS, deutscher Lieferort, Union
    *  OSS). Setzt die API; `preview` = Testansicht mit Entwuerfen. */
-  vat?: { preview: boolean; checks: import('./vat-checks.js').VatCheckRow[] };
+  vat?: { preview: boolean; checks: import('./vat-checks.js').VatCheckRow[];
+    /** Der Versandweg je Markt als Rueckfrage an der Zeile (Laendercodes). */
+    route?: { ask: string[]; answered: string[] } };
 }
 
 export function assessmentOf(
   answers: { markets?: unknown; country?: unknown; details?: unknown } | null | undefined,
   /** Nur fuer Tests ersetzbar; im Betrieb das Register. */
   rules: StorageRule[] = STORAGE_RULES,
+  /** `includeDrafts` ist die Testansicht: Entwuerfe werden ausgewertet und
+   *  ihre Checks mit `draft: true` gekennzeichnet. Im Betrieb nie gesetzt;
+   *  die API setzt es nur im Test-Build fuer ein gekennzeichnetes Testkonto. */
+  opts: { includeDrafts?: boolean } = {},
 ): AssessmentRecord {
   const phases = countryPhases(answers);
   const d = answers?.details;
@@ -503,13 +699,21 @@ export function assessmentOf(
     not_assessed: all.filter((c) => !isKnownCountry(c)),
     check: { ...check, outside: phases.outsideScope, current_markets_known: unfiltered.current.length > 0 },
     storage: (() => {
-      const released = rules.filter((r) => r.review.status === 'released');
+      const isReleased = (r: StorageRule) => r.review.status === 'released';
+      const released = rules.filter((r) => isReleased(r) || !!opts.includeDrafts);
+      // Ein Entwurf wird in der Testansicht wie freigegeben gerechnet, sein
+      // Check aber als Entwurf gekennzeichnet.
+      const evaluate = (r: StorageRule, location: Parameters<typeof evaluateStorageRule>[1]) => {
+        if (isReleased(r)) return evaluateStorageRule(r, location, ruleAnswers);
+        const check = evaluateStorageRule({ ...r, review: { status: 'released', reviewer: 'PREVIEW', reviewed_on: '1970-01-01' } }, location, ruleAnswers);
+        return check ? { ...check, draft: true } : null;
+      };
       const covered = (country: string, phase: 'current' | 'planned') => released.some((r) => r.jurisdiction === country && r.applies_to.phases.includes(phase));
       const ruleAnswers = storageRuleAnswers(answers);
       const locations = (['current', 'planned'] as const).flatMap((phase) => storage[phase].countries.map((country): StorageLocation => {
         const location = { country, phase, confirmation: storage[phase].confirmation[country] ?? 'unstated' as const };
         const assessed = covered(country, phase);
-        const checks = released.flatMap((r) => evaluateStorageRule(r, location, ruleAnswers) ?? []);
+        const checks = released.flatMap((r) => evaluate(r, location) ?? []);
         return {
           ...location,
           also_market: all.includes(country),
@@ -587,6 +791,13 @@ function factsFromDetails(details: unknown, markets: string[]): Facts {
   if (d.customers === 'businesses' || d.customers === 'both') facts.business_sales = true;
   const channels = list(d.channels);
   if (channels.includes('own-site') || channels.includes('marketplaces')) facts.online_sales = true;
+  // Marktplatz (Beta-Feedback 11.12.2026): Betreiber und Verkaeufer sind
+  // zweierlei. "Operating" ist das Ja. Ein Nein ist es nur, wenn der
+  // Vertriebsweg abschliessend beantwortet ist — ohne "Still deciding" und
+  // "Not sure" — und "Operating" nicht dabei ist. Wer auf Marktplaetzen
+  // verkauft, betreibt damit keinen.
+  if (channels.includes('operating')) facts.marketplace_operator = true;
+  else if (channels.length > 0 && !channels.includes('deciding') && !channels.includes('not-sure')) facts.marketplace_operator = false;
 
   // EPR 1/2 (E01 + E02): nur angeklickte Karten zaehlen. Wer keine
   // Batterie-Karte waehlt, hat nicht "keine Batterien" gesagt.

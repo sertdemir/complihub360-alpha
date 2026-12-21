@@ -279,7 +279,9 @@
       "jurisdictions": "Kapsanan Yargı Bölgeleri",
       "domains": "Uyumluluk Alanları",
       "time": "Rehberli Değerlendirme",
-      "specialists": "Doğrulanmış Uzman Ağı"
+      "specialists": "Doğrulanmış Uzman Ağı",
+      "specialistsValue": "Doğrulanmış",
+      "specialistsShort": "Uzman ağı"
     },
     "specialists": {
       "label": "Doğrulanmış Uzmanlar"
@@ -386,7 +388,8 @@
         "Yurt dışı cironuz bir teslimat eşiğine yaklaşıyor",
         "Yurt dışına dijital ürün veya hizmet satıyorsunuz"
       ],
-      "askPlaceholder": "Örn.: Fransa’da ne zaman KDV kaydı gerekir?"
+      "askPlaceholder": "Örn.: Fransa’da ne zaman KDV kaydı gerekir?",
+      "tags": "OSS · Mesafeli satış eşikleri"
     },
     "product-packaging": {
       "title": "EPR ve Ambalaj",
@@ -423,7 +426,8 @@
         "AB pazarlarına sınır ötesi gönderim yapıyorsunuz",
         "Doğrudan satış veya pazar yerleri üzerinden satıyorsunuz"
       ],
-      "askPlaceholder": "Örn.: Fransa’da EPR kaydı yaptırmam gerekir mi?"
+      "askPlaceholder": "Örn.: Fransa’da EPR kaydı yaptırmam gerekir mi?",
+      "tags": "GÜS kaydı · Geri dönüşüm"
     },
     "data-privacy": {
       "title": "Veri ve Gizlilik",
@@ -460,7 +464,8 @@
         "Çerez, analitik veya izleme araçları kullanıyorsunuz.",
         "Verileriniz başka ülkelerdeki hizmet sağlayıcılara aktarılıyor."
       ],
-      "askPlaceholder": "Örn.: ABD merkezli izleme aracım için veri işleme sözleşmesi gerekir mi?"
+      "askPlaceholder": "Örn.: ABD merkezli izleme aracım için veri işleme sözleşmesi gerekir mi?",
+      "tags": "GDPR · Çerezler"
     },
     "marketing-seo": {
       "title": "Pazarlama Uyumu",
@@ -497,7 +502,8 @@
         "Reklamlarınız sağlık, sürdürülebilirlik veya karşılaştırma iddiaları içeriyor.",
         "Influencerlarla çalışıyor veya ücretli reklam veriyorsunuz."
       ],
-      "askPlaceholder": "Örn.: “İklim nötr” ifadesiyle reklam verebilir miyim?"
+      "askPlaceholder": "Örn.: “İklim nötr” ifadesiyle reklam verebilir miyim?",
+      "tags": "Reklam beyanları · DSA"
     },
     "corporate-structure": {
       "title": "Şirket Kuruluşu ve Bildirimler",
@@ -534,7 +540,8 @@
         "Yurt dışında çalışan istihdam ediyor veya işe alıyorsunuz.",
         "Bankalar, vergi makamları veya platformlar için yerel bir iş yapısına ihtiyacınız var."
       ],
-      "askPlaceholder": "Örn.: Birleşik Krallık pazarı için ayrı bir şirket gerekir mi?"
+      "askPlaceholder": "Örn.: Birleşik Krallık pazarı için ayrı bir şirket gerekir mi?",
+      "tags": "Şirket türü · Ekonomik varlık"
     },
     "product-compliance": {
       "title": "Ürün Uygunluğu",
@@ -571,7 +578,8 @@
         "Ürünleriniz CE işareti veya güvenlik belgeleri gerektiriyor.",
         "Ürünleri ilk kez yeni bir pazara arz ediyorsunuz."
       ],
-      "askPlaceholder": "Örn.: Ürünüm için AB’de hangi CE belgeleri gerekir?"
+      "askPlaceholder": "Örn.: Ürünüm için AB’de hangi CE belgeleri gerekir?",
+      "tags": "CE · GPSR"
     },
     "logistics-customs": {
       "title": "Lojistik ve Gümrük",
@@ -604,7 +612,8 @@
         "AB içi ticaretiniz Intrastat bildirim eşiklerini aşıyor.",
         "Mallarınız tarife kodları veya gümrük beyannameleri gerektiriyor."
       ],
-      "askPlaceholder": "Örn.: Türkiye’den ithalat için EORI numarası gerekir mi?"
+      "askPlaceholder": "Örn.: Türkiye’den ithalat için EORI numarası gerekir mi?",
+      "tags": "EORI · Intrastat"
     },
     "legal-advisory": {
       "title": "Hukuki Destek",
@@ -637,7 +646,8 @@
         "Koşullarınız ve cayma bildirimleriniz yalnızca tek bir pazara göre hazırlanmış.",
         "Başka yargı bölgelerindeki ortaklarla sözleşme imzalıyorsunuz."
       ],
-      "askPlaceholder": "Örn.: Almanya için hazırlanan cayma politikam Fransa’da da geçerli mi?"
+      "askPlaceholder": "Örn.: Almanya için hazırlanan cayma politikam Fransa’da da geçerli mi?",
+      "tags": "Satış koşulları · Uygulanacak hukuk"
     },
     "environment": {
       "title": "Çevresel ve Kimyasal Uyum",
@@ -674,7 +684,8 @@
         "Ürünleri AB’ye veya Birleşik Krallık’a kendiniz ithal ediyorsunuz.",
         "Kimyasal işlem görmüş veya kaplanmış ürünler satıyorsunuz."
       ],
-      "askPlaceholder": "Örn.: Yalnızca Amazon üzerinden satıyorsam WEEE kaydı gerekir mi?"
+      "askPlaceholder": "Örn.: Yalnızca Amazon üzerinden satıyorsam WEEE kaydı gerekir mi?",
+      "tags": "Cihazlar · Piller · Maddeler"
     },
     "areasEyebrow": "Dokuz alan, tek giriş",
     "areasTitle": "Dokuz uyum alanı",
@@ -1057,7 +1068,14 @@
         "default": "uygulanamaz maddeler; uyuşmazlık riski"
       }
     },
-    "heroBody": "Her uyum alanı, size özel bir değerlendirmeye açılır. Konunuzu belirleyin, risklerinizi yaklaşık iki dakikada anlayın, ardından size uyan uzmanları görün."
+    "heroBody": "Her uyum alanı, size özel bir değerlendirmeye açılır. Konunuzu belirleyin, risklerinizi yaklaşık iki dakikada anlayın, ardından size uyan uzmanları görün.",
+    "hero": {
+      "kicker": "Alan {{n}} / {{total}}",
+      "prev": "Önceki alan",
+      "next": "Sonraki alan",
+      "goTo": "Alan {{n}}: {{title}}",
+      "region": "Bir bakışta uyum alanları"
+    }
   },
   "resources": {
     "meta": {
@@ -1169,7 +1187,7 @@
       "trust": "Güven ve güvenlik",
       "complianceAreas": "Uyum alanları",
       "markets": "Pazarlar",
-      "solutions": "Sizin için",
+      "solutions": "Hakkınızda",
       "areasPanelTitle": "Bir uyum alanı seçin",
       "allAreas": "Tüm uyum alanları",
       "areasAsideBody": "Her alan taşıdığı yükümlülükleri, arkasındaki mevzuatı ve hata yapmanın bedelini listeler.",
@@ -1206,7 +1224,32 @@
       "post": " uzanan daha net bir yol."
     },
     "lead": "Yolun tamamını ya da yalnızca ihtiyacınız olan desteği kullanın. Sonra ne olacağına siz karar verirsiniz.",
-    "heroListTitle": "Beş adım",
+    "example": {
+      "badge": "Örnek",
+      "label": "Örnek: harekete geçme yolunda bir soru",
+      "steps": [
+        {
+          "kicker": "Sorunuz",
+          "body": "“Avusturya’daki online mağazamız için neler geçerli?”"
+        },
+        {
+          "kicker": "Değerlendirin",
+          "body": "Risk Map’iniz: her biri kaynağı ve önceliğiyle altı yükümlülük."
+        },
+        {
+          "kicker": "Karar verin",
+          "body": "Dördünü kendiniz halledersiniz, ikisi için destek alırsınız."
+        },
+        {
+          "kicker": "Eşleştirin",
+          "body": "Uygun üç sağlayıcı; anonim, uyuma göre sıralı."
+        },
+        {
+          "kicker": "Harekete geçin",
+          "body": "Randevu seçildi. Neyin paylaşılacağını önceden görürsünüz."
+        }
+      ]
+    },
     "stages": [
       {
         "kicker": "Sorun",
@@ -1466,7 +1509,7 @@
       "log-intrastat": "Intrastat beyanları",
       "mktg-consent": "Pazarlama izni (opt-in)",
       "mktg-health-claims": "Sağlık beyanları",
-      "monitor-kyb": "Know Your Business (KYB)",
+      "monitor-kyb": "İş ortaklarının doğrulanması (Know Your Business)",
       "prod-epr": "Genişletilmiş üretici sorumluluğu (EPR)",
       "prod-epr-system-participation": "Ambalajlar için sisteme katılım sözleşmesi",
       "prod-epr-volume-reporting": "Ambalaj miktarlarının bildirimi",
@@ -1483,7 +1526,8 @@
       "tax-vat-registration": "KDV kaydı ve beyanı",
       "env-weee-registration": "AEEE üretici kaydı",
       "env-batteries-epr": "Piller — üretici sorumluluğu",
-      "env-reach-substances": "REACH — eşyalardaki maddeler"
+      "env-reach-substances": "REACH — eşyalardaki maddeler",
+      "monitor-trader-traceability": "Pazaryerinizdeki satıcıları doğrulayın"
     },
     "obligationDesc": {
       "corp-registration": "Yerel ticaret siciline zorunlu kayıt.",
@@ -1513,7 +1557,8 @@
       "tax-vat-registration": "Satış eşiklerine bağlı KDV kaydı ve beyan yükümlülükleri.",
       "env-weee-registration": "Elektrikli ve elektronik ürünleri piyasaya arz etmeden önce ulusal sicile kayıt olmanız; kullanım ömrü sonunda bildirim ve geri alma yükümlülüklerini yerine getirmeniz gerekebilir.",
       "env-batteries-epr": "Piller için üretici kaydı ve genişletilmiş üretici sorumluluğu; yerleşik hücreli cihazlar dahil. Ambalaj EPR’sinden ve AEEE’den ayrıdır.",
-      "env-reach-substances": "AB pazarına sürülen ürünlerdeki maddelere ilişkin yükümlülükler: eşikler aşıldığında kayıt veya bildirim ve çok yüksek önem arz eden maddeler için alıcılara bilgi verme yükümlülüğü."
+      "env-reach-substances": "AB pazarına sürülen ürünlerdeki maddelere ilişkin yükümlülükler: eşikler aşıldığında kayıt veya bildirim ve çok yüksek önem arz eden maddeler için alıcılara bilgi verme yükümlülüğü.",
+      "monitor-trader-traceability": "Tüketicilerin satıcılarla mesafeli sözleşme kurmasına imkân veren çevrimiçi platformlar, satıcı orada ürün veya hizmet sunmadan önce satıcı bilgilerini toplamak ve kontrol etmek zorundadır."
     },
     "regions": {
       "eyebrow": "Bölgeler",
@@ -1567,10 +1612,14 @@
     },
     "obligationsByMarket": {
       "prod-epr": {
-        "DE": "LUCID ambalaj siciline kayıt"
+        "DE": "LUCID ambalaj siciline kayıt",
+        "US": "Bazı ABD eyaletlerinin ambalaj programları"
       },
       "tax-vat-registration": {
         "US": "ABD satış vergisi (eyalet düzeyi)"
+      },
+      "corp-registration": {
+        "formation": "Şirketinizi kurun"
       }
     }
   },
@@ -1774,11 +1823,11 @@
     },
     "contact": {
       "title": "İletişim · CompliHub360",
-      "description": "Konuya göre ayrılmış dört yol: değerlendirme, fiyatlar, sağlayıcı olarak listelenmek ve veri koruma. Yanıtı bir insan yazar; her yolun süresi yanında yazar."
+      "description": "Konuya göre ayrılmış dört yol: değerlendirme, fiyatlar, sağlayıcı olarak listelenmek ve veri koruma. Yanıtı bir insan yazar; her yolun yanıt süresi yanında belirtilir."
     },
     "providerApply": {
       "title": "Sağlayıcı olun · CompliHub360",
-      "description": "CompliHub360 sağlayıcı ağına başvurun. Her başvuruyu elle inceliyoruz, başvuru ücretsizdir ve üç iş günü içinde yanıt alırsınız."
+      "description": "CompliHub360 sağlayıcı ağına başvurun. Her başvuruyu tek tek inceliyoruz, başvuru ücretsizdir ve üç iş günü içinde yanıt alırsınız."
     },
     "privacy": {
       "title": "Gizlilik politikası · CompliHub360",

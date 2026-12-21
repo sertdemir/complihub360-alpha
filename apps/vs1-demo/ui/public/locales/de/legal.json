@@ -1,8 +1,9 @@
 {
   "draftBanner": "BETA — Diese Seite beschreibt die tatsächliche Datenverarbeitung des Systems und wurde ohne anwaltliche Prüfung erstellt. Sie ersetzt keine Rechtsberatung. Was noch offen ist, ist im Text markiert.",
+  "englishOnly": "Der Text dieser Seite liegt derzeit nur auf Englisch und Deutsch vor. Unten steht die englische Fassung.",
   "privacy": {
     "title": "Datenschutzerklärung",
-    "updated": "Stand: Oktober 2026 · Beta",
+    "updated": "Stand: Dezember 2026 · Beta",
     "headings": {
       "controller": "1. Verantwortlicher",
       "data": "2. Welche Daten wir verarbeiten",
@@ -23,7 +24,7 @@
       "contact": "Kontakt",
       "register": "Registereintrag",
       "responsible": "Verantwortlich i. S. d. § 18 Abs. 2 MStV",
-      "dispute": "EU-Streitschlichtung",
+      "dispute": "Verbraucherstreitbeilegung",
       "notice": "Hinweis"
     }
   },

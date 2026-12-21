@@ -1,0 +1,339 @@
+import type { DomainSlug } from './domains';
+import { areasForQuery } from './searchAreas';
+import type { SearchProfile } from '../components/wizard/WizardContext';
+
+// ─── Freitext → erste Orientierung (Auftrag der Fachpruefung, 18.12.2026) ─────
+//
+// Aus einer frei formulierten Frage liest diese Datei nur, was sich mit einer
+// FESTEN Stichwortliste sicher erkennen laesst — im Browser, ohne Modell und
+// ohne KI (Privacy-Regel: kein Freitext an eine AI; die Erkennung bleibt
+// deterministisch wie lib/searchAreas.ts):
+//
+//   area      der Bereich (aus searchAreas, hoechstens der erste Treffer)
+//   countries Laender, die als Land der Unterstuetzung genannt sind
+//   service   eine konkrete Leistung, aber NUR wenn es dafuer schon Felder im
+//             Wizard gibt (Antworten der Fachfragen, `domainAnswers`)
+//   context   Hinweise ohne eigenes Feld, z. B. "Anbieter wechseln"
+//
+// Was nicht sicher erkannt wird, bleibt leer — nie geraten. Ein Land wird nie
+// automatisch Sitz oder Absatzmarkt; es landet nur in der Laenderfrage der
+// Leistung. Bestaetigte Wizard-Antworten haben immer Vorrang.
+
+export type FreeTextContext = 'changing_providers';
+
+/** Worum es konkret geht, erkannt an der gewuenschten Handlung (Fachpruefung
+ *  19.12.2026) — nicht nur an einzelnen Woertern wie "packaging" oder
+ *  "import". Ein Thema bestimmt den Bereich und nennt sich in der Antwort. */
+export type FreeTextTopic =
+  | 'battery_registration' | 'weee_registration' | 'environmental_claim' | 'safety_data_sheets'
+  | 'chemical_registration' | 'substance_restrictions' | 'product_ingredients' | 'freight' | 'customs_clearance' | 'data_transfer';
+
+export interface FreeTextService {
+  /** Schluessel fuer die Texte (search.answer.service.*). */
+  key: 'vat_returns' | 'vat_registration' | 'vat_close' | 'sales_tax' | 'payroll_taxes' | 'business_income_tax';
+  /** Vorschlaege fuer bestehende Wizard-Felder, ohne Land. */
+  answers: Record<string, string[]>;
+  /** Die Fachfrage, in die das Land der Unterstuetzung gehoert. */
+  countryCard: string;
+}
+
+export interface FreeTextIntent {
+  area: DomainSlug | null;
+  countries: string[];
+  service: FreeTextService | null;
+  context: FreeTextContext[];
+  /** Fehlt bei Fragen, die vor dem 19.12.2026 gespeichert wurden. */
+  topics?: FreeTextTopic[];
+  /** Eindeutige Vorschlaege der Themen fuer bestehende Wizard-Felder. */
+  topicAnswers?: Record<string, string[]>;
+}
+
+/** Was gespeichert wird: die Frage im Wortlaut und das Verstandene. Die
+ *  Antwort wird daraus in der Sprache der Ansicht neu gesetzt — dieselben
+ *  Bausteine, also derselbe Inhalt wie auf der Antwortseite. */
+export interface FreeTextRecord {
+  question: string;
+  intent: FreeTextIntent;
+}
+
+// Laendernamen und Adjektive in EN/DE/ES/TR, klein geschrieben. Trifft nur als
+// ganzes Wort oder Wortanfang.
+const COUNTRY_WORDS: Record<string, string[]> = {
+  DE: ['germany', 'german', 'deutschland', 'deutsch', 'alemania', 'alemán', 'aleman', 'almanya', 'alman'],
+  FR: ['france', 'french', 'frankreich', 'französisch', 'franzoesisch', 'francia', 'francés', 'frances', 'fransa', 'fransız'],
+  IT: ['italy', 'italian', 'italien', 'italienisch', 'italia', 'italiano', 'italya', 'italyan'],
+  ES: ['spain', 'spanish', 'spanien', 'spanisch', 'españa', 'espana', 'español', 'espanol', 'ispanya', 'ispanyol'],
+  NL: ['netherlands', 'dutch', 'holland', 'niederlande', 'niederländisch', 'niederlaendisch', 'países bajos', 'paises bajos', 'holanda', 'neerlandés', 'hollanda', 'hollandalı'],
+  GB: ['united kingdom', 'uk', 'britain', 'vereinigte königreich', 'vereinigten königreich', 'vereinigtes königreich', 'british', 'england', 'großbritannien', 'grossbritannien', 'britisch', 'reino unido', 'británico', 'birleşik krallık', 'ingiltere', 'ingiliz'],
+  US: ['united states', 'usa', 'us', 'america', 'american', 'vereinigte staaten', 'amerikanisch', 'estados unidos', 'estadounidense', 'ee. uu', 'ee.uu', 'eeuu', 'ee uu', 'abd', 'amerika'],
+  TR: ['turkey', 'türkiye', 'turkiye', 'turkish', 'türkei', 'tuerkei', 'türkisch', 'turquía', 'turquia', 'turco', 'türk'],
+  AT: ['austria', 'austrian', 'österreich', 'oesterreich', 'avusturya'],
+  BE: ['belgium', 'belgian', 'belgien', 'bélgica', 'belgica', 'belçika'],
+  PL: ['poland', 'polish', 'polen', 'polnisch', 'polonia', 'polonya'],
+  CH: ['switzerland', 'swiss', 'schweiz', 'suiza', 'isviçre'],
+};
+
+// Sprachen sind keine Laender (Fachpruefung 20.12.2026, R04: "Etikett auf
+// Englisch" ergab zusaetzlich UK). Vor der Laendererkennung fallen Sprachangaben
+// weg: tuerkische Sprachformen ("ingilizce"), "in/auf/en <Sprache>",
+// "<Sprache> label/version/..." und "english" allein (das Land heisst
+// England, UK oder British).
+const LANG = '(?:english|englisch|inglés|ingles|german|deutsch|alemán|aleman|french|französisch|franzoesisch|francés|frances|spanish|spanisch|español|espanol|italian|italienisch|italiano|dutch|niederländisch|niederlaendisch|neerlandés|turkish|türkisch|tuerkisch|turco|polish|polnisch|polaco)';
+const LANGUAGE_PATTERNS: RegExp[] = [
+  /(^|[^\p{L}])(?:ingilizce|almanca|fransızca|ispanyolca|italyanca|hollandaca|türkçe|lehçe)(?![\p{L}])/gu,
+  new RegExp(`(^|[^\\p{L}])(?:in|auf|en|into|ins|al|to)\\s+${LANG}(?![\\p{L}])`, 'gu'),
+  new RegExp(`(^|[^\\p{L}])${LANG}[-\\s]+(?:label|labels|labelling|labeling|etikett\\p{L}*|etiqueta\\p{L}*|translation|übersetzung|traducci\\p{L}*|version|fassung|versión|text|texto|language|sprache|idioma|manual|instructions|anleitung|speaking|sprachig\\p{L}*)(?![\\p{L}])`, 'gu'),
+  /(^|[^\p{L}])english(?![\p{L}])/gu,
+];
+function withoutLanguages(q: string): string {
+  return LANGUAGE_PATTERNS.reduce((acc, re) => acc.replace(re, '$1 '), q);
+}
+
+// Konkrete Leistungen mit Feldern im Wizard (Tax & VAT: T01 Art der Hilfe,
+// T02 Land der Unterstuetzung, T03 Steuerart). Spezifisch vor allgemein.
+// T02 und T03 erscheinen erst nach einer Antwort auf T01. Wo die Frage die Art
+// der Hilfe offen laesst (nur "Sales tax"), wird nichts vorbelegt — die
+// Leistung steht dann nur in der Antwort, nicht als geratene Auswahl.
+// Steuer-Woerter fuer die Abmeldung; die Handlung allein ("closing my shop")
+// reicht nicht.
+const VAT_WORDS = ['vat', 'ust', 'umsatzsteuer', 'mehrwertsteuer', 'iva', 'kdv'];
+// Deutsch auch in Beugung ("ich schließe", "abzumelden"); das getrennte
+// "melde ... ab" prueft CLOSE_SPLIT (Fachpruefung 19.12.2026, T05 DE).
+const CLOSE_WORDS = ['cancel', 'close', 'closing', 'deregist', 'de-regist', 'abmeld', 'abzumelden', 'löschen', 'loeschen', 'schließe', 'schliesse', 'schließt', 'schliesst', 'schließung', 'schliessung', 'aufgeben', 'dar de baja', 'baja', 'cerrar', 'cierro', 'cierre', 'kapat', 'iptal', 'terk'];
+// "ab" am Satzende, damit "melde mich an und ab Januar" nicht trifft.
+const CLOSE_SPLIT = /(^|[^\p{L}\p{N}])meld\p{L}*\s(?:[^.?!]*\s)?ab\s*(?=[.?!,;]|$)/u;
+
+const VAT_REGISTRATION: FreeTextService = { key: 'vat_registration', answers: { T01: ['tax_registration'], T03: ['vat_gst'] }, countryCard: 'T02' };
+// Nicht "anmelden": "Umsatzsteuer anmelden" heisst auf Deutsch meist die
+// Voranmeldung abgeben.
+const VAT_REGISTER_WORDS = ['register', 'registration', 'registrier', 'registro', 'registrar', 'dar de alta', 'darme de alta', 'darnos de alta', 'darse de alta', 'alta en', 'kayıt', 'kaydı', 'kaydol', 'kaydet', 'mükellef'];
+
+const SERVICES: Array<{ words: string[]; all?: string[][]; service: FreeTextService }> = [
+  {
+    // Vor der Registrierung: "cancel my VAT number" enthaelt "vat number".
+    words: ['vat deregistration', 'deregister for vat', 'deregister from vat', 'cancel my vat', 'close my vat', 'ust-id abmelden', 'umsatzsteuer abmelden'],
+    all: [CLOSE_WORDS, VAT_WORDS],
+    service: { key: 'vat_close', answers: { T01: ['update_or_close_a_registration'], T03: ['vat_gst'], T08: ['close_a_registration'] }, countryCard: 'T02' },
+  },
+  {
+    words: ['vat registration', 'register for vat', 'vat number', 'ust-id', 'umsatzsteuer-id', 'registro de iva', 'alta en el iva', 'kdv kaydı', 'kdv mükellefiyeti'],
+    service: VAT_REGISTRATION,
+  },
+  {
+    words: ['vat return', 'vat filing', 'vat declaration', 'umsatzsteuervoranmeldung', 'umsatzsteuer-voranmeldung', 'ust-voranmeldung', 'umsatzsteuererklärung', 'declaración de iva', 'declaraciones de iva', 'kdv beyanname'],
+    service: { key: 'vat_returns', answers: { T01: ['returns_and_ongoing_support'], T03: ['vat_gst'] }, countryCard: 'T02' },
+  },
+  {
+    // Fachpruefung 20.12.2026: auch in Alltagssprache auf ES/TR/DE.
+    words: ['sales tax', 'impuesto sobre las ventas', 'impuesto sobre ventas', 'impuesto a las ventas', 'impuesto de ventas', 'satış vergi', 'verkaufssteuer', 'us-umsatzsteuer'],
+    service: { key: 'sales_tax', answers: {}, countryCard: 'T02' },
+  },
+  // Registrieren in Beugung zusammen mit einem Steuerwort ("mich fuer die
+  // Umsatzsteuer registrieren", "registrarme a efectos del IVA") — nach den
+  // ausdruecklichen Leistungen, damit "VAT return" nicht zur Registrierung wird.
+  {
+    words: [],
+    all: [VAT_REGISTER_WORDS, VAT_WORDS],
+    service: VAT_REGISTRATION,
+  },
+  {
+    words: ['payroll', 'lohnsteuer', 'lohnabrechnung', 'nómina', 'nomina', 'bordro'],
+    service: { key: 'payroll_taxes', answers: {}, countryCard: 'T02' },
+  },
+  {
+    words: ['corporate tax', 'corporation tax', 'income tax return', 'körperschaftsteuer', 'koerperschaftsteuer', 'impuesto de sociedades', 'kurumlar vergisi'],
+    service: { key: 'business_income_tax', answers: {}, countryCard: 'T02' },
+  },
+];
+
+// Themen in Reihenfolge der Pruefung: das erste bestimmt den Bereich. Jedes
+// Thema verlangt Woerter aus ALLEN seinen Gruppen (Handlung UND Gegenstand),
+// damit nicht ein Gegenstand allein ("battery", "packaging") den Bereich setzt.
+// Vorschlaege (`answers`) nur, wo die Leistung eindeutig benannt ist.
+const AD_WORDS = ['ad', 'ads', 'advert', 'advertis', 'campaign', 'marketing', 'slogan', 'claim', 'werbung', 'werbe', 'anzeige', 'werbeaussage', 'publicidad', 'anuncio', 'reklam', 'ilan'];
+const GREEN_WORDS = ['eco', 'green', 'environmental', 'sustainab', 'climate', 'carbon', 'recyclable', 'recycled', 'biodegradable', 'umwelt', 'nachhaltig', 'klima', 'recycelbar', 'ecológic', 'ecologic', 'sostenible', 'ambiental', 'medioambient', 'reciclable', 'çevre', 'sürdürülebilir', 'geri dönüştürülebilir', 'karbon'];
+// Registrieren in allen vier Sprachen, auch "anmelden", "dar de alta",
+// "inscribir", "kaydettirmek", "tescil".
+const REGISTER_WORDS = ['register', 'registration', 'registrier', 'anmeld', 'registro', 'registrar', 'inscrib', 'inscripci', 'dar de alta', 'darnos de alta', 'darse de alta', 'kayıt', 'kaydı', 'kaydet', 'kaydol', 'tescil', 'enrol', 'eintrag', 'einzutragen', 'anzumelden', 'melden', 'herstellerregister', 'producer register'];
+const SAFE_WORDS = ['safe', 'sicher', 'segur', 'güvenli', 'güvenlik'];
+const HANDLING_DOC_WORDS = ['handl', 'handhab', 'umgang', 'document', 'unterlag', 'dokument', 'sheet', 'blatt', 'manipul', 'documento', 'ficha', 'instruccion', 'belge', 'form', 'kullanım', 'talimat'];
+const CHEMICAL_PRODUCT_WORDS = ['chemical', 'cleaning', 'detergent', 'solvent', 'reinigung', 'putzmittel', 'chemikal', 'chemisch', 'lösungsmittel', 'limpieza', 'químic', 'quimic', 'detergente', 'temizlik', 'kimyasal', 'deterjan'];
+const DATA_WORDS = ['data', 'daten', 'datos', 'veri'];
+const TRANSFER_WORDS = ['transfer', 'übermitt', 'uebermitt', 'übertrag', 'uebertrag', 'weitergeb', 'weitergab', 'transmit', 'transfier', 'transmisi', 'enviamos', 'envío de', 'aktar', 'gönder', 'paylaş',
+];
+// Fachpruefung 20.12.2026 (D04): Alltagsverben fuer Weitergabe, aber nur
+// zusammen mit personenbezogenen Daten — "send packaging data to LUCID" ist
+// keine Datenuebermittlung im Sinne des Datenschutzes.
+const PERSONAL_DATA_WORDS = ['customer data', 'client data', 'personal data', 'user data', 'employee data', 'kundendaten', 'personenbezogen', 'nutzerdaten', 'mitarbeiterdaten',
+  'customer details', 'client details', 'personal details', 'customer information', 'customer info', 'client information', 'kundeninformation', 'kundenangaben', 'kundendetails', 'datos de clientes', 'datos de los clientes', 'datos de nuestros clientes', 'datos de mis clientes', 'datos de sus clientes', 'datos del cliente', "customers' data", "customer's data", 'daten unserer kunden', 'daten meiner kunden', 'daten der kunden', 'daten von kunden', 'información de clientes', 'informacion de clientes', 'müşteri bilgi', 'datos personales', 'datos de usuarios', 'müşteri veri', 'müşterilerimizin veri', 'kişisel veri', 'kullanıcı veri'];
+const SHARE_WORDS = ['send', 'sending', 'share', 'sharing', 'pass on', 'passing on', 'hand over', 'give access', 'provide access', 'senden', 'schicken', 'teilen', 'zugriff', 'weitergeb',
+  'compartir', 'compartimos', 'enviar', 'ceder', 'cesión', 'acceso', 'ilet', 'erişim', 'vermek', 'veriyoruz', 'aktar', 'gönder', 'paylaş', 'transfer'];
+// Verpackungsdaten an LUCID sind EPR, kein Datenschutz (Fachpruefung
+// 20.12.2026, TR "ambalaj verilerini LUCID'e"): Mit diesen Woertern zaehlt
+// "Daten + senden" nur, wenn ausdruecklich personenbezogene Daten gemeint sind.
+const EPR_WORDS = ['lucid', 'zsvr', 'packaging', 'verpackung', 'envase', 'embalaje', 'ambalaj', 'epr'];
+// H02 (Fachpruefung 21.12.2026): Ob eine Zutat in einem Produkt verwendet
+// werden darf, ist Product Compliance (Lebensmittel-, Futtermittel-,
+// Kosmetikrecht). Nur eine ausdruecklich umweltbezogene Frage bleibt bei
+// Environmental (Stoffbeschraenkungen).
+const INGREDIENT_WORDS = ['ingredient', 'inhaltsstoff', 'zutat', 'ingrediente', 'içerik', 'içeriğ', 'bileşen'];
+const PRODUCT_WORDS = ['supplement', 'pet food', 'animal feed', 'feed', 'food', 'cosmetic', 'product',
+  'nahrungsergänzung', 'ergänzungsfutter', 'futter', 'lebensmittel', 'kosmetik', 'produkt',
+  'suplemento', 'complemento', 'pienso', 'alimento', 'cosmétic', 'cosmetic', 'producto',
+  'takviye', 'mama', 'gıda', 'yem', 'kozmetik', 'ürün'];
+const ENV_EXPLICIT_WORDS = ['environment', 'umwelt', 'medio ambiente', 'medioambient', 'ambiental', 'çevre', 'reach', 'rohs', 'pops', 'echa'];
+// Fracht: ausdrueckliche Transportwoerter; "Zustellung" nur zusammen mit
+// Ware oder Lager, damit "deliveries" in einer Steuerfrage nichts verschiebt.
+const FREIGHT_WORDS = ['freight', 'truck', 'lorry', 'pallet', 'haulage', 'trucking', 'transport', 'shipping container', 'sea shipment', 'air shipment',
+  'into our warehouse', 'to our warehouse', 'to the warehouse', 'ins lager', 'in unser lager', 'zum lager', 'bis ins lager', 'al almacén', 'a nuestro almacén', 'al almacen', 'depomuza', 'depoya',
+  'fracht', 'spedition', 'lkw', 'palette', 'anliefer', 'transportier', 'flete', 'camión', 'camion', 'palet', 'navlun', 'kamyon', 'tır', 'nakliye', 'taşıma', 'sevkiyat'];
+const DELIVERY_WORDS = ['deliver', 'zustell', 'auslieferung', 'entrega', 'entregar', 'teslim', 'dağıtım'];
+const GOODS_PLACE_WORDS = ['warehouse', 'goods', 'lager', 'ware', 'almacén', 'almacen', 'mercancía', 'mercancia', 'depo', 'ambar', 'mal'];
+// Zollabfertigung auch ohne das Wort "Zoll": Einfuhrpapiere sind Abfertigung.
+const CUSTOMS_DOC_WORDS = ['import document', 'import paper', 'import declaration', 'einfuhrpapier', 'einfuhrdokument', 'einfuhranmeldung', 'importpapier',
+  'documentos de importación', 'documentos de importacion', 'documentación de importación', 'declaración de importación', 'ithalat belge', 'ithalat evrak', 'ithalat beyan'];
+// `or`: ein zweiter Satz Gruppen, der dasselbe Thema in Alltagssprache trifft.
+const TOPICS: Array<{ key: FreeTextTopic; area: DomainSlug; all: string[][]; or?: string[][]; answers?: Record<string, string[]>; answerWhen?: string[] }> = [
+  // Zweck vor Form: Kundendaten in ein anderes Land zu uebermitteln ist
+  // Datenschutz, auch wenn ein Vertrag geprueft werden soll (D04).
+  { key: 'data_transfer', area: 'data-privacy', all: [DATA_WORDS, TRANSFER_WORDS], or: [PERSONAL_DATA_WORDS, SHARE_WORDS] },
+  { key: 'environmental_claim', area: 'marketing-seo', all: [AD_WORDS, GREEN_WORDS] },
+  { key: 'battery_registration', area: 'product-packaging', all: [REGISTER_WORDS, ['batter', 'bater', 'akku', 'pila', 'pil', 'pille', 'pilin', 'akü']] },
+  { key: 'weee_registration', area: 'product-packaging', all: [REGISTER_WORDS, ['weee', 'electronic', 'electrical', 'elektro', 'eléctric', 'electric', 'electrónic', 'raee', 'elektronik', 'elektrikli', 'aeee']] },
+  { key: 'safety_data_sheets', area: 'environment', all: [['safety data sheet', 'sds', 'msds', 'sicherheitsdatenbl', 'hoja de datos de seguridad', 'fichas de datos de seguridad', 'ficha de datos de seguridad', 'güvenlik bilgi formu']],
+    // H01 in Alltagssprache: Unterlagen zum sicheren Umgang mit Reinigungsmitteln.
+    or: [SAFE_WORDS, HANDLING_DOC_WORDS, CHEMICAL_PRODUCT_WORDS] },
+  { key: 'chemical_registration', area: 'environment', all: [['reach', 'echa'], ['chemical', 'substance', 'stoff', 'chemikal', 'químic', 'quimic', 'sustancia', 'kimyasal', 'madde', ...REGISTER_WORDS]] },
+  { key: 'product_ingredients', area: 'product-compliance', all: [INGREDIENT_WORDS, PRODUCT_WORDS] },
+  { key: 'substance_restrictions', area: 'environment', all: [['ingredient', 'substance', 'inhaltsstoff', 'stoff', 'ingrediente', 'sustancia', 'içerik', 'içeriğ', 'madde'], ['restrict', 'ban', 'banned', 'allowed', 'permitted', 'limit', 'beschränk', 'beschraenk', 'verbot', 'zulässig', 'zulaessig', 'restricci', 'prohib', 'kısıtla', 'yasak']] },
+  { key: 'freight', area: 'logistics-customs', all: [FREIGHT_WORDS], or: [DELIVERY_WORDS, GOODS_PLACE_WORDS], answers: { G01: ['shipping_freight'] } },
+  { key: 'customs_clearance', area: 'logistics-customs', all: [['customs', 'zoll', 'verzoll', 'einfuhrverzoll', 'ausfuhrverzoll', 'importverzoll', 'aduana', 'aduaner', 'aduanal', 'gümrük', ...CUSTOMS_DOC_WORDS]], answers: { G01: ['customs_clearance'] },
+    // "customs duties" ist eine andere Leistung (Zoelle, Einreihung): nur bei
+    // ausdruecklicher Abfertigung oder Anmeldung vorschlagen.
+    answerWhen: ['clearance', 'clear ', 'cleared', 'declaration', 'declare', 'broker', 'abfertigung', 'anmeldung', 'despacho', 'declaración', 'gümrükleme', 'beyan', ...CUSTOMS_DOC_WORDS,
+      // Fachpruefung 20.12.2026: Abfertigung auch in Alltagssprache.
+      'customs formalit', 'customs paperwork', 'import paperwork', 'verzoll', 'einfuhrverzoll', 'ausfuhrverzoll', 'importverzoll', 'zollformalit', 'zollpapier', 'trámites aduaner', 'tramites aduaner', 'papeles de importación', 'papeles de aduana', 'gestión aduanera', 'gümrük işlem', 'gümrükten çek', 'ithalat işlem'] },
+];
+// REACH als Verordnung, nicht "reach customers": nur in Grossbuchstaben
+// oder zusammen mit einem Stoff-Wort (siehe Gruppe oben).
+const REACH_UPPER = /(^|[^\p{L}\p{N}])REACH(?![\p{L}\p{N}])/u;
+
+const CONTEXT_WORDS: Record<FreeTextContext, string[]> = {
+  changing_providers: [
+    'stopped doing', 'stopped handling', 'no longer does', 'switch provider', 'switch accountant',
+    'new accountant', 'new provider', 'change accountant', 'change provider', 'changing provider',
+    'wechseln', 'neuen steuerberater', 'neuer steuerberater',
+    'cambiar de asesor', 'nuevo asesor', 'yeni muhasebeci', 'muhasebeci değiştir',
+  ],
+};
+// "Uebernehmen" heisst meist nur "erledigen" ("wer kann die Verzollung
+// uebernehmen?") — ein Anbieterwechsel erst, wenn ein bisheriger Anbieter
+// genannt ist (Fachpruefung 20.12.2026, G04/G05 DE).
+const TAKE_OVER_WORDS = ['take over', 'takeover', 'taking over', 'übernehmen', 'uebernehmen', 'übernimmt', 'hacerse cargo', 'se haga cargo', 'devralmak', 'devralabilir', 'devral'];
+const PREVIOUS_PROVIDER_WORDS = ['no longer', 'stopped', 'previous', 'current accountant', 'current provider', 'old provider', 'former', 'retir',
+  'nicht mehr', 'bisherig', 'aufgehört', 'aufgehoert', 'hört auf', 'hoert auf', 'vorherig', 'alter steuerberater', 'alte steuerberater',
+  'ya no', 'anterior', 'dejó', 'dejo de', 'antiguo', 'artık', 'önceki', 'bıraktı', 'eski muhasebeci'];
+
+function escape(word: string): string {
+  return word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+/** Ganzes Wort oder Wortanfang; bei sehr kurzen Woertern (uk, us) nur ganzes Wort. */
+function pattern(word: string): RegExp {
+  const end = word.length <= 3 ? '(?![\\p{L}\\p{N}])' : '';
+  return new RegExp(`(^|[^\\p{L}\\p{N}])${escape(word)}${end}`, 'iu');
+}
+const hits = (q: string, words: string[]) => words.some((w) => pattern(w).test(q));
+
+// US-Bundesstaaten: fuer Sales Tax ist der Staat die entscheidende Angabe.
+const US_STATES = ['alabama', 'alaska', 'arizona', 'arkansas', 'california', 'colorado', 'connecticut', 'delaware', 'florida', 'georgia', 'hawaii', 'idaho', 'illinois', 'indiana', 'iowa', 'kansas', 'kentucky', 'louisiana', 'maine', 'maryland', 'massachusetts', 'michigan', 'minnesota', 'mississippi', 'missouri', 'montana', 'nebraska', 'nevada', 'new hampshire', 'new jersey', 'new mexico', 'new york', 'north carolina', 'north dakota', 'ohio', 'oklahoma', 'oregon', 'pennsylvania', 'rhode island', 'south carolina', 'south dakota', 'tennessee', 'texas', 'utah', 'vermont', 'virginia', 'washington', 'west virginia', 'wisconsin', 'wyoming', 'kalifornien', 'kalifornia', 'teksas', 'florida', 'nueva york', 'carolina del norte', 'carolina del sur'];
+export function namesUsState(query: string): boolean {
+  const q = query.toLowerCase();
+  return US_STATES.some((st) => new RegExp(`(^|[^\\p{L}])${st}(?![\\p{L}])`, 'u').test(q));
+}
+
+/** Klein geschrieben, Grossbuchstaben mit Punkt (tuerkisch "İ") ohne den
+ *  Kombinationspunkt: "İtalya" wird "italya", nicht "i̇talya". */
+export function foldQuery(query: string): string {
+  return query.trim().toLowerCase().replace(/\u0307/g, '');
+}
+
+export function readFreeText(query: string): FreeTextIntent {
+  const q = foldQuery(query);
+  if (!q) return { area: null, countries: [], service: null, context: [], topics: [], topicAnswers: {} };
+  // "US" als Laenderkuerzel nur in Grossbuchstaben: "help us" ist kein Land.
+  const cq = withoutLanguages(q);
+  const countries = Object.entries(COUNTRY_WORDS)
+    .filter(([code, words]) => (code === 'US'
+      ? hits(cq, words.filter((w) => w !== 'us')) || /(^|[^\p{L}\p{N}])US(?![\p{L}\p{N}])/u.test(query)
+      : hits(cq, words)))
+    .map(([code]) => code);
+  const closing = (g: string[]) => g === CLOSE_WORDS && CLOSE_SPLIT.test(q);
+  const service = SERVICES.find((s) => hits(q, s.words) || (!!s.all && s.all.every((g) => hits(q, g) || closing(g))))?.service ?? null;
+  // Sales Tax mit genanntem Bundesstaat: das Land ist die USA, auch wenn es
+  // nicht dasteht ("... in Florida").
+  if (service?.key === 'sales_tax' && !countries.includes('US') && namesUsState(q)) countries.push('US');
+  const topics = TOPICS.filter((t) => (t.key === 'chemical_registration'
+    ? (REACH_UPPER.test(query) || hits(q, ['echa'])) || (hits(q, ['reach']) && hits(q, t.all[1]))
+    : t.key === 'product_ingredients' && hits(q, ENV_EXPLICIT_WORDS) ? false
+    : (t.all.every((g) => hits(q, g)) && !(t.key === 'data_transfer' && hits(q, EPR_WORDS))) || (!!t.or && t.or.every((g) => hits(q, g))))).map((t) => t.key);
+  // Nur Themen desselben Bereichs wie das erste zaehlen; ein Thema aus einem
+  // anderen Bereich waere geraten.
+  const topicArea = topics.length ? TOPICS.find((t) => t.key === topics[0])!.area : null;
+  const ownTopics = topics.filter((k) => TOPICS.find((t) => t.key === k)!.area === topicArea);
+  const area = service ? 'tax-vat' : (topicArea ?? areasForQuery(q)[0] ?? null);
+  const context = (Object.entries(CONTEXT_WORDS) as [FreeTextContext, string[]][])
+    .filter(([k, words]) => hits(q, words) || (k === 'changing_providers' && hits(q, TAKE_OVER_WORDS) && hits(q, PREVIOUS_PROVIDER_WORDS))).map(([k]) => k);
+  const shown = service ? [] : ownTopics;
+  const topicAnswers: Record<string, string[]> = {};
+  for (const key of shown) {
+    const t = TOPICS.find((x) => x.key === key)!;
+    if (!t.answers || (t.answerWhen && !hits(q, t.answerWhen))) continue;
+    for (const [card, values] of Object.entries(t.answers)) topicAnswers[card] = [...new Set([...(topicAnswers[card] ?? []), ...values])];
+  }
+  return { area, countries, service, context, topics: shown, topicAnswers };
+}
+
+/** Bereichslinks unter der Antwort ("View area"): Hat eine Leistung oder ein
+ *  Thema den Bereich bestimmt, nur dieser Bereich — sonst widerspraechen die
+ *  Links dem Hauptbutton (Fachpruefung 19.12.2026: E03, M03, H03). */
+export function linkedAreas(query: string, intent: FreeTextIntent): DomainSlug[] {
+  if (intent.area && (intent.service || (intent.topics ?? []).length)) return [intent.area];
+  const areas = areasForQuery(query);
+  return intent.area ? [intent.area, ...areas.filter((a) => a !== intent.area)] : areas;
+}
+
+/** Themen, die tatsaechlich etwas im Wizard vorbelegt haben. */
+export function suggestedTopics(intent: FreeTextIntent): FreeTextTopic[] {
+  return (intent.topics ?? []).filter((key) => {
+    const answers = TOPICS.find((t) => t.key === key)?.answers;
+    return !!answers && Object.entries(answers).every(([card, values]) => values.every((v) => intent.topicAnswers?.[card]?.includes(v)));
+  });
+}
+
+/** Genug verstanden fuer eine Antwortseite: mindestens der Bereich. */
+export function isUnderstood(intent: FreeTextIntent): boolean {
+  return intent.area !== null;
+}
+
+/** Vorschlaege fuer die bestehenden Wizard-Felder: der Bereich, die Leistung
+ *  und das Land der Unterstuetzung — nie Sitz oder Markt. */
+export function wizardPrefill(intent: FreeTextIntent): { categories: string[]; domainAnswers: Record<string, string[]> } {
+  if (!intent.area) return { categories: [], domainAnswers: {} };
+  const domainAnswers: Record<string, string[]> = {};
+  if (intent.service) {
+    for (const [card, values] of Object.entries(intent.service.answers)) domainAnswers[card] = [...values];
+    if (intent.countries.length && domainAnswers.T01) domainAnswers[intent.service.countryCard] = intent.countries.map((c) => `@${c}`);
+  }
+  for (const [card, values] of Object.entries(intent.topicAnswers ?? {})) domainAnswers[card] = [...values];
+  return { categories: [intent.area], domainAnswers };
+}
+
+/** Ein Start-Profil fuer den Wizard: nur die Vorschlaege, sonst leer. */
+export function profileFromFreeText(intent: FreeTextIntent): SearchProfile {
+  const { categories, domainAnswers } = wizardPrefill(intent);
+  return {
+    country: '', markets: [], categories: categories as SearchProfile['categories'], businessType: '', businessTypeNote: '',
+    marketScope: '', riskSignals: [], revenueBand: '', intent: '', urgency: '', note: '', existingProvider: null,
+    ...(Object.keys(domainAnswers).length ? { details: { domainAnswers } as SearchProfile['details'] } : {}),
+  };
+}

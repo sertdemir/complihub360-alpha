@@ -117,3 +117,76 @@ describe('AnswersDrawer · v1a', () => {
     expect(updateSessionAnswers).not.toHaveBeenCalled();
   });
 });
+
+// ─── Strecken im Editor (Befund der Fachpruefung, 14.12.2026) ────────────────
+describe('AnswersDrawer · gespeicherte Strecken', () => {
+  const ROUTES: Partial<SearchProfile> = {
+    country: 'DE', markets: ['DE', 'UK', 'US'], categories: ['logistics-customs'],
+    businessType: 'ecommerce', businessTypeNote: 'D2C e-commerce',
+    details: {
+      situation: 'existing', offering: ['physical'], establishment: ['DE'], stock: ['DE'], eprProducts: [], packaging: [],
+      domainAnswers: { G01: ['shipping_freight'], G04: ['both'], G02_parcel: ['@DE>UK'], G02_freight: ['@DE>US'] },
+    },
+  };
+  const sectionOf = (k: string) => document.getElementById(`answers-${k}`) as HTMLElement;
+  const open = (k: string) => fireEvent.click(sectionOf(k).querySelector('button') as HTMLElement);
+  const saved = () => ((updateSessionAnswers.mock.calls[0][1] as SearchProfile).details as { domainAnswers: Record<string, string[]> }).domainAnswers;
+
+  it('zeigt beide gespeicherten Paare, zugeklappt und aufgeklappt, nicht "nichts gewaehlt"', () => {
+    setup(ROUTES);
+    for (const k of ['q_G02_parcel', 'q_G02_freight']) expect(sectionOf(k).textContent).not.toContain('answersDrawer.none');
+    open('q_G02_parcel');
+    expect(sectionOf('q_G02_parcel').querySelectorAll('[data-testid="route-row"]')).toHaveLength(1);
+    expect(sectionOf('q_G02_parcel').textContent).toContain('United Kingdom');
+  });
+
+  it('eine Strecke entfernen und speichern: die andere Versandart bleibt unveraendert', async () => {
+    setup(ROUTES);
+    open('q_G02_parcel');
+    fireEvent.click(sectionOf('q_G02_parcel').querySelector('[data-testid="route-row"] button') as HTMLElement);
+    expect(sectionOf('q_G02_parcel').querySelectorAll('[data-testid="route-row"]')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'answersDrawer.save' }));
+    await waitFor(() => expect(updateSessionAnswers).toHaveBeenCalled());
+    expect(saved().G02_parcel ?? []).toEqual([]);
+    expect(saved().G02_freight).toEqual(['@DE>US']);
+  });
+
+  it('"Discard" laesst beide Paare unveraendert', () => {
+    setup(ROUTES);
+    open('q_G02_parcel');
+    fireEvent.click(sectionOf('q_G02_parcel').querySelector('[data-testid="route-row"] button') as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'answersDrawer.discard' }));
+    open('q_G02_parcel');
+    expect(sectionOf('q_G02_parcel').querySelectorAll('[data-testid="route-row"]')).toHaveLength(1);
+    open('q_G02_freight');
+    expect(sectionOf('q_G02_freight').querySelectorAll('[data-testid="route-row"]')).toHaveLength(1);
+    expect(updateSessionAnswers).not.toHaveBeenCalled();
+  });
+
+  it('ohne Aenderung bleibt "Speichern" aus: das Oeffnen allein aendert nichts', () => {
+    setup(ROUTES);
+    open('q_G02_parcel');
+    expect((screen.getByRole('button', { name: 'answersDrawer.save' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+// ─── Antwort mit Bedingung im Editor (Befund der Fachpruefung, 18.12.2026) ───
+describe('AnswersDrawer · Antwort mit Bedingung', () => {
+  const EPR: Partial<SearchProfile> = {
+    country: 'FR', markets: ['DE', 'FR'], categories: ['product-packaging'],
+    businessType: 'ecommerce', businessTypeNote: 'D2C e-commerce',
+    details: {
+      situation: 'existing', offering: ['physical'], establishment: ['FR'], stock: ['FR'], eprProducts: ['other'], packaging: ['shipping'],
+      domainAnswers: { E06: ['reporting_and_fees'], E05: ['@DE', '@FR'], E09: ['quote_packaging_system_participation_de'] },
+    },
+  };
+  const sectionOf = (k: string) => document.getElementById(`answers-${k}`) as HTMLElement;
+
+  it('zeigt die Bezeichnung statt der Id, zugeklappt und aufgeklappt', () => {
+    setup(EPR);
+    expect(sectionOf('q_E09').textContent).toContain('wizard.cards.q_E09_quote_packaging_system_participation_de.title');
+    expect(sectionOf('q_E09').textContent).not.toContain('q_E09:quote_packaging_system_participation_de');
+    fireEvent.click(sectionOf('q_E09').querySelector('button') as HTMLElement);
+    expect(sectionOf('q_E09').textContent).not.toContain('q_E09:quote_packaging_system_participation_de');
+  });
+});

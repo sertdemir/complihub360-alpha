@@ -73,6 +73,8 @@ export interface SupplyArea {
   providers: { live: number; onboarding: number; paused: number; suspended: number; ended: number } | null;
   coverage: { areas: string[]; countries: string[]; supply: number[][]; demand: number[][] } | null;
   expiringEvidence: Array<{ provider_key: string; evidence_type: string; expires_at: string; days: number }> | null;
+  /** Eingereichte Nachweise ohne Entscheidung; null, wenn eine Quelle fehlt. */
+  evidenceToReview: Array<{ id: string; provider_key: string; evidence_type: string; since: string | null; reason: 'resubmitted' | 'answers_request' | 'new' }> | null;
 }
 
 export interface QualityArea {
@@ -108,7 +110,7 @@ export interface PrivacyArea {
   missing: Missing<'upload_gate'>[];
 }
 
-export type InboxKind = 'applications' | 'disputes' | 'invoices_overdue' | 'provider_attention' | 'evidence_expiring' | 'market_requests' | 'system_failing' | 'watchers_silent';
+export type InboxKind = 'applications' | 'disputes' | 'invoices_overdue' | 'provider_attention' | 'evidence_submitted' | 'evidence_expiring' | 'market_requests' | 'system_failing' | 'watchers_silent';
 
 export interface TodayArea {
   inbox: Array<{ kind: InboxKind; count: number; detail: string | null; to: string }>;

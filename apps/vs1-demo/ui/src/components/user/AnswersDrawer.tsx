@@ -5,9 +5,11 @@ import { Drawer } from '../ui/Drawer';
 import { Button } from '../ui/Button';
 import { Banner } from '../ui/Banner';
 import {
-  STEPS, selectionFromProfile, buildProfile, flowFor, stepDefFor, toggleAnswer, ownMarketsOf, isOthers,
-  COUNTRY_PREFIX, isCountryStep, isCountryCard, plannedMarketsOf, type StepKey, type StepDef, type CountryStep, type CountryExtras,
+  STEPS, selectionFromProfile, buildProfile, flowFor, stepDefFor, ownMarketsOf, isOthers,
+  COUNTRY_PREFIX, isCountryStep, isCountryCard, isQCountryStep, isQRouteStep, qRoutes, qMarketCodes, qCountryExtras, applyQCountries, toggleStepAnswer, qCountryNameId, plannedMarketsOf, isOpenAnswer, type StepKey, type StepDef, type CountryStep, type CountryExtras,
 } from '../home/AnimatedWizard';
+import { domainCard, isQStep, qAnswerLabel, qCopyId, qStep, qTitle, type QStep } from '../home/wizardDomainCards';
+import { RouteEditor } from '../home/RouteEditor';
 import { WizardDrawerLayer } from '../home/MarketsDrawer';
 import { isCountryCode, countryName } from '../../lib/countries';
 import type { SearchProfile } from '../wizard/WizardContext';
@@ -82,7 +84,8 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
   const [extra, setExtra] = useState<string[]>(initial.extraMarkets);
   const [countryExtras, setCountryExtras] = useState<CountryExtras>(initial.countryExtras);
   const [openStep, setOpenStep] = useState<StepKey | null>(null);
-  const [drawerFor, setDrawerFor] = useState<CountryStep | null>(null);
+  const [moreOpen, setMoreOpen] = useState<ReadonlySet<string>>(new Set());
+  const [drawerFor, setDrawerFor] = useState<CountryStep | QStep | null>(null);
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
   // Regel V2 (11.10.2026): "Speichern" bleibt aktiv, sobald es etwas zu
   // speichern gibt (ohne Aenderung bleibt er aus — das ist kein Pruefergebnis,
@@ -104,21 +107,38 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
     setTried(false);
   }, [open, initial, focusStep]);
 
+  // Die angesteuerte Frage steht oft unter dem Falz (Fachfragen stehen am
+  // Ende). Ohne Rollen saehe der Nutzer nur den Anfang der Liste.
+  useEffect(() => {
+    if (!open || !focusStep) return;
+    const id = window.setTimeout(() => {
+      document.getElementById(`answers-${focusStep}`)?.scrollIntoView?.({ block: 'start', behavior: 'auto' });
+    }, 80);
+    return () => window.clearTimeout(id);
+  }, [open, focusStep]);
+
   const flow = flowFor(selected);
   const initialFlow = useMemo(() => flowFor(initial.selected), [initial]);
   const own = ownMarketsOf(selected, extra);
   const initialOwn = useMemo(() => ownMarketsOf(initial.selected, initial.extraMarkets), [initial]);
   const planned = plannedMarketsOf(selected, countryExtras.expand);
-  const defOf = (k: StepKey): StepDef => stepDefFor(k, own, planned);
+  const defOf = (k: StepKey): StepDef => stepDefFor(k, own, planned, selected);
+  const qCodes = qMarketCodes(own, planned);
 
   /** Die gewaehlten Antworten eines Schritts, als Ids (Laender mit Praefix). */
   const picked = (k: StepKey, sel: Set<string>, ownMarkets: string[]) => {
     const ids = isCountryStep(k)
       ? [...sel].filter((id) => id.startsWith(COUNTRY_PREFIX[k]))
-      : stepDefFor(k, ownMarkets, plannedMarketsOf(sel, countryExtras.expand)).cards.map((c) => c.id).filter((id) => sel.has(id));
+      // Laender und Strecken einer Fachfrage sind keine Karten: sie stehen
+      // als eigene Ids in der Auswahl (Befund 14.12.2026: gespeicherte
+      // Strecken erschienen hier als "nichts gewaehlt").
+      : isQCountryStep(k) || isQRouteStep(k) ? [...sel].filter((id) => id.startsWith(k + ':'))
+      : stepDefFor(k, ownMarkets, plannedMarketsOf(sel, countryExtras.expand), sel).cards.map((c) => c.id).filter((id) => sel.has(id));
     return new Set(ids);
   };
   const extrasOf = (k: StepKey, ex: string[], cx: CountryExtras) => (k === 'markets' ? ex : isCountryStep(k) ? cx[k] : []);
+  /** Laender einer Laender-Fachfrage ohne eigenen Chip, als Drawer-Ids. */
+  const qExtras = (k: StepKey) => (isQCountryStep(k) ? qCountryExtras(k, selected, qCodes) : []);
   const changedSteps = flow.filter((k) =>
     !sameSet(picked(k, selected, own), picked(k, initial.selected, initialOwn))
     || !sameSet(new Set(extrasOf(k, extra, countryExtras)), new Set(extrasOf(k, initial.extraMarkets, initial.countryExtras))),
@@ -138,6 +158,8 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
   const errFor = (k: StepKey) => errors.find((e) => e.id === `answers-${k}`)?.message;
 
   function stepTitle(k: StepKey): string {
+    // Fachfragen tragen ihren Fragetext selbst (Question Bank).
+    if (isQStep(k)) return qTitle(th, k.slice(2), '', selected);
     return k === 'markets' || k === 'operations' || k === 'domains'
       ? th(`wizard.review.${k}`)
       : t(`answersDrawer.steps.${k}`);
@@ -156,16 +178,24 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
       if (tail && !isCountryCard(tail)) return th(`wizard.cards.${tail.key}.title`);
       return countryLabel(rest);
     }
-    const c = stepDefFor(k, own, planned).cards.find((x) => x.id === id) ?? stepDefFor(k, initialOwn, planned).cards.find((x) => x.id === id);
-    return c ? th(`wizard.cards.${c.key}.title`) : id;
+    if (isQCountryStep(k) && id.startsWith(k + ':@')) return countryLabel(qCountryNameId(id));
+    if (isQRouteStep(k) && id.startsWith(k + ':@')) return qAnswerLabel(th, k.slice(2), id.slice(k.length + 1));
+    // Mit Auswahl: Antworten mit Bedingung (optionWhen, z. B. E09 nur bei DE)
+    // gibt es nur, wenn ihre Bedingung erfuellt ist. Ohne Auswahl fehlten sie
+    // hier und der Drawer zeigte die rohe Id (Befund Fachpruefung 18.12.2026).
+    const c = stepDefFor(k, own, planned, selected).cards.find((x) => x.id === id)
+      ?? stepDefFor(k, initialOwn, plannedMarketsOf(initial.selected, initial.countryExtras.expand), initial.selected).cards.find((x) => x.id === id);
+    if (c) return th(`wizard.cards.${c.key}.title`);
+    if (isQStep(k) && id.startsWith(k + ':')) return qAnswerLabel(th, k.slice(2), id.slice(k.length + 1));
+    return id;
   };
   const isNotSure = (k: StepKey, id: string) => {
     const c = defOf(k).cards.find((x) => x.id === id);
-    return c?.key === 'notSure' || c?.key === 'sitNotSure';
+    return !!c && isOpenAnswer(c);
   };
 
   const toggle = (k: StepKey, id: string) => {
-    const next = toggleAnswer(defOf(k), selected, id);
+    const next = toggleStepAnswer(defOf(k), selected, id);
     // Eine exklusive Antwort hat "Others" abgewaehlt: dessen Laender gehen mit.
     if (isCountryStep(k) && !next.has(COUNTRY_PREFIX[k] + 'Others')) setCountryExtras((p) => ({ ...p, [k]: [] }));
     setSelected(next);
@@ -178,12 +208,14 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
       if (!next.length) setSelected((prev) => { const n = new Set(prev); n.delete('Others'); return n; });
       return;
     }
+    if (isQCountryStep(k)) { setSelected((prev) => applyQCountries(k, prev, qCodes, qCountryExtras(k, prev, qCodes).filter((x) => x !== name))); return; }
     if (!isCountryStep(k)) return;
     applyCountries(k, countryExtras[k].filter((x) => x !== name));
   };
 
   // Die Laenderliste (3C) setzt die weiteren Laender eines Schritts.
-  const applyCountries = (k: CountryStep, v: string[]) => {
+  const applyCountries = (k: CountryStep | QStep, v: string[]) => {
+    if (isQStep(k)) { setSelected((prev) => applyQCountries(k, prev, qCodes, v)); return; }
     setCountryExtras((p) => ({ ...p, [k]: v }));
     setSelected((prev) => {
       const n = new Set(prev);
@@ -281,7 +313,9 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
     <Drawer open={open} onClose={drawerFor ? () => {} : onClose} size="xl" fixedHeight eyebrow={sessionLabel} title={t('answersDrawer.title')} footer={footer} className="relative">
       <div className="space-y-2.5">
         {GROUPS.map((g) => {
-          const steps = g.steps.filter((k) => flow.includes(k));
+          // Die Fachfragen der gewaehlten Bereiche stehen hinter den festen
+          // Schritten, in der Reihenfolge des Wizards.
+          const steps = [...g.steps.filter((k) => flow.includes(k)), ...(g.rail === 'domains' ? flow.filter(isQStep) : [])];
           return (
             <div key={g.rail} className="space-y-2.5">
               <p className="pt-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-fg-tertiary">{th(`wizard.rail.${g.rail}`)}</p>
@@ -292,7 +326,7 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
                 const chips = answerChips(k);
                 const changed = changedSteps.includes(k);
                 const err = errFor(k);
-                const extras = extrasOf(k, extra, countryExtras);
+                const extras = [...extrasOf(k, extra, countryExtras), ...qExtras(k)];
                 return (
                   <section
                     key={k}
@@ -338,8 +372,25 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
                     {isOpen && (
                       <div className="border-t border-stroke-subtle px-4 pb-4 pt-3.5">
                         <p className="mb-2.5 text-[11px] text-fg-tertiary">
-                          {th(`wizard.steps.${k}.subtitle`, { markets: own.map(countryLabel).join(', ') })}
+                          {th(`wizard.steps.${isQStep(k) ? qStep(qCopyId(k.slice(2))) : k}.subtitle`, { markets: own.map(countryLabel).join(', ') })}
                         </p>
+                        {isQRouteStep(k) && (
+                          // Dieselbe Streckenbearbeitung wie im Wizard: Paare
+                          // sehen, einzeln entfernen, neue hinzufuegen.
+                          <div className="-mt-3 mb-4">
+                            <RouteEditor
+                              routes={qRoutes(k as QStep, selected)}
+                  copy={domainCard(k)?.routeCopy}
+                              onAdd={(r) => setSelected((prev) => {
+                                const n = new Set(prev);
+                                n.add(`${k}:@${r.from}>${r.to}`);
+                                for (const x of def.exclusive ?? []) n.delete(x);
+                                return n;
+                              })}
+                              onRemove={(r) => setSelected((prev) => { const n = new Set(prev); n.delete(`${k}:@${r.from}>${r.to}`); return n; })}
+                            />
+                          </div>
+                        )}
                         <div
                           role="group"
                           aria-label={stepTitle(k)}
@@ -347,9 +398,27 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
                           aria-describedby={err ? `answers-${k}-error` : undefined}
                           className="flex flex-wrap gap-2"
                         >
-                          {def.cards.filter((c) => !isOthers(c.id)).map((c) => {
+                          {def.cards.filter((c) => !isOthers(c.id)).flatMap((c) => {
                             const on = selected.has(c.id);
-                            return (
+                            // R02: weitere Gruppen erst nach dem Aufklappen.
+                            const more = def.more ?? [];
+                            const moreShown = more.length > 0 && (moreOpen.has(k) || more.some((id) => selected.has(id)));
+                            if (more.includes(c.id) && !moreShown) return [];
+                            const toggleBefore = more.length === 0 ? null
+                              : moreShown ? more[0] : def.cards[def.cards.findIndex((x) => x.id === more[0]) + more.length]?.id ?? null;
+                            const toggleEl = c.id === toggleBefore ? [(
+                              <button
+                                key={`${k}:more`}
+                                type="button"
+                                aria-expanded={moreShown}
+                                disabled={more.some((id) => selected.has(id))}
+                                onClick={() => setMoreOpen((prev) => { const n = new Set(prev); if (n.has(k)) n.delete(k); else n.add(k); return n; })}
+                                className={chipClass(false) + ' border-dashed'}
+                              >
+                                {th(`wizard.cards.${k}_more.title`)}
+                              </button>
+                            )] : [];
+                            const el = (
                               <button
                                 key={c.id}
                                 type="button"
@@ -362,6 +431,7 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
                                 {cardLabel(k, c.id)}
                               </button>
                             );
+                            return [...toggleEl, el];
                           })}
                           {extras.map((name) => (
                             <span key={name} className={chipClass(true)}>
@@ -372,7 +442,7 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
                               </button>
                             </span>
                           ))}
-                          {isCountryStep(k) && (
+                          {(isCountryStep(k) || isQCountryStep(k)) && (
                             <button
                               type="button"
                               aria-haspopup="dialog"
@@ -401,12 +471,12 @@ export function AnswersDrawer({ open, onClose, sessionId, sessionLabel, profile,
       <WizardDrawerLayer
         marketsOpen={drawerFor !== null}
         onMarketsClose={() => setDrawerFor(null)}
-        value={drawerFor ? countryExtras[drawerFor] : []}
+        value={drawerFor ? (isQStep(drawerFor) ? qExtras(drawerFor) : countryExtras[drawerFor]) : []}
         onChange={(v) => drawerFor && applyCountries(drawerFor, v)}
         primary={STEPS[0].cards
           .filter((c) => !isOthers(c.id) && !own.includes(c.id))
           .map((c) => ({ id: c.id, name: th(`wizard.cards.${c.key}.title`), desc: th(`wizard.cards.${c.key}.desc`) }))}
-        exclude={own}
+        exclude={drawerFor && isQStep(drawerFor) ? [...new Set([...own, ...planned])] : own}
         variant="countries"
         infoCountry={null}
         onInfoClose={() => {}}
