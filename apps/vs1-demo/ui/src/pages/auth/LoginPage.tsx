@@ -413,7 +413,7 @@ export function LoginPage() {
                 >
                     {view === "forgot" ? (
                         <form noValidate onSubmit={(e) => { e.preventDefault(); handleForgot(); }}>
-                            <h2 className="font-copy text-[1.75rem] font-bold leading-tight text-fg">{t("login.forgot.title")}</h2>
+                            <h2 className="font-copy text-[1.75rem] font-semibold leading-tight text-fg">{t("login.forgot.title")}</h2>
                             <p className="mt-2 text-body-md leading-relaxed text-fg-secondary">{t("login.forgot.subtitle")}</p>
                             <label htmlFor="login-email" className={"mt-7 " + LABEL}>{t("login.forgot.emailLabel")}</label>
                             <input
@@ -439,7 +439,7 @@ export function LoginPage() {
                         // sich mit Passwort registriert hatte, bekam trotzdem bei
                         // jeder Anmeldung eine Mail.
                         <form noValidate onSubmit={(e) => { e.preventDefault(); handlePasswordSignIn(); }}>
-                            <h2 className="font-copy text-[1.75rem] font-bold leading-tight text-fg">{t("login.user.title")}</h2>
+                            <h2 className="font-copy text-[1.75rem] font-semibold leading-tight text-fg">{t("login.user.title")}</h2>
                             <p className="mt-2 text-body-md leading-relaxed text-fg-secondary">{t("login.user.subtitle")}</p>
                             <label htmlFor="login-email" className={"mt-7 block " + LABEL}>{t("login.emailLabel")}</label>
                             <input
@@ -526,7 +526,7 @@ export function LoginPage() {
                         </form>
                     ) : (
                         <form noValidate onSubmit={(e) => { e.preventDefault(); handlePasswordSignIn(); }}>
-                            <h2 className="font-copy text-[1.75rem] font-bold leading-tight text-fg">{t("login.partner.title")}</h2>
+                            <h2 className="font-copy text-[1.75rem] font-semibold leading-tight text-fg">{t("login.partner.title")}</h2>
                             <label htmlFor="login-email" className={"mt-7 block " + LABEL}>{t("login.emailLabel")}</label>
                             <input
                                 id="login-email"

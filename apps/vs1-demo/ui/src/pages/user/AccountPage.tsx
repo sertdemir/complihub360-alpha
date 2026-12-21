@@ -47,7 +47,7 @@ export function AccountPage() {
     <UserShell>
       <h1 className={PAGE_TITLE}>{t('account.title')}</h1>
       <section className="mt-5 max-w-[560px] rounded-xl border border-stroke bg-surface p-6 shadow-sm" aria-labelledby="beta-agreement-card">
-        <h2 id="beta-agreement-card" className="font-copy text-[17px] font-bold text-fg">{t('account.cardTitle')}</h2>
+        <h2 id="beta-agreement-card" className="font-copy text-[17px] font-semibold text-fg">{t('account.cardTitle')}</h2>
         <p className="mt-1 text-[13px] leading-relaxed text-fg-secondary">{t('account.cardLead')}</p>
 
         {state.status === 'loading' && <p className="mt-4 text-[13px] text-fg-tertiary" aria-live="polite">{t('account.loading')}</p>}

@@ -37,7 +37,7 @@ export function AreaSectionHeading({ eyebrow, title, lead, tone = 'default', cla
       <Typography
         variant="h2"
         as="h2"
-        weight="bold"
+        weight="semibold"
         className={`mt-3.5 ${tone === 'inverse' ? 'text-white' : 'text-fg'}`}
       >
         {title}

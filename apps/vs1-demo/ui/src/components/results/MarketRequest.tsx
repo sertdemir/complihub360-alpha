@@ -277,7 +277,7 @@ export function NoVerifiedProvider() {
       <span className="text-body-2xs font-semibold uppercase tracking-[0.16em] text-fg-tertiary">
         {t('results:snapshot.providersEyebrow')}
       </span>
-      <h2 className="text-body font-bold leading-[1.35] text-fg">{t('common:states.noProviderMatch.heading')}</h2>
+      <h2 className="text-body font-semibold leading-[1.35] text-fg">{t('common:states.noProviderMatch.heading')}</h2>
       <p className="text-body-sm leading-[1.55] text-fg-secondary">{t('common:states.noProviderMatch.message')}</p>
     </section>
   );
@@ -501,7 +501,7 @@ export function NoProviderMatchGuest({ gaps, status, onRequest }: {
       className="flex flex-col items-center gap-3 border-t border-stroke-subtle pt-8 text-center"
     >
       <span className="text-body-2xs font-semibold uppercase tracking-[0.16em] text-fg-brand">{t('results:snapshot.providersEyebrow')}</span>
-      <h2 className="max-w-[640px] text-balance font-copy text-[1.75rem] font-bold leading-tight text-fg">{t('common:states.noProviderMatch.heading')}</h2>
+      <h2 className="max-w-[640px] text-balance font-copy text-[1.75rem] font-semibold leading-tight text-fg">{t('common:states.noProviderMatch.heading')}</h2>
       <p className="max-w-[560px] text-body-sm leading-relaxed text-fg-secondary">{t('common:states.marketRequest.guestMessage')}</p>
       <GapChips gaps={gaps} />
       <span className="flex flex-col items-center gap-1.5 pt-1">
@@ -534,7 +534,7 @@ export function NoProviderMatchCard({ gaps, email, status, onRequest }: {
       className="flex flex-col gap-2 rounded-2xl border border-dashed border-stroke bg-surface px-[22px] py-5"
     >
       <span className="text-body-2xs font-semibold uppercase tracking-[0.16em] text-fg-tertiary">{t('results:snapshot.providersEyebrow')}</span>
-      <h2 className="text-body font-bold leading-[1.35] text-fg">{t('common:states.noProviderMatch.heading')}</h2>
+      <h2 className="text-body font-semibold leading-[1.35] text-fg">{t('common:states.noProviderMatch.heading')}</h2>
       <p className="text-body-sm leading-[1.55] text-fg-secondary">
         {email ? t('common:states.noProviderMatch.message') : t('common:states.marketRequest.guestMessage')}
       </p>

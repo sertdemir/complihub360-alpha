@@ -130,7 +130,7 @@ export function ProviderInvitePage() {
                     {problem ? (
                         <div className="flex flex-col gap-4" role="status" data-problem={problem}>
                             <div className="flex flex-col gap-2 rounded-xl border border-stroke bg-surface-secondary p-[22px]">
-                                <h2 className="font-copy text-[1.25rem] font-bold leading-snug text-fg">{t(`invite.problem.${problem}.title`)}</h2>
+                                <h2 className="font-copy text-[1.25rem] font-semibold leading-snug text-fg">{t(`invite.problem.${problem}.title`)}</h2>
                                 <p className="text-body-sm leading-relaxed text-fg-secondary">{t(`invite.problem.${problem}.body`)}</p>
                             </div>
                             <div className="flex flex-wrap gap-2">
@@ -142,7 +142,7 @@ export function ProviderInvitePage() {
                         <p className="text-body-sm text-fg-secondary" role="status">{t('invite.loading')}</p>
                     ) : (
                         <form onSubmit={submit} noValidate>
-                            <h2 className="font-copy text-[1.5rem] font-bold leading-tight text-fg">
+                            <h2 className="font-copy text-[1.5rem] font-semibold leading-tight text-fg">
                                 {invite.first_name ? t('invite.helloName', { name: invite.first_name }) : t('invite.hello')}
                             </h2>
                             <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">{t('invite.lead', { firm: invite.firm })}</p>

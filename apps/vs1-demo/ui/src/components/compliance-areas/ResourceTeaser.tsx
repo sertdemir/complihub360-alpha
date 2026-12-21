@@ -43,7 +43,7 @@ export function ResourceTeaser() {
         >
           {t('compliance.resourceTeaser.overline', 'Prefer to research first?')}
         </Typography>
-        <Typography variant="h2" weight="bold" className="text-fg">
+        <Typography variant="h2" weight="semibold" className="text-fg">
           {t('compliance.resourceTeaser.title', 'Read before you reach out')}
         </Typography>
         <Typography variant="body" className="text-fg-secondary mt-2 max-w-2xl">
@@ -72,7 +72,7 @@ export function ResourceTeaser() {
               <div className="w-12 h-12 rounded-xl bg-brand-light flex items-center justify-center mb-4">
                 <Icon size={22} className="text-fg-brand" />
               </div>
-              <Typography variant="h3" weight="bold" className="text-fg mb-2 leading-tight">
+              <Typography variant="h3" weight="semibold" className="text-fg mb-2 leading-tight">
                 {title}
               </Typography>
               <Typography variant="body" className="text-fg-secondary leading-relaxed text-sm flex-1">

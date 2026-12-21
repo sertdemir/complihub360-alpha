@@ -169,7 +169,7 @@ export function ProviderDetailPage() {
 
           {(state.kind === 'missing' || state.kind === 'error') && (
             <section className={`${CARD} p-8`}>
-              <h1 className="font-copy text-[22px] font-bold leading-tight text-fg">
+              <h1 className="font-copy text-[22px] font-semibold leading-tight text-fg">
                 {state.kind === 'missing' ? t('detail.notFoundTitle') : t('detail.errorTitle')}
               </h1>
               <p className="mt-2 max-w-[560px] text-body-sm text-fg-secondary">
@@ -313,7 +313,7 @@ function Detail({ p, ctx, areaLabel, reviews, slots, booking, entered, locale, o
         <div className="flex min-w-0 items-start gap-3.5">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="font-copy text-[23px] font-bold leading-tight text-fg">
+              <h1 className="font-copy text-[23px] font-semibold leading-tight text-fg">
                 {title}{descriptorFallback && <> · <span className="text-fg-accent-emphasis">{descriptorFallback}</span></>}
               </h1>
               {p.is_verified && (
@@ -507,7 +507,7 @@ function Dossier({ p, ctx, covered }: { p: ProviderDetail; ctx: ProviderContext 
       <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
         {/* Leistungen */}
         <div className={`${CARD} p-5`}>
-          <h3 className="text-body-sm font-bold text-fg">{t('detail.servicesTitle')}</h3>
+          <h3 className="text-body-sm font-semibold text-fg">{t('detail.servicesTitle')}</h3>
           {services.length > 0 ? (
             <div className="mt-3 divide-y divide-stroke-subtle">
               {services.map((s) => (
@@ -543,7 +543,7 @@ function Dossier({ p, ctx, covered }: { p: ProviderDetail; ctx: ProviderContext 
 
         {/* Qualifikation */}
         <div className={`${CARD} p-5`}>
-          <h3 className="text-body-sm font-bold text-fg">{t('detail.credentialsTitle')}</h3>
+          <h3 className="text-body-sm font-semibold text-fg">{t('detail.credentialsTitle')}</h3>
           {credentials.length > 0 ? (
             <ul className="mt-3 flex flex-col gap-2.5">
               {credentials.map((c) => (
@@ -564,7 +564,7 @@ function Dossier({ p, ctx, covered }: { p: ProviderDetail; ctx: ProviderContext 
 
         {/* Abdeckung */}
         <div className={`${CARD} p-5`}>
-          <h3 className="text-body-sm font-bold text-fg">{t('detail.coverageTitle')}</h3>
+          <h3 className="text-body-sm font-semibold text-fg">{t('detail.coverageTitle')}</h3>
           {mine.length > 0 && (
             <>
               <p className="mt-3 text-body-4xs font-extrabold uppercase tracking-[0.06em] text-fg-tertiary">{t('detail.coverageMine')}</p>
@@ -728,7 +728,7 @@ function OutsideFitRail({ p, need, onBack }: { p: ProviderDetail; need: string[]
   const names = useNames();
   return (
     <aside data-testid="outside-fit-rail" className={`${CARD} sticky top-6 p-5`}>
-      <h2 className="text-body-sm font-bold text-fg">{t('outside.profileTitle')}</h2>
+      <h2 className="text-body-sm font-semibold text-fg">{t('outside.profileTitle')}</h2>
       <p className="mt-1.5 text-body-3xs leading-relaxed text-fg-tertiary">
         {need.length ? t('outside.profileBody', { areas: names.list(need.map(names.area)) }) : t('outside.profileBodyGeneric')}
       </p>
@@ -766,7 +766,7 @@ function BookingRail({ p, slots, locale, onBook, ctx, revealed = false }: {
   if (p.bookable_chargeable === false) {
     return (
       <aside className={`${CARD} sticky top-6 p-5`}>
-        <h2 className="text-body-sm font-bold text-fg">{t('detail.notBookableTitle')}</h2>
+        <h2 className="text-body-sm font-semibold text-fg">{t('detail.notBookableTitle')}</h2>
         <p className="mt-1.5 text-body-3xs leading-relaxed text-fg-tertiary">{t('detail.notBookableNote')}</p>
         {p.billing_model && (
           <p className="mt-4 border-t border-stroke-subtle pt-3.5 text-body-3xs text-fg-tertiary">
@@ -779,7 +779,7 @@ function BookingRail({ p, slots, locale, onBook, ctx, revealed = false }: {
 
   return (
     <aside className={`${CARD} sticky top-6 p-5`}>
-      <h2 className="text-body-sm font-bold text-fg">{t('detail.bookTitle')}</h2>
+      <h2 className="text-body-sm font-semibold text-fg">{t('detail.bookTitle')}</h2>
       <p className="mt-1 text-body-3xs text-fg-tertiary">{t('detail.bookSub')}</p>
       <Button size="lg" shape="soft" fullWidth type="button" onClick={() => onBook()} className="mt-4">
         {t('detail.bookCta')} <ArrowRight size={15} />

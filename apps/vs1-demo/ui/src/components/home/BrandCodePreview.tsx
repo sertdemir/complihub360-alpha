@@ -30,7 +30,7 @@ function CodeCard({ label, demo, title, desc }: { label: string; demo: ReactNode
           <div className="overflow-hidden">{demo}</div>
         </div>
 
-        <h3 className="font-copy text-[26px] font-bold leading-[1.15] text-fg">{title}</h3>
+        <h3 className="font-copy text-[26px] font-semibold leading-[1.15] text-fg">{title}</h3>
 
         {/* Explanation — collapsed until hover */}
         <div className="grid grid-rows-[0fr] opacity-0 transition-all duration-500 ease-out group-hover:mt-3 group-hover:grid-rows-[1fr] group-hover:opacity-100">

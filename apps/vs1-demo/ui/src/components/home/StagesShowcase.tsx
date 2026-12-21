@@ -344,7 +344,7 @@ function StageRow({ index }: { index: number }) {
             {t(`howItWorks.stages.${index}.kicker`)}
           </span>
         </span>
-        <h3 className="mt-2 font-copy text-[1.625rem] font-bold leading-snug text-fg">
+        <h3 className="mt-2 font-copy text-[1.625rem] font-semibold leading-snug text-fg">
           {t(`howItWorks.stages.${index}.title`)}
         </h3>
         <p className={`mt-3 max-w-[46ch] text-body-sm leading-relaxed text-fg-secondary ${copyLeft ? 'lg:ml-auto' : ''}`}>

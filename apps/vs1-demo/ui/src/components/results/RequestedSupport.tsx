@@ -21,7 +21,7 @@ export function RequestedSupport({ areas, onEdit }: {
   const areaName = (slug: string) => (SLUG_TO_I18N[slug] ? t(`userws:domain.${SLUG_TO_I18N[slug]}`) : slug);
   return (
     <section className="rounded-xl border border-stroke-subtle bg-surface px-[18px] py-4" data-testid="requested-support">
-      <h2 className="text-body-sm font-bold text-fg">{t('support.title')}</h2>
+      <h2 className="text-body-sm font-semibold text-fg">{t('support.title')}</h2>
       <p className="mt-1 text-body-xs leading-relaxed text-fg-secondary">{t('support.sub')}</p>
       <ul className="mt-3 flex flex-col gap-3">
         {areas.map((a) => (

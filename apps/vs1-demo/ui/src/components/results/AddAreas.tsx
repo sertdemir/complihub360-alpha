@@ -19,7 +19,7 @@ export function AddAreas({ areas, onAdd, basis = 'areas' }: { areas: string[]; o
   const areaName = (slug: string) => (SLUG_TO_I18N[slug] ? t(`userws:domain.${SLUG_TO_I18N[slug]}`) : slug);
   return (
     <section className="rounded-xl border border-dashed border-stroke px-[18px] py-4" data-testid="add-areas" data-basis={basis}>
-      <h2 className="text-body-sm font-bold text-fg">{t(basis === 'answers' ? 'addArea.fromAnswers.title' : 'addArea.title')}</h2>
+      <h2 className="text-body-sm font-semibold text-fg">{t(basis === 'answers' ? 'addArea.fromAnswers.title' : 'addArea.title')}</h2>
       <p className="mt-1 max-w-[68ch] text-body-xs leading-relaxed text-fg-secondary">{t(basis === 'answers' ? 'addArea.fromAnswers.sub' : 'addArea.sub')}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {areas.map((a) => (

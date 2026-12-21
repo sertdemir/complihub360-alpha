@@ -111,4 +111,28 @@ describe('Seitenkopf der Arbeitsbereiche', () => {
     }
     expect(fund, 'Abschnittstitel von Hand gesetzt. SECTION_TITLE aus components/ui/PageHeader nehmen.').toEqual([]);
   });
+
+  // Typo-Konzept 7 (29.11.2026) gilt fuer die ganze Oberflaeche, nicht nur fuer
+  // die Arbeitsbereiche: Titel unter 32 px stehen in Gewicht 600. Bis 21.12.2026
+  // standen 77 Ueberschriften (Leerzustaende, Drawer, Wizard, Anmeldung,
+  // Marketing) noch in 700 oder 800. Ausgenommen sind Overlines in
+  // Versalien: Sie sind Beschriftungen, keine Titel.
+  it('keine Ueberschrift ist fett: Titel stehen in Gewicht 600', () => {
+    const fund: string[] = [];
+    for (const abs of tsxFiles(SRC)) {
+      const rel = relative(SRC, abs).split('\\').join('/');
+      readFileSync(abs, 'utf8').split('\n').forEach((zeile, i) => {
+        if (!/<h[1-6]\b/.test(zeile) || /\buppercase\b/.test(zeile)) return;
+        if (/\bfont-(bold|extrabold|black)\b/.test(zeile)) fund.push(`${rel}:${i + 1}`);
+      });
+      // <Typography variant="h2|h3" weight="bold">, auch ueber mehrere Zeilen.
+      const text = readFileSync(abs, 'utf8');
+      for (const m of text.matchAll(/<Typography\b[^>]*>/g)) {
+        if (/variant="h[23]"/.test(m[0]) && /weight="bold"/.test(m[0])) {
+          fund.push(`${rel}:${text.slice(0, m.index).split('\n').length}`);
+        }
+      }
+    }
+    expect(fund, 'Ueberschrift in Gewicht 700 oder mehr. font-semibold nehmen (Typo-Konzept 7).').toEqual([]);
+  });
 });

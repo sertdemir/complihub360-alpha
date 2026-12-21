@@ -328,7 +328,7 @@ export function MarketsIndexPage() {
           cta={
             <div className="flex flex-col gap-6 desktop-s:flex-row desktop-s:items-center desktop-s:justify-between desktop-s:gap-10">
               <div className="max-w-[560px]">
-                <h3 className="font-copy text-[1.375rem] font-bold leading-snug text-fg">
+                <h3 className="font-copy text-[1.375rem] font-semibold leading-snug text-fg">
                   {t('compliance.howItWorks.hubCta.title', 'Ready to see what applies to you?')}
                 </h3>
                 <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">
@@ -576,7 +576,7 @@ export function MarketPage() {
           cta={
             <div className="flex flex-col gap-6 desktop-s:flex-row desktop-s:items-center desktop-s:justify-between desktop-s:gap-10">
               <div className="max-w-[560px]">
-                <h3 className="font-copy text-[1.375rem] font-bold leading-snug text-fg">
+                <h3 className="font-copy text-[1.375rem] font-semibold leading-snug text-fg">
                   {t('compliance.area.ctaTitle', 'Ready to see what applies to you?')}
                 </h3>
                 <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">

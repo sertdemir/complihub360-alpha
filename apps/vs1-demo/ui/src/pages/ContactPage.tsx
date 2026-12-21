@@ -189,7 +189,7 @@ export function ContactPage() {
                   <Reveal key={id} delay={0.06 * i}>
                     <div className="h-full rounded-xl border border-stroke-subtle bg-surface p-6 shadow-[0_18px_44px_-30px_rgba(2,22,17,0.25)]">
                       <Icon size={32} strokeWidth={1.6} className="text-brand" aria-hidden />
-                      <h3 className="mt-4 font-copy text-[1.25rem] font-bold leading-snug text-fg">
+                      <h3 className="mt-4 font-copy text-[1.25rem] font-semibold leading-snug text-fg">
                         {t(`contact.lane.${id}.title`)}
                       </h3>
                       <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">
