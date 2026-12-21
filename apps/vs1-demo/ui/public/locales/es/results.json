@@ -1042,6 +1042,7 @@
       "safety_data_sheets": "las fichas de datos de seguridad",
       "chemical_registration": "el registro de sustancias químicas según REACH",
       "substance_restrictions": "posibles restricciones de sustancias o ingredientes",
+      "product_ingredients": "los ingredientes de su producto",
       "freight": "el transporte de mercancías",
       "customs_clearance": "el despacho de aduanas",
       "data_transfer": "la transferencia de datos personales a otros países"
@@ -1053,6 +1054,7 @@
       "safety_data_sheets": "Fichas de datos de seguridad",
       "chemical_registration": "Registro REACH",
       "substance_restrictions": "Restricciones de sustancias",
+      "product_ingredients": "Ingredientes del producto",
       "freight": "Transporte de mercancías",
       "customs_clearance": "Despacho de aduanas",
       "data_transfer": "Transferencias internacionales de datos"

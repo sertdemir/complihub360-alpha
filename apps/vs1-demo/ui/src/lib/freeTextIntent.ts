@@ -26,7 +26,7 @@ export type FreeTextContext = 'changing_providers';
  *  "import". Ein Thema bestimmt den Bereich und nennt sich in der Antwort. */
 export type FreeTextTopic =
   | 'battery_registration' | 'weee_registration' | 'environmental_claim' | 'safety_data_sheets'
-  | 'chemical_registration' | 'substance_restrictions' | 'freight' | 'customs_clearance' | 'data_transfer';
+  | 'chemical_registration' | 'substance_restrictions' | 'product_ingredients' | 'freight' | 'customs_clearance' | 'data_transfer';
 
 export interface FreeTextService {
   /** Schluessel fuer die Texte (search.answer.service.*). */
@@ -165,13 +165,23 @@ const TRANSFER_WORDS = ['transfer', 'übermitt', 'uebermitt', 'übertrag', 'uebe
 // zusammen mit personenbezogenen Daten — "send packaging data to LUCID" ist
 // keine Datenuebermittlung im Sinne des Datenschutzes.
 const PERSONAL_DATA_WORDS = ['customer data', 'client data', 'personal data', 'user data', 'employee data', 'kundendaten', 'personenbezogen', 'nutzerdaten', 'mitarbeiterdaten',
-  'customer details', 'client details', 'personal details', 'customer information', 'customer info', 'client information', 'kundeninformation', 'kundenangaben', 'kundendetails', 'datos de clientes', 'datos de los clientes', 'información de clientes', 'informacion de clientes', 'müşteri bilgi', 'datos personales', 'datos de usuarios', 'müşteri veri', 'müşterilerimizin veri', 'kişisel veri', 'kullanıcı veri'];
+  'customer details', 'client details', 'personal details', 'customer information', 'customer info', 'client information', 'kundeninformation', 'kundenangaben', 'kundendetails', 'datos de clientes', 'datos de los clientes', 'datos de nuestros clientes', 'datos de mis clientes', 'datos de sus clientes', 'datos del cliente', "customers' data", "customer's data", 'daten unserer kunden', 'daten meiner kunden', 'daten der kunden', 'daten von kunden', 'información de clientes', 'informacion de clientes', 'müşteri bilgi', 'datos personales', 'datos de usuarios', 'müşteri veri', 'müşterilerimizin veri', 'kişisel veri', 'kullanıcı veri'];
 const SHARE_WORDS = ['send', 'sending', 'share', 'sharing', 'pass on', 'passing on', 'hand over', 'give access', 'provide access', 'senden', 'schicken', 'teilen', 'zugriff', 'weitergeb',
   'compartir', 'compartimos', 'enviar', 'ceder', 'cesión', 'acceso', 'ilet', 'erişim', 'vermek', 'veriyoruz', 'aktar', 'gönder', 'paylaş', 'transfer'];
 // Verpackungsdaten an LUCID sind EPR, kein Datenschutz (Fachpruefung
 // 20.12.2026, TR "ambalaj verilerini LUCID'e"): Mit diesen Woertern zaehlt
 // "Daten + senden" nur, wenn ausdruecklich personenbezogene Daten gemeint sind.
 const EPR_WORDS = ['lucid', 'zsvr', 'packaging', 'verpackung', 'envase', 'embalaje', 'ambalaj', 'epr'];
+// H02 (Fachpruefung 21.12.2026): Ob eine Zutat in einem Produkt verwendet
+// werden darf, ist Product Compliance (Lebensmittel-, Futtermittel-,
+// Kosmetikrecht). Nur eine ausdruecklich umweltbezogene Frage bleibt bei
+// Environmental (Stoffbeschraenkungen).
+const INGREDIENT_WORDS = ['ingredient', 'inhaltsstoff', 'zutat', 'ingrediente', 'içerik', 'içeriğ', 'bileşen'];
+const PRODUCT_WORDS = ['supplement', 'pet food', 'animal feed', 'feed', 'food', 'cosmetic', 'product',
+  'nahrungsergänzung', 'ergänzungsfutter', 'futter', 'lebensmittel', 'kosmetik', 'produkt',
+  'suplemento', 'complemento', 'pienso', 'alimento', 'cosmétic', 'cosmetic', 'producto',
+  'takviye', 'mama', 'gıda', 'yem', 'kozmetik', 'ürün'];
+const ENV_EXPLICIT_WORDS = ['environment', 'umwelt', 'medio ambiente', 'medioambient', 'ambiental', 'çevre', 'reach', 'rohs', 'pops', 'echa'];
 // Fracht: ausdrueckliche Transportwoerter; "Zustellung" nur zusammen mit
 // Ware oder Lager, damit "deliveries" in einer Steuerfrage nichts verschiebt.
 const FREIGHT_WORDS = ['freight', 'truck', 'lorry', 'pallet', 'haulage', 'trucking', 'transport', 'shipping container', 'sea shipment', 'air shipment',
@@ -194,7 +204,8 @@ const TOPICS: Array<{ key: FreeTextTopic; area: DomainSlug; all: string[][]; or?
     // H01 in Alltagssprache: Unterlagen zum sicheren Umgang mit Reinigungsmitteln.
     or: [SAFE_WORDS, HANDLING_DOC_WORDS, CHEMICAL_PRODUCT_WORDS] },
   { key: 'chemical_registration', area: 'environment', all: [['reach', 'echa'], ['chemical', 'substance', 'stoff', 'chemikal', 'químic', 'quimic', 'sustancia', 'kimyasal', 'madde', ...REGISTER_WORDS]] },
-  { key: 'substance_restrictions', area: 'environment', all: [['ingredient', 'substance', 'inhaltsstoff', 'stoff', 'ingrediente', 'sustancia', 'içerik', 'madde'], ['restrict', 'ban', 'banned', 'allowed', 'permitted', 'limit', 'beschränk', 'beschraenk', 'verbot', 'zulässig', 'zulaessig', 'restricci', 'prohib', 'kısıtla', 'yasak']] },
+  { key: 'product_ingredients', area: 'product-compliance', all: [INGREDIENT_WORDS, PRODUCT_WORDS] },
+  { key: 'substance_restrictions', area: 'environment', all: [['ingredient', 'substance', 'inhaltsstoff', 'stoff', 'ingrediente', 'sustancia', 'içerik', 'içeriğ', 'madde'], ['restrict', 'ban', 'banned', 'allowed', 'permitted', 'limit', 'beschränk', 'beschraenk', 'verbot', 'zulässig', 'zulaessig', 'restricci', 'prohib', 'kısıtla', 'yasak']] },
   { key: 'freight', area: 'logistics-customs', all: [FREIGHT_WORDS], or: [DELIVERY_WORDS, GOODS_PLACE_WORDS], answers: { G01: ['shipping_freight'] } },
   { key: 'customs_clearance', area: 'logistics-customs', all: [['customs', 'zoll', 'verzoll', 'einfuhrverzoll', 'ausfuhrverzoll', 'importverzoll', 'aduana', 'aduaner', 'aduanal', 'gümrük', ...CUSTOMS_DOC_WORDS]], answers: { G01: ['customs_clearance'] },
     // "customs duties" ist eine andere Leistung (Zoelle, Einreihung): nur bei
@@ -263,6 +274,7 @@ export function readFreeText(query: string): FreeTextIntent {
   if (service?.key === 'sales_tax' && !countries.includes('US') && namesUsState(q)) countries.push('US');
   const topics = TOPICS.filter((t) => (t.key === 'chemical_registration'
     ? (REACH_UPPER.test(query) || hits(q, ['echa'])) || (hits(q, ['reach']) && hits(q, t.all[1]))
+    : t.key === 'product_ingredients' && hits(q, ENV_EXPLICIT_WORDS) ? false
     : (t.all.every((g) => hits(q, g)) && !(t.key === 'data_transfer' && hits(q, EPR_WORDS))) || (!!t.or && t.or.every((g) => hits(q, g))))).map((t) => t.key);
   // Nur Themen desselben Bereichs wie das erste zaehlen; ein Thema aus einem
   // anderen Bereich waere geraten.

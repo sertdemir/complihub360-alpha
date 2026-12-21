@@ -1042,6 +1042,7 @@
       "safety_data_sheets": "güvenlik bilgi formları",
       "chemical_registration": "REACH kapsamında kimyasal kaydı",
       "substance_restrictions": "madde veya içeriklere yönelik olası kısıtlamalar",
+      "product_ingredients": "ürününüzdeki içerikler",
       "freight": "yük taşımacılığı",
       "customs_clearance": "gümrükleme",
       "data_transfer": "kişisel verilerin başka ülkelere aktarılması"
@@ -1053,6 +1054,7 @@
       "safety_data_sheets": "Güvenlik bilgi formları",
       "chemical_registration": "REACH kaydı",
       "substance_restrictions": "Madde kısıtlamaları",
+      "product_ingredients": "Ürün içerikleri",
       "freight": "Yük taşımacılığı",
       "customs_clearance": "Gümrükleme",
       "data_transfer": "Yurt dışına veri aktarımı"
