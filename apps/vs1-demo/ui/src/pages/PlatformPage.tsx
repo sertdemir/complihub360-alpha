@@ -133,7 +133,7 @@ export function PlatformPage() {
                 <StaggerItem key={id}>
                   <div className="h-full rounded-xl border border-stroke-subtle bg-surface p-6 shadow-[0_18px_44px_-30px_rgba(2,22,17,0.25)]">
                     <Icon size={32} strokeWidth={1.6} className="text-brand" aria-hidden />
-                    <h3 className="mt-4 font-copy text-[1.25rem] font-bold leading-snug text-fg">
+                    <h3 className="mt-4 font-copy text-[1.25rem] font-semibold leading-snug text-fg">
                       {t(`platform.benefit.${id}.title`)}
                     </h3>
                     <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">
@@ -214,7 +214,7 @@ export function PlatformPage() {
                 <StaggerItem key={id}>
                   <div className="h-full rounded-xl border border-stroke-subtle bg-surface p-6 shadow-[0_18px_44px_-30px_rgba(2,22,17,0.25)]">
                     <Icon size={26} strokeWidth={1.6} className="text-brand" aria-hidden />
-                    <h3 className="mt-4 font-copy text-[1.0625rem] font-bold leading-snug text-fg">
+                    <h3 className="mt-4 font-copy text-[1.0625rem] font-semibold leading-snug text-fg">
                       {t(`platform.rule.${id}.title`)}
                     </h3>
                     <p className="mt-2 text-body-xs leading-relaxed text-fg-tertiary">
@@ -264,7 +264,7 @@ export function PlatformPage() {
 
               <Reveal delay={0.1} className="w-full shrink-0 desktop-s:w-[380px]">
                 <div className="flex h-full flex-col justify-center rounded-xl bg-gradient-stage p-8">
-                  <h3 className="font-copy text-[1.25rem] font-bold leading-snug text-fg">
+                  <h3 className="font-copy text-[1.25rem] font-semibold leading-snug text-fg">
                     {t('platform.intake.ctaTitle')}
                   </h3>
                   <p className="mt-2.5 text-body-sm leading-relaxed text-fg-secondary">

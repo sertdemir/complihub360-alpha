@@ -308,7 +308,7 @@ function Teaser({
   const text = (
     <SlideIn from={imageLeft ? 'right' : 'left'} className="min-w-0 shrink-0 desktop-s:w-[400px]">
       <SectionEyebrow tone="brand">{t(`pricing.${base}.kicker`)}</SectionEyebrow>
-      <h2 className="mt-3 font-copy text-[1.625rem] font-bold leading-snug text-fg">
+      <h2 className="mt-3 font-copy text-[1.625rem] font-semibold leading-snug text-fg">
         {t(`pricing.${base}.title`)}
       </h2>
       <p className="mt-3.5 text-body leading-relaxed text-fg-secondary">
@@ -650,7 +650,7 @@ export function PricingPage() {
             cta={
               <div className="flex flex-col gap-6 desktop-s:flex-row desktop-s:items-center desktop-s:justify-between desktop-s:gap-10">
                 <div className="max-w-[560px]">
-                  <h2 className="font-copy text-[1.375rem] font-bold leading-snug text-fg">
+                  <h2 className="font-copy text-[1.375rem] font-semibold leading-snug text-fg">
                     {t('pricing.cta.title')}
                   </h2>
                   <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">

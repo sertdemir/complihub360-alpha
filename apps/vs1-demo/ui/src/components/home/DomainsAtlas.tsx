@@ -167,7 +167,7 @@ export function DomainsAtlas() {
                 <div className="flex items-start justify-between gap-6">
                   <div>
                     <p className="text-body-3xs font-semibold uppercase tracking-[0.14em] text-fg-tertiary">{t('domains.drawerEyebrow')}</p>
-                    <h3 className="mt-2.5 font-copy text-[1.75rem] font-bold leading-tight text-fg">{t(`${base}.title`)}</h3>
+                    <h3 className="mt-2.5 font-copy text-[1.75rem] font-semibold leading-tight text-fg">{t(`${base}.title`)}</h3>
                     <p className="mt-2 text-body-xs font-semibold text-fg-brand">
                       {t('domains.activeIn')} <span className="font-medium text-fg-secondary">{areaReachLine(DOMAINS[active].slug, t('domains.euWide'))}</span>
                     </p>

@@ -94,7 +94,7 @@ export function HowItWorksPage() {
             className="mt-10 flex flex-col gap-6 border-t border-stroke-subtle pt-8 md:flex-row md:items-center md:justify-between md:gap-10"
           >
             <div>
-              <h3 className="font-copy text-[1.375rem] font-bold leading-snug text-fg">
+              <h3 className="font-copy text-[1.375rem] font-semibold leading-snug text-fg">
                 {t('howItWorks.cta.title')}
               </h3>
               <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">{t('howItWorks.cta.lead')}</p>

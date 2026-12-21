@@ -74,7 +74,7 @@ export function ProviderStateHead({ summary, variant = 'account', onClarify, sho
       <span className={`text-body-2xs font-semibold uppercase tracking-[0.14em] ${guest ? 'text-fg-brand' : 'text-fg-tertiary'}`}>
         {matched ? eyebrow : t('results:partners.eyebrowArea', { count: summary.options })}
       </span>
-      <h2 className={guest ? 'mt-2 font-copy text-[1.75rem] font-bold leading-tight text-fg' : 'font-copy text-[20px] font-bold leading-[1.22] text-fg'}>
+      <h2 className={guest ? 'mt-2 font-copy text-[1.75rem] font-semibold leading-tight text-fg' : 'font-copy text-[20px] font-semibold leading-[1.22] text-fg'}>
         {onlyPartial ? t('results:partners.state.partial.heading') : matched ? t(`common:states.${key}.heading`) : t(`results:partners.state.${summary.state}.heading`)}
       </h2>
       <p className={guest ? 'mt-1.5 text-body-sm leading-relaxed text-fg-secondary' : 'text-body-xs leading-[1.5] text-fg-secondary'}>
@@ -140,7 +140,7 @@ export function LimitedCoverageCard({ coverage, asGuest, onReviewMatch }: {
       aria-label={t('common:states.limitedCoverage.heading')}
       className="flex flex-col gap-3 rounded-2xl border border-stroke bg-surface px-[22px] py-5"
     >
-      <h2 className="font-copy text-[19px] font-bold leading-[1.22] text-fg">{t('common:states.limitedCoverage.heading')}</h2>
+      <h2 className="font-copy text-[19px] font-semibold leading-[1.22] text-fg">{t('common:states.limitedCoverage.heading')}</h2>
       <p className="text-body-xs leading-[1.5] text-fg-secondary">{t('common:states.limitedCoverage.message')}</p>
       <div role="table" aria-label={t('results:matchStates.matrixLabel')} className="mt-1 flex flex-col gap-1.5">
         <div role="row" className="grid items-center gap-1.5" style={{ gridTemplateColumns: cols }}>
@@ -248,7 +248,7 @@ export function OneMatchGuest({ provider: p, requestedMarkets, onReview }: {
     <section aria-labelledby="one-match-heading" className="flex flex-col gap-4">
       <div className="flex max-w-[760px] flex-col gap-1.5">
         <span className="text-body-2xs font-semibold uppercase tracking-[0.14em] text-fg-brand">{t('results:partners.eyebrow', { count: 1 })}</span>
-        <h2 id="one-match-heading" className="font-copy text-[1.625rem] font-bold leading-tight text-fg">{t('common:states.oneProviderMatch.heading')}</h2>
+        <h2 id="one-match-heading" className="font-copy text-[1.625rem] font-semibold leading-tight text-fg">{t('common:states.oneProviderMatch.heading')}</h2>
         <p className="text-body-sm leading-relaxed text-fg-secondary">{t('common:states.oneProviderMatch.message')}</p>
       </div>
       <div

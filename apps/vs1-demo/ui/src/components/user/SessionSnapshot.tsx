@@ -351,7 +351,7 @@ function ChosenCard({ current, planned, countOf, offsetOf, ...rest }: GroupProps
   const head = (key: 'current' | 'planned') => (
     <div className="px-5 pb-3 pt-4">
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-        <h3 className="m-0 whitespace-nowrap text-body-sm font-extrabold text-fg">{t(`sections.${key}.title`)}</h3>
+        <h3 className="m-0 whitespace-nowrap text-body-sm font-semibold text-fg">{t(`sections.${key}.title`)}</h3>
         <span className="w-full text-body-2xs font-semibold text-fg-secondary sm:ml-auto sm:w-auto">{countOf(key)}</span>
       </div>
       <p className="mt-0.5 text-body-2xs text-fg-secondary">{t(key === 'current' ? copy.currentSub : `sections.${key}.sub`)}</p>

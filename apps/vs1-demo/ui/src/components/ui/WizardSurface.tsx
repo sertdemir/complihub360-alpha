@@ -119,7 +119,7 @@ export function WizardSurface({
             {eyebrow && (
               <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-fg-brand">{eyebrow}</p>
             )}
-            <h2 className="font-copy text-[26px] font-bold leading-tight tracking-tight text-fg lg:text-[30px]">{title}</h2>
+            <h2 className="font-copy text-[26px] font-semibold leading-tight tracking-tight text-fg lg:text-[30px]">{title}</h2>
             {description && (
               <p className="mt-2 max-w-prose text-body-sm leading-relaxed text-fg-secondary">{description}</p>
             )}

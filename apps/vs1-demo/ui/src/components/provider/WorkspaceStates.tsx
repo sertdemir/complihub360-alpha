@@ -183,7 +183,7 @@ export function ReadinessEmpty({
           <Icon size={20} strokeWidth={1.9} />
         </span>
         <div className="min-w-0">
-          <h2 className="font-copy text-[20px] font-bold leading-tight text-fg">{t(`states.partner.empty.${kind}`)}</h2>
+          <h2 className="font-copy text-[20px] font-semibold leading-tight text-fg">{t(`states.partner.empty.${kind}`)}</h2>
           <p className="mt-0.5 text-body-2xs text-fg-tertiary">{closing}</p>
         </div>
       </div>

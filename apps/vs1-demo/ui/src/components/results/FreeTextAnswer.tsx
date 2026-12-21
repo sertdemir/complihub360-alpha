@@ -104,7 +104,7 @@ export function WhatYouAsked({ record }: { record: FreeTextRecord | null | undef
   if (!record?.question?.trim() || !record.intent?.area) return null;
   return (
     <section className="rounded-xl border border-stroke-subtle bg-surface px-[18px] py-4" data-testid="what-you-asked">
-      <h2 className="text-body-sm font-bold text-fg">{t('freeText.askedTitle')}</h2>
+      <h2 className="text-body-sm font-semibold text-fg">{t('freeText.askedTitle')}</h2>
       <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.08em] text-fg-tertiary">{t('freeText.askedQuestion')}</p>
       <p className="mt-1 text-body-sm leading-relaxed text-fg" data-testid="what-you-asked-question">{record.question}</p>
       <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.08em] text-fg-tertiary">{t('freeText.askedAnswer')}</p>

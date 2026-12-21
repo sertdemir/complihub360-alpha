@@ -479,7 +479,7 @@ function ChosenCard({ current, planned }: { current: ClusterRow[]; planned: Clus
   const copy = chosenCopy(useContext(SelectionBasisContext));
   const head = (key: 'current' | 'planned', n: number) => (
     <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 px-4 pb-3 pt-5 lg:px-6">
-      <h3 className="m-0 font-copy text-[1.0625rem] font-bold leading-tight text-fg">{t(`sections.${key}.title`)}</h3>
+      <h3 className="m-0 font-copy text-[1.0625rem] font-semibold leading-tight text-fg">{t(`sections.${key}.title`)}</h3>
       <span className="rounded-full bg-surface px-2 py-0.5 text-body-3xs font-semibold text-fg-brand ring-1 ring-stroke-subtle">{n}</span>
       <p className="m-0 basis-full text-body-2xs text-fg-secondary">{t(key === 'current' ? copy.currentSub : `sections.${key}.sub`)}</p>
     </div>

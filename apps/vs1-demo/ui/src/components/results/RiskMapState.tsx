@@ -229,7 +229,7 @@ export function RiskMapDelayedCard({ markets, areas, onTryAgain, onReturn }: {
       <IndeterminateProgress className="w-full" />
       <div className="flex flex-col gap-[18px] px-6 pb-8 pt-7 sm:px-9">
         <div className="flex flex-col gap-2">
-          <h1 id="delayed-heading" className="font-copy text-[1.75rem] font-bold leading-[1.15] text-fg">
+          <h1 id="delayed-heading" className="font-copy text-[1.75rem] font-semibold leading-[1.15] text-fg">
             {t('common:states.riskMapDelayed.heading')}
           </h1>
           <p className="text-body-md leading-relaxed text-fg-secondary">{t('common:states.riskMapDelayed.message')}</p>

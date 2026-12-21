@@ -146,7 +146,7 @@ export function BetaAgreementStepPage() {
                         ]}
                     />
 
-                    <h2 id="beta-step-title" className="font-copy text-[1.75rem] font-bold leading-tight text-fg">{t("betaStep.cardTitle")}</h2>
+                    <h2 id="beta-step-title" className="font-copy text-[1.75rem] font-semibold leading-tight text-fg">{t("betaStep.cardTitle")}</h2>
                     <p className="mt-2 text-body-md leading-relaxed text-fg-secondary">{t("betaStep.cardLead")}</p>
 
                     {notice === "outdated" && <Banner status="info" title={t("betaStep.outdated")} className="mt-5" />}

@@ -94,12 +94,12 @@ export function ResetPasswordPage() {
                     {done ? (
                         <div role="status" className="text-center">
                             <CheckCircle2 className="mx-auto text-icon-success" size={32} aria-hidden />
-                            <h2 className="mt-4 font-copy text-[1.75rem] font-bold leading-tight text-fg">{t("reset.doneTitle")}</h2>
+                            <h2 className="mt-4 font-copy text-[1.75rem] font-semibold leading-tight text-fg">{t("reset.doneTitle")}</h2>
                             <p className="mt-2 text-body-md text-fg-secondary">{t("reset.doneBody")}</p>
                         </div>
                     ) : (
                         <form noValidate onSubmit={submit}>
-                            <h2 className="font-copy text-[1.75rem] font-bold leading-tight text-fg">{t("reset.title")}</h2>
+                            <h2 className="font-copy text-[1.75rem] font-semibold leading-tight text-fg">{t("reset.title")}</h2>
                             <p className="mt-2 text-body-md text-fg-secondary">{t("reset.subtitle")}</p>
 
                             {error && (

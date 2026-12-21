@@ -190,7 +190,7 @@ export function ComplianceAreasPage() {
             cta={
               <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-10">
                 <div className="max-w-[560px]">
-                  <h3 className="font-copy text-[1.375rem] font-bold leading-snug text-fg">
+                  <h3 className="font-copy text-[1.375rem] font-semibold leading-snug text-fg">
                     {t('compliance.howItWorks.hubCta.title', 'Ready to see what applies to you?')}
                   </h3>
                   <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">

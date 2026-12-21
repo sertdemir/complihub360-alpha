@@ -177,12 +177,12 @@ export function PartnerApplyPage() {
                         <div className="flex flex-col gap-4" role="status">
                             {acknowledged ? (
                                 <div className="flex flex-col gap-2 rounded-xl border border-stroke-success bg-success-bg p-[22px]">
-                                    <h2 className="font-copy text-[1.25rem] font-bold leading-snug text-fg">{t('partnerApply.sent.title')}</h2>
+                                    <h2 className="font-copy text-[1.25rem] font-semibold leading-snug text-fg">{t('partnerApply.sent.title')}</h2>
                                     <p className="text-body-sm leading-relaxed text-fg">{t('partnerApply.sent.body', { email: email.trim() })}</p>
                                 </div>
                             ) : (
                                 <div className="flex flex-col gap-2 rounded-xl border border-stroke-warning bg-warning-bg p-[22px]">
-                                    <h2 className="font-copy text-[1.25rem] font-bold leading-snug text-fg">{t('partnerApply.sent.title')}</h2>
+                                    <h2 className="font-copy text-[1.25rem] font-semibold leading-snug text-fg">{t('partnerApply.sent.title')}</h2>
                                     <p className="text-body-sm leading-relaxed text-fg">{t('contactSend.ackFailed', { email: email.trim() })}</p>
                                 </div>
                             )}
@@ -195,7 +195,7 @@ export function PartnerApplyPage() {
                         </div>
                     ) : (
                         <form onSubmit={onSubmit} noValidate>
-                            <h2 className="font-copy text-[1.5rem] font-bold leading-tight text-fg">{t('partnerApply.formTitle')}</h2>
+                            <h2 className="font-copy text-[1.5rem] font-semibold leading-tight text-fg">{t('partnerApply.formTitle')}</h2>
                             <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">{t('partnerApply.formLead')}</p>
 
 
