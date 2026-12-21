@@ -1,5 +1,5 @@
 import { WORKSPACE_CARD } from '../../../components/ui/Card';
-import { PageHeader } from '../../../components/ui/PageHeader';
+import { PageHeader, SECTION_TITLE } from '../../../components/ui/PageHeader';
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, CircleDashed } from 'lucide-react';
 import { AdminShell } from '../../../components/admin/AdminShell';
@@ -122,8 +122,8 @@ export function AreaPage<A extends AreaName>({ area, title, subtitle, children, 
 // WORKSPACE_CARD (Radius 10, Rand subtil, Schatten) auf dem Gradient der Hülle.
 // Vorher eine eigene Karte mit Radius 12 und vollem Rand auf Weiß.
 
-/** Abschnittstitel wie im Nutzer- und Anbieter-Bereich: 15 px, fett. */
-export const SECTION_TITLE = 'text-body-md font-bold text-fg';
+/** Abschnittstitel: derselbe wie im Nutzer- und Anbieter-Bereich (components/ui/PageHeader). */
+export { SECTION_TITLE };
 
 export function Panel({ title, aside, children, className }: { title?: React.ReactNode; aside?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
@@ -142,8 +142,10 @@ export function Panel({ title, aside, children, className }: { title?: React.Rea
 export function Kpi({ label, value, sub, tone = 'neutral', className }: { label: string; value: string; sub?: React.ReactNode; tone?: 'neutral' | 'warning' | 'error' | 'success'; className?: string }) {
   return (
     <div className={cn(WORKSPACE_CARD, 'p-4', tone === 'warning' && 'border-warning-500/40', tone === 'error' && 'border-error-500/40', className)}>
-      <p className="text-[12px] font-medium text-fg-secondary">{label}</p>
-      <p className="mt-1.5 text-[26px] font-semibold leading-none tracking-[-0.01em] text-fg tabular-nums">{value}</p>
+      {/* Kennzahlen sind UI und stehen in Inter (Compass metric/tile) — ohne font-sans
+          faellt ein <p> auf Inclusive Sans. */}
+      <p className="font-sans text-[12px] font-medium text-fg-secondary">{label}</p>
+      <p className="mt-1.5 font-sans text-[26px] font-semibold leading-none tracking-[-0.01em] text-fg tabular-nums">{value}</p>
       {sub && <div className="mt-2 text-[12px] text-fg-tertiary">{sub}</div>}
     </div>
   );

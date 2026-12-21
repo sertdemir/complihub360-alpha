@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PAGE_TITLE, PAGE_SUB, START_TITLE, WORKSPACE_WIDTH } from '../components/ui/PageHeader';
+import { PAGE_TITLE, PAGE_SUB, START_TITLE, SECTION_TITLE, WORKSPACE_WIDTH } from '../components/ui/PageHeader';
 
 // ─── Ein Seitenkopf für die drei Arbeitsbereiche ──────────────────────────────
 // Bis 06.12.2026 gab es sieben Seitenköpfe: Young Serif 30, 32 und 38 px,
@@ -43,6 +43,18 @@ const FILES = [
   join(SRC, 'components/user/SessionSnapshot.tsx'),
 ].map((abs) => ({ abs, rel: relative(SRC, abs).split('\\').join('/') }));
 
+// Abschnittstitel stehen auch in geteilten Komponenten und auf dem
+// Anbieterprofil, das Nutzer aus dem Arbeitsbereich heraus öffnen.
+const ABSCHNITT_FILES = [
+  ...FILES.map((f) => f.abs),
+  ...tsxFiles(join(SRC, 'components/user')),
+  ...tsxFiles(join(SRC, 'components/provider')),
+  ...tsxFiles(join(SRC, 'components/admin')),
+  ...tsxFiles(join(SRC, 'components/results')),
+  join(SRC, 'components/ui/SectionHead.tsx'),
+  join(SRC, 'pages/ProviderDetailPage.tsx'),
+].map((abs) => ({ abs, rel: relative(SRC, abs).split('\\').join('/') }));
+
 describe('Seitenkopf der Arbeitsbereiche', () => {
   it('jeder h1 nimmt PAGE_TITLE oder START_TITLE', () => {
     const fund: string[] = [];
@@ -78,9 +90,25 @@ describe('Seitenkopf der Arbeitsbereiche', () => {
     expect(titel).toContain('sm:text-[32px]');
     // Unter sm 28 px: "Benachrichtigungen" läuft bei 360 px sonst über.
     expect(titel).toContain('text-[28px]');
-    // Die Begrüßung ist Sans 24 fett, die Unterzeile Sans 14.
-    expect(START_TITLE.split(/\s+/)).toEqual(expect.arrayContaining(['font-copy', 'text-[24px]', 'font-bold']));
+    // Die Begrüßung ist Sans 24 in Gewicht 600 (Compass heading/h2), die
+    // Unterzeile Sans 14. Titel unter 32 px sind nie fett (Typo-Konzept 7).
+    expect(START_TITLE.split(/\s+/)).toEqual(expect.arrayContaining(['font-copy', 'text-[24px]', 'font-semibold']));
+    expect(START_TITLE).not.toContain('font-bold');
     expect(START_TITLE).not.toContain('font-title');
     expect(PAGE_SUB.split(/\s+/)).toEqual(expect.arrayContaining(['font-copy', 'text-[14px]', 'text-fg-secondary']));
+  });
+
+  // Bis 06.12.2026 stand der Abschnittstitel als Literal an elf Stellen:
+  // 15 px fett. Compass kennt dafür heading/h5 — Inclusive Sans 16 px, 600.
+  it('Abschnittstitel kommen aus SECTION_TITLE: Sans 16, Gewicht 600', () => {
+    expect(SECTION_TITLE.split(/\s+/)).toEqual(expect.arrayContaining(['font-copy', 'text-h5', 'font-semibold', 'text-fg']));
+    expect(SECTION_TITLE).not.toContain('font-bold');
+    const fund: string[] = [];
+    for (const { abs, rel } of ABSCHNITT_FILES) {
+      readFileSync(abs, 'utf8').split('\n').forEach((zeile, i) => {
+        if (/<h[23]\b/.test(zeile) && /text-body-md font-bold/.test(zeile)) fund.push(`${rel}:${i + 1}`);
+      });
+    }
+    expect(fund, 'Abschnittstitel von Hand gesetzt. SECTION_TITLE aus components/ui/PageHeader nehmen.').toEqual([]);
   });
 });

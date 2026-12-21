@@ -5,6 +5,7 @@ import { PartnerDrawer } from './PartnerDrawer';
 import { runSearch, type AnonProvider } from '../../api/search';
 import { fetchUserBookings } from '../../api/bookings';
 import type { SearchProfile } from '../wizard/WizardContext';
+import { SECTION_TITLE } from '../ui/PageHeader';
 
 // ─── Anbieter fuer den Bereich (Canvas 5D, 2026-09-13) ───────────────────────
 // Dieselbe Partner-Karte wie auf der Sitzungsseite (PartnerCard — Nutzer-
@@ -79,7 +80,7 @@ export const DomainProviders = forwardRef<HTMLElement, {
   return (
     <section ref={ref} className="mt-8">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 className="text-body-md font-bold text-fg">
+        <h2 className={SECTION_TITLE}>
           {t('domainPage.providersTitle', { area: areaLabel })}{' '}
           {providers && providers.length > 0 && <span className="text-fg-brand">{providers.length}</span>}
         </h2>
