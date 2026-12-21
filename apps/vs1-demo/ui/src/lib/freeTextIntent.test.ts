@@ -261,3 +261,40 @@ describe('Nachtest 20.12.2026: Routing', () => {
     });
   });
 });
+
+describe('Fachpruefung 21.12.2026, Nachtest 41dfc49a', () => {
+  it('H02: Zutat im Produkt ist Product Compliance, in allen vier Sprachen', () => {
+    for (const q of [
+      'Can I use this ingredient in a pet supplement I sell in Germany?',
+      'Are the ingredients in our pet supplements allowed?',
+      'Darf ich diesen Inhaltsstoff in einem Nahrungsergänzungsmittel für Haustiere verwenden, das ich in Deutschland verkaufe?',
+      '¿Puedo usar este ingrediente en un suplemento para mascotas que vendo en Alemania?',
+      'Almanya’da sattığım evcil hayvan takviyesinde bu içeriği kullanabilir miyim?',
+    ]) {
+      const i = readFreeText(q);
+      expect(i.area, q).toBe('product-compliance');
+      expect(i.topics, q).toEqual(['product_ingredients']);
+    }
+    expect(readFreeText('Can I use this ingredient in a pet supplement I sell in Germany?').countries).toEqual(['DE']);
+  });
+  it('H02: ausdruecklich umweltbezogen bleibt Environmental', () => {
+    expect(readFreeText('Are the ingredients in our pet supplements restricted under environmental law?').area).toBe('environment');
+    expect(readFreeText('Is this substance restricted?').topics).toEqual(['substance_restrictions']);
+  });
+  it('H02: keine Leistung und keine Vorbelegung, nur der Bereich', () => {
+    const i = readFreeText('Are the ingredients in our pet supplements allowed?');
+    expect(i.service).toBeNull();
+    expect(i.topicAnswers).toEqual({});
+  });
+  it('D04 ES: "datos de nuestros clientes" an eine Firma in den USA ist Datenschutz', () => {
+    const i = readFreeText('¿Podemos enviar los datos de nuestros clientes a una empresa en Estados Unidos?');
+    expect(i.area).toBe('data-privacy');
+    expect(i.topics).toEqual(['data_transfer']);
+    expect(i.countries).toEqual(['US']);
+    expect(readFreeText('¿Podemos transferir datos personales de clientes a Estados Unidos?').area).toBe('data-privacy');
+  });
+  it('D04: Verpackungsdaten an LUCID bleiben EPR', () => {
+    expect(readFreeText('¿Debo enviar los datos de envases a LUCID?').area).toBe('product-packaging');
+    expect(readFreeText("ambalaj verilerini LUCID'e göndermem gerekiyor mu?").area).toBe('product-packaging');
+  });
+});
