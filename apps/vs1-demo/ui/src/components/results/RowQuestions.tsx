@@ -4,6 +4,7 @@ import { Check } from 'lucide-react';
 import { EPR_DE_QUESTIONS, VAT_ROUTE } from '@complihub/compliance-engine';
 import { countryName } from '../../lib/countries';
 import { Button } from '../ui/Button';
+import { SECTION_TITLE } from '../ui/PageHeader';
 
 /** Die Rueckfragen an der Zeile (Entscheidung des Nutzers, 06.12.2026): Was
  *  eine einzelne Pflicht noch entscheidet, wird dort gefragt, wo sie steht —
@@ -146,7 +147,7 @@ export function RouteQuestions({ route }: { route?: { ask: string[]; answered: s
   const unsure = (c: string) => ctx.inputs[`${VAT_ROUTE}@${c}`] === 'not_sure';
   return (
     <section className="mb-6 rounded-xl border border-stroke-subtle bg-surface px-4 py-5 lg:px-6" data-testid="route-questions" aria-label={t('route.title')}>
-      <h3 className="text-body-md font-bold text-fg">{t('route.title')}</h3>
+      <h3 className={SECTION_TITLE}>{t('route.title')}</h3>
       <p className="mt-0.5 text-body-sm text-fg-secondary">{t('route.sub')}</p>
       <ul className="mt-3 flex flex-col gap-3">
         {route.ask.map((c) => (
