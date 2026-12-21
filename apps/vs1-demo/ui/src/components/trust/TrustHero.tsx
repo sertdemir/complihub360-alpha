@@ -199,22 +199,85 @@ const RING_X = 250;
 const RING_Y = 84;
 const BUBBLE_W = 300;
 const ORBIT_MID = 215;
-const ORBIT = 'M130 366.6 A300 175 0 1 1 430 63.4 A300 175 0 1 1 130 366.6';
 const ORBIT_S = 1.5;
-const SWEEP_EASE = [0.65, 0, 0.35, 1] as const;
 const GOLD = 'rgb(var(--color-bg-accent))';
-// Tapered tail: four strokes that end at the same head, each shorter and wider.
-const TAIL = [
-  { len: 0.34, width: 2, opacity: 0.2 },
-  { len: 0.24, width: 3.5, opacity: 0.38 },
-  { len: 0.14, width: 5.5, opacity: 0.62 },
-  { len: 0.06, width: 8, opacity: 1 },
+// The orbit is an ellipse; the trail rests at its lower left, in front.
+const ORBIT_CX = 280;
+const ORBIT_CY = 215;
+const ORBIT_RX = 300;
+const ORBIT_RY = 175;
+const ORBIT_REST = (Math.PI * 2) / 3;
+const ORBIT_D = `M${ORBIT_CX - ORBIT_RX} ${ORBIT_CY} a${ORBIT_RX} ${ORBIT_RY} 0 1 1 ${ORBIT_RX * 2} 0 a${ORBIT_RX} ${ORBIT_RY} 0 1 1 ${-ORBIT_RX * 2} 0`;
+const TAIL_STEPS = 34;
+const TAIL_HEAD_W = 9;
+const SPARKS = [
+  { at: 0.16, off: 7, r: 1.5 },
+  { at: 0.3, off: -9, r: 1.2 },
+  { at: 0.44, off: 11, r: 1.7 },
+  { at: 0.58, off: -6, r: 1.1 },
+  { at: 0.72, off: 9, r: 1.3 },
+  { at: 0.86, off: -11, r: 1 },
 ];
 
+function orbitPoint(angle: number) {
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  const tx = -ORBIT_RX * s;
+  const ty = ORBIT_RY * c;
+  const tl = Math.hypot(tx, ty) || 1;
+  return { x: ORBIT_CX + ORBIT_RX * c, y: ORBIT_CY + ORBIT_RY * s, nx: -ty / tl, ny: tx / tl };
+}
+
+// One lap per change of promise. Returns how far the lap is (0..1, eased) and
+// how fast the head is moving right now (0..1), which sets the tail's length.
+function useLap(index: number, reduced: boolean) {
+  const [lap, setLap] = useState({ at: 1, speed: 0 });
+  useEffect(() => {
+    if (reduced) {
+      setLap({ at: 1, speed: 0 });
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / (ORBIT_S * 1000));
+      const at = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
+      const speed = (t < 0.5 ? 12 * t * t : 3 * Math.pow(2 - 2 * t, 2)) / 3;
+      setLap({ at, speed });
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [index, reduced]);
+  return lap;
+}
+
+// The tail is a comet tail: widest and brightest at the head, tapering to a
+// point and fading out. It is long while the head flies and short at rest.
 // The orbit is drawn twice: its far half behind the bubbles, its near half in
 // front of them. That split is what puts the bubbles inside the ring.
-function Trail({ half, index, reduced }: { half: 'far' | 'near'; index: number; reduced: boolean }) {
+function Trail({ half, head, speed }: { half: 'far' | 'near'; head: number; speed: number }) {
   const id = `trust-trail-${half}`;
+  const span = 0.42 + 1.75 * speed;
+  const quads = [];
+  for (let i = 0; i < TAIL_STEPS; i++) {
+    const f0 = i / TAIL_STEPS;
+    const f1 = (i + 1) / TAIL_STEPS;
+    const p0 = orbitPoint(head - span * f0);
+    const p1 = orbitPoint(head - span * f1);
+    const w0 = (TAIL_HEAD_W / 2) * Math.pow(1 - f0, 1.7);
+    const w1 = (TAIL_HEAD_W / 2) * Math.pow(1 - f1, 1.7);
+    quads.push(
+      <polygon
+        key={i}
+        points={`${(p0.x + p0.nx * w0).toFixed(1)},${(p0.y + p0.ny * w0).toFixed(1)} ${(p1.x + p1.nx * w1).toFixed(1)},${(p1.y + p1.ny * w1).toFixed(1)} ${(p1.x - p1.nx * w1).toFixed(1)},${(p1.y - p1.ny * w1).toFixed(1)} ${(p0.x - p0.nx * w0).toFixed(1)},${(p0.y - p0.ny * w0).toFixed(1)}`}
+        fill={GOLD}
+        stroke={GOLD}
+        strokeWidth={0.4}
+        opacity={Math.pow(1 - f0, 1.5) * 0.95}
+      />,
+    );
+  }
   return (
     <svg
       viewBox="0 0 560 420"
@@ -228,22 +291,21 @@ function Trail({ half, index, reduced }: { half: 'far' | 'near'; index: number; 
         </clipPath>
       </defs>
       <g clipPath={`url(#${id})`}>
-        <path d={ORBIT} stroke={GOLD} strokeOpacity={0.28} strokeWidth={1} strokeDasharray="2 6" />
-        {TAIL.map((seg) => (
-          <motion.path
-            key={`${seg.len}-${index}`}
-            d={ORBIT}
-            pathLength={1}
-            stroke={GOLD}
-            strokeOpacity={seg.opacity}
-            strokeWidth={seg.width}
-            strokeLinecap="round"
-            strokeDasharray={`${seg.len} ${1 - seg.len}`}
-            initial={reduced ? false : { strokeDashoffset: seg.len }}
-            animate={{ strokeDashoffset: seg.len - 1 }}
-            transition={{ duration: ORBIT_S, ease: SWEEP_EASE }}
-          />
-        ))}
+        <path d={ORBIT_D} stroke={GOLD} strokeOpacity={0.22} strokeWidth={1} strokeDasharray="1 7" strokeLinecap="round" />
+        {quads}
+        {SPARKS.map((sp) => {
+          const pt = orbitPoint(head - span * sp.at);
+          return (
+            <circle
+              key={sp.at}
+              cx={pt.x + pt.nx * sp.off * speed}
+              cy={pt.y + pt.ny * sp.off * speed}
+              r={sp.r}
+              fill={GOLD}
+              opacity={speed * (1 - sp.at) * 0.9}
+            />
+          );
+        })}
       </g>
     </svg>
   );
@@ -263,10 +325,13 @@ function TrustRoom({
   counter: (n: number) => string;
 }) {
   const n = promises.length;
+  const lap = useLap(index, reduced);
+  const headAngle = ORBIT_REST + Math.PI * 2 * lap.at;
+  const head = orbitPoint(headAngle);
   return (
     <div className="relative hidden h-[420px] w-[560px] desktop-m:block">
-      <Trail half="far" index={index} reduced={reduced} />
-      <Trail half="near" index={index} reduced={reduced} />
+      <Trail half="far" head={headAngle} speed={lap.speed} />
+      <Trail half="near" head={headAngle} speed={lap.speed} />
 
       {promises.map((p, i) => {
         const k = (((i - index) % n) + n) % n;
@@ -318,24 +383,21 @@ function TrustRoom({
         );
       })}
 
-      {/* the head of the trail */}
-      <motion.span
-        key={`head-${index}`}
+      {/* the head of the trail: a small bright core with a glow */}
+      <span
         aria-hidden
-        className="absolute left-0 top-0 z-20 block h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-accent shadow-[0_0_18px_4px_rgba(212,175,55,0.55)]"
-        style={{ offsetPath: `path('${ORBIT}')`, offsetRotate: '0deg' }}
-        initial={reduced ? false : { offsetDistance: '0%' }}
-        animate={{ offsetDistance: '100%' }}
-        transition={{ duration: ORBIT_S, ease: SWEEP_EASE }}
+        className="absolute z-20 block h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-accent shadow-[0_0_14px_5px_rgba(212,175,55,0.5)]"
+        style={{ left: `${(head.x / 560) * 100}%`, top: `${(head.y / 420) * 100}%` }}
       >
-        {!reduced && (
+        <span className="absolute inset-[2px] rounded-full bg-white/80" />
+        {!reduced && lap.speed === 0 && (
           <motion.span
             className="absolute inset-0 rounded-full bg-brand-accent"
-            animate={{ scale: [1, 2.4, 1], opacity: [0.5, 0, 0.5] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut', delay: ORBIT_S }}
+            animate={{ scale: [1, 2.6, 1], opacity: [0.45, 0, 0.45] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
           />
         )}
-      </motion.span>
+      </span>
     </div>
   );
 }
