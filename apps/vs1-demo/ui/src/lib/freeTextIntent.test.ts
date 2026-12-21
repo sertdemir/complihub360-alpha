@@ -298,3 +298,50 @@ describe('Fachpruefung 21.12.2026, Nachtest 41dfc49a', () => {
     expect(readFreeText("ambalaj verilerini LUCID'e göndermem gerekiyor mu?").area).toBe('product-packaging');
   });
 });
+
+describe('Fachpruefung 21.12.2026, Nachtest 49f1b723', () => {
+  it('D04 DE: personenbezogene Kundendaten in die USA uebermitteln ist Datenuebermittlung', () => {
+    const i = readFreeText('Dürfen wir personenbezogene Kundendaten an ein Unternehmen in den USA übermitteln?');
+    expect(i.area).toBe('data-privacy');
+    expect(i.topics).toEqual(['data_transfer']);
+    expect(i.countries).toEqual(['US']);
+  });
+  it('D04 TR: natuerliche Formulierung mit Kundeninformationen', () => {
+    const i = readFreeText('Almanya’daki müşterilerimizin bilgilerini ABD’deki bir yazılım şirketine gönderiyoruz. Sözleşmeyi biri kontrol edebilir mi?');
+    expect(i.area).toBe('data-privacy');
+    expect(i.topics).toEqual(['data_transfer']);
+    expect(i.countries).toEqual(expect.arrayContaining(['DE', 'US']));
+  });
+  it('R03: Sicherheitsunterlagen sind Product Compliance, ohne Logistik, in vier Sprachen', () => {
+    for (const q of [
+      'We need help with the safety paperwork for our chargers in France.',
+      'Wir brauchen Hilfe mit den Sicherheitsunterlagen für unsere Ladegeräte in Frankreich.',
+      'Importamos cargadores y necesitamos la documentación de seguridad para venderlos en Francia.',
+      '¿Quién puede preparar los documentos de seguridad de nuestros cargadores para Francia?',
+      'Fransa’da sattığımız şarj cihazları için güvenlik belgelerine yardım lazım.',
+    ]) {
+      const i = readFreeText(q);
+      expect(i.area, q).toBe('product-compliance');
+      expect(i.topics, q).toEqual(['product_safety_docs']);
+      expect(linkedAreas(q, i), q).toEqual(['product-compliance']);
+    }
+  });
+  it('R03: Sozialversicherung und Datensicherheit sind keine Produktunterlagen', () => {
+    expect(readFreeText('Necesitamos los documentos de la seguridad social en España.').topics).not.toContain('product_safety_docs');
+    expect(readFreeText('We need data security documentation for our app.').topics).not.toContain('product_safety_docs');
+  });
+  it('G05: Herkunft und Ziel getrennt, in vier Sprachen', () => {
+    for (const q of [
+      'Goods from the US go to our warehouse in France. We need customs clearance and delivery.',
+      'Wir brauchen die Verzollung der Ware aus den USA und den Transport ins Lager in Frankreich.',
+      'Importamos mercancía desde EE. UU. a Francia y necesitamos flete y trámites aduaneros.',
+      'ABD’den gelen malların gümrük işlemlerini ve Fransa’daki depomuza teslimatını yapacak biri lazım.',
+    ]) {
+      expect(readFreeText(q).countryRoles, q).toEqual({ US: 'origin', FR: 'destination' });
+    }
+  });
+  it('G05: ohne Marker keine Rolle, und nie zwei Herkunftslaender', () => {
+    expect(readFreeText('We need help with the safety paperwork for our product in France.').countryRoles).toBeUndefined();
+    expect(readFreeText('Goods from the US and from Germany need customs clearance.').countryRoles).toBeUndefined();
+  });
+});

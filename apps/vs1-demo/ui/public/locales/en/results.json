@@ -1015,7 +1015,8 @@
       "area": "Your question sounds like {{area}}. What applies depends on your markets and your business model.",
       "topicIn": "Your question is about {{topic}} in {{country}}. What applies to you there depends on details of your business and products, which the next questions cover.",
       "topic": "Your question is about {{topic}}. What applies depends on the countries involved and details of your business.",
-      "areaIn": "Your question sounds like {{area}} in {{country}}. What applies to you there depends on your business and what exactly you need."
+      "areaIn": "Your question sounds like {{area}} in {{country}}. What applies to you there depends on your business and what exactly you need.",
+      "topicRoute": "Your question is about {{topic}} from {{origin}} to {{destination}}. What applies depends on details of your business and products, which the next questions cover."
     },
     "next": {
       "serviceIn": "Answer a few questions so we can look for Verified Providers who handle {{service}} in {{country}}.",
@@ -1045,7 +1046,8 @@
       "product_ingredients": "ingredients in your product",
       "freight": "freight",
       "customs_clearance": "customs clearance",
-      "data_transfer": "transferring personal data to other countries"
+      "data_transfer": "transferring personal data to other countries",
+      "product_safety_docs": "safety documents for your product"
     },
     "topicChip": {
       "battery_registration": "Battery registration",
@@ -1057,7 +1059,8 @@
       "product_ingredients": "Product ingredients",
       "freight": "Freight",
       "customs_clearance": "Customs clearance",
-      "data_transfer": "International data transfers"
+      "data_transfer": "International data transfers",
+      "product_safety_docs": "Product safety documents"
     },
     "source": {
       "eyIntro": "The EY Worldwide VAT, GST and Sales Tax Guide (edition 03/2026) states for {{country}}:",
@@ -1105,6 +1108,10 @@
       "valueNoneSmall": "no threshold: according to the guide, registration does not depend on a minimum turnover; for small businesses, the guide refers to the small-business exemption",
       "askState": "The economic nexus threshold for US sales tax is set by each state. In which state do you sell? The guided assessment asks for this, and we will not show a general figure until then.",
       "stateNoSource": "The economic nexus threshold for US sales tax is set by each state. We have not yet stored a verified source for this state. The guided assessment asks for the details that are still missing."
+    },
+    "role": {
+      "origin": "From: {{country}}",
+      "destination": "To: {{country}}"
     }
   }
 }

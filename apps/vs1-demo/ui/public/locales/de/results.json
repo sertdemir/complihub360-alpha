@@ -1015,7 +1015,8 @@
       "area": "Ihre Frage klingt nach {{area}}. Was gilt, hängt von Ihren Märkten und Ihrem Geschäftsmodell ab.",
       "topicIn": "Ihre Frage betrifft {{topic}} ({{country}}). Was dort für Sie gilt, hängt von Einzelheiten Ihres Unternehmens und Ihrer Produkte ab; die nächsten Fragen klären das.",
       "topic": "Ihre Frage betrifft {{topic}}. Was gilt, hängt von den betroffenen Ländern und von Einzelheiten Ihres Unternehmens ab.",
-      "areaIn": "Ihre Frage klingt nach {{area}} ({{country}}). Was dort für Sie gilt, hängt von Ihrem Unternehmen ab und davon, was Sie genau brauchen."
+      "areaIn": "Ihre Frage klingt nach {{area}} ({{country}}). Was dort für Sie gilt, hängt von Ihrem Unternehmen ab und davon, was Sie genau brauchen.",
+      "topicRoute": "Ihre Frage betrifft {{topic}} von {{origin}} nach {{destination}}. Was für Sie gilt, hängt von Einzelheiten Ihres Unternehmens und Ihrer Produkte ab; die nächsten Fragen klären das."
     },
     "next": {
       "serviceIn": "Beantworten Sie ein paar Fragen, damit wir nach Verified Providers für {{service}} ({{country}}) suchen können.",
@@ -1045,7 +1046,8 @@
       "product_ingredients": "Inhaltsstoffe in Ihrem Produkt",
       "freight": "Fracht",
       "customs_clearance": "die Zollabfertigung",
-      "data_transfer": "die Übermittlung personenbezogener Daten in andere Länder"
+      "data_transfer": "die Übermittlung personenbezogener Daten in andere Länder",
+      "product_safety_docs": "Sicherheitsunterlagen für Ihr Produkt"
     },
     "topicChip": {
       "battery_registration": "Batterie-Registrierung",
@@ -1057,7 +1059,8 @@
       "product_ingredients": "Inhaltsstoffe im Produkt",
       "freight": "Fracht",
       "customs_clearance": "Zollabfertigung",
-      "data_transfer": "Internationale Datenübermittlung"
+      "data_transfer": "Internationale Datenübermittlung",
+      "product_safety_docs": "Sicherheitsunterlagen zum Produkt"
     },
     "source": {
       "eyIntro": "Der EY Worldwide VAT, GST and Sales Tax Guide (Ausgabe 03/2026) nennt für {{country}}:",
@@ -1105,6 +1108,10 @@
       "valueNoneSmall": "keine Schwelle: Laut Guide hängt die Registrierung nicht von einem Mindestumsatz ab; für Kleinunternehmen verweist der Guide auf die Kleinunternehmerregelung",
       "askState": "Die Schwelle für Economic Nexus bei der US Sales Tax legt jeder Bundesstaat selbst fest. In welchem Bundesstaat verkaufen Sie? Das geführte Assessment fragt das ab; bis dahin zeigen wir keine allgemeine Zahl.",
       "stateNoSource": "Die Schwelle für Economic Nexus bei der US Sales Tax legt jeder Bundesstaat selbst fest. Für diesen Bundesstaat haben wir noch keine geprüfte Fundstelle hinterlegt. Das geführte Assessment fragt die Angaben ab, die noch fehlen."
+    },
+    "role": {
+      "origin": "Herkunft: {{country}}",
+      "destination": "Ziel: {{country}}"
     }
   }
 }

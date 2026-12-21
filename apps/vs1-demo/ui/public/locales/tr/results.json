@@ -1015,7 +1015,8 @@
       "area": "Sorunuz {{area}} alanıyla ilgili görünüyor. Neyin geçerli olduğu pazarlarınıza ve iş modelinize bağlıdır.",
       "topicIn": "Sorunuz {{country}} için {{topic}} ile ilgili. Orada sizin için neyin geçerli olduğu işletmenizin ve ürünlerinizin ayrıntılarına bağlıdır; sonraki sorular bunu ele alır.",
       "topic": "Sorunuz {{topic}} ile ilgili. Neyin geçerli olduğu ilgili ülkelere ve işletmenizin ayrıntılarına bağlıdır.",
-      "areaIn": "Sorunuz {{country}} için {{area}} alanıyla ilgili görünüyor. Orada sizin için neyin geçerli olduğu işletmenize ve tam olarak neye ihtiyaç duyduğunuza bağlıdır."
+      "areaIn": "Sorunuz {{country}} için {{area}} alanıyla ilgili görünüyor. Orada sizin için neyin geçerli olduğu işletmenize ve tam olarak neye ihtiyaç duyduğunuza bağlıdır.",
+      "topicRoute": "Sorunuz {{origin}} çıkışlı, {{destination}} varışlı {{topic}} ile ilgili. Sizin için neyin geçerli olduğu işletmenizin ve ürünlerinizin ayrıntılarına bağlıdır; sonraki sorular bunu ele alır."
     },
     "next": {
       "serviceIn": "{{service}} ({{country}}) konusunda çalışan Verified Provider’ları arayabilmemiz için birkaç soruyu yanıtlayın.",
@@ -1045,7 +1046,8 @@
       "product_ingredients": "ürününüzdeki içerikler",
       "freight": "yük taşımacılığı",
       "customs_clearance": "gümrükleme",
-      "data_transfer": "kişisel verilerin başka ülkelere aktarılması"
+      "data_transfer": "kişisel verilerin başka ülkelere aktarılması",
+      "product_safety_docs": "ürününüzün güvenlik belgeleri"
     },
     "topicChip": {
       "battery_registration": "Pil kaydı",
@@ -1057,7 +1059,8 @@
       "product_ingredients": "Ürün içerikleri",
       "freight": "Yük taşımacılığı",
       "customs_clearance": "Gümrükleme",
-      "data_transfer": "Yurt dışına veri aktarımı"
+      "data_transfer": "Yurt dışına veri aktarımı",
+      "product_safety_docs": "Ürün güvenlik belgeleri"
     },
     "source": {
       "eyIntro": "EY Worldwide VAT, GST and Sales Tax Guide (03/2026 baskısı) {{country}} için şunları belirtir:",
@@ -1105,6 +1108,10 @@
       "valueNoneSmall": "eşik yok: kılavuza göre kayıt asgari bir ciroya bağlı değildir; küçük işletmeler için kılavuz küçük işletme muafiyetine atıfta bulunur",
       "askState": "ABD satış vergisinde ekonomik bağlantı (nexus) eşiğini her eyalet kendisi belirler. Hangi eyalette satış yapıyorsunuz? Yönlendirmeli değerlendirme bunu sorar; o zamana kadar genel bir rakam göstermiyoruz.",
       "stateNoSource": "ABD satış vergisinde ekonomik bağlantı (nexus) eşiğini her eyalet kendisi belirler. Bu eyalet için henüz doğrulanmış bir kaynak eklemedik. Yönlendirmeli değerlendirme eksik bilgileri sorar."
+    },
+    "role": {
+      "origin": "Çıkış: {{country}}",
+      "destination": "Varış: {{country}}"
     }
   }
 }
