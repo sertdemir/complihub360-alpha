@@ -1,7 +1,10 @@
+import { useState } from 'react';
+import { Activity } from 'lucide-react';
 import { Badge } from '../../../components/ui/Badge';
+import { Button } from '../../../components/ui/Button';
 import { Table, THead, TBody, TR, TH, TD } from '../../../components/ui/Table';
 import { cn } from '../../../lib/utils';
-import type { SystemArea } from '../../../api/adminCockpit';
+import { runReadinessCheck, type SystemArea } from '../../../api/adminCockpit';
 import { AreaPage, Empty, Kpi, MissingNote, Panel, StateBadge, fmtDateTime, fmtInt, relTime, type T } from './kit';
 import { useCockpitStrings, type CockpitStrings } from './strings';
 
@@ -35,10 +38,30 @@ function Strip({ name, history, t }: { name: string; history: NonNullable<System
   );
 }
 
+/** Prüft alle Anbindungen sofort und lädt den Bereich danach neu. */
+function CheckNow({ t, reload, loading }: { t: T; reload: () => void; loading: boolean }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'failed'>('idle');
+  const run = async () => {
+    setState('busy');
+    try { await runReadinessCheck(); setState('done'); reload(); } catch { setState('failed'); }
+  };
+  return (
+    <>
+      <span role="status" className={cn('max-w-[280px] text-[12px]', state === 'failed' ? 'text-fg-error' : 'text-fg-tertiary')}>
+        {state === 'done' ? t('checkDone') : state === 'failed' ? t('checkFailed') : ''}
+      </span>
+      <Button size="sm" onClick={() => void run()} disabled={state === 'busy' || loading}>
+        <Activity size={14} aria-hidden="true" /><span className="ml-1.5">{state === 'busy' ? t('checking') : t('checkNow')}</span>
+      </Button>
+    </>
+  );
+}
+
 export function SystemPage() {
   const { t } = useCockpitStrings();
   return (
-    <AreaPage area="system" title={t('systemTitle')} subtitle={t('systemSub')}>
+    <AreaPage area="system" title={t('systemTitle')} subtitle={t('systemSub')}
+      actions={({ reload, loading }) => <CheckNow t={t} reload={reload} loading={loading} />}>
       {(d, { lang }) => {
         const names = d.current?.checks.map((c) => c.name) ?? [...new Set(d.history?.flatMap((h) => h.checks.map((c) => c.name)) ?? [])];
         const schemaText = !d.schema ? '—' : d.schema.state === 'behind' ? t('schema_behind', { n: d.schema.missing }) : t(d.schema.state === 'current' ? 'schema_current' : 'schema_unknown');

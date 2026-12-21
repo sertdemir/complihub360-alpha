@@ -1,4 +1,4 @@
-import { apiFetch } from './client';
+import { ApiError, apiFetch } from './client';
 
 // ─── Admin-Cockpit API (Überarbeitung 06.12.2026) ─────────────────────────────
 // GET  /api/v1/admin/areas/:area      → Lesemodell je Bereich (services/compliance-api/src/adminAreas.ts)
@@ -134,6 +134,21 @@ export async function fetchArea<A extends AreaName>(area: A): Promise<AreaRespon
   // Eine generische 200 ohne Daten ist kein Ergebnis (useApiData-Befund 2026-09-20).
   if (!r || typeof r !== 'object' || !r.data || typeof r.data !== 'object') throw new Error('Admin area: unexpected response shape');
   return { area: r.area ?? area, generatedAt: r.generatedAt, unavailable: r.unavailable ?? [], truncated: r.truncated ?? [], data: r.data };
+}
+
+/**
+ * Anbindungen sofort prüfen statt den Zwischenstand zu lesen. Der Server
+ * antwortet mit 503, wenn ein Pflichtdienst ausgefallen ist — das ist ein
+ * Prüfergebnis, kein Abbruch. Danach liefert der Bereich `system` diesen Stand.
+ */
+export async function runReadinessCheck(): Promise<void> {
+  try {
+    const r = await apiFetch<{ checks?: unknown }>('/api/v1/admin/readiness?fresh=1');
+    if (!Array.isArray(r?.checks)) throw new Error('Readiness: unexpected response shape');
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 503 && Array.isArray(e.body.checks)) return;
+    throw e;
+  }
 }
 
 export interface AuditEvent { id: string | null; type: string; payload: Record<string, unknown>; created_at: string | null; correlation_id: string | null }

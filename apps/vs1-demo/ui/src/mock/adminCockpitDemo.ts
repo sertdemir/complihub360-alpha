@@ -143,6 +143,9 @@ function quality() {
   };
 }
 
+/** Zeitpunkt der letzten „Jetzt prüfen“-Anfrage im Mock. */
+let lastCheck: number | null = null;
+
 function system() {
   const names = ['database', 'stripe', 'mail', 'calendar', 'calendar_grants', 'llm'];
   const history = Array.from({ length: 24 }, (_, i) => {
@@ -155,7 +158,7 @@ function system() {
   });
   return {
     current: {
-      ok: true, checkedAt: ago(0.2), cached: true, required: ['database', 'stripe', 'mail'], unknownRequired: [],
+      ok: true, checkedAt: lastCheck ? new Date(lastCheck).toISOString() : ago(0.2), cached: true, required: ['database', 'stripe', 'mail'], unknownRequired: [],
       checks: names.map((name) => ({ name, state: 'ok', ms: name === 'llm' ? 412 : 96 })),
     },
     history,
@@ -236,6 +239,10 @@ export function adminCockpitRoute(method: string, p: string[], body: Record<stri
     const data = ({ today, finance, leads, demand, supply, quality, system, privacy } as Record<string, () => unknown>)[area ?? ''];
     if (!data) return { __status: 404, errorCode: 'NOT_FOUND', message: `Unknown area: ${area}` };
     return { ok: true, area, generatedAt: new Date().toISOString(), unavailable: [], truncated: [], data: data() };
+  }
+  if (p[1] === 'readiness' && method === 'GET') {
+    if (query.get('fresh') === '1') lastCheck = Date.now();
+    return { ...system().current, cached: query.get('fresh') !== '1' };
   }
   if (p[1] === 'audit' && method === 'GET') {
     const q = (query.get('q') ?? '').toLowerCase();

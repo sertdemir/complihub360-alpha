@@ -76,7 +76,7 @@ export const monthLabel = (key: string, lang: Lang) =>
 // ── Seite ────────────────────────────────────────────────────────────────────
 
 export function AreaPage<A extends AreaName>({ area, title, subtitle, children, actions }: {
-  area: A; title: string; subtitle: string; actions?: React.ReactNode;
+  area: A; title: string; subtitle: string; actions?: React.ReactNode | ((ctx: { reload: () => void; loading: boolean }) => React.ReactNode);
   children: (data: AreaMap[A], ctx: { t: T; lang: Lang; reload: () => void; generatedAt: string }) => React.ReactNode;
 }) {
   const { t, lang } = useCockpitStrings();
@@ -89,7 +89,7 @@ export function AreaPage<A extends AreaName>({ area, title, subtitle, children, 
           subtitle={subtitle}
           actions={
             <>
-              {actions}
+              {typeof actions === 'function' ? actions({ reload, loading }) : actions}
               {res && <span className="text-[12px] text-fg-tertiary">{t('updated', { ago: relTime(res.generatedAt, t) })}</span>}
               <Button variant="ghost" size="sm" onClick={reload} disabled={loading} aria-label={t('reload')}>
                 <RefreshCw size={14} className={cn(loading && 'animate-spin')} aria-hidden="true" />
@@ -214,6 +214,25 @@ export function Meter({ value, className, tone = 'brand' }: { value: number; cla
   return (
     <div className={cn('h-2 w-full overflow-hidden rounded-full bg-surface-tertiary', className)}>
       <div className={cn('h-full rounded-full', fill)} style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} />
+    </div>
+  );
+}
+
+/** Schwellen für Budgets: ab 80 % Warnung, ab 100 % Fehler. Eine Stelle für Ring und Balken. */
+export const budgetTone = (value: number): 'brand' | 'warning' | 'error' => (value >= 1 ? 'error' : value >= 0.8 ? 'warning' : 'brand');
+
+/** Anteil als Ring. Über 100 % bleibt der Ring voll, die Zahl in der Mitte sagt den echten Wert. */
+export function Ring({ value, label, tone = 'brand', size = 96 }: { value: number; label: string; tone?: 'brand' | 'warning' | 'error'; size?: number }) {
+  const r = 42;
+  const len = 2 * Math.PI * r;
+  const stroke = tone === 'error' ? 'stroke-error-500' : tone === 'warning' ? 'stroke-warning-500' : 'stroke-petrol-500 dark:stroke-petrol-300';
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
+        <circle cx="50" cy="50" r={r} fill="none" strokeWidth="9" className="stroke-surface-tertiary" />
+        <circle cx="50" cy="50" r={r} fill="none" strokeWidth="9" className={stroke} strokeDasharray={`${Math.max(0, Math.min(1, value)) * len} ${len}`} />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center font-sans text-[18px] font-semibold tabular-nums text-fg">{label}</span>
     </div>
   );
 }
