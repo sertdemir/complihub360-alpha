@@ -1171,7 +1171,8 @@
           "label": "PII im Modell",
           "note": "lokal geschwärzt, bevor etwas hinausgeht"
         }
-      }
+      },
+      "promiseCounter": "Zusage {{n}} von {{total}}"
     },
     "dimEyebrow": "Governance",
     "dimCounter": "Dimension {{num}} von {{total}}",
@@ -1420,7 +1421,10 @@
       },
       "cardSub_one": "{{count}} Pflicht mit nationaler Rechtsgrundlage, eigene Quellen in {{areas}} von {{total}} Bereichen.",
       "cardSub_other": "{{count}} Pflichten mit nationaler Rechtsgrundlage, eigene Quellen in {{areas}} von {{total}} Bereichen.",
-      "openMarket": "Markt öffnen"
+      "openMarket": "Markt öffnen",
+      "hero": {
+        "listTitle": "Pflichten je Markt"
+      }
     },
     "country": {
       "eyebrow": "Markt",

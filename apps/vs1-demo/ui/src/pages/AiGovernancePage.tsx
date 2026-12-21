@@ -7,7 +7,8 @@ import { Container } from '../components/ui/Container';
 import { Section } from '../components/ui/Section';
 import { SiteFooter } from '../components/home';
 import { HowOrchestrationWorks, RailDossier, type RailItem } from '../components/compliance-areas';
-import { SectionEyebrow, GoldWord, Reveal } from '../components/providers/SectionHeading';
+import { TrustHero } from '../components/trust/TrustHero';
+import { SectionEyebrow, Reveal } from '../components/providers/SectionHeading';
 
 // ─── /ai-governance · the Trust Center ───────────────────────────────────────
 // Redesigned 2026-08-28 (canvas "Trust Center · Redesign": G1 A, G2 A, G3 B,
@@ -71,19 +72,7 @@ export function AiGovernancePage() {
   return (
     <main className="bg-surface">
       {/* ── 1 · Hero on the full-bleed Gradient (G1 · Variante A) ─────────── */}
-      <section className="flex flex-col justify-center bg-gradient-stage pb-24 pt-32 lg:min-h-[38.3125rem] lg:pb-28 lg:pt-40">
-        <Container size="xl">
-          <Reveal className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
-            <SectionEyebrow tone="brand">{t('aiGov.trustCenter')}</SectionEyebrow>
-            <h1 className="font-title text-[2.25rem] leading-tight tracking-tight text-fg lg:text-[3rem]">
-              {t('aiGov.hero.titlePre')}
-              <GoldWord>{t('aiGov.hero.titleGold')}</GoldWord>
-              {t('aiGov.hero.titlePost')}
-            </h1>
-            <p className="text-body-lg leading-relaxed text-fg-secondary">{t('aiGov.hero.lead')}</p>
-          </Reveal>
-        </Container>
-      </section>
+      <TrustHero />
 
       <Container size="xl" className="relative z-10 -mt-14">
         <Reveal delay={0.1} className="mx-auto">

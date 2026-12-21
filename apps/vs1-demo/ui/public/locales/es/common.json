@@ -1171,7 +1171,8 @@
           "label": "Datos personales en el modelo",
           "note": "enmascarados localmente antes de salir"
         }
-      }
+      },
+      "promiseCounter": "Compromiso {{n}} de {{total}}"
     },
     "dimEyebrow": "Gobernanza",
     "dimCounter": "Dimensión {{num}} de {{total}}",
@@ -1420,7 +1421,10 @@
       },
       "cardSub_one": "{{count}} obligación con base legal nacional, fuentes propias en {{areas}} de {{total}} áreas.",
       "cardSub_other": "{{count}} obligaciones con base legal nacional, fuentes propias en {{areas}} de {{total}} áreas.",
-      "openMarket": "Abrir el mercado"
+      "openMarket": "Abrir el mercado",
+      "hero": {
+        "listTitle": "Obligaciones por mercado"
+      }
     },
     "country": {
       "eyebrow": "Mercado",

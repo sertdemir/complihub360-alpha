@@ -1171,7 +1171,8 @@
           "label": "Modeldeki kişisel veri",
           "note": "dışarı çıkmadan önce yerelde maskelenir"
         }
-      }
+      },
+      "promiseCounter": "Taahhüt {{n}} / {{total}}"
     },
     "dimEyebrow": "Yönetişim",
     "dimCounter": "{{total}} boyuttan {{num}}.",
@@ -1420,7 +1421,10 @@
       },
       "cardSub_one": "Ulusal yasal dayanağı olan {{count}} yükümlülük; {{total}} alandan {{areas}} tanesinde kendi kaynaklarımız var.",
       "cardSub_other": "Ulusal yasal dayanağı olan {{count}} yükümlülük; {{total}} alandan {{areas}} tanesinde kendi kaynaklarımız var.",
-      "openMarket": "Pazarı aç"
+      "openMarket": "Pazarı aç",
+      "hero": {
+        "listTitle": "Pazar başına yükümlülükler"
+      }
     },
     "country": {
       "eyebrow": "Pazar",
