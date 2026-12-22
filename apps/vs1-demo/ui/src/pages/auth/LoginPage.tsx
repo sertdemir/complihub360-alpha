@@ -260,7 +260,8 @@ export function LoginPage() {
         // Der Magic Link landet oft in einem neuen Tab — der Ruecksprung
         // muss dort ankommen (AuthCallbackPage liest ihn).
         rememberReturnTo(redirectTarget);
-        const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: callbackUrl } });
+        // Neue Konten bekommen die Sprache gleich mit (Vorlage des Anmeldelinks).
+        const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: callbackUrl, data: { locale: lang } } });
         if (error) { setAuthError(readableError(error)); return; }
         setView("magic-sent");
     };

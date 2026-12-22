@@ -38,6 +38,8 @@ import { handleProviderPerformance, handleProviderOverview, handleEnforcementApp
 import { authenticateApiClient, clientRateLimiter, setRateLimitHeaders, logApiRequest, handleExtRoutes, handleProviderApiAccess, handleAdminApiAccess } from "./apiRoutes.js";
 import { looksLikeApiKey } from "./apiClients.js";
 import { loadPerformancePolicy, qualityFactor, availabilitySlots, bookingOpen, validateAvailabilityHours, validTimezone, incidentsInWindow } from "./performance.js";
+import { sessionPage } from "./sessionPage.js";
+import { asMailLanguage, providerLocale } from "./mailLocale.js";
 import { ensureStripeCustomer, isStripeConfigured, stripeRequest, getCustomerBilling, StripeError } from "./stripe.js";
 import { checkVatId } from "./vies.js";
 import { startSlaWatchers, runWatcherTick, issueReminder } from "./watchers.js";
@@ -539,6 +541,46 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
             res.end(JSON.stringify({ errorCode: 'NOT_FOUND', message: 'Provider not found', correlationId }));
             return;
         }
+    }
+
+    if (req.method === 'PUT' && req.url === '/api/v1/me/language') {
+        // Sprache der Benachrichtigungen (Fachpruefung 22.12.2026): die App
+        // meldet die gewaehlte Sprache nach der Anmeldung und bei jedem
+        // Wechsel. Gespeichert am Konto, nie aus dem Land abgeleitet.
+        res.setHeader('x-correlation-id', correlationId);
+        if (!authUserId) {
+            res.writeHead(401, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ errorCode: 'UNAUTHORIZED', message: 'Login required', correlationId }));
+            return;
+        }
+        let raw = '';
+        req.on('data', (chunk: any) => { raw += chunk.toString(); if (raw.length > 1000) req.destroy(); });
+        req.on('end', async () => {
+            let body: { language?: unknown } = {};
+            try { body = raw ? JSON.parse(raw) : {}; } catch { body = {}; }
+            const language = asMailLanguage(body.language);
+            if (!language) {
+                res.writeHead(400, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ errorCode: 'VALIDATION_ERROR', message: 'language must be one of en, de, es, tr', correlationId }));
+                return;
+            }
+            try {
+                const existing = (await supabaseApi.select('users', { id: authUserId }, { limit: 1 })) as any[];
+                if (existing.length) {
+                    if (existing[0].language !== language) await supabaseApi.update('users', { id: authUserId }, { language });
+                } else {
+                    await supabaseApi.insert('users', { id: authUserId, email: authEmail ?? '', role: 'registered', language })
+                        .catch(() => supabaseApi.update('users', { id: authUserId }, { language }));
+                }
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ ok: true, language, correlationId }));
+            } catch {
+                structuredLog('error', 'Account language update failed', { correlationId, errorCode: 'ERR_LANGUAGE', severity: 'error', route: req.url });
+                res.writeHead(500, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ errorCode: 'INTERNAL', message: 'Language could not be saved', correlationId }));
+            }
+        });
+        return;
     }
 
     if (req.method === 'GET' && req.url === '/api/v1/me/provider') {
@@ -1766,7 +1808,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                                     payload: { providerKey: b.provider_key, slot: start.toISOString() }, dedupeKey: `booking_created:${String(row?.id)}:${m.user_id}` });
                             }
                             const provs = (await supabaseApi.select('providers', { provider_key: b.provider_key }, { limit: 1 })) as any[];
-                            await sendBookingMail({ to: provs[0]?.contact_email ?? null, bookingId: String(row?.id), providerKey: b.provider_key, slotIso: start.toISOString(), locale: provs[0]?.languages?.[0], correlationId });
+                            await sendBookingMail({ to: provs[0]?.contact_email ?? null, bookingId: String(row?.id), providerKey: b.provider_key, slotIso: start.toISOString(), locale: await providerLocale(supabaseApi, b.provider_key, provs[0]?.languages), correlationId });
                         })().catch(() => { /* im Mailer protokolliert */ });
                         res.writeHead(201, { 'Content-Type': 'application/json' });
                         res.end(JSON.stringify({ ok: true, id: row?.id, status: 'confirmed', slot_start: start.toISOString(), slot_end: end.toISOString(), rebooked_from: bookingId, correlationId }));
@@ -1807,7 +1849,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             providerKey: b.provider_key,
                             fromIso: b.slot_start,
                             toIso: start.toISOString(),
-                            locale: provs[0]?.languages?.[0],
+                            locale: await providerLocale(supabaseApi, b.provider_key, provs[0]?.languages),
                             correlationId,
                         });
                     })().catch(() => { /* logged inside the mailer */ });
@@ -1890,7 +1932,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             bookingId,
                             providerKey: b.provider_key,
                             slotIso: b.slot_start,
-                            locale: provs[0]?.languages?.[0],
+                            locale: await providerLocale(supabaseApi, b.provider_key, provs[0]?.languages),
                             correlationId,
                         });
                     })().catch(() => { /* im Mailer protokolliert */ });
@@ -2270,7 +2312,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             await notify({ to: m.user_id, actor: authUserId, type: 'booking_created', subject: 'booking', subjectId: booking.id,
                                 payload: { providerKey, slot: slotStart }, dedupeKey: `booking_created:${booking.id}:${m.user_id}` });
                         }
-                        await sendBookingMail({ to: p.contact_email ?? null, bookingId: booking.id, providerKey, slotIso: slotStart, locale: p.languages?.[0], correlationId });
+                        await sendBookingMail({ to: p.contact_email ?? null, bookingId: booking.id, providerKey, slotIso: slotStart, locale: await providerLocale(supabaseApi, providerKey, p.languages), correlationId });
                     })().catch(() => { /* non-blocking */ });
 
                     res.writeHead(201, { 'Content-Type': 'application/json' });
@@ -3097,10 +3139,15 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 return;
             }
             const filter = authUserId ? { user_id: authUserId } : { guest_key: guestKey as string };
-            const rows = await supabaseApi.select('sessions', filter, { order: 'created_at.desc', limit: 20 });
+            // Fachpruefung 22.12.2026: nach vielen Durchlaeufen zeigte das
+            // Dashboard nur die neuesten 20 Karten, aeltere waren nicht mehr
+            // erreichbar. Jetzt seitenweise (limit/offset); `has_more` sagt der
+            // Liste, ob es weitere gibt. Ohne Parameter bleibt es bei 20.
+            const { limit, offset } = sessionPage(u.searchParams);
+            const fetched = (await supabaseApi.select('sessions', filter, { order: 'created_at.desc', limit: limit + 1, offset })) as unknown[];
             res.setHeader('x-correlation-id', correlationId);
             res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ ok: true, sessions: rows }));
+            res.end(JSON.stringify({ ok: true, sessions: fetched.slice(0, limit), has_more: fetched.length > limit, offset }));
         } catch {
             structuredLog('error', 'Sessions list failed', { correlationId, errorCode: 'ERR_SESSIONS', severity: 'error', route: req.url });
             res.writeHead(500, { 'Content-Type': 'application/json' });

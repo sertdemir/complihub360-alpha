@@ -11,6 +11,7 @@ import {
 } from "./stripe.js";
 import { notify } from "./notifications.js";
 import { sendPaymentFailedMail } from "./mailer.js";
+import { providerLocale } from "./mailLocale.js";
 
 // ─── Phase 4: die Belastung eines Leads ──────────────────────────────────────
 //
@@ -302,7 +303,7 @@ export async function recordPaymentFailure(args: {
         }
     } catch (err) { await fail('notify_members', err); }
     try {
-        await sendPaymentFailedMail({ to: p.contact_email ?? null, providerKey, correlationId });
+        await sendPaymentFailedMail({ to: p.contact_email ?? null, providerKey, locale: await providerLocale(supabaseApi, providerKey, p.languages), correlationId });
     } catch (err) { await fail('mail', err); }
 }
 

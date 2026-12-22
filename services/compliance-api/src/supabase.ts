@@ -81,7 +81,7 @@ export const supabaseApi = {
         return res.json();
     },
 
-    async select(table: string, match: any, opts: { order?: string; limit?: number } = {}) {
+    async select(table: string, match: any, opts: { order?: string; limit?: number; offset?: number } = {}) {
         const queryParams = new URLSearchParams();
         for (const [key, value] of Object.entries(match)) {
             queryParams.append(key, `eq.${value}`);
@@ -89,6 +89,7 @@ export const supabaseApi = {
         // Optional PostgREST ordering/limits, e.g. order: 'created_at.desc'.
         if (opts.order) queryParams.append('order', opts.order);
         if (opts.limit) queryParams.append('limit', String(opts.limit));
+        if (opts.offset) queryParams.append('offset', String(opts.offset));
         const res = await fetch(`${restUrl}/${table}?${queryParams.toString()}`, {
             method: 'GET',
             headers: {

@@ -50,9 +50,14 @@
       "label": "plazo mediano"
     },
     "3": {
-      "label": "Verified Providers disponibles",
-      "label_one": "Verified Provider disponible",
-      "label_other": "Verified Providers disponibles"
+      "label": "Verified Providers encontrados",
+      "label_one": "Verified Provider encontrado",
+      "label_other": "Verified Providers encontrados"
+    },
+    "3area": {
+      "label": "Verified Providers aprobados para el área",
+      "label_one": "Verified Provider aprobado para el área",
+      "label_other": "Verified Providers aprobados para el área"
     }
   },
   "table": {
