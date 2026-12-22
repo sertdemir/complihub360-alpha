@@ -134,8 +134,20 @@ function isPaused(p: { availability?: string | null } | null | undefined): boole
 }
 
 /** Ist der Anbieter matchbar (mindestens eine Zeile in der View)? Sichtbarkeit entscheidet die UND-Kette, nie partner_status. */
-async function matchableRows(providerKey: string): Promise<any[]> {
-    return (await supabaseApi.select('matchable_provider_services', { provider_key: providerKey }, { limit: 500 })) as any[];
+async function matchableRows(providerKey: string, testMode = false): Promise<any[]> {
+    const rows = (await supabaseApi.select('matchable_provider_services', { provider_key: providerKey }, { limit: 500 })) as any[];
+    if (rows.length || !testMode) return rows;
+    // Buchung im Testkonto (Entscheidung Aktamir 22.12.2026): Ein
+    // gekennzeichnetes Testkonto in einem Test-Build (MATCH_TEST_MODE=1) darf
+    // die fiktiven Profile, die es im Matching sieht, auch oeffnen und buchen.
+    // Die Test-View fuehrt nur Anbieter mit `is_test`; Gast und normales Konto
+    // kommen hier nie an (testMode ist dort false).
+    return (await supabaseApi.select('matchable_test_provider_services', { provider_key: providerKey }, { limit: 500 })) as any[];
+}
+
+/** Fiktives Testprofil? Dann nie eine echte Belastung (Testmodus der Buchung). */
+function isTestProvider(p: { is_test?: boolean | null } | null | undefined): boolean {
+    return p?.is_test === true;
 }
 
 const identityCtx = (p: any): IdentityContext => ({ providerName: p?.name ?? null, website: p?.website_url ?? null });
@@ -151,7 +163,7 @@ async function anonProviderViews(keys: string[]): Promise<Map<string, AnonProvid
     if (!unique.length) return out;
     const perKey = await Promise.all(unique.map(async (k) => {
         const p = ((await supabaseApi.select('providers', { provider_key: k }, { limit: 1 })) as any[])[0];
-        const areas = [...new Set((await matchableRows(k)).map((r: any) => r.area_code as string).filter(Boolean))].sort();
+        const areas = [...new Set((await matchableRows(k, isTestProvider(p))).map((r: any) => r.area_code as string).filter(Boolean))].sort();
         return { k, p, areas };
     }));
     const labels = await areaLabels([...new Set(perKey.flatMap((x) => x.areas))]);
@@ -1165,7 +1177,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
         } else {
             try {
                 const p = await resolveRef(ref);
-                const view = p ? await matchableRows(p.provider_key) : [];
+                const view = p ? await matchableRows(p.provider_key, process.env.MATCH_TEST_MODE === '1' && authIsTestAccount) : [];
                 if (!p || !view.length) {
                     res.writeHead(404, { 'Content-Type': 'application/json' });
                     res.end(JSON.stringify({ errorCode: 'NOT_FOUND', message: 'Provider not found', correlationId }));
@@ -1182,7 +1194,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     if (!dup) {
                         await supabaseApi.insert('event_log', {
                             type: 'provider_detail_opened',
-                            payload: { providerKey, userId: authUserId, billable: true },
+                            payload: { providerKey, userId: authUserId, billable: !isTestProvider(p) },
                         });
                         charged = true;
                     }
@@ -1244,7 +1256,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         // 2026-10-01, TKT-PROV-06).
                         // Phase 6: Buchungspause (§24) und Abwesenheit nehmen den
                         // Knopf ebenso — dieselbe Regel wie in POST /scheduling.
-                        bookable_chargeable: view.some((r: any) => r.bookable_chargeable) && bookingOpen({ availability: p.availability, booking_paused_at: p.booking_paused_at }).open,
+                        bookable_chargeable: (isTestProvider(p) || view.some((r: any) => r.bookable_chargeable)) && bookingOpen({ availability: p.availability, booking_paused_at: p.booking_paused_at }).open,
                         rank_basis: rankBasis({
                             required, evidence: usable,
                             avg_response_hours: p.avg_response_hours, confirmation_rate: p.confirmation_rate,
@@ -2019,13 +2031,14 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     if (d.request_id !== undefined && !requestKey) { fail(400, 'VALIDATION_ERROR', 'request_id must be 8–64 characters [A-Za-z0-9_-]'); return; }
 
                     const p = await resolveRef(ref);
-                    const view = p ? await matchableRows(p.provider_key) : [];
+                    const view = p ? await matchableRows(p.provider_key, process.env.MATCH_TEST_MODE === '1' && authIsTestAccount) : [];
                     if (!p || !view.length) { fail(404, 'NOT_FOUND', 'Provider not found'); return; }
                     // Buchbar heisst matchbar UND zahlungsbereit (Spec A §21.1). Das
                     // Gate sperrt die Buchung, nie das Matching (§14).
                     // B14: der Nutzer-Draht nennt den Zahlungszustand des Anbieters
                     // nicht — ein neutraler Code, dieselbe Lage wie bei einer Pause.
-                    if (!view.some((r: any) => r.bookable_chargeable)) {
+                    // Fiktive Testprofile brauchen keine Zahlungsbereitschaft: sie werden nie belastet.
+                    if (!isTestProvider(p) && !view.some((r: any) => r.bookable_chargeable)) {
                         fail(409, 'PROVIDER_NOT_BOOKABLE', 'This provider cannot take bookings at the moment'); return;
                     }
                     // Pausiert (C2): etwa aus einem alten Tab. Fuer den Nutzer dieselbe
@@ -2119,7 +2132,13 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     const now = new Date();
                     const cycleStart = cycleStartFor(sub, now);
                     const used = await getDiscountCounter(providerKey, cycleStart);
-                    const quote = quoteLeadFee(cfg, sub, opp.opp, used, now);
+                    const fullQuote = quoteLeadFee(cfg, sub, opp.opp, used, now);
+                    // Fiktives Testprofil: dieselbe Rechnung (Band, Betrag stehen im
+                    // Ledger), aber ohne Belastung und ohne Rabattzaehler. Das Ledger
+                    // fuehrt die Zeile mit payment_status 'n/a'; das Ereignis
+                    // `test_booking_not_charged` haelt den Betrag fest, der faellig waere.
+                    const testBooking = isTestProvider(p);
+                    const quote = testBooking ? { ...fullQuote, enabled: false } : fullQuote;
                     if (sub && !quote.planVersionExact) {
                         // B4: Konfigurationsluecke, kein Normalfall — der Rabatt der juengsten
                         // Version greift, aber jemand muss sehen, dass der Katalog die
@@ -2296,6 +2315,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         }
                     };
                     await audit('scheduling_confirmed', { bookingId: booking.id, providerKey, userId: authUserId, slotStart, ledgerId: charge.ledgerId });
+                    if (testBooking) await audit('test_booking_not_charged', { bookingId: booking.id, providerKey, ledgerId: charge.ledgerId, band: fullQuote.band, wouldChargeCents: fullQuote.enabled ? fullQuote.finalFeeCents : 0, currency: fullQuote.currency });
                     if (linkedRoot) {
                         await audit('booking_linked_to_lead', { bookingId: booking.id, providerKey, userId: authUserId, ledgerId: charge.ledgerId, rootBookingId: linkedRoot.id });
                         // Eine offene Frist ist damit erfuellt — ohne Guthaben.
