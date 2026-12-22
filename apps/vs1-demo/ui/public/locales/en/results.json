@@ -50,9 +50,14 @@
       "label": "median deadline"
     },
     "3": {
-      "label": "Verified Providers ready",
-      "label_one": "Verified Provider ready",
-      "label_other": "Verified Providers ready"
+      "label": "Verified Providers matched",
+      "label_one": "Verified Provider matched",
+      "label_other": "Verified Providers matched"
+    },
+    "3area": {
+      "label": "Verified Providers approved for the area",
+      "label_one": "Verified Provider approved for the area",
+      "label_other": "Verified Providers approved for the area"
     }
   },
   "table": {

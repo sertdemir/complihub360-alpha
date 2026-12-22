@@ -413,6 +413,8 @@ for (const [art, soll] of Object.entries(MAILS)) {
   const eintrag = authCfg.templates?.[art];
   if (!eintrag) { fehler.push(`Auth-Mails: ${art} fehlt in supabase-auth.json`); continue; }
   if (eintrag.subject !== soll.subject) fehler.push(`Auth-Mails: Betreff ${art}\n      Vorlage: ${soll.subject}\n      Datei:   ${eintrag.subject}`);
+  // Mehrsprachiger Betreff (22.12.2026): der englische Zweig bleibt wortgleich.
+  if (eintrag.subject_template && !eintrag.subject_template.includes(`{{ else }}${soll.subject}{{ end }}`)) fehler.push(`Auth-Mails: subject_template ${art} — englischer Zweig nicht wortgleich: ${soll.subject}`);
   let text;
   try { text = klartext(readFileSync(resolve(MAIL_DIR, eintrag.file), 'utf8')); } catch { fehler.push(`Auth-Mails: ${eintrag.file} fehlt`); continue; }
   for (const satz of soll.saetze) if (!text.includes(satz)) fehler.push(`Auth-Mails: ${eintrag.file} — fehlt wortgleich: „${satz}"`);

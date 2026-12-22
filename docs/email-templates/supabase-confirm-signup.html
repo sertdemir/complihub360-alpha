@@ -1,4 +1,6 @@
-<!-- CompliHub360 · Supabase auth mail · Confirm signup (A1)
+<!-- CompliHub360 · Supabase auth mail
+     Sprache (Fachpruefung 22.12.2026): EN/DE/ES/TR nach user_metadata.locale
+     ($l), sonst Englisch. Die App setzt locale bei Anmeldung und Sprachwechsel. · Confirm signup (A1)
      Canvas „Auth-Mails ehrlich", Wahl 10.10.2026: A1 · B1 · C1 · D1 · E1.
      Figma: Screens-Datei, Seite „Auth-Mails (A1 · B1 · C1 · D1 · E1)" (3675:2).
      Copy wortgleich abgenommen; der Waechter scripts/check-approved-copy.mjs
@@ -13,6 +15,7 @@
      LOGO: Die URL zeigt auf den Bucket `assets` von Staging. Beim Einfuegen in
      ein anderes Projekt (Beta) die Projekt-Referenz in der URL ersetzen —
      docs/runbooks/beta-supabase.md, Abschnitt „Auth". -->
+{{- $l := printf "%v" .Data.locale -}}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#0b1620;padding:40px 16px;">
   <tr>
     <td align="center">
@@ -29,20 +32,20 @@
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
               <tr>
                 <td style="font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.2;font-weight:bold;color:#ffffff;">
-                  Confirm your <span style="color:#C5913B;">email</span>.
+                  {{ if eq $l "de" }}Bestätigen Sie Ihre <span style="color:#C5913B;">Adresse</span>.{{ else if eq $l "es" }}Confirme su <span style="color:#C5913B;">correo</span>.{{ else if eq $l "tr" }}<span style="color:#C5913B;">E-posta</span> adresinizi onaylayın.{{ else }}Confirm your <span style="color:#C5913B;">email</span>.{{ end }}
                 </td>
               </tr>
               <tr>
                 <td style="padding-top:14px;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#aeb8c4;">
-                  Welcome to CompliHub360. Confirm your email address to activate your account.
-                  If you started a Risk Map before signing up, you&rsquo;ll find it in your workspace.
+                  {{ if eq $l "de" }}Willkommen bei CompliHub360. Bestätigen Sie Ihre Adresse, um Ihr Konto zu aktivieren. Haben Sie vor der Registrierung eine Risk Map begonnen, finden Sie sie in Ihrem Arbeitsbereich.{{ else if eq $l "es" }}Bienvenido a CompliHub360. Confirme su dirección de correo para activar su cuenta. Si empezó un Risk Map antes de registrarse, lo encontrará en su espacio de trabajo.{{ else if eq $l "tr" }}CompliHub360’a hoş geldiniz. Hesabınızı etkinleştirmek için e-posta adresinizi onaylayın. Kayıttan önce bir Risk Map başlattıysanız, onu çalışma alanınızda bulacaksınız.{{ else }}Welcome to CompliHub360. Confirm your email address to activate your account.
+                  If you started a Risk Map before signing up, you&rsquo;ll find it in your workspace.{{ end }}
                 </td>
               </tr>
               <tr>
                 <td style="padding-top:28px;">
                   <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=email"
                      style="display:block;background-color:#C5913B;border-radius:12px;padding:14px 24px;text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;color:#101411;text-decoration:none;">
-                    Confirm email &rarr;
+                    {{ if eq $l "de" }}Adresse bestätigen &rarr;{{ else if eq $l "es" }}Confirmar correo &rarr;{{ else if eq $l "tr" }}E-postayı onayla &rarr;{{ else }}Confirm email &rarr;{{ end }}
                   </a>
                 </td>
               </tr>
@@ -51,8 +54,8 @@
                   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px;">
                     <tr>
                       <td style="font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.7;color:#77828f;">
-                        &#128274;&nbsp; This link works <strong style="color:#aeb8c4;">once</strong> and expires after <strong style="color:#aeb8c4;">30 minutes</strong>.<br/>
-                        &#128737;&nbsp; Didn&rsquo;t sign up? Ignore this email. No account will be activated.
+                        {{ if eq $l "de" }}&#128274;&nbsp; Dieser Link funktioniert <strong style="color:#aeb8c4;">einmal</strong> und läuft nach <strong style="color:#aeb8c4;">30 Minuten</strong> ab.<br/>{{ else if eq $l "es" }}&#128274;&nbsp; Este enlace funciona <strong style="color:#aeb8c4;">una sola vez</strong> y caduca a los <strong style="color:#aeb8c4;">30 minutos</strong>.<br/>{{ else if eq $l "tr" }}&#128274;&nbsp; Bu bağlantı yalnızca <strong style="color:#aeb8c4;">bir kez</strong> çalışır ve <strong style="color:#aeb8c4;">30 dakika</strong> sonra geçerliliğini yitirir.<br/>{{ else }}&#128274;&nbsp; This link works <strong style="color:#aeb8c4;">once</strong> and expires after <strong style="color:#aeb8c4;">30 minutes</strong>.<br/>{{ end }}
+                        {{ if eq $l "de" }}&#128737;&nbsp; Nicht registriert? Dann ignorieren Sie diese Nachricht. Es wird kein Konto aktiviert.{{ else if eq $l "es" }}&#128737;&nbsp; ¿No se ha registrado? Ignore este mensaje. No se activará ninguna cuenta.{{ else if eq $l "tr" }}&#128737;&nbsp; Kayıt olmadınız mı? Bu mesajı dikkate almayın. Hiçbir hesap etkinleştirilmeyecek.{{ else }}&#128737;&nbsp; Didn&rsquo;t sign up? Ignore this email. No account will be activated.{{ end }}
                       </td>
                     </tr>
                   </table>
@@ -66,8 +69,8 @@
         <tr>
           <td style="padding:24px 8px 0 8px;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:1.7;color:#5b6673;">
             CompliHub360 &mdash; Always on your side.<br/>
-            You received this email because an account was created with this address on
-            <a href="{{ .SiteURL }}" style="color:#8b96a5;">complihub360.com</a>.
+            {{ if eq $l "de" }}Sie erhalten diese Nachricht, weil mit dieser Adresse auf <a href="{{ .SiteURL }}" style="color:#8b96a5;">complihub360.com</a> ein Konto angelegt wurde.{{ else if eq $l "es" }}Recibe este mensaje porque se creó una cuenta con esta dirección en <a href="{{ .SiteURL }}" style="color:#8b96a5;">complihub360.com</a>.{{ else if eq $l "tr" }}Bu mesajı, <a href="{{ .SiteURL }}" style="color:#8b96a5;">complihub360.com</a> üzerinde bu adresle bir hesap oluşturulduğu için aldınız.{{ else }}You received this email because an account was created with this address on
+            <a href="{{ .SiteURL }}" style="color:#8b96a5;">complihub360.com</a>.{{ end }}
           </td>
         </tr>
 

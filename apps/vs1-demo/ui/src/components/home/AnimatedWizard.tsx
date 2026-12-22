@@ -1574,10 +1574,10 @@ export function AnimatedWizard({
                                   key={id}
                                   className="font-medium"
                                 >
-                                  {marketLabel(id)}
+                                  {countryLabel(id)}
                                   <button
                                     type="button"
-                                    aria-label={t('wizard.removeMarket', { market: marketLabel(id) })}
+                                    aria-label={t('wizard.removeMarket', { market: countryLabel(id) })}
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       applyExtra(def.key === 'markets' ? 'markets' : (def.key as CountryStep | QStep), cardExtras.filter((x) => x !== id));

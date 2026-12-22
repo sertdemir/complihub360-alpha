@@ -50,9 +50,14 @@
       "label": "mediane Frist"
     },
     "3": {
-      "label": "Verified Provider bereit",
-      "label_one": "Verified Provider bereit",
-      "label_other": "Verified Provider bereit"
+      "label": "Verified Provider gefunden",
+      "label_one": "Verified Provider gefunden",
+      "label_other": "Verified Provider gefunden"
+    },
+    "3area": {
+      "label": "Verified Provider für den Bereich freigegeben",
+      "label_one": "Verified Provider für den Bereich freigegeben",
+      "label_other": "Verified Provider für den Bereich freigegeben"
     }
   },
   "table": {

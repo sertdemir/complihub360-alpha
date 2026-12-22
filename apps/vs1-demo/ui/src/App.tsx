@@ -91,6 +91,7 @@ import { ResultsBetaGate } from "./components/auth/ResultsBetaGate";
 import { AnimatedWizard } from "./components/home/AnimatedWizard";
 import { domainStepsFor } from "./components/home/wizardDomainCards";
 import { profileFromFreeText, type FreeTextRecord } from "./lib/freeTextIntent";
+import { useAccountLanguage } from "./lib/accountLanguage";
 import { WizardDrawerProvider } from "./components/user/WizardDrawer";
 
 // Full-view assessment (/:locale/wizard, Figma 1705:262 light + · Dark): the
@@ -175,6 +176,7 @@ function RootRedirect() {
 function LocaleLayout() {
     const { locale } = useParams();
     const { i18n } = useTranslation();
+    useAccountLanguage(locale && supportedLngs.includes(locale) ? locale : undefined);
 
     useEffect(() => {
         if (!locale || !supportedLngs.includes(locale)) return;

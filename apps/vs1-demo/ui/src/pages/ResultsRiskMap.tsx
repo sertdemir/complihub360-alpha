@@ -311,7 +311,7 @@ const SOON_DAYS = 30;
 
 /** Kennzahlen zu Live-Pflichten. `providers` null heisst: die Engine hat keine
  *  Anbieter geliefert (laedt, Fehler) — dann steht "—" statt einer Zahl. */
-export function riskMapStats(laws: SearchLaw[], rowCount: number, providers: number | null) {
+export function riskMapStats(laws: SearchLaw[], rowCount: number, providers: number | null, providerBasis: 'matched' | 'area' = 'matched') {
   // A not-yet-applicable duty has a real, dated deadline — the day it starts
   // to apply. Counting it keeps the "near deadlines" stat honest; without it
   // a rule landing in two days would be invisible in the headline numbers.
@@ -329,7 +329,10 @@ export function riskMapStats(laws: SearchLaw[], rowCount: number, providers: num
     // Leer heisst in der Anzeige "ongoing" — richtig, wenn es Pflichten ohne
     // Frist gibt, falsch, wenn es gar keine gibt. Dann ein Strich.
     { value: median != null ? String(median) : rowCount ? '' : '—', days: median ?? undefined, label: 'median deadline' },
-    { value: providers != null ? String(providers) : '—', label: 'Verified Providers ready' },
+    // Fachpruefung 22.12.2026: "ready" las sich wie bestaetigte
+    // Verfuegbarkeit. Gezaehlt wird, was der Anbieter-Kopf zaehlt: Treffer mit
+    // bestaetigter Leistung — sonst die Freigaben fuer den Bereich, so benannt.
+    { value: providers != null ? String(providers) : '—', label: providerBasis === 'area' ? 'Verified Providers approved for the area' : 'Verified Providers matched', key: providerBasis === 'area' ? 'stats.3area' : undefined },
   ];
 }
 
@@ -768,7 +771,10 @@ export function ResultsRiskMap() {
   // koennen. Dann waere C3 ("No immediate requirements identified") eine
   // Aussage ueber eine Pruefung, die es nicht gab. Gemischte Faelle (DE + BR)
   // bleiben C3 (Entscheidung 2026-09-27), mit I1 · J1 · K3 (unten).
-  const scopeProfile = searchData.query ?? profile ?? null;
+  // Unter der Adresse einer Sitzung nie das lokale Profil: Ist die Sitzung
+  // nicht geladen, zeigte der Kopf sonst Maerkte einer anderen Auswertung
+  // (Fachpruefung 22.12.2026: TR-Karte mit NL als Markt).
+  const scopeProfile = searchData.query ?? (sessionId ? null : profile) ?? null;
   const marketUnavailable = pageState === 'none' && isMarketUnavailable(scopeProfile);
   const unavailable = marketUnavailable && scopeProfile ? unavailableMarketsOf(scopeProfile) : [];
   const requestAreas = scopeProfile ? scopeOf(scopeProfile, 'requested').areas : [];
@@ -891,12 +897,15 @@ export function ResultsRiskMap() {
   // Checklist v1.0: "one … returns the singular" — auch in der Leiste: bis
   // 2026-10-10 stand hier "1 Verified Providers ready". Zahlwerte zaehlen,
   // "21 days" nicht.
-  const statLabel = (i: number, s: { value: string | number; label: string }) => {
+  const statLabel = (i: number, s: { value: string | number; label: string; key?: string }) => {
     const n = /^\d+$/.test(String(s.value)) ? Number(s.value) : undefined;
-    return t(`stats.${i}.label`, n === undefined ? { defaultValue: s.label } : { defaultValue: s.label, count: n });
+    const key = s.key ? `${s.key}.label` : `stats.${i}.label`;
+    return t(key, n === undefined ? { defaultValue: s.label } : { defaultValue: s.label, count: n });
   };
+  const providerCount = matchSummary(anonProviders);
+  const providersMatched = ['confirmed', 'legacy'].includes(providerCount.state);
   const stats = isLive || (noRequirements && !marketUnavailable)
-    ? riskMapStats(liveLaws, rows.length, providersLive ? anonProviders.length : null)
+    ? riskMapStats(liveLaws, rows.length, providersLive ? (providersMatched ? providerCount.confirmed : anonProviders.length) : null, providersMatched ? 'matched' : 'area')
     : null;
 
   // Abgenommene Zustands-Copy (Checklist v1.0) fuer alles, was keine Tabelle
@@ -1125,7 +1134,7 @@ export function ResultsRiskMap() {
     // Der Kopf nennt, was GEPRUEFT wurde — nicht den Sitz. Bis 06.12.2026
     // stand bei einem US-Unternehmen mit geplantem Markt Deutschland nur
     // "US" (Beta-Befund EPR).
-    const metaLine = riskMapScopeLine(searchData.assessment, session?.country ?? profile?.country ?? '', session?.categories?.length ?? profile?.categories?.length ?? 0, t);
+    const metaLine = riskMapScopeLine(searchData.assessment, session?.country ?? (sessionId ? '' : profile?.country) ?? '', session?.categories?.length ?? (sessionId ? 0 : profile?.categories?.length) ?? 0, t);
     return (
       <RowRoleContext.Provider value={rowRole}><SelectionBasisContext.Provider value={basis}><SessionSnapshot
         rows={snapshotRows}

@@ -3,6 +3,7 @@ import { supabaseApi } from "./supabase.js";
 import { notify } from "./notifications.js";
 import { sendAppointmentReminderMail, sendRebookReminderMail, sendCreditIssuedMail } from "./mailer.js";
 import { resolveLedgerStatus } from "./billing.js";
+import { providerLocale } from "./mailLocale.js";
 import {
     appointmentReminderDue, reminderOffsetsCovered, rebookReminderDue, rebookDeadlinePassed, creditCents,
     loadAttendancePolicy,
@@ -100,7 +101,7 @@ export async function runAppointmentReminderTick(shadow: boolean, nowIso = new D
                     payload: { providerKey: b.provider_key, slot: b.slot_start, offset: String(due) }, dedupeKey: `appointment_reminder:${b.id}:${due}:${m}` });
             }
             await sendAppointmentReminderMail({ to: user?.email ?? null, side: 'user', bookingId: b.id, providerKey: b.provider_key, slotIso: b.slot_start, offsetMin: due, locale: user?.language ?? undefined });
-            await sendAppointmentReminderMail({ to: prov?.contact_email ?? null, side: 'provider', bookingId: b.id, providerKey: b.provider_key, slotIso: b.slot_start, offsetMin: due, locale: prov?.languages?.[0] });
+            await sendAppointmentReminderMail({ to: prov?.contact_email ?? null, side: 'provider', bookingId: b.id, providerKey: b.provider_key, slotIso: b.slot_start, offsetMin: due, locale: await providerLocale(supabaseApi, b.provider_key, prov?.languages) });
             await mark('appointment_reminder', false, { bookingId: b.id, providerKey: b.provider_key, offsetMin: due });
             counts.appointmentReminders++;
         } catch { counts.errors++; }
@@ -213,7 +214,7 @@ export async function runRebookTick(shadow: boolean, nowIso = new Date().toISOSt
                 for (const m of await membersOf(b.provider_key)) {
                     await notify({ to: m, type: 'credit_issued', subject: 'booking', subjectId: b.id, payload: { providerKey: b.provider_key, amount: String(amount), ...(isUserCancellation(b) ? { label: 'cancelled' } : {}) }, dedupeKey: `credit_issued:${b.id}:${m}` });
                 }
-                await sendCreditIssuedMail({ to: prov?.contact_email ?? null, providerKey: b.provider_key, bookingId: b.id, amountCents: amount, currency: ledger.currency ?? 'USD', pct: policy.creditPct, locale: prov?.languages?.[0], cause: isUserCancellation(b) ? 'cancelled' : 'no_show' });
+                await sendCreditIssuedMail({ to: prov?.contact_email ?? null, providerKey: b.provider_key, bookingId: b.id, amountCents: amount, currency: ledger.currency ?? 'USD', pct: policy.creditPct, locale: await providerLocale(supabaseApi, b.provider_key, prov?.languages), cause: isUserCancellation(b) ? 'cancelled' : 'no_show' });
                 counts.creditsIssued++;
             } else {
                 await supabaseApi.update('scheduling', { id: b.id }, { credit_decided_at: nowIso, updated_at: nowIso });

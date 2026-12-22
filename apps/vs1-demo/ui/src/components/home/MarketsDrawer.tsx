@@ -452,7 +452,7 @@ export function SaveProgressContent({ onClose, copyKey = 'saveProgress', draft }
               // (Wizard-Audit B7a). Jetzt: Fehler am Feld, kein Erfolg.
               const failed = await sb.auth.signInWithOtp({
                 email,
-                options: { emailRedirectTo: `${window.location.origin}/${lang}/results` },
+                options: { emailRedirectTo: `${window.location.origin}/${lang}/results`, data: { locale: lang } },
               }).then(({ error }) => !!error, () => true);
               if (failed) {
                 setSending(false);
