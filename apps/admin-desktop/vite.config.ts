@@ -35,6 +35,8 @@ function localesPlugin(): Plugin {
   let outDir = '';
   return {
     name: 'c360-desktop-locales',
+    // Nur beim echten Build: Vitest ruft dieselbe Konfiguration auf.
+    apply: (_config, env) => env.command === 'build' && !process.env.VITEST,
     configResolved(c) { outDir = path.resolve(c.root, c.build.outDir); },
     closeBundle() {
       const src = path.join(UI, 'public/locales');
