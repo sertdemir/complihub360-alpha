@@ -38,7 +38,7 @@ export function LeadsPage() {
                             <th scope="row" className="whitespace-nowrap pr-2 text-left font-medium text-fg-secondary">{a.label}</th>
                             {d.matrix!.cells[i].map((v, j) => (
                               <td key={j} className="h-9 min-w-[44px] rounded-[6px] text-center tabular-nums text-fg"
-                                style={{ backgroundColor: v ? `rgb(0 77 64 / ${0.08 + (v / max) * 0.6})` : undefined }}>
+                                style={{ backgroundColor: v ? `rgb(var(--heat, 0 77 64) / ${0.08 + (v / max) * 0.6})` : undefined }}>
                                 <span className={v / max > 0.6 ? 'font-semibold text-white' : ''}>{v || ''}</span>
                               </td>
                             ))}

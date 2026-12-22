@@ -1,0 +1,4290 @@
+{
+  "badge": {
+    "verified": "Doğrulanmış"
+  },
+  "risk": {
+    "priority": {
+      "low": "Düşük",
+      "medium": "Orta",
+      "high": "Yüksek",
+      "immediate": "Acil"
+    },
+    "state": {
+      "confirmed": "Onaylandı",
+      "likely": "Muhtemelen geçerli",
+      "action": "2 soruyu yanıtlayın"
+    },
+    "table": {
+      "priority": "Öncelik",
+      "obligation": "Yükümlülük",
+      "market": "Pazar",
+      "due": "Vade",
+      "state": "Durum"
+    },
+    "match": "%{{pct}} eşleşme"
+  },
+  "drawer": {
+    "close": "Kapat",
+    "whatWeCover": "Sunulan destek",
+    "whenThisMatters": "Buna şu durumlarda ihtiyaç duyabilirsiniz",
+    "continues": "2 dakikalık değerlendirmede devam eder.",
+    "seeIfApplies": "Bunun size uygulanıp uygulanmadığını görün"
+  },
+  "hero": {
+    "eyebrow": "Uyumda netlik ve doğru uzman",
+    "title": {
+      "pre": "Tek başınıza yürütmemeniz ",
+      "gold": "gereken",
+      "post": " uyum işleri."
+    },
+    "subtitleDesktop": "CompliHub360, Avrupa pazarlarındaki operasyonlarınız için geçerli kuralları haritalar ve bir işin uygulanması gerektiğinde sizi doğrulanmış bir uzmanla buluşturur. İlk Risk Map'inize yaklaşık iki dakika. Hesap gerekmez.",
+    "subtitleMobile": "CompliHub360, Avrupa pazarlarındaki kuralları haritalar ve bir işin uygulanması gerektiğinde sizi doğrulanmış bir uzmanla buluşturur. İlk Risk Map'inize yaklaşık iki dakika. Hesap gerekmez.",
+    "cta": {
+      "start": "İhtiyaçlarımı değerlendir",
+      "showMap": "Örnek bir Risk Map görün",
+      "closeMap": "Risk Map'i kapat"
+    },
+    "trust": [
+      "Anonim",
+      "Kredi kartı gerekmez",
+      "Sonuçlar tarayıcınızda"
+    ],
+    "visualCaption": "Yaklaşık iki dakika · Birkaç soru · Hesap gerekmez",
+    "preview": {
+      "context": "Sınır ötesi lansman — DE → UK + NL",
+      "steps": [
+        "Pazarlar",
+        "Alanlar",
+        "Hacim",
+        "Özet"
+      ],
+      "stepLabel": "Adım 2 / 4",
+      "title": "Hangi uyum alanları kapsamda?",
+      "subtitle": "Uygun olanların tümünü seçin. Yalnızca kapsamınızla ilgili mevzuatı haritalarız.",
+      "domains": [
+        "Vergi ve KDV",
+        "EPR ve Ambalaj",
+        "Veri ve Gizlilik",
+        "Pazarlama Uyumu"
+      ],
+      "selectedCount": "2 seçildi · 2 kaldı",
+      "back": "Geri",
+      "continue": "Devam"
+    },
+    "dual": {
+      "placeholder": "Durumunuzu kendi kelimelerinizle anlatın…",
+      "answer": "Bir uyum sorusu sorun",
+      "guided": "İhtiyaçlarımı değerlendir",
+      "trust": "Ücretsiz · anonim · yaklaşık iki dakika"
+    }
+  },
+  "heroWorld": {
+    "title": {
+      "line2": "Sonraki adımı bilin.",
+      "line1": "İşletmeniz için neyin geçerli olduğunu anlayın."
+    },
+    "lead": "Bize nerede ve nasıl faaliyet gösterdiğinizi anlatın. Neyin geçerli olduğunu anlamanıza, bir sonraki adıma karar vermenize ve ihtiyaçlarınıza uyan doğrulanmış uzmanları bulmanıza yardımcı oluruz.",
+    "ctaRiskMap": "İhtiyacınızı belirleyin ve sizin için neyin geçerli olduğunu görün",
+    "ask": {
+      "placeholder": "Neyle ilgili yardıma ihtiyacınız var?",
+      "send": "CompliHub360'a sor",
+      "note": "Betada sorunuz doğru alana ve değerlendirmeye yönlendirir — henüz doğrudan bir yanıta değil.",
+      "lead": "Ya da sorunuzu kendi kelimelerinizle sorun.",
+      "examples": [
+        "Neyle ilgili yardıma ihtiyacınız var?",
+        "Avusturya'daki online mağazamız için ne geçerli?",
+        "Ambalajlar konusunda hangi yükümlülüklerimiz var?",
+        "İsviçre'ye ihracatta nelere dikkat etmemiz gerekiyor?"
+      ]
+    },
+    "promises": [
+      {
+        "title": "Neyin geçerli olduğunu anlayın",
+        "desc": "İşletmenizi hangi gerekliliklerin etkileyebileceğini görün."
+      },
+      {
+        "title": "Doğru uzmanları bulun",
+        "desc": "İhtiyaçlarınıza uyan doğrulanmış sağlayıcılarla eşleşin."
+      },
+      {
+        "title": "Güvenle ilerleyin",
+        "desc": "Doğru sağlayıcıyla bağlantı kurun ve işi tek bir yerden yönetin."
+      },
+      {
+        "title": "Always on your side",
+        "desc": "Hız için akıllı teknoloji, ihtiyaç duyduğunuzda gerçek insanlar."
+      }
+    ],
+    "proofs": [
+      {
+        "title": "360° kapsam",
+        "desc": "Ülkeler, uyum alanları ve işletme hizmetleri genelinde."
+      },
+      {
+        "title": "Doğrulanmış sağlayıcı ağı",
+        "desc": "Uzmanlık, hizmet kalitesi ve güvenilirlik açısından incelenmiş uzmanlar."
+      },
+      {
+        "title": "Teknoloji ve insan uzmanlığı",
+        "desc": "Deneyimli uzmanların desteklediği akıllı yönlendirme."
+      },
+      {
+        "title": "İnsan desteği",
+        "desc": "Gerektiğinde gerçek insanlar."
+      },
+      {
+        "title": "Verileriniz güvende",
+        "desc": "Baştan yerleşik güçlü güvenlik ve gizlilik."
+      }
+    ],
+    "sources": {
+      "rules": "Kurallar",
+      "markets": "Pazarlar",
+      "documents": "Belgeler",
+      "experts": "Uzmanlar"
+    }
+  },
+  "problemRecognition": {
+    "eyebrow": "Uyum neden karmaşık geliyor",
+    "title": {
+      "pre": "Uyum karmaşıktır. Doğru yanıtı bulmak ",
+      "gold": "zor olmamalı",
+      "post": "."
+    },
+    "lead": "İnternette aramış, farklı sağlayıcılarla konuşmuş ve farklı yanıtlar almış olabilirsiniz. Asıl zorluk, işletmeniz için neyin geçerli olduğunu ve sonra ne yapmanız gerektiğini bilmektir.",
+    "items": [
+      {
+        "title": "Farklı yanıtların hepsi doğru gelebilir.",
+        "desc": ""
+      },
+      {
+        "title": "Gerçekte neye ihtiyacınız olduğunu bilmek zor olabilir.",
+        "desc": ""
+      },
+      {
+        "title": "Doğru yardımı bulmak zaman alır.",
+        "desc": ""
+      },
+      {
+        "title": "Sağlayıcıları karşılaştırmak zor olabilir.",
+        "desc": ""
+      }
+    ],
+    "note": "Sorun denememiş olmanız değil. Sadece neyin geçerli olduğuna, önce neyin önemli olduğuna ve doğru desteği nerede bulacağınıza dair net bir görünüme ihtiyacınız var."
+  },
+  "heroWizard": {
+    "mobileAlt": "CompliHub360 uyum sihirbazı — «Alanlar» adımı (mobil)"
+  },
+  "wizard": {
+    "rail": {
+      "markets": "Pazarlar",
+      "operations": "İş modeli",
+      "domains": "Destek alanları",
+      "review": "Özet",
+      "business": "İşletme"
+    },
+    "saveProgress": "İlerlemeyi kaydet",
+    "steps": {
+      "markets": {
+        "title": "Şu anda nerede satış yapıyor veya hizmet veriyorsunuz?",
+        "subtitle": "Yalnızca bugünkü durum — yeni pazar planlarının ayrı bir sorusu var."
+      },
+      "operations": {
+        "title": "Operasyonlarınız nasıl görünüyor?",
+        "subtitle": "Yalnızca pazarınıza değil, faaliyetinize uygulanan mevzuatı kapsama alırız."
+      },
+      "domains": {
+        "title": "Hangi konuda desteğe ihtiyacınız var?",
+        "subtitle": "Çoklu seçim."
+      },
+      "situation": {
+        "title": "Durumunuzu en iyi hangisi tanımlıyor?",
+        "subtitle": "Birini seçin."
+      },
+      "offering": {
+        "title": "Ne satıyor veya sunuyorsunuz?",
+        "subtitle": "Çoklu seçim."
+      },
+      "establishment": {
+        "title": "İşletmeniz nerede kurulu?",
+        "subtitle": "İşletmenizin kayıtlı olduğu veya yasal olarak kurulu bulunduğu ülkeler."
+      },
+      "stock": {
+        "title": "Ürünlerinizi şu anda nerede depoluyorsunuz?",
+        "subtitle": "Lojistik sağlayıcılarındaki ve pazar yeri depolarındaki stoklar dahil."
+      },
+      "eprProducts": {
+        "title": "Hangi ürünleri satıyor veya satmayı planlıyorsunuz?",
+        "subtitle": "EPR ve Ambalaj. Çoklu seçim. Piller bu sorunun parçasıdır."
+      },
+      "packaging": {
+        "title": "Hangi ambalaj faaliyetleri geçerli?",
+        "subtitle": "EPR ve Ambalaj. Çoklu seçim."
+      },
+      "reason": {
+        "title": "Hangi konuda yardım almak istersiniz?",
+        "subtitle": "Çoklu seçim."
+      },
+      "customers": {
+        "title": "Kime satış yapıyorsunuz?",
+        "subtitle": "Birini seçin."
+      },
+      "channels": {
+        "title": "Ürün veya hizmetinizi nasıl satıyor ya da sunuyorsunuz?",
+        "subtitle": "Çoklu seçim."
+      },
+      "planned": {
+        "title": "Nerede kurmayı planlıyorsunuz?",
+        "subtitle": "Değerlendirdiğiniz ülkeleri seçin."
+      },
+      "check": {
+        "title": "Hangi ülkeleri kontrol etmemizi istersiniz?",
+        "subtitle": "Mevcut uyumluluk kontrolünüz için."
+      },
+      "expand": {
+        "title": "Hangi ülkelere genişlemeyi planlıyorsunuz?",
+        "subtitle": "Çoklu seçim. Bugün satış yaptığınız yerlerden ayrı tutulur."
+      },
+      "plannedStock": {
+        "title": "Ürünlerinizi nerede depolamayı planlıyorsunuz?",
+        "subtitle": "Lojistik sağlayıcılarındaki depolama dahil."
+      },
+      "salesPackaging": {
+        "title": "Satış ambalajını kendiniz mi dolduruyorsunuz, yoksa yalnızca ayrı bir gönderim ambalajı mı ekliyorsunuz?",
+        "subtitle": "EPR ve Ambalaj. Satış ambalajı, ürünün satıldığı ambalajdır."
+      },
+      "salesPackagingShipping": {
+        "title": "Aynı ambalaj gönderim için de kullanılıyor mu?",
+        "subtitle": "EPR ve Ambalaj. Örneğin ürün, ek bir kutu olmadan satış ambalajıyla gönderiliyorsa."
+      },
+      "q_T01": {
+        "title": "Vergi ve KDV konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "Vergi ve KDV. Çoklu seçim."
+      },
+      "q_T03": {
+        "title": "Hangi vergiler konusunda yardıma ihtiyacınız var?",
+        "subtitle": "Vergi ve KDV. Çoklu seçim."
+      },
+      "q_T05": {
+        "title": "Hangi beyannameler için destek gerekiyor?",
+        "subtitle": "Vergi ve KDV. Çoklu seçim."
+      },
+      "q_T06": {
+        "title": "Ne tür bir Vergi ve KDV sorunu söz konusu?",
+        "subtitle": "Vergi ve KDV. Çoklu seçim."
+      },
+      "q_T07": {
+        "title": "Neyin incelenmesini istersiniz?",
+        "subtitle": "Vergi ve KDV. Çoklu seçim."
+      },
+      "q_T08": {
+        "title": "Neyin güncellenmesi gerekiyor?",
+        "subtitle": "Vergi ve KDV. Çoklu seçim."
+      },
+      "q_E06": {
+        "title": "Hangi desteğe ihtiyacınız var?",
+        "subtitle": "EPR ve Ambalaj. Çoklu seçim."
+      },
+      "q_E08": {
+        "title": "Kayıt konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "EPR ve Ambalaj. Çoklu seçim."
+      },
+      "q_E09": {
+        "title": "Raporlama veya ücretler konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "EPR ve Ambalaj. Çoklu seçim."
+      },
+      "q_E10": {
+        "title": "Ne tür bir sorun söz konusu?",
+        "subtitle": "EPR ve Ambalaj. Çoklu seçim."
+      },
+      "q_D01": {
+        "title": "Gizlilik konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "Veri ve Gizlilik. Çoklu seçim."
+      },
+      "q_D10": {
+        "title": "Neye yanıt verilmesi gerekiyor?",
+        "subtitle": "Veri ve Gizlilik. Çoklu seçim. Örneğin, bilgilere erişme, bilgileri düzeltme veya silme talebi."
+      },
+      "q_D11": {
+        "title": "Olay konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "Veri ve Gizlilik. Çoklu seçim."
+      },
+      "q_D07": {
+        "title": "Hangi belgeler için destek gerekiyor?",
+        "subtitle": "Veri ve Gizlilik. Çoklu seçim."
+      },
+      "q_D08": {
+        "title": "Bu belgelerle ilgili ne yapılmasını istersiniz?",
+        "subtitle": "Veri ve Gizlilik. Çoklu seçim."
+      },
+      "q_D09": {
+        "title": "Hangi süregelen desteğe ihtiyacınız var?",
+        "subtitle": "Veri ve Gizlilik. Çoklu seçim. DPO, veri koruma görevlisi anlamına gelir."
+      },
+      "q_D12": {
+        "title": "Neyin incelenmesini istersiniz?",
+        "subtitle": "Veri ve Gizlilik. Çoklu seçim."
+      },
+      "q_D02": {
+        "title": "İşletmeniz kimlerin kişisel bilgilerini işliyor?",
+        "subtitle": "Veri ve Gizlilik. Çoklu seçim."
+      },
+      "q_M01": {
+        "title": "Pazarlama konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "Pazarlama Uyumu. Çoklu seçim. SEO / GEO, arama motorlarında ve yapay zekâ yanıtlarında bulunabilir olmak anlamına gelir."
+      },
+      "q_M09": {
+        "title": "Ne tür bir pazarlama sorunu söz konusu?",
+        "subtitle": "Pazarlama Uyumu. Çoklu seçim."
+      },
+      "q_M04": {
+        "title": "Çerezler veya izleme konusunda nerede desteğe ihtiyacınız var?",
+        "subtitle": "Pazarlama Uyumu. Birini seçin."
+      },
+      "q_M05": {
+        "title": "Hangi mesajlaşma kanalları için destek gerekiyor?",
+        "subtitle": "Pazarlama Uyumu. Birini seçin."
+      },
+      "q_M06": {
+        "title": "Neyin kontrol edilmesi gerekiyor?",
+        "subtitle": "Pazarlama Uyumu. Çoklu seçim."
+      },
+      "q_M07": {
+        "title": "Hangi faaliyetler için destek gerekiyor?",
+        "subtitle": "Pazarlama Uyumu. Çoklu seçim."
+      },
+      "q_M08": {
+        "title": "Hangi onay veya vazgeçme süreçleri için destek gerekiyor?",
+        "subtitle": "Pazarlama Uyumu. Çoklu seçim."
+      },
+      "q_M10": {
+        "title": "Nerede daha görünür olmak istiyorsunuz?",
+        "subtitle": "Pazarlama Uyumu. Birini seçin."
+      },
+      "q_M02": {
+        "title": "Bir sağlayıcının hangi konuda yardımcı olmasını istersiniz?",
+        "subtitle": "Pazarlama Uyumu. Çoklu seçim."
+      },
+      "q_C01": {
+        "title": "Şirketinizle ilgili hangi desteğe ihtiyacınız var?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Çoklu seçim."
+      },
+      "q_C08": {
+        "title": "Kayıt hangi aşamada?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Birini seçin."
+      },
+      "q_C09": {
+        "title": "Neyin değiştirilmesi gerekiyor?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Çoklu seçim."
+      },
+      "q_C10": {
+        "title": "Hangi süregelen desteğe ihtiyacınız var?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Çoklu seçim."
+      },
+      "q_C14": {
+        "title": "Neyi kapatmak istersiniz?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Birini seçin."
+      },
+      "q_R01": {
+        "title": "Ürün uygunluğu konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim."
+      },
+      "q_R02": {
+        "title": "Hangi ürünler için destek gerekiyor?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim."
+      },
+      "q_R10": {
+        "title": "Ne tür bir ürün sorunu söz konusu?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim."
+      },
+      "q_R06": {
+        "title": "Test veya onay konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim."
+      },
+      "q_R07": {
+        "title": "Kayıt veya belge konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim."
+      },
+      "q_R08": {
+        "title": "Etiket veya talimat konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim."
+      },
+      "q_R09": {
+        "title": "Temsilci konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim."
+      },
+      "q_R11": {
+        "title": "Neyin incelenmesini istersiniz?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim."
+      },
+      "q_G01": {
+        "title": "Lojistik veya gümrük konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "Lojistik ve Gümrük. Çoklu seçim. Gümrük vergileri; gümrük ücretlerini, ürün kodlarını ve menşe kurallarını kapsar."
+      },
+      "q_G12": {
+        "title": "Ne tür bir gönderi veya gümrük sorunu söz konusu?",
+        "subtitle": "Lojistik ve Gümrük. Çoklu seçim."
+      },
+      "q_G03": {
+        "title": "Bu, tek seferlik bir gönderi için mi yoksa düzenli gönderiler için mi?",
+        "subtitle": "Lojistik ve Gümrük. Birini seçin."
+      },
+      "q_G04": {
+        "title": "Ne tür bir gönderime ihtiyacınız var?",
+        "subtitle": "Lojistik ve Gümrük. Birini seçin. Yük taşımacılığı; paletleri, konteynerleri veya dökme malları kapsar."
+      },
+      "q_G06": {
+        "title": "Hangi depo veya sipariş karşılama hizmetlerine ihtiyacınız var?",
+        "subtitle": "Lojistik ve Gümrük. Çoklu seçim. Sipariş karşılama (fulfillment), siparişlerin toplanması, paketlenmesi ve sevk edilmesi anlamına gelir. Pazar yeri hazırlığı, malların pazar yeri lojistik merkezleri için hazırlanması anlamına gelir."
+      },
+      "q_G10": {
+        "title": "Hangi gümrük vergisi veya sınıflandırma konuları için destek gerekiyor?",
+        "subtitle": "Lojistik ve Gümrük. Çoklu seçim."
+      },
+      "q_G11": {
+        "title": "Hangi ithalat veya ihracat konuları için destek gerekiyor?",
+        "subtitle": "Lojistik ve Gümrük. Çoklu seçim."
+      },
+      "q_J01": {
+        "title": "Hangi hukuki desteğe ihtiyacınız var?",
+        "subtitle": "Hukuki Destek. Çoklu seçim."
+      },
+      "q_J04": {
+        "title": "Hangi fikri mülkiyet için destek gerekiyor?",
+        "subtitle": "Hukuki Destek. Çoklu seçim."
+      },
+      "q_J06": {
+        "title": "Hangi sözleşmeler veya anlaşmalar için destek gerekiyor?",
+        "subtitle": "Hukuki Destek. Çoklu seçim."
+      },
+      "q_J07": {
+        "title": "Hangi işyeri konuları için destek gerekiyor?",
+        "subtitle": "Hukuki Destek. Çoklu seçim."
+      },
+      "q_J08": {
+        "title": "Uyuşmazlık hangi aşamada?",
+        "subtitle": "Hukuki Destek. Çoklu seçim."
+      },
+      "q_J09": {
+        "title": "Ne yapmak için yardıma ihtiyacınız var?",
+        "subtitle": "Hukuki Destek. Birini seçin."
+      },
+      "q_J10": {
+        "title": "Hangi şirket hukuku işleri için destek gerekiyor?",
+        "subtitle": "Hukuki Destek. Çoklu seçim."
+      },
+      "q_J11": {
+        "title": "Hangi ticari gayrimenkul işleri için destek gerekiyor?",
+        "subtitle": "Hukuki Destek. Çoklu seçim."
+      },
+      "q_J12": {
+        "title": "Mevzuat konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "Hukuki Destek. Çoklu seçim."
+      },
+      "q_J13": {
+        "title": "Hangi noter veya tasdik hizmetlerine ihtiyacınız var?",
+        "subtitle": "Hukuki Destek. Çoklu seçim."
+      },
+      "q_J03": {
+        "title": "Bir sağlayıcının ne yapmasını istersiniz?",
+        "subtitle": "Hukuki Destek. Çoklu seçim.",
+        "titleFor": "{{topic}}: Bir sağlayıcının ne yapmasını istersiniz?"
+      },
+      "q_H01": {
+        "title": "Hangi ürünler veya malzemeler için destek gerekiyor?",
+        "subtitle": "Çevresel ve Kimyasal Uyum. Çoklu seçim. Formüle edilmiş ürünler; örneğin temizleyiciler, boyalar ve yapıştırıcılardır."
+      },
+      "q_H03": {
+        "title": "Kimyasallar veya maddeler konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "Çevresel ve Kimyasal Uyum. Çoklu seçim."
+      },
+      "q_H11": {
+        "title": "Ne tür bir kimyasal veya madde sorunu söz konusu?",
+        "subtitle": "Çevresel ve Kimyasal Uyum. Çoklu seçim."
+      },
+      "q_H05": {
+        "title": "Kayıt veya bildirim konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "Çevresel ve Kimyasal Uyum. Çoklu seçim."
+      },
+      "q_H06": {
+        "title": "Hangi kısıtlama veya ürün kontrollerine ihtiyacınız var?",
+        "subtitle": "Çevresel ve Kimyasal Uyum. Çoklu seçim."
+      },
+      "q_H07": {
+        "title": "Hangi materyaller için destek gerekiyor?",
+        "subtitle": "Çevresel ve Kimyasal Uyum. Birini seçin. SDS, güvenlik bilgi formu (GBF) anlamına gelir."
+      },
+      "q_H08": {
+        "title": "Güvenlik bilgi formu veya zararlılık etiketi konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "Çevresel ve Kimyasal Uyum. Çoklu seçim."
+      },
+      "q_H09": {
+        "title": "Yerel temsilci konusunda hangi desteğe ihtiyacınız var?",
+        "subtitle": "Çevresel ve Kimyasal Uyum. Çoklu seçim."
+      },
+      "q_H10": {
+        "title": "Hangi süregelen desteğe ihtiyacınız var?",
+        "subtitle": "Çevresel ve Kimyasal Uyum. Çoklu seçim."
+      },
+      "q_H12": {
+        "title": "Neyin incelenmesini istersiniz?",
+        "subtitle": "Çevresel ve Kimyasal Uyum. Çoklu seçim."
+      },
+      "q_T10": {
+        "title": "İşletmenin yapısı nedir?",
+        "subtitle": "Vergi ve KDV. Birini seçin. “Şirket / LLC”, limited şirket veya anonim şirket gibi yerel türleri kapsar."
+      },
+      "q_D03": {
+        "title": "Bu, 18 yaşından küçük kişilere ait bilgileri de kapsıyor mu?",
+        "subtitle": "Veri ve Gizlilik. Birini seçin. Bu yalnızca doğru uzmanı bulmaya yardımcı olur. Yerel yaş kurallarını uzman değerlendirir."
+      },
+      "q_D05": {
+        "title": "Kişisel bilgileri ne için kullanıyorsunuz?",
+        "subtitle": "Veri ve Gizlilik. Çoklu seçim."
+      },
+      "q_D06": {
+        "title": "Bilgilerin neden ve nasıl kullanılacağına kim karar veriyor?",
+        "subtitle": "Veri ve Gizlilik. Çoklu seçim. Farklı faaliyetler için birden fazla yanıt geçerli olabilir."
+      },
+      "q_C05": {
+        "title": "Yeni şirketin sahibi kim olacak?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Birini seçin."
+      },
+      "q_C06": {
+        "title": "Sahiplerden herhangi biri kuruluş ülkesinin dışında mı bulunacak?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Birini seçin. Kişiler için yaşadıkları yer, şirketler için kayıtlı oldukları yer esas alınır. Yanıt, kuruluşun mümkün olup olmadığını belirlemez.",
+        "titleIn": "Sahiplerden herhangi biri kuruluş ülkesinin ({{countries}}) dışında mı bulunacak?"
+      },
+      "q_C11": {
+        "title": "Bildirimlerle ilgili hangi desteğe ihtiyacınız var?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Çoklu seçim."
+      },
+      "q_C12": {
+        "title": "Hangi bildirim sorunu için destek gerekiyor?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Çoklu seçim."
+      },
+      "q_C13": {
+        "title": "Hangi kayıtlı hizmete ihtiyacınız var?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Birini seçin. Kayıtlı adres, kayıtlı temsilci ile aynı şey değildir. Hangisinin geçerli olduğu ülkeye bağlıdır."
+      },
+      "q_C15": {
+        "title": "Şirket borçlarını ödemekte zorlanıyor mu?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Birini seçin. Tutar gerekmez. Yanıt doğru uzmanı bulmaya yardımcı olur; iflas durumunu veya hangi kapanış usulünün geçerli olduğunu belirlemez."
+      },
+      "q_R04": {
+        "title": "Bu ürünlerde rolünüz nedir?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim."
+      },
+      "q_R05": {
+        "title": "Bu ürünler hâlihazırda satılıyor mu?",
+        "subtitle": "Ürün Uygunluğu. Birini seçin."
+      },
+      "q_R12": {
+        "title": "Hangi tıbbi veya sağlık ürünleri söz konusu?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim. Bunlar tanımlamadır, hukuki sınıflandırma değildir."
+      },
+      "q_R13": {
+        "title": "Hangi gıda veya yem ürünleri söz konusu?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim."
+      },
+      "q_R14": {
+        "title": "Seçilen ürünlerden herhangi biri bu beyanlarda bulunuyor mu?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim. Rahatsızlık örnekleri: akne veya kepek. Yanıt ürünü sınıflandırmaz."
+      },
+      "q_R15": {
+        "title": "Hangi çocuk ürünleri söz konusu?",
+        "subtitle": "Ürün Uygunluğu. Çoklu seçim."
+      },
+      "q_R16": {
+        "title": "Bu ürünlerden herhangi birinde kablosuz veya radyo işlevi var mı?",
+        "subtitle": "Ürün Uygunluğu. Birini seçin. Örnekler: Wi-Fi, Bluetooth veya mobil bağlantı."
+      },
+      "q_G05": {
+        "title": "Hangi taşıma türlerine ihtiyacınız var?",
+        "subtitle": "Lojistik ve Gümrük. Çoklu seçim."
+      },
+      "q_G08": {
+        "title": "Malların bu elleçleme türlerinden birine ihtiyacı var mı?",
+        "subtitle": "Lojistik ve Gümrük. Çoklu seçim. Taşıma sınıflandırmasını uzman teyit eder."
+      },
+      "q_H04": {
+        "title": "Bu ürün veya malzemelerde rolünüz nedir?",
+        "subtitle": "Çevresel ve Kimyasal Uyum. Çoklu seçim."
+      },
+      "q_J15": {
+        "title": "Noter randevusunu nasıl tercih edersiniz?",
+        "subtitle": "Hukuki Destek. Birini seçin. Çevrim içi randevunun mümkün olup olmadığını ve varış ülkesinde kabul edilip edilmediğini uzman teyit eder."
+      },
+      "q_T02": {
+        "title": "Hangi ülkelerde vergi/KDV desteğine ihtiyacınız var?",
+        "subtitle": "Vergi ve KDV. Bir veya birden fazla ülke seçin. Hizmetin gerekli olduğu yer kastedilir; satış yaptığınız yerden farklı olabilir."
+      },
+      "q_T09": {
+        "title": "Çalışanlarınız nerede çalışıyor?",
+        "subtitle": "Vergi ve KDV. Bir veya birden fazla ülke seçin. Uzaktan çalışma yerlerini de belirtin."
+      },
+      "q_E05": {
+        "title": "Hangi ülkelerde desteğe ihtiyacınız var?",
+        "subtitle": "EPR ve Ambalaj. Bir veya birden fazla ülke seçin."
+      },
+      "q_D04": {
+        "title": "Bu kişiler nerede bulunuyor?",
+        "subtitle": "Veri ve Gizlilik. Bir veya birden fazla ülke seçin. Bu, satış pazarlarınızdan ve verilerin saklandığı yerden farklı olabilir."
+      },
+      "q_M03": {
+        "title": "Hangi ülkelerde desteğe ihtiyacınız var?",
+        "subtitle": "Pazarlama Uyumu. Bir veya birden fazla ülke seçin."
+      },
+      "q_R03": {
+        "title": "Bu ürünler için hangi ülkelerde desteğe ihtiyaç var?",
+        "subtitle": "Ürün Uygunluğu. Bir veya birden fazla ülke seçin."
+      },
+      "q_G07": {
+        "title": "Depo veya sipariş karşılama desteğine nerede ihtiyacınız var?",
+        "subtitle": "Lojistik ve Gümrük. Bir veya birden fazla ülke seçin. Pazarlarınız başlangıç olarak sunulur; gerçekten ihtiyaç duyduğunuz yerleri seçin."
+      },
+      "q_J16": {
+        "title": "İmzalayan kişi çevrim içi randevu sırasında nerede bulunacak?",
+        "subtitle": "Hukuki Destek. Bir veya birden fazla ülke seçin. Farklı imzalayanlar için birden fazla ülke seçilebilir. İsim veya kimlik belgesi gerekmez."
+      },
+      "q_H02": {
+        "title": "Hangi ülkelerde desteğe ihtiyacınız var?",
+        "subtitle": "Çevresel ve Kimyasal Uyum. Bir veya birden fazla ülke seçin."
+      },
+      "q_J02": {
+        "title": "Hangi ülkelerde hukuki desteğe ihtiyacınız var?",
+        "titleFor": "{{topic}}: Hangi ülkelerde desteğe ihtiyacınız var?",
+        "subtitle": "Hukuki Destek. Bir veya birden fazla ülke seçin. Uygulanacak hukuku ve yetkili mahkemeyi uzman teyit eder."
+      },
+      "q_C02": {
+        "title": "Şirketinizi nerede kurmak istiyorsunuz?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Bir veya birden fazla ülke seçin. Emin olmadığınız bir yeri belirtmeniz gerekmez."
+      },
+      "q_C04": {
+        "title": "İşi ağırlıklı olarak nereden yürüteceksiniz?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Bir veya birden fazla ülke seçin. Bu, şirketin nerede kurulacağını belirlemez."
+      },
+      "q_C07": {
+        "title": "Kayıt desteğine nerede ihtiyacınız var?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Bir veya birden fazla ülke seçin. Bu, kendi ülkenizdeki başka bir yer de olabilir."
+      },
+      "q_GL": {
+        "title": "Hangi ülkelerde lojistik desteğe ihtiyacınız var?",
+        "titleFor": "{{topic}}: Buna hangi ülkelerde ihtiyacınız var?",
+        "subtitle": "Lojistik ve gümrük. Bir veya birden fazla ülke seçin. Bu soru her hizmet için ayrı sorulur."
+      },
+      "q_TX_schemes": {
+        "title": "Bu KDV konularından herhangi birinde desteğe ihtiyacınız var mı?",
+        "subtitle": "Vergi ve KDV. Çoklu seçim. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_DX_records": {
+        "title": "Veri işleme faaliyetlerinizin kaydı için desteğe ihtiyacınız var mı?",
+        "subtitle": "Veri ve Gizlilik. Hangi kişisel verileri hangi amaçla işlediğinizi gösteren bir özettir (işleme faaliyetleri kaydı). Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_RX_gpsr": {
+        "title": "AB Genel Ürün Güvenliği Tüzüğü (GPSR) için desteğe ihtiyacınız var mı?",
+        "subtitle": "Ürün Uygunluğu. AB ülkelerindeki tüketicilere yönelik ürünlerle ilgilidir. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_HX_topic": {
+        "title": "Hangi konular söz konusu?",
+        "subtitle": "Çevresel ve Kimyasal Uyum. Çoklu seçim."
+      },
+      "q_CL": {
+        "title": "Buna hangi ülkelerde ihtiyacınız var?",
+        "titleFor": "{{topic}}: Buna hangi ülkede ihtiyacınız var?",
+        "subtitle": "Şirket kuruluşu ve bildirimler. Bir veya birden fazla ülke seçin. Bu soru her hizmet için ayrı sorulur; ülkeyi başka bir yanıttan almayız."
+      },
+      "q_EX_registration": {
+        "title": "Hangi kayıt söz konusu?",
+        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_EX_take_back": {
+        "title": "Konu geri alma mı, geri dönüşüm mü, yoksa ikisi mi?",
+        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_GX_clearance": {
+        "title": "Gümrük işlemlerinde hangi konuda desteğe ihtiyacınız var?",
+        "subtitle": "Lojistik ve Gümrük. Birden fazla seçebilirsiniz. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_TXL": {
+        "title": "Buna hangi ülkeler için ihtiyacınız var?",
+        "titleFor": "{{topic}}: Buna hangi ülkeler için ihtiyacınız var?",
+        "subtitle": "Vergi ve KDV. Vergi için belirttiğiniz ülkelerden veya “Diğerleri” altında başka bir ülkeden seçebilirsiniz. Hiçbirini otomatik olarak aktarmıyoruz."
+      },
+      "q_RX_consumer": {
+        "title": "Ürünler tüketicilere mi yönelik, yoksa tüketiciler tarafından da kullanılması muhtemel mi?",
+        "subtitle": "Ürün uyumluluğu. Tek yanıt."
+      },
+      "q_G02R": {
+        "title": "Mallar hangi güzergâhlarda gönderiliyor?",
+        "titleFor": "{{topic}}: Hangi güzergâhlarda?",
+        "subtitle": "Lojistik ve Gümrük. Bir güzergâhın bir çıkış ülkesi ve bir varış ülkesi vardır. Her güzergâhı ayrı ekleyin; gidiş ve dönüş iki ayrı güzergâhtır. Planlanan güzergâhlar da sayılır."
+      },
+      "q_TXS": {
+        "title": "Tam olarak ne ile ilgili?",
+        "titleFor": "{{topic}}: Tam olarak ne ile ilgili?",
+        "subtitle": "Vergi ve KDV. Çoklu seçim. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_J05": {
+        "title": "Başvuru veya hak hangi aşamada?",
+        "subtitle": "Hukuki Destek. Birini seçin. Haklarınız farklı aşamalardaysa “Farklı aşamalar”ı seçin; uzman ayrıntıları sizinle netleştirir. Bir tescilin başka bir ülkede var olduğunu veya geçerli olduğunu varsaymıyoruz."
+      },
+      "q_J14": {
+        "title": "Belgeler nereden geliyor ve nerede kullanılacak?",
+        "subtitle": "Hukuki Destek. Her belge grubu için bir çift ekleyin: belgeyi düzenleyen makamın veya noterin ülkesi ve kullanılacağı ülke. Yalnızca bu yanıtlar, apostilin gerekli veya yeterli olup olmadığını göstermez."
+      },
+      "q_E11": {
+        "title": "Piller nerede kullanılıyor?",
+        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Bunlar gündelik tanımlardır; her ülkede geçerli kategoriyi uzman teyit eder."
+      },
+      "q_E12": {
+        "title": "Hangi elektrikli veya elektronik ürünler söz konusu?",
+        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz."
+      },
+      "q_GX_declaration_direction": {
+        "title": "Gümrük beyannamelerine hangi yön için ihtiyacınız var?",
+        "subtitle": "Lojistik ve Gümrük. Birden fazla seçebilirsiniz. İhracat ve ithalat ayrı ayrı kaydedilir. Bunu bir sevkiyat güzergâhından çıkarmıyoruz."
+      },
+      "q_GX_representation_direction": {
+        "title": "Gümrük temsiline hangi yön için ihtiyacınız var?",
+        "subtitle": "Lojistik ve Gümrük. Birden fazla seçebilirsiniz. Bunu gümrük beyannamelerinden ayrı soruyoruz ve bir sevkiyat güzergâhından çıkarmıyoruz."
+      },
+      "q_E13": {
+        "title": "Hangi ambalaj malzemeleri söz konusu?",
+        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Miktarlar ve ücretler malzemeye göre hesaplandığı için soruyoruz. Burada miktar girmeniz gerekmez."
+      },
+      "q_EX_report_scope": {
+        "title": "Bildirim neyi kapsıyor?",
+        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_E04": {
+        "title": "Bu ürünlerle ilişkiniz nedir?",
+        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Yanıtlarınız ne yaptığınızı anlatır. Bir ülkede hangi rolün geçerli olduğunu belirlemez; ürünleri başka bir ülkeden temin etmek sizi tek başına ithalatçı yapmaz."
+      }
+    },
+    "cards": {
+      "germany": {
+        "title": "Almanya",
+        "desc": "Birincil KDV rejimi · LUCID sicili"
+      },
+      "unitedKingdom": {
+        "title": "Birleşik Krallık",
+        "desc": "Brexit sonrası ambalaj + KDV"
+      },
+      "netherlands": {
+        "title": "Hollanda",
+        "desc": "KDV + WEEE sicili"
+      },
+      "france": {
+        "title": "Fransa",
+        "desc": "EPR + AGEC uyumu"
+      },
+      "italy": {
+        "title": "İtalya",
+        "desc": "KDV + REACH"
+      },
+      "spain": {
+        "title": "İspanya",
+        "desc": "KDV + ekotasarım"
+      },
+      "unitedStates": {
+        "title": "Amerika Birleşik Devletleri",
+        "desc": "Sales tax nexus · marketplace facilitator"
+      },
+      "turkiye": {
+        "title": "Türkiye",
+        "desc": "KDV · e-fatura / e-arşiv"
+      },
+      "others": {
+        "title": "Diğerleri",
+        "desc": "Ülke listesini açın →"
+      },
+      "d2cEcommerce": {
+        "title": "Tüketicilere çevrimiçi satış (D2C)",
+        "desc": "Tüketiciye doğrudan çevrimiçi satış"
+      },
+      "b2bWholesale": {
+        "title": "İşletmelere satış (B2B veya toptan)",
+        "desc": "İşletmelere veya distribütörlere satış"
+      },
+      "marketplace": {
+        "title": "Pazaryeri işletmecisi",
+        "desc": "Alıcılar ile satıcıları buluşturuyorsunuz"
+      },
+      "saasDigital": {
+        "title": "Yazılım veya dijital hizmetler",
+        "desc": "Yazılım, fiziksel sevkiyat yok"
+      },
+      "hybrid": {
+        "title": "Birden fazla kanal",
+        "desc": "B2B ve B2C kanallarının karışımı"
+      },
+      "other": {
+        "title": "Diğer",
+        "desc": "Bunlardan hiçbiri uymuyor"
+      },
+      "vatTax": {
+        "title": "Vergi ve KDV",
+        "desc": "Sınır ötesi KDV, OSS/IOSS, eşikler"
+      },
+      "eprPackaging": {
+        "title": "EPR ve Ambalaj",
+        "desc": "EPR, üretici sorumluluğu, kayıtlar"
+      },
+      "gdprPrivacy": {
+        "title": "Veri ve Gizlilik",
+        "desc": "KVKK/GDPR, veri işleme, AB temsilcisi"
+      },
+      "marketing": {
+        "title": "Pazarlama Uyumu",
+        "desc": "Onay, çerezler, reklam kuralları"
+      },
+      "corporate": {
+        "title": "Şirket Kuruluşu ve Bildirimler",
+        "desc": "Tüzel kişiler, daimi işyeri, bildirimler"
+      },
+      "productCompliance": {
+        "title": "Ürün Uygunluğu",
+        "desc": "CE işareti, ürün güvenliği, GPSR"
+      },
+      "logisticsCustoms": {
+        "title": "Lojistik ve Gümrük",
+        "desc": "EORI, HS kodları, Intrastat, gümrük"
+      },
+      "legalAdvisory": {
+        "title": "Hukuki Destek",
+        "desc": "Sözleşmeler, koşullar, tüketici hukuku"
+      },
+      "environment": {
+        "title": "Çevresel ve Kimyasal Uyum",
+        "desc": "WEEE, piller, maddeler"
+      },
+      "sitExisting": {
+        "title": "Mevcut bir işletmem var veya birini temsil ediyorum"
+      },
+      "sitStarting": {
+        "title": "Bir işletme kurmayı planlıyorum"
+      },
+      "sitNotSure": {
+        "title": "Emin değilim"
+      },
+      "offPhysical": {
+        "title": "Fiziksel ürünler",
+        "desc": "Gönderdiğiniz veya teslim ettiğiniz mallar"
+      },
+      "offDigital": {
+        "title": "Dijital ürünler / yazılım",
+        "desc": "İndirmeler, uygulamalar, abonelikler"
+      },
+      "offServices": {
+        "title": "Hizmetler",
+        "desc": "Müşteriler için yaptığınız işler"
+      },
+      "offDeciding": {
+        "title": "Henüz karar vermedim",
+        "desc": "Henüz netleşmedi"
+      },
+      "notSure": {
+        "title": "Emin değilim",
+        "desc": "Sorun değil — özet adımında değiştirebilirsiniz"
+      },
+      "estMarket": {
+        "desc": "Pazarlarınızdan biri"
+      },
+      "estNotYet": {
+        "title": "İşletmem henüz kurulmadı",
+        "desc": "Kuruluş aşamasında"
+      },
+      "stockMarket": {
+        "desc": "Burada satış yapıyorsunuz"
+      },
+      "stockNone": {
+        "title": "Şu anda ürün depolamıyorum"
+      },
+      "eprElectronics": {
+        "title": "Elektrikli veya elektronik ürünler",
+        "desc": "Fişi veya pili olan her şey"
+      },
+      "eprBatteriesInside": {
+        "title": "Pilli ürünler",
+        "desc": "Pil üründe yerleşik veya ürünle birlikte veriliyor"
+      },
+      "eprBatteriesSeparate": {
+        "title": "Ayrı satılan piller",
+        "desc": "Tekli piller veya paketler"
+      },
+      "eprOther": {
+        "title": "Diğer fiziksel ürünler",
+        "desc": "Gönderdiğiniz diğer her şey"
+      },
+      "pkgPackaged": {
+        "title": "Ambalajlı ürün satmak",
+        "desc": "Ürünler ambalajlı olarak gelir"
+      },
+      "pkgRepack": {
+        "title": "Ürünleri ambalajlamak veya yeniden ambalajlamak",
+        "desc": "Ürünleri ambalaja siz koyarsınız"
+      },
+      "pkgShipping": {
+        "title": "Gönderim ambalajı eklemek",
+        "desc": "Kutular, dolgu malzemesi, zarflar"
+      },
+      "pkgEmpty": {
+        "title": "Boş ambalaj üretmek veya satmak",
+        "desc": "Ambalaj sizin ürününüz"
+      },
+      "pkgNone": {
+        "title": "Ambalaj yok",
+        "desc": "Hiçbir şey ambalajlanmıyor veya gönderilmiyor"
+      },
+      "rsnExpansion": {
+        "title": "Yeni pazarlara genişlemek"
+      },
+      "rsnCheck": {
+        "title": "Mevcut uyumluluğumu kontrol etmek"
+      },
+      "rsnOngoing": {
+        "title": "Süregelen gereklilikleri yönetmek"
+      },
+      "rsnProvider": {
+        "title": "Mevcut bir sağlayıcıyı değiştirmek"
+      },
+      "cuConsumers": {
+        "title": "Kişisel kullanım için tüketiciler"
+      },
+      "cuBusinesses": {
+        "title": "İşletmeler veya kuruluşlar"
+      },
+      "cuBoth": {
+        "title": "Her ikisi"
+      },
+      "chOwnSite": {
+        "title": "Kendi web sitesi / uygulaması"
+      },
+      "chMarketplaces": {
+        "title": "Pazar yerlerinde satış"
+      },
+      "chOperating": {
+        "title": "Pazar yeri işletme"
+      },
+      "chDirect": {
+        "title": "Doğrudan / toptan satış"
+      },
+      "chStores": {
+        "title": "Fiziksel mağazalar"
+      },
+      "helpIdentify": {
+        "title": "Neye ihtiyacım olduğundan emin değilim"
+      },
+      "sitSelf": {
+        "title": "Kendi adıma çalışıyorum"
+      },
+      "rsnStarting": {
+        "title": "Bir işletme kurmak"
+      },
+      "rsnOther": {
+        "title": "Başka bir şey veya emin değilim"
+      },
+      "mkNotYet": {
+        "title": "Henüz satış yapmıyor veya hizmet vermiyorum"
+      },
+      "chkAll": {
+        "title": "Şu anda satış yaptığım veya hizmet verdiğim tüm ülkeler"
+      },
+      "expUndecided": {
+        "title": "Henüz karar vermedim"
+      },
+      "expNotPlanned": {
+        "title": "Genişlemeyi planlamıyorum"
+      },
+      "stockNA": {
+        "title": "Bu benim için geçerli değil"
+      },
+      "pstockNoOther": {
+        "title": "Başka bir ülkede ürün depolamayı planlamıyorum"
+      },
+      "pstockUndecided": {
+        "title": "Henüz karar vermedim; aklımda bir yer yok"
+      },
+      "eprNoElectronics": {
+        "title": "Elektrikli veya elektronik ürün yok",
+        "desc": "Sattığımız hiçbir üründe fiş, pil veya elektronik yok"
+      },
+      "eprNoBatteries": {
+        "title": "Pil yok",
+        "desc": "Hiç yok; ürünlerin içinde bulunan piller de yok"
+      },
+      "spFill": {
+        "title": "Satış ambalajını biz dolduruyoruz",
+        "desc": "Ürünü, satıldığı ambalaja biz yerleştiriyoruz"
+      },
+      "spShippingOnly": {
+        "title": "Yalnızca ayrı gönderim ambalajı",
+        "desc": "Ürünler ambalajlı geliyor; biz gönderim kutusu veya zarfı ekliyoruz"
+      },
+      "spBoth": {
+        "title": "İkisi de",
+        "desc": "Satış ambalajını dolduruyor ve ayrı gönderim ambalajı ekliyoruz"
+      },
+      "spNeither": {
+        "title": "Hiçbiri",
+        "desc": "Önceden ambalajlanmış ürünler satıyoruz ve ayrı gönderim ambalajı eklemiyoruz"
+      },
+      "spsYes": {
+        "title": "Evet, aynı zamanda gönderim ambalajıdır",
+        "desc": "Ürün, satış ambalajıyla gönderiliyor"
+      },
+      "spsNo": {
+        "title": "Hayır, ayrı bir ambalajla gönderiyoruz",
+        "desc": "Ürünün çevresine gönderim kutusu veya zarfı ekleniyor"
+      },
+      "q_T01_tax_registration": {
+        "title": "Vergi kaydı"
+      },
+      "q_T01_returns_and_ongoing_support": {
+        "title": "Beyannameler ve süregelen destek"
+      },
+      "q_T01_review_and_advice": {
+        "title": "İnceleme ve danışmanlık"
+      },
+      "q_T01_notice_or_existing_issue": {
+        "title": "Resmî yazı veya mevcut bir sorun"
+      },
+      "q_T01_update_or_close_a_registration": {
+        "title": "Bir kaydı güncellemek veya kapatmak"
+      },
+      "q_T01_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_T03_vat_gst": {
+        "title": "KDV / GST"
+      },
+      "q_T03_sales_tax": {
+        "title": "Satış vergisi"
+      },
+      "q_T03_business_income_tax": {
+        "title": "İşletme gelir vergisi"
+      },
+      "q_T03_payroll_taxes": {
+        "title": "Bordro vergileri"
+      },
+      "q_T03_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_T05_upcoming_returns": {
+        "title": "Yaklaşan beyannameler"
+      },
+      "q_T05_overdue_returns": {
+        "title": "Gecikmiş beyannameler"
+      },
+      "q_T05_correcting_past_returns": {
+        "title": "Geçmiş beyannameleri düzeltmek"
+      },
+      "q_T05_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_T06_authority_notice": {
+        "title": "Resmî kurum yazısı"
+      },
+      "q_T06_audit_or_investigation": {
+        "title": "Denetim veya soruşturma"
+      },
+      "q_T06_penalty_or_payment_issue": {
+        "title": "Ceza veya ödeme sorunu"
+      },
+      "q_T06_registration_or_filing_issue": {
+        "title": "Kayıt veya beyan sorunu"
+      },
+      "q_T06_delayed_refund": {
+        "title": "Geciken iade"
+      },
+      "q_T06_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_T07_registration_requirements": {
+        "title": "Kayıt gereklilikleri"
+      },
+      "q_T07_tax_on_sales_or_purchases": {
+        "title": "Satışlarda veya alımlarda vergi"
+      },
+      "q_T07_existing_setup": {
+        "title": "Mevcut yapı"
+      },
+      "q_T07_business_change_or_expansion": {
+        "title": "İşletmede değişiklik veya genişleme"
+      },
+      "q_T07_tax_planning": {
+        "title": "Vergi planlaması"
+      },
+      "q_T07_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_T08_business_details": {
+        "title": "İşletme bilgileri"
+      },
+      "q_T08_tax_vat_scheme_or_status": {
+        "title": "Vergi ve KDV rejimi veya statüsü"
+      },
+      "q_T08_close_a_registration": {
+        "title": "Bir kaydı kapatmak"
+      },
+      "q_T08_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_E06_check_requirements": {
+        "title": "Gereklilikleri kontrol etmek"
+      },
+      "q_E06_register_update_or_close": {
+        "title": "Kayıt yaptırmak, güncellemek veya kapatmak"
+      },
+      "q_E06_reporting_and_fees": {
+        "title": "Raporlama ve ücretler"
+      },
+      "q_E06_take_back_or_recycling": {
+        "title": "Geri alma veya geri dönüşüm"
+      },
+      "q_E06_authorized_representative": {
+        "title": "Yetkili temsilci"
+      },
+      "q_E06_notice_or_existing_issue": {
+        "title": "Resmî yazı veya mevcut bir sorun"
+      },
+      "q_E06_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_E08_start_or_complete_a_registration": {
+        "title": "Bir kaydı başlatmak veya tamamlamak"
+      },
+      "q_E08_update_a_registration": {
+        "title": "Bir kaydı güncellemek"
+      },
+      "q_E08_close_a_registration": {
+        "title": "Bir kaydı kapatmak"
+      },
+      "q_E08_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_E09_upcoming_reporting": {
+        "title": "Yaklaşan raporlama"
+      },
+      "q_E09_overdue_reporting": {
+        "title": "Gecikmiş raporlama"
+      },
+      "q_E09_correct_past_reporting": {
+        "title": "Geçmiş raporlamayı düzeltmek"
+      },
+      "q_E09_calculate_quantities_or_fees": {
+        "title": "Miktarları veya ücretleri hesaplamak"
+      },
+      "q_E09_quote_packaging_system_participation_de": {
+        "title": "Almanya'da ambalaj sistemine katılım için teklif almak"
+      },
+      "q_E09_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_EX_report_scope_packaging": {
+        "title": "Ambalaj"
+      },
+      "q_EX_report_scope_weee": {
+        "title": "Elektrikli cihazlar (WEEE)"
+      },
+      "q_EX_report_scope_batteries": {
+        "title": "Piller"
+      },
+      "q_EX_report_scope_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_E10_registration": {
+        "title": "Kayıt"
+      },
+      "q_E10_reporting": {
+        "title": "Raporlama"
+      },
+      "q_E10_fees_or_penalties": {
+        "title": "Ücretler veya cezalar"
+      },
+      "q_E10_take_back_or_recycling": {
+        "title": "Geri alma veya geri dönüşüm"
+      },
+      "q_E10_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_D01_privacy_review_and_advice": {
+        "title": "Gizlilik incelemesi ve danışmanlığı"
+      },
+      "q_D01_policies_and_agreements": {
+        "title": "Politikalar ve sözleşmeler"
+      },
+      "q_D01_ongoing_privacy_support": {
+        "title": "Süregelen gizlilik desteği"
+      },
+      "q_D01_request_complaint_or_authority_notice": {
+        "title": "Talep, şikâyet veya resmî kurum yazısı"
+      },
+      "q_D01_data_breach_or_suspected_incident": {
+        "title": "Veri ihlali veya şüphelenilen olay"
+      },
+      "q_D01_not_sure": {
+        "title": "Emin değilim — bana yol gösterin"
+      },
+      "q_D10_request_from_an_individual": {
+        "title": "Bir kişiden gelen talep"
+      },
+      "q_D10_privacy_complaint": {
+        "title": "Gizlilik şikâyeti"
+      },
+      "q_D10_authority_notice": {
+        "title": "Resmî kurum yazısı"
+      },
+      "q_D10_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_D11_assess_a_suspected_incident": {
+        "title": "Şüphelenilen bir olayı değerlendirmek"
+      },
+      "q_D11_respond_to_an_incident": {
+        "title": "Bir olaya müdahale etmek"
+      },
+      "q_D11_review_a_past_incident": {
+        "title": "Geçmiş bir olayı incelemek"
+      },
+      "q_D11_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_D07_website_or_app_privacy_notice": {
+        "title": "Web sitesi veya uygulama gizlilik bildirimi"
+      },
+      "q_D07_staff_or_recruitment_privacy_notice": {
+        "title": "Çalışan veya işe alım gizlilik bildirimi"
+      },
+      "q_D07_client_or_supplier_data_agreements": {
+        "title": "Müşteri veya tedarikçi veri sözleşmeleri"
+      },
+      "q_D07_internal_privacy_policies": {
+        "title": "Şirket içi gizlilik politikaları"
+      },
+      "q_D07_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_D08_create_new_documents": {
+        "title": "Yeni belgeler oluşturmak"
+      },
+      "q_D08_review_existing_documents": {
+        "title": "Mevcut belgeleri incelemek"
+      },
+      "q_D08_update_existing_documents": {
+        "title": "Mevcut belgeleri güncellemek"
+      },
+      "q_D08_not_sure": {
+        "title": "Emin değilim — bana yol gösterin"
+      },
+      "q_D09_day_to_day_privacy_advice": {
+        "title": "Günlük gizlilik danışmanlığı"
+      },
+      "q_D09_privacy_officer_dpo_support": {
+        "title": "Gizlilik sorumlusu / veri koruma görevlisi (DPO) desteği"
+      },
+      "q_D09_review_and_maintain_policies_and": {
+        "title": "Politikaları ve kayıtları incelemek ve güncel tutmak"
+      },
+      "q_D09_staff_training": {
+        "title": "Çalışan eğitimi"
+      },
+      "q_D09_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_D12_understand_privacy_requirements": {
+        "title": "Gizlilik gerekliliklerini anlamak"
+      },
+      "q_D12_review_current_privacy_practices": {
+        "title": "Mevcut gizlilik uygulamalarını incelemek"
+      },
+      "q_D12_sharing_data_with_other_organizations": {
+        "title": "Başka kuruluşlarla veri paylaşımı"
+      },
+      "q_D12_using_data_across_countries": {
+        "title": "Verilerin ülkeler arasında kullanımı"
+      },
+      "q_D12_new_product_or_project": {
+        "title": "Yeni ürün veya proje"
+      },
+      "q_D12_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_D02_customers_or_potential_customers": {
+        "title": "Müşteriler veya potansiyel müşteriler"
+      },
+      "q_D02_website_or_app_users": {
+        "title": "Web sitesi veya uygulama kullanıcıları"
+      },
+      "q_D02_employees_or_job_applicants": {
+        "title": "Çalışanlar veya iş başvurusu yapanlar"
+      },
+      "q_D02_business_contacts_or_suppliers": {
+        "title": "İş bağlantıları veya tedarikçiler"
+      },
+      "q_D02_people_whose_information_we_handle": {
+        "title": "Bilgilerini müşterilerimiz adına işlediğimiz kişiler"
+      },
+      "q_D02_other_people": {
+        "title": "Diğer kişiler"
+      },
+      "q_D02_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_M01_cookies_and_tracking": {
+        "title": "Çerezler ve izleme"
+      },
+      "q_M01_email_sms_marketing": {
+        "title": "E-posta / SMS pazarlaması"
+      },
+      "q_M01_advertising_and_product_claims": {
+        "title": "Reklam ve ürün beyanları"
+      },
+      "q_M01_influencers_affiliates_and_reviews": {
+        "title": "Influencer’lar, affiliate’ler ve yorumlar"
+      },
+      "q_M01_consent_and_opt_out_processes": {
+        "title": "Onay ve vazgeçme (opt-out) süreçleri"
+      },
+      "q_M01_search_and_ai_visibility_seo": {
+        "title": "Arama ve yapay zekâ görünürlüğü (SEO / GEO)"
+      },
+      "q_M01_notice_or_existing_issue": {
+        "title": "Resmî yazı veya mevcut bir sorun"
+      },
+      "q_M01_not_sure": {
+        "title": "Emin değilim — bana yol gösterin"
+      },
+      "q_M09_authority_notice": {
+        "title": "Resmî kurum yazısı"
+      },
+      "q_M09_complaint_or_legal_demand": {
+        "title": "Şikâyet veya hukuki talep"
+      },
+      "q_M09_platform_warning_or_restriction": {
+        "title": "Platform uyarısı veya kısıtlaması"
+      },
+      "q_M09_another_marketing_issue": {
+        "title": "Başka bir pazarlama sorunu"
+      },
+      "q_M09_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_M04_website": {
+        "title": "Web sitesi"
+      },
+      "q_M04_app": {
+        "title": "Uygulama"
+      },
+      "q_M04_both": {
+        "title": "Her ikisi"
+      },
+      "q_M04_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_M05_email": {
+        "title": "E-posta"
+      },
+      "q_M05_sms_text_messages": {
+        "title": "SMS / kısa mesaj"
+      },
+      "q_M05_both": {
+        "title": "Her ikisi"
+      },
+      "q_M05_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_M06_ads_and_social_media_content": {
+        "title": "Reklamlar ve sosyal medya içerikleri"
+      },
+      "q_M06_claims_about_your_products": {
+        "title": "Ürünlerinizle ilgili beyanlar"
+      },
+      "q_M06_prices_discounts_and_offers": {
+        "title": "Fiyatlar, indirimler ve kampanyalar"
+      },
+      "q_M06_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_M07_influencer_promotions": {
+        "title": "Influencer tanıtımları"
+      },
+      "q_M07_affiliate_marketing": {
+        "title": "Affiliate pazarlama"
+      },
+      "q_M07_customer_reviews_or_testimonials": {
+        "title": "Müşteri yorumları veya referansları"
+      },
+      "q_M07_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_M08_collecting_consent": {
+        "title": "Onay almak"
+      },
+      "q_M08_recording_or_managing_consent_choices": {
+        "title": "Onay tercihlerini kaydetmek veya yönetmek"
+      },
+      "q_M08_unsubscribes_or_opt_outs": {
+        "title": "Abonelikten çıkma veya vazgeçme talepleri"
+      },
+      "q_M08_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_M10_search_engines_seo": {
+        "title": "Arama motorları — SEO"
+      },
+      "q_M10_ai_answers_geo": {
+        "title": "Yapay zekâ yanıtları — GEO"
+      },
+      "q_M10_both": {
+        "title": "Her ikisi"
+      },
+      "q_M10_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_M02_review_and_advice": {
+        "title": "İnceleme ve danışmanlık"
+      },
+      "q_M02_setup_and_improvements": {
+        "title": "Kurulum ve iyileştirmeler"
+      },
+      "q_M02_ongoing_support": {
+        "title": "Süregelen destek"
+      },
+      "q_M02_issue_or_notice": {
+        "title": "Sorun veya resmî yazı"
+      },
+      "q_M02_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_C01_new_company_formation": {
+        "title": "Yeni şirket kuruluşu"
+      },
+      "q_C01_register_an_existing_company_in": {
+        "title": "Mevcut bir şirketi başka bir yerde kaydettirmek"
+      },
+      "q_C01_update_company_details_or_structure": {
+        "title": "Şirket bilgilerini veya yapısını güncellemek"
+      },
+      "q_C01_company_filings_and_ongoing_support": {
+        "title": "Şirket bildirimleri ve süregelen destek"
+      },
+      "q_C01_close_a_company": {
+        "title": "Bir şirketi kapatmak"
+      },
+      "q_C01_not_sure": {
+        "title": "Emin değilim — bana yol gösterin"
+      },
+      "q_C08_not_started": {
+        "title": "Başlanmadı"
+      },
+      "q_C08_in_progress": {
+        "title": "Devam ediyor"
+      },
+      "q_C08_already_registered": {
+        "title": "Zaten kayıtlı"
+      },
+      "q_C08_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_C09_registered_name_or_address": {
+        "title": "Kayıtlı unvan veya adres"
+      },
+      "q_C09_ownership_or_shares": {
+        "title": "Sahiplik veya paylar"
+      },
+      "q_C09_directors_or_management": {
+        "title": "Yöneticiler veya yönetim"
+      },
+      "q_C09_company_type_or_structure": {
+        "title": "Şirket türü veya yapısı"
+      },
+      "q_C09_other_company_details": {
+        "title": "Diğer şirket bilgileri"
+      },
+      "q_C09_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_C10_ongoing_filings": {
+        "title": "Süregelen bildirimler"
+      },
+      "q_C10_company_records_or_registers": {
+        "title": "Şirket kayıtları veya defterleri"
+      },
+      "q_C10_registered_address_or_agent_services": {
+        "title": "Kayıtlı adres veya temsilci hizmetleri"
+      },
+      "q_C10_company_administration_secretarial_support": {
+        "title": "Şirket idari işleri / kurumsal sekreterlik desteği"
+      },
+      "q_C10_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_C14_a_company": {
+        "title": "Bir şirket"
+      },
+      "q_C14_a_branch_or_local_registration": {
+        "title": "Bir şube veya yerel kayıt"
+      },
+      "q_C14_not_sure": {
+        "title": "Emin değilim — danışmanlığa ihtiyacım var"
+      },
+      "q_R01_review_and_advice": {
+        "title": "İnceleme ve danışmanlık"
+      },
+      "q_R01_testing_certification_and_approvals": {
+        "title": "Test, belgelendirme ve onaylar"
+      },
+      "q_R01_product_registrations_and_compliance_documents": {
+        "title": "Ürün kayıtları ve uygunluk belgeleri"
+      },
+      "q_R01_labels_warnings_and_instructions": {
+        "title": "Etiketler, uyarılar ve kullanım talimatları"
+      },
+      "q_R01_responsible_person_local_representative": {
+        "title": "Sorumlu kişi / yerel temsilci"
+      },
+      "q_R01_product_issue_notice_or_recall": {
+        "title": "Ürün sorunu, resmî yazı veya geri çağırma"
+      },
+      "q_R01_not_sure": {
+        "title": "Emin değilim — bana yol gösterin"
+      },
+      "q_R02_electrical_or_electronic_products": {
+        "title": "Elektrikli veya elektronik ürünler"
+      },
+      "q_R02_batteries": {
+        "title": "Piller"
+      },
+      "q_R02_toys_or_children_s_products": {
+        "title": "Oyuncaklar veya çocuk ürünleri"
+      },
+      "q_R02_cosmetics_or_personal_care": {
+        "title": "Kozmetik veya kişisel bakım"
+      },
+      "q_R02_food_drinks_or_supplements": {
+        "title": "Gıda, içecek veya takviyeler"
+      },
+      "q_R02_clothing_textiles_or_footwear": {
+        "title": "Giyim, tekstil veya ayakkabı"
+      },
+      "q_R02_household_products_or_furniture": {
+        "title": "Ev ürünleri veya mobilya"
+      },
+      "q_R02_chemicals_or_cleaning_products": {
+        "title": "Kimyasallar veya temizlik ürünleri"
+      },
+      "q_R02_machinery_or_industrial_products": {
+        "title": "Makineler veya endüstriyel ürünler"
+      },
+      "q_R02_medical_or_healthcare_products": {
+        "title": "Tıbbi ürünler veya sağlık ürünleri"
+      },
+      "q_R02_other_products": {
+        "title": "Diğer ürünler"
+      },
+      "q_R02_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R10_safety_concern_or_reported_incident": {
+        "title": "Güvenlik endişesi veya bildirilen olay"
+      },
+      "q_R10_authority_notice_or_investigation": {
+        "title": "Resmî kurum yazısı veya soruşturma"
+      },
+      "q_R10_marketplace_compliance_request_or_restriction": {
+        "title": "Pazar yeri uygunluk talebi veya kısıtlaması"
+      },
+      "q_R10_withdrawal_or_recall": {
+        "title": "Piyasadan çekme veya geri çağırma"
+      },
+      "q_R10_another_product_issue": {
+        "title": "Başka bir ürün sorunu"
+      },
+      "q_R10_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R06_identify_required_tests_or_approvals": {
+        "title": "Gerekli testleri veya onayları belirlemek"
+      },
+      "q_R06_arrange_or_carry_out_testing": {
+        "title": "Testleri düzenlemek veya yürütmek"
+      },
+      "q_R06_review_existing_reports_or_certificates": {
+        "title": "Mevcut raporları veya sertifikaları incelemek"
+      },
+      "q_R06_certification_or_approval_applications": {
+        "title": "Belgelendirme veya onay başvuruları"
+      },
+      "q_R06_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R07_new_product_registrations": {
+        "title": "Yeni ürün kayıtları"
+      },
+      "q_R07_update_or_renew_registrations": {
+        "title": "Kayıtları güncellemek veya yenilemek"
+      },
+      "q_R07_create_compliance_documents": {
+        "title": "Uygunluk belgeleri oluşturmak"
+      },
+      "q_R07_review_or_update_documents": {
+        "title": "Belgeleri incelemek veya güncellemek"
+      },
+      "q_R07_change_provider_take_over_existing": {
+        "title": "Sağlayıcı değiştirmek / mevcut işin devralınması"
+      },
+      "q_R07_resolve_an_issue": {
+        "title": "Bir sorunu çözmek"
+      },
+      "q_R07_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R08_create_new_labels_or_instructions": {
+        "title": "Yeni etiketler veya talimatlar oluşturmak"
+      },
+      "q_R08_review_or_update_existing_ones": {
+        "title": "Mevcut olanları incelemek veya güncellemek"
+      },
+      "q_R08_translate_or_adapt_for_another": {
+        "title": "Başka bir pazar için çevirmek veya uyarlamak"
+      },
+      "q_R08_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R09_check_whether_one_is_needed": {
+        "title": "Gerekli olup olmadığını kontrol etmek"
+      },
+      "q_R09_appoint_a_new_representative": {
+        "title": "Yeni bir temsilci atamak"
+      },
+      "q_R09_change_an_existing_representative": {
+        "title": "Mevcut temsilciyi değiştirmek"
+      },
+      "q_R09_review_current_arrangements": {
+        "title": "Mevcut düzenlemeleri incelemek"
+      },
+      "q_R09_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R11_understand_requirements": {
+        "title": "Gereklilikleri anlamak"
+      },
+      "q_R11_review_current_compliance": {
+        "title": "Mevcut uyumluluğu incelemek"
+      },
+      "q_R11_assess_product_or_material_changes": {
+        "title": "Ürün veya malzeme değişikliklerini değerlendirmek"
+      },
+      "q_R11_prepare_for_another_market": {
+        "title": "Başka bir pazara hazırlanmak"
+      },
+      "q_R11_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_G01_customs_clearance": {
+        "title": "Gümrükleme"
+      },
+      "q_G01_import_export_review_and_advice": {
+        "title": "İthalat / ihracat incelemesi ve danışmanlığı"
+      },
+      "q_G01_duties_product_classification_or_origin": {
+        "title": "Gümrük vergileri, ürün sınıflandırması veya menşe"
+      },
+      "q_G01_shipping_freight": {
+        "title": "Gönderim / yük taşımacılığı"
+      },
+      "q_G01_warehousing_fulfillment": {
+        "title": "Depo / sipariş karşılama (fulfillment)"
+      },
+      "q_G01_shipment_or_customs_issue": {
+        "title": "Gönderi veya gümrük sorunu"
+      },
+      "q_G01_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_G12_shipment_delayed_or_held": {
+        "title": "Gönderi gecikti veya bekletiliyor"
+      },
+      "q_G12_missing_or_rejected_documents": {
+        "title": "Eksik veya reddedilen belgeler"
+      },
+      "q_G12_disputed_duties_or_charges": {
+        "title": "İhtilaflı gümrük vergileri veya ücretler"
+      },
+      "q_G12_customs_notice_inspection_or_penalty": {
+        "title": "Gümrük yazısı, muayenesi veya cezası"
+      },
+      "q_G12_lost_or_damaged_goods": {
+        "title": "Kaybolan veya hasar gören mallar"
+      },
+      "q_G12_another_issue": {
+        "title": "Başka bir sorun"
+      },
+      "q_G12_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_G03_one_off_shipment": {
+        "title": "Tek seferlik gönderi"
+      },
+      "q_G03_recurring_shipments": {
+        "title": "Düzenli gönderiler"
+      },
+      "q_G03_both": {
+        "title": "Her ikisi"
+      },
+      "q_G03_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_G04_parcel_courier": {
+        "title": "Koli / kurye"
+      },
+      "q_G04_freight": {
+        "title": "Yük taşımacılığı"
+      },
+      "q_G04_both": {
+        "title": "Her ikisi"
+      },
+      "q_G04_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_G06_storage": {
+        "title": "Depolama"
+      },
+      "q_G06_order_fulfillment": {
+        "title": "Sipariş karşılama"
+      },
+      "q_G06_marketplace_preparation": {
+        "title": "Pazar yeri hazırlığı"
+      },
+      "q_G06_returns_handling": {
+        "title": "İade işlemleri"
+      },
+      "q_G06_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_G10_customs_product_codes_hs_codes": {
+        "title": "Gümrük ürün kodları — HS kodları"
+      },
+      "q_G10_customs_duties_and_import_tax": {
+        "title": "Gümrük vergileri ve ithalat vergisi / KDV"
+      },
+      "q_G10_customs_value": {
+        "title": "Gümrük kıymeti"
+      },
+      "q_G10_origin_or_trade_agreements": {
+        "title": "Menşe veya ticaret anlaşmaları"
+      },
+      "q_G10_duty_relief_or_refunds": {
+        "title": "Gümrük vergisi kolaylıkları veya iadeleri"
+      },
+      "q_G10_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_G11_requirements": {
+        "title": "Gereklilikler"
+      },
+      "q_G11_registrations_licenses_or_permits": {
+        "title": "Kayıtlar, lisanslar veya izinler"
+      },
+      "q_G11_documents_or_processes": {
+        "title": "Belgeler veya süreçler"
+      },
+      "q_G11_local_importer_exporter_support": {
+        "title": "Yerel ithalatçı / ihracatçı desteği"
+      },
+      "q_G11_review_current_arrangements": {
+        "title": "Mevcut düzenlemeleri incelemek"
+      },
+      "q_G11_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J01_trademarks_and_intellectual_property": {
+        "title": "Markalar ve fikri mülkiyet"
+      },
+      "q_J01_contracts_and_agreements": {
+        "title": "Sözleşmeler ve anlaşmalar"
+      },
+      "q_J01_employment_workplace": {
+        "title": "İstihdam / işyeri"
+      },
+      "q_J01_business_disputes_or_claims": {
+        "title": "Ticari uyuşmazlıklar veya talepler"
+      },
+      "q_J01_company_transactions_or_ownership": {
+        "title": "Şirket işlemleri veya sahiplik"
+      },
+      "q_J01_commercial_property_or_leases": {
+        "title": "Ticari gayrimenkul veya kira sözleşmeleri"
+      },
+      "q_J01_regulatory_advice_or_authority_notices": {
+        "title": "Mevzuat danışmanlığı veya resmî kurum yazıları"
+      },
+      "q_J01_notary_services_and_document_authentication": {
+        "title": "Noter hizmetleri ve belge tasdiki"
+      },
+      "q_J01_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J04_trademarks_names_logos_or_brands": {
+        "title": "Marka hakları — adlar, logolar veya markalar"
+      },
+      "q_J04_patents_inventions": {
+        "title": "Patentler — buluşlar"
+      },
+      "q_J04_design_rights_product_appearance": {
+        "title": "Tasarım hakları — ürün görünümü"
+      },
+      "q_J04_copyright_content_or_software": {
+        "title": "Telif hakkı — içerik veya yazılım"
+      },
+      "q_J04_trade_secrets_confidential_know_how": {
+        "title": "Ticari sırlar — gizli know-how"
+      },
+      "q_J04_other_intellectual_property": {
+        "title": "Diğer fikri mülkiyet"
+      },
+      "q_J04_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J06_customer_or_supplier": {
+        "title": "Müşteri veya tedarikçi"
+      },
+      "q_J06_employment_or_contractor": {
+        "title": "İstihdam veya yüklenici"
+      },
+      "q_J06_distribution_agency_or_franchise": {
+        "title": "Distribütörlük, acentelik veya franchise"
+      },
+      "q_J06_confidentiality_or_intellectual_property": {
+        "title": "Gizlilik veya fikri mülkiyet"
+      },
+      "q_J06_company_ownership_or_investment": {
+        "title": "Şirket sahipliği veya yatırım"
+      },
+      "q_J06_website_or_app_terms": {
+        "title": "Web sitesi veya uygulama koşulları"
+      },
+      "q_J06_other_agreements": {
+        "title": "Diğer anlaşmalar"
+      },
+      "q_J06_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J07_contracts_or_policies": {
+        "title": "Sözleşmeler veya politikalar"
+      },
+      "q_J07_employee_or_contractor_arrangements": {
+        "title": "Çalışan veya yüklenici düzenlemeleri"
+      },
+      "q_J07_dismissal_or_restructuring": {
+        "title": "İşten çıkarma veya yeniden yapılanma"
+      },
+      "q_J07_workplace_complaints_or_disputes": {
+        "title": "İşyeri şikâyetleri veya uyuşmazlıkları"
+      },
+      "q_J07_cross_border_or_remote_work": {
+        "title": "Sınır ötesi veya uzaktan çalışma"
+      },
+      "q_J07_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J08_discussions_or_negotiations": {
+        "title": "Görüşmeler veya müzakereler"
+      },
+      "q_J08_formal_demand_or_complaint": {
+        "title": "Resmî talep veya şikâyet"
+      },
+      "q_J08_mediation_or_arbitration": {
+        "title": "Arabuluculuk veya tahkim"
+      },
+      "q_J08_court_or_tribunal_proceedings": {
+        "title": "Mahkeme veya benzeri yargı süreci"
+      },
+      "q_J08_no_steps_taken_yet": {
+        "title": "Henüz adım atılmadı"
+      },
+      "q_J08_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J09_pursue_a_claim": {
+        "title": "Bir talebi ileri sürmek"
+      },
+      "q_J09_respond_to_a_claim": {
+        "title": "Bir talebe yanıt vermek"
+      },
+      "q_J09_both": {
+        "title": "Her ikisi"
+      },
+      "q_J09_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J10_buy_or_sell_a_business": {
+        "title": "İşletme satın almak veya satmak"
+      },
+      "q_J10_investment_or_fundraising": {
+        "title": "Yatırım veya fon sağlama"
+      },
+      "q_J10_shareholder_or_owner_arrangements": {
+        "title": "Pay sahibi veya şirket sahibi düzenlemeleri"
+      },
+      "q_J10_restructure_or_reorganize": {
+        "title": "Yeniden yapılanma veya yeniden düzenleme"
+      },
+      "q_J10_directors_responsibilities_or_company_decisions": {
+        "title": "Yöneticilerin sorumlulukları veya şirket kararları"
+      },
+      "q_J10_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J11_lease_or_rent_premises": {
+        "title": "İşyeri kiralamak"
+      },
+      "q_J11_buy_or_sell_property": {
+        "title": "Gayrimenkul satın almak veya satmak"
+      },
+      "q_J11_development_or_permitted_use": {
+        "title": "Proje geliştirme veya izin verilen kullanım"
+      },
+      "q_J11_property_dispute": {
+        "title": "Gayrimenkul uyuşmazlığı"
+      },
+      "q_J11_other_commercial_property_work": {
+        "title": "Diğer ticari gayrimenkul işleri"
+      },
+      "q_J11_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J12_understand_or_review_requirements": {
+        "title": "Gereklilikleri anlamak veya incelemek"
+      },
+      "q_J12_licenses_permits_or_authorizations": {
+        "title": "Lisanslar, izinler veya yetkilendirmeler"
+      },
+      "q_J12_authority_notice": {
+        "title": "Resmî kurum yazısı"
+      },
+      "q_J12_inspection_or_investigation": {
+        "title": "Yerinde denetim veya soruşturma"
+      },
+      "q_J12_enforcement_or_appeal": {
+        "title": "Yaptırım işlemi veya itiraz"
+      },
+      "q_J12_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J13_notarize_signatures_or_documents": {
+        "title": "İmzaların veya belgelerin noter onayı"
+      },
+      "q_J13_certify_copies": {
+        "title": "Suretleri onaylatmak"
+      },
+      "q_J13_notarial_deeds_or_transactions": {
+        "title": "Noter senetleri veya işlemleri"
+      },
+      "q_J13_apostille_or_legalization_support": {
+        "title": "Apostil veya tasdik (legalizasyon) desteği"
+      },
+      "q_J13_not_sure": {
+        "title": "Emin değilim — danışmanlığa ihtiyacım var"
+      },
+      "q_J03_applications_or_registrations": {
+        "title": "Başvurular veya kayıtlar"
+      },
+      "q_J03_help_with_a_dispute_or": {
+        "title": "Bir uyuşmazlık veya yargı sürecinde yardım"
+      },
+      "q_J03_ongoing_legal_support": {
+        "title": "Süregelen hukuki destek"
+      },
+      "q_J03_change_provider_take_over_existing": {
+        "title": "Sağlayıcı değiştirmek / mevcut işin devralınması"
+      },
+      "q_J03_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_H01_chemicals_or_raw_materials": {
+        "title": "Kimyasallar veya ham maddeler"
+      },
+      "q_H01_formulated_products": {
+        "title": "Formüle edilmiş ürünler"
+      },
+      "q_H01_finished_products_or_components": {
+        "title": "Nihai ürünler veya bileşenler"
+      },
+      "q_H01_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_H03_review_and_advice": {
+        "title": "İnceleme ve danışmanlık"
+      },
+      "q_H03_registrations_or_notifications": {
+        "title": "Kayıtlar veya bildirimler"
+      },
+      "q_H03_substance_restrictions_or_product_checks": {
+        "title": "Madde kısıtlamaları veya ürün kontrolleri"
+      },
+      "q_H03_safety_data_sheets_hazard_labels": {
+        "title": "Güvenlik bilgi formları / zararlılık etiketleri"
+      },
+      "q_H03_local_representative": {
+        "title": "Yerel temsilci"
+      },
+      "q_H03_ongoing_reporting_or_updates": {
+        "title": "Süregelen raporlama veya güncellemeler"
+      },
+      "q_H03_authority_notice_or_existing_issue": {
+        "title": "Resmî kurum yazısı veya mevcut bir sorun"
+      },
+      "q_H03_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_H11_registration_or_reporting": {
+        "title": "Kayıt veya raporlama"
+      },
+      "q_H11_safety_data_sheet_or_label": {
+        "title": "Güvenlik bilgi formu veya etiket"
+      },
+      "q_H11_restricted_substance_concern": {
+        "title": "Kısıtlı madde endişesi"
+      },
+      "q_H11_authority_notice_inspection_or_investigation": {
+        "title": "Resmî kurum yazısı, denetimi veya soruşturması"
+      },
+      "q_H11_product_or_shipment_restriction": {
+        "title": "Ürün veya gönderi kısıtlaması"
+      },
+      "q_H11_another_chemical_issue": {
+        "title": "Başka bir kimyasal sorunu"
+      },
+      "q_H11_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_H05_new_filing": {
+        "title": "Yeni başvuru"
+      },
+      "q_H05_continue_work_in_progress": {
+        "title": "Devam eden işi sürdürmek"
+      },
+      "q_H05_update_or_maintain_a_filing": {
+        "title": "Bir başvuruyu güncellemek veya güncel tutmak"
+      },
+      "q_H05_change_provider_take_over_existing": {
+        "title": "Sağlayıcı değiştirmek / mevcut işin devralınması"
+      },
+      "q_H05_resolve_an_issue": {
+        "title": "Bir sorunu çözmek"
+      },
+      "q_H05_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_H06_check_applicable_restrictions": {
+        "title": "Geçerli kısıtlamaları kontrol etmek"
+      },
+      "q_H06_review_supplier_documents_or_declarations": {
+        "title": "Tedarikçi belgelerini veya beyanlarını incelemek"
+      },
+      "q_H06_arrange_testing_or_review_results": {
+        "title": "Test düzenlemek veya sonuçları incelemek"
+      },
+      "q_H06_assess_product_or_material_changes": {
+        "title": "Ürün veya malzeme değişikliklerini değerlendirmek"
+      },
+      "q_H06_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_H07_safety_data_sheets": {
+        "title": "Güvenlik bilgi formları (SDS/GBF)"
+      },
+      "q_H07_hazard_labels": {
+        "title": "Zararlılık etiketleri"
+      },
+      "q_H07_both": {
+        "title": "Her ikisi"
+      },
+      "q_H07_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_H08_create_new_materials": {
+        "title": "Yeni materyaller oluşturmak"
+      },
+      "q_H08_review_or_update_existing_materials": {
+        "title": "Mevcut materyalleri incelemek veya güncellemek"
+      },
+      "q_H08_translate_or_adapt_for_another": {
+        "title": "Başka bir pazar için çevirmek veya uyarlamak"
+      },
+      "q_H08_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_H09_check_whether_one_is_needed": {
+        "title": "Gerekli olup olmadığını kontrol etmek"
+      },
+      "q_H09_appoint_a_new_representative": {
+        "title": "Yeni bir temsilci atamak"
+      },
+      "q_H09_change_an_existing_representative": {
+        "title": "Mevcut temsilciyi değiştirmek"
+      },
+      "q_H09_review_current_arrangements": {
+        "title": "Mevcut düzenlemeleri incelemek"
+      },
+      "q_H09_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_H10_filings_or_reporting": {
+        "title": "Başvurular veya raporlama"
+      },
+      "q_H10_registration_updates": {
+        "title": "Kayıt güncellemeleri"
+      },
+      "q_H10_safety_data_sheet_or_label": {
+        "title": "Güvenlik bilgi formu veya etiket güncellemeleri"
+      },
+      "q_H10_supplier_or_customer_compliance_requests": {
+        "title": "Tedarikçi veya müşteri uyumluluk talepleri"
+      },
+      "q_H10_monitor_rule_changes_or_ongoing": {
+        "title": "Kural değişikliklerini izlemek veya süregelen danışmanlık"
+      },
+      "q_H10_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_H12_understand_requirements": {
+        "title": "Gereklilikleri anlamak"
+      },
+      "q_H12_review_current_arrangements": {
+        "title": "Mevcut düzenlemeleri incelemek"
+      },
+      "q_H12_new_or_changed_product_or": {
+        "title": "Yeni veya değişen ürün ya da malzeme"
+      },
+      "q_H12_new_market": {
+        "title": "Yeni pazar"
+      },
+      "q_H12_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R02_more": {
+        "title": "Diğer ürün türleri"
+      },
+      "q_T10_company_llc": {
+        "title": "Şirket / LLC"
+      },
+      "q_T10_sole_trader": {
+        "title": "Şahıs işletmesi"
+      },
+      "q_T10_partnership": {
+        "title": "Ortaklık"
+      },
+      "q_T10_another_structure": {
+        "title": "Başka bir yapı"
+      },
+      "q_T10_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_D03_yes": {
+        "title": "Evet"
+      },
+      "q_D03_no": {
+        "title": "Hayır"
+      },
+      "q_D03_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_D05_sales_or_customer_service": {
+        "title": "Satış veya müşteri hizmetleri"
+      },
+      "q_D05_staff_or_recruitment": {
+        "title": "Personel veya işe alım"
+      },
+      "q_D05_marketing_or_advertising": {
+        "title": "Pazarlama veya reklam"
+      },
+      "q_D05_website_or_app_analytics": {
+        "title": "Web sitesi veya uygulama analitiği"
+      },
+      "q_D05_client_services": {
+        "title": "Müşterilere sunulan hizmetler"
+      },
+      "q_D05_other_activities": {
+        "title": "Diğer faaliyetler"
+      },
+      "q_D05_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_D06_our_business": {
+        "title": "İşletmemiz"
+      },
+      "q_D06_our_clients": {
+        "title": "Müşterilerimiz"
+      },
+      "q_D06_jointly_with_another_organization": {
+        "title": "Başka bir kuruluşla birlikte"
+      },
+      "q_D06_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_C05_individuals_one_or_more_people": {
+        "title": "Gerçek kişiler: bir veya birden fazla"
+      },
+      "q_C05_companies_or_organizations": {
+        "title": "Şirketler veya kuruluşlar"
+      },
+      "q_C05_both_individuals_and_organizations": {
+        "title": "Hem gerçek kişiler hem kuruluşlar"
+      },
+      "q_C05_not_decided_yet": {
+        "title": "Henüz karar verilmedi"
+      },
+      "q_C06_yes": {
+        "title": "Evet"
+      },
+      "q_C06_no": {
+        "title": "Hayır"
+      },
+      "q_C06_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_C11_start_or_add_filing_support": {
+        "title": "Bildirim desteğini başlatmak veya genişletmek"
+      },
+      "q_C11_change_provider_take_over_filings": {
+        "title": "Sağlayıcı değiştirmek / bildirimleri devralmak"
+      },
+      "q_C11_resolve_a_filing_issue": {
+        "title": "Bir bildirim sorununu çözmek"
+      },
+      "q_C11_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_C12_late_or_missed_filing": {
+        "title": "Geciken veya kaçırılan bildirim"
+      },
+      "q_C12_incorrect_or_rejected_filing": {
+        "title": "Hatalı veya reddedilen bildirim"
+      },
+      "q_C12_notice_or_penalty": {
+        "title": "Tebligat veya ceza"
+      },
+      "q_C12_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_C13_registered_address": {
+        "title": "Kayıtlı adres"
+      },
+      "q_C13_registered_agent": {
+        "title": "Kayıtlı temsilci"
+      },
+      "q_C13_both": {
+        "title": "Her ikisi"
+      },
+      "q_C13_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_C15_yes": {
+        "title": "Evet"
+      },
+      "q_C15_no": {
+        "title": "Hayır"
+      },
+      "q_C15_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R04_sell_other_brands": {
+        "title": "Başka markaları satmak"
+      },
+      "q_R04_sell_under_our_own_brand": {
+        "title": "Kendi markamızla satmak"
+      },
+      "q_R04_manufacture_products": {
+        "title": "Ürün üretmek"
+      },
+      "q_R04_source_products_from_another_country": {
+        "title": "Ürünleri başka bir ülkeden tedarik etmek"
+      },
+      "q_R04_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R05_all_of_them": {
+        "title": "Hepsi"
+      },
+      "q_R05_some_of_them": {
+        "title": "Bazıları"
+      },
+      "q_R05_none_of_them": {
+        "title": "Hiçbiri"
+      },
+      "q_R05_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R12_medical_devices_or_equipment": {
+        "title": "Tıbbi cihazlar veya ekipman"
+      },
+      "q_R12_tests_or_diagnostic_kits": {
+        "title": "Testler veya tanı kitleri"
+      },
+      "q_R12_medical_software_or_apps": {
+        "title": "Tıbbi yazılım veya uygulamalar"
+      },
+      "q_R12_medicines_or_pharmaceuticals": {
+        "title": "İlaçlar"
+      },
+      "q_R12_protective_equipment": {
+        "title": "Koruyucu ekipman"
+      },
+      "q_R12_other_healthcare_products": {
+        "title": "Diğer sağlık ürünleri"
+      },
+      "q_R12_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R13_general_food_or_drinks": {
+        "title": "Genel gıda veya içecekler"
+      },
+      "q_R13_food_dietary_supplements": {
+        "title": "Gıda takviyeleri"
+      },
+      "q_R13_infant_foods_or_specialist_nutrition": {
+        "title": "Bebek mamaları veya özel beslenme ürünleri"
+      },
+      "q_R13_pet_food_or_animal_feed": {
+        "title": "Evcil hayvan maması veya hayvan yemi"
+      },
+      "q_R13_other_food_or_feed_products": {
+        "title": "Diğer gıda veya yem ürünleri"
+      },
+      "q_R13_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R14_sun_protection_spf": {
+        "title": "Güneş koruması / SPF"
+      },
+      "q_R14_treating_or_preventing_a_condition": {
+        "title": "Bir rahatsızlığı tedavi etme veya önleme"
+      },
+      "q_R14_neither": {
+        "title": "Hiçbiri"
+      },
+      "q_R14_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R15_toys_or_games": {
+        "title": "Oyuncaklar veya oyunlar"
+      },
+      "q_R15_baby_care_or_nursery_products": {
+        "title": "Bebek bakım veya bebek odası ürünleri"
+      },
+      "q_R15_children_s_furniture_or_equipment": {
+        "title": "Çocuk mobilyası veya ekipmanı"
+      },
+      "q_R15_children_s_clothing_or_accessories": {
+        "title": "Çocuk giyimi veya aksesuarları"
+      },
+      "q_R15_other_children_s_products": {
+        "title": "Diğer çocuk ürünleri"
+      },
+      "q_R15_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R16_yes": {
+        "title": "Evet"
+      },
+      "q_R16_no": {
+        "title": "Hayır"
+      },
+      "q_R16_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_G05_air": {
+        "title": "Hava"
+      },
+      "q_G05_sea": {
+        "title": "Deniz"
+      },
+      "q_G05_ground": {
+        "title": "Kara"
+      },
+      "q_G05_rail": {
+        "title": "Demiryolu"
+      },
+      "q_G05_need_advice_on_transport": {
+        "title": "Taşıma konusunda danışmanlığa ihtiyacım var"
+      },
+      "q_G08_batteries_or_battery_powered_products": {
+        "title": "Piller veya pilli ürünler"
+      },
+      "q_G08_chemicals_aerosols_or_flammable_liquids": {
+        "title": "Kimyasallar, aerosoller veya yanıcı sıvılar"
+      },
+      "q_G08_temperature_controlled_handling": {
+        "title": "Sıcaklık kontrollü elleçleme"
+      },
+      "q_G08_oversized_or_heavy_goods": {
+        "title": "Büyük boyutlu veya ağır mallar"
+      },
+      "q_G08_none_of_these": {
+        "title": "Bunların hiçbiri"
+      },
+      "q_G08_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_H04_produce_chemicals_or_raw_materials": {
+        "title": "Kimyasal veya ham madde üretmek"
+      },
+      "q_H04_blend_or_formulate_products": {
+        "title": "Ürünleri karıştırmak veya formüle etmek"
+      },
+      "q_H04_make_finished_products_or_components": {
+        "title": "Bitmiş ürün veya bileşen üretmek"
+      },
+      "q_H04_source_from_another_country": {
+        "title": "Başka bir ülkeden tedarik etmek"
+      },
+      "q_H04_sell_or_distribute": {
+        "title": "Satmak veya dağıtmak"
+      },
+      "q_H04_use_in_our_own_operations": {
+        "title": "Kendi faaliyetlerimizde kullanmak"
+      },
+      "q_H04_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J15_in_person": {
+        "title": "Yüz yüze"
+      },
+      "q_J15_online_where_available": {
+        "title": "Mümkünse çevrim içi"
+      },
+      "q_J15_no_preference": {
+        "title": "Tercihim yok"
+      },
+      "q_T02_need_guidance_on_the_countries": {
+        "title": "Ülkeler konusunda yönlendirmeye ihtiyacım var"
+      },
+      "q_T02_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_T09_no_employees_yet": {
+        "title": "Henüz çalışan yok"
+      },
+      "q_T09_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_E05_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_D04_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_M03_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_R03_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_G07_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J16_not_sure_yet": {
+        "title": "Henüz emin değilim"
+      },
+      "q_H02_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J02_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_C02_need_advice_on_where_to_establish": {
+        "title": "Nerede kurulacağı konusunda danışmanlığa ihtiyacım var"
+      },
+      "q_C02_not_decided_yet": {
+        "title": "Henüz karar verilmedi"
+      },
+      "q_C04_not_decided_yet": {
+        "title": "Henüz karar verilmedi"
+      },
+      "q_C07_need_advice_on_where_to_register": {
+        "title": "Nerede kayıt yaptıracağım konusunda danışmanlığa ihtiyacım var"
+      },
+      "q_C07_not_decided_yet": {
+        "title": "Henüz karar verilmedi"
+      },
+      "q_GL_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_TX_schemes_union_oss": {
+        "title": "Tek Durak Noktası (OSS)",
+        "desc": "Diğer AB ülkelerindeki tüketicilere satışların tek beyannameyle bildirilmesi"
+      },
+      "q_TX_schemes_ioss": {
+        "title": "İthalat Tek Durak Noktası (IOSS)",
+        "desc": "AB dışı ülkelerden AB'deki tüketicilere gönderiler"
+      },
+      "q_TX_schemes_fiscal_representation": {
+        "title": "Mali temsilcilik",
+        "desc": "Ülkedeki bir temsilci vergi konularında sizin adınıza hareket eder"
+      },
+      "q_TX_schemes_threshold_monitoring": {
+        "title": "Eşik takibi",
+        "desc": "Kayıt gerekmeden önce ülke bazında satışların izlenmesi"
+      },
+      "q_TX_schemes_none_of_these": {
+        "title": "Bunların hiçbiri"
+      },
+      "q_TX_schemes_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_DX_records_yes": {
+        "title": "Evet"
+      },
+      "q_DX_records_no": {
+        "title": "Hayır"
+      },
+      "q_DX_records_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_RX_gpsr_yes": {
+        "title": "Evet"
+      },
+      "q_RX_gpsr_no": {
+        "title": "Hayır"
+      },
+      "q_RX_gpsr_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_HX_topic_weee": {
+        "title": "Elektrikli cihazlar (WEEE)"
+      },
+      "q_HX_topic_batteries": {
+        "title": "Piller"
+      },
+      "q_HX_topic_reach": {
+        "title": "Kimyasallar ve maddeler (REACH)"
+      },
+      "q_HX_topic_other": {
+        "title": "Diğer"
+      },
+      "q_HX_topic_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J03_advice": {
+        "title": "Danışmanlık"
+      },
+      "q_J03_review": {
+        "title": "İnceleme"
+      },
+      "q_J03_create_new_documents": {
+        "title": "Yeni belge hazırlama"
+      },
+      "q_J03_update_existing_documents": {
+        "title": "Mevcut belgeleri değiştirme"
+      },
+      "q_CL_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_EX_registration_packaging": {
+        "title": "Ambalaj"
+      },
+      "q_EX_registration_weee": {
+        "title": "Elektrikli cihazlar (WEEE)"
+      },
+      "q_EX_registration_batteries": {
+        "title": "Piller"
+      },
+      "q_EX_registration_other": {
+        "title": "Başka bir kayıt"
+      },
+      "q_EX_registration_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_EX_take_back_take_back": {
+        "title": "Geri alma",
+        "desc": "Ürünleri veya ambalajları müşterilerden geri almak."
+      },
+      "q_EX_take_back_recycling": {
+        "title": "Geri dönüşüm",
+        "desc": "Geri alınanların geri kazanımını düzenlemek veya belgelemek."
+      },
+      "q_EX_take_back_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_GX_clearance_customs_declarations": {
+        "title": "Gümrük beyannameleri",
+        "desc": "Biri beyannameleri hazırlar ve sunar."
+      },
+      "q_GX_clearance_customs_representation": {
+        "title": "Gümrük temsilciliği",
+        "desc": "Biri sizi gümrük karşısında temsil eder."
+      },
+      "q_GX_clearance_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_TXL_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_RX_consumer_yes": {
+        "title": "Evet"
+      },
+      "q_RX_consumer_no": {
+        "title": "Hayır"
+      },
+      "q_RX_consumer_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_G02R_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_TXS_import_vat": {
+        "title": "İthalat KDV'si",
+        "desc": "Mal ithalatında temsil"
+      },
+      "q_TXS_distance_sales": {
+        "title": "Mesafeli satışlar",
+        "desc": "Başka bir ülkedeki müşterilere satışlarda temsil"
+      },
+      "q_TXS_eu_vat_thresholds": {
+        "title": "AB'deki KDV eşikleri",
+        "desc": "Örneğin mesafeli satış eşiği"
+      },
+      "q_TXS_us_sales_tax_nexus": {
+        "title": "ABD'de sales tax nexus",
+        "desc": "ABD eyaletlerinin eşikleri"
+      },
+      "q_TXS_other": {
+        "title": "Başka bir şey"
+      },
+      "q_TXS_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J05_new_application": {
+        "title": "Yeni başvuru"
+      },
+      "q_J05_application_in_progress": {
+        "title": "Devam eden başvuru"
+      },
+      "q_J05_existing_registration_or_granted_right": {
+        "title": "Mevcut tescil veya verilmiş hak"
+      },
+      "q_J05_different_stages": {
+        "title": "Farklı aşamalar"
+      },
+      "q_J05_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_E11_phones_laptops_or_everyday_products": {
+        "title": "Telefonlar, dizüstü bilgisayarlar veya gündelik ürünler"
+      },
+      "q_E11_e_bikes_or_scooters": {
+        "title": "Elektrikli bisikletler veya scooterlar"
+      },
+      "q_E11_electric_or_hybrid_vehicles": {
+        "title": "Elektrikli veya hibrit araçlar"
+      },
+      "q_E11_vehicle_starting_or_ignition": {
+        "title": "Araç marş veya ateşleme"
+      },
+      "q_E11_industrial_equipment_or_energy_storage": {
+        "title": "Endüstriyel ekipman veya enerji depolama"
+      },
+      "q_E11_other_uses": {
+        "title": "Diğer kullanımlar"
+      },
+      "q_E11_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_E12_phones_computers_accessories": {
+        "title": "Telefonlar, bilgisayarlar ve aksesuarlar"
+      },
+      "q_E12_home_appliances": {
+        "title": "Ev aletleri"
+      },
+      "q_E12_lighting": {
+        "title": "Aydınlatma"
+      },
+      "q_E12_tools_or_industrial_equipment": {
+        "title": "El aletleri veya endüstriyel ekipman"
+      },
+      "q_E12_toys_or_leisure_products": {
+        "title": "Oyuncaklar veya hobi ürünleri"
+      },
+      "q_E12_medical_or_specialist_equipment": {
+        "title": "Tıbbi veya özel ekipman"
+      },
+      "q_E12_other_products": {
+        "title": "Diğer ürünler"
+      },
+      "q_E12_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_J14_not_sure": {
+        "title": "İkisinden de emin değilim"
+      },
+      "q_GX_declaration_direction_export": {
+        "title": "İhracat beyannameleri"
+      },
+      "q_GX_declaration_direction_import": {
+        "title": "İthalat beyannameleri"
+      },
+      "q_GX_declaration_direction_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_GX_representation_direction_export": {
+        "title": "İhracat"
+      },
+      "q_GX_representation_direction_import": {
+        "title": "İthalat"
+      },
+      "q_GX_representation_direction_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_GL_same_countries": {
+        "title": "Gümrük beyannameleriyle aynı ülkeler"
+      },
+      "q_E13_paper_cardboard": {
+        "title": "Kâğıt / karton"
+      },
+      "q_E13_plastic": {
+        "title": "Plastik"
+      },
+      "q_E13_glass": {
+        "title": "Cam"
+      },
+      "q_E13_metal": {
+        "title": "Metal"
+      },
+      "q_E13_wood": {
+        "title": "Ahşap"
+      },
+      "q_E13_other_materials": {
+        "title": "Diğer malzemeler"
+      },
+      "q_E13_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_E04_sell_other_brands": {
+        "title": "Başka markaları satmak"
+      },
+      "q_E04_sell_under_our_own_brand": {
+        "title": "Kendi markamızla satmak"
+      },
+      "q_E04_manufacture_products": {
+        "title": "Ürün üretmek"
+      },
+      "q_E04_source_products_from_another_country": {
+        "title": "Ürünleri başka bir ülkeden temin etmek"
+      },
+      "q_E04_not_sure": {
+        "title": "Emin değilim"
+      }
+    },
+    "footer": {
+      "next": "Devam",
+      "backToMap": "Risk Map’e dön"
+    },
+    "review": {
+      "title": "Durumunuz, özetlendi.",
+      "subtitle": "Yanıtlarınızı gözden geçirin. Risk Map'iniz oluşturulmadan önce değişmesi gerekenleri düzenleyin.",
+      "markets": "Pazarlar",
+      "operations": "Faaliyet",
+      "domains": "Destek alanları",
+      "edit": "Düzenle",
+      "trust": "Anonim · Hesap gerekmez · Risk Map'iniz saniyeler içinde hazır olur",
+      "business": "İşletmeniz",
+      "offering": "Sattıklarınız",
+      "marketsStock": "Pazarlar · stok",
+      "epr": "EPR ve Ambalaj",
+      "notSure": "Emin değilim — hâlâ açık",
+      "establishedIn": "kuruluş yeri",
+      "establishmentOpen": "kuruluş:",
+      "stockIn": "stok yeri",
+      "stockOpen": "stok:",
+      "plannedIn": "planlanan yer",
+      "establishment": "Kuruluş yeri",
+      "currentMarkets": "Mevcut pazarlar",
+      "checkScope": "Uyumluluk kontrolü kapsamı",
+      "plannedMarkets": "Planlanan genişleme",
+      "currentStock": "Mevcut stok",
+      "plannedStock": "Planlanan stok",
+      "help": "Yardım talebi",
+      "helpValue": "Başka neye ihtiyacım olabileceğini belirleme yardımı",
+      "unanswered": "Yanıtlanmadı",
+      "notAssessedTitle": "Henüz değerlendirilmeyen: {{countries}}",
+      "notAssessedText": "Bu ülkeler talebinizde kalır. Risk Map'iniz bunları kapsanmıyor olarak gösterir — bu, orada hiçbir şeyin geçerli olmadığı anlamına gelmez.",
+      "checkNoMarkets": "mevcut pazarlar henüz bilinmiyor, bu nedenle bugün için hiçbir şey kontrol edilmiyor",
+      "checkOutside": "bu kontrolün parçası değil: {{countries}}",
+      "storageTitle": "Depolama yerleri kaydedildi, henüz değerlendirilmiyor",
+      "storageText": "Risk Map’iniz bunları açık nokta olarak gösterir. Oradaki depolama hakkında bir beyanda bulunmaz.",
+      "toConfirm": "(doğrulanacak)",
+      "support": "{{area}} · istenen destek",
+      "topicAnswer": "{{topic}}: {{answer}}",
+      "bothOf": "{{a}} ve {{b}}",
+      "questionAnswer": "{{question}} {{answer}}"
+    },
+    "skipHint": "Emin değil misiniz? En uygun olanı seçin — haritanızı oluşturmadan önce her yanıtı değiştirebilirsiniz.",
+    "needsMarket": "Bugün nerede satış yaptığınızı seçin — ya da henüz satış yapmadığınızı belirtin.",
+    "back": "Geri",
+    "generate": "Risk Map'imi oluştur",
+    "removeMarket": "{{market}} seçimini kaldır",
+    "aboutMarket": "{{market}} hakkında",
+    "situationHint": "Kişisel bir konu mu? CompliHub360 şimdilik işletmeler için tasarlandı — yerel bir danışma merkezi daha iyi bir ilk adımdır.",
+    "suggest": {
+      "title": "Yanıtlarınıza uyabilecek alanlar",
+      "note": "Bunlar şimdiye kadarki yanıtlarınızdan belirleyebildiğimiz alanlardır. Bazı ihtiyaçlar açıklama veya bir sağlayıcının değerlendirmesini gerektirebilir.",
+      "none": "Şimdiye kadarki yanıtlarınızdan başka alan belirleyemiyoruz. Bu, başka hiçbir şeyin geçerli olmadığı anlamına gelmez — bir sağlayıcının değerlendirmesi bunu netleştirebilir.",
+      "add": "Bu alanları seçimime ekle",
+      "reasons": {
+        "market": "{{markets}} pazarlarında satış yapıyor veya buralara genişlemeyi planlıyorsunuz",
+        "physical": "Fiziksel ürün satıyorsunuz",
+        "multiMarket": "Birden fazla ülkede fiziksel ürün satıyorsunuz",
+        "online": "Çevrimiçi satış yapıyor veya dijital ürün sunuyorsunuz",
+        "consumersOnline": "Kendi web siteniz üzerinden tüketicilere satış yapıyorsunuz",
+        "starting": "İşletmeniz hâlâ kuruluş aşamasında"
+      }
+    },
+    "needsCountry": "Değerlendirilecek bir şey olması için en az bir ülke ekleyin — bugün satış yaptığınız, genişlemeyi planladığınız veya işletmenizin kurulu olduğu ya da kurulacağı ülke.",
+    "expandConflict": {
+      "text": "Hedef olarak “Yeni pazarlara genişlemek” seçtiniz. Genişlemeyi planlamıyorsanız bu hedefi kaldırabilirsiniz — diğer hedefleriniz kalır.",
+      "action": "Genişleme hedefini kaldır"
+    },
+    "storage": {
+      "stockTitle": "Her depolama yeri kesinleşti mi?",
+      "plannedStockTitle": "Planlanan her yer kesinleşti mi?",
+      "note": "Bir ülkeyi belirtmek orada depolamayı doğrulamaz. Yerin nerede kesinleştiğini bize bildirin; diğerleri henüz doğrulanacak olarak kalır.",
+      "settled": "kesinleşti",
+      "toConfirm": "henüz doğrulanacak",
+      "toggle": "Yer kesinleşti",
+      "toggleFor": "{{country}} içindeki yer kesinleşti",
+      "questionsNote": "Bu yanıtlar yalnızca depolama kontrolünü ifade etmemize yardımcı olur. Birini boş bırakırsanız kontrol açık kalır ve neyin eksik olduğunu belirtir."
+    },
+    "vat": {
+      "title": "Gönderim yolu ve KDV",
+      "preview": "Test görünümü: Bu sorular henüz onaylanmamış kurallara aittir.",
+      "forCountry": "{{country}} siparişleri",
+      "note": "Bu yanıtlar yalnızca KDV kontrollerini ifade etmemize yardımcı olur. Birini boş bırakırsanız kontrol açık kalır ve neyin eksik olduğunu belirtir."
+    },
+    "route": {
+      "from": "Çıkış ülkesi",
+      "to": "Varış ülkesi",
+      "choose": "Ülke seçin",
+      "add": "Güzergâh ekle",
+      "remove": "{{from}} → {{to}} güzergâhını kaldır",
+      "same": "Çıkış ve varış ülkesi farklı olmalıdır.",
+      "exists": "Bu güzergâh zaten listede.",
+      "listLabel": "Güzergâhlarınız"
+    },
+    "docRoute": {
+      "from": "Belgenin geldiği ülke",
+      "to": "Kullanılacağı ülke",
+      "choose": "Ülke seçin",
+      "add": "Çift ekle",
+      "remove": "{{from}} → {{to}} çiftini kaldır",
+      "same": "Belgenin geldiği ülke ile kullanılacağı ülke farklı olmalıdır.",
+      "exists": "Bu çift zaten listede.",
+      "listLabel": "Belge gruplarınız"
+    },
+    "freeTextSuggested": "Sorunuza göre şunları önerdik: {{items}}. Lütfen sorularda kontrol edin ve uymayanı değiştirin."
+  },
+  "marketsDrawer": {
+    "header": "Pazarlar",
+    "title": "Diğer pazarlar",
+    "count": "{{selected}} seçildi · {{total}} mevcut",
+    "desc": "Bu pazarları henüz değerlendirmiyoruz. Faaliyet gösterdiğiniz pazarları ekleyin: Risk Map'iniz onları henüz kapsanmıyor olarak işaretler ve oradan kapsam talep edebilirsiniz.",
+    "searchPlaceholder": "Ada veya ülke koduna göre arayın",
+    "european": "Avrupa pazarları",
+    "expanding": "Kapsam genişliyor",
+    "noMatch": "“{{query}}” ile eşleşen pazar yok.",
+    "footNote": "Seçimleriniz Risk Map'inize eklenir. 4. adımda dilediğiniz zaman düzenleyebilirsiniz.",
+    "add_one": "{{count}} pazar ekle",
+    "add_other": "{{count}} pazar ekle",
+    "done": "Tamam",
+    "markets": {
+      "switzerland": {
+        "name": "İsviçre",
+        "desc": "MwSt · AB üyesi değil · kayıt eşiği"
+      },
+      "austria": {
+        "name": "Avusturya",
+        "desc": "AB-KDV · OSS · EPR"
+      },
+      "belgium": {
+        "name": "Belçika",
+        "desc": "AB-KDV · EPR (bölgesel)"
+      },
+      "sweden": {
+        "name": "İsveç",
+        "desc": "AB-KDV · FTI sicili · EPR"
+      },
+      "denmark": {
+        "name": "Danimarka",
+        "desc": "AB-KDV · DRS · EPR"
+      },
+      "poland": {
+        "name": "Polonya",
+        "desc": "AB-KDV · JPK_VAT · EPR ROP"
+      },
+      "czechia": {
+        "name": "Çekya",
+        "desc": "AB-KDV · EPR · EET"
+      },
+      "romania": {
+        "name": "Romanya",
+        "desc": "AB-KDV · SAF-T · e-Factura"
+      },
+      "norway": {
+        "name": "Norveç",
+        "desc": "AB dışı · VOEC rejimi"
+      },
+      "ireland": {
+        "name": "İrlanda",
+        "desc": "AB-KDV · düşük vergili SaaS"
+      },
+      "finland": {
+        "name": "Finlandiya",
+        "desc": "AB-KDV · OSS · EPR"
+      },
+      "portugal": {
+        "name": "Portekiz",
+        "desc": "AB-KDV · SAF-T dosya biçimi"
+      }
+    },
+    "countries": {
+      "title": "Diğer ülkeler",
+      "desc": "Geçerli olan tüm ülkeleri seçin.",
+      "main": "Ana pazarlar",
+      "footNote": "Yalnızca bu yanıt için kullanılır — pazarlarınız değişmez.",
+      "header": "Ülkeler",
+      "count": "{{selected}} seçildi · {{total}} ülke",
+      "apply_one": "Seçilen ülkeyi uygula",
+      "apply_other": "Seçilen ülkeleri uygula"
+    },
+    "allOthers": "Diğer tüm ülkeler",
+    "allOthersNote": "Bunları henüz değerlendirmiyoruz. Yine de ekleyebilirsiniz: talebinizde kalırlar ve Risk Map'iniz bunları kapsanmıyor olarak gösterir.",
+    "leave": {
+      "title": "Seçiminiz henüz uygulanmadı.",
+      "body": "Seçilen ülkeleri uygulayın veya seçimi iptal edin.",
+      "apply": "Uygula",
+      "discard": "Vazgeç",
+      "stay": "Seçmeye devam et"
+    }
+  },
+  "countryInfo": {
+    "header": "Pazar",
+    "drawerLabel": "Pazar ayrıntısı",
+    "activeRegime": "Geçerli rejim: {{regime}}",
+    "countries": {
+      "germany": {
+        "name": "Almanya",
+        "regime": "VAT · OSS · LUCID · GwG",
+        "intro": "Almanya %19 standart KDV uygular; €10,000 üzerindeki sınır ötesi B2C satışlar için OSS zorunludur. EPR kaydı, ambalaj, pil ve WEEE için ayrı akışlarla LUCID (Verpackungsregister) üzerinden merkezî olarak yürütülür. Karşılaşacağınız başlıca yasalar UStG, VerpackG ve GwG'dir.",
+        "cover": [
+          "KDV kaydı · OSS / IOSS üç aylık beyanları",
+          "EPR LUCID kaydı + yıllık raporlama",
+          "VerpackG ekomodülasyon katkıları",
+          "Gerçek faydalanıcı sicil bildirimleri (GwG)",
+          "Uzaktan satış eşiği takibi",
+          "Ters vergilendirme mekanizması (UStG §13b)"
+        ],
+        "matters": [
+          "Almanya'ya fiziksel ürün gönderiyorsunuz",
+          "Sınır ötesi B2C ciroeniz €10,000 eşiğini aşıyor",
+          "Amazon FBA-DE'ye veya bir Alman pazar yerine katılıyorsunuz"
+        ]
+      },
+      "unitedKingdom": {
+        "name": "Birleşik Krallık",
+        "regime": "UK VAT · Packaging EPR · WEEE · PPT",
+        "intro": "Brexit sonrasında Birleşik Krallık, AB OSS'sinin dışındadır. Birleşik Krallık tüketicilerine satış yapmaya başladığınızda UK VAT kaydı yaptırırsınız; pazar yerleri çoğu zaman varsayılan tedarikçi sayılır. Ambalaj EPR'si ve WEEE, AB kayıtlarından ayrı ulusal programlar üzerinden yürür.",
+        "cover": [
+          "UK VAT kaydı ve beyanları",
+          "Pazar yerleri için deemed supplier kuralları",
+          "Ambalaj EPR (pEPR) raporlaması",
+          "WEEE ve pil kaydı",
+          "İthalat KDV'si (postponed accounting)",
+          "Plastic Packaging Tax (PPT)"
+        ],
+        "matters": [
+          "Brexit sonrasında Birleşik Krallık tüketicilerine satış yapıyorsunuz",
+          "Büyük Britanya'ya ürün ithal ediyorsunuz",
+          "Birleşik Krallık pazarına ambalaj sunuyorsunuz"
+        ]
+      },
+      "netherlands": {
+        "name": "Hollanda",
+        "regime": "EU-VAT · OSS · WEEE · UPV",
+        "intro": "Hollanda, sınır ötesi B2C için OSS ile standart AB KDV'sini uygular. Üretici sorumluluğu; ambalaj (Afvalfonds / UPV), elektronik (WEEE) ve pilleri kapsar — her biri kendi kayıt ve raporlama takvimine sahiptir.",
+        "cover": [
+          "AB-KDV kaydı · OSS beyanları",
+          "Ambalaj UPV / Afvalfonds raporlaması",
+          "WEEE (NL) kaydı",
+          "Pil ve akü yükümlülükleri",
+          "Uzaktan satış eşiği takibi",
+          "Topluluk içi teslimat KDV'si"
+        ],
+        "matters": [
+          "Hollanda'ya B2C satış yapıyorsunuz",
+          "Hollandalı tüketicilere ambalajlı ürün gönderiyorsunuz",
+          "Hollanda'daki bir depoda stok tutuyorsunuz"
+        ]
+      },
+      "france": {
+        "name": "Fransa",
+        "regime": "EU-VAT · OSS · EPR (AGEC) · Triman",
+        "intro": "Fransa, OSS ile AB KDV'sini ve AGEC yasası kapsamında en geniş EPR rejimlerinden birini uygular — ambalaj, elektronik, mobilya, tekstil ve daha fazlası; her biri benzersiz bir kimlik (IDU) ve eco-organisme ile. Ekomodülasyon ve onarılabilirlik puanları giderek daha çok uygulanıyor.",
+        "cover": [
+          "AB-KDV kaydı · OSS beyanları",
+          "EPR kaydı ve benzersiz kimlikler (IDU)",
+          "AGEC ekomodülasyon katkıları",
+          "WEEE ve pil programları",
+          "Triman ve ayrıştırma bilgisi etiketlemesi",
+          "Onarılabilirlik / dayanıklılık endeksi"
+        ],
+        "matters": [
+          "Fransa'ya B2C satış yapıyorsunuz",
+          "Fransız pazarına ambalaj veya EEE sunuyorsunuz",
+          "Fransız tüketicilere tekstil, mobilya veya oyuncak satıyorsunuz"
+        ]
+      },
+      "italy": {
+        "name": "İtalya",
+        "regime": "EU-VAT · OSS · CONAI · REACH",
+        "intro": "İtalya, OSS ile AB KDV'sini uygular ve birçok işlem için zorunlu e-fatura (SdI) ister. Ambalaj EPR'si, çevresel etiketleme yükümlülükleriyle birlikte CONAI üzerinden yürür; REACH ise ürünlerdeki kimyasal içeriğe uygulanır.",
+        "cover": [
+          "AB-KDV kaydı · OSS beyanları",
+          "Gerekli olduğunda SdI e-faturası",
+          "CONAI ambalaj katkıları",
+          "Çevresel etiketleme (CONAI)",
+          "WEEE ve pil kaydı",
+          "REACH madde yükümlülükleri"
+        ],
+        "matters": [
+          "İtalya'ya B2C satış yapıyorsunuz",
+          "İtalyan pazarına ambalaj sunuyorsunuz",
+          "Düzenlemeye tabi kimyasal içerikli ürünler gönderiyorsunuz"
+        ]
+      },
+      "spain": {
+        "name": "İspanya",
+        "regime": "EU-VAT · OSS · EPR · Plastic tax",
+        "intro": "İspanya, OSS ile AB KDV'sini uygular ve 1055/2022 sayılı Kraliyet Kararnamesi ile ambalaj EPR'sini plastik ambalaj vergisi dâhil olacak şekilde genişletmiştir. Ekotasarım ve SCIP yükümlülükleri birçok ürün kategorisine uygulanır.",
+        "cover": [
+          "AB-KDV kaydı · OSS beyanları",
+          "Ambalaj EPR kaydı ve raporlaması",
+          "Plastik ambalaj vergisi (impuesto)",
+          "WEEE ve pil programları",
+          "Ekotasarım gereklilikleri",
+          "SCIP / madde bildirimleri"
+        ],
+        "matters": [
+          "İspanya'ya B2C satış yapıyorsunuz",
+          "İspanyol pazarına plastik ambalaj sunuyorsunuz",
+          "ES'ye EEE veya düzenlemeye tabi ürünler gönderiyorsunuz"
+        ]
+      },
+      "unitedStates": {
+        "name": "Amerika Birleşik Devletleri",
+        "regime": "Sales tax · Nexus · Marketplace facilitator",
+        "intro": "ABD'de KDV yoktur; ekonomik nexus eşiklerini aştığınızda eyalet düzeyinde sales tax uygulanır (çoğunlukla eyalet başına $100k veya 200 işlem). Marketplace facilitator yasaları çoğu eyalette tahsilatı platformlara devreder.",
+        "cover": [
+          "Ekonomik nexus takibi (eyalet bazında)",
+          "Sales tax kaydı ve beyanı",
+          "Marketplace facilitator kuralları",
+          "Ürün vergilendirilebilirliği eşleştirmesi",
+          "Muafiyet belgesi yönetimi",
+          "Use tax yükümlülükleri"
+        ],
+        "matters": [
+          "Birden fazla eyalette ABD tüketicilerine satış yapıyorsunuz",
+          "Bir eyaletin ekonomik nexus eşiğini aşıyorsunuz",
+          "Bir ABD pazar yerinde satış yapıyorsunuz"
+        ]
+      },
+      "turkiye": {
+        "name": "Türkiye",
+        "regime": "KDV · e-Fatura · e-Arşiv",
+        "intro": "Türkiye, birçok mükellef için zorunlu e-fatura ve e-arşiv uygulamalarıyla birlikte KDV uygular. Sınır ötesi dijital ve mal akışlarının kendi kayıt ve tevkifat kuralları vardır; para birimi TRY'dir.",
+        "cover": [
+          "KDV kaydı ve beyanları",
+          "e-Fatura / e-Arşiv uyumu",
+          "Dijital hizmet KDV'si (uygulanabildiği durumlarda)",
+          "Tevkifat kuralları",
+          "Gümrük ve ithalat KDV'si",
+          "TRY para birimi yönetimi"
+        ],
+        "matters": [
+          "Türk tüketicilere satış yapıyorsunuz",
+          "e-Fatura kapsamında fatura düzenliyorsunuz",
+          "Türkiye'ye dijital hizmet sağlıyorsunuz"
+        ]
+      }
+    }
+  },
+  "account": {
+    "saveProgress": {
+      "eyebrow": "Ücretsiz hesap",
+      "title": "İlerlemenizi kaydedin",
+      "desc": "Risk Map'inizi saklayın ve Verified Provider'larla eşleşin — ücretsiz, kredi kartı gerekmez. Kurallar değiştiğinde gönderilecek bildirimler hazırlanıyor. Size e-postayla bir Magic-Link göndeririz; hatırlamanız gereken bir şifre olmaz.",
+      "benefits": [
+        "Kaydedilmiş Risk Map dosyanız",
+        "Verified Provider eşleştirmesi",
+        "Mevzuat değiştiğinde bildirimler — hazırlanıyor"
+      ],
+      "confirm": "İlerlemeniz güvende.",
+      "cta": "Ücretsiz hesap oluşturun"
+    },
+    "freeAccount": {
+      "eyebrow": "Ücretsiz hesap",
+      "title": "Risk Map'iniz ve eşleşmeleriniz, ücretsiz",
+      "desc": "Risk Map'inizi saklayın ve pazarlarınızdaki Verified Provider'larla eşleşin. Ücretsiz, kredi kartı gerekmez. Mevzuat bildirimleri hazırlanıyor; kullanıma sunulduğunda hesabınızda görünecek. Size e-postayla bir Magic-Link göndeririz; şifre yoktur.",
+      "benefits": [
+        "Kaydedilmiş Risk Map dosyanız",
+        "Verified Provider eşleştirmesi",
+        "Mevzuat bildirimleri — hazırlanıyor"
+      ],
+      "confirm": "Ücretsiz hesabınızın kurulumunu tamamlamak için bağlantıya tıklayın.",
+      "cta": "Ücretsiz hesap oluşturun",
+      "footNote": "Şifre yok · Kredi kartı yok.",
+      "betaNote": "Kapalı beta: İlk girişten sonra size bir sayfa gösteririz. Bu testin ne olduğunu ve ne olmadığını söyler."
+    },
+    "workEmail": "İş e-postası",
+    "emailPlaceholder": "siz@sirketiniz.com",
+    "checkInbox": "Gelen kutunuzu kontrol edin",
+    "sentTo": {
+      "pre": "Magic-Link'i şu adrese gönderdik: ",
+      "post": "."
+    },
+    "footNote": "20 saniye sürer · Şifre yok · Kredi kartı yok.",
+    "done": "Tamam",
+    "sendFailed": "Bağlantıyı şu anda gönderemedik. Lütfen adresi kontrol edip birazdan tekrar deneyin.",
+    "drawerLabel": "İlerlemenizi kaydedin"
+  },
+  "riskMapPreview": {
+    "guestNote": "Misafir haritası · 30 dk saklanır — kalıcı olması için kaydedin",
+    "eyebrow": "Risk Map'iniz",
+    "title": "Size uygulananlar bunlar.",
+    "stats": [
+      {
+        "value": "8",
+        "label": "yükümlülük"
+      },
+      {
+        "value": "4",
+        "label": "30 gün içinde süresi dolan"
+      },
+      {
+        "value": "14 gün",
+        "label": "medyan vade"
+      },
+      {
+        "value": "3",
+        "label": "sağlayıcı hazır"
+      }
+    ],
+    "rows": [
+      {
+        "title": "OSS üç aylık beyanı",
+        "detail": "Son beyan: Q1 2025 · Sonraki beyan · UStG §18i",
+        "market": "DE · NL",
+        "due": "30 Nis",
+        "dueSub": "6 gün"
+      },
+      {
+        "title": "KDV kaydı — UK",
+        "detail": "Brexit sonrası eşik kontrolü · VATA §3",
+        "market": "UK",
+        "due": "15 May",
+        "dueSub": "21 gün"
+      },
+      {
+        "title": "EPR ambalaj kaydı (LUCID)",
+        "detail": "Üretici statüsü doğrulanacak · VerpackG",
+        "market": "DE",
+        "due": "02 May",
+        "dueSub": "8 gün"
+      },
+      {
+        "title": "EPR kayıt yenilemesi (PackUK)",
+        "detail": "Son beyan: Nis 2024 · Yenileme bekliyor · Packaging Regs",
+        "market": "UK",
+        "due": "15 May",
+        "dueSub": "21 gün"
+      },
+      {
+        "title": "Çerez bandı + onay kayıtları",
+        "detail": "AB'de B2C kullanıcılar için zorunlu · GDPR Art. 6/7 · TTDSG §25",
+        "market": "AB genelinde",
+        "due": "Sürekli",
+        "dueSub": "Canlı"
+      },
+      {
+        "title": "İzleme pikselleri için DPIA",
+        "detail": "İzleme altyapısına bağlı · GDPR Art. 35",
+        "market": "AB genelinde",
+        "due": "—",
+        "dueSub": "Araçlara bağlı"
+      },
+      {
+        "title": "Ters vergilendirme mekanizması",
+        "detail": "Sınır ötesi B2B payı >0 · UStG §13b",
+        "market": "DE · NL",
+        "due": "—",
+        "dueSub": "Dağılıma bağlı"
+      }
+    ]
+  },
+  "riskMap": {
+    "eyebrow": "Örnek bir Risk Map görün",
+    "title": {
+      "pre": "Neyin ",
+      "gold": "geçerli olabileceğini",
+      "post": " ve önce ne yapacağınızı görün."
+    },
+    "subtitle": "Almanya · Birleşik Krallık · Hollanda temel alınmıştır. D2C e-ticaret, €2M—€5M ciro. Kapsamda KDV · EPR · Gizlilik.",
+    "stats": [
+      {
+        "value": "8",
+        "label": "Belirlenen olası gereklilikler"
+      },
+      {
+        "value": "4",
+        "label": "30 gün içinde yapılması gerekenler"
+      },
+      {
+        "value": "14 gün",
+        "label": "Bir sonraki önemli son tarihinize kalan"
+      },
+      {
+        "value": "3",
+        "label": "Uyan Verified Provider'lar"
+      }
+    ],
+    "rows": [
+      {
+        "title": "OSS üç aylık beyanı",
+        "detail": "Son beyan: Q1 2025 · Sonraki beyan bekliyor · UStG §18i (OSS)",
+        "market": "DE · NL",
+        "due": "30 Nis",
+        "dueSub": "6 gün"
+      },
+      {
+        "title": "KDV kaydı — UK",
+        "detail": "Brexit sonrası eşik kontrolü gerekli · UK VATA 1994 §3",
+        "market": "UK",
+        "due": "15 May",
+        "dueSub": "21 gün"
+      },
+      {
+        "title": "EPR ambalaj kaydı (LUCID)",
+        "detail": "İlk sevkiyattan önce üretici statüsü doğrulanacak · VerpackG §9",
+        "market": "DE",
+        "due": "02 May",
+        "dueSub": "8 gün"
+      },
+      {
+        "title": "EPR kayıt yenilemesi (PackUK)",
+        "detail": "Son beyan: Nis 2024 · Yenileme bekliyor · UK Packaging Regs. 2023 §7",
+        "market": "UK",
+        "due": "15 May",
+        "dueSub": "21 gün"
+      },
+      {
+        "title": "Çerez bandı + onay kayıtları",
+        "detail": "AB'de B2C kullanıcılar → zorunlu · GDPR Art. 6/7 · TTDSG §25",
+        "market": "AB genelinde",
+        "due": "Sürekli",
+        "dueSub": "Canlı"
+      },
+      {
+        "title": "İzleme pikselleri için DPIA",
+        "detail": "İzleme altyapısına bağlı · GDPR Art. 35",
+        "market": "AB genelinde",
+        "due": "—",
+        "dueSub": "Araçlara bağlı"
+      },
+      {
+        "title": "Ters vergilendirme mekanizması",
+        "detail": "Yalnızca sınır ötesi B2B payı >0 ise geçerli · UStG §13b",
+        "market": "DE · NL",
+        "due": "—",
+        "dueSub": "B2B dağılımına bağlı"
+      },
+      {
+        "title": "Gerçek faydalanıcı güncellemesi",
+        "detail": "Son bildirim: Mar 2025 · Güncelleme bekliyor · GwG §20 Abs. 1",
+        "market": "DE",
+        "due": "30 Haz",
+        "dueSub": "sürekli"
+      }
+    ],
+    "partnersEyebrow": "3 Verified Provider eşleşti",
+    "partnersTitle": "Bunu kimin çözebileceğini bulduk.",
+    "unlock": "En iyi eşleşmelerinizi görmek için ücretsiz hesap oluşturun",
+    "save": {
+      "title": "Bu haritayı kaydedin. Eşleşmelerinizi saklayın.",
+      "subtitle": "Ücretsiz hesap. Kredi kartı gerekmez. Haritanız ve eşleşmeleriniz kayıtlı kalır.",
+      "cta": "Ücretsiz hesap oluşturun"
+    },
+    "statsCompact": [
+      {
+        "value": "8",
+        "label": "Belirlenen olası gereklilikler"
+      },
+      {
+        "value": "4",
+        "label": "30 gün içinde yapılması gerekenler"
+      },
+      {
+        "value": "14",
+        "label": "Bir sonraki önemli son tarihinize kalan gün"
+      },
+      {
+        "value": "3",
+        "label": "Uyan Verified Provider'lar"
+      }
+    ]
+  },
+  "matchmaking": {
+    "eyebrow": "Anlamaktan harekete",
+    "title": {
+      "line1": "Neye ihtiyacınız olduğunu anlamak sadece başlangıçtır.",
+      "pre": "Bunu halledecek doğru ",
+      "gold": "uzmanı",
+      "post": " bulun."
+    },
+    "matches": [
+      {
+        "place": "Münih, DE",
+        "specialty": "KDV ve OSS Uzmanı",
+        "tags": [
+          "UStG §18i (OSS)",
+          "DE · NL · FR"
+        ],
+        "covers": "2 acil önceliğinizi kapsıyor",
+        "response": "24 saatte yanıt",
+        "engagements": "142 önceki iş",
+        "checks": [
+          "AB mesafeli satışları için OSS beyanı",
+          "Hollanda’da KDV kaydı"
+        ],
+        "gap": "Birleşik Krallık ambalaj kuralları kapsanmıyor"
+      },
+      {
+        "place": "Londra, UK",
+        "specialty": "Birleşik Krallık Ambalaj Uyumu",
+        "tags": [
+          "UK Packaging Regs.",
+          "PackUK · EPR yenilemesi"
+        ],
+        "covers": "1 yüksek önceliğinizi kapsıyor",
+        "response": "21 saatte yanıt",
+        "engagements": "86 önceki iş",
+        "checks": [
+          "Birleşik Krallık ambalaj kuralları (PackUK)"
+        ],
+        "gap": "OSS ve KDV kapsanmıyor"
+      },
+      {
+        "place": "Paris, FR",
+        "specialty": "Sınır Ötesi EPR Danışmanlığı",
+        "tags": [
+          "VerpackG",
+          "LUCID · sınır ötesi"
+        ],
+        "covers": "1 orta önceliğinizi kapsıyor",
+        "response": "36 saatte yanıt",
+        "engagements": "211 önceki iş",
+        "checks": [
+          "Fransa’da ambalaj EPR yükümlülüğü"
+        ],
+        "gap": "Birleşik Krallık için kapsam yok"
+      }
+    ],
+    "howItWorks": {
+      "label": "Nasıl çalışır",
+      "sub": "Değerlendirmeden eşleşen uzmana"
+    },
+    "steps": [
+      {
+        "title": "Değerlendirmenizi başlatın",
+        "desc": "Birkaç soru. Yaklaşık iki dakika. Hesap gerekmez."
+      },
+      {
+        "title": "Risk Map'inizi görün",
+        "desc": "Anonim ön izleme, yapılandırılmış, kaynak atıflı."
+      },
+      {
+        "title": "Eşleşmeleri görmek için haritanızı kaydedin",
+        "desc": "Ücretsiz bir hesap, haritanızı saklamamızı ve talebinizi doğru sağlayıcıya iletmemizi sağlar. Kredi kartı gerekmez."
+      },
+      {
+        "title": "Yapılandırılmış devirler alın",
+        "desc": "Sağlayıcı 24–48 saat içinde Magic-Link ile yanıt verir. Discovery call yok."
+      }
+    ],
+    "subtitle": "En iyi eşleşmeleriniz ilgili uzmanlığa, pazar kapsamına, hizmet kalitesine, yanıt süresine, müsaitliğe ve uyuma dayanır. İlk karşılaştırmada sağlayıcı adları gizli kalır; böylece marka bilinirliğine değil, önemli olana odaklanırsınız.",
+    "exampleLabel": "Örnek eşleşmeler · anonim",
+    "identityLabel": "Kimlik, siz seçtikten sonra görünür.",
+    "supporting": "Bir veya birkaç sağlayıcı seçin. Seçiminizi yaptığınız anda adı ve tam profili görürsünüz.",
+    "need": {
+      "label": "İhtiyacınız",
+      "hint": "Bir Risk Map’ten örnek",
+      "items": [
+        "AB mesafeli satışları için OSS beyanı",
+        "Hollanda’da KDV kaydı",
+        "Birleşik Krallık ambalaj kuralları",
+        "Fransa’da ambalaj EPR yükümlülüğü"
+      ]
+    },
+    "priority": {
+      "high": "yüksek",
+      "medium": "orta"
+    },
+    "fit": "Uyum",
+    "covered": "Kapsanıyor:",
+    "identityShort": "Kimlik, seçiminizden sonra",
+    "verifiedNote": "Gösterilen tüm sağlayıcıları CompliHub360 inceledi: şirket, deneyim, kapsam ve kalite.",
+    "cta": {
+      "primary": "İhtiyacınızı belirleyin ve uygun uzmanları görün",
+      "secondary": "Zaten belirlediniz mi? Ücretsiz hesap oluşturun"
+    }
+  },
+  "twoReflexes": {
+    "eyebrow": "Bu boşluk neden sürüyor",
+    "title": {
+      "pre": "Mevzuat parçalı. Uzmanlar silolarda. ",
+      "gold": "İkisi de",
+      "post": " yalnızca birini düzeltirseniz bozuk kalır."
+    },
+    "subtitle": "Her pazarın kendi eşikleri, sicilleri ve denetçileri var. Her danışman bir dilimi bilir. Kuralları haritalayan platformlar insanları tanımaz. İnsan dizinleri kuralları okumaz. CompliHub360 her iki yarıyı aynı anda kapatmak için kuruldu.",
+    "card1": {
+      "title": "Kimsenin çizmediği harita.",
+      "label": "Boşluk, haritalandı"
+    },
+    "card2": {
+      "title": "Kimsenin derlemediği ağ.",
+      "label": "Boşluk, ağa bağlandı"
+    },
+    "row1": [
+      {
+        "title": "Önce en önemli olana odaklı",
+        "desc": "Önceliklerinizi ve sonraki adımları bunaltıcı bir kontrol listesi olmadan görün."
+      },
+      {
+        "title": "Kaynağı doğrudan düzenleyiciler",
+        "desc": "Her kayıt yasal dayanağını belirtir — ya da henüz kapsamadığımızı açıkça söyler."
+      },
+      {
+        "title": "İncelenmiş ve tarihli",
+        "desc": "Kurallar değişir. Kayıtlarımızı inceler ve her kaynağı tarihleriz; böylece ne kadar güncel olduğunu görürsünüz."
+      },
+      {
+        "title": "Açık dil, kesin terimler",
+        "desc": "Konuyu, otoritelerin kullandığı terimleri kaybetmeden anlayın."
+      }
+    ],
+    "row2": [
+      {
+        "title": "Sağlayıcılar katılmadan önce incelenir",
+        "desc": "Her Verified Provider, eşleştirilebilmeden önce her hizmet ve her pazar için belgelenmiş kanıtlara göre incelenir."
+      },
+      {
+        "title": "Bağımsız uzmanlar",
+        "desc": "Verified Provider'lar hizmetlerini bağımsız olarak ve kendi mesleki sorumlulukları altında sunar."
+      }
+    ],
+    "row1Lead": "Çoğu özet size kuralların ne dediğini söyler. Risk Map ise işiniz için neyin söz konusu olduğunu öncelik sırasıyla ve kaynağıyla birlikte gösterir.",
+    "row2Lead": "Rehberler herkesi listeler. Biz her Verified Provider'ı eşleşmeye girmeden önce belgelenmiş kanıtlarla kontrol ederiz."
+  },
+  "domains": {
+    "eyebrow": "Kapsadığımız alanlar",
+    "title": {
+      "pre": "Farklı gereklilikler. ",
+      "gold": "Tek ve net bir görünüm",
+      "post": "."
+    },
+    "subtitle": "Vergi ve ürün gerekliliklerinden gizliliğe, gümrüğe, şirket bildirimlerine ve hukuki desteğe kadar: CompliHub360 ihtiyaçlarınızı bir araya getirir ve sizi pazarlar arasında doğru uzmanlarla buluşturur.",
+    "cardCta": "Ayrıntı için tıklayın",
+    "drawerEyebrow": "Alan",
+    "drawerAria": "{{domain}} ayrıntısı",
+    "activeIn": "Şu pazarlarda:",
+    "items": [
+      {
+        "title": "Vergi ve KDV",
+        "desc": "Sattığınız her pazarda hangi KDV rejiminin geçerli olduğunu ve kaydın ne zaman gerektiğini bilin.",
+        "intro": "İşletmenizin nerede kurulu olduğuna, malların nerede depolandığına, ne sattığınıza ve müşterilerinizin kim olduğuna göre hangi kayıtların, beyannamelerin ve raporlama yükümlülüklerinin geçerli olabileceğini anlayın.",
+        "cover": [
+          "Ülkeye özel KDV kayıtları",
+          "KDV beyannameleri ve raporlama",
+          "OSS ve IOSS kaydı ve beyanları",
+          "Eşik takibi",
+          "AB içi işlemler",
+          "Sorumlu sıfatıyla KDV (reverse charge) gereklilikleri"
+        ],
+        "matters": [
+          "Başka bir ülkeye mal veya hizmet satıyorsunuz.",
+          "Stoklarınızı kendi ülkeniz dışında tutuyorsunuz.",
+          "Yeni bir pazara giriyorsunuz."
+        ]
+      },
+      {
+        "title": "EPR ve Ambalaj",
+        "desc": "Bir pazarda üretici sayılıp sayılmadığınızı ve ilk sevkiyattan önce neyi kaydettirmeniz gerektiğini bilin.",
+        "intro": "Fiziksel ürünleri çevrimiçi mi satıyorsunuz? Ürünleri siz üretmemiş olsanız bile EPR ve ambalaj gereklilikleri geçerli olabilir. Her pazarda hangi kayıtların ve diğer adımların gerekebileceğini öğrenin.\n\nGenişletilmiş Üretici Sorumluluğu (EPR) ve ambalaj kuralları, bir ülkeye fiziksel ürün sattığınızda veya gönderdiğinizde — bir çevrimiçi pazaryeri ya da kendi web siteniz üzerinden de olsa — geçerli olabilir. Pazara ve ürün kategorisine bağlı olarak kayıt yaptırmanız, miktar bildirmeniz, geri dönüşüm maliyetlerine katkıda bulunmanız, geri alma yükümlülüklerini yerine getirmeniz veya yetkili bir temsilci atamanız gerekebilir.",
+        "cover": [
+          "LUCID dahil ambalaj EPR'si",
+          "AEEE ve pil gereklilikleri",
+          "Miktar bildirimi",
+          "Geri alma ve geri dönüşüm yükümlülükleri",
+          "Ekomodülasyonlu ücretler",
+          "Yetkili temsilci hizmetleri"
+        ],
+        "matters": [
+          "Fiziksel ürünleri bir pazaryeri, kendi web siteniz veya başka bir satış kanalı üzerinden satıyor ya da gönderiyorsunuz.",
+          "AB tüketicilerine ambalajlı ürün satıyorsunuz",
+          "Yeni bir ürün kategorisi ekliyorsunuz (ör. elektronik)"
+        ],
+        "terms": [
+          {
+            "term": "GÜS (EPR)",
+            "tip": "Genişletilmiş üretici sorumluluğu: bir ürünün kullanım ömrü sonundaki çevresel etkisinin sorumluluğunu belirli işletmelere yükleyen kurallar."
+          },
+          {
+            "term": "AEEE",
+            "tip": "Atık elektrikli ve elektronik eşyalara ilişkin kurallar (İngilizce WEEE)."
+          },
+          {
+            "term": "Eko-modülasyonlu ücretler",
+            "tip": "Geri dönüştürülebilirlik veya malzeme kullanımı gibi çevresel özelliklere göre belirlenen ücretler."
+          }
+        ]
+      },
+      {
+        "title": "Veri ve Gizlilik",
+        "desc": "Neyi, hangi hukuki dayanakla toplayabileceğinizi ve neyi belgeleyebilmeniz gerektiğini bilin.",
+        "intro": "İşletmenizin hangi kişisel verileri topladığını, bunları neden kullanabileceğinizi ve hangi belgelerin veya güvencelerin gerekebileceğini anlayın. Gizlilik gereklilikleri ülkelere, ABD eyaletlerine, sektörlere ve faaliyetlere göre değişir. Kişisel verileri nasıl topladığınızı, kullandığınızı, sakladığınızı, paylaştığınızı, aktardığınızı ve koruduğunuzu etkileyebilir.",
+        "cover": [
+          "Ülkeler ve ABD eyaletleri için gizlilik değerlendirmeleri",
+          "VKED ve benzeri risk değerlendirmeleri",
+          "İşleme faaliyetleri kayıtları (RoPA)",
+          "Aydınlatma metinleri ve veri işleme sözleşmeleri",
+          "Uluslararası aktarım güvenceleri",
+          "İlgili kişi hakları talepleri",
+          "İhlal değerlendirmesi ve bildirimi"
+        ],
+        "matters": [
+          "Bir veya birden fazla pazarda müşterilerle, çalışanlarla, web sitesi ziyaretçileriyle, uygulama kullanıcılarıyla veya başka kişilerle ilgili bilgileri işliyorsunuz.",
+          "Yeni bir izleme veya analitik aracı ekliyorsunuz",
+          "AB/UK dışına veri aktarıyorsunuz"
+        ],
+        "terms": [
+          {
+            "term": "Kişisel veri",
+            "tip": "Kimliği belirli veya belirlenebilir bir gerçek kişiye ilişkin bilgi."
+          },
+          {
+            "term": "GDPR",
+            "tip": "Avrupa Birliği Genel Veri Koruma Tüzüğü."
+          },
+          {
+            "term": "UK GDPR",
+            "tip": "Birleşik Krallık'ın, devralınan GDPR'a dayanan veri koruma çerçevesi."
+          },
+          {
+            "term": "DPIA",
+            "tip": "Veri koruma etki değerlendirmesi: daha yüksek riskli işlemeleri değerlendirmek için kullanılır."
+          },
+          {
+            "term": "RoPA",
+            "tip": "İşleme faaliyetleri kaydı: bir kuruluşun kişisel verileri nasıl işlediğini belgeler."
+          }
+        ]
+      },
+      {
+        "title": "Pazarlama Uyumu",
+        "desc": "Ne iddia edebileceğinizi, insanlara nasıl ulaşabileceğinizi ve rızanın nasıl görünmesi gerektiğini bilin.",
+        "intro": "Müşterilere nasıl ulaştığınızı, çerezleri ve izleme teknolojilerini nasıl kullandığınızı, onayı nasıl aldığınızı ve reklam iddialarını nasıl dile getirdiğinizi etkileyebilecek kuralları anlayın.",
+        "cover": [
+          "Çerez banner'ları ve izleme incelemeleri",
+          "Onay ve tercih yönetimi",
+          "E-posta, SMS, telefon ve doğrudan mesajla pazarlama",
+          "Reklam iddiaları ve tanıtım açıklamaları",
+          "Influencer ve affiliate açıklamaları",
+          "Kullanıcı tercihi ve karanlık desen (dark pattern) incelemeleri",
+          "Abonelikten çıkma ve engelleme listesi süreçleri"
+        ],
+        "matters": [
+          "Analiz araçları veya çerezler kullanıyor, pazarlama mesajları gönderiyor, ürün ya da hizmet reklamı yapıyor veya influencer ve affiliate'lerle çalışıyorsunuz.",
+          "Bir e-posta veya SMS programı başlatıyorsunuz",
+          "Onay akışınızı yeniden tasarlıyorsunuz"
+        ],
+        "terms": [
+          {
+            "term": "Rıza",
+            "tip": "Geçerli hukukun gerektirdiği durumlarda, bilgilendirilmiş ve özgür iradeyle verilen geçerli onay."
+          },
+          {
+            "term": "Gönderim engelleme listesi",
+            "tip": "Pazarlama iletilerinin, aboneliğini iptal etmiş kişilere gönderilmesini önleyen kayıt."
+          },
+          {
+            "term": "Karanlık örüntü",
+            "tip": "Kullanıcının seçimlerini manipüle eden veya engelleyen tasarım uygulaması (dark pattern)."
+          },
+          {
+            "term": "İzleme teknolojisi",
+            "tip": "Kullanıcı etkinliğini gözlemlemek için kullanılan çerezler, pikseller veya yazılım geliştirme kitleri (SDK) gibi teknolojiler."
+          }
+        ]
+      },
+      {
+        "title": "Şirket Kuruluşu ve Bildirimler",
+        "desc": "Yapınızın nerede yükümlülük doğurduğunu bilin — işyeri, beyanlar, gerçek faydalanıcılar.",
+        "intro": "Bir işletmeyi kurmak, tescil ettirmek ve sürdürmek için nelerin gerekebileceğini anlayın. Gereklilikler ülkeye veya yerel yetki alanına, şirket türüne, ortaklık yapısına ve faaliyete bağlıdır.",
+        "cover": [
+          "Şirket kuruluşu ve yapısı",
+          "Yurt dışı tescil ve yerel kayıt",
+          "Yıllık raporlar ve hesaplar",
+          "Gerçek faydalanıcı ve şeffaflık bildirimleri",
+          "Yönetici ve yetkili değişiklikleri",
+          "Kayıtlı temsilci, kayıtlı ofis ve yerel temsil hizmetleri",
+          "Şube, iştirak ve grup yapıları",
+          "Yeniden yapılanma ve kapanış",
+          "Süregelen son tarihler ve şirket bakımı"
+        ],
+        "matters": [
+          "Şirket kuruyor, yeni bir pazara giriyor, şube açıyor, ortaklık yapısını değiştiriyor veya şirketin süregelen bildirimlerini yönetiyorsunuz.",
+          "Ortaklık yapınız değişiyor",
+          "Yerel bir denetim eşiğini aşıyorsunuz"
+        ],
+        "terms": [
+          {
+            "term": "Gerçek faydalanıcı",
+            "tip": "Bir şirkete nihai olarak sahip olan veya onu kontrol eden gerçek kişi."
+          },
+          {
+            "term": "Yabancı şirket olarak kayıt",
+            "tip": "Mevcut bir şirketin başka bir yargı alanında faaliyet gösterebilmesi için kaydettirilmesi."
+          },
+          {
+            "term": "Kayıtlı temsilci veya yerel temsilci",
+            "tip": "Belirli yerel görevler için resmî olarak atanmış kişi veya kuruluş."
+          },
+          {
+            "term": "Şube veya bağlı ortaklık",
+            "tip": "Başka bir pazarda faaliyet göstermenin, farklı hukuki ve vergisel sonuçları olan iki yolu."
+          }
+        ]
+      },
+      {
+        "title": "Ürün Uygunluğu",
+        "desc": "Ürününüzün piyasaya arz edilip edilemeyeceğini ve hangi kanıtları saklamanız gerektiğini bilin.",
+        "intro": "Ürününüzün yasal ve güvenli şekilde satılabilmesi için nelere ihtiyaç duyabileceğini anlayın. Bu; test, sertifikasyon, etiketleme, dokümantasyon ve yerel temsili kapsayabilir. Ürüne, hedef pazara, kullanım amacına, müşteri grubuna ve tedarik zincirindeki rolünüze bağlıdır.",
+        "cover": [
+          "Ürün sınıflandırması ve geçerli standartlar",
+          "Genel Ürün Güvenliği Yönetmeliği (GPSR)",
+          "Test, sertifikasyon ve uygunluk değerlendirmesi",
+          "CE, UKCA ve diğer pazar işaretleri",
+          "Etiketler, uyarılar ve talimatlar",
+          "Teknik dokümantasyon ve saklama",
+          "Sorumlu kişi, yetkili temsilci veya yerel temsilci hizmetleri",
+          "Olay bildirimi, düzeltici önlemler ve geri çağırmalar"
+        ],
+        "matters": [
+          "Fiziksel bir ürünü üretiyor, ithal ediyor, dağıtıyor veya satıyorsunuz.",
+          "Kendi uygunluk kuralları olan bir ürün kategorisi ekliyorsunuz",
+          "AB’de yerleşik olmadan AB’ye satış yapıyorsunuz"
+        ],
+        "terms": [
+          {
+            "term": "Piyasaya arz",
+            "tip": "Bir ürünün belirli bir pazarda ilk kez bulundurulması."
+          },
+          {
+            "term": "Uygunluk değerlendirmesi",
+            "tip": "Bir ürünün geçerli gereklilikleri karşıladığını göstermek için izlenen süreç."
+          },
+          {
+            "term": "CE işareti",
+            "tip": "Uyumlaştırılmış AB gerekliliklerine tabi belirli ürünlerde kullanılan işaret."
+          },
+          {
+            "term": "Teknik dosya",
+            "tip": "Bir ürünün geçerli gereklilikleri nasıl karşıladığını gösteren belgeler."
+          },
+          {
+            "term": "Sorumlu kişi veya yetkili temsilci",
+            "tip": "Gerektiğinde belirli düzenleyici sorumlulukları üstlenen, pazarda yerleşik taraf."
+          }
+        ]
+      },
+      {
+        "title": "Lojistik ve Gümrük",
+        "desc": "Malınızın sınırı geçmek için neye ihtiyaç duyduğunu ve bunun sorumluluğunu kimin taşıdığını bilin.",
+        "intro": "Sınırda nelerin istenebileceğini, bir sevkiyatın neye mal olabileceğini ve her aşamada kimin sorumlu olduğunu anlayın. Sınır ötesi mal hareketleri kayıtları, sınıflandırmayı, beyannameleri, vergi ve harçları, lisansları, belgeleri ve ticari raporlamayı içerebilir.",
+        "cover": [
+          "Gümrük müşaviri ve nakliye komisyoncusu eşleştirmesi",
+          "İthalatçı, ihracatçı ve EORI gereklilikleri",
+          "GTİP ve tarife sınıflandırması",
+          "Gümrük kıymeti ve menşe",
+          "Beyannameler ve sevkiyat belgeleri",
+          "Gümrük vergileri ve ithalat vergileri",
+          "İthalat ve ihracat lisansları",
+          "Incoterms ve teslimat sorumlulukları",
+          "Intrastat beyanları",
+          "Depolama, fulfillment ve 3PL hizmetleri",
+          "Belirli rotalara özel destek"
+        ],
+        "matters": [
+          "Fiziksel malları sınır ötesine ithal ediyor, ihraç ediyor, depoluyor veya teslim ediyorsunuz.",
+          "Ticaret hacminiz bir Intrastat eşiğini aşıyor",
+          "Incoterms’i ya da lojistik ortağınızı değiştiriyorsunuz"
+        ],
+        "terms": [
+          {
+            "term": "EORI",
+            "tip": "İlgili pazarlarda gümrük işlemleri için kullanılan Ekonomik Operatör Kayıt ve Tanımlama (Economic Operators Registration and Identification) numarası."
+          },
+          {
+            "term": "Tarife sınıflandırması (HS)",
+            "tip": "Eşyaya gümrük amaçlarıyla verilen tarife sınıflandırması."
+          },
+          {
+            "term": "Gümrük kıymeti",
+            "tip": "Gümrük vergilerinin ve belirli vergilerin hesaplanmasında esas alınan değer."
+          },
+          {
+            "term": "Menşe",
+            "tip": "Geçerli menşe kurallarına göre eşyanın menşei sayılan ülke."
+          },
+          {
+            "term": "Incoterms",
+            "tip": "Belirli teslim görevlerini, maliyetleri ve riskleri paylaştıran standart ticari terimler. Mülkiyeti veya her tür sorumluluğu belirlemezler."
+          },
+          {
+            "term": "3PL",
+            "tip": "Depolama, sipariş karşılama (fulfillment) veya taşıma gibi hizmetler sunan üçüncü taraf lojistik sağlayıcısı."
+          }
+        ]
+      },
+      {
+        "title": "Hukuki Destek",
+        "desc": "Bir sorunun gerçekten avukat gerektirip gerektirmediğini bilin — ve dosyanızı zaten bilen birine ulaşın.",
+        "intro": "Ne zaman nitelikli hukuki desteğe ihtiyaç duyabileceğinizi anlayın ve konuya uygun bir uzman bulun. CompliHub360 desteğin türünü belirler ve sağlayıcılarla eşleştirir; bir hukuk bürosu değildir ve hukuki danışmanlık vermez.",
+        "cover": [
+          "Ticari sözleşmeler",
+          "Web sitesi koşulları ve tüketici politikaları",
+          "İadeler, garantiler ve tüketici hakları",
+          "Sorumluluk konuları",
+          "Şirketler ve ticaret hukuku",
+          "İş hukuku ve serbest çalışan konuları",
+          "Fikri mülkiyet ve markalar",
+          "Uyuşmazlıklar",
+          "Uygulanacak hukuk ve yetkili mahkeme",
+          "Yerel hukuki görüşler ve düzenleyici danışmanlık"
+        ],
+        "matters": [
+          "Bir sözleşme, iş kararı, tüketici meselesi, hukuki başvuru, uyuşmazlık veya belirli bir yetki alanına özgü bir konu nitelikli hukuki destek gerektiriyor.",
+          "Bir uyuşmazlık başka ülkedeki bir müşteriyi ilgilendiriyor",
+          "Resmi bir şikâyet ya da bir kurumdan sorgu alıyorsunuz"
+        ],
+        "terms": [
+          {
+            "term": "Hukuki bilgi",
+            "tip": "Hukuki gereklilikler veya süreçler hakkında genel bilgi; belirli bir duruma yönelik danışmanlık değildir."
+          },
+          {
+            "term": "Hukuki danışmanlık",
+            "tip": "Nitelikli bir uzmanın olaylara ve geçerli hukuka dayanan önerisi."
+          },
+          {
+            "term": "Uygulanacak hukuk",
+            "tip": "Bir konuyu veya sözleşmeyi düzenleyen hukuk."
+          },
+          {
+            "term": "Yetki alanı",
+            "tip": "Mahkemeleri veya kuralları uygulanan ülke, eyalet ya da hukuki otorite."
+          },
+          {
+            "term": "Verified Legal Provider",
+            "tip": "CompliHub360'ın geçerli sağlayıcı kriterlerine göre incelenmiş bağımsız hukuk uzmanı veya hukuk bürosu."
+          }
+        ]
+      },
+      {
+        "title": "Çevresel ve Kimyasal Uyum",
+        "desc": "Cihaz ve pil kayıtları, ömrün sonunda geri alma ve maddeler hakkında bildirmeniz gerekenler.",
+        "intro": "Bu alan; elektrikli ve elektronik eşya, pil ve ürünlerdeki maddelere ilişkin kayıt, geri alma, bildirim ve bilgi yükümlülüklerini kapsar.",
+        "cover": [
+          "İlk cihaz piyasaya sürülmeden önce WEEE kaydı",
+          "Piller için üretici sorumluluğu ve geri alma",
+          "Eşyalardaki maddeler için bilgilendirme yükümlülükleri",
+          "Birbirine benzeyen kayıtlar: ambalaj, WEEE ve piller",
+          "Yerel tüzel kişilik olmadan kayıt yükümlülükleri",
+          "Otoriteler: stiftung ear, ADEME, ECHA"
+        ],
+        "matters": [
+          "Ürünleriniz elektrikli, elektronik veya pil içeriyor.",
+          "Ürünleri AB’ye veya Birleşik Krallık’a kendiniz ithal ediyorsunuz.",
+          "Kimyasal işlem görmüş veya kaplanmış ürünler satıyorsunuz."
+        ]
+      }
+    ],
+    "learnMore": "Daha fazla bilgi",
+    "euWide": "AB genelinde"
+  },
+  "howItActs": {
+    "eyebrow": "Seçiminizden sonra",
+    "title": {
+      "pre": "Sağlayıcı seçiminizden tamamlanan işe kadar her adım ",
+      "gold": "net",
+      "post": "."
+    },
+    "cards": [
+      {
+        "title": "Karar vermeden önce fiyatı görün",
+        "desc": "Seçim yapmadan önce beklenen bir fiyat aralığı gösterilir. Görüşmeden sonra sağlayıcı nihai kapsamı ve tahmini teyit eder. Siz onaylamadan hiçbir profesyonel çalışma başlamaz."
+      },
+      {
+        "title": "Baştan net zamanlama",
+        "desc": "Bir sağlayıcı kararlaştırılan yanıt süresini kaçırırsa size haber veririz ve başka bir eşleşme gösterebiliriz. Siz seçip randevu almadan yeni bir sağlayıcıyla hiçbir şey paylaşılmaz."
+      },
+      {
+        "title": "İşinizin eksiksiz kaydı",
+        "desc": "Her adım özel bir zaman çizelgesine kaydedilir — talep, yanıt, kararlaştırılan kapsam, teslimatlar. Sizindir."
+      }
+    ],
+    "panel1": {
+      "scope": "Dahil olan hizmetler",
+      "scopeValue": "OSS üç aylık beyanları · Almanya · Hollanda · Fransa",
+      "approval": "Onayınız",
+      "estCost": "Beklenen fiyat aralığı",
+      "estValue": "2.400–3.800 €",
+      "timeline": "Tahmini hizmet süresi",
+      "timelineValue": "Gerekli tüm bilgi ve belgeler alındıktan sonra ortalama 10–15 iş günü",
+      "approvalValue": "Profesyonel çalışma başlamadan önce gerekli"
+    },
+    "panel2": {
+      "label": "Beklenen yanıt süresi",
+      "note": "Kaçırılırsa size haber veririz ve başka bir eşleşme gösterebiliriz."
+    },
+    "panel3": {
+      "timeline": [
+        {
+          "date": "24 Nis",
+          "label": "Görüşme planlandı"
+        },
+        {
+          "date": "25 Nis",
+          "label": "Sağlayıcı onayı"
+        },
+        {
+          "date": "28 Nis",
+          "label": "Kapsam ve tahmin"
+        },
+        {
+          "date": "29 Nis",
+          "label": "Kullanıcı onayı"
+        },
+        {
+          "date": "06 May",
+          "label": "Çalışma ve belgeler"
+        },
+        {
+          "date": "12 May",
+          "label": "Tamamlanma"
+        }
+      ],
+      "export": "Planlanan dışa aktarımlar"
+    },
+    "subtitle": "Bir görüşme seçin ve randevu alın. Sağlayıcının kimliği görünür olur ve onayladığınız bilgiler paylaşılır. Fiyat, zamanlama, kapsam, iletişim ve ilerleme iş boyunca görünür kalır."
+  },
+  "brandCode": {
+    "eyebrow": "İletişim biçimimiz",
+    "title": {
+      "gold": "Üç",
+      "post": " sessiz ilke."
+    },
+    "subtitle": "Uyum ürünleri genellikle bağırır. Bizim buna ihtiyacımız yok. Risk tehdide ihtiyaç duymaz. Kararlar 20 adımlı bir huniye ihtiyaç duymaz. Sağlayıcılar bir pazar yerine ihtiyaç duymaz. Bunun yerine ne yaptığımızı görmek için kartların üzerine gelin.",
+    "hoverCue": "Görmek için üzerine gelin",
+    "cards": [
+      {
+        "label": "Kod 02 — Panik değil, öncelik",
+        "title": "Tehdit değil, aciliyet.",
+        "desc": "Seviyeler size ne olacağını değil, önce neyin geldiğini söyler. Cezalar yükümlülüğün ayrıntısında yer alır, başlığında değil."
+      },
+      {
+        "label": "Kod 04 — Sihirbazın yolu",
+        "title": "Her seferinde tek soru.",
+        "desc": "Sihirbazın altın adım göstergesi, bunaltmadan nerede olduğunuzu işaretler. İleriye giden yol her zaman tek karar genişliğindedir."
+      },
+      {
+        "label": "Marka işareti — Verified Provider",
+        "title": "Sorumluluğun sessiz işareti.",
+        "desc": "Verified Provider'lar, dosyanız için kendi mesleki sorumlulukları altında hesap veren, denetlenmiş danışmanlardır. Altın işaret özdenetimdir, tanıtım değil."
+      }
+    ],
+    "demo": {
+      "step": "Adım 2 / 4",
+      "question": "Nerede satış yapıyorsunuz?",
+      "partnerSpecialty": "KDV uzmanı · Almanya ve Avusturya"
+    }
+  },
+  "beyond": {
+    "eyebrow": "CompliHub360 çalışma alanınız",
+    "title": {
+      "pre": "Uyum çalışmalarınız ",
+      "gold": "düzenli",
+      "post": ", tek bir yerde."
+    },
+    "subtitle": "Risk Map'lerinizi, eşleşmelerinizi, görüşmelerinizi, son tarihlerinizi, belgelerinizi ve iş geçmişinizi kaydedin.",
+    "pills": {
+      "live": "Şimdi kullanılabilir",
+      "beta": "Beta sürümünde yakında"
+    },
+    "stats": [
+      {
+        "label": "Risk Map",
+        "value": "8 öncelik"
+      },
+      {
+        "label": "Aktif işler",
+        "value": "2"
+      },
+      {
+        "label": "Eşleşen Verified Provider",
+        "value": "3"
+      },
+      {
+        "label": "Kayıt girdileri",
+        "value": "47"
+      }
+    ],
+    "news": [
+      {
+        "tag": "DE · VAT",
+        "text": "OSS eşiği Q3 için güncellendi"
+      },
+      {
+        "tag": "UK · EPR",
+        "text": "PackUK 2026 sicilini açıyor"
+      }
+    ],
+    "workspace": {
+      "title": "Her şey düzenli ve elinizin altında kalır",
+      "desc": "Yeni bir değerlendirme başlatın, kaldığınız yerden devam edin, aktif görüşmelerinizi ve işlerinizi takip edin ve kaydedilen Risk Map'lerinize geri dönün."
+    },
+    "newsCard": {
+      "title": "İşletmenizle ilgili mevzuat güncellemeleri",
+      "desc": "Her güncelleme otoriteyi, pazarı, gerekliliği, yürürlük tarihini ve resmi kaynağı belirtir — ve işletme profiliniz için neden önemli olduğunu açıklar."
+    },
+    "learn": {
+      "meta": "Web semineri · 24 dk",
+      "video": "D2C için sınır ötesi KDV",
+      "title": "Güvenilir uzmanlardan öğrenin",
+      "desc": "Nitelikli uzmanlardan pratik rehberler, webinarlar ve eğitimler."
+    },
+    "mock": {
+      "vatItaly": "KDV kaydı · İtalya",
+      "eprFrance": "EPR kaydı · Fransa",
+      "reqTaxFirm": "Doğrulanmış vergi bürosu · Kuzey İtalya",
+      "reqTaxFirmMeta": "KDV · İtalya · 14 sa",
+      "reqEpr": "Doğrulanmış EPR uzmanı · Almanya",
+      "reqEprMeta": "EPR · Fransa",
+      "chipTaxIt": "VERGİ VE KDV · IT",
+      "chipPackFr": "AMBALAJ · FR",
+      "riskHigh": "● Yüksek öncelik · eşik aşıldı",
+      "riskMedium": "● Orta öncelik · 3. çeyrekte",
+      "chipMonitoring": "İZLEME",
+      "chipRequest": "TALEP",
+      "chipSla": "SLA",
+      "feedThreshold": "Eşik aşıldı · İtalya KDV",
+      "feedReplied": "Sağlayıcı yanıt verdi · Doğrulanmış vergi bürosu",
+      "feedSla": "SLA hatırlatması · Veri koruma bürosu · Birleşik Krallık",
+      "time6h": "6 sa",
+      "time12m": "12 dk",
+      "time4h": "4 sa",
+      "chipWebinar": "WEBİNAR",
+      "chipVideo": "VİDEO",
+      "chipTax": "VERGİ VE KDV",
+      "libOss": "OSS mi IOSS mi: doğrulanmış vergi uzmanlarıyla canlı soru-cevap",
+      "libOssSource": "CompliHub360 Live · 90 dk",
+      "libItVat": "İtalya’da KDV kaydı: adım adım",
+      "libItVatSource": "CompliHub360 Editoryal · 8 dk"
+    },
+    "tile1": {
+      "start": "Yeni değerlendirme başlat",
+      "resume": "Kaldığınız yerden devam edin",
+      "active": "Aktif görüşmeler ve işler",
+      "saved": "Kaydedilen Risk Map'ler"
+    }
+  },
+  "faq": {
+    "title": {
+      "pre": "Sıkça Sorulan ",
+      "gold": "Sorular",
+      "post": ""
+    },
+    "groups": [
+      {
+        "label": "Değerlendirme ve Risk Map",
+        "items": [
+          {
+            "q": "Değerlendirme ücretsiz mi?",
+            "a": "Evet. Değerlendirmeyi hesap açmadan ve ödeme yapmadan tamamlayabilir, Risk Map’inizi görüntüleyebilirsiniz. Ücretsiz bir hesapla Risk Map’inizi kaydedip güncelleyebilir, en iyi eşleşmelerinizi görebilir, ön görüşme ayırtabilir ve mevcut uyarıları alabilirsiniz."
+          },
+          {
+            "q": "Risk Map’im ne kadar kişiselleştirilmiş?",
+            "a": "Risk Map’iniz; seçtiğiniz pazarlara, iş modeline, ürün veya hizmetlere, faaliyetlere ve destek alanlarına dayanır. Yanıtlarınız ne kadar eksiksiz olursa sonuçlar da o kadar isabetli olabilir. Daha fazla bilgiye ihtiyaç duyulduğunda bunu size belirtiriz."
+          },
+          {
+            "q": "Bir yanıttan emin değilsem ne olur?",
+            "a": "Emin olmadığınız soruları atlayabilir, daha sonra bunlara geri dönebilir ya da doğrulama gerektiğinde profesyonel destek talep edebilirsiniz."
+          },
+          {
+            "q": "Risk Map’teki durumlar ne anlama geliyor?",
+            "a": "“Onaylandı”, yanıtlarınıza göre gerekliliğin geçerli olduğu anlamına gelir. “Muhtemelen geçerli”, gerekliliğin büyük olasılıkla geçerli olduğu, ancak daha fazla bilgi veya profesyonel doğrulama gerekebileceği anlamına gelir. “Daha fazla bilgi gerekiyor”, daha doğru bir değerlendirme için ek yanıtlara ihtiyaç olduğu anlamına gelir."
+          },
+          {
+            "q": "Bilgiler nereden geliyor?",
+            "a": "Mevzuat bilgileri resmî kurum kaynaklarına dayanır. Mümkün olduğunda kurumu, kaynak bağlantısını, ilgili tarihi ve bilginin en son ne zaman gözden geçirildiğini gösteririz."
+          },
+          {
+            "q": "Birden fazla pazarı veya alanı aynı anda değerlendirebilir miyim?",
+            "a": "Evet. Birden fazla pazarı ve destek alanını tek bir düzenli Risk Map’te bir araya getirebilirsiniz."
+          },
+          {
+            "q": "Yanıtlarımı değiştirebilir veya Risk Map’imi güncelleyebilir miyim?",
+            "a": "Evet. Faaliyetleriniz, pazarlarınız, ürünleriniz veya şirket yapınız değiştiğinde yanıtlarınızı güncelleyin."
+          },
+          {
+            "q": "Bilgilerimi dışa aktarabilir miyim?",
+            "a": "Risk Map’inizi PDF olarak dışa aktarabilirsiniz. Kullanılabilirliğe ve hesabınızın özelliklerine bağlı olarak iş kayıtları da PDF, CSV veya bir API üzerinden sunulabilir."
+          },
+          {
+            "q": "Pazarım mevcut değilse ne olur?",
+            "a": "Ek bir pazar talep edebilir ve mümkün olduğunda, pazar kapsama alındığında uyarı almayı seçebilirsiniz."
+          }
+        ]
+      },
+      {
+        "label": "Sağlayıcılar ve işler",
+        "items": [
+          {
+            "q": "CompliHub360 hukuki, vergi, muhasebe veya başka bir mesleki danışmanlık veriyor mu?",
+            "a": "Hayır. CompliHub360 uyum bilgileri ve eşleştirme hizmetleri sunar. Bir hukuk bürosu, muhasebe firması, vergi danışmanı, gümrük müşaviri veya düzenleyici kurum değiliz. Danışmanlık ve mesleki hizmetler, seçilen sağlayıcı tarafından bağımsız olarak sunulur."
+          },
+          {
+            "q": "Sağlayıcılar nasıl inceleniyor?",
+            "a": "Sağlayıcılar; nitelikler, uzmanlık, pazar kapsamı, işletme bilgileri, deneyim ve hizmet standartları gibi geçerli kriterlere göre incelenir. Mümkün olduğunda lisansları, sertifikaları, yanıt geçmişini, değerlendirmeleri ve tamamlanan işleri de doğrulayabiliriz."
+          },
+          {
+            "q": "Sağlayıcı adları neden başta gizli?",
+            "a": "İlk karşılaştırma sırasında sağlayıcı adları gizli kalır; böylece marka bilinirliği yerine uzmanlığa ve uygunluğa odaklanabilirsiniz. Bu, farklı büyüklükteki sağlayıcılara da seçilmek için adil bir fırsat tanır."
+          },
+          {
+            "q": "Sağlayıcının adını ve tam profilini ne zaman görürüm?",
+            "a": "Sağlayıcının kimliği ve tam profili, sağlayıcıyı seçip bir ön görüşme ayırttıktan sonra görünür hâle gelir. Ardından doğrulanmış yeterliliklerini, değerlendirmelerini, işletme doğrulama bilgilerini ve iletişim bilgilerini inceleyebilirsiniz."
+          },
+          {
+            "q": "Sağlayıcılar, eşleşmelerimde daha üstte görünmek için ödeme yapabilir mi?",
+            "a": "Hayır. Eşleştirme ve sıralama ilgili kriterlere dayanır ve satın alınamaz. Reklam bütçeleri, marka büyüklüğü ve ticari anlaşmalar en iyi eşleşmelerinizi belirlemez."
+          },
+          {
+            "q": "Hizmet ne kadar tutar?",
+            "a": "Bir sağlayıcı seçmeden önce tahmini bir fiyat aralığı görürsünüz. Ön görüşmeden sonra sağlayıcı hizmetleri, nihai fiyatı, öngörülen süreyi ve koşulları onaylar. Profesyonel çalışma ancak siz bunları onayladıktan sonra başlar."
+          },
+          {
+            "q": "Bir sağlayıcı ne kadar hızlı yanıt verir?",
+            "a": "Sağlayıcının öngörülen yanıt süresi, seçiminizi yapmadan önce gösterilir. Sağlayıcı bu süre içinde yanıt vermezse CompliHub360 size başka bir eşleşme önerebilir. Bilgileriniz, onayınız olmadan başka bir sağlayıcıyla paylaşılmaz."
+          },
+          {
+            "q": "Birden fazla sağlayıcı seçebilir miyim?",
+            "a": "Evet. Birden fazla sağlayıcı seçebilir ve her biriyle ön görüşme ayırtabilirsiniz. Her rezervasyon ve her profesyonel iş ayrı kalır."
+          },
+          {
+            "q": "Rezervasyondan sonra ne olur?",
+            "a": "Sağlayıcının kimliği ve tam profili görünür hâle gelir ve yalnızca talebinizin işlenmesi için gereken bilgiler paylaşılır. Ardından sağlayıcı hizmeti, fiyatı, süreyi ve koşulları onaylar. Siz onaylamadan hiçbir profesyonel çalışma başlamaz."
+          },
+          {
+            "q": "Ön görüşmeden sonra sağlayıcıyla devam etmek zorunda mıyım?",
+            "a": "Hayır. Bir ön görüşme ayırtmak, profesyonel bir işe başlamanızı gerektirmez."
+          },
+          {
+            "q": "CompliHub360, kullanıcılar için ücretsiz erişimi nasıl sağlıyor?",
+            "a": "CompliHub360, destek arayan işletmeler için ücretsizdir. Gelirimizi, katılımcı sağlayıcılarla olan ticari ilişkilerimizden elde ederiz. Bu düzenlemeler, eşleşmelerinizde hangi sağlayıcıların yer aldığını veya nasıl sıralandıklarını hiçbir zaman etkilemez."
+          }
+        ]
+      },
+      {
+        "label": "Hesap, veriler ve gizlilik",
+        "items": [
+          {
+            "q": "Hesaba ihtiyacım var mı?",
+            "a": "Soru sormak, değerlendirmeyi tamamlamak veya ilk Risk Map’inizi görüntülemek için hesap gerekmez. Sonuçları kaydetmek ve güncellemek, en iyi eşleşmelerinizi görmek, ön görüşme ayırtmak ve mevcut çalışma alanı özelliklerini kullanmak için ücretsiz bir hesap gerekir."
+          },
+          {
+            "q": "Bilgilerim nasıl kullanılıyor?",
+            "a": "Bilgilerinizi; talep ettiğiniz hizmetleri sunmak, ilgili sonuçları kişiselleştirmek, hesabınızı yürütmek ve eşleştirme ile rezervasyon sürecini desteklemek için, Gizlilik Politikamızda açıklandığı şekilde kullanırız."
+          },
+          {
+            "q": "Bir sağlayıcıyla hangi bilgiler paylaşılır?",
+            "a": "Bağlantı kurmayı veya rezervasyon yapmayı seçerseniz yalnızca talebinizin işlenmesi için gereken bilgileri paylaşırız. Bağlantı tamamlanmadan önce neyin paylaşılacağı size gösterilir."
+          },
+          {
+            "q": "Bilgilerim ne zaman paylaşılır?",
+            "a": "Bilgileriniz, bir sağlayıcıyla bağlantı kurmayı veya rezervasyon yapmayı seçip ilgili onay adımını tamamladıktan sonra paylaşılır. Eşleşmelerinizde gösterilen her sağlayıcıyla otomatik olarak paylaşılmaz."
+          },
+          {
+            "q": "CompliHub360 kişisel veya ticari bilgilerimi satıyor mu?",
+            "a": "Hayır. CompliHub360, kişisel veya ticari bilgilerinizi ilgisiz üçüncü taraflara satmaz.\n\nBir hizmet sağlayıcıyla bağlantı kurmayı veya rezervasyon yapmayı seçerseniz, Gizlilik Politikamızda açıklandığı şekilde yalnızca talebinizin işlenmesi için gereken bilgileri paylaşırız."
+          },
+          {
+            "q": "Bilgilerim nasıl korunuyor?",
+            "a": "Kişisel ve ticari bilgileri korumak için tasarlanmış uygun teknik ve idari tedbirler uygularız. Ayrıntılar Gizlilik Politikamızda ve güvenlik bilgilerimizde yer alır."
+          },
+          {
+            "q": "Bildirimleri yönetebilir miyim?",
+            "a": "Evet. Bildirim özellikleri mevcut olduğunda e-posta ve mevzuat uyarısı tercihlerinizi hesabınızdan yönetebilir ya da iletideki abonelikten çıkma seçeneğini kullanabilirsiniz."
+          },
+          {
+            "q": "Hesabımı silebilir veya bilgilerimin silinmesini talep edebilir miyim?",
+            "a": "Gizlilik Politikamızda açıklandığı şekilde hesabınızın silinmesini talep edebilir ve geçerli gizlilik haklarınızı kullanabilirsiniz. Bazı bilgilerin, yasaların gerektirdiği durumlarda veya meşru kayıt tutma amaçlarıyla saklanması gerekebilir."
+          },
+          {
+            "q": "Bilgilerim nerede saklanıyor?",
+            "a": "Bilgiler, Gizlilik Politikamızda açıklanan hizmet aldığımız şirketler aracılığıyla ve konumlarda saklanır ve işlenir. Bilgiler ülkeler arasında aktarıldığında geçerli güvenceler uygulanır."
+          }
+        ]
+      }
+    ],
+    "subtitle": "Sorularınız mı var? Buradan başlayın."
+  },
+  "entryDoor": {
+    "journey": [
+      "2 dk",
+      "Risk Map",
+      "Kayıt",
+      "Çalışma alanı"
+    ],
+    "eyebrow": "Ücretsiz bir değerlendirmeyle başlayın",
+    "title": {
+      "pre": "Bize işletmenizi anlatın. Neyin ",
+      "highlight": "sizin için geçerli olduğunu",
+      "post": " görün."
+    },
+    "subtitle": "İşletmenizin nerede ve nasıl faaliyet gösterdiğine dair birkaç soruyu yanıtlayın. Yaklaşık iki dakikada size özel bir Risk Map alırsınız. Hesap gerekmez.",
+    "cta": "İhtiyaçlarımı değerlendir",
+    "demo": {
+      "pause": "Demoyu duraklat",
+      "play": "Demoyu oynat"
+    }
+  },
+  "newsletter": {
+    "eyebrow": "Haberdar olun",
+    "title": "Gereklilikler değiştiğinde neyin önemli olduğunu bilirsiniz.",
+    "desc": "Her ay, takip ettiğiniz pazarlar ve uyum alanları için önemli mevzuat değişikliklerini, yaklaşan son tarihleri ve yetkili kaynak bağlantılarını içeren net bir güncelleme alın. Tanıtım e-postası gönderilmez.",
+    "placeholder": "siz@sirketiniz.com",
+    "emailAria": "E-posta adresiniz",
+    "subscribe": "Abone olun",
+    "privacy": "E-posta adresinizi yalnızca aylık bülteni göndermek için kullanırız. İstediğiniz zaman abonelikten çıkabilirsiniz. <policy>Gizlilik Politikamızı</policy> okuyun.",
+    "accountLink": "Kişiselleştirilmiş mevzuat bildirimleri almak için ücretsiz hesabınızı oluşturun",
+    "cardTitle": "Aylık uyum bülteniniz",
+    "betaNote": "Aylık bülten kaydı henüz açık değil."
+  },
+  "footer": {
+    "tagline": "İşletmeniz için nelerin geçerli olduğunu anlayın. Doğru desteği bulun.",
+    "notLawFirm": "Anlaşılır uyum bilgileri ve doğrulanmış bağımsız sağlayıcılarla adil eşleştirme.",
+    "beta": "Beta",
+    "columns": {
+      "platform": {
+        "title": "Platform",
+        "links": {
+          "howItWorks": "Nasıl çalışır?",
+          "forWhom": "Hakkınızda",
+          "startAssessment": "İhtiyaçlarımı değerlendir",
+          "askQuestion": "Soru sor",
+          "signIn": "Giriş yap"
+        }
+      },
+      "areas": {
+        "title": "Destek alanları",
+        "links": {
+          "areasOverview": "Tüm alanlar",
+          "taxVat": "Vergi ve KDV",
+          "productPackaging": "EPR ve Ambalaj",
+          "dataPrivacy": "Veri ve Gizlilik",
+          "marketingSeo": "Pazarlama Uyumu",
+          "corporateStructure": "Şirket Kuruluşu ve Bildirimler",
+          "productCompliance": "Ürün Uygunluğu",
+          "logisticsCustoms": "Lojistik ve Gümrük",
+          "legalAdvisory": "Hukuki Destek",
+          "environment": "Çevresel ve Kimyasal Uyum"
+        }
+      },
+      "company": {
+        "title": "Şirket",
+        "links": {
+          "about": "CompliHub360 hakkında",
+          "trustSecurity": "Güven ve güvenlik",
+          "contact": "İletişim",
+          "support": "Destek"
+        }
+      },
+      "providers": {
+        "title": "Sağlayıcılar için",
+        "links": {
+          "join": "Sağlayıcı ağımıza katılın",
+          "matching": "Sağlayıcı eşleştirmesi nasıl çalışır",
+          "providerSignIn": "Sağlayıcı girişi"
+        }
+      }
+    },
+    "markets": {
+      "pre": "Bugün kapsadığımız pazarlar: ",
+      "regions": "Şu anda kapsamımız Avrupa Birliği, Birleşik Krallık, Kuzey Amerika ve Türkiye’deki mevcut pazarları içeriyor. Yeni pazarlar ekleniyor.",
+      "post": ". 2026 boyunca daha fazla ülke ekleniyor."
+    },
+    "disclaimer": "CompliHub360 uyum bilgileri ve teknoloji tabanlı eşleştirme hizmetleri sunar. Bir hukuk bürosu, muhasebe firması, vergi danışmanı, gümrük müşaviri veya düzenleyici otorite değiliz; hukuki, vergisel, muhasebe, gümrük veya diğer düzenlenmiş mesleki danışmanlık vermeyiz. Mesleki hizmetler, kendi sorumlulukları ve koşulları altında bağımsız hizmet sağlayıcılar tarafından sunulur.",
+    "copyright": "© 2026 CompliHub360. Tüm hakları saklıdır.",
+    "legal": {
+      "privacy": "Gizlilik Politikası",
+      "terms": "Beta sözleşmesi",
+      "imprint": "Yasal bilgiler",
+      "cookies": "Çerez Politikası",
+      "subProcessors": "Alt işleyen listesi"
+    },
+    "coverageNote": "Hangi hizmetlerin sunulabileceği; ülkeye, uyum gerekliliklerine ve doğrulanmış sağlayıcı ağımızdaki kapsama bağlıdır.",
+    "coverageLink": "Pazarları ve kapsamımızı keşfedin"
+  },
+  "trustBand": {
+    "eyebrow": "CompliHub360 neden ikisini bir araya getiriyor",
+    "title": {
+      "line1": "Net bilgi ve doğru uzman",
+      "pre": "",
+      "gold": "birbirini tamamlar",
+      "post": "."
+    },
+    "body": "Güvenilir bilgi, neyin önemli olduğunu anlamanıza yardımcı olur. Adil eşleştirme, desteğe ihtiyaç duyduğunuzda doğru uzmanı bulmanızı sağlar."
+  },
+  "tips": {
+    "label": "Temel kavramlar",
+    "verifiedProvider": "CompliHub360'ın geçerli işletme, deneyim, kapsam ve kalite kriterlerine göre incelediği bir sağlayıcı.",
+    "matchScore": "Sağlayıcının doğrulanmış yetkinliklerinin, değerlendirmenizde belirlenen ihtiyaçlara ne kadar uyduğunu gösterir.",
+    "responseTime": "Sağlayıcının bir danışmanlık talebine olağan veya beklenen yanıt süresi.",
+    "completedEngagements": "CompliHub360 üzerinden tamamlanmış olarak kaydedilen profesyonel işler.",
+    "identity": "Sağlayıcıyı seçtiğiniz anda adı ve tam profili gösterilir.",
+    "officialSource": "Kurumun kendi yayını; örneğin bir kanun, yönetmelik ya da resmî rehber. Çevrimiçi erişilebiliyorsa bağlantısı verilir.",
+    "priority": "Bir gerekliliğe ne kadar yakında ilgilenmeniz gerektiğini gösterir: son tarihine ve sonuçlarına göre “Acil”den “Düşük”e kadar.",
+    "terms": {
+      "officialSource": "Resmî kaynak",
+      "verifiedProvider": "Verified Provider",
+      "priority": "Öncelik"
+    },
+    "status": {
+      "confirmed": "Bu gereklilik, verdiğiniz bilgilere göre geçerlidir.",
+      "likely": "Bu gereklilik muhtemelen geçerlidir; ancak ek bilgi veya bir uzmanın teyidi gerekebilir.",
+      "moreInfo": "Bu gerekliliği daha doğru değerlendirebilmemiz için birkaç ek soruyu yanıtlayın."
+    }
+  }
+}

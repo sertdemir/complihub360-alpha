@@ -1,0 +1,2320 @@
+{
+  "nav": {
+    "platform": "Platform",
+    "solutions": "Solutions",
+    "complianceAreas": "Compliance Areas",
+    "resources": "Resources",
+    "signup": "Sign up for free",
+    "aiGovernance": "AI Governance",
+    "aiGovDesc": "Our framework for transparent and compliant AI.",
+    "dashboard": "My dashboard",
+    "signOut": "Sign out"
+  },
+  "hero": {
+    "scroll": "Explore Platform"
+  },
+  "components": {
+    "engagementModal": {
+      "title": "Request Proposal from {{providerName}}",
+      "market": "Market: {{providerName}}",
+      "category": "Category: {{category}}",
+      "detailsLabel": "Additional Details",
+      "optional": "Optional",
+      "detailsPlaceholder": "Add any specific requirements, timelines, or context for the provider...",
+      "privacyNotice": "Protected by AI Privacy Gate. Your request is anonymized until you choose to reveal your identity to the provider.",
+      "cancel": "Cancel",
+      "submit": "Submit Request",
+      "sent": "Sent!"
+    }
+  },
+  "solutions": {
+    "anchorFounders": "Founders & CEOs",
+    "anchorOperations": "Operations Teams",
+    "anchorCounsel": "In-House Counsel",
+    "founders": {
+      "overline": "For Founders & CEOs",
+      "title": "From Regulatory Uncertainty to the Right Decision",
+      "body": "Founders need speed and clarity — not academic legal explanations. CompliHub360 turns regulatory complexity into decisions you can act on: what applies to your business, why it matters, and who can help. Expanding across borders is one of those decisions, not the only one.",
+      "cta": "Start Your Compliance Check",
+      "pain1Title": "The Cross-Border Blind Spot",
+      "pain1Desc": "Expanding internationally? VAT thresholds, EPR packaging rules and GDPR differ by country — and each registration has its own trigger. The map shows which ones apply to you.",
+      "pain2Title": "The long way to the right specialist",
+      "pain2Desc": "Cold-emailing providers and waiting weeks for a reply costs time you may not have. A structured request with your context gets a substantive answer within 48 hours.",
+      "pain3Title": "What CompliHub360 does instead",
+      "pain3Desc": "The assessment captures your context in four steps, maps the risks that apply in your markets, and connects you with Verified Providers who confirm within 24 hours and reply within 48.",
+      "diagramTitle": "From context to the right specialist",
+      "node1Label": "Country Gate",
+      "node1Desc": "Select target market",
+      "node2Label": "Adaptive Wizard",
+      "node2Desc": "Business model & context",
+      "node3Label": "Risk Engine",
+      "node3Desc": "Calculate risk level",
+      "node4Label": "Provider Match",
+      "node4Desc": "1-Click engagement",
+      "stat1Label": "Steps to risk profile",
+      "stat2Label": "Max confirmation time",
+      "stat3Label": "Max reply window",
+      "railSub": "Speed and clarity instead of legal opinions"
+    },
+    "operations": {
+      "overline": "For Operations Teams",
+      "title": "Centralize, Track & Master Compliance Ops",
+      "body": "Operations managers and agency operators need structured knowledge and a unified system — not scattered government sites and chaotic email threads. CompliHub360 gives you a single control center for cross-border compliance.",
+      "card1Title": "Scattered Research",
+      "card1Problem": "Information on advertising restrictions, EPR, and tax laws is fragmented across unstructured government sites.",
+      "card1Solution": "The Markets and Compliance Areas pages hold the duties we check against, each with its statute. Guides and tutorials follow once they are worth reading.",
+      "card2Title": "Loss of Continuity",
+      "card2Problem": "Tracking provider requests, saved Risk Maps, and legal updates is chaotic without a unified system.",
+      "card2Solution": "The Dashboard Control Center lets you save Risk Maps, track engagement statuses in real-time, and monitor tasks.",
+      "card3Title": "Reporting Friction",
+      "card3Problem": "Summarizing regulatory exposure for stakeholders is manual, time-consuming work.",
+      "card3Solution": "One-click PDF export: Risk Snapshot, Action Plan, and Source Index — ready for internal circulation.",
+      "panel1Title": "Risk Map Grid",
+      "panel1Desc": "Saved risk profiles by country",
+      "panel2Title": "Active Requests",
+      "panel2Desc": "Provider engagement status",
+      "panel3Title": "Export Engine",
+      "panel3Desc": "PDF reports for stakeholders",
+      "statusDraft": "Draft",
+      "statusSubmitted": "Submitted",
+      "statusConfirmed": "Confirmed",
+      "item1": "Risk Snapshot",
+      "item2": "Action Plan",
+      "item3": "Source Index",
+      "stat1Label": "Engagement lifecycle visibility",
+      "stat2Label": "PDF report export",
+      "stat3Label": "Saved Risk Maps",
+      "railSub": "One control center instead of email threads"
+    },
+    "counsel": {
+      "overline": "For In-House Counsel",
+      "title": "Defensible Intelligence. Secure Orchestration.",
+      "body": "Legal professionals need strict data privacy and output they can trace. CompliHub360 is a privacy-first layer built with the EU AI Act in view: it structures research and external mandates, and every statement carries its source.",
+      "cta": "Try Secure Research",
+      "benefit1Title": "Source-bound output",
+      "benefit1Desc": "Every summary, risk label and tip links to the official source it rests on. Where we hold no source, we say so instead of filling the gap.",
+      "benefit2Title": "Privacy-First Architecture",
+      "benefit2Desc": "Documents pass through a local redaction pipeline. Email addresses, phone numbers and known identifier patterns are masked before any AI processing. Pattern rules do not catch every name — the Trust Center says what they cover.",
+      "benefit3Title": "Structured Engagement Dossiers",
+      "benefit3Desc": "Replace vague emails with structured compliance dossiers sent to verified local counsel — accelerating the mandate process.",
+      "privacyGateTitle": "The Privacy-First AI Gate",
+      "stage1Label": "Document Upload",
+      "stage1Desc": "Restricted Vault",
+      "stage2Label": "PII Redaction",
+      "stage2Desc": "Local masking engine",
+      "stage3Label": "AI Eligibility Gate",
+      "stage3Desc": "Policy & consent check",
+      "stage4Label": "Grounded Output",
+      "stage4Desc": "Source-backed summary",
+      "codeCommentBefore": "// Before redaction",
+      "codeCommentAfter": "// After redaction",
+      "stat1Label": "Inputs pass the redaction gate",
+      "stat2Label": "Source-linked outputs",
+      "railSub": "Sourced statements, masked data"
+    },
+    "cta": {
+      "title": "Which role fits you?",
+      "body": "No matter your function — our platform adapts to your compliance reality.",
+      "btnAssessment": "Start Free Assessment",
+      "btnPlatform": "Explore Platform"
+    },
+    "hero": {
+      "eyebrow": "Who it is for",
+      "titlePre": "Three roles, ",
+      "titleGold": "one",
+      "titlePost": " way to a decision.",
+      "lead": "Founder, operations lead or in-house counsel — the questions differ, the engine behind them does not. Pick who you are and the page shows what CompliHub360 takes off your desk.",
+      "roleKicker": "Role {{num}}"
+    },
+    "roles": {
+      "eyebrow": "Roles",
+      "title": "What CompliHub360 takes off your desk"
+    },
+    "path": {
+      "eyebrow": "The path",
+      "title": "From context to the right specialist",
+      "lead": "Four steps, whatever the role: the target market sets the frame, the assistant captures the business, the engine calculates, the match leads to the person."
+    },
+    "stats": {
+      "eyebrow": "Numbers",
+      "title": "What holds in every role",
+      "note": "No forecasts — promised windows and measured shares."
+    }
+  },
+  "platform": {
+    "hero": {
+      "eyebrow": "For law firms and consultancies",
+      "titlePre": "Mandates that arrive ",
+      "titleGold": "already sorted",
+      "titlePost": ".",
+      "lead": "No cold contact, no reconstruction. What reaches you is an anonymized dossier with the market, the context and the risk profile — and the question of whether you take it on.",
+      "facts": {
+        "confirm": {
+          "value": "24h",
+          "label": "To confirmation",
+          "note": "what you commit to, not what we hope for"
+        },
+        "answer": {
+          "value": "48h",
+          "label": "To a reply",
+          "note": "a first substantive assessment"
+        },
+        "fee": {
+          "value": "€0",
+          "label": "Platform subscription",
+          "note": "no base fee for being listed"
+        }
+      }
+    },
+    "arrives": {
+      "eyebrow": "What reaches you",
+      "title": "A case, not a contact form",
+      "lead": "The difference between a lead and a mandate is the work in between. Here it is already done."
+    },
+    "benefit": {
+      "dossier": {
+        "title": "Structured dossiers",
+        "desc": "Business context, target markets and the specific duties with their source — you assess a mandate instead of reconstructing it first."
+      },
+      "magicLink": {
+        "title": "Magic link workflow",
+        "desc": "One secure, time-bound click. No portal to maintain, no password to remember."
+      },
+      "merit": {
+        "title": "Merit counts, not budget",
+        "desc": "Answer quickly and reliably and you rise in the ranking. Placement is not for sale."
+      }
+    },
+    "flow": {
+      "eyebrow": "The route",
+      "title": "From dossier to reply, in four steps",
+      "lead": "No portal, no password, no setup. Access is a link with an expiry date.",
+      "step": "Step {{num}}"
+    },
+    "step": {
+      "dossier": {
+        "title": "Structured dossier",
+        "desc": "A pre-qualified case arrives — anonymized, with its market and risk profile."
+      },
+      "mail": {
+        "title": "Magic link email",
+        "desc": "Secure, time-bound access, straight to your inbox."
+      },
+      "view": {
+        "title": "One click to view",
+        "desc": "No portal, no password, no setup."
+      },
+      "reply": {
+        "title": "Confirm and reply",
+        "desc": "Your confirmation stops the SLA timer."
+      }
+    },
+    "rules": {
+      "eyebrow": "The commitments",
+      "title": "What we ask — and what it earns",
+      "lead": "Two deadlines and two consequences, the same rule for everyone.",
+      "creed": "Placement is merit, not budget. There is no buying your way to the front here."
+    },
+    "rule": {
+      "confirm": {
+        "title": "Confirm within 24 hours",
+        "desc": "Receipt is confirmed so the client knows their case has landed."
+      },
+      "answer": {
+        "title": "Reply within 48 hours",
+        "desc": "A first substantive assessment, not a placeholder."
+      },
+      "priority": {
+        "title": "Priority placement",
+        "desc": "Keep the commitments and the ranking engine sorts you towards the front."
+      },
+      "demotion": {
+        "title": "Automatic demotion",
+        "desc": "Repeated breaches demote — no negotiation, the same rule for everyone."
+      }
+    },
+    "intake": {
+      "eyebrow": "Joining",
+      "title": "Into the network in three steps",
+      "ctaTitle": "Ready?",
+      "ctaBody": "Applications go through the “Getting listed as a provider” route on the contact page — with a response within three business days.",
+      "ctaButton": "Apply as a provider"
+    },
+    "intakeStep": {
+      "apply": {
+        "title": "Application",
+        "desc": "You describe your practice areas, markets and admission to practice."
+      },
+      "vetting": {
+        "title": "Vetting",
+        "desc": "We check admission and references before any case reaches you."
+      },
+      "activation": {
+        "title": "Activation",
+        "desc": "You receive your personal access link and enter the matching for your markets and areas."
+      }
+    }
+  },
+  "compliance": {
+    "heroOverline": "Compliance Areas",
+    "heroTitlePre": "Find Your Regulatory Challenge.",
+    "heroTitleGold": "Start Here.",
+    "heroBody": "Each compliance area is a gateway to your specific assessment. Identify your topic, understand your risks in about two minutes, then see your matched specialists.",
+    "whoAffected": "Who is affected",
+    "startAssessment": "Start {{title}} Assessment",
+    "riskPanel": {
+      "eyebrow": "Weighted by the engine",
+      "title": "What needs attention first — weighted for your market.",
+      "lead": "The compliance engine weighs every area from statutes, penalty ranges and deadlines. The ranking shows what needs attention first; the comparison view puts risk, time to act and typical exposure side by side.",
+      "marketNote": "Weighted for {{market}} — the market selector above recalculates ranking and ranges.",
+      "tabRanking": "Risk ranking",
+      "tabTable": "Side-by-side"
+    },
+    "riskAtGlance": "Risk at a Glance",
+    "country": {
+      "label": "Your primary market",
+      "hint": "Switches statutes, penalties and deadlines to that market.",
+      "euOption": "EU-wide"
+    },
+    "kpi": {
+      "jurisdictions": "Jurisdictions Covered",
+      "domains": "Compliance Areas",
+      "time": "Guided Assessment",
+      "specialists": "Verified Specialists Network",
+      "specialistsValue": "Vetted",
+      "specialistsShort": "Specialist network"
+    },
+    "specialists": {
+      "label": "Verified Specialists"
+    },
+    "risk": {
+      "subtitle": "Weighted for {{market}} by the compliance engine.",
+      "hintMarket": "{{market}} weights these areas as shown — strongest first."
+    },
+    "matrix": {
+      "title": "Every area at a glance",
+      "body": "Quick-scan comparison for researchers and decision-makers. Sort by risk to triage first.",
+      "area": "Compliance Area",
+      "disclaimer": "Indicative ranges based on public regulatory references. Final exposure depends on your specific case — the assessment narrows it to yours.",
+      "col": {
+        "risk": "Risk",
+        "time": "Time to Act",
+        "fine": "Maximum penalty",
+        "markets": "Active Markets",
+        "proven": "Proven"
+      },
+      "upTo": "up to {{sum}}",
+      "marketsCount": "{{count}} of {{total}}"
+    },
+    "howItWorks": {
+      "overline": "Orchestration, not directory",
+      "title": "From uncertainty to structured action — in four steps",
+      "body": "CompliHub360 structures your request and holds providers to their response times. You stay in control end-to-end.",
+      "stepLabel": "Step {{num}}",
+      "define": {
+        "title": "Define",
+        "body": "Pick your country and compliance area. We anchor the regulatory context first."
+      },
+      "assess": {
+        "title": "Assess",
+        "body": "4–5 sharp questions translate your situation into a structured search profile."
+      },
+      "match": {
+        "title": "Match",
+        "body": "Verified Providers are ranked by fit, verified expertise and service quality — never by what they pay."
+      },
+      "engage": {
+        "title": "Engage",
+        "body": "Send one structured request. Track confirmations and SLAs from your dashboard."
+      },
+      "hubCta": {
+        "title": "Ready to see what applies to you?",
+        "lead": "The assessment narrows the {{areas}} areas down to your business, your markets and your product — in about two minutes.",
+        "btn": "Start an assessment"
+      }
+    },
+    "resourceTeaser": {
+      "overline": "Prefer to research first?",
+      "title": "Read before you reach out",
+      "body": "Structured knowledge for the careful researcher. Every guide is grounded in official, validated regulatory sources.",
+      "openCta": "Open",
+      "library": {
+        "title": "Compliance Library",
+        "body": "The regulations and official sources behind every area."
+      },
+      "countries": {
+        "title": "Country Guides",
+        "body": "Jurisdiction-specific overviews — DE, FR, IT, ES, UK, CH, US."
+      },
+      "tutorials": {
+        "title": "Tutorials & Walkthroughs",
+        "body": "Step-by-step walkthroughs — added as they are written."
+      }
+    },
+    "meta": {
+      "title": "Compliance areas · CompliHub360"
+    },
+    "tax-vat": {
+      "title": "Tax & VAT",
+      "headline": "Cross-Border VAT, Delivery Thresholds & Digital Taxation",
+      "description": "Managing cross-border VAT obligations, delivery thresholds, and digital taxation rules across international jurisdictions — including OSS and MTD frameworks.",
+      "affected": "Cross-border e-commerce operators selling physical or digital products via marketplaces (Amazon) or independent shops (Shopify).",
+      "personaFit": "Best for: Cross-border e-commerce",
+      "cov1": "Dedicated Tax & VAT Wizard — captures sales model, legal seat, revenue, and target markets",
+      "cov2": "VAT liability per market – calculates how likely your setup needs to register there",
+      "cov3": "Orchestrates matching to specialized VAT consultants by case complexity",
+      "fines": {
+        "authorities": "BZSt · HMRC · IRS · AEAT · Agenzia Entrate"
+      },
+      "affectedRoles": [
+        {
+          "name": "Marketplace sellers",
+          "line": "sell into several countries at once via Amazon & co."
+        },
+        {
+          "name": "Shop operators",
+          "line": "ship cross-border from their own shop (e.g. Shopify)"
+        },
+        {
+          "name": "Digital vendors",
+          "line": "sell digital products that carry their own tax rules"
+        },
+        {
+          "name": "Cross-border merchants",
+          "line": "grow past delivery thresholds into new tax duties"
+        }
+      ],
+      "affectedChecks": [
+        "You sell into more than one country — via marketplace or your own shop",
+        "Your foreign revenue is approaching a delivery threshold",
+        "You sell digital products or services abroad"
+      ],
+      "askPlaceholder": "E.g.: When do I need a VAT registration in France?",
+      "tags": "OSS · Distance-selling thresholds"
+    },
+    "product-packaging": {
+      "title": "EPR & Packaging",
+      "headline": "Extended Producer Responsibility, VerpackG & Recycling Targets",
+      "description": "Highly fragmented local environmental regulations, packaging laws (VerpackG), and recycling targets (PRN) that differ drastically by country.",
+      "affected": "E-commerce merchants, manufacturers, resellers, and dropshippers selling physical goods with packaging across borders.",
+      "personaFit": "Best for: Manufacturers & resellers",
+      "cov1": "EPR & Packaging Wizard — assesses commercial role, target markets, product categories",
+      "cov2": "Producer responsibility per market – calculates how likely you are EPR-liable",
+      "cov3": "Edge cases are flagged as open, not defined away — you see where a duty is likely and where it needs confirming",
+      "fines": {
+        "authorities": "ZSVR · ADEME · CONAI · Environment Agency"
+      },
+      "affectedRoles": [
+        {
+          "name": "E-commerce merchants",
+          "line": "sell physical goods with packaging across borders"
+        },
+        {
+          "name": "Manufacturers",
+          "line": "place packaged products on a market for the first time"
+        },
+        {
+          "name": "Resellers",
+          "line": "take on the producer duties when importing"
+        },
+        {
+          "name": "Dropshippers",
+          "line": "often count as first placers — without knowing it"
+        }
+      ],
+      "affectedChecks": [
+        "You sell physical goods with their own packaging",
+        "You ship cross-border into EU markets",
+        "You sell via direct sale or marketplaces"
+      ],
+      "askPlaceholder": "E.g.: Do I need to register for EPR in France?",
+      "tags": "EPR registration · Recycling"
+    },
+    "data-privacy": {
+      "title": "Data & Privacy",
+      "headline": "GDPR, UK GDPR, Cookie Compliance & Data Transfers",
+      "description": "Compliance with EU DSGVO (GDPR), UK GDPR, cookie consent management, and the strict regulations governing international data transfers.",
+      "affected": "Software founders, SaaS expansion managers, and businesses collecting personal data or using tracking tools while expanding globally.",
+      "personaFit": "Best for: SaaS & data-driven brands",
+      "cov1": "Data & Privacy Wizard — analyzes target customers, processing locations, tracking stack",
+      "cov2": "Risk level from tool exposure – rated on the services you actually use",
+      "cov3": "Platform itself uses a local PII Redaction Pipeline — zero raw data in AI layer",
+      "fines": {
+        "authorities": "BfDI · CNIL · ICO · Garante · AEPD · EDÖB"
+      },
+      "affectedRoles": [
+        {
+          "name": "Software founders",
+          "line": "build products that process personal data"
+        },
+        {
+          "name": "SaaS teams",
+          "line": "expand into new markets with a data product"
+        },
+        {
+          "name": "Data collectors",
+          "line": "capture customer data via forms, accounts or CRM"
+        },
+        {
+          "name": "Tracking users",
+          "line": "run cookies and tracking tools on their pages"
+        }
+      ],
+      "affectedChecks": [
+        "You process personal data of EU or UK users",
+        "You run cookies, analytics or tracking pixels",
+        "Your data flows to processors outside the EU"
+      ],
+      "askPlaceholder": "E.g.: Do I need a DPA for my US tracking tool?",
+      "tags": "GDPR · Cookies"
+    },
+    "marketing-seo": {
+      "title": "Marketing Compliance",
+      "headline": "Advertising Claims, Health & Sustainability, Consumer Protection",
+      "description": "Cross-border advertising compliance: medical & health claims, comparative ads, sustainability statements, influencer rules, and digital service obligations under DSA.",
+      "affected": "Agencies, e-commerce brands, supplement & health vendors, financial-services marketers, and any business running paid ads or organic SEO across borders.",
+      "personaFit": "Best for: Agencies & DTC brands",
+      "cov1": "Marketing Compliance Wizard — captures industry sensitivity, claim types, channels",
+      "cov2": "Marketing risk level – high-risk claim patterns get flagged",
+      "cov3": "Routes to advertising-law specialists and to marketing service providers — agencies, SEO and paid media",
+      "fines": {
+        "authorities": "Wettbewerbszentrale · DGCCRF · ASA · AGCM · FTC"
+      },
+      "affectedRoles": [
+        {
+          "name": "Agencies",
+          "line": "answer for their clients’ campaigns across borders"
+        },
+        {
+          "name": "E-commerce brands",
+          "line": "advertise with product claims in several markets"
+        },
+        {
+          "name": "Health & finance vendors",
+          "line": "work in industries with strict advertising rules"
+        },
+        {
+          "name": "SEO & ads operators",
+          "line": "run paid ads or rank organically abroad"
+        }
+      ],
+      "affectedChecks": [
+        "You advertise products or services outside your home market",
+        "Your advertising carries health, sustainability or comparative claims",
+        "You work with influencers or run paid ads"
+      ],
+      "askPlaceholder": "E.g.: Am I allowed to advertise as “climate neutral”?",
+      "tags": "Advertising claims · DSA"
+    },
+    "corporate-structure": {
+      "title": "Corporate Structure",
+      "headline": "International Company Setup, Legal Form & Local Substance",
+      "description": "Navigating international company setup, choosing the correct legal form, establishing local substance, and handling corporate registrations in new jurisdictions.",
+      "affected": "Individuals or companies planning to register legal entities, expand teams, or establish corporate presence in foreign markets.",
+      "personaFit": "Best for: International expansion teams",
+      "cov1": "Company Setup & Filings Wizard — evaluates current status, desired markets, team complexity",
+      "cov2": "Entity need per market – determines whether your setup requires its own company",
+      "cov3": "Routes to the explanatory pages when the setup question is still open",
+      "fines": {
+        "authorities": "Local commercial registries · Tax authorities · AML supervisors"
+      },
+      "affectedRoles": [
+        {
+          "name": "Founders",
+          "line": "register a legal entity abroad for the first time"
+        },
+        {
+          "name": "Expansion teams",
+          "line": "build teams and presence in new markets"
+        },
+        {
+          "name": "Established companies",
+          "line": "choose legal form and substance for new jurisdictions"
+        },
+        {
+          "name": "Remote employers",
+          "line": "employ people across borders"
+        }
+      ],
+      "affectedChecks": [
+        "You are planning a legal entity in a new market",
+        "You employ or recruit people abroad",
+        "You need local substance for banks, taxes or platforms"
+      ],
+      "askPlaceholder": "E.g.: Do I need a separate company for the UK market?",
+      "tags": "Legal form · Substance"
+    },
+    "product-compliance": {
+      "title": "Product Compliance",
+      "headline": "CE marking, GPSR and product safety documentation",
+      "description": "Conformity assessment, technical documentation and safety obligations for physical products placed on a market — separate from the packaging they ship in.",
+      "affected": "Anyone manufacturing, importing or rebranding physical goods, including sellers who place a third-party product on a market under their own name.",
+      "personaFit": "Best for: Manufacturers & importers",
+      "cov1": "Product Compliance Wizard — identifies which conformity route applies to your product category",
+      "cov2": "Maps the technical documentation each destination market expects",
+      "cov3": "Routes to specialists for conformity assessment and CE documentation",
+      "fines": {
+        "authorities": "Market surveillance authorities · Customs · Consumer protection bodies"
+      },
+      "affectedRoles": [
+        {
+          "name": "Manufacturers",
+          "line": "place their own physical products on a market"
+        },
+        {
+          "name": "Importers",
+          "line": "bring goods from outside into the destination market"
+        },
+        {
+          "name": "Private-label sellers",
+          "line": "sell third-party products under their own name"
+        },
+        {
+          "name": "Online sellers",
+          "line": "answer for conformity when no other actor stands in the market"
+        }
+      ],
+      "affectedChecks": [
+        "You manufacture, import or rebrand physical products",
+        "Your products need CE marking or safety documentation",
+        "You place goods on a new market for the first time"
+      ],
+      "askPlaceholder": "E.g.: Which CE documents does my product need in the EU?",
+      "tags": "CE · GPSR"
+    },
+    "logistics-customs": {
+      "title": "Logistics & Customs",
+      "headline": "EORI registration, tariff classification and Intrastat reporting",
+      "description": "Customs registration, correct commodity coding and the statistical reporting that follows once goods move across a border in volume.",
+      "affected": "Businesses shipping physical goods across customs borders, including EU sellers whose intra-community trade passes the reporting thresholds.",
+      "personaFit": "Best for: Cross-border shippers",
+      "cov1": "Logistics & Customs Wizard — establishes where you need registration and reporting",
+      "cov2": "Flags the thresholds that turn a shipping route into a filing duty",
+      "cov3": "Routes to customs brokers and trade compliance specialists",
+      "fines": {
+        "authorities": "Customs authorities · National statistical offices"
+      },
+      "affectedRoles": [
+        {
+          "name": "Shippers",
+          "line": "move physical goods across customs borders"
+        },
+        {
+          "name": "Importers & exporters",
+          "line": "need EORI, commodity coding and customs declarations"
+        },
+        {
+          "name": "EU intra-community traders",
+          "line": "pass the Intrastat reporting thresholds"
+        }
+      ],
+      "affectedChecks": [
+        "You ship goods across a customs border (e.g. UK, CH, US)",
+        "Your intra-EU trade passes the reporting thresholds",
+        "Your goods need commodity codes and customs declarations"
+      ],
+      "askPlaceholder": "E.g.: Do I need an EORI number for imports from Türkiye?",
+      "tags": "EORI · Intrastat"
+    },
+    "legal-advisory": {
+      "title": "Legal Support",
+      "headline": "Consumer terms, commercial contracts and governing law",
+      "description": "The contract layer around a cross-border sale: consumer information duties, terms that hold up in the destination market, and which law governs the deal.",
+      "affected": "Businesses selling into markets whose consumer law differs from their own, and anyone contracting with suppliers or partners across jurisdictions.",
+      "personaFit": "Best for: Cross-border sellers & partnerships",
+      "cov1": "Legal Support Wizard — identifies which contract documents your setup requires",
+      "cov2": "Flags where destination-market consumer law overrides your standard terms",
+      "cov3": "Routes to qualified lawyers in the relevant jurisdiction — CompliHub360 does not give legal advice",
+      "fines": {
+        "authorities": "Consumer protection bodies · Civil courts"
+      },
+      "affectedRoles": [
+        {
+          "name": "Consumer sellers",
+          "line": "sell to consumers in markets under foreign law"
+        },
+        {
+          "name": "Contract partners",
+          "line": "contract with suppliers or partners abroad"
+        },
+        {
+          "name": "Platform sellers",
+          "line": "need terms that hold up in the destination market"
+        }
+      ],
+      "affectedChecks": [
+        "You sell to consumers outside your home law",
+        "Your terms and withdrawal notices come from a single market",
+        "You sign contracts with partners in other jurisdictions"
+      ],
+      "askPlaceholder": "E.g.: Does my German withdrawal policy also hold in France?",
+      "tags": "Terms · Governing law"
+    },
+    "environment": {
+      "title": "Environmental & Chemical Compliance",
+      "headline": "Producer responsibility for devices and batteries, and substances in your goods",
+      "description": "Environmental duties beyond packaging: national registers for electrical equipment and batteries, take-back at end of life, and the information duties that attach to substances in the articles you sell.",
+      "affected": "Anyone placing electrical devices, battery-powered goods or chemically treated articles on a European market — whether manufactured, imported or sold under their own brand.",
+      "personaFit": "Best for: Hardware & electronics sellers",
+      "cov1": "Environmental Wizard — captures product categories, battery content and import role",
+      "cov2": "Separates the registers that look alike: packaging, WEEE and batteries each have their own",
+      "cov3": "Routes to producer-responsibility specialists and substance-law advisors",
+      "fines": {
+        "authorities": "stiftung ear · ADEME · ECHA · national market surveillance"
+      },
+      "affectedRoles": [
+        {
+          "name": "Electronics sellers",
+          "line": "place devices with a plug or a chip on the market"
+        },
+        {
+          "name": "Importers",
+          "line": "become the producer when they bring goods in themselves"
+        },
+        {
+          "name": "Marketplace sellers",
+          "line": "answer for registration even without a local entity"
+        },
+        {
+          "name": "Brand owners",
+          "line": "carry producer duties for goods made by someone else"
+        }
+      ],
+      "affectedChecks": [
+        "Your products contain electronics, a plug or a battery",
+        "You import goods into the EU or the UK yourself",
+        "You sell articles that are chemically treated or coated"
+      ],
+      "askPlaceholder": "E.g.: Do I need a WEEE registration if I only sell through Amazon?",
+      "tags": "Devices · Batteries · Substances"
+    },
+    "areasEyebrow": "{{areas}} areas, one way in",
+    "areasTitle": "The {{areas}} compliance areas",
+    "areasLead": "Each opens a page with the duties it carries, the statute behind each one, and what it costs to get wrong.",
+    "priority": {
+      "immediate": "Immediate",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "businessModel": {
+      "DTC": "Direct-to-consumer",
+      "MARKETPLACE_SELLER": "Marketplace seller",
+      "SAAS_SUBSCRIPTION": "SaaS / subscription",
+      "AGENCY": "Agency / services"
+    },
+    "card": {
+      "obligations_one": "{{count}} obligation",
+      "obligations_other": "{{count}} obligations",
+      "marketSpecific": "{{count}} specific to {{market}}",
+      "open": "Open area"
+    },
+    "area": {
+      "allAreas": "All areas",
+      "notFound": "That compliance area does not exist.",
+      "obligationsTitle": "What this area actually requires",
+      "obligationsLead": "Every duty below traces to a named statute. Switch market to see the source that applies there.",
+      "euWideSource": "EU-wide source",
+      "appliesFrom": "Applies from {{date}}",
+      "enforcementTitle": "Who checks, and what it costs",
+      "enforcementLead_one": "The figures come from the sources the engine holds for {{market}} — {{count}} duty with a stated penalty range. The upper bound as written, not an expected cost.",
+      "enforcementLead_other": "The figures come from the sources the engine holds for {{market}} — {{count}} duties with a stated penalty range. Upper bounds as written, not an expected cost.",
+      "timelineTitle": "What comes next",
+      "timelineLead_one": "One thread, in time order: first the filings that day-to-day operation demands, then the day new law lands. {{deferred}} of the {{total}} duties is settled law but not yet applicable.",
+      "timelineLead_other": "One thread, in time order: first the filings that day-to-day operation demands, then the day new law lands. {{deferred}} of the {{total}} duties are settled law but not yet applicable.",
+      "marketsTitle": "The same area, {{markets}} weights",
+      "marketsLead": "{{top}} weights this area most heavily — {{topWeight}} out of 10, against {{second}} at {{secondWeight}}. Whoever serves both plans to {{top}}.",
+      "coversTitle": "How CompliHub360 gets there",
+      "relatedTitle": "Areas that travel with this one",
+      "relatedLead": "These share triggers with the area you are reading — the same fact about your business pulls them in too.",
+      "ctaTitle": "Ready to see what applies to you?",
+      "ctaBody": "The assessment narrows this area to your business, your markets and your product — in about two minutes.",
+      "metrics": {
+        "obligations": "Duties in this area",
+        "obligationsNote": "{{count}} with a source specific to this market",
+        "exposure": "Maximum penalty exposure",
+        "exposureNote": "Sum of the upper bounds, not the expected value",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "lead": "Shortest lead time",
+        "leadNote": "The duty that catches teams out first",
+        "later": "Not live yet",
+        "laterNote": "Decided, but applicable from a later date",
+        "obligationsNoteEu": "All sources at EU level",
+        "untilNext": "until the next deadline",
+        "ofTotal": "{{count}} of {{total}}",
+        "laterLabel": "apply only later",
+        "fromDate": "{{count}} from {{date}}",
+        "nationalIn": "{{count}} on a legal basis in {{market}}",
+        "exposureProven": "Proven penalty exposure",
+        "exposureNoneProven_one": "The one duty here names no amount in law — the penalty is proportional, per unit or left to member states.",
+        "exposureNoneProven_other": "None of the {{total}} duties here names an amount in law — the penalties are proportional, per unit or left to member states.",
+        "exposureProvenNote_one": "{{proven}} of {{total}} duties names an amount in law. The others are counted at zero, not estimated.",
+        "exposureProvenNote_other": "{{proven}} of {{total}} duties name an amount in law. The others are counted at zero, not estimated."
+      },
+      "risk": {
+        "title": "Risk profile",
+        "weight": "Risk weight",
+        "weightNote": "How heavily this market weights this area",
+        "enforcement": "Enforcement intensity",
+        "enforcementNote": "A property of the market, not of this area",
+        "strictness": "Regulatory density",
+        "strictnessNote": "A property of the market, not of this area",
+        "outOfTen": "out of 10 · area weight",
+        "marketsCompared_one": "{{count}} market compared",
+        "marketsCompared_other": "{{count}} markets compared"
+      },
+      "timeline": {
+        "liveNow": "Applies today",
+        "togetherCount": "{{count}} duties land on one day",
+        "aheadOne": "{{source}} becomes applicable.",
+        "aheadMany": "{{names}} all land on the same day.",
+        "inDays_one": "In {{count}} day",
+        "inDays_other": "In {{count}} days",
+        "dueBody_one": "Cadence: {{cadence}} — {{days}} day of lead time.",
+        "dueBody_other": "Cadence: {{cadence}} — {{days}} days of lead time.",
+        "ongoingBody": "An ongoing duty with no fixed filing date.",
+        "ongoingMany": "{{count}} duties apply on an ongoing basis",
+        "sinceTag": "in force since {{date}}",
+        "noAheadWhen": "No date ahead",
+        "noAheadTitle": "This area is fully in force",
+        "noAheadBody": "No statute with a later start date is on the way — this area's calendar is its rhythm."
+      },
+      "fact": {
+        "source": "Legal basis",
+        "nationalSource": "National source",
+        "penalty": "Penalty range",
+        "cadence": "Cadence",
+        "scope": "Applies in",
+        "noNamedSource": "No named source yet",
+        "placeholderNote": "The engine carries no statute for {{market}} here — a gap in our coverage, not in the law.",
+        "pendingNote": "EU-level source. {{market}} has its own text on top of it, which we do not carry yet.",
+        "euDirect": "EU Regulation — applies directly, this is the law here",
+        "ceiling": "Proven ceiling"
+      },
+      "relatedOpen": "Open this area",
+      "relatedStrongest": "Strongest connection",
+      "sharedTriggers_one": "{{count}} shared trigger",
+      "sharedTriggers_other": "{{count}} shared triggers",
+      "allAreasLink": "All {{areas}} areas at a glance",
+      "coverageNoteEu_one": "The engine carries {{count}} duty for this area, on an EU-level source. Pick a market to see where a national source adds to it.",
+      "coverageNoteEu_other": "The engine carries {{count}} duties for this area, all of them on an EU-level source. Pick a market to see where a national source adds to them.",
+      "startShort": "Start the assessment",
+      "sourcePromise": "Every duty traces back to a named legal basis — no assessment without a source.",
+      "facts": {
+        "duties_one": "{{count}} duty",
+        "duties_other": "{{count}} duties",
+        "allEu": "all on an EU-level source",
+        "national": "{{count}} on a national legal basis",
+        "later_one": "{{count}} applies only from a later date",
+        "later_other": "{{count}} apply only from a later date"
+      },
+      "eyebrow": {
+        "affected": "Applicability",
+        "obligations": "Duties",
+        "enforcement": "Enforcement",
+        "timeline": "Timeline",
+        "markets": "Markets",
+        "process": "How it runs",
+        "next": "Next",
+        "calendar": "Calendar",
+        "coverage": "Coverage",
+        "weighting": "Weighting"
+      },
+      "validityAll": "All {{count}}",
+      "validityNow": "Applies today · {{count}}",
+      "validityFromYear": "From {{year}} · {{count}}",
+      "validityLater": "Later · {{count}}",
+      "fromShort": "from {{date}}",
+      "riskWhen": "Risk: {{level}} · {{when}}",
+      "sourceInJournal": "Source in the Official Journal:",
+      "appliesTodayShort": "applies today",
+      "appliesToModels": "Applies to:",
+      "noneForMarket": "The engine carries no duty for this area in {{market}} yet. That is a genuine gap in coverage, not a clean bill of health.",
+      "heaviestPenalty": "Highest single penalty",
+      "enforcementTop_one": "the only market compared",
+      "enforcementTop_other": "the highest of all {{total}} markets",
+      "enforcementRank": "rank {{rank}} of {{total}} markets",
+      "enforcementAvg_one": "average across {{total}} market",
+      "enforcementAvg_other": "average across {{total}} markets",
+      "authorities": "Competent authorities",
+      "enforcementLeadEu_one": "The figures come from the sources the engine holds at EU level — {{count}} duty with a stated penalty range. The upper bound as written, not an expected cost.",
+      "enforcementLeadEu_other": "The figures come from the sources the engine holds at EU level — {{count}} duties with a stated penalty range. Upper bounds as written, not an expected cost.",
+      "enforcementScaleSub": "All {{markets}} markets on one scale — the gold marker is the value the engine uses here.",
+      "timelineLeadAllLive": "Every duty here already applies — the thread shows the cadence each one returns on and the lead time it needs. The market switch above recalculates the lead times.",
+      "marketsLeadTied": "{{count}} markets weight this area equally heavily ({{weight}} out of 10). Serving more than one means planning to the strictest of them.",
+      "localSourcesNote": "The engine holds at least one local source for this area in {{count}} of the {{total}} markets. Elsewhere the EU-level instrument is what applies, and it is shown as such.",
+      "marketsRowsNote": "Every row leads to the market page.",
+      "askTitle": "A specific question about {{area}}?",
+      "askLead": "Ask it in your own words — we show you where to go next, or you ask a person directly. The assessment below maps the whole area to your business.",
+      "askQuestion": "Ask a question",
+      "askEyebrow": "Your question",
+      "askPlaceholder": "Ask your question in your own words",
+      "checkTitle": "Does this apply to you?",
+      "checkFoot": "If one applies, this area carries duties for you — the assessment narrows them to your case.",
+      "ceiling": {
+        "unproven": "Not proven yet",
+        "unprovenNote": "The figure the Risk Map counts with is carried stock — we have not read it off the statute.",
+        "perUnit": "{{amount}} per {{per}}",
+        "proportional": "{{percent}}% {{of}}",
+        "turnover": "{{percent}}% of annual worldwide turnover",
+        "turnoverOr": "{{amount}} or {{percent}}% of annual worldwide turnover — whichever is higher",
+        "subnational": "Set one level down — {{level}}",
+        "delegated": "No amount — the act leaves the penalty to member states",
+        "none": "No fine — the consequence is civil",
+        "unlimited": "Unlimited fine",
+        "asOf": "{{basis}} · as at {{date}}",
+        "converted": "The euro figure is our conversion from {{from}}, at the ECB rate of {{date}}.",
+        "noAmount": "The statute names no amount, so the euro figure beside it has no counterpart in law.",
+        "state": {
+          "CA": "California",
+          "TX": "Texas",
+          "NY": "New York",
+          "FL": "Florida"
+        },
+        "basisNote": {
+          "frTaxTiers": "10% without a reminder, 40% after one, 80% for undeclared activity",
+          "frTaxIntent": "40% for a deliberate breach, 80% for tax evasion",
+          "frQuintuple4500": "The statute names €4,500 for natural persons; for companies it is five times that",
+          "frQuintuple200k": "The statute names €200,000 for natural persons; for companies it is five times that",
+          "frTwoRates75k": "€75,000 for legal persons, €15,000 for natural persons",
+          "frPerUnitTwoRates": "The rate for legal persons; €1,500 for natural persons",
+          "usMonthlyCap25": "5% for each month begun, capped at 25% in total",
+          "txCurePeriod": "Only after the cure period: 30 days from the Attorney General’s notice",
+          "ukLateFilingTiers": "Public company, more than six months late: £7,500, doubled if the previous year was late too. Private company: £150 to £1,500",
+          "itAccountsTiers": "Failure to file the annual accounts; per year of delay above €6m turnover, otherwise €1,200 to €60,000",
+          "esVeryGraveRange": "Very serious infringement: 100% to 150%",
+          "esPesetaLegacy": "Very serious infringement. Converted from pesetas in 2001 and not adjusted since",
+          "esGainMultiple": "Very serious infringement. May be exceeded, up to six to eight times the unlawful gain",
+          "nlPaymentDefault": "Failure to pay. For a deliberate breach, 100% of the tax under Art. 67f instead",
+          "widespreadOnly": "Only for a widespread infringement; otherwise €50,000 under the first sentence",
+          "ukIndictmentVsSummary": "On indictment. In summary proceedings the statutory maximum applies instead",
+          "nlFourthCategory": "Fourth category, as at 1 January 2026",
+          "ukOverTwoYears": "More than two years late",
+          "ukDeliberateConcealed": "Category 1, deliberate and concealed",
+          "deAssessedTaxes": "Failure to file, for assessed taxes",
+          "deLateSurchargeCap": "Late-filing surcharge, upper limit",
+          "deliberateNoDisclosure": "Deliberate breach, without voluntary disclosure",
+          "seriousRepeated": "A serious, repeated or systematic breach",
+          "nyShieldChain": "New York has no comprehensive privacy act. The SHIELD Act covers data security and routes the penalty two steps on, into general consumer-protection law. Failing to notify a breach is a separate ceiling: under § 899-aa the greater of $5,000 or $20 per missed notification, capped at $250,000."
+        },
+        "ofKey": {
+          "domesticValue": "of the domestic value of the merchandise",
+          "taxRequiredToShow": "of the tax required to be shown on the return",
+          "itIncomeTax": "of the income tax due (IRES and IRAP)",
+          "corporateTaxDue": "of the corporate income tax due",
+          "vatDue": "of the VAT due",
+          "taxDue": "of the tax due",
+          "unremittedTax": "of the tax not remitted",
+          "unpaidCorporateTax": "of the unpaid corporate income tax",
+          "potentialLostRevenue": "of the potential lost revenue"
+        },
+        "perKey": {
+          "unitOrTonnePlaced": "unit or tonne of product placed on the market"
+        },
+        "levelKey": {
+          "states45AndDc": "45 states and the District of Columbia",
+          "statesWithPrivacyActs": "the states with their own privacy act (California and some twenty others)",
+          "states50AndDc": "all 50 states and the District of Columbia"
+        }
+      },
+      "coverageNoteSpecific_one": "{{count}} of {{total}} duties has a source specific to {{market}}.",
+      "coverageNoteSpecific_other": "{{count}} of {{total}} duties have a source specific to {{market}}.",
+      "coverageNoteEuRest": "The rest are EU Regulations — they apply here directly, so there is no national text to hold.",
+      "coverageNoteGapsRest_one": "Of the rest, {{count}} has a national text we do not carry yet — the others are EU Regulations, which apply here directly.",
+      "coverageNoteGapsRest_other": "Of the rest, {{count}} have a national text we do not carry yet — the others are EU Regulations, which apply here directly."
+    },
+    "riskBadge": "{{level}} Risk",
+    "penaltyText": {
+      "tax-vat-registration": {
+        "DE": "late-filing surcharge up to 10%, max €25,000",
+        "UK": "up to 100% of the tax lost",
+        "FR": "10–40% surcharge on VAT due (80% if undeclared activity)",
+        "IT": "120% of the tax due, at least €250",
+        "ES": "50–150% of unpaid VAT",
+        "NL": "up to €6,709 per late payment",
+        "TR": "tax-loss fine: 1× the unpaid KDV",
+        "US": "per-state assessments + interest",
+        "default": "national surcharges + interest"
+      },
+      "tax-corporate": {
+        "DE": "late surcharge 0.25%/month of assessed tax",
+        "UK": "£200–£2,000 fixed + up to 20% of the unpaid tax",
+        "FR": "10–40% surcharge + late-payment interest",
+        "IT": "120% for an omitted return, 70% for an inaccurate one",
+        "ES": "50–150% of the tax due + surcharges",
+        "NL": "default or offense penalty up to 100%",
+        "US": "5%/month of unpaid tax, max 25%",
+        "default": "late surcharges + interest"
+      },
+      "prod-epr": {
+        "DE": "up to €100,000",
+        "FR": "€7,500 per unit or tonne placed on the market (legal persons)",
+        "UK": "unlimited fine; fixed penalty £1,000",
+        "ES": "up to €3,500,000 (very serious infringement)",
+        "IT": "€15,500 to €46,500",
+        "NL": "recovery + administrative fines",
+        "default": "national EPR fines + sales ban"
+      },
+      "prod-epr-system-participation": {
+        "DE": "up to €200,000 + distribution ban"
+      },
+      "prod-epr-volume-reporting": {
+        "DE": "up to €10,000"
+      },
+      "prod-packaging-conformity": {
+        "DE": "VerpackDG §66: up to €10,000 (conformity assessment)",
+        "default": "national penalties under Art. 68 + withdrawal from the market"
+      },
+      "prod-packaging-recycled-content": {
+        "DE": "VerpackDG §66: up to €10,000 + withdrawal from the market",
+        "default": "national penalties under Art. 68 + withdrawal from the market"
+      },
+      "prod-packaging-recyclability": {
+        "DE": "VerpackDG §66: up to €10,000 + withdrawal from the market",
+        "default": "national penalties under Art. 68 + withdrawal from the market"
+      },
+      "prod-packaging-empty-space": {
+        "DE": "VerpackDG §66: up to €10,000",
+        "default": "national penalties under Art. 68 + withdrawal from the market"
+      },
+      "prod-packaging-sales-empty-space": {
+        "default": "national penalties under Art. 68"
+      },
+      "prod-packaging-format-bans": {
+        "DE": "VerpackDG §66: up to €10,000; the format may no longer be placed on the market",
+        "default": "format may no longer be placed on the market"
+      },
+      "prod-packaging-reuse-targets": {
+        "DE": "VerpackDG §66: up to €200,000 — highest tier",
+        "default": "national penalties under Art. 68"
+      },
+      "prod-safety": {
+        "UK": "up to £20,000 + 12 months imprisonment",
+        "US": "$120,000 per violation, $17,150,000 per related series of violations",
+        "default": "up to 4% of annual turnover"
+      },
+      "mktg-consent": {
+        "DE": "up to €300,000 per campaign (UWG)",
+        "TR": "up to ₺1,000,000",
+        "US": "up to $53,088 per email; $1,500 per call/text",
+        "default": "up to €20M or 4% of turnover"
+      },
+      "mktg-health-claims": {
+        "default": "national fines + mandatory withdrawal",
+        "US": "up to $53,088 per violation + consumer redress"
+      },
+      "data-privacy": {
+        "UK": "up to £17.5M or 4% of turnover",
+        "US": "$2,500–$7,500 per violation",
+        "TR": "up to ₺13,000,000",
+        "default": "up to €20M or 4% of turnover"
+      },
+      "data-hosting": {
+        "default": "transfer suspension + GDPR fines",
+        "US": "removal from the list; the basis for the transfer falls away"
+      },
+      "corp-registration": {
+        "DE": "coercive fines up to €5,000",
+        "UK": "late-filing penalties up to £15,000",
+        "FR": "criminal fine (false declarations) + injunction backed by a daily penalty",
+        "IT": "fines of €103 to €1,032",
+        "ES": "fines + closure of the registry sheet",
+        "NL": "fine + non-registration",
+        "US": "loss of good standing + back fees",
+        "default": "administrative fines"
+      },
+      "monitor-kyb": {
+        "DE": "€1,000–€5,000, serious cases up to €1M",
+        "FR": "criminal fine of €200,000 (natural persons), ×5 for legal persons",
+        "IT": "fines of €103 to €1,032",
+        "default": "national AML fines"
+      },
+      "log-eori": {
+        "UK": "goods held at border; storage costs",
+        "TR": "clearance refusal + customs fines",
+        "default": "customs clearance blocked"
+      },
+      "log-customs-classification": {
+        "US": "up to the domestic value of the goods",
+        "default": "back duties + up to 3× duty difference"
+      },
+      "log-intrastat": {
+        "DE": "up to €5,000 per missed report",
+        "IT": "fines of €500 to €1,000 per list",
+        "ES": "statistical fines up to €30,000",
+        "NL": "administrative fines (CBS)",
+        "default": "national statistical fines"
+      },
+      "env-weee-registration": {
+        "DE": "up to €100,000 + distribution ban",
+        "default": "national penalties; registration is a market-access condition"
+      },
+      "env-batteries-epr": {
+        "default": "national penalties; registration is a market-access condition"
+      },
+      "env-reach-substances": {
+        "default": "national penalties up to a market ban"
+      },
+      "legal-consumer-terms": {
+        "DE": "competitor warnings (Abmahnung) + injunctions",
+        "UK": "CMA: £300k or 10% of turnover",
+        "FR": "administrative fine up to €75,000 (legal persons)",
+        "IT": "AGCM: €5,000 to €10,000,000; clauses void",
+        "ES": "consumer-law sanctions + void clauses",
+        "default": "national enforcement + void clauses"
+      },
+      "legal-commercial-contracts": {
+        "DE": "unenforceable clauses; litigation risk",
+        "default": "unenforceable clauses; dispute exposure"
+      }
+    },
+    "hero": {
+      "kicker": "Area {{n}} of {{total}}",
+      "prev": "Previous area",
+      "next": "Next area",
+      "goTo": "Area {{n}}: {{title}}",
+      "region": "Compliance areas at a glance"
+    }
+  },
+  "resources": {
+    "meta": {
+      "title": "Resources · CompliHub360"
+    },
+    "eyebrow": "Resources",
+    "title": {
+      "pre": "What we can already ",
+      "gold": "show",
+      "post": " you."
+    },
+    "lead": "Not a blog. These are the parts of the platform you can read without talking to anyone — the same entries our engine checks against, with the statute behind each one.",
+    "entries": {
+      "markets": {
+        "title": "Markets",
+        "meta": "{{markets}} markets · every duty with its legal basis",
+        "desc": "Per country: which duties we hold a source for, the national statute behind each, the filing cadence, and a link to the EU text where one exists.",
+        "cta": "Open the markets"
+      },
+      "compliance": {
+        "title": "Compliance areas",
+        "meta": "{{domains}} areas",
+        "desc": "What each area covers, which markets it applies in, and when it starts to matter for a business like yours.",
+        "cta": "Open the areas"
+      },
+      "howItWorks": {
+        "title": "How it works",
+        "meta": "{{stages}} stages, end to end",
+        "desc": "From a question in your own words to a booked appointment — including what it costs you and what happens to your data.",
+        "cta": "Read the five stages"
+      }
+    },
+    "gap": {
+      "kicker": "What is not here yet",
+      "title": "Guides, tutorials and a glossary.",
+      "body": "We would rather point you at verified entries than publish articles we have not written. Nothing on this page is a preview of something that does not exist — when we have guides worth reading, they will appear here."
+    },
+    "cta": {
+      "title": "Or start with your own situation.",
+      "lead": "A few questions, about two minutes, no account needed."
+    }
+  },
+  "aiGov": {
+    "trustCenter": "CompliHub360 Trust Center",
+    "dimTitle": "The 6 Dimensions of AI Governance",
+    "dimEthicsTitle": "Ethical Guidelines",
+    "dimEthicsDesc": "Our AI features respect human autonomy and are designed to augment professionals, not replace them.",
+    "dimTranspTitle": "Transparency & Explainability",
+    "dimTranspDesc": "Users deserve to know when they are interacting with AI. Every AI-generated output on CompliHub360 is clearly marked, and its data sources are traceable.",
+    "dimOrgTitle": "Organizational Accountability",
+    "dimOrgDesc": "Clear governance pipelines dictate who can deploy, access, and audit AI features. We maintain comprehensive audit logs for all AI interactions.",
+    "dimTechTitle": "Technical Robustness",
+    "dimTechDesc": "Our infrastructure is built for resilience: if an AI step fails, the workflow falls back to a deterministic process. Dedicated Privacy Gates sanitize every input before it reaches any LLM.",
+    "dimRegTitle": "Regulatory Compliance",
+    "dimRegDesc": "Built for the EU AI Act and ISO 42001. We map global standards directly into our Code, prioritizing strict EU and UK privacy rules.",
+    "dimRiskTitle": "Risk Management",
+    "dimRiskDesc": "Continuous risk assessment of AI models. We classify features by risk tiers (e.g., EU AI Act High-Risk vs. Minimal-Risk) and apply proportional security controls.",
+    "featTitle": "Active AI Features on CompliHub360",
+    "featDesc": "How we leverage AI today, wrapped in our strict governance framework.",
+    "featPrivacyTitle": "Privacy Redaction Pipeline",
+    "featPrivacyDesc": "Before any business context reaches an AI model, fixed pattern rules mask email addresses, phone numbers and other identifiers. They don’t catch every name, so please leave personal details out of free text.",
+    "featIntentTitle": "Intent Analysis Engine",
+    "featIntentDesc": "Transforms unstructured client input into a structured risk profile. The AI is restricted to analyzing compliance context and cannot make binding legal decisions on its own.",
+    "featGateTitle": "Triple AI Gate Validator",
+    "featGateDesc": "Every AI action must pass three checks: Data Sanitization, Explicit Consent, and Domain Restriction. If any check fails, the workflow gracefully falls back to a deterministic, non-AI process.",
+    "behaviour": {
+      "kicker": "How our AI behaves",
+      "title": "Professional first. Human always.",
+      "lead": "Governance describes the rules we hold ourselves to. This is what they mean once you actually use the product.",
+      "items": [
+        "It says that it is AI. It never presents itself as a lawyer, accountant or customs specialist.",
+        "It explains in plain language — and names the technical term, so you learn it.",
+        "When the legal position is clear, it says so and explains why.",
+        "When it is uncertain, it says that too instead of guessing, and points you to qualified confirmation.",
+        "It never uses fear or urgency to move you towards a booking, and never invents an obligation.",
+        "It hands over to a person the moment professional judgment matters."
+      ],
+      "principle": "Technology should be the shortest path to the right human — not a barrier between them."
+    },
+    "hero": {
+      "titlePre": "AI that says ",
+      "titleGold": "what it is",
+      "titlePost": ".",
+      "lead": "We bind AI strictly to regulation, ethics and transparency. This page sets out the rules we hold ourselves to — and what they mean once you actually use the product.",
+      "facts": {
+        "dimensions": {
+          "label": "Dimensions of governance",
+          "note": "from ethics to risk management"
+        },
+        "gates": {
+          "label": "Gates before every AI action",
+          "note": "sanitization, consent, domain"
+        },
+        "pii": {
+          "label": "PII in the model",
+          "note": "redacted locally before anything leaves"
+        }
+      }
+    },
+    "dimEyebrow": "Governance",
+    "dimCounter": "Dimension {{num}} of {{total}}",
+    "featEyebrow": "In use",
+    "ctaBody": "The same rules, the same AI: the assessment narrows down what applies to you in about two minutes — every statement with its source."
+  },
+  "header": {
+    "nav": {
+      "howItWorks": "How it works",
+      "pricing": "Pricing",
+      "trust": "Trust & Security",
+      "complianceAreas": "Compliance Areas",
+      "markets": "Markets",
+      "solutions": "About you",
+      "areasPanelTitle": "Choose a compliance area",
+      "allAreas": "All compliance areas",
+      "areasAsideBody": "Every area lists the duties it carries, the statute behind each one, and what it costs to get wrong.",
+      "marketsPanelTitle": "Choose a market",
+      "allMarkets": "All markets",
+      "marketsAsideBody": "Every market lists what falls due there and how often, which areas weigh heaviest, and where we hold no local source yet.",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "back": "Back",
+      "menuLabel": "Main navigation",
+      "areasCount": "{{count}} areas",
+      "marketsCount": "{{count}} markets",
+      "marketFact": "{{duties}} in {{areas}}"
+    },
+    "login": "Log in",
+    "language": "Language"
+  },
+  "account": {
+    "fallbackName": "My account",
+    "role": {
+      "user": "Company",
+      "partner": "Provider",
+      "admin": "Administration"
+    }
+  },
+  "howItWorks": {
+    "meta": {
+      "title": "How it works · CompliHub360"
+    },
+    "eyebrow": "How CompliHub360 works",
+    "title": {
+      "pre": "A clearer path from your first question to ",
+      "gold": "real action",
+      "post": "."
+    },
+    "lead": "Use the complete journey or only the support you need. You remain in control of what happens next.",
+    "example": {
+      "badge": "Example",
+      "label": "Example: one question on its way to action",
+      "steps": [
+        {
+          "kicker": "Your question",
+          "body": "“What applies to our online shop in Austria?”"
+        },
+        {
+          "kicker": "Assess",
+          "body": "Your Risk Map: six obligations, each with a source and a priority."
+        },
+        {
+          "kicker": "Decide",
+          "body": "You handle four yourself; for two, you bring in support."
+        },
+        {
+          "kicker": "Match",
+          "body": "Three suitable providers, anonymous, sorted by fit."
+        },
+        {
+          "kicker": "Act",
+          "body": "Appointment chosen. You see beforehand what will be shared."
+        }
+      ]
+    },
+    "stages": [
+      {
+        "kicker": "Ask",
+        "title": "Ask in your own words.",
+        "body": "Describe your situation the way you would explain it to a colleague. Direct answers to freely worded questions are not available in the beta yet; the example shows where this is heading. Until then, your question leads to the right area and into the assessment. No account, no sales call, no obligation to continue.",
+        "short": "Ask a question in your own words. In the beta, it leads to the right area and into the assessment, not yet to a direct answer. No account is required."
+      },
+      {
+        "kicker": "Assess",
+        "title": "See what actually applies to you.",
+        "body": "Tell us about your markets, your business model and the areas you need support in. Your Risk Map then shows the obligations that apply to your business, each with its priority and, where available, its official source and deadline. They come from our compliance engine, not from a chatbot.",
+        "short": "Tell us about your markets, business model, and areas of support. We organize the results in your Risk Map."
+      },
+      {
+        "kicker": "Decide",
+        "title": "Decide what needs outside help.",
+        "body": "See your priorities, deadlines and sources, and which matters you may handle internally or with professional support. If it turns out you already have everything covered, we say so — there is nothing for us to sell you in that case.",
+        "short": "See your priorities, deadlines, sources, and which matters you may handle internally or with professional support."
+      },
+      {
+        "kicker": "Match",
+        "title": "Compare by fit first.",
+        "body": "With a free account you see your best provider matches without their identities: areas and markets covered, verified proofs, response time and price range. You judge the fit before you see a name — a familiar name is not evidence of the right fit. Ranking is never for sale.",
+        "short": "Compare your best anonymous provider matches based on genuine fit."
+      },
+      {
+        "kicker": "Act",
+        "title": "Book a consultation.",
+        "body": "Choose a provider and pick a time in their calendar. Before you book, you see exactly what will be shared. The provider’s identity is revealed at booking, and only the information needed to process your request is shared. Afterwards you can rate the appointment, and your obligations stay in your Risk Map with their deadlines.",
+        "short": "Choose and book a consultation. The provider’s identity is revealed, and only the information needed to process your request is shared."
+      }
+    ],
+    "demos": {
+      "ask": {
+        "question": "Do I need to register for EPR in France?",
+        "cta": "Ask",
+        "answers": [
+          {
+            "text": "Yes — as the first distributor of packaging you fall under the registration duty.",
+            "chip": "Art. L541-10 C. env."
+          },
+          {
+            "text": "Reporting runs through an approved compliance scheme.",
+            "chip": "ADEME register"
+          },
+          {
+            "text": "For very small volumes a simplified flat fee exists, which…",
+            "chip": ""
+          }
+        ],
+        "example": "Example"
+      },
+      "map": {
+        "stats": [
+          {
+            "value": "8",
+            "label": "Identified obligations"
+          },
+          {
+            "value": "4",
+            "label": "Due within 30 days"
+          }
+        ],
+        "rows": [
+          {
+            "level": "immediate",
+            "title": "OSS quarterly return",
+            "meta": "DE · NL · Due 30 Apr"
+          },
+          {
+            "level": "medium",
+            "title": "DPIA for tracking pixels",
+            "meta": "EU-wide · No fixed date"
+          },
+          {
+            "level": "high",
+            "title": "Cookie banner + consent records",
+            "meta": "EU-wide · Ongoing"
+          }
+        ]
+      },
+      "decide": {
+        "selfTitle": "May handle internally",
+        "proTitle": "Professional support",
+        "self": [
+          "Update the cookie banner",
+          "Extend the FR imprint"
+        ],
+        "pro": [
+          "OSS registration + returns",
+          "EPR representation France"
+        ],
+        "notePre": "Everything covered?",
+        "notePost": "Then that is exactly what we tell you — there is nothing to sell."
+      },
+      "match": {
+        "rows": [
+          {
+            "meta": "Replies in ~24 h · Verified"
+          },
+          {
+            "meta": "Replies in ~21 h · Verified"
+          }
+        ],
+        "note": "Identity becomes visible only at booking. Ranking is never for sale."
+      },
+      "book": {
+        "title": "Pick a slot · Week 19",
+        "slots": [
+          "Tue 09:00",
+          "Tue 14:30",
+          "Wed 10:00",
+          "Thu 11:30"
+        ],
+        "points": [
+          "Before you book, you see what will be shared — only what your request needs.",
+          "Obligations stay on your map with their deadlines."
+        ]
+      }
+    },
+    "cost": {
+      "kicker": "What this costs you",
+      "title": "Free to find and book a provider.",
+      "body": "The assessment, your Risk Map, the matching and booking are free for you. Providers pay us when a booking actually happens. That is also why the ranking is not for sale: a paid position would make the match worthless to both sides. Only the AI assistant in your workspace has an optional paid plan for more questions per day."
+    },
+    "privacy": {
+      "kicker": "What happens to your data",
+      "title": "Your data stays yours.",
+      "body": "You stay anonymous until you decide to create an account — the assessment needs no name, company or email address. A provider sees your details only after you book, and only the information needed to process your request is shared."
+    },
+    "closing": {
+      "eyebrow": "No fine print",
+      "title": "Two things you should still know."
+    },
+    "cta": {
+      "title": "Start wherever makes sense.",
+      "lead": "A few questions, about two minutes, no account needed."
+    },
+    "seeAll": "See how each step works",
+    "ctaAsk": "Ask a Question",
+    "ctaAssess": "Assess My Needs"
+  },
+  "markets": {
+    "meta": {
+      "index": "Markets · CompliHub360",
+      "country": "{{country}} · CompliHub360"
+    },
+    "index": {
+      "eyebrow": "Markets",
+      "title": {
+        "pre": "What applies, ",
+        "gold": "market",
+        "post": " by market."
+      },
+      "lead": "Every market we hold obligations for, with the statute behind each one. Not a summary of the law — the entries our engine matches against.",
+      "obligations_one": "{{count}} obligation",
+      "obligations_other": "{{count}} obligations",
+      "areas": "{{count}} of {{total}} areas",
+      "enforcement": "Enforcement {{value}}/10",
+      "kpi": {
+        "markets": "Markets",
+        "marketsNote": "the EU core plus the UK, USA and Türkiye",
+        "duties": "Duties with a legal basis",
+        "dutiesNote": "each checked against the engine",
+        "enforcement": "Enforcement on average",
+        "enforcementNote": "{{market}} leads with {{value}} of 10",
+        "ofTen": "/ 10"
+      },
+      "cardSub_one": "{{count}} duty with a national legal basis, own sources in {{areas}} of {{total}} areas.",
+      "cardSub_other": "{{count}} duties with a national legal basis, own sources in {{areas}} of {{total}} areas.",
+      "openMarket": "Open the market"
+    },
+    "country": {
+      "eyebrow": "Market",
+      "title": "Operating in {{country}}.",
+      "weightsTitle": "What weighs heaviest here",
+      "weightsLead": "{{top}} weighs heaviest here — {{topWeight}} out of 10, against {{second}} at {{secondWeight}}. Each area leads to its own page; that is where what a single duty requires is set out.",
+      "obligationsTitle": "Obligations we hold a source for",
+      "obligationsLead": "Each entry names the statute it comes from. Where the duty rests on EU law, the official text is one click away.",
+      "sourceLabel": "Source",
+      "dueLabel": "Cadence",
+      "leadTime_one": "{{days}} day lead time",
+      "leadTime_other": "{{days}} days lead time",
+      "backToMarkets": "All markets",
+      "notFound": "We do not hold a market profile for this code yet.",
+      "profileTitle": "Market profile",
+      "outOfTen": "out of 10 · enforcement intensity",
+      "ownSources": "Own sources",
+      "ofAreas": "{{count}} / {{total}} areas",
+      "ofAreasShort": "{{count}} of {{total}}",
+      "startAssessment": "Start the assessment for {{market}}",
+      "sourcePromise": "Every duty here names its national legal basis. Where we hold none, the EU instrument stands — and it says so.",
+      "weightsLeadTied": "{{count}} areas weigh equally heavily here ({{weight}} out of 10). Each one leads to its own page.",
+      "calendarTitle": "What comes together here, and how often",
+      "leadDays_one": "{{count}} day lead time",
+      "leadDays_other": "{{count}} days lead time",
+      "exposureNote": "Highest single penalty in this market: {{max}} on {{duty}}. The stated upper bounds add up to {{total}} — a ceiling if everything went wrong at once, not a forecast.",
+      "ctaBody": "The assessment narrows this market to your business, your product and your areas — in about two minutes.",
+      "allAreas": "All areas",
+      "facts": {
+        "duties": "Duties in this market",
+        "dutiesNote": "each with a national source",
+        "areas": "areas with their own source",
+        "areasNote": "the rest runs on EU law",
+        "exposure": "Maximum exposure",
+        "exposureNote": "sum of the stated caps, not a forecast",
+        "lead": "to the next deadline"
+      },
+      "weightsFoot": "Own sources in {{covered}} of {{total}} areas — the rest applies directly through EU law.",
+      "cadenceGroup": "{{cadence}} · {{count}}",
+      "cadenceHot": "Highest cadence load",
+      "relatedAreasTitle": "The areas that carry this market",
+      "relatedAreasLead": "This is where this market's national duties live — the areas with the most own sources first. What a single duty requires is set out on its area page.",
+      "relatedAreasFact_one": "{{count}} duty in this market",
+      "relatedAreasFact_other": "{{count}} duties in this market",
+      "weightsFootCovered": "Own sources in {{covered}} of {{total}} areas — EU Regulations apply directly and do not count as missing.",
+      "weightsFootPending": "For {{list}} a national text exists that we do not carry yet — the named EU instrument stands in.",
+      "weightsFootNone": "For {{list}} we hold no named source yet.",
+      "exposureCaveat": "A caveat on those figures: {{what}}.",
+      "exposureConverted_one": "{{count}} of them is converted from another currency",
+      "exposureConverted_other": "{{count}} of them are converted from another currency",
+      "exposureUnbacked_one": "{{count}} of {{total}} duties carries no amount stated in law",
+      "exposureUnbacked_other": "{{count}} of {{total}} duties carry no amount stated in law",
+      "exposureAnd": ", and ",
+      "lead": "{{duties}} across {{areas}}, with a national legal basis. This page shows what comes together here and when — what a single duty requires is set out in its area.",
+      "calendarLead": "{{duties}} from {{areas}} in one view — by cadence, not by area. Nobody plans a market area by area; they plan it against a calendar."
+    },
+    "cta": {
+      "title": "See which of these apply to you.",
+      "lead": "The assessment narrows this list down to your operation — your markets, your model."
+    },
+    "countries": {
+      "DE": "Germany",
+      "ES": "Spain",
+      "FR": "France",
+      "IT": "Italy",
+      "NL": "Netherlands",
+      "TR": "Türkiye",
+      "UK": "United Kingdom",
+      "US": "United States"
+    },
+    "cadence": {
+      "Annual": "Annual",
+      "Monthly": "Monthly",
+      "One-off": "One-off",
+      "Ongoing": "Ongoing",
+      "Quarterly": "Quarterly"
+    },
+    "obligations": {
+      "corp-registration": "Commercial Register",
+      "data-hosting": "Data Localization",
+      "data-privacy": "Data Privacy Policy",
+      "legal-commercial-contracts": "Commercial Contract Review",
+      "legal-consumer-terms": "Consumer Terms & Cancellation Rights",
+      "log-customs-classification": "Customs Classification (HS Codes)",
+      "log-eori": "EORI Registration",
+      "log-intrastat": "Intrastat Declarations",
+      "mktg-consent": "Marketing Consent (Opt-in)",
+      "mktg-health-claims": "Health & Medical Claims",
+      "monitor-kyb": "Verifying the businesses you work with (Know Your Business)",
+      "prod-epr": "Extended Producer Responsibility (EPR)",
+      "prod-epr-system-participation": "System participation contract for packaging",
+      "prod-epr-volume-reporting": "Packaging volume reporting",
+      "prod-epr-authorized-representative": "Authorized representative for packaging EPR",
+      "prod-packaging-conformity": "Packaging Conformity (PPWR)",
+      "prod-packaging-empty-space": "Empty Space Ratio (PPWR)",
+      "prod-packaging-sales-empty-space": "Empty Space in Sales Packaging (PPWR)",
+      "prod-packaging-format-bans": "Banned Single-Use Formats (PPWR)",
+      "prod-packaging-recyclability": "Design for Recycling (PPWR)",
+      "prod-packaging-recycled-content": "Recycled Content in Plastic Packaging (PPWR)",
+      "prod-packaging-reuse-targets": "Reusable Transport Packaging (PPWR)",
+      "prod-safety": "Product Safety & Labeling",
+      "tax-corporate": "Corporate Income Tax",
+      "tax-vat-registration": "VAT Registration & Filing",
+      "env-weee-registration": "WEEE Producer Registration",
+      "env-batteries-epr": "Batteries — Producer Responsibility",
+      "env-reach-substances": "REACH — Substances in Articles",
+      "monitor-trader-traceability": "Verify traders on your marketplace"
+    },
+    "obligationDesc": {
+      "corp-registration": "Mandatory filing in the local commercial register.",
+      "data-hosting": "Requirements to store data within specific geographic boundaries.",
+      "data-privacy": "Required consumer notices regarding data collection and processing.",
+      "legal-commercial-contracts": "Supplier, distribution and platform agreements aligned with local commercial law.",
+      "legal-consumer-terms": "Mandatory T&C contents, withdrawal rights and information duties for consumer sales.",
+      "log-customs-classification": "Correct tariff classification and origin declarations for imported goods.",
+      "log-eori": "Economic Operators Registration and Identification number required for customs declarations.",
+      "log-intrastat": "Statistical reporting of intra-EU goods movements above national thresholds.",
+      "mktg-consent": "Rules regarding user consent for email, SMS, and other direct marketing.",
+      "mktg-health-claims": "Strict regulations surrounding advertising claims for health products.",
+      "monitor-kyb": "Ongoing verification of business partners and beneficial owners.",
+      "prod-epr": "Packaging and product lifecycle compliance obligations.",
+      "prod-epr-system-participation": "Conclude a contract with a system operator where the packaging is subject to system participation.",
+      "prod-epr-volume-reporting": "Report packaging volumes to the system operator and in the LUCID register, for packaging subject to system participation.",
+      "prod-epr-authorized-representative": "Where required, appoint an authorized representative for packaging EPR, for example when selling directly to end users in Germany without an establishment in Germany. The producer registers itself and names the representative in LUCID.",
+      "prod-packaging-conformity": "EU declaration of conformity, technical documentation and substance limits for every packaging format placed on the EU market — shipping cartons, filler and tape included.",
+      "prod-packaging-empty-space": "Grouped, transport and e-commerce packaging may not exceed a 50% empty space ratio. Filler counts as empty volume — air cushions, paper, chips and foam all count against the cap, so oversized cartons cannot be padded into compliance.",
+      "prod-packaging-sales-empty-space": "Whoever fills sales packaging keeps empty space to the minimum the packaging needs to do its job, product protection included. Filler such as paper, air cushions or foam counts as empty space. This is separate from the 50% cap for grouped, transport and e-commerce packaging.",
+      "prod-packaging-format-bans": "Annex V bans specific single-use formats outright: very lightweight plastic carrier bags, plastic grouped packaging, plastic packaging for fresh produce under 1.5 kg, HORECA single portions and hotel toiletries. Member states may grant hygiene exemptions.",
+      "prod-packaging-recyclability": "Packaging must reach recyclability grade A–C against the Annex II criteria; below grade C it may no longer be placed on the market. The threshold tightens to grade A or B in 2038.",
+      "prod-packaging-recycled-content": "Minimum post-consumer recyclate per plastic packaging type: 30% for contact-sensitive PET and single-use beverage bottles, 10% for other contact-sensitive plastics, 35% for all other plastic packaging. Post-industrial recyclate does not count.",
+      "prod-packaging-reuse-targets": "40% of transport packaging (pallets, crates, pallet wrap, straps) must run inside a reuse system, 10% for grouped packaging. Cardboard boxes are exempt, which leaves ordinary parcel shipping outside the target — this bites on pallets and B2B transport, not on the mailer.",
+      "prod-safety": "Consumer safety standards and mandatory labeling requirements.",
+      "tax-corporate": "Standard corporate tax obligations for established entities.",
+      "tax-vat-registration": "Requirements for registering and filing Value Added Tax based on sales thresholds.",
+      "env-weee-registration": "Registration in the national register for electrical and electronic equipment before placing devices on the market, plus reporting and take-back duties at end of life.",
+      "env-batteries-epr": "Producer registration and extended producer responsibility for batteries, including devices with built-in cells. Separate from packaging EPR and from WEEE.",
+      "env-reach-substances": "Duties for substances in goods placed on the EU market: registration or notification where thresholds are met, and the information duty towards recipients for substances of very high concern.",
+      "monitor-trader-traceability": "Online platforms that let consumers conclude distance contracts with traders must collect and check trader information before a trader can offer products or services there."
+    },
+    "regions": {
+      "eyebrow": "Regions",
+      "title": "Where we stand — and where it goes next",
+      "lead": "Every entry names the law it comes from: national where we carry it, EU-level where that is the law.",
+      "note": "{{markets}} markets today: {{marketList}}. Where we don’t carry a national text yet, the market page says so.",
+      "items": {
+        "eu": {
+          "name": "European Union",
+          "focus": [
+            "GDPR",
+            "EPR & Packaging (PPWR)",
+            "EU-wide VAT",
+            "Product Safety (GPSR)"
+          ]
+        },
+        "uk": {
+          "name": "United Kingdom",
+          "focus": [
+            "UK GDPR",
+            "HMRC VAT",
+            "Packaging EPR (PackUK)",
+            "Product Safety"
+          ]
+        },
+        "us": {
+          "name": "United States",
+          "focus": [
+            "State Sales Tax",
+            "CCPA/CPRA & State Privacy",
+            "FTC Advertising Rules",
+            "Customs Classification"
+          ]
+        },
+        "tr": {
+          "name": "Türkiye",
+          "focus": [
+            "KDV (VAT)",
+            "KVKK Privacy",
+            "E-commerce Consent (ETK)",
+            "Customs & EORI"
+          ]
+        }
+      },
+      "scope": {
+        "eu": "Germany · France · Italy · Spain · Netherlands + EU law",
+        "uk": "National law",
+        "us": "Federal + CA, TX, NY, FL",
+        "tr": "National law"
+      }
+    },
+    "obligationsByMarket": {
+      "prod-epr": {
+        "DE": "Registration in the LUCID packaging register",
+        "US": "Packaging programs in individual US states"
+      },
+      "tax-vat-registration": {
+        "US": "US Sales Tax (state level)"
+      },
+      "corp-registration": {
+        "formation": "Set up your company"
+      }
+    }
+  },
+  "pricing": {
+    "meta": {
+      "title": "Pricing · CompliHub360"
+    },
+    "eyebrow": "Pricing",
+    "title": {
+      "pre": "It costs you ",
+      "gold": "nothing",
+      "post": "."
+    },
+    "lead": "The assessment, the Risk Map and the matching are free. We are paid by the specialists, and only when a booking actually happens.",
+    "free": {
+      "kicker": "What is free",
+      "title": "Everything up to the booking.",
+      "items": [
+        {
+          "title": "The assessment",
+          "desc": "A few questions about your business, your markets and the areas you need support in. No account, no sales call, no obligation to continue.",
+          "price": "€0 · about 2 minutes"
+        },
+        {
+          "title": "Your Risk Map",
+          "desc": "The duties that apply to your operation, each with its legal basis and its deadline. A free account opens the full map.",
+          "price": "€0 · with legal bases"
+        },
+        {
+          "title": "The comparison",
+          "desc": "Coverage, verified qualifications, response time and fit to your markets — side by side, before any identity is revealed.",
+          "price": "€0 · compare anonymously"
+        }
+      ]
+    },
+    "who": {
+      "kicker": "Who pays",
+      "title": "The specialists, on booking.",
+      "body": "A specialist is charged when a confirmed appointment comes out of a match — not for being listed, not per click, not for a profile view. At no point is anything charged to you."
+    },
+    "ranking": {
+      "kicker": "What money cannot buy",
+      "title": "The ranking.",
+      "body": "Placement is never for sale. A paid position would make the match worthless for both sides: you would meet whoever paid the most, and the specialist would meet someone whose case they cannot serve. Suitability is the only input."
+    },
+    "specialist": {
+      "kicker": "What the specialist costs",
+      "title": "Their fee — discussed before you commit.",
+      "body": "The advice itself is not free, and we will not pretend otherwise. Each Verified Provider sets their own fee; you discuss scope and price in the consultation, before you commit to anything."
+    },
+    "cta": {
+      "title": "Start where it makes sense for you.",
+      "lead": "A few questions, about two minutes, no account needed."
+    },
+    "vignette": {
+      "confirmed": "Appointment confirmed",
+      "yourCost": "Your cost",
+      "fee": "Placement fee",
+      "feePaidBy": "borne by the provider",
+      "match": "{{pct}}% match",
+      "noSlot": "No slot for sale",
+      "verified": "Verified Provider",
+      "rangeLabel": "Fee estimate",
+      "range": "€180–240",
+      "perHour": "/ hour",
+      "published": "published before first contact",
+      "billTitle": "The provider's bill",
+      "billListing": "Directory listing",
+      "billProfile": "Profile view",
+      "billClick": "Click on the profile",
+      "billBooked": "Confirmed appointment",
+      "billDue": "fee due",
+      "billFoot": "You are never charged at any point."
+    },
+    "faq": {
+      "eyebrow": "Common questions",
+      "title": "What visitors ask before they start.",
+      "items": [
+        {
+          "q": "Is the assessment really free?",
+          "a": "Yes — the assessment and the Risk Map cost nothing and need no account; comparing providers needs a free account. What costs money is the advice itself, paid directly to the provider at the estimate they publish up front."
+        },
+        {
+          "q": "Do I need an account?",
+          "a": "Not for the assessment or the comparison. A free account opens the full map — every duty with its legal basis and deadline."
+        },
+        {
+          "q": "What does CompliHub360 live on, then?",
+          "a": "On the specialists: one is charged when a confirmed appointment comes out of a match — not for being listed, not per click, not for a profile view."
+        },
+        {
+          "q": "Can a specialist buy a better position?",
+          "a": "No. Placement is never for sale — a paid position would make the match worthless for both sides. Fit is the only criterion."
+        },
+        {
+          "q": "What does the specialist's advice cost?",
+          "a": "The specialist sets the fee. You discuss scope and price in the consultation, before you commit to anything."
+        },
+        {
+          "q": "Does the specialist see my details before I book?",
+          "a": "No. You compare anonymously; only when you send a request does the chosen specialist receive your structured search profile."
+        }
+      ]
+    },
+    "receipt": {
+      "title": "Your booking",
+      "specialistFee": "The specialist's fee",
+      "note": "The fee is quantified before you commit — published before first contact, no intro call just to learn the price."
+    }
+  },
+  "about": {
+    "meta": {
+      "title": "About us · CompliHub360"
+    },
+    "eyebrow": "About us",
+    "title": {
+      "pre": "Always on your ",
+      "gold": "side",
+      "post": "."
+    },
+    "lead": "Compliance decisions are easier when you understand what actually applies to your business — and when the platform helping you has no reason to sell you something you do not need.",
+    "why": {
+      "kicker": "Why we exist",
+      "statement": "Businesses making important decisions deserve someone genuinely on their side.",
+      "body": "CompliHub360 was created after years of seeing the same problem: businesses had access to many providers, but no neutral place to understand their needs before entering a sales conversation. We exist to put clarity, knowledge and choice first."
+    },
+    "purpose": {
+      "title": "Purpose",
+      "body": "To empower businesses to make informed decisions with confidence, always putting their needs first."
+    },
+    "mission": {
+      "title": "Mission",
+      "body": "To empower businesses everywhere to understand and manage their compliance needs through reliable knowledge, intuitive technology and access to the right professionals — supporting them throughout their entire business journey."
+    },
+    "vision": {
+      "title": "Vision",
+      "body": "To become the place businesses around the world turn to first for compliance — creating a more transparent industry where knowledge empowers better decisions, quality drives competition, and businesses and professionals build meaningful, long-term relationships."
+    },
+    "behave": {
+      "kicker": "How we behave",
+      "items": [
+        "Knowledge before sales.",
+        "Ask before assuming.",
+        "Professional first. Human always.",
+        "We do not create needs. We identify them.",
+        "Same respect. Personalized depth.",
+        "Experience is how trust is delivered."
+      ]
+    },
+    "close": "The complexity belongs to us. The simplicity belongs to you.",
+    "cta": {
+      "title": "See what applies to your business.",
+      "lead": "The assessment is free, needs no account and takes about two minutes."
+    }
+  },
+  "a11y": {
+    "skipToContent": "Skip to content",
+    "close": "Close",
+    "dismissNotice": "Dismiss notice"
+  },
+  "seo": {
+    "home": {
+      "title": "CompliHub360 · Understand and act on compliance",
+      "description": "The rules for your markets on one Risk Map, with the source behind every obligation — and the way to vetted specialists. Free, no account."
+    },
+    "howItWorks": {
+      "title": "How it works · CompliHub360",
+      "description": "From a question to a Risk Map to the right professional. Five steps, no sales call, no obligation."
+    },
+    "compliance": {
+      "title": "Compliance areas · CompliHub360",
+      "description": "{{areas}} areas from tax and VAT through EPR to data privacy: what applies, how urgent it is and who helps you act on it."
+    },
+    "markets": {
+      "title": "Markets · CompliHub360",
+      "description": "{{markets}} markets and what they weigh most — {{marketList}}."
+    },
+    "pricing": {
+      "title": "Pricing · CompliHub360",
+      "description": "The assessment, the Risk Map and the matching cost you nothing. Specialists pay, and only once an appointment is confirmed."
+    },
+    "resources": {
+      "title": "Resources · CompliHub360",
+      "description": "Where to read on: markets and the rules that apply there, the {{areas}} compliance areas, and the path from a question to a professional."
+    },
+    "about": {
+      "title": "About us · CompliHub360",
+      "description": "Why CompliHub360 exists, what it stands for and how it behaves — knowledge before sales, ask before assuming."
+    },
+    "platform": {
+      "title": "The platform · CompliHub360",
+      "description": "How your business context becomes a structured Risk Map: the privacy gate, source-bound analysis and the matching behind it."
+    },
+    "solutions": {
+      "title": "By role · CompliHub360",
+      "description": "What CompliHub360 does for founders, operations teams and in-house counsel — from the first question to the obligation handled."
+    },
+    "aiGovernance": {
+      "title": "AI governance · CompliHub360",
+      "description": "The frame our AI works in and how it behaves: six governance dimensions and plain commitments about how it treats you."
+    },
+    "contact": {
+      "title": "Contact · CompliHub360",
+      "description": "Four routes, sorted by topic: the assessment, pricing, getting listed as a provider, privacy. A person replies, and each route states its deadline."
+    },
+    "providerApply": {
+      "title": "Become a provider · CompliHub360",
+      "description": "Apply to join the CompliHub360 provider network. Every application is reviewed by hand, applying is free, and you hear back within three working days."
+    },
+    "privacy": {
+      "title": "Privacy policy · CompliHub360",
+      "description": "How CompliHub360 processes personal data, on what legal basis, and the rights you have."
+    },
+    "terms": {
+      "title": "Beta agreement · CompliHub360",
+      "description": "What the closed beta of CompliHub360 is and what it is not: the beta agreement in full."
+    },
+    "imprint": {
+      "title": "Imprint · CompliHub360",
+      "description": "Provider identification and contact details for CompliHub360."
+    },
+    "cookies": {
+      "title": "Cookie policy · CompliHub360",
+      "description": "CompliHub360 sets no cookies. What the app keeps in your browser's local storage, why, and how to remove it."
+    },
+    "marketCountry": {
+      "title": "{{country}} · Markets · CompliHub360",
+      "description": "Which compliance obligations apply in {{country}}, how the areas are weighted there, and the legal source for each."
+    },
+    "complianceArea": {
+      "title": "{{area}} — Obligations & Sources | CompliHub360",
+      "description": "Every {{area}} duty with the statute behind it, penalty exposure and filing deadlines per market. Matched to verified specialists."
+    }
+  },
+  "partnerApply": {
+    "eyebrow": "Become a provider",
+    "titlePre": "Your path into the ",
+    "titleGold": "network",
+    "titlePost": " — step by step.",
+    "outlook": {
+      "review": {
+        "title": "Receipt and review",
+        "desc": "We review every application by hand: credentials, website, coverage. You get a confirmation of receipt, then a reasoned reply."
+      },
+      "access": {
+        "title": "Your invitation link",
+        "desc": "If your application moves forward, you receive an invitation link by email. With it you set up your account and reach your provider workspace."
+      },
+      "listing": {
+        "title": "Onboarding and listing",
+        "desc": "You complete your company profile and upload the documents we need. Verification begins once you submit them; after it, you are listed for matching requests."
+      }
+    },
+    "facts": {
+      "confirm": {
+        "value": "instant",
+        "label": "receipt confirmed"
+      },
+      "answer": {
+        "value": "3 workdays",
+        "label": "review feedback"
+      },
+      "fee": {
+        "value": "€0",
+        "label": "applying is free"
+      }
+    },
+    "formTitle": "Your application",
+    "formLead": "The minimum we need to start the review. Everything else we clarify in conversation.",
+    "firm": "Firm / company",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "emailPh": "you@firm.com",
+    "website": "Website (optional)",
+    "credentials": "License / qualification",
+    "credentialsPh": "e.g. tax advisor (DE), attorney, ISO auditor",
+    "areas": "Your areas",
+    "markets": "Your markets",
+    "message": "Message (optional)",
+    "messagePh": "Anything we should know up front?",
+    "privacy": "We use your details only to review your application.",
+    "submit": "Send application",
+    "questions": "Prefer to ask informally first?",
+    "questionsLink": "Contact for providers",
+    "sent": {
+      "title": "Your application has arrived.",
+      "body": "A confirmation is on its way to {{email}}. Our team reviews the information you shared and emails you within three business days. If your application moves forward, you receive an invitation link to complete your company profile and upload your documents.",
+      "progress": "in progress · feedback within 3 business days",
+      "home": "Back to the homepage"
+    }
+  },
+  "contact": {
+    "hero": {
+      "eyebrow": "Contact and support",
+      "titlePre": "Tell us ",
+      "titleGold": "what it is about",
+      "titlePost": ".",
+      "lead": "Choose your topic — then whoever reads your message knows at once what it is about. No address to look up.",
+      "facts": {
+        "ways": {
+          "value": "4 routes",
+          "note": "sorted by topic"
+        },
+        "day": {
+          "value": "1 business day",
+          "note": "for support and sales"
+        },
+        "human": {
+          "value": "No bot",
+          "note": "a person replies"
+        }
+      }
+    },
+    "lanes": {
+      "eyebrow": "Four routes",
+      "title": "Which route for which topic",
+      "lead": "Every route ends with people who can answer that specific thing. The address and the deadline are right there, so you never have to guess.",
+      "postal": "Postal address and phone:"
+    },
+    "lane": {
+      "support": {
+        "short": "Assessment",
+        "title": "Help with the assessment",
+        "desc": "A question is stuck, a result looks wrong, the account will not budge.",
+        "sla": "Reply the next business day"
+      },
+      "sales": {
+        "short": "Pricing",
+        "title": "Pricing and plans",
+        "desc": "For providers: which plan fits, what it costs, how invoicing works. For businesses, the platform stays free.",
+        "sla": "Reply the next business day"
+      },
+      "partner": {
+        "short": "Providers",
+        "title": "Getting listed as a provider",
+        "desc": "A law firm, tax advisor or consultancy that wants to join the network.",
+        "sla": "Response within 3 business days"
+      },
+      "privacy": {
+        "short": "Privacy",
+        "title": "Privacy and security",
+        "desc": "Access, erasure, data processing agreements, or reporting a vulnerability.",
+        "sla": "Deadline under Art. 12 GDPR"
+      }
+    },
+    "form": {
+      "eyebrow": "Message",
+      "title": "Write to us",
+      "lead": "One form for all four routes. Your selection lets us file the message correctly right away.",
+      "lane": "Your topic",
+      "name": "Name",
+      "namePlaceholder": "Your name",
+      "email": "Email",
+      "emailPlaceholder": "name@company.com",
+      "message": "What is it about?",
+      "messagePlaceholder": "The more specific, the faster the answer.",
+      "messageHelper": "Market, product and what you expected instead — that saves a round trip.",
+      "privacy": "We use what you write to answer you, nothing else. No newsletter unless you ask for one.",
+      "submit": "Send message",
+      "direct": "Prefer to email us directly?"
+    },
+    "faster": {
+      "eyebrow": "Possibly faster",
+      "title": "Three routes without waiting",
+      "assessment": {
+        "title": "The assessment often answers it sooner",
+        "desc": "Four to five questions and you see which duties your case triggers — no waiting for a reply.",
+        "cta": "Start the assessment"
+      },
+      "faq": {
+        "title": "The common questions are below",
+        "desc": "Who answers, what happens to your details, how providers are vetted.",
+        "cta": "Go to the questions"
+      },
+      "security": {
+        "title": "Found a security issue?",
+        "desc": "The Trust Center names the route to our security team and the rules we hold ourselves to.",
+        "cta": "Trust Center"
+      }
+    },
+    "after": {
+      "eyebrow": "After you send",
+      "ack": {
+        "title": "Receipt confirmation",
+        "when": "immediately"
+      },
+      "sort": {
+        "title": "A person sorts it",
+        "when": "same business day"
+      },
+      "answer": {
+        "title": "Substantive reply",
+        "when": "next business day"
+      },
+      "note": "If it takes longer, you get an interim note — no silent waiting."
+    },
+    "faq": {
+      "eyebrow": "Common questions",
+      "title": "Before you write",
+      "note": "Nothing here fits? The form above is the shortest way.",
+      "items": {
+        "human": {
+          "q": "Does a person answer, or a bot?",
+          "a": "A person. The receipt confirmation is automatic, nothing after it is. Our AI works inside the assessment, not in the inbox."
+        },
+        "legal": {
+          "q": "Do I get legal advice here?",
+          "a": "No. We are not a law firm and not a tax practice. We map what applies to your case and connect you to vetted professionals — only they may advise you bindingly."
+        },
+        "data": {
+          "q": "What happens to my details?",
+          "a": "We process them to answer your enquiry and for nothing beyond that. No newsletter unless you ask, no passing them on for advertising. The specifics are in the privacy policy."
+        },
+        "provider": {
+          "q": "I am a provider — is this the right place?",
+          "a": "Yes, via the “Getting listed as a provider” route. We will come back with the documents we need for the review."
+        }
+      }
+    },
+    "placeholders": {
+      "address": "postal address",
+      "phone": "phone number",
+      "hours": "service hours"
+    },
+    "sent": {
+      "title": "Your message has arrived.",
+      "body": "A confirmation is on its way to {{email}}.",
+      "done": "done",
+      "again": "Write another message"
+    }
+  },
+  "contactSend": {
+    "sending": "Sending …",
+    "retry": "Send again",
+    "failedTitle": "Your message was not sent.",
+    "failedTitleApplication": "Your application was not sent.",
+    "failed": {
+      "unavailable": "Sending is not available right now. Your text stays here.",
+      "network": "The connection to our inbox failed. Your text stays here.",
+      "rateLimit": "Several messages came from your connection in a short time. Please wait 15 minutes. Your text stays here."
+    },
+    "direct": "Try again or write to us directly:",
+    "copy": "Copy",
+    "ackFailed": "The confirmation to {{email}} could not be delivered. Our reply goes to exactly this address. If it is wrong, please write to us again.",
+    "field": {
+      "name": "Please enter your name.",
+      "email": "Please check the email address.",
+      "message": "Please tell us briefly what it is about.",
+      "firm": "Please enter your firm.",
+      "credentials": "Please enter your license or qualification.",
+      "areas": "Please choose at least one area.",
+      "markets": "Please choose at least one market.",
+      "website": "Please check the website address.",
+      "first_name": "Please enter your first name, letters only."
+    }
+  },
+  "states": {
+    "riskMapLoading": {
+      "heading": "Creating your Risk Map",
+      "message": "We’re reviewing your answers and organizing the requirements that may apply."
+    },
+    "riskMapDelayed": {
+      "heading": "This is taking a little longer than expected",
+      "message": "Your answers are saved. You can wait here or return and try again."
+    },
+    "riskMapFailed": {
+      "heading": "We couldn’t create your Risk Map",
+      "message": "Please try again. If the problem continues, contact support."
+    },
+    "noRequirements": {
+      "heading": "No immediate requirements identified",
+      "message": "Based on the information provided, we did not identify an immediate requirement. This does not mean that no obligations apply. Review your answers or update your Risk Map when your business changes."
+    },
+    "moreInfoNeeded": {
+      "heading": "We need a little more information",
+      "message": "Answer the remaining questions so we can assess this area more accurately."
+    },
+    "noProviderMatch": {
+      "heading": "No verified provider is available for this request yet",
+      "message": "We do not currently have a verified provider covering this combination of market and service. You can request this market and choose to be notified when coverage becomes available."
+    },
+    "oneProviderMatch": {
+      "heading": "We found one provider that matches your current needs",
+      "message": "Review the provider’s expertise, coverage, expected price range, and availability before deciding whether to book a consultation."
+    },
+    "multipleProviderMatches": {
+      "heading": "Compare your best matches",
+      "message": "Review anonymous provider matches based on relevant expertise, coverage, service quality, availability, and fit."
+    },
+    "limitedCoverage": {
+      "heading": "Provider coverage is currently limited",
+      "message": "We found limited coverage for this market or service. You can review the available match or request additional coverage."
+    },
+    "providerResponseOverdue": {
+      "heading": "The provider has not responded yet",
+      "message": "The expected response time has passed. You can continue waiting or ask CompliHub360 to show you another match. Your information will not be shared with another provider unless you approve it."
+    },
+    "alternativeAvailable": {
+      "heading": "Another provider may be available",
+      "message": "Review the alternative match before deciding. We will not share your information unless you choose and book the provider."
+    },
+    "bookingProcessing": {
+      "heading": "Booking your consultation",
+      "message": "Please keep this page open while we confirm your request."
+    },
+    "bookingConfirmed": {
+      "heading": "Your consultation is booked",
+      "message": "The provider’s identity and full profile are now available. We have shared only the information shown in your booking confirmation."
+    },
+    "bookingFailed": {
+      "heading": "We couldn’t complete your booking",
+      "message": "No booking was created and your information was not shared. Please try again or contact support."
+    },
+    "marketUnavailable": {
+      "heading": "Coverage is not available for this market yet",
+      "message": "Request this market and choose whether you would like to receive an availability update."
+    },
+    "sessionExpired": {
+      "heading": "Your session has expired",
+      "message": "For your security, please sign in again to continue. Your saved information remains in your account."
+    },
+    "formErrorSummary": {
+      "heading": "Please review the highlighted information",
+      "message": "Some information is missing or needs to be corrected before you can continue."
+    },
+    "actions": {
+      "tryAgain": "Try Again",
+      "returnToAssessment": "Return to Assessment",
+      "contactSupport": "Contact Support",
+      "reviewMyAnswers": "Review My Answers",
+      "answerQuestions": "Answer Questions",
+      "doThisLater": "Do This Later",
+      "requestThisMarket": "Request This Market",
+      "returnToMyRiskMap": "Return to My Risk Map",
+      "reviewMatch": "Review Match",
+      "viewMyMatches": "View My Matches",
+      "reviewAvailableMatch": "Review Available Match",
+      "requestMoreCoverage": "Request More Coverage",
+      "keepWaiting": "Keep Waiting",
+      "seeAnotherMatch": "See Another Match",
+      "reviewAlternative": "Review Alternative",
+      "keepCurrentRequest": "Keep Current Request",
+      "viewProviderProfile": "View Provider Profile",
+      "viewBooking": "View Booking",
+      "exploreOtherMarkets": "Explore Other Markets",
+      "signIn": "Sign In"
+    },
+    "sharingReview": {
+      "heading": "Review what will be shared",
+      "body": "To process your consultation request, CompliHub360 will share the information listed below with the provider you selected. Your information will not be shared with other providers unless you make another selection and approve it.",
+      "confirmation": "I understand and want to continue with this booking.",
+      "confirmAndBook": "Confirm and Book",
+      "goBack": "Go Back"
+    },
+    "scope": {
+      "triedToAssess": "What we tried to assess",
+      "checked": "What we checked",
+      "markets": "Markets",
+      "areas": "Areas"
+    },
+    "technicalDetails": "Technical details",
+    "marketRequest": {
+      "notCovered": "Not covered yet",
+      "alsoNotCovered": "Also not covered yet",
+      "sent": "Request sent for {{markets}}",
+      "sentBody": "We count requests per market to decide where coverage comes next. We can’t promise a date.",
+      "notifyLabel": "Email me when {{market}} is covered",
+      "notifyHelp": "We’ll email you at {{email}}. Only for this market.",
+      "failed": "We couldn’t send your request. Please try again.",
+      "guestMessage": "Request this market. We count requests per market to decide where coverage comes next."
+    },
+    "marketPartial": {
+      "heading": "{{market}} was not checked",
+      "message": "We don’t cover {{market}} yet, so these obligations don’t include it.",
+      "notChecked": "Not checked",
+      "notIncluded": "Not covered yet · not included in this map"
+    },
+    "partner": {
+      "loadFailed": {
+        "requests": "Your requests couldn’t be loaded",
+        "appointments": "Your appointments couldn’t be loaded",
+        "invoices": "Your invoices couldn’t be loaded",
+        "currentPeriod": "This month’s billing couldn’t be loaded",
+        "plan": "Your plan couldn’t be loaded",
+        "performance": "Your performance data couldn’t be loaded",
+        "notifications": "Your notifications couldn’t be loaded",
+        "coverage": "Your coverage couldn’t be loaded",
+        "message": "Nothing in your account has changed. We just can’t show it right now. Please try again. If this keeps happening, contact support.",
+        "overview": "Your overview couldn’t be loaded"
+      },
+      "empty": {
+        "appointments": "No appointments yet",
+        "requests": "No requests yet",
+        "howBookingWorks": "An appointment is created when a business selects you in the results and books one of your available times. For that to be possible:",
+        "closing": "How often you’re booked depends on demand in your areas. Your plan doesn’t change that.",
+        "invoicesHeading": "No invoices yet",
+        "invoicesMessage": "Your invoices appear here once a plan has been billed.",
+        "coverage": "No approved service yet",
+        "coverageClosing": "The matrix fills in once our review team has approved your first service for a country.",
+        "coverageHow": "Our review team is checking your documents. Once a service is approved, you appear for it in the results and can be booked.",
+        "coverageAction": "Go to verification"
+      },
+      "readiness": {
+        "verified": "Verification completed",
+        "verifiedSub": "Approved for {{areas}} in {{markets}}",
+        "verifying": "Verification in progress",
+        "verifyingSub": "Our review team is checking your documents.",
+        "plan": "Plan active",
+        "planSub": "{{plan}} · {{cycle}}",
+        "noPlan": "No plan yet",
+        "noPlanAction": "Choose a plan",
+        "payment": "Payment method on file",
+        "paymentSub": "{{method}}",
+        "noPayment": "No payment method yet",
+        "noPaymentSub": "Without one, you appear in the results but can’t be booked.",
+        "noPaymentAction": "Add payment method"
+      },
+      "performance": {
+        "requestsSoFar": "Requests so far",
+        "sinceApproval": "since approval on {{date}}",
+        "belowThreshold": "from 5 requests",
+        "thresholdNote": "A rate based on one or two requests says little about you. That’s why we show it from five requests."
+      },
+      "coverage": {
+        "heading": "Where you <accent>appear</accent>.",
+        "message": "As approved by our review team. To change it, submit the change under Services. It applies after review.",
+        "approved": "approved",
+        "underReview": "under review",
+        "notRequested": "not requested",
+        "languages": "Languages",
+        "responseTime": "Response time",
+        "hours": "{{hours}} hours to confirm",
+        "submitChange": "Submit a change",
+        "matrixTitle": "Approved services",
+        "services_one": "{{count}} service",
+        "services_other": "{{count}} services",
+        "countries_one": "{{count}} country",
+        "countries_other": "{{count}} countries",
+        "service": "Service",
+        "matrixHint": "Matching reads this matrix too. A dash marks a service that is currently not approved in that country.",
+        "matchingTitle": "For matching",
+        "matchingSub": "Shown to companies in the results",
+        "availability": "Availability",
+        "available": "Available",
+        "ooo": "Out of office"
+      },
+      "profileUnavailable": "Your saved profile can’t be reached right now. Saving works again once it has loaded."
+    }
+  },
+  "errorBoundary": {
+    "title": "This page couldn't be displayed.",
+    "body": "Something went wrong while building this page. Reloading may help. If it doesn't, the home page will get you back on track.",
+    "reload": "Reload",
+    "home": "Go to home page",
+    "details": "Technical detail"
+  },
+  "counts": {
+    "duties_one": "{{count}} duty",
+    "duties_other": "{{count}} duties",
+    "areasIn_one": "{{count}} area",
+    "areasIn_other": "{{count}} areas",
+    "areasFrom_one": "{{count}} area",
+    "areasFrom_other": "{{count}} areas"
+  },
+  "pageTitles": {
+    "search": "Search",
+    "wizard": "Assessment",
+    "results": "Risk Map",
+    "login": "Sign in",
+    "register": "Create your account",
+    "verifyEmail": "Confirm your email",
+    "resetPassword": "Set a new password",
+    "betaAgreement": "Beta agreement",
+    "providerApply": "Become a provider",
+    "providerOnboarding": "Provider onboarding",
+    "forProviders": "For providers",
+    "providerProfile": "Provider profile",
+    "bookAppointment": "Book an appointment",
+    "dashboard": "Dashboard",
+    "riskMaps": "Risk Maps",
+    "appointments": "Appointments",
+    "notifications": "Notifications",
+    "account": "Account",
+    "savedProviders": "Saved Providers",
+    "alerts": "Alerts",
+    "calendar": "Calendar",
+    "library": "Library",
+    "providerOverview": "Overview",
+    "providerPerformance": "Performance",
+    "providerCoverage": "Coverage",
+    "providerBilling": "Billing",
+    "providerPlan": "Plan",
+    "providerSettings": "Settings",
+    "providerApplication": "Application",
+    "providerVerification": "Verification"
+  }
+}

@@ -1,0 +1,1644 @@
+{
+  "shell": {
+    "groupPipeline": "Pipeline",
+    "groupBusiness": "Negocio",
+    "groupAccount": "Cuenta",
+    "navTermine": "Citas",
+    "navPerformance": "Rendimiento",
+    "navCoverage": "Cobertura",
+    "navBilling": "Facturación",
+    "navSettings": "Configuración",
+    "navNotifications": "Notificaciones",
+    "navHelp": "Ayuda y soporte",
+    "partnerBadge": "Proveedor",
+    "searchAria": "Buscar",
+    "availabilityAria": "Cambiar disponibilidad",
+    "outOfOffice": "En pausa",
+    "oooStartTitle": "¿Pausar nuevas solicitudes?",
+    "oooStartConsequence": "Mientras esté en pausa, no aparecerá en nuevos resultados y no se le podrá reservar. Su ranking se mantiene igual. Las citas existentes se mantienen. Puede reanudar en cualquier momento.",
+    "oooStartConfirm": "Pausar solicitudes",
+    "oooEndTitle": "¿Volver a estar disponible?",
+    "oooEndConsequence": "Vuelve a aparecer en nuevos resultados y se le puede reservar.",
+    "oooEndConfirm": "Reanudar",
+    "switchTo": "Ir a",
+    "navVerification": "Verificación",
+    "applicationBanner": {
+      "draft": "Su solicitud sigue siendo un borrador. Complete el expediente para que la revisión pueda empezar.",
+      "more_info_required": "El equipo de revisión ha pedido un justificante más. Su solicitud mantiene su lugar mientras lo sube.",
+      "submitted": "Su solicitud está con el equipo de revisión. Puede seguir cada decisión en el Verification Center.",
+      "cta": {
+        "application": "Al expediente",
+        "verification": "Verification Center"
+      }
+    },
+    "navSubscription": "Plan",
+    "signOut": "Cerrar sesión",
+    "oooFailed": "No se pudo guardar el cambio en este momento. Su estado no ha cambiado.",
+    "navOverview": "Resumen"
+  },
+  "bell": {
+    "aria": "Notificaciones",
+    "header": "Notificaciones",
+    "markAllRead": "Marcar todo como leído",
+    "loading": "Cargando…",
+    "empty": "Aún no hay notificaciones.",
+    "viewAll": "Ver todas las notificaciones"
+  },
+  "confirmDrawer": {
+    "eyebrow": "CONFIRMAR",
+    "fallbackTitle": "¿Está seguro?",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "typePrefix": "Escriba ",
+    "typeSuffix": " para confirmar:",
+    "keywordHint": "Escriba {{keyword}} arriba para continuar."
+  },
+  "changeEmail": {
+    "eyebrow": "CONFIGURACIÓN",
+    "title": "Cambiar el correo de contacto",
+    "done": "Hecho",
+    "cancel": "Cancelar",
+    "sendVerification": "Enviar verificación",
+    "sentPrefix": "Verificación enviada a ",
+    "sentSuffix": ". El cambio se aplica al hacer clic en el enlace — funciona una sola vez y caduca en 1 hora.",
+    "untilThenPrefix": "Hasta entonces, ",
+    "untilThenSuffix": " sigue siendo la dirección activa para solicitudes y facturas.",
+    "currentAddress": "Dirección actual",
+    "newAddress": "Nueva dirección",
+    "notePrefix": "Enviamos un enlace de confirmación a la ",
+    "noteNew": "nueva",
+    "noteSuffix": " dirección — nada cambia hasta que se haga clic. Después, el enrutamiento de solicitudes, los recordatorios y las facturas siguen la nueva dirección.",
+    "sameAddress": "Esta ya es su dirección de contacto.",
+    "sendFailed": {
+      "heading": "No pudimos enviar el enlace de verificación",
+      "message": "Su dirección de contacto no ha cambiado. Inténtelo de nuevo. Si el problema persiste, contacte con soporte."
+    }
+  },
+  "invoiceDetail": {
+    "eyebrow": "FACTURA",
+    "fallbackTitle": "Factura",
+    "pdfNote": "La descarga en PDF estará disponible a través del portal de facturación.",
+    "downloadPdf": "Descargar PDF",
+    "statusPaid": "pagada",
+    "statusFailed": "fallida",
+    "statusOpen": "abierta",
+    "statusVoid": "anulada",
+    "period": "Período {{period}}",
+    "issued": "Emitida",
+    "due": "Vence",
+    "paid": "Pagada",
+    "lineItems": "Conceptos",
+    "total": "Total",
+    "failedNote": "El pago no se ha completado. Puede pagar la factura o cambiar su método de pago en Facturación. Su perfil sigue visible; las reservas se pausan solo si la factura sigue abierta 7 días después del vencimiento.",
+    "pricingNote": "Modelo de precios: su suscripción al plan más una tarifa de lead por reserva según su banda de oportunidad — descuentos del plan ya aplicados. Detalles en Facturación.",
+    "payAtStripe": "Pagar factura en Stripe",
+    "viewAtStripe": "Ver en Stripe"
+  },
+  "searchDrawer": {
+    "eyebrow": "WORKSPACE",
+    "title": "Buscar solicitudes",
+    "placeholder": "ID de solicitud, cliente, categoría, país …",
+    "hint": "Escriba al menos dos caracteres — busca en su bandeja de solicitudes en vivo.",
+    "loading": "Cargando…",
+    "noMatches": "Sin resultados para «{{query}}»."
+  },
+  "helpDrawer": {
+    "eyebrow": "SOPORTE",
+    "title": "Ayuda y soporte",
+    "intro": "Igual para todos los planes: información sobre las cuatro áreas del panel y un ticket al equipo.",
+    "topic": {
+      "termine": {
+        "title": "Citas y asistencia",
+        "desc": "Informe tras la cita, plazo de 14 días, reclamación, 30 % de crédito."
+      },
+      "billing": {
+        "title": "Facturación, leads, crédito",
+        "desc": "Bandas, tarifa estándar, cupo de descuento, compensación en la factura."
+      },
+      "verification": {
+        "title": "Verificación y documentos",
+        "desc": "Subida, fechas de caducidad, cambios en servicios y países."
+      },
+      "calendar": {
+        "title": "Calendario y horarios reservables",
+        "desc": "Conectar Google o Microsoft, franjas por día, ausencia."
+      }
+    },
+    "go": {
+      "termine": "Citas",
+      "billing": "Facturación",
+      "verification": "Verificación",
+      "calendar": "Ajustes"
+    },
+    "ticketTitle": "Ticket al equipo",
+    "subjectLabel": "Asunto",
+    "subject": {
+      "technical": "Técnico",
+      "billing": "Facturación",
+      "verification": "Verificación",
+      "calendar": "Calendario y horarios",
+      "other": "Otro"
+    },
+    "messagePlaceholder": "¿Qué ocurrió? Página, momento y el ID de referencia, si se mostró alguno.",
+    "send": "Enviar",
+    "note": "Respuesta normalmente en un día laborable, igual para todos los planes. Recibirá una referencia y una confirmación por correo.",
+    "noEmail": "El ticket necesita la dirección de correo de su acceso. Falta en esta sesión.",
+    "sentTitle": "Su ticket ha llegado.",
+    "sentBody": "Referencia {{reference}}. La confirmación va a la dirección de su acceso; el equipo suele responder en un día laborable.",
+    "another": "Otro ticket",
+    "failed": {
+      "unavailable": "El envío aún no está configurado aquí. Use la dirección de su correo de confirmación.",
+      "network": "Sin conexión. Nada ha cambiado en su cuenta; inténtelo de nuevo.",
+      "rateLimit": "Demasiados mensajes en poco tiempo. Espere un momento."
+    },
+    "scope": "No forma parte del soporte: sus negociaciones de honorarios con clientes y el asesoramiento profesional; usted es el profesional, nosotros la plataforma. Las preguntas sobre una tarifa de lead, una banda o un abono sí van aquí, en Facturación.",
+    "messageTooShort": "Describa lo ocurrido en al menos 10 caracteres."
+  },
+  "billing": {
+    "title": "Facturación",
+    "subtitle": "Su plan (Essential, Growth o Global) se factura mensual o anualmente — un año cuesta diez meses. Cada lead reservado se cobra según su banda de oportunidad ($99 a $499); Growth y Global reciben un descuento en los primeros leads de cada ciclo. Su plan nunca influye en su posición.",
+    "statusPaid": "pagada",
+    "statusFailedGrace": "no cobrada",
+    "statusOpen": "abierta",
+    "statusVoid": "anulada",
+    "portalNotConfigured": "Stripe se está conectando — podrá gestionar los métodos de pago en cuanto el Billing Portal esté activo.",
+    "portalUnavailable": "El Billing Portal no está disponible en este momento — inténtelo de nuevo más tarde.",
+    "kpiThisMonth": "ESTE MES (EN CURSO)",
+    "kpiLastInvoice": "ÚLTIMA FACTURA",
+    "kpiPaymentFailed": "no cobrada",
+    "kpiNextInvoice": "PRÓXIMA FACTURA",
+    "kpiMonthlyFirst": "mensualmente el día 1",
+    "kpiYtd": "YTD",
+    "kpiAcrossMonths_one": "en {{count}} mes",
+    "kpiAcrossMonths_other": "en {{count}} meses",
+    "paymentFailedBanner": "La factura {{invoice}} no se cobró",
+    "paymentFailedBody": "El cobro de esta factura ha finalizado. No bloquea sus reservas ni afecta a su visibilidad. En el portal puede ver la factura con sus conceptos y liquidarla.",
+    "updatePaymentMethod": "Actualizar método de pago",
+    "historyTitle": "Historial de facturas",
+    "historyHint": "Haga clic en cualquier fila para ver conceptos + totales",
+    "colInvoice": "Factura",
+    "colPeriod": "Período",
+    "colTotal": "Total",
+    "colStatus": "Estado",
+    "colActions": "Acciones",
+    "rowActionFailed": "Ver en el portal",
+    "rowActionView": "Ver detalles",
+    "currentPeriodTitle": "Mes en curso · {{period}}",
+    "currentPeriodHint": "Vista previa en vivo — las posiciones de la factura mensual hasta ahora.",
+    "currentPeriodEmpty": "Aún no hay actividad facturable este mes.",
+    "currentPeriodTotal": "Total acumulado",
+    "planLabel": "Plan",
+    "planNone": "Sin suscripción",
+    "kpiThisMonthUsage": "{{leads}} leads · {{remaining}} con descuento restantes",
+    "planCadenceMonthly": "mensual",
+    "planCadenceAnnual": "anual (12 meses al precio de 10)",
+    "discountRemaining": "Quedan {{remaining}} de {{count}} leads con descuento en este ciclo ({{pct}} %)",
+    "leadsLine": "Leads de este ciclo · {{count}} cobrados · {{discount}} descuento del plan",
+    "readinessLabel": "Disponibilidad de cobro",
+    "readinessChecked": "última comprobación {{when}}",
+    "blockedTitle": "Reservas en pausa",
+    "readyTitle": "Reservable — método de pago confirmado",
+    "checkNow": "Comprobar ahora",
+    "changePaymentInPortal": "Cambiar el método de pago en el portal",
+    "stillVisibleNote": "Sigue visible en los resultados — solo la reserva está en pausa hasta resolver los puntos anteriores.",
+    "syncFailed": "La comprobación no se completó — inténtelo de nuevo en un momento.",
+    "reason": {
+      "no_payment_method": "No hay ningún método de pago registrado. Añada una tarjeta en el portal.",
+      "incomplete_billing_info": "Los datos de facturación están incompletos. Complételos en el portal.",
+      "inactive_subscription": "Su suscripción no está activa. Reactívela para aceptar reservas.",
+      "withdrawn_authorization": "La autorización de cobro ha sido retirada. Acepte la versión actual para continuar.",
+      "overdue_invoice": "Hay una factura vencida. Páguela en el portal.",
+      "account_paused": "Su cuenta está en pausa. Si quiere saber por qué o hablar de ello, escríbanos a través de Ayuda y soporte.",
+      "payment_failed": "El último cobro de lead no se completó. Haga comprobar de nuevo la misma tarjeta o añada otro método de pago; ambas opciones levantan la pausa una vez confirmadas.",
+      "payment_unresolved": "Un cobro reciente todavía se está confirmando con el servicio de pagos. Las reservas se reanudan por sí solas en cuanto quede resuelto, normalmente en pocos minutos."
+    },
+    "graceTitleOne": "Hay una factura pendiente",
+    "graceTitleMany": "Hay {{n}} facturas pendientes",
+    "graceBody": "Vencida desde el {{since}}. A partir del {{until}}, las reservas se pausan hasta que la factura esté pagada.",
+    "graceStillVisible": "Su visibilidad en los resultados de búsqueda no se ve afectada.",
+    "graceOpenPortal": "Abrir la factura en el portal",
+    "changePaymentMethod": "Cambiar el método de pago",
+    "creditLine": "Crédito aplicado · {{count}} cita sin nueva reserva",
+    "creditLine_other": "Crédito aplicado · {{count}} citas sin nueva reserva",
+    "creditOrigin": "{{pct}} % de la tarifa de lead · el cliente no se presentó ni volvió a reservar en el plazo · {{date}}",
+    "creditRemainder": "Quedan {{amount}} de crédito para la próxima factura",
+    "creditNote": "El crédito se aplica a su próxima factura de suscripción, no se abona.",
+    "currentPeriodTotalAfterCredit": "Total acumulado tras el crédito",
+    "recheck": {
+      "failedLine": "El último cargo de lead no se ha realizado.",
+      "sameTitle": "La tarjeta solo tuvo saldo insuficiente un momento",
+      "sameBody": "Haga comprobar la misma tarjeta. Si su banco la confirma, las reservas vuelven a ser posibles de inmediato.",
+      "sameCta": "Comprobar la tarjeta de nuevo",
+      "otherTitle": "Usar otra tarjeta",
+      "otherBody": "Un nuevo método de pago siempre levanta la pausa.",
+      "otherCta": "Añadirla en el portal",
+      "note": "No se cobra nada. La comprobación muestra si la tarjeta es válida; un cargo posterior puede fallar igualmente. Sigue siendo visible en los resultados de búsqueda.",
+      "cleared": "Su tarjeta se ha confirmado. Las reservas vuelven a ser posibles.",
+      "declined": "Su banco no ha confirmado la tarjeta. Añada otro método de pago en el portal.",
+      "needsAction": "Su banco pide una confirmación que aquí no es posible. Vuelva a añadir la tarjeta en el portal, donde su banco puede preguntarle directamente.",
+      "rateLimited": "Se han usado tres comprobaciones en 24 horas. La siguiente es posible a partir de las {{when}}.",
+      "rateLimitedNoTime": "Se han usado tres comprobaciones en 24 horas. Inténtelo de nuevo más tarde.",
+      "failed": "La comprobación no se ha completado. Inténtelo de nuevo en un momento.",
+      "clearedStillBlocked": "Su tarjeta se ha confirmado. Siguen pendientes los puntos de arriba."
+    }
+  },
+  "confirmEmail": {
+    "working": "Confirmando su nueva dirección…",
+    "doneTitlePre": "Dirección ",
+    "doneTitleGold": "confirmada",
+    "doneTitlePost": ".",
+    "doneBody": "{{email}} es ahora la dirección de contacto — las nuevas solicitudes, recordatorios y facturas llegan allí.",
+    "backToSettings": "Volver a configuración →",
+    "failedTitle": "Este enlace ya no funciona.",
+    "failedBody": "Ya se utilizó o ha caducado (los enlaces son válidos durante 1 hora). Solicite el cambio de nuevo desde Configuración — la dirección actual sigue activa.",
+    "openSettings": "Abrir configuración"
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "markAllRead": "Marcar todo como leído",
+    "chipAll": "Todas",
+    "chipUnread": "No leídas",
+    "chipBilling": "Facturación",
+    "emptyFilter": "Nada por aquí — pruebe otro filtro.",
+    "dayToday": "Hoy",
+    "dayYesterday": "Ayer"
+  },
+  "performance": {
+    "title": "Su <accent>rendimiento</accent>.",
+    "subtitle": "Lo que se desprende de sus reservas. Cada cifra indica su base y su periodo; una tasa aparece solo a partir de cinco reservas. El ranking ve exactamente estos hechos, iguales en todos los planes.",
+    "range": "Últimos {{days}} días · {{bookings}} reservas",
+    "policy": "Versión de reglas {{version}}",
+    "of": "de",
+    "fact": {
+      "attended": "Celebradas",
+      "userNoShow": "El usuario no se presentó",
+      "providerNoShow": "Sus ausencias",
+      "cancelled": "Cancelaciones",
+      "rating": "Valoración",
+      "wouldRebook": "Volverían a reservar"
+    },
+    "attendedSub": "últimos {{days}} días",
+    "userNoShowSub": "La tarifa se mantiene; crédito tras 14 días sin nueva reserva",
+    "userNoShowDisputes_one": "{{count}} reclamación abierta",
+    "userNoShowDisputes_other": "{{count}} reclamaciones abiertas",
+    "providerNoShowSub": "{{count}} incidencia en {{days}} días · aviso a partir de {{alert}}, pausa de reservas a partir de {{pause}}, con recurso",
+    "cancelledValue": "{{count}} por usted",
+    "cancelledSub": "{{count}} por usuarios",
+    "ratingSub": "de {{count}} valoraciones tras la reserva",
+    "ratingInsufficient": "aún faltan datos: {{have}} de {{need}} valoraciones",
+    "wouldRebookSub": "{{count}} de {{of}} valoraciones",
+    "insufficient": "aún faltan datos: {{have}} de {{need}} reservas",
+    "noBookings": "Aún no hay reservas en este periodo. Los hechos se completan con la primera cita; hasta entonces el ranking le cuenta de forma neutral, no peor.",
+    "trendsTitle": "Evolución",
+    "level": {
+      "basic": "Essential",
+      "enhanced": "Growth",
+      "global": "Global",
+      "advanced": "Global"
+    },
+    "trendsBy": {
+      "area": "Área",
+      "country": "País",
+      "month": "Mes"
+    },
+    "trendsLocked": "La evolución por área, país y mes está incluida a partir de Growth. Sus hechos de arriba son iguales en todos los planes.",
+    "trendsEmpty": "Aún no hay evolución en este periodo.",
+    "csvExport": "Exportar CSV",
+    "csvLocked": "Exportación CSV a partir de Global",
+    "csvFailed": "No se pudo crear la exportación. Inténtelo de nuevo.",
+    "trendRow": "{{bookings}} reservas · {{attended}} celebradas · {{noShow}} ausencias · {{cancelled}} canceladas",
+    "rankingNote": "El ranking ve los mismos hechos. Si faltan datos, cuentan de forma neutral, ni a favor ni en contra. Un plan superior muestra más evolución, nunca mejores cifras.",
+    "enforcement": {
+      "booking_pause": "Pausa de reservas",
+      "correction_request": "Corrección solicitada",
+      "profile_limitation": "Perfil limitado",
+      "reverification": "Nueva verificación",
+      "suspension": "Cuenta suspendida"
+    },
+    "enforcementBody": "Desde el {{date}}, tras {{count}} incidencias en el periodo. Las nuevas reservas están en pausa hasta que el equipo decida; lo que esto significa para su visibilidad lo indica el estado de arriba.",
+    "appealLabel": "Recurso: ¿qué deberíamos saber?",
+    "appealPlaceholder": "Por ejemplo: qué ocurrió en las citas, pruebas, circunstancias.",
+    "appealSend": "Presentar recurso",
+    "appealSent": "Su recurso del {{date}} está en manos del equipo.",
+    "appealFailed": "No se pudo enviar el recurso. Inténtelo de nuevo.",
+    "appealDecided": {
+      "lifted": "La pausa se levantó el {{date}}. Las reservas vuelven a estar abiertas.",
+      "upheld": "El equipo confirmó la pausa el {{date}}. Se mantiene hasta que el equipo la levante."
+    },
+    "compareNote": "Las flechas comparan con los {{days}} días anteriores",
+    "trend": {
+      "vsPrevious": "frente a los {{days}} días anteriores",
+      "same": "igual que los {{days}} días anteriores",
+      "noPrevious": "sin periodo de comparación",
+      "pp": "{{value}} pp"
+    },
+    "basisBookings": "{{counted}} reservas",
+    "rateFrom": "tasa a partir de {{need}} reservas",
+    "ratingBasis": "de 5 · de {{count}} valoraciones",
+    "ratingAfterBooking": "tras la reserva, solo citas verificadas",
+    "wouldRebookAsked": "pregunta tras la cita",
+    "insufficientShort": "aún pocos datos",
+    "unit": {
+      "booking": "reserva",
+      "noShow": "no se presentó"
+    },
+    "meter": {
+      "first": "1.º incidente",
+      "alert": "aviso a partir de {{n}}",
+      "pause": "pausa de reservas a partir de {{n}}"
+    },
+    "chart": {
+      "took": "celebradas",
+      "noShow": "ausencia (usuario o usted)",
+      "cancelled": "canceladas"
+    },
+    "trendsNote": "Evolución mensual a partir de Growth; área y país también. Essential muestra los hechos de arriba sin evolución; exportación CSV a partir de Global. Los mismos hechos en todos los planes.",
+    "bySelf": "por usted",
+    "appealTooShort": "Explique su recurso en al menos 10 caracteres."
+  },
+  "magicAction": {
+    "partnerBadge": "Proveedor",
+    "verifying": "Verificando su enlace…",
+    "invalidTitle": "El enlace ya no es válido",
+    "invalidBody": "Este Magic-Link es inválido, ha caducado (24 h) o ya se utilizó — cada enlace funciona exactamente una vez. Utilice el correo más reciente o contacte con el cliente a través de su dashboard.",
+    "confirmTitle": "Confirmar este encargo",
+    "confirmGold": "Confirmar",
+    "confirmButton": "Confirmar encargo",
+    "confirmDone": "Encargo confirmado — el cliente ha sido notificado.",
+    "replyTitle": "Responder a este encargo",
+    "replyGold": "Responder",
+    "replyButton": "Enviar respuesta",
+    "replyDone": "Respuesta registrada — el cliente ha sido notificado.",
+    "declineTitle": "Rechazar este encargo",
+    "declineGold": "Rechazar",
+    "declineButton": "Rechazar encargo",
+    "declineDone": "Encargo rechazado — el cliente ha sido notificado.",
+    "requestTag": "Solicitud {{id}}",
+    "singleUseTag": "enlace de un solo uso",
+    "anonymizedDossier": "Dosier anonimizado",
+    "identityLockedNote": "🔒 La identidad del solicitante se desbloquea al confirmar — los nombres y datos de contacto permanecen ocultos hasta entonces.",
+    "replyPlaceholder": "Su respuesta al cliente…",
+    "pressNoteAccept": "Con esto acepta el encargo; el enlace deja de funcionar después. Registramos la aceptación para que ambas partes puedan confiar en ella.",
+    "pressNoteDecline": "Con esto rechaza el encargo; el enlace deja de funcionar después. Registramos la decisión para que ambas partes puedan confiar en ella.",
+    "workingButton": "Procesando…",
+    "doneTitle": "Hecho ✓",
+    "dossierUnlocked": "🔓 Dosier desbloqueado",
+    "contactInDashboard": "El contacto del solicitante aparecerá en el hilo de su dashboard de proveedor.",
+    "closeNote": "Puede cerrar esta ventana o abrir su dashboard de proveedor.",
+    "fields": {
+      "country": "País",
+      "markets": "Mercados",
+      "categories": "Áreas",
+      "businessType": "Tipo de empresa",
+      "businessTypeNote": "Datos de la empresa",
+      "marketScope": "Alcance de mercado",
+      "riskSignals": "Señales de riesgo",
+      "revenueBand": "Tramo de facturación",
+      "intent": "Intención",
+      "urgency": "Urgencia",
+      "note": "Nota",
+      "existingProvider": "Proveedor actual",
+      "domain": "Área",
+      "timeline": "Plazo"
+    }
+  },
+  "settings": {
+    "title": "Configuración",
+    "subtitle": "Lo que ven los clientes y cómo le llegan las solicitudes.",
+    "legalName": "Razón social",
+    "contactEmailTitle": "Correo de contacto",
+    "contactEmailBody": "Aquí llegan los enlaces mágicos de las nuevas solicitudes.",
+    "changeEmail": "Cambiar correo",
+    "pausedBannerTitle": "Nuevas solicitudes en pausa",
+    "pausedBannerBody": "No aparece en nuevos resultados. Las citas existentes se mantienen.",
+    "resume": "Reanudar",
+    "pauseButton": "Pausar nuevas solicitudes",
+    "pauseConfirmTitle": "¿Pausar nuevas solicitudes?",
+    "pauseConfirmConsequence": "Mientras esté en pausa, no aparecerá en nuevos resultados y no se le podrá reservar. Su ranking se mantiene igual. Las citas existentes se mantienen. Puede reanudar en cualquier momento.",
+    "pauseConfirmLabel": "Pausar solicitudes",
+    "deleteTitle": "Eliminar workspace",
+    "deleteButton": "Solicitar eliminación",
+    "deleteConfirmTitle": "¿Solicitar la eliminación?",
+    "deleteConfirmConsequence": "Le responderemos en un plazo de 3 días hábiles y aclararemos con usted las citas en curso y las facturas pendientes. Hasta entonces, su workspace no cambia.",
+    "deleteConfirmLabel": "Solicitar eliminación",
+    "sectionMatchmaking": "Matchmaking",
+    "matchmakingTitle": "Perfil de matchmaking",
+    "matchmakingSub": "Lo que ven los usuarios antes de reservar (tarjeta anónima) y en su página de detalle. Editable en cualquier momento.",
+    "billingModelLabel": "Modelo de facturación — aparece en su tarjeta anónima",
+    "billingModel": {
+      "abo": "Suscripción",
+      "hourly": "Por horas",
+      "project": "Por proyecto",
+      "mixed": "Mixto"
+    },
+    "regionLabel": "Región",
+    "activeSinceLabel": "Activo desde",
+    "pricingTableLabel": "Tabla de precios — visible en su página de detalle",
+    "pricingAddRow": "+ Añadir fila",
+    "pricingRemoveRow": "Eliminar fila",
+    "pricingServicePh": "Servicio",
+    "pricingPricePh": "Precio",
+    "pricingNoteV2": "La tarjeta del listado muestra solo su modelo de facturación, sin precios. Su tabla de precios completa aparece en su página de detalle. Las tarifas de lead surgen por reserva, no por visita al perfil.",
+    "matchmakingSave": "Guardar perfil de matchmaking",
+    "matchmakingSaved": "Guardado.",
+    "previewTitle": "Así aparece antes de la reserva",
+    "previewAreas": "Sus áreas aprobadas",
+    "previewNote": "CompliHub360 forma el título y la descripción: una letra por lista de resultados más sus áreas aprobadas y su región. Nada de esto lo escribe usted, así todos los proveedores se comparan igual.",
+    "calendar": {
+      "title": "Calendario",
+      "body": "Conecte su calendario de Google o Microsoft. Solo leemos cuándo está ocupado, sin títulos ni asistentes, y añadimos las citas reservadas. Sin conexión, los clientes ven su horario de atención.",
+      "connect": "Conectar calendario",
+      "nylasNote": "La conexión pasa por nuestro proveedor de servicios Nylas, centro de datos en Londres.",
+      "connectedAs": "Conectado con {{email}}",
+      "connectedBody": "Los clientes solo ven las horas en que está libre. Las citas reservadas aparecen en este calendario.",
+      "disconnect": "Desconectar",
+      "unavailableTitle": "Todavía no disponible",
+      "unavailableBody": "La conexión de calendario aún no está configurada en la beta. Hasta entonces, los clientes ven su horario de atención.",
+      "loadFailed": "No se pudo cargar el estado de su calendario en este momento.",
+      "retry": "Intentar de nuevo",
+      "returnedOkTitle": "Su calendario está conectado.",
+      "returnedOkBody": "A partir de ahora, los clientes solo ven horas libres.",
+      "returnedFailTitle": "El calendario no se ha conectado.",
+      "returnedFailBody": "No se ha guardado nada. Inténtelo de nuevo o escríbanos.",
+      "confirmTitle": "¿Desconectar el calendario?",
+      "confirmConsequence": "Después, los clientes volverán a ver su horario de atención en lugar de sus horas libres. Las citas ya añadidas se quedan en su calendario.",
+      "confirmLabel": "Desconectar"
+    },
+    "navLabel": "Secciones",
+    "navCalendar": "Calendario",
+    "navMatchmaking": "Matchmaking",
+    "navAfterBooking": "Tras la reserva",
+    "navContactEmail": "Correo de contacto",
+    "navAvailability": "Disponibilidad",
+    "navIntegration": "Integración",
+    "navWorkspace": "Workspace",
+    "afterBookingTitle": "Visible tras la reserva",
+    "afterBookingBody": "Los clientes solo ven estos datos cuando han reservado una cita. Proceden de su solicitud.",
+    "websiteLabel": "Sitio web",
+    "changeViaApplication": "Cambiar a través de su solicitud",
+    "afterBookingFailed": "Los datos de su solicitud no están disponibles en este momento.",
+    "contactEmailLabel": "Dirección",
+    "availabilityTitle": "Disponibilidad",
+    "availabilityBody": "Mientras esté en pausa, no aparecerá en nuevos resultados y no se le podrá reservar. Su ranking se mantiene igual. Las citas existentes se mantienen.",
+    "resumeConfirmTitle": "¿Volver a estar disponible?",
+    "resumeConfirmConsequence": "Vuelve a aparecer en nuevos resultados y se le puede reservar.",
+    "resumeConfirmLabel": "Reanudar",
+    "availabilityFailed": "No se pudo guardar el cambio en este momento. Su estado no ha cambiado.",
+    "deleteBody": "Eliminamos su workspace a petición. Antes aclaramos con usted las citas en curso y las facturas pendientes.",
+    "deleteSent": "Hemos recibido su solicitud. Le responderemos en un plazo de 3 días hábiles.",
+    "deleteFailedTitle": "Su solicitud no se ha enviado.",
+    "deleteFailed": {
+      "unavailable": "El envío no está disponible en este momento.",
+      "network": "Ha fallado la conexión con nuestro buzón.",
+      "rateLimit": "Desde su conexión llegaron varios mensajes en poco tiempo. Espere 15 minutos."
+    },
+    "availability": {
+      "title": "Horarios reservables",
+      "sub": "Hasta tres franjas por día de la semana en pasos de 30 minutos, en su zona horaria. Las horas ocupadas del calendario conectado se descuentan.",
+      "timezone": "Zona horaria",
+      "from": "de",
+      "to": "a",
+      "and": "y",
+      "addWindow": "+ Franja",
+      "remove": "Quitar franja",
+      "notBookable": "no reservable",
+      "note": "Las citas duran 30 minutos. Un día sin franja no admite reservas. La ausencia se activa en la barra superior.",
+      "save": "Guardar",
+      "saved": "Guardado",
+      "saveFailed": "No se pudo guardar. Inténtelo de nuevo.",
+      "invalid": "Una franja termina antes de empezar o se superpone con otra.",
+      "weekday": {
+        "mon": "Lu",
+        "tue": "Ma",
+        "wed": "Mi",
+        "thu": "Ju",
+        "fri": "Vi",
+        "sat": "Sá",
+        "sun": "Do"
+      }
+    },
+    "activeSinceReadonly": "«Activo desde» forma parte de sus datos verificados, como el nombre de su empresa. Lo cambia a través de su solicitud.",
+    "activeSinceNone": "No se muestra",
+    "previewActiveSince": "activo desde {{year}}"
+  },
+  "termine": {
+    "title": "Citas y <accent>leads</accent>.",
+    "sub": "Citas reservadas. El dossier con la identidad y la solicitud es suyo desde el momento de la reserva. Cada reserva es un lead facturado.",
+    "upcoming": "PRÓXIMAS",
+    "past": "PASADAS",
+    "leadCharged": "Lead facturado",
+    "openDossier": "Abrir dossier",
+    "companyMissing": "Empresa no indicada",
+    "minutes": "{{count}} min",
+    "dossierEyebrow": "DOSSIER DEL LEAD",
+    "dossierContact": "Contacto y cita",
+    "dossierContext": "Solicitud",
+    "dossierNote": "Entregado al reservar, nada que confirmar. La tarifa de lead se factura por reserva; si el cliente no se presenta y no vuelve a reservar en 14 días, recibe un abono del 30 %.",
+    "emptyUpcoming": "No hay citas próximas.",
+    "emptyPast": "Aún no hay citas pasadas.",
+    "status": {
+      "confirmed": "CONFIRMADA",
+      "completed": "COMPLETADA",
+      "cancelled": "CANCELADA",
+      "no_show": "NO ASISTIÓ",
+      "report_open": "CITA PASADA",
+      "dispute_open": "IMPUGNACIÓN ABIERTA"
+    },
+    "rateLead": "Valorar este lead",
+    "rated": "✓ Lead valorado",
+    "rateNote": "¿El lead encajaba? Su valoración nos ayuda a mejorar cómo le llegan las solicitudes. No se publica.",
+    "leadBand": "Banda {{band}} · {{label}}",
+    "leadDiscountCounter": "Descuento del plan {{pct}} % · lead {{n}} de este ciclo",
+    "leadStandardFee": "Tarifa estándar · cupo agotado",
+    "leadNoFee": "Sin tarifa de lead para esta área",
+    "leadPayment": {
+      "captured": "Cobrado · recibo por correo",
+      "pending": "Cobro pendiente",
+      "authorized": "Autorizado",
+      "failed": "Cobro fallido",
+      "refunded": "Reembolsado",
+      "na": "No cobrado"
+    },
+    "userDiscountTitle": "{{pct}} % para el cliente",
+    "userDiscountHint": "Se aplica a este encargo porque el cliente reservó a través de CompliHub360 · política de descuento versión 1",
+    "proposalIssued": "¿Propuesta enviada?",
+    "discountShown": "¿{{pct}} % indicado?",
+    "yes": "Sí",
+    "no": "No",
+    "notYet": "Todavía no",
+    "attQuestion": "¿Cómo fue la cita?",
+    "attAttended": "La conversación tuvo lugar",
+    "attAttendedBody": "La cita cuenta como completada.",
+    "attUserNoShow": "El cliente no se presentó",
+    "attUserNoShowBody": "La tarifa de lead se mantiene. El cliente puede volver a reservar con usted hasta el {{deadline}} sin segunda tarifa; si no lo hace, recibe {{pct}} % ({{amount}}) como crédito en su próxima factura.",
+    "attUserNoShowBodyNoFee": "El cliente puede volver a reservar con usted hasta el {{deadline}}. No se cobró tarifa de lead por esta cita, así que no se genera crédito.",
+    "attPlatform": "Fallo técnico de la plataforma",
+    "attPlatformBody": "Nueva cita para el cliente sin segunda tarifa. Revisaremos el caso; no se le registra ningún incidente.",
+    "attTenMinute": "¿Estuvo a las {{start}} y esperó hasta las {{until}}?",
+    "attTenMinuteHint": "Sin los diez minutos, la cita no cuenta como no asistencia del cliente.",
+    "attCancel": "Cancelar",
+    "attReport": "Informar",
+    "attReportNoShow": "Sí, informar así",
+    "attFailed": "No se pudo guardar el informe. Inténtelo de nuevo.",
+    "attLineUser": "El cliente no se presentó · puede volver a reservar hasta el {{deadline}}",
+    "attLineUserClosed": "El cliente no se presentó · plazo de nueva reserva vencido",
+    "attLineDispute": "El cliente no se presentó · el cliente impugnó el informe, estamos revisando el caso",
+    "attLineProvider": "Informado como no asistencia · registrado como incidente",
+    "attLinePlatform": "Fallo de la plataforma · el cliente puede volver a reservar hasta el {{deadline}}",
+    "attRebookedFrom": "Nueva reserva de una cita anterior · sin segunda tarifa de lead",
+    "reportOpen": "Pendiente de su informe",
+    "proposalSaveFailed": "No se ha guardado. Inténtelo de nuevo.",
+    "rateSubmit": "Enviar valoración",
+    "rateStar": "{{n}} de 5 estrellas",
+    "rateRequired": "Elija una valoración de 1 a 5 estrellas.",
+    "rateFailed": {
+      "heading": "No pudimos enviar su valoración",
+      "message": "Sus estrellas siguen seleccionadas. Inténtelo de nuevo. Si el problema persiste, contacte con soporte."
+    },
+    "rateAlready": {
+      "heading": "Ya ha valorado este lead",
+      "message": "Su valoración anterior está guardada. Cada lead puede valorarse una vez."
+    },
+    "rateNotHeld": {
+      "heading": "Este lead aún no se puede valorar",
+      "message": "Las valoraciones son posibles una vez celebrada la cita."
+    },
+    "disclosure": {
+      "pending": {
+        "short": "Los datos de contacto llegarán en breve",
+        "reason": "Se liberan en cuanto quede registrada la comunicación de los datos de la reserva.",
+        "context": "Llega junto con los datos de contacto."
+      },
+      "withheld": {
+        "short": "Datos de contacto no liberados",
+        "reason": "La reserva se canceló antes de que se liberaran los datos de contacto.",
+        "context": "No liberado."
+      }
+    },
+    "attChoiceRequired": "Indique cómo fue la cita."
+  },
+  "intake": {
+    "inviteOnlyTitle": "El alta de proveedores es solo por invitación.",
+    "inviteOnlyBody": "Los proveedores de CompliHub360 son captados directamente por nuestro equipo e incorporados mediante un enlace personal de alta. No hay autorregistro público: cada proveedor pasa una verificación manual según nuestras directrices y estatutos antes de la activación.",
+    "inviteOnlyContact": "¿Asesora a empresas en compliance y quiere ser proveedor? Escríbanos: partners@complihub360.com",
+    "title": "Alta de proveedor",
+    "sub": "Envíe el paquete de su despacho — lo revisamos manualmente y activamos su workspace tras la verificación.",
+    "secFirm": "Despacho y cobertura",
+    "name": "Nombre del despacho *",
+    "website": "Sitio web",
+    "countries": "Países cubiertos (ISO-2, separados por comas)",
+    "languages": "Idiomas (separados por comas)",
+    "domains": "Áreas de compliance",
+    "secMatchmaking": "Perfil de matchmaking",
+    "secCerts": "Certificaciones y estatutos",
+    "certs": "Certificaciones (una por línea)",
+    "certsPh": "Dottore Commercialista · Colegio de Milán\nISO 27001",
+    "statutes": "Confirmo que nuestro despacho cumple las directrices y estatutos de proveedor de CompliHub360 y acepto la verificación manual de la información enviada.",
+    "submit": "Enviar paquete para revisión",
+    "sending": "Enviando…",
+    "vettingNote": "Tras la revisión recibirá el acceso a su workspace — normalmente en 3 días laborables.",
+    "doneTitle": "Paquete recibido — en revisión.",
+    "doneBody": "¡Gracias! Nuestro equipo verifica ahora su información según las directrices de proveedor. Tendrá noticias nuestras — normalmente en 3 días laborables. Su workspace permanece inactivo hasta la activación.",
+    "doneNote": "¿Preguntas? partners@complihub360.com",
+    "errorTitle": "Error al enviar",
+    "errorBody": "No se pudo enviar el paquete. Compruebe su enlace de alta o inténtelo de nuevo — o escriba a partners@complihub360.com.",
+    "titleNote": "Antes de la reserva, los usuarios le ven como «Verified Provider A/B/C» con sus áreas aprobadas y su región; ese título lo forma CompliHub360, no tiene que escribirlo.",
+    "nameShort": "Nombre del despacho",
+    "statutesShort": "Directrices y estatutos para proveedores",
+    "errors": {
+      "name": "Introduzca el nombre de su despacho (al menos 2 caracteres).",
+      "statutes": "Confirme las directrices y estatutos para proveedores para enviar su paquete."
+    }
+  },
+  "application": {
+    "title": "Solicitud",
+    "subtitle": "Su expediente para la verificación: cuenta, forma jurídica, servicios por país, justificantes y aceptaciones. Siempre ve lo que aún falta.",
+    "navHint": "Su solicitud se revisa solo cuando la envía. Hasta entonces puede modificar cada capítulo en cualquier momento.",
+    "loading": "Cargando su expediente …",
+    "loadError": "No hemos podido cargar su expediente ahora mismo. Inténtelo de nuevo en un momento.",
+    "save": "Guardar",
+    "saving": "Guardando …",
+    "saved": "Guardado",
+    "saveError": "No se pudo guardar. No se ha perdido nada — inténtelo de nuevo.",
+    "chapter": {
+      "account": "Cuenta",
+      "legal": "Forma jurídica y representación",
+      "services": "Servicios y países",
+      "evidence": "Justificantes",
+      "agreements": "Aceptaciones",
+      "submit": "Enviar"
+    },
+    "state": {
+      "complete": "Completo",
+      "open": "Abierto",
+      "ready": "Listo",
+      "notReady": "Aún no es posible",
+      "inReview": "Enviado · en revisión"
+    },
+    "account": {
+      "name": "Nombre de la empresa",
+      "email": "Correo de contacto",
+      "website": "Sitio web",
+      "languages": "Idiomas (separados por comas)",
+      "region": "Región",
+      "activeSince": "Activo desde",
+      "activeSincePh": "p. ej., 2015",
+      "activeSinceHint": "Año en que empezó a ofrecer estos servicios. Déjelo vacío para no mostrarlo.",
+      "activeSinceInvalid": "Indique un año entre 1900 y {{max}}, por ejemplo 2015.",
+      "reviewNote": "Los cambios en el nombre de la empresa, el sitio web y «Activo desde» se aplican de inmediato. Nuestro equipo de revisión los comprueba en un plazo de 3 días hábiles.",
+      "activeSinceRemoved": {
+        "heading": "Guardado",
+        "message": "«Activo desde» ya no se muestra a los usuarios."
+      }
+    },
+    "legal": {
+      "note": "Solo nuestro equipo de revisión ve estos datos. Nunca aparecen en su tarjeta.",
+      "entityType": "Forma jurídica",
+      "registrationNumber": "Número de registro",
+      "registeredAddress": "Domicilio social",
+      "representative": "Persona con poder de representación",
+      "representativeTitle": "Cargo",
+      "insuranceProvider": "Aseguradora",
+      "insuranceValidUntil": "Seguro válido hasta",
+      "taxIdHint": "Se indica en Evidencias y la revisa nuestro equipo. No la introduce dos veces.",
+      "taxIdGo": "Ir a Justificantes",
+      "taxIdEmpty": "Aún no introducida"
+    },
+    "services": {
+      "intro": "Cada servicio es un tronco; los países debajo son los mercados para los que solicita aprobación. Los países nuevos empiezan como «solicitados» y se revisan por país.",
+      "add": "Añadir servicio",
+      "addCountry": "Añadir país",
+      "countryPlaceholder": "ISO-2, p. ej. AT",
+      "codePlaceholder": "Servicio",
+      "namePlaceholder": "Su propio nombre para él (opcional)",
+      "licenceHint": "Para asesoría fiscal y legal la revisión exige una licencia por país.",
+      "allowanceHint": "Cupo: aún no ha elegido plan. El número de categorías principales se comprueba contra el plan al activar, no ahora.",
+      "allowanceError": "Su plan cubre menos categorías principales de las necesarias.",
+      "pricingModel": "Modelo de precios",
+      "priceRange": "Rango de precios",
+      "responseTime": "Tiempo de respuesta",
+      "capacity": "Capacidad",
+      "countries_one": "{{count}} país",
+      "countries_other": "{{count}} países",
+      "colCountry": "País",
+      "colJurisdiction": "Jurisdicción",
+      "colStatus": "Estado",
+      "colTakeover": "Encargos en curso",
+      "takeoverYes": "Asume encargos de otro proveedor",
+      "colNote": "Nota del equipo de revisión",
+      "wholeCountry": "todo el país",
+      "remove": "Quitar",
+      "retire": "Retirar",
+      "empty": "Aún no hay servicios. Añada el primero — la revisión empieza con lo que indique aquí.",
+      "status": {
+        "draft": "Borrador",
+        "pending_verification": "Solicitado para revisión",
+        "approved": "Aprobado",
+        "limited": "Aprobado en parte",
+        "paused": "En pausa",
+        "retired": "Retirado"
+      },
+      "addFailed": "No pudimos añadir el servicio",
+      "searchPlaceholder": "Busque por nombre, p. ej. IVA, EPR, RGPD",
+      "searchHint": "Escriba unas letras y elija un servicio de la lista. Los países se añaden después por servicio.",
+      "searchEmpty": "Ningún servicio coincide. Pruebe otra palabra o escríbanos si falta el suyo.",
+      "alreadyListed": "ya añadido",
+      "catalogLoading": "Cargando la lista de servicios…",
+      "catalogFailed": "No se pudo cargar la lista de servicios, por lo que ahora no se puede añadir nada."
+    },
+    "coverageStatus": {
+      "pending": "Solicitado",
+      "approved": "Aprobado",
+      "rejected": "Rechazado",
+      "limited": "Limitado",
+      "suspended": "Suspendido",
+      "expired": "Caducado"
+    },
+    "evidence": {
+      "intro": "La lista se deriva de sus servicios y países: es la misma para todos los proveedores con los mismos servicios. Los documentos van directamente a nuestro almacenamiento protegido. Su identificación fiscal se indica como número; un documento al respecto es opcional.",
+      "type": {
+        "incorporation": "Extracto del registro mercantil",
+        "vat_id": "Identificación fiscal",
+        "insurance": "Seguro de responsabilidad profesional",
+        "representative_identity": "Poder de representación",
+        "professional_licence": "Licencia profesional"
+      },
+      "scopeAccount": "Cuenta",
+      "scopeDocument": "Documento",
+      "scopeRegistry": "Registro",
+      "state": {
+        "missing": "Falta",
+        "uploading": "Subiendo",
+        "received": "Recibido",
+        "reviewed": "Verificado",
+        "rejected": "Rechazado",
+        "expired": "Caducado"
+      },
+      "upload": "Subir",
+      "replace": "Sustituir",
+      "uploadHint": "PDF, PNG o JPEG hasta 20 MB.",
+      "uploadError": "La subida no funcionó. No se guardó nada — inténtelo de nuevo.",
+      "reviewerHint": "El equipo de revisión lo decide con el extracto del registro — no hace falta subir nada.",
+      "licenceHint": "Necesario antes de la activación, no antes del envío.",
+      "uploadedOn": "subido el {{date}}"
+    },
+    "agreements": {
+      "intro": "Cada aceptación se registra con versión, idioma, nombre y cargo. Una versión nueva sustituye a la anterior pero no la borra — el estado en el momento de una reserva sigue siendo verificable.",
+      "groupSubmit": "Para que podamos revisar su solicitud",
+      "tagRequired": "Obligatorio",
+      "groupSubmitHint": "Sin estos dos no podemos aceptar una solicitud.",
+      "groupLater": "Antes de que se facture nada a través de CompliHub360",
+      "tagLater": "Puede esperar",
+      "groupLaterHint": "Se necesita antes de activar su cuenta, no para enviar la solicitud. Puede otorgarla ahora o más tarde.",
+      "commercialNote": "Las condiciones comerciales forman parte de su plan y se muestran allí, no aquí.",
+      "doc": {
+        "provider_agreement": "Acuerdo de proveedor",
+        "privacy_notice": "Aviso de privacidad para proveedores",
+        "billing_authorization": "Autorización de facturación",
+        "commercial_terms": "Condiciones comerciales"
+      },
+      "version": "Versión {{version}} · {{language}}",
+      "acceptedOn": "Aceptado el {{date}} por {{name}}",
+      "notAccepted": "Aún no aceptado.",
+      "billingNote": "Nos permite cobrar la suscripción y las tarifas por lead con el método de pago registrado.",
+      "open": "Abrir documento",
+      "accept": "Leer y aceptar",
+      "acceptTitle": "Aceptar {{doc}}",
+      "nameLabel": "Su nombre",
+      "titleLabel": "Su cargo",
+      "confirm": "Aceptar la versión {{version}}",
+      "cancel": "Cancelar"
+    },
+    "mandate": {
+      "newVersion": "Hay una nueva versión {{version}}. Su aceptación de la versión {{old}} sigue vigente; léala y acéptela de nuevo.",
+      "reviewNote": "Versión {{version}}. La revisión jurídica de este texto sigue en curso. Si cambia, le presentaremos la nueva versión de nuevo.",
+      "sections": [
+        {
+          "title": "1. De qué se trata",
+          "items": [
+            "Con esta declaración autoriza a CompliHub360 a cobrar los importes indicados en la sección 2 mediante el método de pago que ha guardado en nuestro proveedor de servicios de pago, Stripe. Los datos de su tarjeta los guarda exclusivamente Stripe; CompliHub360 no los ve ni los almacena."
+          ]
+        },
+        {
+          "title": "2. Qué importes",
+          "intro": "Solo estos dos, nada más:",
+          "items": [
+            "Su factura de suscripción por el plan elegido, con la periodicidad que seleccionó al contratar.",
+            "La tarifa por lead de una reserva que una empresa realiza con usted. Se cobra por reserva y el importe se muestra en su cuenta, en «Facturación», antes de cada reserva."
+          ]
+        },
+        {
+          "title": "3. Cuándo cobramos",
+          "items": [
+            "Factura de suscripción: Recibe la factura con 14 días para pagar y puede pagarla usted mismo. Si en la fecha de vencimiento sigue abierta, se lo comunicamos por correo electrónico y en su cuenta. Después intentamos el cobro con su método de pago guardado el día 1, 3 y 6 tras el vencimiento, como máximo una vez al día. Si paga entretanto, no se realiza ningún intento más.",
+            "Tarifa por lead: en el momento de la reserva, antes de que la empresa vea sus datos de contacto."
+          ]
+        },
+        {
+          "title": "4. Cuánto",
+          "items": [
+            "La factura de suscripción corresponde al precio del plan que confirmó al contratar o en el último cambio. Un cambio de plan o una cancelación surte efecto al final del periodo en curso.",
+            "La tarifa por lead depende del tamaño de la consulta y de su plan. Antes de cada reserva ve el importe y su cálculo en «Facturación»; los descuentos de su plan ya están aplicados.",
+            "El crédito de plataforma que se le haya abonado (por ejemplo tras una cita no atendida) se compensa con su siguiente factura de suscripción. No se paga en efectivo."
+          ]
+        },
+        {
+          "title": "5. Si un cobro no se completa",
+          "items": [
+            "Tarifa por lead: La reserva no se lleva a cabo. No se genera ninguna tarifa y la empresa no ve ninguno de sus datos. Usted sigue visible y puede comprobar el método de pago o guardar otro. Hasta entonces no acepta nuevas reservas.",
+            "Factura de suscripción: La factura sigue abierta y el plazo no cambia. Puede pagar usted mismo en cualquier momento. Si la factura sigue abierta 7 días después del vencimiento, las nuevas reservas quedan en pausa hasta que se pague. Incluso entonces sigue visible.",
+            "CompliHub360 no cobra ninguna tarifa propia por un intento fallido. Si el emisor de su tarjeta cobra comisiones depende de su contrato con él."
+          ]
+        },
+        {
+          "title": "6. Si revertimos algo",
+          "items": [
+            "Si una reserva no se lleva a cabo después de un cobro ya realizado (por ejemplo porque la misma hora se asignó al mismo tiempo), devolvemos la tarifa por lead al mismo método de pago por iniciativa propia. No tiene que hacer nada; la operación aparece en su historial de facturación."
+          ]
+        },
+        {
+          "title": "7. Revocación",
+          "items": [
+            "Puede revocar este mandato en cualquier momento en su cuenta, en «Configuración». A partir de entonces no cobramos nada más y usted no acepta nuevas reservas hasta que acepte de nuevo una versión vigente. Las facturas emitidas antes de la revocación siguen siendo exigibles y las paga usted."
+          ]
+        },
+        {
+          "title": "8. Qué registramos",
+          "items": [
+            "De cada aceptación guardamos la versión y el idioma de este texto, el nombre y el cargo de la persona que acepta, la fecha y hora y una referencia técnica. Una nueva versión no sustituye a la anterior con efecto retroactivo: para cada reserva sigue siendo verificable qué versión estaba vigente en ese momento."
+          ]
+        },
+        {
+          "title": "9. Cambios",
+          "items": [
+            "Si modificamos este texto en un punto que le afecta, le presentamos la nueva versión para su aceptación. Hasta que la acepte, no cobramos nada nuevo más allá de lo que permite la versión anterior."
+          ]
+        }
+      ]
+    },
+    "submit": {
+      "missingTitle": "Aún falta",
+      "readyTitle": "Listo",
+      "cta": "Enviar solicitud",
+      "note": "Tras el envío, una persona revisa su expediente. Puede ver el estado en cualquier momento en el Verification Center; las consultas llegan por correo y allí.",
+      "licenceNote": "Las licencias por país pueden llegar después del envío — el equipo de revisión las pide por país si aún faltan.",
+      "done": "Enviado. Una persona revisa ahora su expediente.",
+      "notSubmittable": "Una solicitud en este estado no puede enviarse.",
+      "ready": {
+        "accountLegal": "Cuenta y forma jurídica completas",
+        "services": "{{services}} servicios en {{countries}} países",
+        "evidence": "Extracto del registro, seguro, NIF-IVA",
+        "agreements": "{{done}} de {{total}} aceptaciones"
+      },
+      "lockedHint": "Podrá enviar en cuanto esté completo todo lo que figura en «Aún falta». Seleccione un punto para ir a él.",
+      "inReviewTitle": "Su expediente está enviado",
+      "inReviewBody": "Enviado el {{date}}. Una persona de CompliHub360 lo está revisando. Por ahora no tiene que hacer nada. Puede seguir el estado en el Verification Center; si necesitamos algo más, le escribiremos por correo.",
+      "inReviewBodyNoDate": "Una persona de CompliHub360 lo está revisando. Por ahora no tiene que hacer nada. Puede seguir el estado en el Verification Center; si necesitamos algo más, le escribiremos por correo.",
+      "receiptSent": "Hay una confirmación en camino a {{email}}.",
+      "receiptNotSent": "No se pudo enviar el correo de confirmación. Su expediente está enviado igualmente; no espere el correo.",
+      "failedTitle": "Su expediente no se ha enviado",
+      "failedBody": "No ha llegado nada al equipo de revisión. Sus datos están guardados. Inténtelo de nuevo; si sigue fallando, contáctenos.",
+      "retry": "Reintentar"
+    },
+    "missing": {
+      "account": {
+        "name": "Nombre de la empresa",
+        "contact_email": "Correo de contacto"
+      },
+      "legal": {
+        "entity_type": "Forma jurídica",
+        "registration_number": "Número de registro",
+        "registered_address": "Domicilio social",
+        "representative_name": "Persona con poder de representación"
+      },
+      "services": {
+        "none": "Al menos un servicio",
+        "no_country": "Al menos un país por servicio"
+      },
+      "evidence": {
+        "incorporation": "Justificante: extracto del registro mercantil",
+        "vat_id": "Justificante: identificación fiscal",
+        "insurance": "Justificante: seguro de responsabilidad profesional",
+        "representative_identity": "Justificante: poder de representación",
+        "professional_licence": "Justificante: licencia profesional"
+      },
+      "agreements": {
+        "provider_agreement": "Aceptación: acuerdo de proveedor",
+        "privacy_notice": "Aceptación: aviso de privacidad",
+        "billing_authorization": "Aceptación: autorización de facturación"
+      }
+    },
+    "edit": "Editar",
+    "cancelEdit": "Cancelar",
+    "settled": {
+      "title": "Solicitud completada",
+      "titleSince": "Solicitud completada · activo desde {{date}}",
+      "body": "Puede cambiar sus datos en cualquier momento. Los precios más altos, un alcance distinto y plazos de entrega más largos aparecen solo después de nuestra revisión. Todo lo demás se aplica de inmediato; nuestro equipo revisa después la forma jurídica, la representación y el seguro.",
+      "navHint": "Su solicitud ha sido revisada. Con “Editar” actualiza un capítulo."
+    },
+    "change": {
+      "edit": "Cambiar condiciones",
+      "next": "Continuar",
+      "cancel": "Cancelar",
+      "form": {
+        "price_min": "Precio desde ({{currency}})",
+        "price_max": "Precio hasta ({{currency}})",
+        "completion_days_estimate": "Plazo de entrega (días)",
+        "response_time_hours": "Tiempo de respuesta (h)"
+      },
+      "summaryTitle": "Qué cambia",
+      "groupHeld": "Visible tras la revisión",
+      "groupInstant": "Visible de inmediato",
+      "summaryNote": "Hasta la aprobación, los usuarios ven el valor anterior. Las citas reservadas mantienen su precio.",
+      "send": "Enviar cambios",
+      "back": "Volver",
+      "sent": "Enviado. El nuevo valor aparece tras nuestra revisión.",
+      "saved": "Guardado.",
+      "pendingSince": "en revisión desde el {{date}}",
+      "pendingShort": "Cambio en revisión",
+      "live": "vigente",
+      "withdraw": "Retirar el cambio",
+      "morePending": "También en revisión: {{fields}}",
+      "rejected": "No aplicado: {{fields}}.",
+      "reviewerSays": "Nuestro equipo de revisión: «{{note}}»",
+      "reverification": "Para su cambio, nuestro equipo de revisión necesita un documento: «{{note}}»",
+      "days_one": "{{count}} día",
+      "days_other": "{{count}} días",
+      "hours_one": "{{count}} h",
+      "hours_other": "{{count}} h",
+      "field": {
+        "price_min": "Precio desde",
+        "price_max": "Precio hasta",
+        "completion_days_estimate": "Plazo de entrega",
+        "response_time_hours": "Tiempo de respuesta",
+        "pricing_model": "Modelo de precio",
+        "currency": "Moneda",
+        "pricing_basis": "Base del precio",
+        "min_engagement": "Alcance mínimo",
+        "additional_costs": "Costes adicionales",
+        "deliverables": "Alcance",
+        "exclusions": "Exclusiones",
+        "prerequisites": "Requisitos previos",
+        "required_user_documents": "Documentos necesarios",
+        "uses_subcontractors": "Subcontratistas",
+        "service_name": "Nombre del servicio",
+        "description": "Descripción",
+        "actions": "Actividades",
+        "people_groups": "Grupos de personas",
+        "document_types": "Tipos de documento",
+        "product_groups": "Grupos de productos",
+        "subtopics": "Subáreas",
+        "delivery_modes": "Modalidad",
+        "transport_modes": "Modos de transporte"
+      },
+      "whenLabel": "¿Cuándo se aplica el cambio?",
+      "whenNow": "De inmediato",
+      "whenDate": "A partir de una fecha",
+      "dateLabel": "Se aplica a partir del",
+      "dateHint": "A partir de mañana, como máximo con un año de antelación. Si lo aprobamos después de esa fecha, se aplica desde la aprobación.",
+      "dateInvalid": "Elija una fecha a partir de mañana, como máximo con un año de antelación.",
+      "groupHeldDated": "Visible tras la revisión, a partir del {{date}}",
+      "groupScheduled": "Visible sin revisión, a partir del {{date}}",
+      "summaryNoteDated": "Hasta el {{date}}, las empresas ven sus condiciones actuales. Las citas reservadas mantienen su precio.",
+      "sentDated": "Enviado. El cambio se aplica a partir del {{date}}, tras nuestra revisión cuando sea necesaria.",
+      "pendingFrom": "en revisión · a partir del {{date}}",
+      "approvedFrom": "aprobado, a partir del {{date}}",
+      "plannedFrom": "programado a partir del {{date}}",
+      "plannedShort": "Cambio programado",
+      "withdrawFields": "Retirar: {{fields}}",
+      "numberInvalid": "Introduzca un número de 0 o más, o deje el campo vacío."
+    },
+    "errors": {
+      "serviceExists": "Este servicio ya está en su lista.",
+      "serviceCodeFixed": "La categoría de un servicio no se puede cambiar. Retire este servicio y añada uno nuevo.",
+      "serviceRetired": "Este servicio se ha retirado y ya no se puede editar.",
+      "serviceCode": "Elija un servicio de la lista, por favor.",
+      "serviceCodeUnknown": "Este servicio ya no está en nuestra lista. Elija otro, por favor.",
+      "countryCode": "Introduzca un código de país de dos letras, por ejemplo AT.",
+      "countryListed": "{{country}} ya figura para este servicio. Introduzca otro país.",
+      "agreementName": "Introduzca su nombre para aceptar."
+    },
+    "saveFailed": {
+      "heading": "No pudimos guardar sus cambios",
+      "message": "Sus datos siguen aquí. Inténtelo de nuevo. Si el problema persiste, contacte con soporte."
+    },
+    "taxId": {
+      "hint": "Indique el país emisor, el tipo de identificación y el número. Nuestro equipo de revisión lo comprueba manualmente.",
+      "country": "País emisor",
+      "countryPlaceholder": "p. ej. ES",
+      "type": "Tipo de identificación",
+      "types": {
+        "vat": "NIF-IVA",
+        "tax_number": "Número fiscal nacional",
+        "other": "Otra identificación fiscal"
+      },
+      "number": "Número",
+      "submit": "Enviar para revisión",
+      "resubmit": "Enviar de nuevo",
+      "addProof": "Añadir un documento (opcional)",
+      "sent": "Recibido. Nuestro equipo de revisión comprueba su identificación fiscal manualmente; verá el resultado aquí.",
+      "proofAdded": "{{name}} se añadió a su identificación fiscal.",
+      "countryError": "Indique el código de dos letras del país emisor, por ejemplo ES, TR o US.",
+      "numberError": "Indique el número completo.",
+      "sendError": "No se ha podido enviar. No se guardó nada. Inténtelo de nuevo."
+    },
+    "details": {
+      "title": "Qué cubre con este servicio",
+      "sub": "Seleccione solo lo que realmente cubre con este servicio. Revisamos estos datos antes de usarlos para asignar solicitudes.",
+      "edit": "Editar datos",
+      "save": "Guardar",
+      "none": "Aún no hay nada indicado",
+      "failed": "No se pudieron guardar los datos. Inténtelo de nuevo.",
+      "loadFailed": "No se pudieron cargar las opciones.",
+      "retry": "Cargar de nuevo",
+      "field": {
+        "actions": "Actividades",
+        "people_groups": "Grupos de personas",
+        "document_types": "Tipos de documento",
+        "product_groups": "Grupos de productos",
+        "subtopics": "Subáreas",
+        "delivery_modes": "Modalidad",
+        "transport_modes": "Modos de transporte",
+        "document_actions": "Actividades por tipo de contrato"
+      },
+      "pairsSub": "Una solicitud sobre un tipo de contrato y una actividad concretos solo se compara con las combinaciones que usted seleccione aquí.",
+      "pairsHint": "Seleccione un tipo de contrato en «Tipos de documento» para indicar las actividades que cubre para él."
+    }
+  },
+  "verification": {
+    "title": "Verification Center",
+    "subtitle": "Aprobaciones por servicio y país, consultas abiertas y las decisiones sobre su cuenta.",
+    "loading": "Cargando …",
+    "loadError": "No hemos podido cargar el estado de verificación ahora mismo.",
+    "banner": {
+      "title": "El equipo de revisión necesita un justificante más",
+      "cta": "Al expediente · Justificantes"
+    },
+    "requestFor": "Para {{country}}",
+    "requests": {
+      "title_one": "{{count}} solicitud abierta",
+      "title_other": "{{count}} solicitudes abiertas",
+      "title_zero": "No hay solicitudes abiertas",
+      "intro": "Cada solicitud indica el país, el servicio y el justificante que ha pedido nuestro equipo de revisión. Suba el documento en la propia solicitud. No necesita volver a enviar su solicitud de alta.",
+      "forService": "Para el servicio: {{service}}",
+      "forAccount": "Para su cuenta",
+      "requestedOn": "solicitado el {{date}}",
+      "upload": "Subir documento",
+      "uploadFor": "Subir documento para {{country}}",
+      "formats": "PDF, PNG o JPEG, hasta 20 MB",
+      "uploadError": "La subida no se ha completado. No se ha guardado nada. Inténtelo de nuevo.",
+      "answeredTitle": "Subido, pendiente de revisión",
+      "waiting": "Pendiente de revisión"
+    },
+    "stat": {
+      "status": "Estado de la cuenta",
+      "approvals": "Aprobaciones",
+      "approvalsHint": "celdas servicio × país aprobadas",
+      "evidence": "Justificantes",
+      "evidenceHint": "verificados",
+      "requests": "Consultas abiertas",
+      "since": "desde el {{date}}"
+    },
+    "lifecycle": {
+      "draft": "Borrador",
+      "submitted": "Enviada",
+      "more_info_required": "Justificante solicitado",
+      "under_verification": "En revisión",
+      "approved_pending_activation": "Aprobada · activación pendiente",
+      "active": "Activa",
+      "limited": "Activa con límites",
+      "reverification_due": "Reverificación pendiente",
+      "paused": "En pausa",
+      "suspended": "Suspendida",
+      "terminated": "Cerrada"
+    },
+    "lifecycleHint": {
+      "more_info_required": "vuelve a revisión automáticamente en cuanto suba el justificante",
+      "submitted": "una persona revisará su expediente",
+      "under_verification": "su expediente se está revisando",
+      "reverification_due": "hasta el {{date}} sigue visible; renueve el justificante"
+    },
+    "matrix": {
+      "title": "Aprobaciones por servicio y país",
+      "intro": "Cada celda se decide por separado. Las celdas aprobadas son visibles para las empresas en cuanto su cuenta esté activa — aunque otras celdas sigan abiertas.",
+      "service": "Servicio",
+      "empty": "Aún no hay servicios registrados."
+    },
+    "cell": {
+      "approved": "Aprobado",
+      "limited": "Limitado",
+      "pending": "Solicitado",
+      "requested": "Justificante solicitado",
+      "rejected": "Rechazado",
+      "suspended": "Suspendido",
+      "expired": "Caducado",
+      "sinceDate": "Desde el {{date}}",
+      "inReview": "En revisión"
+    },
+    "checklist": {
+      "title": "Justificantes"
+    },
+    "history": {
+      "title": "Decisiones",
+      "intro": "Qué se decidió y por qué — no quién.",
+      "actor": {
+        "reviewer": "Equipo de revisión",
+        "provider": "Usted",
+        "system": "Sistema"
+      },
+      "empty": "Aún no hay decisiones."
+    },
+    "action": {
+      "requested": "Justificante solicitado",
+      "fulfilled": "Consulta atendida",
+      "withdrawn": "Consulta retirada",
+      "approve": "Aprobado",
+      "limit": "Limitado",
+      "reject": "Rechazado",
+      "pause": "En pausa",
+      "reopen": "Reabierto",
+      "request_info": "Justificante solicitado",
+      "transition": "Estado cambiado",
+      "submitted": "Solicitud enviada",
+      "requests_fulfilled": "De vuelta en revisión",
+      "registry_check": "Consulta al registro",
+      "decide": "Justificante decidido",
+      "expired": "Justificante caducado",
+      "reverification_due": "Reverificación pendiente",
+      "created": "Servicio añadido",
+      "updated": "Servicio modificado",
+      "deleted": "Servicio eliminado",
+      "retired": "Servicio retirado",
+      "countries_set": "Países modificados",
+      "status_from_coverage": "Estado del servicio actualizado",
+      "legal_fields_changed": "Datos jurídicos modificados",
+      "change_submitted": "Cambio enviado",
+      "change_withdrawn": "Cambio retirado",
+      "change_approve": "Cambio aplicado",
+      "change_reject": "Cambio no aplicado",
+      "change_require_reverification": "Documento solicitado para un cambio",
+      "change_resume": "Servicios reanudados",
+      "change_keep_paused": "Los servicios siguen en pausa",
+      "material_event": "Cambio relevante comunicado"
+    },
+    "materialEvent": {
+      "title": "Comunicar un cambio relevante",
+      "intro": "Si cambia algo fundamental, comuníquelo en un plazo de 24 horas. Los servicios afectados quedan en pausa hasta que revisemos el cambio.",
+      "open": "Comunicar un cambio",
+      "what": "¿Qué ha pasado?",
+      "pickEvent": "Elija qué ha pasado.",
+      "events": {
+        "licence_restricted": "Licencia restringida o retirada",
+        "authority_lost": "Poder de representación perdido",
+        "insurance_lost": "Seguro vencido",
+        "security_incident": "Incidente de seguridad que afecta a usuarios",
+        "insolvency_or_closure": "Insolvencia o cierre",
+        "booking_unfulfillable": "No se puede cumplir una cita reservada",
+        "integrity_concern": "Una sospecha seria sobre la integridad",
+        "account_compromised": "Cuenta posiblemente comprometida"
+      },
+      "since": "¿Desde cuándo?",
+      "services": "¿Qué servicios están afectados?",
+      "note": "¿Algo más que debamos saber? (opcional)",
+      "effect": "Los servicios elegidos quedan en pausa hasta que revisemos el cambio. Todo lo demás sigue reservable.",
+      "effectNone": "No se pausa ningún servicio. Nuestro equipo de revisión se pondrá en contacto.",
+      "thanks": "Gracias por comunicarlo enseguida.",
+      "submit": "Comunicar y pausar",
+      "submitNone": "Comunicar",
+      "cancel": "Cancelar",
+      "done_one": "Comunicado. {{count}} servicio está en pausa; nuestro equipo de revisión se pondrá en contacto.",
+      "done_other": "Comunicado. {{count}} servicios están en pausa; nuestro equipo de revisión se pondrá en contacto.",
+      "doneNone": "Comunicado. Nuestro equipo de revisión se pondrá en contacto.",
+      "sendFailed": {
+        "heading": "No pudimos notificar el cambio",
+        "message": "Sus datos siguen aquí. Inténtelo de nuevo. Si el problema persiste, contacte con soporte."
+      },
+      "dateInvalid": "Elija la fecha en que ocurrió — hoy o antes."
+    }
+  },
+  "identity": {
+    "hint": "Por favor, sin {{kind}}: «{{match}}» en {{field}}. Estos textos permanecen anónimos hasta la reserva.",
+    "hintGeneric": "Por favor, sin nombres, direcciones web ni números de registro: estos textos permanecen anónimos hasta la reserva.",
+    "kind": {
+      "email": "dirección de correo",
+      "phone": "número de teléfono",
+      "domain": "dirección web",
+      "handle": "perfil en redes",
+      "legal_form": "nombre de empresa",
+      "registry": "número de registro",
+      "own_name": "el nombre de su empresa"
+    }
+  },
+  "subscription": {
+    "eyebrow": "Plan",
+    "title": "¿Qué plan se ajusta a lo que ofrece?",
+    "subtitle": "Solo se limita el número de categorías principales. Las subcategorías, los servicios y los países siguen su verificación, no su plan.",
+    "releasedLeadOne": "Hoy está aprobado para {{n}} categoría principal:",
+    "releasedLeadMany": "Hoy está aprobado para {{n}} categorías principales:",
+    "cadenceLabel": "Forma de pago",
+    "cadenceMonthly": "Mensual",
+    "cadenceAnnual": "Anual",
+    "cadenceMonthlyLower": "pago mensual",
+    "cadenceAnnualLower": "pago anual",
+    "annualRule": "El plan anual se cobra una vez por doce meses — al precio de diez.",
+    "perMonth": "/ mes",
+    "perYear": "/ año",
+    "orAnnual": "o {{price}} al año",
+    "orMonthly": "o {{price}} al mes",
+    "featCategories": "Categorías",
+    "featDiscount": "Descuento por lead",
+    "allowanceAll": "todas las que tiene aprobadas",
+    "allowanceOne": "1 categoría principal",
+    "allowanceMany": "hasta {{n}} categorías principales",
+    "discountNone": "ninguno",
+    "discountValue": "{{pct}} % en los primeros {{n}} leads cobrados cada mes",
+    "choose": "Elegir {{plan}}",
+    "promiseTitle": "Lo que un plan no cambia",
+    "promiseLead": "El matching utiliza únicamente idoneidad verificada y datos de servicio.",
+    "promise": {
+      "rank": "Su posición en los resultados de búsqueda",
+      "match": "A qué solicitudes se le asigna",
+      "reviews": "Sus reseñas y su puntuación de desempeño",
+      "profile": "El aspecto de su perfil público"
+    },
+    "confirmTitle": "Iniciar {{plan}}, {{cadence}}",
+    "factPrice": "Precio",
+    "factStart": "Inicio",
+    "factStartValue": "hoy, {{date}}",
+    "factInvoice": "Primera factura",
+    "factInvoiceValue": "con este periodo, pagadera en 14 días",
+    "factRenewal": "Renovación",
+    "notBookableTitle": "Con esto todavía no puede recibir reservas.",
+    "notBookableBody": "Las reservas requieren además un método de pago registrado — lo añade en Facturación.",
+    "confirmStart": "Iniciar {{plan}}",
+    "back": "Volver",
+    "failExists": "Ya hay un plan en curso. Aquí todavía no ofrecemos el cambio de plan.",
+    "failGeneric": "Ahora mismo no ha funcionado. Inténtelo de nuevo o escriba a {{mail}}.",
+    "startedNote": "Su plan está en curso. Las reservas requieren además un método de pago registrado.",
+    "contact": "Ponerse en contacto",
+    "running": {
+      "title": "Su plan",
+      "badge": "En curso",
+      "price": "Precio",
+      "perMonth": "{{price}} al mes",
+      "perYear": "{{price}} al año",
+      "renewal": "Renovación",
+      "categories": "Categorías",
+      "categoriesUsed": "hasta {{allowance}} — usa {{used}}",
+      "discount": "Descuento por lead",
+      "discountValue": "{{pct}} % en los primeros {{n}} leads cobrados cada mes"
+    },
+    "blocked": {
+      "suspended": {
+        "title": "Su cuenta está en pausa mientras revisamos un aviso",
+        "body": "En cuanto esté resuelto, podrá iniciar un plan. Su perfil y sus facturas no se ven afectados. Si quiere hablarlo, escriba a {{mail}}."
+      },
+      "terminated": {
+        "title": "Esta cuenta está cerrada",
+        "body": "Ya no se puede iniciar un plan para ella. Sus facturas y su historial de facturación siguen disponibles. Si quiere comentarlo, escriba a {{mail}}."
+      }
+    },
+    "cadenceMonthlyAdj": "mensual",
+    "cadenceAnnualAdj": "anual",
+    "manage": {
+      "change": "Cambiar de plan",
+      "cancel": "Cancelar la suscripción",
+      "dismiss": "Cancelar",
+      "bothTakeEffect": "Ambos surten efecto el {{date}}; hasta entonces nada cambia.",
+      "changeTitle": "¿Cambiar a {{plan}}?",
+      "changeIntro": "El cambio queda programado. Hasta la fecha efectiva todo sigue igual.",
+      "scheduleFor": "Programar para el {{date}}",
+      "pickTarget": "Nuevo plan",
+      "current": "su plan",
+      "someTooSmall": "Los planes que cubren menos de sus {{used}} categorías principales liberadas no pueden elegirse: le desactivarían en la fecha efectiva.",
+      "untilDate": "Hasta el {{date}}",
+      "fromDate": "A partir del {{date}}",
+      "factProrata": "No se prorratea nada ni se reembolsa nada.",
+      "factWithdraw": "Puede retirar el cambio hasta el {{date}}.",
+      "factRanking": "Su plan nunca afecta a su visibilidad en los resultados.",
+      "cancelTitle": "¿Cancelar la suscripción el {{date}}?",
+      "cancelIntro": "{{plan}} sigue plenamente activo hasta entonces: sigue aceptando reservas, su descuento por lead se aplica y puede retirar la cancelación en cualquier momento. No se reembolsa nada ni se cobra nada más allá de esa fecha.",
+      "cancelFor": "Cancelar a partir del {{date}}",
+      "cancelKeeps": "Su cuenta, sus pruebas y sus servicios liberados se mantienen. Sin plan dejará de aceptar reservas de pago desde la fecha efectiva.",
+      "reasonLabel": "¿A qué se debió?",
+      "optional": "Opcional",
+      "reasonHint": "Nos ayuda a mejorar. Su cancelación es válida sin respuesta y nadie le contactará por ello.",
+      "bandChange": "A partir del {{date}}: {{plan}}",
+      "bandCancel": "Su suscripción finaliza el {{date}}",
+      "bandBody": "Programado el {{requested}}. Hasta la fecha efectiva {{plan}} sigue igual: reservas, facturación y descuento se mantienen.",
+      "withdraw": "Retirar",
+      "errAllowance": "Este plan cubre {{allowance}} categorías principales, pero su cuenta tiene {{used}} liberadas.",
+      "errAlready": "Ya hay algo programado. Retírelo primero.",
+      "errSame": "Ese ya es su plan actual.",
+      "errFailed": "Esto no ha funcionado ahora mismo. Inténtelo de nuevo.",
+      "pickTargetRequired": "Elija el plan al que quiere cambiar."
+    }
+  },
+  "overview": {
+    "title": "Resumen",
+    "subtitle": "Lo que requiere su atención hoy y el estado de su cuenta. Cada línea procede de sus reservas, documentos y facturación; nada es una estimación.",
+    "today": "Hoy · {{date}}",
+    "nothingOpen": "Nada pendiente",
+    "nothingOpenBody": "Ningún informe pendiente, ninguna reclamación, ningún documento a punto de caducar. Sus próximas citas y el estado de la cuenta están abajo.",
+    "task": {
+      "attendance_report_one": "Informe pendiente: {{count}} cita",
+      "attendance_report_other": "Informe pendiente: {{count}} citas",
+      "attendance_reportBody": "¿Cómo fue la cita? Su informe decide el plazo y el crédito.",
+      "dispute_open_one": "{{count}} reclamación sobre un aviso de ausencia",
+      "dispute_open_other": "{{count}} reclamaciones sobre avisos de ausencia",
+      "dispute_openBody": "El equipo lo está revisando. Verá la decisión en Citas.",
+      "evidence_expiring": "Documento a punto de caducar: {{type}} hasta el {{date}}",
+      "evidence_expiringBody": "Suba el documento actual para que su aprobación continúe sin interrupciones.",
+      "billing_blocked": "Las reservas están cerradas hasta restablecer la disponibilidad de pago",
+      "billing_blockedBody": "Su perfil sigue visible. Revise el método de pago y las facturas abiertas en Facturación.",
+      "enforcement": "Pausa de reservas tras tres incidencias",
+      "enforcementBody": "Su perfil sigue visible, las reservas están en pausa. Puede recurrir una vez.",
+      "enforcementAppealed": "Su recurso está en manos del equipo. Su perfil sigue visible."
+    },
+    "go": {
+      "termine": "Abrir citas",
+      "verification": "Abrir verificación",
+      "billing": "Abrir facturación",
+      "performance": "Abrir rendimiento",
+      "settings": "Abrir ajustes",
+      "subscription": "Abrir plan",
+      "overview": "Abrir resumen"
+    },
+    "evidenceGeneric": "Documento",
+    "upcomingTitle": "Próximas citas",
+    "upcomingEmpty": "No hay citas próximas.",
+    "upcomingCount_one": "{{count}} próxima",
+    "upcomingCount_other": "{{count}} próximas",
+    "calendarConnected": "calendario conectado",
+    "calendarNotConnected": "sin calendario conectado",
+    "allAppointments": "Todas las citas →",
+    "rebooked": "reprogramada",
+    "confirmed": "Confirmada",
+    "accountTitle": "Cuenta",
+    "verified": "Verificado",
+    "inReview": "en revisión",
+    "bookable": "Reservable",
+    "bookableNote": "método de pago comprobado",
+    "billingNotReady": "pago no disponible",
+    "closedOoo": "ausente",
+    "closedPaused": "pausa de reservas",
+    "yes": "Sí",
+    "no": "No",
+    "planLeads": "{{plan}} · leads con descuento en este ciclo",
+    "discountUsed": "{{used}} de {{count}} usados",
+    "noDiscount": "sin cupo de descuento",
+    "sinceCycle": "desde el {{date}}",
+    "plan": "Plan",
+    "noPlan": "Aún sin plan",
+    "leadsCycle": "Leads cobrados en este ciclo",
+    "credit": "Crédito",
+    "creditNote": "se aplica en su próxima factura",
+    "evidenceExpiring": "Documento {{type}}",
+    "until": "hasta el {{date}}",
+    "greeting": "Bienvenido de nuevo, <accent>{{name}}</accent>.",
+    "greetingNoName": "Bienvenido de nuevo.",
+    "seeAll": "Ver todo"
+  },
+  "partnerNotif": {
+    "hours_one": "{{count}} hora",
+    "hours_other": "{{count}} horas",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minutos",
+    "needsYou": "Requiere su atención",
+    "forInfo": "Para su información",
+    "seeAll": "Ver todas las notificaciones",
+    "empty": "Aún no hay notificaciones. Aquí aparecerán reservas, facturación y novedades de la verificación.",
+    "pageSubtitle": "Todo lo que CompliHub360 le ha enviado: reservas, facturación, verificación y su plan.",
+    "chipAppointments": "Citas",
+    "chipVerification": "Verificación",
+    "chipPlan": "Plan",
+    "goTo": "Abrir",
+    "booking_created": {
+      "title": "Nueva reserva",
+      "body": "Un cliente ha reservado una cita para el {{slot}}. El dossier está listo."
+    },
+    "booking_cancelled": {
+      "title": "Reserva cancelada",
+      "body": "El cliente canceló la cita del {{slot}}."
+    },
+    "booking_rescheduled": {
+      "title": "Reserva aplazada",
+      "body": "El cliente movió la cita del {{from}} al {{slot}}."
+    },
+    "appointment_reminder": {
+      "title": "Cita en {{offset}}",
+      "body": "Cita el {{slot}}."
+    },
+    "dispute_opened": {
+      "title": "Un cliente discrepa de su informe",
+      "body": "Sobre la cita del {{slot}}. CompliHub360 lo revisará y le informará."
+    },
+    "dispute_resolved": {
+      "title": "Decisión sobre una cita",
+      "body": "Cita del {{slot}}: {{label}}."
+    },
+    "performance_incident": {
+      "title": "Cita no atendida registrada",
+      "body": "Se ha registrado su ausencia en la cita del {{slot}}. Esto forma parte de sus cifras de rendimiento."
+    },
+    "credit_issued": {
+      "title": "Crédito abonado",
+      "body": "{{amount}} por una cita no atendida. Se aplicará a su próxima factura de suscripción.",
+      "bodyCancelled": "{{amount}} por una cita cancelada que no se volvió a reservar. Se aplicará a su próxima factura de suscripción."
+    },
+    "payment_failed": {
+      "title": "El cargo del lead no se ha completado",
+      "body": "Las reservas quedan en pausa hasta que vuelva a comprobar la tarjeta o añada otra. Usted sigue visible."
+    },
+    "invoice_retry_scheduled": {
+      "title": "La factura {{label}} ha vencido",
+      "body": "Si mañana sigue abierta, intentaremos el cobro con la tarjeta guardada. A partir del {{deadline}}, las nuevas reservas quedan en pausa mientras siga abierta."
+    },
+    "subscription_scheduled": {
+      "title": "Cambio de plan programado",
+      "body": "Entra en vigor el {{effectiveOn}}. Hasta entonces puede retirarlo."
+    },
+    "subscription_schedule_done": {
+      "title": "Cambio de plan en vigor",
+      "body": "Su plan ha cambiado hoy según lo programado."
+    },
+    "verification_info_requested": {
+      "title": "Falta un documento",
+      "body": "Para la revisión necesitamos un justificante más."
+    },
+    "verification_decided": {
+      "title": "Revisión decidida",
+      "body": "Hay una decisión. En Verificación puede ver el resultado."
+    },
+    "verification_activated": {
+      "title": "Su cuenta está activa",
+      "body": "Las empresas ya pueden encontrarle y reservarle para los servicios aprobados."
+    },
+    "evidence_expiring": {
+      "title": "Un justificante caduca pronto",
+      "body": "{{label}} caduca el {{deadline}}."
+    },
+    "decision": {
+      "lifted": "levantada",
+      "upheld": "confirmada"
+    },
+    "serial_no_show_alert": {
+      "title": "Dos citas no atendidas en 90 días",
+      "body": "Una más conlleva una pausa de reservas con recurso. Su perfil sigue visible."
+    },
+    "booking_paused": {
+      "title": "Pausa de reservas tras tres incidencias",
+      "body": "Las nuevas reservas están en pausa, su perfil sigue visible. Puede recurrir una vez, en Rendimiento."
+    },
+    "enforcement_decided": {
+      "title": "Su recurso ha sido decidido",
+      "body": "Decisión: {{decision}}. Los detalles están en Rendimiento."
+    },
+    "api_access_decided": {
+      "title": "Su solicitud de API fue decidida",
+      "body": "Decisión: {{decision}}. Los detalles están en Ajustes, en Integración."
+    },
+    "api_access_suspended": {
+      "title": "Su acceso a la API está suspendido",
+      "body": "Motivo: {{reason}}. Su clave sigue guardada. Los detalles están en Ajustes."
+    }
+  },
+  "apiAccess": {
+    "title": "Integración (API)",
+    "loadFailed": "No se pudo cargar el estado de la integración.",
+    "plan": {
+      "essential": "Essential",
+      "growth": "Growth",
+      "global": "Global"
+    },
+    "status": {
+      "requested": "solicitado",
+      "approved": "aprobado",
+      "active": "activo",
+      "suspended": "suspendido",
+      "revoked": "revocado",
+      "rejected": "rechazado"
+    },
+    "intro": "Para proveedores con su propia integración de CRM o enrutamiento. El equipo revisa cada solicitud; después usted crea su clave aquí.",
+    "nameLabel": "Nombre de la integración",
+    "namePh": "p. ej. HubSpot CRM",
+    "useCaseLabel": "¿Para qué necesita la integración?",
+    "useCasePh": "Crear leads tras la reserva, devolver el estado …",
+    "contactLabel": "Contacto técnico (correo electrónico)",
+    "scopesLabel": "¿A qué datos debe acceder la integración?",
+    "scopesNote": "availability:write (controlar la disponibilidad desde su sistema) solo lo concede el equipo con una aprobación aparte.",
+    "termsAccept": "Con la solicitud acepta las condiciones de API e integración (versión {{version}}).",
+    "submit": "Enviar solicitud",
+    "requestFailed": "No se pudo enviar la solicitud. Inténtelo de nuevo.",
+    "notEligibleNow": "Su plan actual no incluye la API.",
+    "requestedBody": "Solicitud del {{date}} · {{name}} · {{scopes}}. El equipo revisa el propósito y el alcance y se pondrá en contacto con {{email}}. Le informaremos aquí y por notificación.",
+    "rejectedTitle": "El equipo no aprobó la solicitud",
+    "rejectedNoNote": "No se registró un motivo. Puede solicitarlo de nuevo o preguntarnos a través de Ayuda y soporte si quiere saber más.",
+    "approvedBody": "Aprobado con {{scopes}} · {{limit}} llamadas por minuto. Cree ahora su clave: se muestra exactamente una vez.",
+    "createKey": "Crear clave",
+    "keyFailed": "No se pudo crear la clave. Inténtelo de nuevo.",
+    "approvedOn": "Acceso aprobado · {{date}}",
+    "suspendedTitle": "El equipo suspendió el acceso el {{date}}.",
+    "suspendedBody": "Motivo: {{reason}} Su clave sigue guardada; las llamadas responden 403 API_CLIENT_SUSPENDED. Escríbanos por Ayuda y soporte si tiene preguntas.",
+    "freshTitle": "Su nueva clave · visible solo ahora",
+    "freshBody": "Cópiela ahora en su sistema. Después solo mostraremos {{prefix}}. Una clave perdida no se restaura, se rota.",
+    "previousUntil": "La clave anterior sigue siendo válida hasta el {{date}}.",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "saved": "Ya la guardé",
+    "scopes": "Scopes",
+    "scopesByTeam": "concedidos por el equipo",
+    "rateLimit": "Límite de llamadas",
+    "perMinute": "{{n}} llamadas / minuto",
+    "setByTeam": "fijado por el equipo",
+    "lastUsed": "Último uso",
+    "neverUsed": "nunca",
+    "terms": "Condiciones",
+    "acceptedOn": "aceptadas el {{date}}",
+    "rotate": "Rotar clave",
+    "revoke": "Revocar acceso",
+    "rotateHint": "Rotar: la nueva clave funciona de inmediato, la antigua durante 24 horas más. Revocar termina ambas al instante.",
+    "rotateTitle": "¿Rotar la clave?",
+    "rotateConsequence": "Se crea una nueva clave y se muestra una vez. La actual sigue siendo válida 24 horas para que su integración cambie sin interrupción.",
+    "rotateLabel": "Rotar",
+    "revokeTitle": "¿Revocar el acceso?",
+    "revokeConsequence": "Ambas claves dejan de ser válidas de inmediato; su integración recibe 401. El acceso solo se restaura con una nueva solicitud.",
+    "revokeLabel": "Revocar",
+    "revokeKeyword": "REVOCAR",
+    "revokeFailed": "No se pudo revocar. Su acceso no ha cambiado.",
+    "events": "Eventos",
+    "noEvents": "Todavía no hay eventos.",
+    "eventsNote": "Los eventos se recogen, no se envían; los conservamos 90 días.",
+    "calls": "Últimas llamadas",
+    "noCalls": "Todavía no hay llamadas.",
+    "callsNote": "Hoy: {{count}} llamadas · {{limited}} × 429 · {{failed}} × 5xx. El registro conserva 90 días, sin contenidos y sin claves.",
+    "errors": {
+      "name": "Introduzca un nombre para la integración.",
+      "useCase": "Describa para qué necesita la integración.",
+      "scopes": "Elija al menos un área de datos.",
+      "termsLabel": "Condiciones de API e integración",
+      "terms": "Acepte las condiciones de API e integración para enviar la solicitud."
+    }
+  },
+  "invite": {
+    "eyebrow": "Onboarding de proveedores",
+    "titlePre": "Su invitación al ",
+    "titleGold": "onboarding",
+    "titlePost": ".",
+    "steps": {
+      "account": {
+        "title": "Cree su cuenta",
+        "desc": "Elija una contraseña. Su cuenta usa la dirección de correo de su solicitud."
+      },
+      "profile": {
+        "title": "Perfil de empresa y documentos",
+        "desc": "Complete los datos de su empresa, vea qué documentos se necesitan y súbalos."
+      },
+      "verification": {
+        "title": "Verificación",
+        "desc": "La verificación comienza cuando envía sus datos y documentos. Los revisamos a mano."
+      }
+    },
+    "notVerified": "Estar invitado no significa que su empresa ya esté verificada. Figura como verificada solo después de esa revisión.",
+    "hello": "Bienvenido",
+    "helloName": "Hola, {{name}}",
+    "lead": "Elija una contraseña para crear la cuenta de {{firm}}. Todavía no existe ninguna contraseña que introducir.",
+    "email": "Correo electrónico",
+    "emailHint": "Es la dirección de su solicitud. Con ella iniciará sesión a partir de ahora.",
+    "password": "Elija una contraseña",
+    "passwordHint": "Está creando su cuenta ahora. Al menos {{min}} caracteres.",
+    "passwordShort": "Elija una contraseña de al menos {{min}} caracteres, por favor.",
+    "passwordWeak": "Esta contraseña se rechazó por ser demasiado fácil de adivinar. Elija otra, por favor.",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "submit": "Crear cuenta",
+    "sending": "Creando…",
+    "validUntil": "Esta invitación es válida hasta el {{date}}.",
+    "loading": "Comprobando su invitación…",
+    "signIn": "Iniciar sesión",
+    "contact": "Contactar",
+    "failure": {
+      "exists": "Ya existe una cuenta con esta dirección de correo, por lo que no podemos crear una nueva aquí. Responda a su correo de invitación y vincularemos su solicitud con esa cuenta.",
+      "failed": "No se pudo crear la cuenta. No se ha perdido nada; inténtelo de nuevo. Si sigue fallando, responda a su correo de invitación.",
+      "signin": "Su cuenta está creada, pero el inicio de sesión no ha funcionado ahora. Inicie sesión con su dirección de correo y la contraseña elegida."
+    },
+    "problem": {
+      "invalid": {
+        "title": "Este enlace de invitación no es válido",
+        "body": "Puede que el enlace esté incompleto o que una invitación más reciente lo haya sustituido. Use el enlace de nuestro último correo o contáctenos."
+      },
+      "expired": {
+        "title": "Esta invitación ha caducado",
+        "body": "Los enlaces de invitación son válidos durante 14 días. Responda a su correo de invitación o contáctenos y le enviaremos uno nuevo."
+      },
+      "used": {
+        "title": "Esta invitación ya se ha utilizado",
+        "body": "Con este enlace se creó una cuenta. Puede iniciar sesión con la dirección de correo de su solicitud."
+      },
+      "unreachable": {
+        "title": "No pudimos comprobar su invitación",
+        "body": "El enlace no se comprobó, así que nada ha cambiado. Vuelva a cargar la página en un momento."
+      }
+    }
+  }
+}

@@ -1,0 +1,1117 @@
+{
+  "topbar": {
+    "guestBadge": "Misafir haritası · 30 dk saklanır — kalıcı olması için kaydedin",
+    "backHome": "Başa dön",
+    "saveMap": "Bu haritayı kaydedin"
+  },
+  "header": {
+    "eyebrow": "Risk Map'iniz",
+    "title": "Sizin için geçerli olanlar.",
+    "subtitleProfile_one": "Değerlendirmenize dayanmaktadır. Kapsamda {{count}} alan bulunuyor.",
+    "subtitleProfile_other": "Değerlendirmenize dayanmaktadır. Kapsamda {{count}} alan bulunuyor.",
+    "subtitleChosen_one": "Değerlendirmenize dayanmaktadır. Seçtiğiniz {{count}} alan, pazarlarınız için incelenen {{extra}} alan daha.",
+    "subtitleChosen_other": "Değerlendirmenize dayanmaktadır. Seçtiğiniz {{count}} alan, pazarlarınız için incelenen {{extra}} alan daha.",
+    "titleConfirmed_one": "{{count}} yükümlülük sizin için geçerli.",
+    "titleConfirmed_other": "{{count}} yükümlülük sizin için geçerli.",
+    "titleMore_one": "{{count}} tanesine daha yakından bakmaya değer.",
+    "titleMore_other": "{{count}} tanesine daha yakından bakmaya değer.",
+    "titleNoneConfirmed": "Burada daha yakından bakmaya değer.",
+    "evidenceCounts": "{{likely}} olası, {{open}} henüz açık.",
+    "evidenceOnlyLikely": "{{count}} olası.",
+    "evidenceOnlyOpen": "{{count}} henüz açık.",
+    "line": {
+      "sellingToday": "Bugün: {{countries}}",
+      "noSalesYet": "Henüz satış yok",
+      "marketsUnknown": "Mevcut pazarlar: bilinmiyor",
+      "establishedIn": "Kuruluş yeri: {{countries}}",
+      "plannedEstablishment": "Planlanan kuruluş: {{countries}}",
+      "plannedMarkets": "Planlanan: {{countries}}",
+      "plannedUndecided": "Planlanan genişleme: henüz karar verilmedi, bu yüzden bunun için bir değerlendirme yapılmadı"
+    },
+    "scope": {
+      "checked": "Bugün için kontrol edildi: {{countries}}, seçtiğiniz gibi.",
+      "outside": "Bu kontrolün parçası değil: {{countries}}.",
+      "allButUnknown": "Tüm mevcut pazarların kontrol edilmesini istediniz. Henüz hiçbiri bilinmiyor, bu nedenle bugün için hiçbir şey kontrol edilmiyor.",
+      "undecided": "Kontrol kapsamı henüz kararlaştırılmadı: tüm mevcut pazarlar gösteriliyor.",
+      "undecidedUnknown": "Kontrol kapsamı henüz kararlaştırılmadı ve bilinen mevcut pazar yok: bugün için hiçbir şey kontrol edilmiyor.",
+      "all": "Bugün için kontrol edildi: tüm mevcut pazarlarınız ({{countries}})."
+    }
+  },
+  "stats": {
+    "0": {
+      "label": "tespit edilen yükümlülük",
+      "label_one": "tespit edilen yükümlülük",
+      "label_other": "tespit edilen yükümlülük"
+    },
+    "1": {
+      "label": "30 gün içinde süresi dolan"
+    },
+    "2": {
+      "label": "medyan son tarih"
+    },
+    "3": {
+      "label": "hazır Verified Provider",
+      "label_one": "hazır Verified Provider",
+      "label_other": "hazır Verified Provider"
+    }
+  },
+  "table": {
+    "priority": "Öncelik",
+    "obligation": "Yükümlülük",
+    "market": "Pazar",
+    "due": "Son Tarih",
+    "state": "Durum",
+    "classification": "Sınıflandırma"
+  },
+  "appliesIn_one": "{{count}} gün içinde geçerli",
+  "appliesIn_other": "{{count}} gün içinde geçerli",
+  "priority": {
+    "immediate": "Acil",
+    "high": "Yüksek",
+    "medium": "Orta",
+    "low": "Düşük"
+  },
+  "state": {
+    "confirmed": "Onaylandı",
+    "likely": "Muhtemelen geçerli",
+    "answer_one": "{{total}} soruyu yanıtlayın",
+    "answer_other": "{{total}} soruyu yanıtlayın",
+    "open": "Daha fazla bilgi gerekiyor"
+  },
+  "partners": {
+    "eyebrow_one": "{{count}} Verified Provider eşleşti",
+    "eyebrow_other": "{{count}} Verified Provider eşleşti",
+    "title": "Bu konuda kimin harekete geçebileceğini bulduk.",
+    "none": "Bu alanı kapsayan sağlayıcı henüz yok.",
+    "unlocked": "Eşleşmeler kaydedildi",
+    "unlockCta": "En iyi eşleşmelerinizi ücretsiz bir hesapla görün",
+    "match": "{{pct}} uyum",
+    "requestQuote": "Teklif isteyin",
+    "shown": "{{count}} Verified Provider’dan {{shown}} tanesi gösteriliyor. Diğerlerini ücretsiz bir hesapla görebilirsiniz.",
+    "eyebrowArea_one": "{{count}} Verified Provider bu alan için onaylı",
+    "eyebrowArea_other": "{{count}} Verified Provider bu alan için onaylı",
+    "others_one": "{{count}} Verified Provider daha bu alan için onaylı. İstediğiniz hizmet orada teyit edilmedi.",
+    "others_other": "{{count}} Verified Provider daha bu alan için onaylı. İstediğiniz hizmet orada teyit edilmedi.",
+    "state": {
+      "none": {
+        "heading": "Henüz hiçbir Verified Provider bu hizmeti teyit etmedi",
+        "message": "Aşağıdaki Verified Provider’lar bu alan için onaylı. Hiçbiri istediğiniz hizmeti teyit etmedi, bu yüzden onları eşleşme saymıyoruz. Yine de kendilerine sorabilirsiniz."
+      },
+      "unchecked": {
+        "heading": "Bu hizmeti henüz tek tek kontrol edemiyoruz",
+        "message": "Aşağıdaki Verified Provider’lar bu alan için onaylı. Belirttiğiniz hizmeti üstlenip üstlenmedikleri bizde teyitli değil, bu yüzden onları eşleşme saymıyoruz. Bunu ilk görüşmede netleştirin."
+      },
+      "open": {
+        "heading": "Hangi konuda desteğe ihtiyacınız olduğunu söyleyin",
+        "message": "Henüz belirli bir hizmet belirtmediniz. O zamana kadar eşleşmeleri değil, bu alan için onaylı Verified Provider’ları gösteriyoruz.",
+        "cta": "Hizmeti belirtin"
+      },
+      "partial": {
+        "heading": "Bu Verified Provider’lar talebinizin bir kısmını karşılıyor",
+        "message": "Her kartta hangi ülkenin teyit edildiği ve hangisinin açık kaldığı yazar. Henüz hiçbir Verified Provider istediğiniz her şeyi teyit etmedi."
+      }
+    },
+    "unlockCtaArea": "Bu Verified Provider’ları ücretsiz bir hesapla görün",
+    "eyebrowFull_one": "{{count}} tam eşleşme",
+    "eyebrowFull_other": "{{count}} tam eşleşme",
+    "eyebrowPartial_one": "{{count}} kısmi eşleşme",
+    "eyebrowPartial_other": "{{count}} kısmi eşleşme",
+    "testProfile": "Test profili (kurgusal): {{name}}",
+    "shownMatches": "{{count}} eşleşmeden {{shown}} tanesi gösteriliyor.",
+    "optionLabel": "Bu alanda seçenek: talep ettiğiniz hizmet onaylanmadı"
+  },
+  "cta": {
+    "title": "Bu haritayı kaydedin. Eşleşmelerinizi saklayın.",
+    "body": "Ücretsiz hesap. Kredi kartı gerekmez. Haritanız ve eşleşmeleriniz kayıtlı kalır.",
+    "button": "Ücretsiz hesap oluşturun"
+  },
+  "quote": {
+    "domainTaxVat": "Vergi & KDV"
+  },
+  "pdf": {
+    "title": "Uyum Risk Map'iniz.",
+    "generated": "Oluşturulma: {{date}}",
+    "profile": {
+      "anonymousScope": "Anonim değerlendirme · örnek kapsam",
+      "anonymous": "Anonim değerlendirme",
+      "markets": "Pazarlar",
+      "domains": "Alanlar",
+      "operations": "Faaliyet"
+    },
+    "sources": "Kaynaklar",
+    "disclaimer": "CompliHub360 bir orkestrasyon platformudur, hukuk bürosu değildir. Hukuki, vergisel ve düzenleyici danışmanlık, Verified Providers tarafından kendi mesleki sorumlulukları altında sunulur."
+  },
+  "detail": {
+    "back": "Sağlayıcı listesine dön",
+    "activeSince": "şu tarihten beri aktif",
+    "mandates": "mandat",
+    "anonNote": "Kimlik ve nitelikler CompliHub360 tarafından doğrulandı. Ad ve iletişim, rezerve edilen randevudan sonra görünür.",
+    "specsTitle": "Bu uzman hakkında",
+    "coverage": "Kapsam",
+    "languages": "Diller",
+    "pricingTitle": "Fiyat özeti",
+    "pricingSub": "ücretsiz ilk görüşmeden sonra bağlayıcı teklif.",
+    "billing": "Faturalama",
+    "pricingOnRequest": "Fiyatlar talep üzerine.",
+    "bookTitle": "Randevu al",
+    "bookSub": "Ücretsiz ilk görüşme · 30 dk · bağlayıcı değil",
+    "bookCta": "Randevu al",
+    "revealNote": "Kimlik rezervasyondan sonra görünür.",
+    "notBookableTitle": "Şu anda randevu alınamıyor",
+    "notBookableNote": "Onaylayamayacağımız bir randevuyu sunmayız. Bu sayfadaki bilgiler sizde kalır ve diğer eşleşmeleri karşılaştırmaya devam edebilirsiniz.",
+    "penalty": "Ceza: {{value}}",
+    "loading": "Sağlayıcı yükleniyor …",
+    "notFoundTitle": "Bu sağlayıcı artık mevcut değil",
+    "notFoundBody": "Sağlayıcı artık dizinde yer almıyor veya şu anda etkin değil. Aramanız size uygun başka sağlayıcılar gösterir.",
+    "errorTitle": "Sağlayıcı yüklenemedi",
+    "errorBody": "Lütfen birazdan tekrar deneyin.",
+    "crumbProviders": "Sağlayıcılar",
+    "backToArea": "Alana dön",
+    "backToRiskMap": "Risk Map'e dön",
+    "lageAreasArea": "{{total}} alanın {{matched}} tanesini kapsıyor ({{area}})",
+    "lageAreasRiskMap": "“{{riskMap}}” Risk Map'inizdeki {{total}} alanın {{matched}} tanesine uyuyor",
+    "lageMarketsAll_one": "{{count}} pazar kapsanıyor",
+    "lageMarketsAll_other": "{{count}} pazarın tamamı kapsanıyor",
+    "lageMarketsPartial_one": "{{total}} pazarın {{covered}} tanesi kapsanıyor · {{missing}} kapsanmıyor",
+    "lageMarketsPartial_other": "{{total}} pazarın {{covered}} tanesi kapsanıyor · {{missing}} kapsanmıyor",
+    "ringMatch": "Uyum",
+    "ringMatchSub": "{{total}} alanın {{matched}} tanesi · {{markets}}",
+    "ringRating": "Değerlendirme",
+    "ringRatingSubNone": "randevu sonrası henüz değerlendirme yok",
+    "ringConfirm": "Onay oranı",
+    "ringConfirmSub": "onaylanan randevular",
+    "matrixTitle": "Yükümlülükleriniz ve bu sağlayıcının pazarları",
+    "matrixCovered_one": "{{total}} pazarın {{covered}} tanesi",
+    "matrixCovered_other": "{{total}} pazarın {{covered}} tanesi",
+    "matrixRiskMap": "Risk Map",
+    "matrixNone": "Bu bağlamda şu anda açık bir şey yok.",
+    "matrixNotCovered": "Bu sağlayıcı bu pazarı kapsamıyor.",
+    "matrixEuWide": "AB genelinde",
+    "matrixFoot": "Üzeri çizili pazarları bu sağlayıcı kapsamıyor. Matris pazarları gösterir, uzmanlık alanlarını değil — hangi alanları kapsadığı dosyada yazıyor.",
+    "matrixNoContext": "Bir sağlayıcıyı bir alandan veya bir Risk Map'ten açın; burada açık yükümlülüklerinizden hangisini hangi pazarda üstlenebileceği görünür.",
+    "dossierTitle": "Dosya",
+    "servicesTitle": "Hizmetler",
+    "servicesCoarse": "Sağlayıcı hizmetlerini henüz ayrıntılandırmadı — bunlar başvurusundaki uzmanlık alanları.",
+    "servicesNone": "Sağlayıcı henüz hizmet bildirmedi.",
+    "servicesExcluded": "Dahil olmayanlar: {{list}}.",
+    "credentialsTitle": "Nitelikler",
+    "credentialsNone": "Sağlayıcı henüz belge sunmadı.",
+    "credentialsFoot": "Kimlik ve belgeler CompliHub360 tarafından kayıt sırasında doğrulandı. İsimler ancak randevudan sonra.",
+    "coverageTitle": "Kapsam",
+    "coverageMine": "Pazarlarınız",
+    "coverageOther": "Ayrıca",
+    "coverageNot": "{{market}} · hayır",
+    "workMode": "Çalışma biçimi",
+    "reviewsTitle": "Değerlendirmeler",
+    "reviewsLoading": "Değerlendirmeler yükleniyor …",
+    "reviewsNone": "Bu sağlayıcı için alınmış bir randevudan gelen değerlendirme henüz yok.",
+    "reviewsVerified": "randevu sonrası doğrulandı",
+    "reviewsFoot": "Değerlendirmeler yalnızca CompliHub360 üzerinden alınan randevulardan doğar. İsimler anonim kalır.",
+    "figureRating_one": "Değerlendirme · {{count}} oy",
+    "figureRating_other": "Değerlendirme · {{count}} oy",
+    "figureMandates": "CompliHub360 üzerinden iş",
+    "figureConfirm": "Onay oranı",
+    "figureResponse": "Yanıt süresi",
+    "figureHours": "Ort. {{hours}} sa.",
+    "slotsTitle": "En yakın boş randevular",
+    "slotsLoading": "Randevular yükleniyor …",
+    "slotsNone": "Şu anda boş randevu yok. Yine de yukarıdaki düğmeyle talep edebilirsiniz.",
+    "slotsAll": "Bu haftanın tüm randevuları",
+    "lageAreaYes": "{{area}} alanını kapsıyor",
+    "lageAreaNo": "{{area}} alanını kapsamıyor",
+    "drawerBookNote": "Ücretsiz ilk görüşme · 30 dk · kimlik randevudan sonra görünür",
+    "yourAppointment": "Randevunuz",
+    "appointmentMeta": "{{minutes}} dk · onaylandı",
+    "appointmentConfirmed": "onaylandı",
+    "toAppointments": "Randevularınıza gidin",
+    "bookAnother": "Başka bir randevu alın",
+    "revealedTitle": "Ad ve iletişim bilgileri görünür.",
+    "revealedBody": "Rezervasyonunuzdan bu yana bu sağlayıcının kim olduğunu görebilirsiniz.",
+    "plannedPrice": "{{date}} tarihinden itibaren: {{service}} {{price}}. Bu tarihten önceki rezervasyonlarda bugünkü fiyat geçerlidir.",
+    "ringRatingSub": "{{reviews}} · {{mandates}}",
+    "reviewsCount_one": "{{count}} değerlendirme",
+    "reviewsCount_other": "{{count}} değerlendirme",
+    "mandatesCount_one": "{{count}} iş",
+    "mandatesCount_other": "{{count}} iş"
+  },
+  "schedule": {
+    "back": "Profile dön",
+    "title": "Randevu al",
+    "sub": "ücretsiz ilk görüşme · 30 dk · taahhütsüz",
+    "summaryTitle": "Randevunuz",
+    "pickSlot": "Soldan bir saat seçin.",
+    "revealNote": "Randevudan sonra sağlayıcının adı ve iletişim bilgileri görünür olur — takvim daveti dahil.",
+    "messagePh": "Kısaca konunuz (isteğe bağlı) …",
+    "confirmCta": "Rezervasyonu onayla",
+    "freeNote": "Ücretsiz ve taahhütsüz · istediğiniz zaman iptal edilebilir",
+    "doneEyebrow": "ALINDI",
+    "doneTitle": "Randevunuz hazır.",
+    "revealLabel": "Uzmanınız",
+    "toAppointments": "Randevularınıza",
+    "pickSlotDrawer": "Yukarıdan bir saat seçin.",
+    "messageLabel": "Konunuz",
+    "messageFromRiskMap": "Konu: “{{riskMap}}” Risk Map'im.",
+    "duration": "30 dk",
+    "noSlots": "Bu sağlayıcının şu anda boş randevusu yok. Birkaç gün sonra tekrar deneyin.",
+    "failed": "Randevu alınamadı. Lütfen birazdan tekrar deneyin.",
+    "doneNote": "Davet gelen kutunuzda. „Randevular\" altında erteleyebilir veya iptal edebilirsiniz.",
+    "ackLabel": "Bu rezervasyonla onayladıklarınız",
+    "ackLoading": "Rezervasyon koşulları yükleniyor …",
+    "ackConfirmLine_one": "Rezervasyonla yukarıdaki maddeyi onaylarsınız (sürüm {{version}})",
+    "ackConfirmLine_other": "Rezervasyonla yukarıdaki {{count}} maddeyi onaylarsınız (sürüm {{version}})",
+    "fail": {
+      "not_completed": {
+        "title": "Rezervasyon tamamlanamadı.",
+        "body": "Bu sizden kaynaklanmıyor: Şu anda sağlayıcı tarafında bir koşul eksik. Randevunuz alınmadı, hiçbir şey paylaşılmadı. Sağlayıcı bilgilendirildi."
+      },
+      "in_progress": {
+        "title": "Rezervasyonunuz zaten işleniyor.",
+        "body": "Aynı istek bize iki kez ulaştı, muhtemelen çift tıklama nedeniyle. Hiçbir şey iki kez rezerve edilmedi ve iki kez tahsil edilmedi. Bir an bekleyin, ardından randevularınızı kontrol edin veya yeniden deneyin."
+      },
+      "slot_taken": {
+        "title": "Bu saat az önce dolduruldu.",
+        "body": "Başka biri biraz önce rezerve etti. Randevunuz alınmadı, hiçbir şey paylaşılmadı — başka bir saat seçin."
+      },
+      "acknowledgement_outdated": {
+        "title": "Rezervasyon koşulları değişti.",
+        "body": "Rezervasyon yapmadan önce güncellenen maddeleri bir kez daha okuyun. Randevunuz alınmadı, hiçbir şey paylaşılmadı."
+      },
+      "generic": {
+        "title": "Randevu alınamadı.",
+        "body": "Lütfen biraz sonra tekrar deneyin. Randevunuz alınmadı, hiçbir şey paylaşılmadı."
+      },
+      "otherProvider": "Başka sağlayıcı seç",
+      "retryLater": "Daha sonra tekrar dene",
+      "retryNow": "Tekrar dene",
+      "pickOtherSlot": "Başka saat seç",
+      "reread": "Güncellenen koşulları oku",
+      "keepNote": "Mesajınız ve seçiminiz korunur.",
+      "agreement_required": {
+        "title": "Randevudan önce beta sözleşmesi eksik.",
+        "body": "Randevu oluşturulmadı ve bilgileriniz paylaşılmadı."
+      },
+      "readAgreement": "Beta sözleşmesini oku",
+      "list": {
+        "noBooking": "Rezervasyon oluşturulmadı",
+        "nothingShared": "Sağlayıcıyla hiçbir şey paylaşılmadı",
+        "kept": "Seçiminiz ve mesajınız korunur"
+      },
+      "reasonProvider": "Bu sizden kaynaklanmıyor: Sağlayıcı tarafında şu anda bir gereklilik eksik. Sağlayıcı bilgilendirildi."
+    },
+    "slotsFailed": "Uygun saatler yüklenemedi. Bu, sağlayıcının müsaitliği hakkında bir şey söylemez.",
+    "slotsRetry": "Tekrar dene"
+  },
+  "search": {
+    "navGuided": "İhtiyaçlarımı değerlendir",
+    "placeholder": "Durumunuzu kendi kelimelerinizle anlatın…",
+    "submit": "Sor",
+    "answerTitleFor": "„{{query}}\" hakkında",
+    "guidesTitle": "Nereden devam edebilirsiniz",
+    "guideRead": "Aç",
+    "bridgeTitle": "İşletmeniz için neyin geçerli olduğunu görmek ister misiniz?",
+    "bridgeBody": "Risk Map'iniz pazarlarınıza ve iş modelinize göre eşleştirilir ve gerçek ihtiyacınıza uyan Verified Provider'ları gösterir.",
+    "bridgeCta": "İhtiyaçlarımı değerlendir",
+    "entries": {
+      "markets": "Pazarlar ve orada geçerli olanlar",
+      "compliance": "Dokuz uyum alanı",
+      "howItWorks": "Bir uzmana nasıl ulaşırsınız"
+    },
+    "noAnswerTitle": "Serbest yazılmış sorulara henüz doğrudan bir yanıt yok.",
+    "noAnswerBody": "İşletmeniz için neyin geçerli olduğu pazarlarınıza, iş modelinize ve hacminize bağlıdır. Değerlendirme tam olarak bunları sorar. Ardından Risk Map'iniz yükümlülükleri, her maddenin arkasındaki kaynakla birlikte gösterir.",
+    "humanPre": "Doğrudan bir kişiye sormayı mı tercih edersiniz?",
+    "humanLink": "Bize yazın.",
+    "humanPost": "Bir sonraki iş günü yanıt veririz.",
+    "areasTitleOne": "Bu alanla ilgili görünüyor",
+    "areasTitleMany": "Bu alanlarla ilgili görünüyor",
+    "areasNote": "Sorunuzdaki anahtar kelimelere göre eşleştirildi; durumunuz incelenmedi.",
+    "areaOpen": "Alanı görüntüle"
+  },
+  "days_one": "{{count}} gün",
+  "days_other": "{{count}} gün",
+  "ongoing": "devam ediyor",
+  "euWide": "AB genelinde",
+  "domains": {
+    "taxVat": "Vergi ve KDV",
+    "productPackaging": "EPR ve Ambalaj",
+    "dataPrivacy": "Veri ve Gizlilik",
+    "marketingSeo": "Pazarlama Uyumu",
+    "corporateStructure": "Şirket Kuruluşu ve Bildirimler",
+    "productCompliance": "Ürün Uygunluğu",
+    "logisticsCustoms": "Lojistik ve Gümrük",
+    "legalAdvisory": "Hukuki Destek",
+    "environment": "Çevresel ve Kimyasal Uyum"
+  },
+  "matchBasis": {
+    "market": "Pazarınızı kapsıyor ({{country}})",
+    "marketMissing": "Pazarınızı kapsamıyor",
+    "areas": "{{total}} alanınızdan {{matched}} tanesi",
+    "how": "Yüzde, pazar kapsamı ile talep ettiklerinizin bu uzman tarafından gerçekten karşılanan kısmının toplamıdır.",
+    "groupFit": "Talebinize uyuyor",
+    "marketIn": "Onay var: {{country}}",
+    "marketNotIn": "Onay yok: {{country}}",
+    "service": "{{area}}: {{service}}",
+    "cellAll": "Tüm pazarlarınızda",
+    "cellNone": "Pazarlarınızda kayıtlı onay yok",
+    "unverifiedTitle": "Ayrı ayrı kontrol edilmedi",
+    "unverifiedSub": "Bunlar için sistemimizde henüz ayrı onaylanmış bir hizmet kayıtlı değil. Ne karşılanmış ne de eksik sayılır. Bu uzmanın bunları üstlenip üstlenmeyeceğini görüşmede netleştirin.",
+    "cellAreaOnly": "Alan için onaylı. Bu hizmet ayrıca teyit edilmedi.",
+    "partApproved": "Onaylı: {{markets}}.",
+    "partArea": "Yalnızca alan için onaylı, hizmet ayrıca teyit edilmedi: {{markets}}.",
+    "partNone": "Kayıtlı onay yok: {{markets}}.",
+    "serviceNone": "Bu hizmet için kayıtlı bir onay yok.",
+    "confirmedCount": "{{total}} hizmetten {{n}} tanesi teyit edildi",
+    "confirmedCountMarkets": "{{total}} hizmetten {{n}} tanesi tüm pazarlarınızda teyit edildi",
+    "confirmedCountOne": "1 hizmetten {{n}} tanesi teyit edildi",
+    "confirmedCountMarketsOne": "1 hizmetten {{n}} tanesi tüm pazarlarınızda teyit edildi",
+    "unverifiedIn": "{{service}} ({{countries}})",
+    "unverifiedCountryOpen": "{{service}} (ülke henüz belli değil)",
+    "unverifiedRoute": "{{service}} (güzergâh kontrol edilmedi)",
+    "uncheckedTitle": "Teyit edilmeyen bilgiler",
+    "uncheckedSub": "Uzmanlar bu bilgileri bizde kayıtlı tutmuyor, bu yüzden kontrol edemiyoruz. Onaylanmış bir hizmet bu bilgiler hakkında bir şey söylemez. Bunu ilk görüşmede netleştirin.",
+    "partlyCount_one": "{{count}} kısmen teyit edildi",
+    "partlyCount_other": "{{count}} kısmen teyit edildi",
+    "unverifiedRoutes": "{{service}}: {{routes}} (güzergâh kontrol edilmedi)",
+    "routeConfirmed": "{{route}}: onaylandı.",
+    "routeNone": "{{route}}: bu güzergâh için kayıtlı onay yok.",
+    "detailsListedTitle": "Sağlayıcının bu hizmet için kayıtlı bilgileri",
+    "detailsNotListedTitle": "Sağlayıcının kaydetmediği bilgiler",
+    "detailsNotListedSub": "Bu bir ret değildir. Sağlayıcı bu ayrıntıyı hizmet için kaydetmemiştir. İlk görüşmede netleştirin.",
+    "takeoverTitle": "Sağlayıcı değişikliği",
+    "takeoverYes": "Sağlayıcı, başka bir sağlayıcıdan devam eden işleri devraldığını belirtiyor.",
+    "takeoverNo": "Sağlayıcı, başka bir sağlayıcıdan devam eden işleri devralmadığını belirtiyor.",
+    "takeoverNotStated": "Sağlayıcı, başka bir sağlayıcıdan devam eden işleri devralıp devralmadığını belirtmemiştir. İlk görüşmede netleştirin.",
+    "takeoverSub": "Sağlayıcının kendi beyanıdır. Sonuçların sırasını değiştirmez.",
+    "baseCount": "{{total}} temel hizmetten {{n}} tanesi teyit edildi",
+    "baseCountMarkets": "{{total}} temel hizmetten {{n}} tanesi tüm pazarlarınızda teyit edildi",
+    "baseCountOne": "Temel hizmet teyit edildi",
+    "baseCountMarketsOne": "Temel hizmet tüm pazarlarınızda teyit edildi",
+    "countNotListed": "Kayıtlı değil: {{items}}",
+    "countUnchecked": "Teyit edilmedi: {{items}}",
+    "direction": {
+      "export": "ihracat: {{countries}}",
+      "import": "ithalat: {{countries}}"
+    },
+    "directionOnly": {
+      "export": "ihracat",
+      "import": "ithalat"
+    },
+    "directionsNote": "Talep edilen: {{directions}}. Sağlayıcılar bu hizmeti yön bazında değil ülke bazında kaydeder; bu nedenle yön onaylanmış değildir."
+  },
+  "snapshot": {
+    "fallbackTitle": "Risk Map'iniz",
+    "areas_one": "{{count}} alan",
+    "areas_other": "{{count}} alan",
+    "exportPdf": "PDF olarak dışa aktar",
+    "editAnswers": "Yanıtları düzenle",
+    "kpiTotal": "Toplam yükümlülük",
+    "kpiTotalSub": "{{now}} acil · {{high}} yüksek · {{rest}} diğer",
+    "kpiSoon": "30 gün içinde süre",
+    "kpiSoonSub": "yalnızca belirli bir tarihi olan yükümlülükler sayılır",
+    "kpiOpen": "Açık sorular",
+    "kpiOpenSub_one": "{{count}} yükümlülük yanıtınızı bekliyor",
+    "kpiOpenSub_other": "{{count}} yükümlülük yanıtlarınızı bekliyor",
+    "historyTitle": "Bu Risk Map'in geçmişi",
+    "historyCurrent": "Güncel durum",
+    "historyStart": "Risk Map oluşturuldu",
+    "historyCreated": "İlk verdiğiniz yanıtlar",
+    "copyVariant": "Varyant olarak kopyala",
+    "copyHint": "Bir kopya oluşturur — orijinali kaybetmeden varyantları deneyin.",
+    "copyDone": "Kopya oluşturuldu",
+    "copyOpenList": "Risk Map'lerde aç",
+    "copyError": "Kopya oluşturulamadı.",
+    "copyUnavailable": "Önce kaydedin, sonra varyant oluşturabilirsiniz.",
+    "verifiedPartner": "Verified Provider",
+    "activeSince": "{{year}} yılından beri aktif",
+    "responseTime": "Ø {{hours}} sa. yanıt süresi",
+    "billing": {
+      "abo": "Abonelik",
+      "hourly": "Saatlik",
+      "project": "Proje bazlı",
+      "mixed": "Karma"
+    },
+    "providerDetails": "Ayrıntıları gör",
+    "task": {
+      "open": "Açık",
+      "in_progress": "Devam ediyor",
+      "done": "Tamamlandı",
+      "not_applicable": "Geçerli değil"
+    },
+    "progress": "{{total}} yükümlülükten {{done}} tamamlandı",
+    "progressSub": "{{prog}} devam ediyor · {{open}} açık · {{na}} geçerli değil",
+    "doneOn": "{{date}} tarihinde tamamlandı",
+    "inProgressToday": "bugünden beri devam ediyor",
+    "inProgressSince_one": "{{count}} gündür devam ediyor",
+    "inProgressSince_other": "{{count}} gündür devam ediyor",
+    "nextDue_one": "sonraki son tarih {{count}} gün içinde",
+    "nextDue_other": "sonraki son tarih {{count}} gün içinde",
+    "copyLabel": "{{label}} kopyası",
+    "bookedOn": "Randevu {{when}}",
+    "providerBooked": "Randevuyu gör",
+    "booked": "Alındı",
+    "providersEyebrow": "Verified Provider’lar",
+    "col": {
+      "classification": "Sınıflandırma",
+      "status": "Sizin durumunuz"
+    },
+    "legend": {
+      "classification": "yanıtlarınıza göre bir yükümlülüğün sizin için geçerli olup olmadığı. “Muhtemelen geçerli”: yanıtlarınız buna işaret ediyor, bir nokta hâlâ netleştirilecek.",
+      "status": "kendi çalışma notunuz. Sınıflandırmayı değiştirmez."
+    },
+    "sectionCount_one": "{{count}} yükümlülük",
+    "sectionCount_other": "{{count}} yükümlülük",
+    "doneOnRecurring": "{{date}} tarihinde tamamlandı olarak işaretlendi · yükümlülük devam ediyor"
+  },
+  "rankBasis": {
+    "group": "Doğrulandı ve ölçüldü",
+    "verificationLine": {
+      "independent": "{{total}} zorunlu kanıtın tümü bağımsız olarak doğrulandı",
+      "reviewed": "{{total}} zorunlu kanıtın tümü CompliHub360 tarafından incelendi",
+      "partial": "{{total}} zorunlu kanıttan {{verified}} tanesi doğrulandı",
+      "none": "Kanıtlar henüz doğrulanmadı"
+    },
+    "verification": {
+      "independent": "Zorunlu kanıtlar bağımsız olarak doğrulandı",
+      "reviewed": "Zorunlu kanıtlar incelendi",
+      "partial": "Zorunlu kanıtlar kısmen doğrulandı",
+      "none": "Kanıtlar henüz doğrulanmadı"
+    },
+    "response": "~{{hours}} saatte yanıt verir",
+    "confirmed": "Randevuların %{{pct}}’i onaylandı",
+    "reviews_one": "Randevu sonrası {{count}} değerlendirmeden {{rating}}",
+    "reviews_other": "Randevu sonrası {{count}} değerlendirmeden {{rating}}",
+    "reviewsNone": "Randevu sonrası henüz değerlendirme yok",
+    "responseLabel": "Yanıt süresi",
+    "hours": "~{{hours}} sa",
+    "confirmedLabel": "Onaylanan randevular",
+    "reviewsLabel": "Randevu sonrası değerlendirmeler",
+    "planIndependent": "Sıralama plan veya ödemeden bağımsızdır"
+  },
+  "anonNotice": {
+    "title": "CompliHub360 tarafından doğrulandı, sizin için henüz adsız.",
+    "body": "Tanınırlığa göre değil, uyum ve performansa göre karşılaştırırsınız. Ad ve iletişim bilgileri rezervasyondan sonra görünür."
+  },
+  "reveal": {
+    "was": "{{title}} idi",
+    "wasInRiskMap": "“{{riskMap}}” Risk Map'inizde {{title}} idi"
+  },
+  "dueLive": "Sabit tarih yok",
+  "clusters": {
+    "hide": "Gizle",
+    "show_one": "{{count}} göster",
+    "show_other": "{{count}} göster"
+  },
+  "why": {
+    "toggle": "Bu neden burada?",
+    "supports": "Destekleyen:",
+    "decides": "Hâlâ belirleyici:",
+    "onlyArea": "Bu alanı siz seçtiniz. Yanıtlarınızda bu yükümlülüğün geçerli olduğunu gösteren bir şey henüz yok.",
+    "outside": "Bu alanı siz seçmediniz — pazarlarınız için inceledik.",
+    "nothingYet": "Yanıtlarınızda bu yükümlülüğün geçerli olduğunu gösteren bir şey henüz yok.",
+    "seat": "İşletmenizin merkezi orada olduğu için.",
+    "noCoverage": "Bu ülke veya eyalet için henüz resmî bir kaynağımız yok. Bu, yükümlülük olmadığı anlamına gelmez.",
+    "fact": {
+      "consumer_sales": "tüketicilere satış yapıyorsunuz",
+      "business_sales": "işletmelere satış yapıyorsunuz",
+      "online_sales": "çevrimiçi satış yapıyorsunuz",
+      "physical_goods": "fiziksel ürün satıyorsunuz",
+      "eu_market": "AB pazarına satış yapıyorsunuz",
+      "electronics": "elektrikli veya elektronik ürün satıyorsunuz",
+      "batteries": "ürünleriniz pil içeriyor veya pille geliyor",
+      "health_claims": "reklamlarınız sağlık beyanı içeriyor",
+      "marketplace_operator": "bir pazar yeri işletiyorsunuz",
+      "established_in_market": "şirketiniz bu pazarda kurulu",
+      "packaging_packaged": "ambalajlı olarak gelen ürünler satıyorsunuz",
+      "packaging_repack": "ürünleri ambalajlıyor veya yeniden ambalajlıyorsunuz",
+      "packaging_shipping": "gönderi ambalajı ekliyorsunuz",
+      "packaging_empty": "boş ambalaj üretiyor veya satıyorsunuz",
+      "sales_packaging_filled": "satış ambalajını kendiniz dolduruyorsunuz",
+      "sales_packaging_also_shipping": "aynı ambalaj gönderim için de kullanılıyor; bu nedenle gönderim ambalajları için %50 boş alan sınırı bu ambalaja uygulanmıyor (PPWR m. 24(5))",
+      "epr_producer_product": "ürün ambalajını Almanya’da ilk kez siz sunuyorsunuz",
+      "epr_producer_shipping": "gönderim ambalajını Almanya’da ilk kez siz sunuyorsunuz",
+      "epr_not_producer": "yanıtlarınıza göre bu ambalajı Almanya’da ilk kez başka bir işletme sunuyor; bu ambalaj için üretici siz değilsiniz. Bu yalnızca tarif ettiğiniz ambalaj için geçerlidir",
+      "epr_system_shipping": "mesafeli satışta gönderim ambalajı sisteme katılım yükümlülüğüne tabidir",
+      "epr_direct_sales": "Almanya’daki son kullanıcılara doğrudan teslim ediyorsunuz",
+      "epr_via_reseller": "yanıtlarınıza göre ürünleri yeniden satan bir işletme üzerinden sunuyorsunuz, Almanya’daki son kullanıcılara doğrudan değil",
+      "epr_product_not_producer": "Almanya’daki bir tedarikçinin zaten sunduğu ürün ambalajı için üretici siz değilsiniz",
+      "epr_system_service": "servis ambalajı sisteme katılım yükümlülüğüne tabidir. Açık olan yalnızca, tedarikçinizin teslim ettiği servis ambalajlarını bir sisteme zaten kaydettirip kaydettirmediğidir",
+      "epr_micro_exception": "kendi markanızı taşıyan gönderim ambalajı için mikro işletmelere yönelik dar istisna geçerli; bu ambalaj için rol tedarikçidedir. Bu, ambalaj EPR’sinden genel bir muafiyet değildir",
+      "epr_reg_in_place": "yanıtınıza göre bu, Almanya için zaten düzenlenmiş",
+      "epr_reg_handover": "başka bir sağlayıcı devralacak; o zamana kadar olduğu gibi kalır",
+      "planned_formation": "burada bir şirket kurmayı planlıyorsunuz",
+      "consumer_trader_contracts": "tüketiciler platformunuz üzerinden satıcılarla sözleşme kurabiliyor",
+      "aml_obliged": "faaliyetiniz kara para aklamayı önleme mevzuatına giriyor",
+      "consumer_use_yes": "ürünler tüketicilere yöneliktir veya tüketiciler tarafından kullanılması muhtemeldir",
+      "consumer_use_no": "ürünler tüketicilere yönelik değildir ve tüketiciler tarafından kullanılması muhtemel değildir"
+    },
+    "ask": {
+      "consumer_sales": "tüketicilere satış yapıp yapmadığınız",
+      "business_sales": "işletmelere satış yapıp yapmadığınız",
+      "online_sales": "çevrimiçi satış yapıp yapmadığınız",
+      "physical_goods": "fiziksel ürün satıp satmadığınız",
+      "eu_market": "AB pazarına satış yapıp yapmadığınız",
+      "electronics": "elektrikli veya elektronik ürün satıp satmadığınız",
+      "batteries": "ürünlerinizin pil içerip içermediği",
+      "health_claims": "reklamlarınızın sağlık beyanı içerip içermediği",
+      "marketplace_operator": "bir pazar yeri işletip işletmediğiniz",
+      "established_in_market": "şirketinizin nerede kurulu olduğu",
+      "establishment": "şirketinizin nerede kurulu olduğu",
+      "packaging_role": "ürünleri kimin paketleyip gönderdiği",
+      "tracking": "web sitenizin izleme kullanıp kullanmadığı",
+      "data_location": "müşteri verilerinin nerede saklandığı",
+      "intra_eu_volume": "diğer AB ülkelerine ne kadar gönderim yaptığınız",
+      "substances": "ürünlerinizin hangi maddeleri içerdiği",
+      "contract_scope": "hangi sözleşmeleri kullandığınız",
+      "cross_border_shipping": "sınır ötesine gönderim yapıp yapmadığınız",
+      "packaging_none": "mallarınızda neyin ambalaj sayıldığı; hiç ambalaj kullanmadığınızı belirttiniz",
+      "establishment_assessment": "bu pazarın hukukunun işletme yerinizi nasıl değerlendirdiği",
+      "packaging_assessment": "bu pazarın hukukunun belirttiğiniz ambalaj faaliyetini nasıl değerlendirdiği",
+      "vat_basis_beyond_destination": "varış ülkesi dışında bir nedenin orada KDV kaydına yol açıp açmadığı. AB dışından doğrudan gönderiler “Import VAT & IOSS” kontrolünde ele alınır",
+      "producer_role": "bu ambalaj için Almanya’da hukuken sorumlu üretici olup olmadığınız",
+      "system_participation": "bu ambalajın sisteme katılım yükümlülüğüne tabi olup olmadığı",
+      "direct_end_user_sales": "üretici olarak Almanya’daki son kullanıcılara doğrudan satış yapıp yapmadığınız ve orada işletme yerinizin olup olmadığı",
+      "sales_packaging_filling": "satış ambalajını kendiniz mi doldurduğunuz, yoksa yalnızca ayrı bir gönderi ambalajı mı eklediğiniz",
+      "producer_role_third_party": "fulfilment sağlayıcısının, pazaryerinin veya tedarikçinin gerçekte neyi üstlendiği ve ambalajlı ürünleri Almanya’da ilk kez kimin sunduğu",
+      "packaging_classification": "bu ambalajın, sisteme katılım yükümlülüğü olan ambalajlara ilişkin ZSVR kataloğunda nasıl sınıflandırıldığı",
+      "shipping_same_packaging": "gönderim ambalajına ilişkin iki yanıtınızın aynı ambalajı tarif edip etmediği",
+      "micro_enterprise_status": "işletmenizin AB tanımına göre mikro işletme sayılıp sayılmadığı",
+      "supplier_member_state": "kendi markanızı taşıyan gönderim ambalajının tedarikçisinin işletmenizle aynı AB üye devletinde yerleşik olup olmadığı",
+      "legal_form_and_place": "hukuki yapı ve şirketin tescil edileceği yer",
+      "consumer_trader_contracts": "tüketicilerin platformunuz üzerinden satıcılarla sözleşme kurup kuramadığı",
+      "small_platform_exception": "mikro ve küçük işletme istisnasının platformunuz için geçerli olup olmadığı",
+      "aml_obliged": "faaliyetinizin kara para aklamayı önleme mevzuatına girip girmediği",
+      "us_state_programs": "Ambalajlı ürünleri hangi ABD eyaletlerine satıyorsunuz? Bir ambalaj programının işletmeniz için geçerli olup olmadığı ilgili eyalete, ambalaja, rolünüze ve olası istisnalara bağlıdır",
+      "consumer_use": "ürünlerin tüketicilere yönelik olup olmadığı veya tüketiciler tarafından kullanılmasının muhtemel olup olmadığı"
+    },
+    "factPlanned": {
+      "eu_market": "AB’ye satış yapmayı planlıyorsunuz"
+    },
+    "answered": "Yanıtınız:"
+  },
+  "hint": {
+    "message_one": "Geçerliliği henüz açık olan {{count}} yükümlülüğü netleştirir. Birkaç saniye sürer.",
+    "message_other": "Geçerliliği henüz açık olan {{count}} yükümlülüğü netleştirir. Birkaç saniye sürer.",
+    "question": {
+      "customers": "Soru: kime ve nasıl satış yaptığınız.",
+      "offering": "Soru: ne sattığınız veya sunduğunuz.",
+      "establishment": "Soru: işletmenizin nerede kurulu olduğu.",
+      "eprProducts": "Soru: hangi ürünleri sattığınız."
+    }
+  },
+  "areaHint": {
+    "later_one": "{{area}}: {{count}} yükümlülüğün geçerli olup olmadığı henüz belli değil.",
+    "later_other": "{{area}}: {{count}} yükümlülüğün geçerli olup olmadığı henüz belli değil.",
+    "serviceTitle": "Hangi desteğe ihtiyacınız olduğunu belirtin",
+    "service_one": "Bu alanda aradığınız destekle ilgili {{count}} soru hâlâ açık.",
+    "service_other": "Bu alanda aradığınız destekle ilgili {{count}} soru hâlâ açık.",
+    "serviceNote": "Yanıtlarınız talebinizi tanımlar. Gösterilen yükümlülükleri değiştirmez.",
+    "serviceLater_one": "{{area}}: ihtiyacınız olan destekle ilgili {{count}} soru hâlâ açık.",
+    "serviceLater_other": "{{area}}: ihtiyacınız olan destekle ilgili {{count}} soru hâlâ açık."
+  },
+  "outside": {
+    "title": "{{market}} pazarında diğer alanlar için Verified Provider’lar",
+    "sub": "{{areas}} alanını kapsamıyorlar. Bu pazarda kimin çalıştığını görebilmeniz için gösteriliyorlar.",
+    "notCovered": "{{areas}}: kapsanmıyor",
+    "viewProfile": "Profili görüntüle",
+    "profileTitle": "Bu sağlayıcı talebinizi kapsamıyor",
+    "profileBody": "Bu profile aynı pazarda çalışan ancak {{areas}} alanında çalışmayan sağlayıcılardan ulaştınız. Buradan rezervasyon sunulmuyor.",
+    "profileBodyGeneric": "Bu profile aynı pazarda çalışan ancak talep ettiğiniz alanda çalışmayan sağlayıcılardan ulaştınız. Buradan rezervasyon sunulmuyor."
+  },
+  "outsideTag": "Seçtiğiniz alanların dışında",
+  "moreChecks": {
+    "show_one": "{{count}} kontrol daha göster",
+    "show_other": "{{count}} kontrol daha göster",
+    "hide": "Daha az kontrol göster"
+  },
+  "existingBusiness": {
+    "title": "Mevcut işiniz",
+    "text": "Bu Risk Map sorduğunuz pazarları kapsar. {{countries}} bölgesindeki mevcut işiniz buna dahil değildir.",
+    "action": "Mevcut işimi de incele"
+  },
+  "seatTag": "İşletmenizin merkezi orada olduğu için",
+  "plannedTag": "planlanan",
+  "duePlanned": "orada başladığınızda",
+  "euBasis": "AB dayanağı: {{act}}",
+  "storage": {
+    "title": "Depolama yerleri",
+    "sub": "Mallarınızı nerede depoladığınız, nerede satış yaptığınızdan ayrı kaydedilir.",
+    "phase": {
+      "current": "bugün etkin",
+      "planned": "planlanan"
+    },
+    "confirmation": {
+      "confirmed": "yer kesinleşti",
+      "unconfirmed": "henüz doğrulanacak",
+      "unstated": "doğrulama belirtilmedi"
+    },
+    "notAMarket": "satış pazarlarınızdan biri değil",
+    "marketOutsideCheck": "bu kontrolün dışında kalan bir satış pazarı",
+    "assessed": "Buradaki depolama aşağıda değerlendirilir: {{checks}}.",
+    "open": {
+      "current": "Hâlâ açık: orada gerçekten mal depolanıp depolanmadığı.",
+      "planned": "Hâlâ açık: bu yerin kullanılıp kullanılmayacağı."
+    },
+    "note": {
+      "currentNone": "Bugün: stok tutmuyorsunuz.",
+      "currentUnknown": "Bugün: stokunuzun nerede tutulduğu henüz bilinmiyor; hiçbir depolama yeri dikkate alınmaz.",
+      "plannedNoOther": "Planlanan: başka bir ülkede depolama yok. Başka bir yer eklemiyoruz.",
+      "plannedUndecided": "Planlanan: henüz kararlaştırılmadı, bilinen bir yer yok. Hiçbir ülke için varsayım yapılmaz.",
+      "plannedUnknown": "Planlanan: henüz bilinmiyor. Hiçbir ülke için varsayım yapılmaz."
+    },
+    "guidance": "Kaynak resmî bir açıklamadır, kanun metni değildir.",
+    "openItem": {
+      "location": {
+        "current": "orada gerçekten mal depolanıp depolanmadığı",
+        "planned": "bu yerin kullanılıp kullanılmayacağı"
+      },
+      "answer": {
+        "offering": "ne sattığınız veya sunduğunuz",
+        "customers": "müşterilerinizin kim olduğu",
+        "channels": "nasıl satış yaptığınız",
+        "products": "hangi ürün gruplarını sattığınız",
+        "packaging": "ambalajla ne yaptığınız",
+        "established_in_jurisdiction": "işletmenizin nerede kurulu olduğu",
+        "sells_in_jurisdiction": "bu ülkede satış yapıp yapmadığınız",
+        "established_in_eu": "işletmenizin AB’de kurulu olup olmadığı"
+      }
+    },
+    "notAssessed": "{{country}} için bu depolama durumunu henüz değerlendirmedik. Bu, yükümlülük olmadığı anlamına gelmez."
+  },
+  "matchStates": {
+    "factExpertise": "Uzmanlık",
+    "factCoverage": "Kapsam",
+    "factPrice": "Beklenen fiyat aralığı",
+    "factAvailability": "Müsaitlik",
+    "priceFrom": "en az {{price}}",
+    "priceUpTo": "en fazla {{price}}",
+    "nextSlot": "Sonraki boş saat: {{when}}",
+    "guestCaption": "Ücretsiz bir hesapla. Ad ve iletişim bilgileri randevudan sonra görünür.",
+    "matrixLabel": "Alan ve pazara göre kapsam",
+    "legendCovered": "doğrulanmış bir eşleşme kapsıyor",
+    "legendGap": "henüz eşleşme yok",
+    "legendNotAsked": "bu alan için talep edilmedi"
+  },
+  "sharing": {
+    "fields": {
+      "company_name": "Şirket adı",
+      "email": "E-posta adresi",
+      "message": "Mesajınız",
+      "topic": "Talebinizin konusu"
+    },
+    "notProvided": "Belirtilmedi",
+    "noMessage": "Mesaj yok",
+    "sharedTitle": "Sağlayıcıyla paylaşılan",
+    "notOthers": "Başka hiçbir sağlayıcıyla paylaşılmaz.",
+    "confirmRequired": "Lütfen bu randevuyla devam etmek istediğinizi onaylayın.",
+    "termsTitle": "Randevu koşulları (sürüm {{version}})",
+    "topicUnspecified": "Bu talebin alanı ve pazarları"
+  },
+  "delayed": {
+    "yourAnswers": "Yanıtlarınız",
+    "saved": "Kaydedildi"
+  },
+  "providerCoverage": {
+    "notifyLabel": "Doğrulanmış bir sağlayıcı bunu kapsadığında bana e-posta gönder",
+    "notifyHelp": "Size {{email}} adresinden yazacağız. Yalnızca bu talep için."
+  },
+  "card": {
+    "book": "Randevu al",
+    "markets": "Pazarlar",
+    "priorities": "Kapsanan öncelikler",
+    "timeline": "Tahmini hizmet süresi",
+    "completed": "Tamamlanan işler",
+    "days_one": "{{count}} gün",
+    "days_other": "{{count}} gün",
+    "daysRange": "{{min}}–{{max}} gün",
+    "addToSelection": "Seçime ekle",
+    "inSelection": "Seçiminizde",
+    "saveFailed": "Bu işe yaramadı. Lütfen tekrar deneyin.",
+    "saveFull": "Seçiminiz en fazla 200 sağlayıcı alır. Bir başkasını eklemek için “Kaydedilen Sağlayıcılar” bölümünden birini kaldırın."
+  },
+  "vat": {
+    "preview": "Test görünümü: Bu kontrol henüz onaylanmamış bir kuraldan gelmektedir (sürüm {{version}}).",
+    "sources": "Kaynaklar"
+  },
+  "sections": {
+    "current": {
+      "title": "Mevcut adımlar",
+      "sub": "Seçtiğiniz alanlarda, bugünkü faaliyetiniz için geçerli olanlar."
+    },
+    "planned": {
+      "title": "Planlanan adımlar",
+      "sub": "Orada başlamadan önce hazır olması gerekenler. Bir planın son tarihi yoktur, bu yüzden sayılmaz."
+    },
+    "outside": {
+      "title": "Seçiminizin dışında",
+      "sub": "Seçmediğiniz alanlar. Pazarlarınız için kontrol ettik."
+    },
+    "radar": {
+      "title": "Radarda",
+      "sub": "Kabul edilmiş, ancak daha sonra uygulanacak mevzuat. Her satır başlangıç tarihini gösterir."
+    },
+    "open": {
+      "title": "Geçerli olup olmadığı açık",
+      "sub": "Kontrol etmeye değer. Yanıtlarınızda bu yükümlülüklerin geçerli olduğunu gösteren bir şey henüz yok."
+    },
+    "chosen": {
+      "title": "Seçtikleriniz",
+      "sub": "Seçtiğiniz alanlar: önce bugün geçerli olanlar, ardından planlanan bir başlangıçtan önce hazır olması gerekenler."
+    },
+    "fromAnswers": {
+      "title": "Yanıtlarınızdan çıkanlar",
+      "sub": "Bir alan seçmediniz. Bu adımlar bize bildirdiklerinizden çıkıyor: önce bugün geçerli olanlar, ardından planlanan bir başlangıçtan önce hazır olması gerekenler.",
+      "currentSub": "Yanıtlarınıza göre, bugünkü faaliyetiniz için geçerli olanlar."
+    }
+  },
+  "classification": {
+    "current": {
+      "confirmed": "Geçerli",
+      "likely": "Muhtemelen geçerli",
+      "open": "Henüz net değil"
+    },
+    "planned": {
+      "confirmed": "Orada başladığınızda geçerli",
+      "likely": "Orada başladığınızda muhtemelen geçerli",
+      "open": "Henüz net değil"
+    },
+    "clarify": "Netleştirilecek:"
+  },
+  "earliest": "en erken {{date}}",
+  "priorityUnclear": "Önce netleştirin",
+  "rowAsk": {
+    "multi": "Birden fazla seçim yapabilirsiniz.",
+    "save": "Yanıtı kaydet",
+    "saving": "Kaydediliyor…",
+    "error": "Kaydedilemedi. Lütfen yeniden deneyin.",
+    "q": {
+      "product_packaging": {
+        "title": "Almanya’da sattığınız ürünleri nasıl tedarik ediyor ve ambalajlıyorsunuz?",
+        "help": "Burada ürünün satıldığı ambalaj kastedilir.",
+        "opt": {
+          "own_packaging": "Ürünleri kendi satış ambalajımıza koyuyor ve Almanya’da ilk kez biz sunuyoruz",
+          "imported": "Ambalajlı ürünleri yurt dışından Almanya’ya getiriyor ve orada ilk kez biz sunuyoruz",
+          "direct_from_abroad": "Ambalajlı ürünleri yurt dışından doğrudan Almanya’daki son kullanıcılara teslim ediyoruz",
+          "german_supplier": "Önceden ambalajlanmış ürünleri Almanya’daki bir tedarikçiden alıyor ve değiştirmeden satıyoruz",
+          "third_party": "Bu adımlardan birini bir fulfilment sağlayıcısı, pazaryeri veya tedarikçi üstleniyor",
+          "not_sure": "Emin değilim"
+        },
+        "short": "Ürün ambalajı"
+      },
+      "shipping_packaging": {
+        "title": "Ayrı gönderim ambalajınız nereden geliyor?",
+        "help": "Burada ürün ambalajı değil, gönderim için eklediğiniz kutu veya zarf kastedilir.",
+        "opt": {
+          "own_made": "Bileşenlerden kendimiz üretiyoruz",
+          "own_brand": "Kendi markamızla üretilmiş veya basılmış olarak hazır alıyoruz",
+          "direct_from_abroad": "Bununla yurt dışından doğrudan Almanya’daki son kullanıcılara gönderim yapıyoruz",
+          "bought_complete_de": "Almanya’daki bir tedarikçiden hazır ve markasız alıyor, değiştirmeden kullanıyoruz",
+          "third_party": "Bir fulfilment sağlayıcısı, pazaryeri veya tedarikçi sağlıyor ya da ekliyor",
+          "not_sure": "Emin değilim"
+        },
+        "short": "Gönderim ambalajı"
+      },
+      "packaging_types": {
+        "title": "Almanya için hangi ambalaj türlerini kullanıyorsunuz?",
+        "help": "Bir ambalajın bir geri dönüşüm sistemine katılması gerekip gerekmediği türüne bağlıdır.",
+        "opt": {
+          "sales": "Ürün veya satış ambalajı",
+          "outer": "Birden fazla satış birimini bir araya getiren dış ambalaj",
+          "shipping_distance": "Çevrimiçi veya mesafeli satış için gönderim ambalajı",
+          "transport_other": "Diğer taşıma ambalajı",
+          "service": "Satış noktasında doldurulan servis ambalajı",
+          "not_sure": "Emin değilim"
+        },
+        "short": "Ambalaj türleri"
+      },
+      "direct_sales": {
+        "title": "Bu ambalajlı ürünleri Almanya’daki son kullanıcılara doğrudan mı, yoksa onları yeniden satan bir işletme üzerinden mi sunuyorsunuz?",
+        "help": "Son kullanıcılar, ürünleri kendileri kullanan işletmeler de olabilir.",
+        "opt": {
+          "direct": "Doğrudan son kullanıcılara",
+          "reseller": "Yeniden satan bir işletme üzerinden",
+          "both": "İkisi de",
+          "not_sure": "Emin değilim"
+        },
+        "short": "Teslimat"
+      },
+      "shipping_same": {
+        "title": "Bu iki yanıt aynı gönderim ambalajını mı, yoksa farklı ambalajları mı tarif ediyor?",
+        "help": "Hem “hazır ve markasız” hem de “kendi markamızla” seçeneğini işaretlediniz.",
+        "short": "Aynı mı, farklı mı",
+        "opt": {
+          "same": "Aynı ambalaj",
+          "different": "Farklı ambalajlar",
+          "not_sure": "Emin değilim"
+        }
+      },
+      "micro_enterprise": {
+        "title": "İşletmeniz AB tanımına göre mikro işletme sayılıyor mu?",
+        "help": "10’dan az yıllık iş birimi ve en fazla 2 milyon € yıllık ciro veya yıllık bilanço toplamı. İşletme yapısına göre ortak işletmelerin ve bağlı işletmelerin verileri de dikkate alınmalıdır.",
+        "short": "Mikro işletme",
+        "opt": {
+          "yes": "Evet",
+          "no": "Hayır",
+          "not_sure": "Emin değilim"
+        }
+      },
+      "supplier_same_state": {
+        "title": "Bu ambalajın tedarikçisi, işletmenizle aynı AB üye devletinde mi yerleşik?",
+        "help": "Belirleyici olan tedarikçinin yerleşim yeridir, depo veya gönderim yeri değil. AB dışındaki aynı ülkede bulunan iki işletme bu koşulu karşılamaz.",
+        "short": "Tedarikçinin yeri",
+        "opt": {
+          "yes": "Evet",
+          "no": "Hayır",
+          "not_sure": "Emin değilim"
+        }
+      },
+      "reg_lucid": {
+        "title": "LUCID ambalaj siciline zaten kayıtlı mısınız?",
+        "help": "Bu adımı kurulması gereken bir iş olarak değil, zaten düzenlenmiş olarak göstermek için soruyoruz. Yanıtınız yükümlülüğün geçerli olup olmadığını değiştirmez.",
+        "short": "LUCID kaydı",
+        "opt": {
+          "in_place": "Evet, kayıtlıyız",
+          "not_yet": "Henüz değil",
+          "not_sure": "Emin değilim"
+        }
+      },
+      "switch_lucid": {
+        "title": "LUCID kaydı bugün yürüten tarafta mı kalsın?",
+        "help": "Yalnızca başka birinin devralmasını isterseniz bunu düzenlenecek bir iş olarak ele alırız. Planlanan bir değişiklik adımı tamamlanmış saymaz.",
+        "short": "Yürütme",
+        "opt": {
+          "keep": "Olduğu gibi kalsın",
+          "switch": "Başka bir sağlayıcı devralsın",
+          "not_decided": "Henüz karar verilmedi"
+        }
+      },
+      "reg_system": {
+        "title": "Almanya için bir dual sistemle zaten sözleşmeniz var mı?",
+        "help": "Bu adımı kurulması gereken bir iş olarak değil, zaten düzenlenmiş olarak göstermek için soruyoruz. Yanıtınız yükümlülüğün geçerli olup olmadığını değiştirmez.",
+        "short": "Sistem katılımı",
+        "opt": {
+          "in_place": "Evet, sözleşme var",
+          "not_yet": "Henüz değil",
+          "not_sure": "Emin değilim"
+        }
+      },
+      "switch_system": {
+        "title": "Sistem katılımı bugün yürüten tarafta mı kalsın?",
+        "help": "Yalnızca başka birinin devralmasını isterseniz bunu düzenlenecek bir iş olarak ele alırız. Planlanan bir değişiklik adımı tamamlanmış saymaz.",
+        "short": "Yürütme",
+        "opt": {
+          "keep": "Olduğu gibi kalsın",
+          "switch": "Başka bir sağlayıcı devralsın",
+          "not_decided": "Henüz karar verilmedi"
+        }
+      },
+      "reg_representative": {
+        "title": "Almanya için zaten bir yetkili temsilci atadınız mı?",
+        "help": "Bu adımı kurulması gereken bir iş olarak değil, zaten düzenlenmiş olarak göstermek için soruyoruz. Yanıtınız yükümlülüğün geçerli olup olmadığını değiştirmez.",
+        "short": "Yetkili temsilci",
+        "opt": {
+          "in_place": "Evet, atandı",
+          "not_yet": "Henüz değil",
+          "not_sure": "Emin değilim"
+        }
+      },
+      "switch_representative": {
+        "title": "Yetkili temsilci aynı mı kalsın?",
+        "help": "Yalnızca başka birinin devralmasını isterseniz bunu düzenlenecek bir iş olarak ele alırız. Planlanan bir değişiklik adımı tamamlanmış saymaz.",
+        "short": "Yürütme",
+        "opt": {
+          "keep": "Olduğu gibi kalsın",
+          "switch": "Başka bir sağlayıcı devralsın",
+          "not_decided": "Henüz karar verilmedi"
+        }
+      },
+      "ships_from": {
+        "title": "{{country}} içindeki tüketicilerin siparişleri nasıl gönderiliyor?",
+        "help": "Kastedilen, yalnızca stok yeri değil, gerçek gönderim yoludur. Örneğin bir tedarikçi doğrudan müşterilerinize gönderiyorsa bu yol geçerlidir.",
+        "short": "Gönderim yolu {{country}}",
+        "opt": {
+          "eu_stock": "AB içindeki stoktan",
+          "non_eu": "Doğrudan üçüncü bir ülkeden",
+          "both": "Her ikisi",
+          "not_sure": "Emin değilim"
+        }
+      }
+    },
+    "change": "Değiştir"
+  },
+  "inPlace": {
+    "chip": "Zaten mevcut",
+    "stated": "Yanıtınıza göre zaten mevcut.",
+    "remains": {
+      "lucid": "Yeniden kayıt gerekmez. Bir şey değiştiğinde bilgileri güncelleyin.",
+      "system": "Bundan ayrı olarak bakılacaklar: katılımın ilgili ambalajları ve dönemi kapsayıp kapsamadığı ve miktar bildirimleri.",
+      "representative": "Bunun için yeni bir atama gerekmez."
+    },
+    "handover": {
+      "representative": "Planlanan: başka bir sağlayıcı devralsın. Yalnızca bir rezervasyon veya imza değişikliği tamamlamaz; Merkezi Ambalaj Sicili Kurumu’nun (ZSVR) onayı belirleyici olmaya devam eder.",
+      "other": "Planlanan: başka bir sağlayıcı devralsın. O zamana kadar olduğu gibi kalır."
+    },
+    "penaltyLabel": "Bilgi amaçlıdır, güncel bir uyarı değildir:",
+    "penaltySource": "Kaynak: {{source}}"
+  },
+  "route": {
+    "title": "Gönderim yolunu onaylayın",
+    "sub": "Gönderim yolu, bir pazar için hangi KDV kontrollerini göstereceğimizi belirler. Açık kaldığı sürece bu konuda henüz hiçbir şey netleşmiş değildir.",
+    "confirm": "{{country}} için gönderim yolunu onaylayın",
+    "stillOpen": "{{country}} için gönderim yolu hâlâ açık"
+  },
+  "support": {
+    "title": "İstediğiniz destek",
+    "sub": "Yanıtlarınıza göre. Bir yükümlülüğün geçerli olup olmadığına bu yanıtlar karar vermez.",
+    "open": "Emin değilim: {{question}}",
+    "edit": "Düzenle",
+    "editFor": "{{area}} yanıtlarını düzenle"
+  },
+  "addArea": {
+    "title": "Seçiminize bir alan ekleyin",
+    "sub": "Bu alanlar seçiminizin dışında. Birinde destek isterseniz alanı seçiminize ekleyip sorularını yanıtlayın. Bu isteğe bağlıdır; bir yükümlülüğün geçerli olup olmadığı buna bağlı değildir.",
+    "add": "{{area}} alanını ekle",
+    "fromAnswers": {
+      "title": "Başka bir alana bakın",
+      "sub": "Bir alan seçmediniz; bu yüzden yalnızca yanıtlarınızın işaret ettiklerini gösteriyoruz. Başka bir alan sizi ilgilendiriyor olabilirse onu ekleyip sorularını yanıtlayın. Bu isteğe bağlıdır; bir yükümlülüğün geçerli olup olmadığı buna bağlı değildir."
+    }
+  },
+  "status": {
+    "hints": "Buna işaret eden:",
+    "missing": "Henüz eksik:",
+    "openQuestion": "Açık soru:",
+    "next": "Sonraki adım:",
+    "nextRow": "Soruyu doğrudan bu satırda yanıtlayın.",
+    "nextAnswers": "Bu bilgiyi yanıtlarınıza ekleyin. Ardından satırı yeniden değerlendiririz.",
+    "nextHint": "Bu bilgiyi henüz sormuyoruz. Bağlantısı verilen resmî sayfalar, konuyu eyalet eyalet netleştirmek için başlangıç noktasıdır."
+  },
+  "stateSources": "Eyaletlerin resmî sayfalarından örnekler (tam liste değildir):",
+  "rowRole": {
+    "label": "Bu ürünlerle ilişkiniz",
+    "change": "Değiştir",
+    "ask": "Bu ürünlerle ilişkinizi belirtin",
+    "note": "Yanıtınız ne yaptığınızı açıklar. Bu kaydın sizin için geçerli olup olmadığına tek başına karar vermez."
+  },
+  "freeText": {
+    "service": {
+      "vat_returns": "KDV beyannameleri",
+      "vat_registration": "KDV kaydı",
+      "sales_tax": "satış vergisi (sales tax)",
+      "payroll_taxes": "bordro vergileri",
+      "business_income_tax": "işletme gelir vergisi",
+      "vat_close": "KDV kaydının kapatılması"
+    },
+    "serviceChip": {
+      "vat_returns": "KDV beyannameleri",
+      "vat_registration": "KDV kaydı",
+      "sales_tax": "Satış vergisi (sales tax)",
+      "payroll_taxes": "Bordro vergileri",
+      "business_income_tax": "İşletme gelir vergisi",
+      "vat_close": "KDV kaydını kapatma"
+    },
+    "body": {
+      "takeoverIn": "Başka bir firma {{service}} işlerinizi ({{country}}) devralabilir. Bu, beyanname durumunuza ve devrin hangi aşamada olduğuna bağlıdır.",
+      "takeover": "Başka bir firma {{service}} işlerinizi devralabilir. Bu, beyanname durumunuza ve devrin hangi aşamada olduğuna bağlıdır.",
+      "serviceIn": "{{service}} ({{country}}) konusunda destek, işletmenize ve beyanname durumunuza bağlıdır.",
+      "service": "{{service}} konusunda destek, işletmenize, ilgili ülkelere ve beyanname durumunuza bağlıdır.",
+      "area": "Sorunuz {{area}} alanıyla ilgili görünüyor. Neyin geçerli olduğu pazarlarınıza ve iş modelinize bağlıdır.",
+      "topicIn": "Sorunuz {{country}} için {{topic}} ile ilgili. Orada sizin için neyin geçerli olduğu işletmenizin ve ürünlerinizin ayrıntılarına bağlıdır; sonraki sorular bunu ele alır.",
+      "topic": "Sorunuz {{topic}} ile ilgili. Neyin geçerli olduğu ilgili ülkelere ve işletmenizin ayrıntılarına bağlıdır.",
+      "areaIn": "Sorunuz {{country}} için {{area}} alanıyla ilgili görünüyor. Orada sizin için neyin geçerli olduğu işletmenize ve tam olarak neye ihtiyaç duyduğunuza bağlıdır.",
+      "topicRoute": "Sorunuz {{origin}} çıkışlı, {{destination}} varışlı {{topic}} ile ilgili. Sizin için neyin geçerli olduğu işletmenizin ve ürünlerinizin ayrıntılarına bağlıdır; sonraki sorular bunu ele alır."
+    },
+    "next": {
+      "serviceIn": "{{service}} ({{country}}) konusunda çalışan Verified Provider’ları arayabilmemiz için birkaç soruyu yanıtlayın.",
+      "service": "{{service}} konusunda çalışan Verified Provider’ları arayabilmemiz için birkaç soruyu yanıtlayın.",
+      "area": "Sizin için neyin geçerli olduğunu gösterebilmemiz ve bu alanda Verified Provider’ları arayabilmemiz için birkaç soruyu yanıtlayın.",
+      "areaIn": "{{country}} için neyin geçerli olduğunu gösterebilmemiz ve bu alanda Verified Provider’ları arayabilmemiz için birkaç soruyu yanıtlayın."
+    },
+    "limit": "Sorunuzun ifadesinden çıkan ilk bir yönlendirmedir, durumunuzun değerlendirmesi değildir. Bir sağlayıcının müsait olup olmadığı veya durumunuzu üstlenip üstlenmeyeceği hakkında bir şey söylemez.",
+    "understood": "Anladıklarımız",
+    "context": {
+      "changing_providers": "Sağlayıcı değişikliği"
+    },
+    "ctaService": "Yardım bul: {{service}}",
+    "ctaArea": "Yardım bul: {{area}}",
+    "edit": "Sorumu düzenle",
+    "askedTitle": "Sorduğunuz",
+    "askedQuestion": "Sorunuz",
+    "askedAnswer": "İlk yönlendirmemiz",
+    "askedNote": "Aşağıdaki Risk Map, sorunuzun ifadesine değil, onayladığınız yanıtlara dayanır.",
+    "topic": {
+      "battery_registration": "pil kaydı",
+      "weee_registration": "elektrikli ve elektronik eşya kaydı",
+      "environmental_claim": "reklamlardaki çevre beyanları",
+      "safety_data_sheets": "güvenlik bilgi formları",
+      "chemical_registration": "REACH kapsamında kimyasal kaydı",
+      "substance_restrictions": "madde veya içeriklere yönelik olası kısıtlamalar",
+      "product_ingredients": "ürününüzdeki içerikler",
+      "freight": "yük taşımacılığı",
+      "customs_clearance": "gümrükleme",
+      "data_transfer": "kişisel verilerin başka ülkelere aktarılması",
+      "product_safety_docs": "ürününüzün güvenlik belgeleri"
+    },
+    "topicChip": {
+      "battery_registration": "Pil kaydı",
+      "weee_registration": "AEEE kaydı",
+      "environmental_claim": "Çevre beyanları",
+      "safety_data_sheets": "Güvenlik bilgi formları",
+      "chemical_registration": "REACH kaydı",
+      "substance_restrictions": "Madde kısıtlamaları",
+      "product_ingredients": "Ürün içerikleri",
+      "freight": "Yük taşımacılığı",
+      "customs_clearance": "Gümrükleme",
+      "data_transfer": "Yurt dışına veri aktarımı",
+      "product_safety_docs": "Ürün güvenlik belgeleri"
+    },
+    "source": {
+      "eyIntro": "EY Worldwide VAT, GST and Sales Tax Guide (03/2026 baskısı) {{country}} için şunları belirtir:",
+      "eyCitation": "Kaynak: EY Worldwide VAT, GST and Sales Tax Guide 03/2026, {{country}} bölümü, s. {{page}}.",
+      "eyValueNote": "Değerler kılavuzdaki ifadeyle (İngilizce).",
+      "cardCitation": "Kaynak:",
+      "missing": "Durumunuzu değerlendirmek için hâlâ eksik olan: {{missing}}.",
+      "noSource": "Bu konu için henüz doğrulanmış bir kaynak eklemedik. Yönlendirmeli değerlendirme eksik bilgileri sorar.",
+      "fact": {
+        "registration_threshold_established": "Kayıt eşiği (yerleşik işletmeler)",
+        "registration_threshold_nonestablished": "Kayıt eşiği (yerleşik olmayan işletmeler)",
+        "return_periods": "Beyan dönemleri",
+        "filing_deadline": "Beyan son tarihi",
+        "economic_nexus_threshold": "Ekonomik bağlantı (nexus) eşiği",
+        "states_with_sales_tax": "Satış vergisi olan eyaletler"
+      },
+      "eyMissing": {
+        "vat_registration": "{{country}} ülkesinde yerleşik olup olmadığınız ve orada hangi satışları yaptığınız",
+        "vat_returns": "{{country}} ülkesindeki cironuz, çünkü beyan dönemini o belirler",
+        "vat_registration_known": "{{country}} ülkesinde hangi vergiye tabi satışları ve ne zamandan beri yaptığınız"
+      },
+      "preview": {
+        "title": "Test görünümü: kaynak seçimi",
+        "draft": "Taslak kart, yayınlanmadı",
+        "ey": "EY tablosu ({{country}}, s. {{page}}): {{keys}}",
+        "registry": "Kurum dizini: kart {{id}} ({{authority}}, ülke {{country}}, kontrol {{checked}})",
+        "none": "Kaynak yok",
+        "langNote": "Kart metni onaya kadar yalnızca Almanca ve İngilizce.",
+        "step": {
+          "ey_match": "EY tablosunda uygun bir bilgi var",
+          "ey_no_fact_for_service": "EY kılavuzunda bu konu için bilgi yok",
+          "ey_country_missing": "Tabloda bu ülke için EY bölümü yok",
+          "ey_no_rows": "EY sorgusu uygun satır döndürmedi",
+          "ey_unavailable": "EY tablosuna ulaşılamadı (ikinci denemede de)",
+          "tax_not_specific": "Belirli bir konu olmadan Tax & VAT",
+          "no_country": "Ülke tanınmadı",
+          "registry_match": "Kurum dizinine başvuruldu",
+          "registry_none": "Bu konu ve ülke için kart yok",
+          "registry_direct": "Doğrudan kurum dizininden",
+          "us_state_missing": "Eyalet belirtilmeden ABD satış vergisi: önce eyaleti sor",
+          "us_state_no_source": "Eyalet belirtildi, henüz doğrulanmış kaynak yok"
+        }
+      },
+      "valueNone": "eşik yok: kılavuza göre kayıt asgari bir ciroya bağlı değildir",
+      "valueNoneSmall": "eşik yok: kılavuza göre kayıt asgari bir ciroya bağlı değildir; küçük işletmeler için kılavuz küçük işletme muafiyetine atıfta bulunur",
+      "askState": "ABD satış vergisinde ekonomik bağlantı (nexus) eşiğini her eyalet kendisi belirler. Hangi eyalette satış yapıyorsunuz? Yönlendirmeli değerlendirme bunu sorar; o zamana kadar genel bir rakam göstermiyoruz.",
+      "stateNoSource": "ABD satış vergisinde ekonomik bağlantı (nexus) eşiğini her eyalet kendisi belirler. Bu eyalet için henüz doğrulanmış bir kaynak eklemedik. Yönlendirmeli değerlendirme eksik bilgileri sorar."
+    },
+    "role": {
+      "origin": "Çıkış: {{country}}",
+      "destination": "Varış: {{country}}"
+    }
+  }
+}

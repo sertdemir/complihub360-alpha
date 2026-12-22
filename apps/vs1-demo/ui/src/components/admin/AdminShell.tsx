@@ -1,9 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  House, ReceiptEuro, Link2, TrendingUp, Building2, Star, Gauge, ShieldCheck, List, FileText, Briefcase, KeyRound,
-} from 'lucide-react';
 import { Sidebar, SidebarGroup, NavItem } from '../ui/AppShell';
 import { WorkspaceMobileBar, type WorkspaceNavGroup } from '../ui/WorkspaceMobileBar';
 import { Logo } from '../ui/Logo';
@@ -12,8 +9,9 @@ import { cn } from '../../lib/utils';
 import { Avatar } from '../ui/Avatar';
 import { AccountBlock, ROLE_TAG } from '../ui/AccountBlock';
 import { useAuthStore } from '../../store/useAuthStore';
-import { fetchArea, type InboxKind, type TodayArea } from '../../api/adminCockpit';
-import { useCockpitStrings, type CockpitStrings } from '../../pages/admin/cockpit/strings';
+import type { TodayArea } from '../../api/adminCockpit';
+import { ADMIN_NAV, isNavActive, loadToday, navCount, type NavDef } from './adminNav';
+import { useCockpitStrings } from '../../pages/admin/cockpit/strings';
 import { relTime } from '../../pages/admin/cockpit/kit';
 
 // ─── AdminShell ───────────────────────────────────────────────────────────────
@@ -28,52 +26,8 @@ import { relTime } from '../../pages/admin/cockpit/kit';
 // der Abhängigkeitsprüfung, und "nicht geprüft", wenn sie fehlt — nie grün
 // ohne Messung.
 
-type NavKey = keyof CockpitStrings;
-interface NavDef { to: string; label: NavKey; icon: typeof House; counts?: InboxKind[] }
-
-const NAV: { group: NavKey | null; items: NavDef[] }[] = [
-  { group: null, items: [{ to: '', label: 'navToday', icon: House }] },
-  {
-    group: 'navBusiness',
-    items: [
-      { to: 'finance', label: 'navFinance', icon: ReceiptEuro, counts: ['invoices_overdue'] },
-      { to: 'leads', label: 'navLeads', icon: Link2 },
-      { to: 'demand', label: 'navDemand', icon: TrendingUp },
-      { to: 'supply', label: 'navSupply', icon: Building2, counts: ['evidence_expiring'] },
-    ],
-  },
-  {
-    group: 'navOps',
-    items: [
-      { to: 'quality', label: 'navQuality', icon: Star, counts: ['disputes'] },
-      { to: 'system', label: 'navSystem', icon: Gauge, counts: ['system_failing', 'watchers_silent'] },
-      { to: 'privacy', label: 'navPrivacy', icon: ShieldCheck },
-      { to: 'audit', label: 'navAudit', icon: List },
-    ],
-  },
-  {
-    group: 'navAdmin',
-    items: [
-      { to: 'applications', label: 'navApplications', icon: FileText, counts: ['applications'] },
-      { to: 'providers', label: 'navProviders', icon: Briefcase, counts: ['provider_attention', 'evidence_submitted'] },
-      { to: 'api-access', label: 'navApi', icon: KeyRound },
-    ],
-  },
-];
-
-// Ein Abruf für alle Seiten der Sitzung, 60 s frisch: die Shell steht auf
-// jeder Admin-Seite, "Heute" liest viele Quellen.
-let todayCache: { at: number; p: Promise<TodayArea> } | null = null;
-function loadToday(): Promise<TodayArea> {
-  if (!todayCache || Date.now() - todayCache.at > 60_000) {
-    const p = fetchArea('today').then((r) => r.data);
-    todayCache = { at: Date.now(), p };
-    p.catch(() => { todayCache = null; });
-  }
-  return todayCache.p;
-}
 /** Nur für Tests. */
-export function resetAdminShellCache() { todayCache = null; }
+export { resetAdminShellCache } from './adminNav';
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const { i18n } = useTranslation();
@@ -99,15 +53,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return () => { cancelled = true; };
   }, [location.pathname]);
 
-  const countOf = (it: NavDef): string | undefined => {
-    if (!today) return undefined;
-    const n = it.to === ''
-      ? today.inbox.length
-      : (it.counts ?? []).reduce((sum, k) => sum + (today.inbox.find((i) => i.kind === k)?.count ?? 0), 0);
-    return n ? String(n) : undefined;
-  };
-  const isActive = (to: string) =>
-    to ? location.pathname.includes(`/admin/${to}`) : /\/admin\/?$/.test(location.pathname);
+  const countOf = (it: NavDef) => navCount(today, it);
+  const isActive = (to: string) => isNavActive(location.pathname, to);
 
   const sys = today?.pulse.system;
   const systemLine = !sys || sys.ok === null
@@ -121,7 +68,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     );
 
   // Eine Quelle für beide Schienen: das Mobil-Panel zeigt, was die Sidebar zeigt.
-  const mobileGroups: WorkspaceNavGroup[] = NAV.map((g) => ({
+  const mobileGroups: WorkspaceNavGroup[] = ADMIN_NAV.map((g) => ({
     key: g.group ?? 'today',
     label: g.group ? t(g.group) : t('navToday'),
     items: g.items.map((it) => {
@@ -179,7 +126,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
         }
       >
-        {NAV.map((g) => (
+        {ADMIN_NAV.map((g) => (
           <SidebarGroup key={g.group ?? 'today'} label={g.group ? t(g.group) : undefined}>
             {g.items.map((it) => {
               const path = it.to ? `${base}/${it.to}` : base;

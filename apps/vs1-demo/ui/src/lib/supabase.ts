@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient, SupportedStorage } from '@supabase/supabase-js';
 import { readAuthLinkParams, setAuthLinkFailure, stripAuthLinkParams } from './authLink';
 
 // Public, browser-safe Supabase values. The ANON key is designed to be public;
@@ -86,6 +86,16 @@ async function redeemTokenHash(client: SupabaseClient): Promise<SupabaseClient> 
   return client;
 }
 
+/**
+ * Eine Hülle (Mac-App) kann die Sitzung selbst verwahren, etwa im
+ * macOS-Schlüsselbund, und legt dafür vor dem Start `__C360_AUTH_STORAGE__` ab.
+ * Im Browser gibt es das nicht: dort bleibt Supabase bei localStorage.
+ */
+function hostAuthStorage() {
+  const storage = (globalThis as { __C360_AUTH_STORAGE__?: SupportedStorage }).__C360_AUTH_STORAGE__;
+  return storage ? { storage } : {};
+}
+
 export function getSupabase(): Promise<SupabaseClient | null> {
   if (!isSupabaseConfigured) return Promise.resolve(null);
   if (!clientPromise) {
@@ -97,6 +107,7 @@ export function getSupabase(): Promise<SupabaseClient | null> {
             autoRefreshToken: true,
             detectSessionInUrl: true, // consume OAuth / PKCE codes from the URL
             flowType: 'pkce',
+            ...hostAuthStorage(),
           },
         }),
       )

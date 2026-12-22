@@ -1,0 +1,1644 @@
+{
+  "shell": {
+    "groupPipeline": "Pipeline",
+    "groupBusiness": "Business",
+    "groupAccount": "Account",
+    "navTermine": "Appointments",
+    "navPerformance": "Performance",
+    "navCoverage": "Coverage",
+    "navBilling": "Billing",
+    "navSettings": "Settings",
+    "navNotifications": "Notifications",
+    "navHelp": "Help & support",
+    "partnerBadge": "Provider",
+    "searchAria": "Search",
+    "availabilityAria": "Toggle availability",
+    "outOfOffice": "Paused",
+    "oooStartTitle": "Pause new requests?",
+    "oooStartConsequence": "While you are paused, you do not appear in new results and cannot be booked. Your ranking stays as it is. Existing appointments stay in place. You can resume at any time.",
+    "oooStartConfirm": "Pause requests",
+    "oooEndTitle": "Become available again?",
+    "oooEndConsequence": "You appear in new results again and can be booked.",
+    "oooEndConfirm": "Resume",
+    "switchTo": "Go to",
+    "navVerification": "Verification",
+    "applicationBanner": {
+      "draft": "Your application is still a draft. Complete the dossier so the review can start.",
+      "more_info_required": "The review team asked for one more piece of evidence. Your application keeps its place while you upload it.",
+      "submitted": "Your application is with the review team. You can follow every decision in the Verification Center.",
+      "cta": {
+        "application": "To the dossier",
+        "verification": "Verification Center"
+      }
+    },
+    "navSubscription": "Plan",
+    "signOut": "Sign out",
+    "oooFailed": "The change could not be saved just now. Your status is unchanged.",
+    "navOverview": "Overview"
+  },
+  "bell": {
+    "aria": "Notifications",
+    "header": "Notifications",
+    "markAllRead": "Mark all read",
+    "loading": "Loading…",
+    "empty": "No notifications yet.",
+    "viewAll": "View all notifications"
+  },
+  "confirmDrawer": {
+    "eyebrow": "CONFIRM",
+    "fallbackTitle": "Are you sure?",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "typePrefix": "Type ",
+    "typeSuffix": " to confirm:",
+    "keywordHint": "Type {{keyword}} above to continue."
+  },
+  "changeEmail": {
+    "eyebrow": "SETTINGS",
+    "title": "Change contact email",
+    "done": "Done",
+    "cancel": "Cancel",
+    "sendVerification": "Send verification",
+    "sentPrefix": "Verification sent to ",
+    "sentSuffix": ". The change applies once the link is clicked — it works one time and expires after 1 hour.",
+    "untilThenPrefix": "Until then, ",
+    "untilThenSuffix": " stays the active address for requests and invoices.",
+    "currentAddress": "Current address",
+    "newAddress": "New address",
+    "notePrefix": "We send a confirmation link to the ",
+    "noteNew": "new",
+    "noteSuffix": " address — nothing changes until it's clicked. Request routing, reminders and invoices follow the new address afterwards.",
+    "sameAddress": "This is already your contact address.",
+    "sendFailed": {
+      "heading": "We couldn’t send the verification link",
+      "message": "Your contact address is unchanged. Please try again. If the problem continues, contact support."
+    }
+  },
+  "invoiceDetail": {
+    "eyebrow": "INVOICE",
+    "fallbackTitle": "Invoice",
+    "pdfNote": "PDF download will be available via the billing portal.",
+    "downloadPdf": "Download PDF",
+    "statusPaid": "paid",
+    "statusFailed": "failed",
+    "statusOpen": "open",
+    "statusVoid": "void",
+    "period": "Period {{period}}",
+    "issued": "Issued",
+    "due": "Due",
+    "paid": "Paid",
+    "lineItems": "Line items",
+    "total": "Total",
+    "failedNote": "Payment did not go through. You can pay the invoice or change your payment method in Billing. Your profile stays visible; bookings pause only if the invoice is still open 7 days after the due date.",
+    "pricingNote": "Pricing model: your plan subscription plus one lead fee per booking at its opportunity band — plan discounts already deducted. Details under Billing.",
+    "payAtStripe": "Pay invoice at Stripe",
+    "viewAtStripe": "View at Stripe"
+  },
+  "searchDrawer": {
+    "eyebrow": "WORKSPACE",
+    "title": "Search requests",
+    "placeholder": "Request ID, client, category, country …",
+    "hint": "Type at least two characters — searches your live request inbox.",
+    "loading": "Loading…",
+    "noMatches": "No matches for “{{query}}”."
+  },
+  "helpDrawer": {
+    "eyebrow": "SUPPORT",
+    "title": "Help & support",
+    "intro": "The same for every plan: knowledge on the four areas of the dashboard, and a ticket to the team.",
+    "topic": {
+      "termine": {
+        "title": "Appointments and attendance",
+        "desc": "Report after the appointment, 14-day deadline, dispute, 30 % credit."
+      },
+      "billing": {
+        "title": "Billing, leads, credit",
+        "desc": "Bands, standard fee, discount allowance, offset against your invoice."
+      },
+      "verification": {
+        "title": "Verification and evidence",
+        "desc": "Upload, expiry dates, changes to services and countries."
+      },
+      "calendar": {
+        "title": "Calendar and bookable hours",
+        "desc": "Connect Google or Microsoft, windows per weekday, out of office."
+      }
+    },
+    "go": {
+      "termine": "Appointments",
+      "billing": "Billing",
+      "verification": "Verification",
+      "calendar": "Settings"
+    },
+    "ticketTitle": "Ticket to the team",
+    "subjectLabel": "Topic",
+    "subject": {
+      "technical": "Technical",
+      "billing": "Billing",
+      "verification": "Verification",
+      "calendar": "Calendar and hours",
+      "other": "Other"
+    },
+    "messagePlaceholder": "What happened? Page, time and the reference ID if one was shown.",
+    "send": "Send",
+    "note": "Reply usually within one business day, the same for every plan. You receive a reference and a confirmation by email.",
+    "noEmail": "The ticket needs the email address of your login. It is not available right now.",
+    "sentTitle": "Your ticket has arrived.",
+    "sentBody": "Reference {{reference}}. The confirmation goes to your login address; the team usually replies within one business day.",
+    "another": "Another ticket",
+    "failed": {
+      "unavailable": "Sending is not set up here yet. Please use the address in your confirmation email.",
+      "network": "No connection. Nothing changed on your account — please try again.",
+      "rateLimit": "Too many messages in a short time. Please wait a moment."
+    },
+    "scope": "Not part of support: your fee negotiations with clients and professional advice — you are the professional, we are the platform. Questions about a lead fee, a band or a credit do belong here, under Billing.",
+    "messageTooShort": "Please describe what happened in at least 10 characters."
+  },
+  "billing": {
+    "title": "Billing",
+    "subtitle": "Your plan (Essential, Growth or Global) is billed monthly or annually — a year costs ten months. Each booked lead is charged at its opportunity band ($99 to $499); Growth and Global get a discount on the first leads of every cycle. Your plan never affects your ranking.",
+    "statusPaid": "paid",
+    "statusFailedGrace": "not collected",
+    "statusOpen": "open",
+    "statusVoid": "void",
+    "portalNotConfigured": "Stripe is being connected — payment methods can be managed as soon as the Billing Portal is live.",
+    "portalUnavailable": "The Billing Portal is currently unreachable — please try again later.",
+    "kpiThisMonth": "THIS MONTH (RUNNING)",
+    "kpiLastInvoice": "LAST INVOICE",
+    "kpiPaymentFailed": "not collected",
+    "kpiNextInvoice": "NEXT INVOICE",
+    "kpiMonthlyFirst": "monthly on the 1st",
+    "kpiYtd": "YTD",
+    "kpiAcrossMonths_one": "across {{count}} month",
+    "kpiAcrossMonths_other": "across {{count}} months",
+    "paymentFailedBanner": "Invoice {{invoice}} was not collected",
+    "paymentFailedBody": "Collection on this invoice has ended. It does not block your bookings, and it does not affect your visibility. In the portal you can see the invoice with its line items and settle it.",
+    "updatePaymentMethod": "Update payment method",
+    "historyTitle": "Invoice history",
+    "historyHint": "Click any row for line items + totals",
+    "colInvoice": "Invoice",
+    "colPeriod": "Period",
+    "colTotal": "Total",
+    "colStatus": "Status",
+    "colActions": "Actions",
+    "rowActionFailed": "View in portal",
+    "rowActionView": "View details",
+    "currentPeriodTitle": "Current period · {{period}}",
+    "currentPeriodHint": "Live preview — what the monthly invoice contains so far.",
+    "currentPeriodEmpty": "No billable activity yet this month.",
+    "currentPeriodTotal": "Running total",
+    "planLabel": "Plan",
+    "planNone": "No subscription",
+    "kpiThisMonthUsage": "{{leads}} leads · {{remaining}} discounted leads left",
+    "planCadenceMonthly": "monthly",
+    "planCadenceAnnual": "annual (12 months for the price of 10)",
+    "discountRemaining": "{{remaining}} of {{count}} discounted leads left this cycle ({{pct}}%)",
+    "leadsLine": "Leads this cycle · {{count}} charged · {{discount}} plan discount",
+    "readinessLabel": "Booking readiness",
+    "readinessChecked": "last checked {{when}}",
+    "blockedTitle": "Bookings paused",
+    "readyTitle": "Bookable — payment method confirmed",
+    "checkNow": "Check now",
+    "changePaymentInPortal": "Change payment method in the portal",
+    "stillVisibleNote": "You stay visible in the results — only booking is paused until the points above are resolved.",
+    "syncFailed": "The check did not go through — please try again in a moment.",
+    "reason": {
+      "no_payment_method": "No payment method on file. Add a card in the portal.",
+      "incomplete_billing_info": "Billing details are incomplete. Complete them in the portal.",
+      "inactive_subscription": "Your subscription is not active. Reactivate it to take bookings.",
+      "withdrawn_authorization": "The billing authorization has been withdrawn. Accept the current version to continue.",
+      "overdue_invoice": "An invoice is overdue. Pay it in the portal.",
+      "account_paused": "Your account is paused. If you would like to know why or talk about it, write to us via Help & support.",
+      "payment_failed": "The last lead charge did not go through. Have the same card checked again or add a different payment method — either lifts the pause once confirmed.",
+      "payment_unresolved": "A recent charge is still being confirmed with the payment service. Bookings resume on their own once it is settled, usually within a few minutes."
+    },
+    "graceTitleOne": "One invoice is open",
+    "graceTitleMany": "{{n}} invoices are open",
+    "graceBody": "Due since {{since}}. From {{until}}, bookings pause until the invoice is paid.",
+    "graceStillVisible": "Your visibility in search results is not affected by this.",
+    "graceOpenPortal": "Open the invoice in the portal",
+    "changePaymentMethod": "Change payment method",
+    "creditLine": "Credit applied · {{count}} appointment without rebooking",
+    "creditLine_other": "Credit applied · {{count}} appointments without rebooking",
+    "creditOrigin": "{{pct}} % of the lead fee · client did not show and did not rebook within the window · {{date}}",
+    "creditRemainder": "{{amount}} credit remains for the next invoice",
+    "creditNote": "Credit is applied to your next subscription invoice, not paid out.",
+    "currentPeriodTotalAfterCredit": "Running total after credit",
+    "recheck": {
+      "failedLine": "The last lead charge did not go through.",
+      "sameTitle": "The card was only briefly short",
+      "sameBody": "Have the same card checked. If your bank confirms it, bookings are possible again right away.",
+      "sameCta": "Check card again",
+      "otherTitle": "Use a different card",
+      "otherBody": "A new payment method always lifts the pause.",
+      "otherCta": "Add it in the portal",
+      "note": "Nothing is charged. The check shows whether the card is valid; a later charge can still fail. You remain visible in search results.",
+      "cleared": "Your card was confirmed. Bookings are possible again.",
+      "declined": "Your bank did not confirm the card. Add a different payment method in the portal.",
+      "needsAction": "Your bank asks for a confirmation that is not possible here. Add the card again in the portal, where your bank can ask you directly.",
+      "rateLimited": "Three checks in 24 hours have been used. The next one is possible from {{when}}.",
+      "rateLimitedNoTime": "Three checks in 24 hours have been used. Please try again later.",
+      "failed": "The check did not complete. Please try again in a moment.",
+      "clearedStillBlocked": "Your card was confirmed. The points above are still open."
+    }
+  },
+  "confirmEmail": {
+    "working": "Confirming your new address…",
+    "doneTitlePre": "Address ",
+    "doneTitleGold": "confirmed",
+    "doneTitlePost": ".",
+    "doneBody": "{{email}} is now the contact address — new requests, reminders and invoices go there.",
+    "backToSettings": "Back to settings →",
+    "failedTitle": "This link doesn't work anymore.",
+    "failedBody": "It was already used or has expired (links are valid for 1 hour). Request the change again from Settings — the current address stays active.",
+    "openSettings": "Open settings"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all read",
+    "chipAll": "All",
+    "chipUnread": "Unread",
+    "chipBilling": "Billing",
+    "emptyFilter": "Nothing here — try another filter.",
+    "dayToday": "Today",
+    "dayYesterday": "Yesterday"
+  },
+  "performance": {
+    "title": "Your <accent>performance</accent>.",
+    "subtitle": "What follows from your bookings. Every number names its basis and period; a rate appears only from five bookings. Ranking sees exactly these facts — the same on every plan.",
+    "range": "Last {{days}} days · {{bookings}} bookings",
+    "policy": "Policy version {{version}}",
+    "of": "of",
+    "fact": {
+      "attended": "Took place",
+      "userNoShow": "User did not show",
+      "providerNoShow": "Your no-shows",
+      "cancelled": "Cancellations",
+      "rating": "Rating",
+      "wouldRebook": "Would book again"
+    },
+    "attendedSub": "last {{days}} days",
+    "userNoShowSub": "Fee stays, credit after 14 days without rebooking",
+    "userNoShowDisputes_one": "{{count}} dispute open",
+    "userNoShowDisputes_other": "{{count}} disputes open",
+    "providerNoShowSub": "{{count}} incident in {{days}} days · notice from {{alert}}, booking pause from {{pause}} — with appeal",
+    "cancelledValue": "{{count}} by you",
+    "cancelledSub": "{{count}} by users",
+    "ratingSub": "from {{count}} post-booking reviews",
+    "ratingInsufficient": "not enough data yet: {{have}} of {{need}} reviews",
+    "wouldRebookSub": "{{count}} of {{of}} reviews",
+    "insufficient": "not enough data yet: {{have}} of {{need}} bookings",
+    "noBookings": "No bookings in this period yet. The facts fill with your first appointment; until then ranking counts you neutrally, not lower.",
+    "trendsTitle": "Trends",
+    "level": {
+      "basic": "Essential",
+      "enhanced": "Growth",
+      "global": "Global",
+      "advanced": "Global"
+    },
+    "trendsBy": {
+      "area": "Area",
+      "country": "Country",
+      "month": "Month"
+    },
+    "trendsLocked": "Trends by area, country and month are included from Growth. Your facts above are the same on every plan.",
+    "trendsEmpty": "No trends in this period yet.",
+    "csvExport": "CSV export",
+    "csvLocked": "CSV export from Global",
+    "csvFailed": "The export could not be created. Please try again.",
+    "trendRow": "{{bookings}} bookings · {{attended}} took place · {{noShow}} no-show · {{cancelled}} cancelled",
+    "rankingNote": "Ranking sees the same facts. Where data is missing, it counts neutrally — neither for nor against you. A higher plan shows more trends, never better numbers.",
+    "enforcement": {
+      "booking_pause": "Booking pause",
+      "correction_request": "Correction requested",
+      "profile_limitation": "Profile limited",
+      "reverification": "Re-verification",
+      "suspension": "Account suspended"
+    },
+    "enforcementBody": "Since {{date}}, after {{count}} incidents in the period. New bookings are paused until the team decides; what this means for your visibility is shown in the status above.",
+    "appealLabel": "Appeal — what should we know?",
+    "appealPlaceholder": "For example: what happened at the appointments, evidence, circumstances.",
+    "appealSend": "Submit appeal",
+    "appealSent": "Your appeal from {{date}} is with the team.",
+    "appealFailed": "The appeal could not be sent. Please try again.",
+    "appealDecided": {
+      "lifted": "The pause was lifted on {{date}}. Bookings are open again.",
+      "upheld": "The team upheld the pause on {{date}}. It stays until the team lifts it."
+    },
+    "appealTooShort": "Please explain your appeal in at least 10 characters.",
+    "compareNote": "Arrows compare with the {{days}} days before",
+    "trend": {
+      "vsPrevious": "vs. previous {{days}} days",
+      "same": "same as the {{days}} days before",
+      "noPrevious": "no comparison period",
+      "pp": "{{value}} pp"
+    },
+    "basisBookings": "{{counted}} bookings",
+    "rateFrom": "rate from {{need}} bookings",
+    "ratingBasis": "out of 5 · from {{count}} reviews",
+    "ratingAfterBooking": "after booking, verified appointments only",
+    "wouldRebookAsked": "asked after the appointment",
+    "insufficientShort": "not enough data yet",
+    "unit": {
+      "booking": "booking",
+      "noShow": "did not show"
+    },
+    "meter": {
+      "first": "1st incident",
+      "alert": "notice from {{n}}",
+      "pause": "booking pause from {{n}}"
+    },
+    "chart": {
+      "took": "took place",
+      "noShow": "no-show (user or you)",
+      "cancelled": "cancelled"
+    },
+    "trendsNote": "Monthly trend from Growth; area and country likewise. Essential shows the facts above without a trend; CSV export from Global. The same facts on every plan.",
+    "bySelf": "by you"
+  },
+  "magicAction": {
+    "partnerBadge": "Provider",
+    "verifying": "Verifying your link…",
+    "invalidTitle": "Link no longer valid",
+    "invalidBody": "This magic link is invalid, expired (24h) or was already used — each link works exactly once. Please use the most recent email, or contact the client through your dashboard.",
+    "confirmTitle": "Confirm this engagement",
+    "confirmGold": "Confirm",
+    "confirmButton": "Confirm engagement",
+    "confirmDone": "Engagement confirmed — the client has been notified.",
+    "replyTitle": "Reply to this engagement",
+    "replyGold": "Reply",
+    "replyButton": "Send reply",
+    "replyDone": "Reply recorded — the client has been notified.",
+    "declineTitle": "Decline this engagement",
+    "declineGold": "Decline",
+    "declineButton": "Decline engagement",
+    "declineDone": "Engagement declined — the client has been notified.",
+    "requestTag": "Request {{id}}",
+    "singleUseTag": "single-use link",
+    "anonymizedDossier": "Anonymized dossier",
+    "identityLockedNote": "🔒 Requester identity unlocks when you confirm — names and contact details are masked until then.",
+    "replyPlaceholder": "Your reply to the client…",
+    "pressNoteAccept": "This confirms the engagement; the link then stops working. We record the confirmation so both sides can rely on it.",
+    "pressNoteDecline": "This declines the engagement; the link then stops working. We record the decision so both sides can rely on it.",
+    "workingButton": "Working…",
+    "doneTitle": "Done ✓",
+    "dossierUnlocked": "🔓 Dossier unlocked",
+    "contactInDashboard": "Requester contact will appear in your provider dashboard thread.",
+    "closeNote": "You can close this window or open your provider dashboard.",
+    "fields": {
+      "country": "Country",
+      "markets": "Markets",
+      "categories": "Areas",
+      "businessType": "Business type",
+      "businessTypeNote": "Business details",
+      "marketScope": "Market scope",
+      "riskSignals": "Risk signals",
+      "revenueBand": "Revenue band",
+      "intent": "Intent",
+      "urgency": "Urgency",
+      "note": "Note",
+      "existingProvider": "Existing provider",
+      "domain": "Area",
+      "timeline": "Timeline"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "What clients see and how requests reach you.",
+    "legalName": "Legal name",
+    "contactEmailTitle": "Contact email",
+    "contactEmailBody": "This is where the magic links for new requests arrive.",
+    "changeEmail": "Change email",
+    "pausedBannerTitle": "New requests paused",
+    "pausedBannerBody": "You do not appear in new results. Existing appointments stay in place.",
+    "resume": "Resume",
+    "pauseButton": "Pause new requests",
+    "pauseConfirmTitle": "Pause new requests?",
+    "pauseConfirmConsequence": "While you are paused, you do not appear in new results and cannot be booked. Your ranking stays as it is. Existing appointments stay in place. You can resume at any time.",
+    "pauseConfirmLabel": "Pause requests",
+    "deleteTitle": "Delete workspace",
+    "deleteButton": "Request deletion",
+    "deleteConfirmTitle": "Request deletion?",
+    "deleteConfirmConsequence": "We will get back to you within 3 business days and settle ongoing appointments and open invoices with you. Until then, your workspace stays unchanged.",
+    "deleteConfirmLabel": "Request deletion",
+    "sectionMatchmaking": "Matchmaking",
+    "matchmakingTitle": "Matchmaking profile",
+    "matchmakingSub": "What users see pre-booking (anonymous card) and on your detail page. Editable any time.",
+    "billingModelLabel": "Billing model — shown on your anonymous card",
+    "billingModel": {
+      "abo": "Subscription",
+      "hourly": "Hourly",
+      "project": "Project-based",
+      "mixed": "Mixed"
+    },
+    "regionLabel": "Region",
+    "activeSinceLabel": "Active since",
+    "pricingTableLabel": "Pricing table — revealed on your detail page",
+    "pricingAddRow": "+ Add row",
+    "pricingRemoveRow": "Remove row",
+    "pricingServicePh": "Service",
+    "pricingPricePh": "Price",
+    "pricingNoteV2": "The listing card shows only your billing model, no prices. Your full pricing table appears on your detail page. Lead fees arise per booking, not per profile view.",
+    "matchmakingSave": "Save matchmaking profile",
+    "matchmakingSaved": "Saved.",
+    "previewTitle": "How you appear before booking",
+    "previewAreas": "Your approved areas",
+    "previewNote": "Title and description come from CompliHub360: a letter per result list plus your approved areas and region. Nothing here is written by you, so every provider is compared the same way.",
+    "calendar": {
+      "title": "Calendar",
+      "body": "Connect your Google or Microsoft calendar. We only read when you are busy, no titles and no attendees, and add booked appointments. Without a connection, clients see your business hours.",
+      "connect": "Connect calendar",
+      "nylasNote": "The connection runs through our service provider Nylas, data center in London.",
+      "connectedAs": "Connected to {{email}}",
+      "connectedBody": "Clients only see times when you are free. Booked appointments appear in this calendar.",
+      "disconnect": "Disconnect",
+      "unavailableTitle": "Not available yet",
+      "unavailableBody": "The calendar connection is not set up in the beta yet. Until then, clients see your business hours.",
+      "loadFailed": "The status of your calendar could not be loaded just now.",
+      "retry": "Try again",
+      "returnedOkTitle": "Your calendar is connected.",
+      "returnedOkBody": "From now on clients only see free times.",
+      "returnedFailTitle": "The calendar was not connected.",
+      "returnedFailBody": "Nothing has been saved. Please try again or write to us.",
+      "confirmTitle": "Disconnect calendar?",
+      "confirmConsequence": "Clients will then see your business hours again instead of your free times. Appointments already added stay in your calendar.",
+      "confirmLabel": "Disconnect"
+    },
+    "navLabel": "Sections",
+    "navCalendar": "Calendar",
+    "navMatchmaking": "Matchmaking",
+    "navAfterBooking": "After booking",
+    "navContactEmail": "Contact email",
+    "navAvailability": "Availability",
+    "navIntegration": "Integration",
+    "navWorkspace": "Workspace",
+    "afterBookingTitle": "Visible after booking",
+    "afterBookingBody": "Clients only see these details once they have booked an appointment. They come from your application.",
+    "websiteLabel": "Website",
+    "changeViaApplication": "Change via your application",
+    "afterBookingFailed": "The details from your application are not available right now.",
+    "contactEmailLabel": "Address",
+    "availabilityTitle": "Availability",
+    "availabilityBody": "While you are paused, you do not appear in new results and cannot be booked. Your ranking stays as it is. Existing appointments stay in place.",
+    "resumeConfirmTitle": "Become available again?",
+    "resumeConfirmConsequence": "You appear in new results again and can be booked.",
+    "resumeConfirmLabel": "Resume",
+    "availabilityFailed": "The change could not be saved just now. Your status is unchanged.",
+    "deleteBody": "We delete your workspace on request. We settle ongoing appointments and open invoices with you first.",
+    "deleteSent": "We have your request. We will get back to you within 3 business days.",
+    "deleteFailedTitle": "Your request was not sent.",
+    "deleteFailed": {
+      "unavailable": "Sending is not available right now.",
+      "network": "The connection to our inbox failed.",
+      "rateLimit": "Several messages came from your connection in a short time. Please wait 15 minutes."
+    },
+    "availability": {
+      "title": "Bookable hours",
+      "sub": "Up to three windows per weekday in 30-minute steps, in your time zone. Busy times from the connected calendar are subtracted.",
+      "timezone": "Time zone",
+      "from": "from",
+      "to": "to",
+      "and": "and",
+      "addWindow": "+ Window",
+      "remove": "Remove window",
+      "notBookable": "not bookable",
+      "note": "Appointments last 30 minutes. A day without a window has no bookings. Out of office is toggled in the top bar.",
+      "save": "Save",
+      "saved": "Saved",
+      "saveFailed": "Could not be saved. Please try again.",
+      "invalid": "A window ends before it starts or overlaps another.",
+      "weekday": {
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat",
+        "sun": "Sun"
+      }
+    },
+    "activeSinceReadonly": "“Active since” is part of your checked details, like your company name. You change it in your application.",
+    "activeSinceNone": "Not shown",
+    "previewActiveSince": "active since {{year}}"
+  },
+  "termine": {
+    "title": "Appointments & <accent>leads</accent>.",
+    "sub": "Booked consultations. The dossier with identity and request is yours from the moment of booking. Every booking is a billed lead.",
+    "upcoming": "UPCOMING",
+    "past": "PAST",
+    "leadCharged": "Lead billed",
+    "openDossier": "Open dossier",
+    "companyMissing": "Company not provided",
+    "minutes": "{{count}} min",
+    "dossierEyebrow": "LEAD DOSSIER",
+    "dossierContact": "Contact & slot",
+    "dossierContext": "Request",
+    "dossierNote": "Delivered at booking, nothing to confirm. The lead fee is billed per booking; if the client does not show and does not rebook within 14 days, you receive a 30 % credit.",
+    "emptyUpcoming": "No upcoming appointments.",
+    "emptyPast": "No past appointments yet.",
+    "status": {
+      "confirmed": "CONFIRMED",
+      "completed": "COMPLETED",
+      "cancelled": "CANCELLED",
+      "no_show": "NO-SHOW",
+      "report_open": "APPOINTMENT OVER",
+      "dispute_open": "DISPUTE OPEN"
+    },
+    "rateLead": "Rate this lead",
+    "rated": "✓ Lead rated",
+    "rateNote": "Was the lead a fit? Your rating helps us improve how requests are matched to you. It is not published.",
+    "leadBand": "Band {{band}} · {{label}}",
+    "leadDiscountCounter": "Plan discount {{pct}} % · lead {{n}} of this cycle",
+    "leadStandardFee": "Standard fee · allowance used",
+    "leadNoFee": "No lead fee for this area",
+    "leadPayment": {
+      "captured": "Charged · receipt by email",
+      "pending": "Charge pending",
+      "authorized": "Authorized",
+      "failed": "Charge failed",
+      "refunded": "Refunded",
+      "na": "Not charged"
+    },
+    "userDiscountTitle": "{{pct}} % for the client",
+    "userDiscountHint": "Applies to this engagement because the client booked through CompliHub360 · discount policy version 1",
+    "proposalIssued": "Proposal sent?",
+    "discountShown": "{{pct}} % shown?",
+    "yes": "Yes",
+    "no": "No",
+    "notYet": "Not yet",
+    "attQuestion": "How did the appointment go?",
+    "attAttended": "The conversation took place",
+    "attAttendedBody": "The appointment counts as completed.",
+    "attUserNoShow": "The client did not show up",
+    "attUserNoShowBody": "The lead fee stays. The client can rebook with you until {{deadline}} without a second fee; if they do not, you receive {{pct}} % ({{amount}}) as a credit on your next invoice.",
+    "attUserNoShowBodyNoFee": "The client can rebook with you until {{deadline}}. No lead fee was charged for this appointment, so no credit arises.",
+    "attPlatform": "Technical failure on the platform",
+    "attPlatformBody": "New appointment for the client without a second fee. We will look into the case; no incident is recorded for you.",
+    "attTenMinute": "You were there at {{start}} and waited until {{until}}?",
+    "attTenMinuteHint": "Without the ten minutes, the appointment does not count as a client no-show.",
+    "attCancel": "Cancel",
+    "attReport": "Report",
+    "attReportNoShow": "Yes, report it",
+    "attFailed": "The report could not be saved. Please try again.",
+    "attLineUser": "Client did not show · rebooking open until {{deadline}}",
+    "attLineUserClosed": "Client did not show · rebooking window closed",
+    "attLineDispute": "Client did not show · the client disputed the report, we are looking into it",
+    "attLineProvider": "Reported as no-show · recorded as an incident",
+    "attLinePlatform": "Platform failure · the client can rebook until {{deadline}}",
+    "attRebookedFrom": "Rebooking of an earlier appointment · no second lead fee",
+    "reportOpen": "Awaiting your report",
+    "proposalSaveFailed": "Not saved. Please try again.",
+    "attChoiceRequired": "Please choose how the appointment went.",
+    "rateRequired": "Please choose a rating from 1 to 5 stars.",
+    "rateSubmit": "Send rating",
+    "rateStar": "{{n}} of 5 stars",
+    "rateFailed": {
+      "heading": "We couldn’t send your rating",
+      "message": "Your stars are still selected. Please try again. If the problem continues, contact support."
+    },
+    "rateAlready": {
+      "heading": "You’ve already rated this lead",
+      "message": "Your earlier rating is saved. Each lead can be rated once."
+    },
+    "rateNotHeld": {
+      "heading": "This lead can’t be rated yet",
+      "message": "Ratings are possible once the appointment has taken place."
+    },
+    "disclosure": {
+      "pending": {
+        "short": "Contact details follow shortly",
+        "reason": "They are released once the booking’s disclosure has been recorded.",
+        "context": "Follows with the contact details."
+      },
+      "withheld": {
+        "short": "Contact details not released",
+        "reason": "The booking was cancelled before the contact details were released.",
+        "context": "Not released."
+      }
+    }
+  },
+  "intake": {
+    "inviteOnlyTitle": "Provider intake is invite-only.",
+    "inviteOnlyBody": "CompliHub360 providers are recruited directly by our team and onboarded through a personal intake link. There is no public self-registration — every provider passes a manual vetting against our guidelines and statutes before activation.",
+    "inviteOnlyContact": "You advise companies on compliance and want to become a provider? Reach out: partners@complihub360.com",
+    "title": "Provider intake",
+    "sub": "Submit your firm package — we review it manually and activate your workspace after vetting.",
+    "secFirm": "Firm & coverage",
+    "name": "Firm name *",
+    "website": "Website",
+    "countries": "Countries covered (ISO-2, comma-separated)",
+    "languages": "Languages (comma-separated)",
+    "domains": "Compliance areas",
+    "secMatchmaking": "Matchmaking profile",
+    "secCerts": "Certifications & statutes",
+    "certs": "Certifications (one per line)",
+    "certsPh": "Dottore Commercialista · Chamber of Milan\nISO 27001",
+    "statutes": "I confirm our firm complies with the CompliHub360 provider guidelines and statutes and consents to manual vetting of the submitted information.",
+    "submit": "Submit package for review",
+    "sending": "Submitting…",
+    "vettingNote": "After review you receive your workspace access — typically within 3 business days.",
+    "doneTitle": "Package received — in review.",
+    "doneBody": "Thanks! Our team now vets your information against the provider guidelines. You will hear from us — typically within 3 business days. Your workspace stays inactive until activation.",
+    "doneNote": "Questions? partners@complihub360.com",
+    "errorTitle": "Submission failed",
+    "errorBody": "The package could not be submitted. Check your intake link or try again — or contact partners@complihub360.com.",
+    "titleNote": "Before booking, users see you as “Verified Provider A/B/C” with your approved areas and region — CompliHub360 forms that title, you do not need to.",
+    "nameShort": "Firm name",
+    "statutesShort": "Provider guidelines and statutes",
+    "errors": {
+      "name": "Please enter your firm name (at least 2 characters).",
+      "statutes": "Please confirm the provider guidelines and statutes to submit your package."
+    }
+  },
+  "application": {
+    "title": "Application",
+    "subtitle": "Your dossier for verification: account, legal entity, services per country, evidence and agreements. You can always see what is still missing.",
+    "navHint": "Your application is reviewed only once you submit it. Until then you can change every chapter at any time.",
+    "loading": "Loading your dossier …",
+    "loadError": "We could not load your dossier right now. Please try again in a moment.",
+    "save": "Save",
+    "saving": "Saving …",
+    "saved": "Saved",
+    "saveError": "Saving did not work. Nothing was lost — please try again.",
+    "chapter": {
+      "account": "Account",
+      "legal": "Legal entity & representation",
+      "services": "Services & countries",
+      "evidence": "Evidence",
+      "agreements": "Agreements",
+      "submit": "Submit"
+    },
+    "state": {
+      "complete": "Complete",
+      "open": "Open",
+      "ready": "Ready",
+      "notReady": "Not yet possible",
+      "inReview": "Submitted · under review"
+    },
+    "account": {
+      "name": "Company name",
+      "email": "Contact email",
+      "website": "Website",
+      "languages": "Languages (comma-separated)",
+      "region": "Region",
+      "activeSince": "Active since",
+      "activeSincePh": "e.g. 2015",
+      "activeSinceHint": "Year you started offering these services. Leave empty to hide it.",
+      "activeSinceInvalid": "Please enter a year between 1900 and {{max}}, for example 2015.",
+      "reviewNote": "Changes to company name, website and “active since” go live right away. Our review team checks them within 3 business days.",
+      "activeSinceRemoved": {
+        "heading": "Saved",
+        "message": "“Active since” is no longer shown to users."
+      }
+    },
+    "legal": {
+      "note": "Only our review team sees these details. They never appear on your card.",
+      "entityType": "Legal form",
+      "registrationNumber": "Registration number",
+      "registeredAddress": "Registered address",
+      "representative": "Authorized representative",
+      "representativeTitle": "Role",
+      "insuranceProvider": "Insurance provider",
+      "insuranceValidUntil": "Insurance valid until",
+      "taxIdHint": "Entered under Evidence and checked by our review team. You do not enter it twice.",
+      "taxIdGo": "Go to Evidence",
+      "taxIdEmpty": "Not entered yet"
+    },
+    "services": {
+      "intro": "Each service is a stem; the countries below it are the markets you request approval for. New countries start as “requested” and are reviewed per country.",
+      "add": "Add service",
+      "addCountry": "Add country",
+      "countryPlaceholder": "ISO-2, e.g. AT",
+      "codePlaceholder": "Service",
+      "namePlaceholder": "Your own name for it (optional)",
+      "licenceHint": "For tax and legal advice the review requires a license per country.",
+      "allowanceHint": "Allowance: your plan is not chosen yet. The number of main categories is checked against the plan when activating, not now.",
+      "allowanceError": "Your plan covers fewer main categories than this would need.",
+      "pricingModel": "Pricing model",
+      "priceRange": "Price range",
+      "responseTime": "Response time",
+      "capacity": "Capacity",
+      "countries_one": "{{count}} country",
+      "countries_other": "{{count}} countries",
+      "colCountry": "Country",
+      "colJurisdiction": "Jurisdiction",
+      "colStatus": "Status",
+      "colTakeover": "Ongoing engagements",
+      "takeoverYes": "Takes over from another provider",
+      "colNote": "Note from the review team",
+      "wholeCountry": "whole country",
+      "remove": "Remove",
+      "retire": "Retire",
+      "empty": "No services yet. Add the first one — the review starts with what you list here.",
+      "status": {
+        "draft": "Draft",
+        "pending_verification": "Requested for review",
+        "approved": "Approved",
+        "limited": "Partly approved",
+        "paused": "Paused",
+        "retired": "Retired"
+      },
+      "addFailed": "We couldn’t add the service",
+      "searchPlaceholder": "Search by name, e.g. VAT returns, EPR, GDPR",
+      "searchHint": "Type a few letters and pick a service from the list. Countries are added per service afterwards.",
+      "searchEmpty": "No service matches. Try another word, or contact us if yours is missing.",
+      "alreadyListed": "already listed",
+      "catalogLoading": "Loading the service list…",
+      "catalogFailed": "The service list could not be loaded, so nothing can be added right now."
+    },
+    "coverageStatus": {
+      "pending": "Requested",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "limited": "Limited",
+      "suspended": "Suspended",
+      "expired": "Expired"
+    },
+    "evidence": {
+      "intro": "The list follows from your services and countries — it is the same for every provider with the same services. Documents go straight into our protected storage. You enter your tax ID as a number; a document for it is optional.",
+      "type": {
+        "incorporation": "Commercial register extract",
+        "vat_id": "Tax ID",
+        "insurance": "Professional liability insurance",
+        "representative_identity": "Authorized representative",
+        "professional_licence": "Professional license"
+      },
+      "scopeAccount": "Account",
+      "scopeDocument": "Document",
+      "scopeRegistry": "Registry",
+      "state": {
+        "missing": "Missing",
+        "uploading": "Uploading",
+        "received": "Received",
+        "reviewed": "Verified",
+        "rejected": "Rejected",
+        "expired": "Expired"
+      },
+      "upload": "Upload",
+      "replace": "Replace",
+      "uploadHint": "PDF, PNG or JPEG up to 20 MB.",
+      "uploadError": "The upload did not work. Nothing was saved — please try again.",
+      "reviewerHint": "Decided by the review team on the register extract — no upload needed.",
+      "licenceHint": "Needed before activation, not before submitting.",
+      "uploadedOn": "uploaded {{date}}"
+    },
+    "agreements": {
+      "intro": "Every acceptance is recorded with version, language, name and role. A new version replaces the old one but does not delete it — the state at the time of a booking remains verifiable.",
+      "groupSubmit": "So we can review your application",
+      "tagRequired": "Required",
+      "groupSubmitHint": "Without these two we cannot accept an application.",
+      "groupLater": "Before anything is billed through CompliHub360",
+      "tagLater": "Can come later",
+      "groupLaterHint": "Needed before your account is activated — not in order to submit. You can grant it now or later.",
+      "commercialNote": "Commercial terms belong to your plan and are shown there, not here.",
+      "doc": {
+        "provider_agreement": "Provider agreement",
+        "privacy_notice": "Privacy notice for providers",
+        "billing_authorization": "Billing authorization",
+        "commercial_terms": "Commercial terms"
+      },
+      "version": "Version {{version}} · {{language}}",
+      "acceptedOn": "Accepted on {{date}} by {{name}}",
+      "notAccepted": "Not yet accepted.",
+      "billingNote": "It allows us to charge subscription and lead fees to the payment method on file.",
+      "open": "Open document",
+      "accept": "Read and accept",
+      "acceptTitle": "Accept {{doc}}",
+      "nameLabel": "Your name",
+      "titleLabel": "Your role",
+      "confirm": "Accept version {{version}}",
+      "cancel": "Cancel"
+    },
+    "mandate": {
+      "newVersion": "New version {{version}} is available. Your acceptance of version {{old}} still applies; please read and accept again.",
+      "reviewNote": "Version {{version}}. Legal review of this text is still in progress. If it changes, we will present the new version to you again.",
+      "sections": [
+        {
+          "title": "1. What this is about",
+          "items": [
+            "With this declaration you allow CompliHub360 to collect the amounts listed in section 2 from the payment method you have stored with our payment service provider, Stripe. Your card details are held exclusively by Stripe; CompliHub360 neither sees nor stores them."
+          ]
+        },
+        {
+          "title": "2. Which amounts",
+          "intro": "Only these two, nothing else:",
+          "items": [
+            "Your subscription invoice for the plan you chose, at the billing interval you selected when you subscribed.",
+            "The lead fee for a booking a company makes with you. It is charged per booking, and the amount is shown in your account under “Billing” before every booking."
+          ]
+        },
+        {
+          "title": "3. When we charge",
+          "items": [
+            "Subscription invoice: You receive the invoice with 14 days to pay and can pay it yourself. If it is still open on the due date, we tell you by email and in your account. After that we attempt to collect from your stored payment method on the 1st, 3rd and 6th day after the due date, at most once per day. If you pay in the meantime, no further attempt is made.",
+            "Lead fee: at the moment of booking, before the company is shown your contact details."
+          ]
+        },
+        {
+          "title": "4. How much",
+          "items": [
+            "The subscription invoice equals the plan price you confirmed when you subscribed or last changed plans. A plan change or cancellation takes effect at the end of the current period.",
+            "The lead fee depends on the size of the enquiry and on your plan. You see the amount and how it is calculated under “Billing” before every booking; your plan’s discounts are already deducted.",
+            "Platform credit issued to you (for example after a missed appointment) is offset against your next subscription invoice. It is not paid out."
+          ]
+        },
+        {
+          "title": "5. If a charge does not succeed",
+          "items": [
+            "Lead fee: The booking does not go ahead. No fee arises, and the company is not shown any of your details. You remain visible and can check the payment method or store another one. Until then you do not accept new bookings.",
+            "Subscription invoice: The invoice stays open and the deadline stays as it is. You can pay yourself at any time. If the invoice is still open 7 days after the due date, new bookings pause until it is paid. You remain visible even then.",
+            "CompliHub360 charges no fee of its own for a failed attempt. Whether your card issuer charges fees depends on your agreement with them."
+          ]
+        },
+        {
+          "title": "6. If we reverse something",
+          "items": [
+            "If a booking does not go ahead after a charge has already succeeded (for example because the same slot was taken at the same moment), we refund the lead fee to the same payment method on our own initiative. You do not need to do anything; the transaction appears in your billing history."
+          ]
+        },
+        {
+          "title": "7. Revocation",
+          "items": [
+            "You can revoke this mandate at any time in your account under “Settings”. From then on we charge nothing further and you accept no new bookings until you accept a current version again. Invoices that arose before the revocation remain due and are paid by you."
+          ]
+        },
+        {
+          "title": "8. What we record",
+          "items": [
+            "For every acceptance we store the version and language of this text, the name and role of the person accepting, the time, and a technical reference. A new version does not replace an old one retroactively: for every booking it remains verifiable which version applied at that time."
+          ]
+        },
+        {
+          "title": "9. Changes",
+          "items": [
+            "If we change this text in a point that affects you, we present the new version to you for acceptance. Until you accept it, we charge nothing new beyond what the old version allows."
+          ]
+        }
+      ]
+    },
+    "submit": {
+      "missingTitle": "Still missing",
+      "readyTitle": "Ready",
+      "cta": "Submit application",
+      "note": "After submitting, a person reviews your dossier. You can see the status at any time in the Verification Center; questions come by email and there.",
+      "licenceNote": "Licenses per country can follow after submitting — the review team requests them per country if they are still missing.",
+      "done": "Submitted. A person will now review your dossier.",
+      "notSubmittable": "An application in this status cannot be submitted.",
+      "ready": {
+        "accountLegal": "Account and legal entity complete",
+        "services": "{{services}} services in {{countries}} countries",
+        "evidence": "Register extract, insurance, VAT ID",
+        "agreements": "{{done}} of {{total}} agreements"
+      },
+      "lockedHint": "Submitting becomes possible once everything under “Still missing” is complete. Select an item to go there.",
+      "inReviewTitle": "Your dossier is submitted",
+      "inReviewBody": "Submitted on {{date}}. A person at CompliHub360 is reviewing it. You do not need to do anything for now. You can follow the status in the Verification Center; if we need anything else, we email you.",
+      "inReviewBodyNoDate": "A person at CompliHub360 is reviewing it. You do not need to do anything for now. You can follow the status in the Verification Center; if we need anything else, we email you.",
+      "receiptSent": "A confirmation is on its way to {{email}}.",
+      "receiptNotSent": "The confirmation email could not be sent. Your dossier is submitted all the same; please do not wait for the email.",
+      "failedTitle": "Your dossier was not submitted",
+      "failedBody": "Nothing reached the review team. Your entries are saved. Please try again; if it keeps failing, contact us.",
+      "retry": "Try again"
+    },
+    "missing": {
+      "account": {
+        "name": "Company name",
+        "contact_email": "Contact email"
+      },
+      "legal": {
+        "entity_type": "Legal form",
+        "registration_number": "Registration number",
+        "registered_address": "Registered address",
+        "representative_name": "Authorized representative"
+      },
+      "services": {
+        "none": "At least one service",
+        "no_country": "At least one country per service"
+      },
+      "evidence": {
+        "incorporation": "Evidence: commercial register extract",
+        "vat_id": "Evidence: tax ID",
+        "insurance": "Evidence: professional liability insurance",
+        "representative_identity": "Evidence: authorized representative",
+        "professional_licence": "Evidence: professional license"
+      },
+      "agreements": {
+        "provider_agreement": "Agreement: provider agreement",
+        "privacy_notice": "Agreement: privacy notice",
+        "billing_authorization": "Agreement: billing authorization"
+      }
+    },
+    "edit": "Edit",
+    "cancelEdit": "Cancel",
+    "settled": {
+      "title": "Application complete",
+      "titleSince": "Application complete · active since {{date}}",
+      "body": "You can change your details at any time. Higher prices, a changed scope and longer delivery times appear only after our review. Everything else applies right away; our team reviews legal form, representation and insurance afterwards.",
+      "navHint": "Your application has been reviewed. Use “Edit” to update a chapter."
+    },
+    "change": {
+      "edit": "Change terms",
+      "next": "Continue",
+      "cancel": "Cancel",
+      "form": {
+        "price_min": "Price from ({{currency}})",
+        "price_max": "Price up to ({{currency}})",
+        "completion_days_estimate": "Delivery time (days)",
+        "response_time_hours": "Response time (hours)"
+      },
+      "summaryTitle": "What changes",
+      "groupHeld": "Visible after review",
+      "groupInstant": "Visible right away",
+      "summaryNote": "Until approval, users see the previous value. Booked appointments keep their price.",
+      "send": "Send changes",
+      "back": "Back",
+      "sent": "Sent. The new value appears after our review.",
+      "saved": "Saved.",
+      "pendingSince": "in review since {{date}}",
+      "pendingShort": "Change in review",
+      "live": "current",
+      "withdraw": "Withdraw change",
+      "morePending": "Also in review: {{fields}}",
+      "rejected": "Not applied: {{fields}}.",
+      "reviewerSays": "Our review team: “{{note}}”",
+      "reverification": "For your change, our review team needs a document: “{{note}}”",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "hours_one": "{{count}} h",
+      "hours_other": "{{count}} h",
+      "field": {
+        "price_min": "Price from",
+        "price_max": "Price up to",
+        "completion_days_estimate": "Delivery time",
+        "response_time_hours": "Response time",
+        "pricing_model": "Pricing model",
+        "currency": "Currency",
+        "pricing_basis": "Pricing basis",
+        "min_engagement": "Minimum engagement",
+        "additional_costs": "Additional costs",
+        "deliverables": "Scope",
+        "exclusions": "Exclusions",
+        "prerequisites": "Prerequisites",
+        "required_user_documents": "Documents needed",
+        "uses_subcontractors": "Subcontractors",
+        "service_name": "Service name",
+        "description": "Description",
+        "actions": "Activities",
+        "people_groups": "Groups of people",
+        "document_types": "Document types",
+        "product_groups": "Product groups",
+        "subtopics": "Sub-areas",
+        "delivery_modes": "Delivery",
+        "transport_modes": "Transport modes"
+      },
+      "whenLabel": "When does the change apply?",
+      "whenNow": "Right away",
+      "whenDate": "From a date",
+      "dateLabel": "Applies from",
+      "dateHint": "From tomorrow, at most one year ahead. If we approve it after that date, it applies from the approval.",
+      "dateInvalid": "Please choose a date from tomorrow, at most one year ahead.",
+      "groupHeldDated": "Visible after review, from {{date}}",
+      "groupScheduled": "Visible without review, from {{date}}",
+      "summaryNoteDated": "Until {{date}}, businesses see your current terms. Booked appointments keep their price.",
+      "sentDated": "Sent. The change applies from {{date}}, after our review where needed.",
+      "pendingFrom": "in review · from {{date}}",
+      "approvedFrom": "approved, from {{date}}",
+      "plannedFrom": "scheduled from {{date}}",
+      "plannedShort": "Change scheduled",
+      "withdrawFields": "Withdraw: {{fields}}",
+      "numberInvalid": "Please enter a number of 0 or more, or leave the field empty."
+    },
+    "errors": {
+      "serviceCode": "Please pick a service from the list.",
+      "serviceCodeUnknown": "This service is not in our list any more. Please pick another one.",
+      "countryCode": "Please enter a two-letter country code, for example AT.",
+      "countryListed": "{{country}} is already listed for this service. Please enter a different country.",
+      "agreementName": "Please enter your name to accept.",
+      "serviceExists": "This service is already in your list.",
+      "serviceCodeFixed": "The category of a service can’t be changed. Retire this service and add a new one instead.",
+      "serviceRetired": "This service has been retired and can no longer be edited."
+    },
+    "saveFailed": {
+      "heading": "We couldn’t save your changes",
+      "message": "Your entries are still here. Please try again. If the problem continues, contact support."
+    },
+    "taxId": {
+      "hint": "Enter the issuing country, the kind of ID and the number. Our review team checks it by hand.",
+      "country": "Issuing country",
+      "countryPlaceholder": "e.g. DE",
+      "type": "Kind of ID",
+      "types": {
+        "vat": "VAT ID",
+        "tax_number": "National tax number",
+        "other": "Other tax ID"
+      },
+      "number": "Number",
+      "submit": "Submit for review",
+      "resubmit": "Submit again",
+      "addProof": "Add a document (optional)",
+      "sent": "Received. Our review team checks your tax ID by hand; you will see the result here.",
+      "proofAdded": "{{name}} was added to your tax ID.",
+      "countryError": "Please enter the two-letter code of the issuing country, for example DE, TR or US.",
+      "numberError": "Please enter the full number.",
+      "sendError": "That did not go through. Nothing was saved. Please try again."
+    },
+    "details": {
+      "title": "What you cover with this service",
+      "sub": "Select only what you actually cover with this service. We review these details before we use them to match requests.",
+      "edit": "Edit details",
+      "save": "Save",
+      "none": "Nothing listed yet",
+      "failed": "The details could not be saved. Please try again.",
+      "loadFailed": "The options could not be loaded.",
+      "retry": "Load again",
+      "field": {
+        "actions": "Activities",
+        "people_groups": "Groups of people",
+        "document_types": "Document types",
+        "product_groups": "Product groups",
+        "subtopics": "Sub-areas",
+        "delivery_modes": "Delivery",
+        "transport_modes": "Transport modes",
+        "document_actions": "Activities per contract type"
+      },
+      "pairsSub": "A request for a specific contract type and activity is matched only against the combinations you select here.",
+      "pairsHint": "Select a contract type under “Document types” to list the activities you cover for it."
+    }
+  },
+  "verification": {
+    "title": "Verification Center",
+    "subtitle": "Approvals per service and country, open requests and the decisions about your account.",
+    "loading": "Loading …",
+    "loadError": "We could not load the verification status right now.",
+    "banner": {
+      "title": "The review team needs one more piece of evidence",
+      "cta": "To the dossier · Evidence"
+    },
+    "requestFor": "For {{country}}",
+    "requests": {
+      "title_one": "{{count}} open request",
+      "title_other": "{{count}} open requests",
+      "title_zero": "No open requests",
+      "intro": "Each request names the country, the service and the evidence our review team asked for. Upload the document at the request. You do not need to submit your application again.",
+      "forService": "For the service: {{service}}",
+      "forAccount": "For your account",
+      "requestedOn": "requested on {{date}}",
+      "upload": "Upload document",
+      "uploadFor": "Upload document for {{country}}",
+      "formats": "PDF, PNG or JPEG, up to 20 MB",
+      "uploadError": "The upload did not go through. Nothing was saved. Please try again.",
+      "answeredTitle": "Uploaded, waiting for review",
+      "waiting": "Waiting for review"
+    },
+    "stat": {
+      "status": "Account status",
+      "approvals": "Approvals",
+      "approvalsHint": "cells service × country approved",
+      "evidence": "Evidence",
+      "evidenceHint": "verified",
+      "requests": "Open requests",
+      "since": "since {{date}}"
+    },
+    "lifecycle": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "more_info_required": "Evidence requested",
+      "under_verification": "Under review",
+      "approved_pending_activation": "Approved · activation pending",
+      "active": "Active",
+      "limited": "Active with limits",
+      "reverification_due": "Re-verification due",
+      "paused": "Paused",
+      "suspended": "Suspended",
+      "terminated": "Closed"
+    },
+    "lifecycleHint": {
+      "more_info_required": "goes back into review automatically once you upload",
+      "submitted": "a person will review your dossier",
+      "under_verification": "your dossier is being reviewed",
+      "reverification_due": "until {{date}} you stay visible; please renew the evidence"
+    },
+    "matrix": {
+      "title": "Approvals per service and country",
+      "intro": "Each cell is decided on its own. Approved cells are visible to businesses as soon as your account is active — even if other cells are still open.",
+      "service": "Service",
+      "empty": "No services listed yet."
+    },
+    "cell": {
+      "approved": "Approved",
+      "limited": "Limited",
+      "pending": "Requested",
+      "requested": "Evidence requested",
+      "rejected": "Rejected",
+      "suspended": "Suspended",
+      "expired": "Expired",
+      "sinceDate": "Since {{date}}",
+      "inReview": "In review"
+    },
+    "checklist": {
+      "title": "Evidence"
+    },
+    "history": {
+      "title": "Decisions",
+      "intro": "What was decided and why — not by whom.",
+      "actor": {
+        "reviewer": "Review team",
+        "provider": "You",
+        "system": "System"
+      },
+      "empty": "No decisions yet."
+    },
+    "action": {
+      "requested": "Evidence requested",
+      "fulfilled": "Request fulfilled",
+      "withdrawn": "Request withdrawn",
+      "approve": "Approved",
+      "limit": "Limited",
+      "reject": "Rejected",
+      "pause": "Paused",
+      "reopen": "Reopened",
+      "request_info": "Evidence requested",
+      "transition": "Status changed",
+      "submitted": "Application submitted",
+      "requests_fulfilled": "Back into review",
+      "registry_check": "Registry check",
+      "decide": "Evidence decided",
+      "expired": "Evidence expired",
+      "reverification_due": "Re-verification due",
+      "created": "Service added",
+      "updated": "Service updated",
+      "deleted": "Service removed",
+      "retired": "Service retired",
+      "countries_set": "Countries changed",
+      "status_from_coverage": "Service status updated",
+      "legal_fields_changed": "Legal details changed",
+      "change_submitted": "Change sent",
+      "change_withdrawn": "Change withdrawn",
+      "change_approve": "Change applied",
+      "change_reject": "Change not applied",
+      "change_require_reverification": "Document requested for a change",
+      "change_resume": "Services resumed",
+      "change_keep_paused": "Services stay paused",
+      "material_event": "Material change reported"
+    },
+    "materialEvent": {
+      "title": "Report a material change",
+      "intro": "If something fundamental changes, please report it within 24 hours. The affected services pause until we have reviewed the change.",
+      "open": "Report a change",
+      "what": "What happened?",
+      "pickEvent": "Please choose what happened.",
+      "events": {
+        "licence_restricted": "License restricted or withdrawn",
+        "authority_lost": "Authority to represent lost",
+        "insurance_lost": "Insurance lapsed",
+        "security_incident": "Security incident affecting users",
+        "insolvency_or_closure": "Insolvency or closure",
+        "booking_unfulfillable": "A booked appointment cannot be kept",
+        "integrity_concern": "A serious integrity concern",
+        "account_compromised": "Account possibly compromised"
+      },
+      "since": "Since when?",
+      "services": "Which services are affected?",
+      "note": "Anything else we should know? (optional)",
+      "effect": "The selected services pause until we have reviewed the change. Everything else stays bookable.",
+      "effectNone": "No service pauses. Our review team will get in touch.",
+      "thanks": "Thank you for reporting it right away.",
+      "submit": "Report and pause",
+      "submitNone": "Report",
+      "cancel": "Cancel",
+      "done_one": "Reported. {{count}} service is paused; our review team will get in touch.",
+      "done_other": "Reported. {{count}} services are paused; our review team will get in touch.",
+      "doneNone": "Reported. Our review team will get in touch.",
+      "dateInvalid": "Please choose the date it happened — today or earlier.",
+      "sendFailed": {
+        "heading": "We couldn’t report the change",
+        "message": "Your entries are still here. Please try again. If the problem continues, contact support."
+      }
+    }
+  },
+  "identity": {
+    "hint": "Please keep this without {{kind}}: “{{match}}” in {{field}}. These texts stay anonymous until booking.",
+    "hintGeneric": "Please keep these texts free of names, domains and registration numbers — they stay anonymous until booking.",
+    "kind": {
+      "email": "an email address",
+      "phone": "a phone number",
+      "domain": "a web address",
+      "handle": "a social handle",
+      "legal_form": "a company name",
+      "registry": "a registration number",
+      "own_name": "your company name"
+    }
+  },
+  "subscription": {
+    "eyebrow": "Plan",
+    "title": "Which plan fits what you offer?",
+    "subtitle": "Only the number of main categories is limited. Sub-categories, services and countries follow your verification, not your plan.",
+    "releasedLeadOne": "You are approved for {{n}} main category today:",
+    "releasedLeadMany": "You are approved for {{n}} main categories today:",
+    "cadenceLabel": "Billing cadence",
+    "cadenceMonthly": "Monthly",
+    "cadenceAnnual": "Annual",
+    "cadenceMonthlyLower": "monthly payment",
+    "cadenceAnnualLower": "annual payment",
+    "annualRule": "Annual is charged once for twelve months — at the price of ten.",
+    "perMonth": "/ month",
+    "perYear": "/ year",
+    "orAnnual": "or {{price}} per year",
+    "orMonthly": "or {{price}} per month",
+    "featCategories": "Categories",
+    "featDiscount": "Lead discount",
+    "allowanceAll": "all of your approved ones",
+    "allowanceOne": "1 main category",
+    "allowanceMany": "up to {{n}} main categories",
+    "discountNone": "none",
+    "discountValue": "{{pct}} % on the first {{n}} charged leads each month",
+    "choose": "Choose {{plan}}",
+    "promiseTitle": "What a plan does not change",
+    "promiseLead": "Matching uses verified suitability and service data only.",
+    "promise": {
+      "rank": "Your position in search results",
+      "match": "Which requests you are matched with",
+      "reviews": "Your reviews and your performance score",
+      "profile": "How your public profile looks"
+    },
+    "confirmTitle": "Start {{plan}}, {{cadence}}",
+    "factPrice": "Price",
+    "factStart": "Start",
+    "factStartValue": "today, {{date}}",
+    "factInvoice": "First invoice",
+    "factInvoiceValue": "with this period, payable within 14 days",
+    "factRenewal": "Renewal",
+    "notBookableTitle": "This does not make you bookable yet.",
+    "notBookableBody": "Bookings also require a payment method on file — you add one under Billing.",
+    "confirmStart": "Start {{plan}}",
+    "back": "Back",
+    "failExists": "A plan is already running. Changing plans is not available here yet.",
+    "failGeneric": "That did not work just now. Please try again, or write to {{mail}}.",
+    "startedNote": "Your plan is running. Bookings also require a payment method on file.",
+    "contact": "Get in touch",
+    "running": {
+      "title": "Your plan",
+      "badge": "Running",
+      "price": "Price",
+      "perMonth": "{{price}} per month",
+      "perYear": "{{price}} per year",
+      "renewal": "Renewal",
+      "categories": "Categories",
+      "categoriesUsed": "up to {{allowance}} — you use {{used}}",
+      "discount": "Lead discount",
+      "discountValue": "{{pct}} % on the first {{n}} charged leads each month"
+    },
+    "blocked": {
+      "suspended": {
+        "title": "Your account is paused while we look into a report",
+        "body": "Once that is done, you can start a plan. Your profile and your invoices are not affected. If you would like to talk about it, write to {{mail}}."
+      },
+      "terminated": {
+        "title": "This account is closed",
+        "body": "A plan can no longer be started for it. Your invoices and your billing history stay available. If you would like to discuss it, write to {{mail}}."
+      }
+    },
+    "cadenceMonthlyAdj": "monthly",
+    "cadenceAnnualAdj": "annual",
+    "manage": {
+      "change": "Change plan",
+      "cancel": "Cancel subscription",
+      "dismiss": "Cancel",
+      "bothTakeEffect": "Both take effect on {{date}} — nothing changes before then.",
+      "changeTitle": "Switch to {{plan}}?",
+      "changeIntro": "The change is scheduled. Everything runs unchanged until the effective date.",
+      "scheduleFor": "Schedule for {{date}}",
+      "pickTarget": "New plan",
+      "current": "your plan",
+      "someTooSmall": "Plans covering fewer than your {{used}} released main categories cannot be selected — they would deactivate you on the effective date.",
+      "untilDate": "Until {{date}}",
+      "fromDate": "From {{date}}",
+      "factProrata": "Nothing is prorated and nothing is refunded.",
+      "factWithdraw": "You can withdraw the change until {{date}}.",
+      "factRanking": "Your plan never affects your visibility in search results.",
+      "cancelTitle": "Cancel your subscription on {{date}}?",
+      "cancelIntro": "{{plan}} runs in full until then: you keep accepting bookings, your lead discount applies, and you can withdraw the cancellation at any time. Nothing is refunded, and nothing is charged beyond that date.",
+      "cancelFor": "Cancel as of {{date}}",
+      "cancelKeeps": "Your account, your evidence and your released services remain. Without a plan you stop accepting chargeable bookings from the effective date.",
+      "reasonLabel": "What led to this?",
+      "optional": "Optional",
+      "reasonHint": "Helps us improve. Your cancellation applies without an answer, and nobody will contact you about it.",
+      "bandChange": "From {{date}}: {{plan}}",
+      "bandCancel": "Your subscription ends on {{date}}",
+      "bandBody": "Scheduled on {{requested}}. Until the effective date {{plan}} runs unchanged — bookings, billing and discount stay as they are.",
+      "withdraw": "Withdraw",
+      "errAllowance": "This plan covers {{allowance}} main categories, but {{used}} are released for your account.",
+      "errAlready": "Something is already scheduled. Withdraw that first.",
+      "errSame": "That is already your running plan.",
+      "errFailed": "That did not work just now. Please try again.",
+      "pickTargetRequired": "Please choose the plan you want to switch to."
+    }
+  },
+  "partnerNotif": {
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "needsYou": "Needs you",
+    "forInfo": "For your information",
+    "seeAll": "See all notifications",
+    "empty": "No notifications yet. Bookings, billing and verification updates appear here.",
+    "pageSubtitle": "Everything CompliHub360 has sent you: bookings, billing, verification and your plan.",
+    "chipAppointments": "Appointments",
+    "chipVerification": "Verification",
+    "chipPlan": "Plan",
+    "goTo": "Open",
+    "booking_created": {
+      "title": "New booking",
+      "body": "A client booked a consultation for {{slot}}. The dossier is ready."
+    },
+    "booking_cancelled": {
+      "title": "Booking cancelled",
+      "body": "The client cancelled the consultation on {{slot}}."
+    },
+    "booking_rescheduled": {
+      "title": "Booking moved",
+      "body": "The client moved the consultation from {{from}} to {{slot}}."
+    },
+    "appointment_reminder": {
+      "title": "Appointment in {{offset}}",
+      "body": "Consultation on {{slot}}."
+    },
+    "dispute_opened": {
+      "title": "A client disagrees with your report",
+      "body": "About the appointment on {{slot}}. CompliHub360 will review it and let you know."
+    },
+    "dispute_resolved": {
+      "title": "Decision on a disputed appointment",
+      "body": "The appointment on {{slot}}: {{label}}."
+    },
+    "performance_incident": {
+      "title": "Missed appointment recorded",
+      "body": "You were recorded as absent for {{slot}}. This is part of your performance figures."
+    },
+    "credit_issued": {
+      "title": "Credit added",
+      "body": "{{amount}} from a missed appointment. It is applied to your next subscription invoice.",
+      "bodyCancelled": "{{amount}} from a cancelled appointment that was not rebooked. It is applied to your next subscription invoice."
+    },
+    "payment_failed": {
+      "title": "Lead charge did not go through",
+      "body": "Bookings are paused until you check the card again or add another one. You stay visible."
+    },
+    "invoice_retry_scheduled": {
+      "title": "Invoice {{label}} is due",
+      "body": "If it is still open tomorrow, we will try your card on file. From {{deadline}}, new bookings pause while it stays open."
+    },
+    "subscription_scheduled": {
+      "title": "Plan change scheduled",
+      "body": "Takes effect on {{effectiveOn}}. You can withdraw it until then."
+    },
+    "subscription_schedule_done": {
+      "title": "Plan change in effect",
+      "body": "Your plan changed today as scheduled."
+    },
+    "verification_info_requested": {
+      "title": "One more document needed",
+      "body": "Our review needs one more piece of evidence."
+    },
+    "verification_decided": {
+      "title": "Review decided",
+      "body": "A review decision was made. Open Verification to see the result."
+    },
+    "verification_activated": {
+      "title": "Your account is active",
+      "body": "Companies can now find and book you for the approved services."
+    },
+    "evidence_expiring": {
+      "title": "Evidence expires soon",
+      "body": "{{label}} expires on {{deadline}}."
+    },
+    "decision": {
+      "lifted": "lifted",
+      "upheld": "upheld"
+    },
+    "serial_no_show_alert": {
+      "title": "Two missed appointments in 90 days",
+      "body": "One more leads to a booking pause with appeal. Your profile stays visible."
+    },
+    "booking_paused": {
+      "title": "Booking pause after three incidents",
+      "body": "New bookings are paused, your profile stays visible. You can appeal once — under Performance."
+    },
+    "enforcement_decided": {
+      "title": "Your appeal was decided",
+      "body": "Decision: {{decision}}. Details are under Performance."
+    },
+    "api_access_decided": {
+      "title": "Your API request was decided",
+      "body": "Decision: {{decision}}. Details are in Settings under Integration."
+    },
+    "api_access_suspended": {
+      "title": "Your API access is suspended",
+      "body": "Reason: {{reason}}. Your key stays stored. Details are in Settings."
+    }
+  },
+  "overview": {
+    "title": "Overview",
+    "subtitle": "What needs you today, and where your account stands. Every line comes from your bookings, evidence and billing — none of it is estimated.",
+    "today": "Today · {{date}}",
+    "nothingOpen": "Nothing open",
+    "nothingOpenBody": "No report due, no dispute, no expiring evidence. Your next appointments and account status are below.",
+    "task": {
+      "attendance_report_one": "Report due: {{count}} appointment",
+      "attendance_report_other": "Report due: {{count}} appointments",
+      "attendance_reportBody": "How did the appointment go? Your report decides the deadline and the credit.",
+      "dispute_open_one": "{{count}} dispute on a no-show report",
+      "dispute_open_other": "{{count}} disputes on no-show reports",
+      "dispute_openBody": "The team is reviewing. You will see the decision under Appointments.",
+      "evidence_expiring": "Evidence expiring: {{type}} by {{date}}",
+      "evidence_expiringBody": "Upload the current document so your approval continues without a gap.",
+      "billing_blocked": "Bookings are closed until billing readiness is restored",
+      "billing_blockedBody": "Your profile stays visible. Check payment method and open invoices under Billing.",
+      "enforcement": "Booking pause after three incidents",
+      "enforcementBody": "Your profile stays visible, bookings are paused. You can appeal once.",
+      "enforcementAppealed": "Your appeal is with the team. Your profile stays visible."
+    },
+    "go": {
+      "termine": "Open appointments",
+      "verification": "Open verification",
+      "billing": "Open billing",
+      "performance": "Open performance",
+      "settings": "Open settings",
+      "subscription": "Open plan",
+      "overview": "Open overview"
+    },
+    "evidenceGeneric": "Evidence",
+    "upcomingTitle": "Next appointments",
+    "upcomingEmpty": "No upcoming appointments.",
+    "upcomingCount_one": "{{count}} upcoming",
+    "upcomingCount_other": "{{count}} upcoming",
+    "calendarConnected": "calendar connected",
+    "calendarNotConnected": "no calendar connected",
+    "allAppointments": "All appointments →",
+    "rebooked": "rebooked",
+    "confirmed": "Confirmed",
+    "accountTitle": "Account",
+    "verified": "Verified",
+    "inReview": "in review",
+    "bookable": "Bookable",
+    "bookableNote": "payment method checked",
+    "billingNotReady": "billing not ready",
+    "closedOoo": "out of office",
+    "closedPaused": "booking pause",
+    "yes": "Yes",
+    "no": "No",
+    "planLeads": "{{plan}} · discounted leads this cycle",
+    "discountUsed": "{{used}} of {{count}} used",
+    "noDiscount": "no discount allowance",
+    "sinceCycle": "since {{date}}",
+    "plan": "Plan",
+    "noPlan": "No plan yet",
+    "leadsCycle": "Charged leads this cycle",
+    "credit": "Credit",
+    "creditNote": "applied to your next invoice",
+    "evidenceExpiring": "Evidence {{type}}",
+    "until": "until {{date}}",
+    "greeting": "Welcome back, <accent>{{name}}</accent>.",
+    "greetingNoName": "Welcome back.",
+    "seeAll": "See all"
+  },
+  "apiAccess": {
+    "title": "Integration (API)",
+    "loadFailed": "The integration status couldn’t be loaded.",
+    "plan": {
+      "essential": "Essential",
+      "growth": "Growth",
+      "global": "Global"
+    },
+    "status": {
+      "requested": "requested",
+      "approved": "approved",
+      "active": "active",
+      "suspended": "suspended",
+      "revoked": "revoked",
+      "rejected": "rejected"
+    },
+    "intro": "For providers with their own CRM or routing integration. The team reviews every request; afterwards you create your key here.",
+    "nameLabel": "Integration name",
+    "namePh": "e.g. HubSpot CRM",
+    "useCaseLabel": "What do you need the integration for?",
+    "useCasePh": "Create leads after booking, write back the status …",
+    "contactLabel": "Technical contact (email)",
+    "scopesLabel": "Which data should the integration reach?",
+    "scopesNote": "availability:write (control availability from your system) is granted by the team only on separate approval.",
+    "termsAccept": "With this request you accept the API and integration terms (version {{version}}).",
+    "submit": "Send request",
+    "requestFailed": "The request couldn’t be sent. Please try again.",
+    "notEligibleNow": "Your current plan doesn’t include the API.",
+    "requestedBody": "Request from {{date}} · {{name}} · {{scopes}}. The team reviews purpose and scope and gets back to {{email}}. You’ll be informed here and by notification.",
+    "rejectedTitle": "The team didn’t approve the request",
+    "rejectedNoNote": "No reason was recorded. You can request again, or ask us via Help & support if you would like to know more.",
+    "approvedBody": "Approved with {{scopes}} · {{limit}} calls per minute. Create your key now — it is shown exactly once.",
+    "createKey": "Create key",
+    "keyFailed": "The key couldn’t be created. Please try again.",
+    "approvedOn": "Access approved · {{date}}",
+    "suspendedTitle": "The team suspended access on {{date}}.",
+    "suspendedBody": "Reason: {{reason}} Your key stays stored; calls answer 403 API_CLIENT_SUSPENDED. Reach us via Help & support if you have questions.",
+    "freshTitle": "Your new key · visible only now",
+    "freshBody": "Copy it into your system now. Afterwards we only show {{prefix}}. A lost key is not restored but rotated.",
+    "previousUntil": "The previous key remains valid until {{date}}.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "saved": "I’ve saved it",
+    "scopes": "Scopes",
+    "scopesByTeam": "granted by the team",
+    "rateLimit": "Rate limit",
+    "perMinute": "{{n}} calls / minute",
+    "setByTeam": "set by the team",
+    "lastUsed": "Last used",
+    "neverUsed": "never",
+    "terms": "Terms",
+    "acceptedOn": "accepted on {{date}}",
+    "rotate": "Rotate key",
+    "revoke": "Revoke access",
+    "rotateHint": "Rotate: the new key works immediately, the old one for another 24 hours. Revoke ends both at once.",
+    "rotateTitle": "Rotate the key?",
+    "rotateConsequence": "A new key is created and shown once. The current one remains valid for 24 hours so your integration can switch without an outage.",
+    "rotateLabel": "Rotate",
+    "revokeTitle": "Revoke access?",
+    "revokeConsequence": "Both keys become invalid immediately; your integration gets 401. Access can only be restored with a new request.",
+    "revokeLabel": "Revoke",
+    "revokeKeyword": "REVOKE",
+    "revokeFailed": "The revocation couldn’t be carried out. Your access is unchanged.",
+    "events": "Events",
+    "noEvents": "No events yet.",
+    "eventsNote": "Events are pulled, not pushed; we keep them for 90 days.",
+    "calls": "Recent calls",
+    "noCalls": "No calls yet.",
+    "callsNote": "Today: {{count}} calls · {{limited}} × 429 · {{failed}} × 5xx. The log keeps 90 days, without contents and without keys.",
+    "errors": {
+      "name": "Please enter a name for the integration.",
+      "useCase": "Please describe what you need the integration for.",
+      "scopes": "Please choose at least one data area.",
+      "termsLabel": "API and integration terms",
+      "terms": "Please accept the API and integration terms to send the request."
+    }
+  },
+  "invite": {
+    "eyebrow": "Provider onboarding",
+    "titlePre": "Your invitation to ",
+    "titleGold": "onboarding",
+    "titlePost": ".",
+    "steps": {
+      "account": {
+        "title": "Set up your account",
+        "desc": "Choose a password. Your account uses the email address from your application."
+      },
+      "profile": {
+        "title": "Company profile and documents",
+        "desc": "Complete your company details, see which documents are needed and upload them."
+      },
+      "verification": {
+        "title": "Verification",
+        "desc": "Verification begins once you submit your details and documents. We review them by hand."
+      }
+    },
+    "notVerified": "Being invited does not mean your firm is verified yet. It is listed as verified only after that review.",
+    "hello": "Welcome",
+    "helloName": "Hi {{name}}",
+    "lead": "Choose a password to set up the account for {{firm}}. There is no existing password to enter.",
+    "email": "Email",
+    "emailHint": "This is the address from your application. You will sign in with it from now on.",
+    "password": "Choose a password",
+    "passwordHint": "You are creating your account now. At least {{min}} characters.",
+    "passwordShort": "Please choose a password with at least {{min}} characters.",
+    "passwordWeak": "This password was rejected as too easy to guess. Please choose another one.",
+    "show": "Show",
+    "hide": "Hide",
+    "submit": "Set up account",
+    "sending": "Setting up…",
+    "validUntil": "This invitation is valid until {{date}}.",
+    "loading": "Checking your invitation…",
+    "signIn": "Sign in",
+    "contact": "Contact us",
+    "failure": {
+      "exists": "An account with this email address already exists, so we cannot create a new one here. Please reply to your invitation email and we link your application to that account.",
+      "failed": "The account could not be set up. Nothing was lost; please try again. If it keeps failing, reply to your invitation email.",
+      "signin": "Your account is set up, but signing in did not work just now. Please sign in with your email address and the password you chose."
+    },
+    "problem": {
+      "invalid": {
+        "title": "This invitation link is not valid",
+        "body": "The link may be incomplete, or a newer invitation has replaced it. Please use the link from our most recent email, or contact us."
+      },
+      "expired": {
+        "title": "This invitation has expired",
+        "body": "Invitation links are valid for 14 days. Reply to your invitation email or contact us, and we send you a new one."
+      },
+      "used": {
+        "title": "This invitation was already used",
+        "body": "An account was set up with this link. You can sign in with the email address from your application."
+      },
+      "unreachable": {
+        "title": "We could not check your invitation",
+        "body": "The link was not checked, so nothing has changed. Please reload the page in a moment."
+      }
+    }
+  }
+}
