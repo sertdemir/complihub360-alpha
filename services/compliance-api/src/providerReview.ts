@@ -5,6 +5,7 @@ import type { Caller } from './providerAuth.js';
 import { notify } from './notifications.js';
 import { syncBillingReadiness } from './leadCharge.js';
 import { sendChangeDecisionMail, sendVerificationMail, type ChangeDecisionMailKind, type VerificationRequestDetail } from './mailer.js';
+import { providerLocale } from './mailLocale.js';
 import { EVIDENCE_BUCKET, signedDownloadUrl } from './storage.js';
 import { scanFields } from './anonymity.js';
 import { same } from './changeControl.js';
@@ -550,7 +551,7 @@ async function decideChange(req: IncomingMessage, res: ServerResponse, correlati
         : decision === 'resume' ? 'resumed' : decision === 'keep_paused' ? 'kept_paused' : null;
     if (mailKind) {
         const p = ((await supabaseApi.select('providers', { provider_key: providerKey }, { limit: 1 })) as any[])[0];
-        await sendChangeDecisionMail({ to: p?.contact_email ?? null, providerKey, changeId, kind: mailKind, submittedAt: c.submitted_at ?? now, effectiveAt: scheduled ? c.effective_at : null, note, locale: p?.languages?.[0], correlationId });
+        await sendChangeDecisionMail({ to: p?.contact_email ?? null, providerKey, changeId, kind: mailKind, submittedAt: c.submitted_at ?? now, effectiveAt: scheduled ? c.effective_at : null, note, locale: await providerLocale(supabaseApi, providerKey, p?.languages), correlationId });
     }
     json(res, 200, { ok: true, decision, ...(scheduled ? { scheduled_for: c.effective_at } : {}), correlationId });
 }

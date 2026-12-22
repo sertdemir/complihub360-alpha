@@ -60,7 +60,7 @@ describe('Freitext lesen', () => {
     const pre = wizardPrefill(i).domainAnswers;
     expect(pre.T01).toEqual(['update_or_close_a_registration']);
     expect(pre.T08).toEqual(['close_a_registration']);
-    expect(pre.T02).toEqual(['@GB']);
+    expect(pre.T02).toEqual(['@UK']);
     expect(JSON.stringify(pre)).not.toContain('tax_registration');
   });
 
@@ -91,7 +91,7 @@ describe('Freitext lesen', () => {
     const i = readFreeText('We need freight and customs clearance for machines from Germany to the UK');
     expect(i.area).toBe('logistics-customs');
     expect(i.topics).toEqual(['freight', 'customs_clearance']);
-    expect(wizardPrefill(i).domainAnswers).toEqual({ G01: ['shipping_freight', 'customs_clearance'] });
+    expect(wizardPrefill(i).domainAnswers).toEqual({ G01: ['shipping_freight', 'customs_clearance'], G04: ['freight'], G02_freight: ['@DE>UK'] });
     // Zoelle sind eine andere Leistung: Thema ja, Vorbelegung nein.
     const duties = readFreeText('How much customs duty do we pay in the UK?');
     expect(duties.topics).toEqual(['customs_clearance']);
@@ -343,5 +343,80 @@ describe('Fachpruefung 21.12.2026, Nachtest 49f1b723', () => {
   it('G05: ohne Marker keine Rolle, und nie zwei Herkunftslaender', () => {
     expect(readFreeText('We need help with the safety paperwork for our product in France.').countryRoles).toBeUndefined();
     expect(readFreeText('Goods from the US and from Germany need customs clearance.').countryRoles).toBeUndefined();
+  });
+});
+
+// Nachtest der Fachpruefung auf 78a20dc3 (22.12.2026).
+describe('Fachpruefung 22.12.2026, Nachtest 78a20dc3', () => {
+  it('G05 DE: Zollabfertigung als Wort wird wie in EN/ES/TR vorbelegt', () => {
+    for (const q of [
+      'Wir brauchen Fracht und Zollabfertigung für Ware aus den USA nach Frankreich.',
+      'Wir brauchen Fracht und Zollabwicklung für Ware aus den USA nach Frankreich.',
+    ]) {
+      expect(readFreeText(q).topicAnswers?.G01?.sort(), q).toEqual(['customs_clearance', 'shipping_freight']);
+    }
+  });
+
+  it('G05: Strecke aus Abgang und Ziel, in allen vier Sprachen, als UK-Code des Wizards', () => {
+    for (const q of [
+      'We need freight from the US to France and customs clearance.',
+      'Wir brauchen Fracht aus den USA nach Frankreich und die Zollabfertigung.',
+      'Necesitamos flete desde EE. UU. a Francia y despacho de aduanas.',
+      "ABD'den Fransa'ya navlun ve gümrükleme hizmeti lazım.",
+    ]) {
+      const a = readFreeText(q).topicAnswers ?? {};
+      expect([q, a.G04, a.G02_freight]).toEqual([q, ['freight'], ['@US>FR']]);
+    }
+    const uk = readFreeText('We need freight from Germany to the UK and customs clearance.').topicAnswers ?? {};
+    expect(uk.G02_freight).toEqual(['@DE>UK']);
+  });
+
+  it('G05: ohne ausdrueckliche Fracht kein G04, die Strecke steht fuer Paket und Fracht bereit', () => {
+    const a = readFreeText('Goods from the US go to our warehouse in France. We need customs clearance and delivery.').topicAnswers ?? {};
+    expect(a.G04).toBeUndefined();
+    expect(a.G02_freight).toEqual(['@US>FR']);
+    expect(a.G02_parcel).toEqual(['@US>FR']);
+  });
+
+  it('G05: Land der Zollvertretung nur aus der Vertretung selbst, nie aus dem Ziel abgeleitet', () => {
+    for (const q of [
+      'Freight from the US to France, and we need a customs representative in France.',
+      'Fracht aus den USA nach Frankreich und eine Zollvertretung in Frankreich.',
+      'Flete desde EE. UU. a Francia y un representante aduanero en Francia.',
+      "ABD'den Fransa'ya navlun ve Fransa'da gümrük temsilcisi lazım.",
+    ]) {
+      const a = readFreeText(q).topicAnswers ?? {};
+      expect([q, a.GX_clearance, a.GL_customs_representation]).toEqual([q, ['customs_representation'], ['@FR']]);
+    }
+    // Nur Abfertigung, keine Vertretung genannt: kein Land fuer die Vertretung.
+    const only = readFreeText('Freight from the US to France and customs clearance.').topicAnswers ?? {};
+    expect(only.GX_clearance).toBeUndefined();
+    expect(only.GL_customs_representation).toBeUndefined();
+  });
+
+  it('G05 ES: "EE. UU." als Herkunft in Alltagssprache', () => {
+    for (const q of [
+      'La mercancía viene de EE. UU. y va a nuestro almacén en Francia.',
+      'Importamos de EE. UU. a Francia y necesitamos flete.',
+      'Traemos productos de EE. UU. a Francia, necesitamos flete y aduanas.',
+    ]) {
+      const r = readFreeText(q).countryRoles ?? {};
+      expect([q, r.US, r.FR]).toEqual([q, 'origin', 'destination']);
+    }
+    // "de" allein ohne Ziel ist keine Herkunft.
+    expect(readFreeText('¿Cuál es el IVA de Francia?').countryRoles).toBeUndefined();
+  });
+
+  it('D04 DE: Kundendaten in den USA speichern oder darauf zugreifen ist Datenuebermittlung', () => {
+    for (const q of [
+      'Unsere Kundendaten sollen auf Servern in den USA gespeichert werden.',
+      'Darf unser Dienstleister in den USA auf unsere Kundendaten zugreifen?',
+      'Wir wollen Kundendaten an einen Partner in den USA geben.',
+    ]) {
+      const i = readFreeText(q);
+      expect([q, i.area, i.topics]).toEqual([q, 'data-privacy', ['data_transfer']]);
+    }
+    // Ohne Land keine Uebermittlung.
+    expect(readFreeText('Wo speichern wir unsere Kundendaten am besten?').topics).not.toContain('data_transfer');
   });
 });

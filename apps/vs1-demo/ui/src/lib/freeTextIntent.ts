@@ -173,6 +173,11 @@ const PERSONAL_DATA_WORDS = ['customer data', 'client data', 'personal data', 'u
   'customer details', 'client details', 'personal details', 'customer information', 'customer info', 'client information', 'kundeninformation', 'kundenangaben', 'kundendetails', 'datos de clientes', 'datos de los clientes', 'datos de nuestros clientes', 'datos de mis clientes', 'datos de sus clientes', 'datos del cliente', "customers' data", "customer's data", 'daten unserer kunden', 'daten meiner kunden', 'daten der kunden', 'daten von kunden', 'información de clientes', 'informacion de clientes', 'müşteri bilgi', 'müşterilerimizin bilgi', 'müşterilerin bilgi', 'müşterilerimizin kişisel', 'müşteri kişisel', 'datos personales', 'datos de usuarios', 'müşteri veri', 'müşterilerimizin veri', 'kişisel veri', 'kullanıcı veri'];
 const SHARE_WORDS = ['send', 'sending', 'share', 'sharing', 'pass on', 'passing on', 'hand over', 'give access', 'provide access', 'senden', 'schicken', 'teilen', 'zugriff', 'weitergeb',
   'compartir', 'compartimos', 'enviar', 'ceder', 'cesión', 'acceso', 'ilet', 'erişim', 'vermek', 'veriyoruz', 'aktar', 'gönder', 'paylaş', 'transfer'];
+// D04 DE in natuerlicher Formulierung (Fachpruefung 22.12.2026): Speichern,
+// Hosten oder Zugriff — zaehlt nur mit personenbezogenen Daten UND einem
+// genannten Land, sonst ist es keine Uebermittlung.
+const STORE_ACCESS_WORDS = ['geben', 'übergeben', 'uebergeben', 'speicher', 'gespeichert', 'hosten', 'gehostet', 'zugreif', 'auslager', 'liegen',
+  'store', 'stored', 'storing', 'host', 'hosted', 'hosting', 'access', 'almacen', 'alojar', 'alojad', 'guardar', 'depola', 'barındır', 'saklan', 'sakla'];
 // Verpackungsdaten an LUCID sind EPR, kein Datenschutz (Fachpruefung
 // 20.12.2026, TR "ambalaj verilerini LUCID'e"): Mit diesen Woertern zaehlt
 // "Daten + senden" nur, wenn ausdruecklich personenbezogene Daten gemeint sind.
@@ -207,6 +212,11 @@ const GOODS_PLACE_WORDS = ['warehouse', 'goods', 'lager', 'ware', 'almacén', 'a
 // Zollabfertigung auch ohne das Wort "Zoll": Einfuhrpapiere sind Abfertigung.
 const CUSTOMS_DOC_WORDS = ['import document', 'import paper', 'import declaration', 'einfuhrpapier', 'einfuhrdokument', 'einfuhranmeldung', 'importpapier',
   'documentos de importación', 'documentos de importacion', 'documentación de importación', 'declaración de importación', 'ithalat belge', 'ithalat evrak', 'ithalat beyan'];
+// Deutsche Zusammensetzungen fuer Abfertigung und Vertretung (G05 DE).
+const CUSTOMS_COMPOUNDS = ['zollabfertigung', 'zollabwicklung', 'zollanmeldung', 'zollerklärung', 'zollerklaerung', 'zolldeklaration', 'zollvertret', 'zollagent', 'zollformalität'];
+// Zollvertretung ausdruecklich genannt (nicht abgeleitet aus Fracht oder Ziel).
+const CUSTOMS_REPRESENTATION_WORDS = ['customs representative', 'customs representation', 'customs agent', 'customs broker', 'zollvertret', 'zollagent',
+  'representante aduan', 'representación aduan', 'representacion aduan', 'agente de aduanas', 'agente aduan', 'gümrük temsil', 'gümrük müşavir'];
 // `or`: ein zweiter Satz Gruppen, der dasselbe Thema in Alltagssprache trifft.
 const TOPICS: Array<{ key: FreeTextTopic; area: DomainSlug; all: string[][]; or?: string[][]; answers?: Record<string, string[]>; answerWhen?: string[] }> = [
   // Zweck vor Form: Kundendaten in ein anderes Land zu uebermitteln ist
@@ -225,12 +235,15 @@ const TOPICS: Array<{ key: FreeTextTopic; area: DomainSlug; all: string[][]; or?
   { key: 'product_safety_docs', area: 'product-compliance', all: [SAFETY_WORDS, SAFETY_DOC_WORDS], or: [SAFETY_DOC_COMPOUNDS] },
   { key: 'substance_restrictions', area: 'environment', all: [['ingredient', 'substance', 'inhaltsstoff', 'stoff', 'ingrediente', 'sustancia', 'içerik', 'içeriğ', 'madde'], ['restrict', 'ban', 'banned', 'allowed', 'permitted', 'limit', 'beschränk', 'beschraenk', 'verbot', 'zulässig', 'zulaessig', 'restricci', 'prohib', 'kısıtla', 'yasak']] },
   { key: 'freight', area: 'logistics-customs', all: [FREIGHT_WORDS], or: [DELIVERY_WORDS, GOODS_PLACE_WORDS], answers: { G01: ['shipping_freight'] } },
-  { key: 'customs_clearance', area: 'logistics-customs', all: [['customs', 'zoll', 'verzoll', 'einfuhrverzoll', 'ausfuhrverzoll', 'importverzoll', 'aduana', 'aduaner', 'aduanal', 'gümrük', ...CUSTOMS_DOC_WORDS]], answers: { G01: ['customs_clearance'] },
+  { key: 'customs_clearance', area: 'logistics-customs', all: [['customs', 'zoll', 'verzoll', 'einfuhrverzoll', 'ausfuhrverzoll', 'importverzoll', 'aduana', 'aduaner', 'aduanal', 'gümrük', ...CUSTOMS_COMPOUNDS, ...CUSTOMS_DOC_WORDS]], answers: { G01: ['customs_clearance'] },
     // "customs duties" ist eine andere Leistung (Zoelle, Einreihung): nur bei
     // ausdruecklicher Abfertigung oder Anmeldung vorschlagen.
     answerWhen: ['clearance', 'clear ', 'cleared', 'declaration', 'declare', 'broker', 'abfertigung', 'anmeldung', 'despacho', 'declaración', 'gümrükleme', 'beyan', ...CUSTOMS_DOC_WORDS,
       // Fachpruefung 20.12.2026: Abfertigung auch in Alltagssprache.
-      'customs formalit', 'customs paperwork', 'import paperwork', 'verzoll', 'einfuhrverzoll', 'ausfuhrverzoll', 'importverzoll', 'zollformalit', 'zollpapier', 'trámites aduaner', 'tramites aduaner', 'papeles de importación', 'papeles de aduana', 'gestión aduanera', 'gümrük işlem', 'gümrükten çek', 'ithalat işlem'] },
+      'customs formalit', 'customs paperwork', 'import paperwork', 'verzoll', 'einfuhrverzoll', 'ausfuhrverzoll', 'importverzoll', 'zollformalit', 'zollpapier', 'trámites aduaner', 'tramites aduaner', 'papeles de importación', 'papeles de aduana', 'gestión aduanera', 'gümrük işlem', 'gümrükten çek', 'ithalat işlem',
+      // Fachpruefung 22.12.2026 (G05 DE): "Zollabfertigung" ist ein Wort —
+      // "abfertigung" allein trifft nur am Wortanfang.
+      ...CUSTOMS_COMPOUNDS, ...CUSTOMS_REPRESENTATION_WORDS] },
 ];
 // REACH als Verordnung, nicht "reach customers": nur in Grossbuchstaben
 // oder zusammen mit einem Stoff-Wort (siehe Gruppe oben).
@@ -294,6 +307,7 @@ export function readFreeText(query: string): FreeTextIntent {
     ? (REACH_UPPER.test(query) || hits(q, ['echa'])) || (hits(q, ['reach']) && hits(q, t.all[1]))
     : t.key === 'product_ingredients' && hits(q, ENV_EXPLICIT_WORDS) ? false
     : t.key === 'product_safety_docs' && hits(q, SAFETY_EXCLUDE_WORDS) ? false
+    : t.key === 'data_transfer' && countries.length > 0 && hits(q, PERSONAL_DATA_WORDS) && hits(q, STORE_ACCESS_WORDS) ? true
     : (t.all.every((g) => hits(q, g)) && !(t.key === 'data_transfer' && hits(q, EPR_WORDS))) || (!!t.or && t.or.every((g) => hits(q, g))))).map((t) => t.key);
   // Nur Themen desselben Bereichs wie das erste zaehlen; ein Thema aus einem
   // anderen Bereich waere geraten.
@@ -310,17 +324,88 @@ export function readFreeText(query: string): FreeTextIntent {
     for (const [card, values] of Object.entries(t.answers)) topicAnswers[card] = [...new Set([...(topicAnswers[card] ?? []), ...values])];
   }
   const countryRoles = rolesOf(cq, countries);
+  logisticsRoles(q, cq, countries, countryRoles, topicAnswers);
   return { area, countries, service, context, topics: shown, topicAnswers, ...(countryRoles ? { countryRoles } : {}) };
+}
+
+// Der Wizard und die Engine schreiben das Vereinigte Koenigreich "UK", die
+// Erkennung (wie Intl) "GB".
+const wizardCode = (c: string) => (c === 'GB' ? 'UK' : c);
+
+// Fracht ausdruecklich als Fracht (nicht Paket) — nur dann wird G04 vorbelegt.
+const FREIGHT_MODE_WORDS = ['freight', 'pallet', 'truck', 'lorry', 'haulage', 'trucking', 'shipping container', 'sea shipment', 'air shipment',
+  'fracht', 'spedition', 'lkw', 'palette', 'flete', 'camión', 'camion', 'palet', 'contenedor', 'navlun', 'kamyon', 'tır', 'konteyner'];
+// Ein Land als Ort der Zollvertretung: "in/en X" bzw. tuerkisch "X'da".
+const LOCATIVE_BEFORE = /(?:^|[^\p{L}])(?:in|im|en|dans|für|for|para)(?:\s+(?:the|den|dem|der|die|das|el|la|los|las))?\s*$/u;
+const TR_LOCATIVE_AFTER = /^\p{L}*['’](?:da|de|ta|te)(?![\p{L}])/u;
+
+/**
+ * G05 (Fachpruefung 22.12.2026): Fracht und Zoll als drei getrennte Rollen,
+ * jede nur aus ihrer eigenen Angabe — nie die eine aus der anderen abgeleitet:
+ *   Strecke   Abgang und Ziel der Fracht (G02_*: `@US>FR`), aus den Markern
+ *             "from/aus/desde … to/nach/a …" (countryRoles)
+ *   Versand   G04 "Fracht" nur, wenn ausdruecklich Fracht/Palette/Lkw dasteht
+ *   Zoll      das Land der Zollvertretung, nur wenn die Vertretung genannt ist
+ *             und das Land mit "in/en/'da" direkt daran steht
+ * Alles bleibt ein Vorschlag im Wizard. Ohne G04 steht die Strecke bei Paket
+ * UND Fracht bereit und erscheint mit der Wahl.
+ */
+function logisticsRoles(q: string, cq: string, countries: string[], roles: Record<string, CountryRole> | undefined, out: Record<string, string[]>) {
+  if (out.G01?.includes('shipping_freight')) {
+    const origin = countries.find((c) => roles?.[c] === 'origin');
+    const destination = countries.find((c) => roles?.[c] === 'destination');
+    if (hits(q, FREIGHT_MODE_WORDS)) out.G04 = ['freight'];
+    if (origin && destination) {
+      const route = `@${wizardCode(origin)}>${wizardCode(destination)}`;
+      if (out.G04?.includes('freight')) out.G02_freight = [route];
+      else { out.G02_freight = [route]; out.G02_parcel = [route]; }
+    }
+  }
+  if (out.G01?.includes('customs_clearance') && hits(q, CUSTOMS_REPRESENTATION_WORDS)) {
+    out.GX_clearance = ['customs_representation'];
+    const rep = customsCountry(cq, countries);
+    if (rep) out.GL_customs_representation = [`@${wizardCode(rep)}`];
+  }
+}
+
+/** Das Land, das mit einem Ortsmarker direkt an der Zollvertretung steht. */
+function customsCountry(cq: string, countries: string[]): string | null {
+  const rep = firstMatch(cq, CUSTOMS_REPRESENTATION_WORDS);
+  if (!rep) return null;
+  // Jede Nennung des Landes zaehlt, nicht nur die erste ("to France …
+  // representative in France").
+  const near = countries.filter((code) => allMatches(cq, COUNTRY_WORDS[code]).some((m) => {
+    const before = cq.slice(0, m.index);
+    const after = cq.slice(m.end);
+    // "customs representative in France" (Land danach, hoechstens 40 Zeichen)
+    if (m.index >= rep.end && m.index - rep.end <= 40 && LOCATIVE_BEFORE.test(before)) return true;
+    // "Fransa'da gümrük temsilcisi" (Land davor, hoechstens 20 Zeichen)
+    return m.end <= rep.index && rep.index - m.end <= 20 && TR_LOCATIVE_AFTER.test(after);
+  }));
+  return near.length === 1 ? near[0] : null;
 }
 
 // G05 (Fachpruefung 21.12.2026): Herkunft und Ziel getrennt benennen, aber nur
 // an festen Markern direkt am Land — sonst bleibt das Land ohne Rolle.
 const ARTICLE = '(?:\\s+(?:the|den|dem|der|die|das|el|la|los|las))?';
 const ORIGIN_BEFORE = new RegExp(`(?:^|[^\\p{L}])(?:from|aus|von|desde|procedente de|proveniente de)${ARTICLE}\\s*$`, 'u');
-const DEST_BEFORE = new RegExp(`(?:^|[^\\p{L}])(?:to|into|nach|ins|in die|hacia|a|al|warehouse in|lager in|almacén en|almacen en)${ARTICLE}\\s*$`, 'u');
+const DEST_BEFORE = new RegExp(`(?:^|[^\\p{L}])(?:to|into|nach|ins|in die|hacia|hasta|a|al|warehouse in|lager in|almacén en|almacen en)${ARTICLE}\\s*$`, 'u');
+// Spanisch in Alltagssprache (Fachpruefung 22.12.2026, "EE. UU."): "viene de",
+// "importamos de" — und "de X a Y", wenn das zweite Land als Ziel markiert ist.
+const ES_ORIGIN_VERB_BEFORE = new RegExp(`(?:^|[^\\p{L}])(?:viene|vienen|llega|llegan|sale|salen|importamos|importa|importan|importada|importado|importadas|importados|enviada|enviado|enviadas|enviados|originaria|originario)\\s+(?:de|del)${ARTICLE}\\s*$`, 'u');
+const ES_DE_BEFORE = new RegExp(`(?:^|[^\\p{L}])(?:de|del)${ARTICLE}\\s*$`, 'u');
 // Tuerkische Endungen: -dan/-den = von, -(y)a/-(y)e = nach, -daki depo = Lager dort.
 const TR_ORIGIN_AFTER = /^\p{L}*['’]?(?:dan|den|tan|ten)(?![\p{L}])/u;
 const TR_DEST_AFTER = /^\p{L}*['’](?:ya|ye|a|e)(?![\p{L}])|^\p{L}*['’](?:daki|deki|taki|teki)\s+(?:depo|ambar)/u;
+
+function allMatches(q: string, words: string[]): Array<{ index: number; end: number }> {
+  const out: Array<{ index: number; end: number }> = [];
+  for (const w of words) {
+    const re = new RegExp(pattern(w).source, 'giu');
+    for (const m of q.matchAll(re)) { const index = (m.index ?? 0) + m[1].length; out.push({ index, end: index + w.length }); }
+  }
+  return out;
+}
 
 function firstMatch(q: string, words: string[]): { index: number; end: number } | null {
   let best: { index: number; end: number } | null = null;
@@ -340,8 +425,18 @@ function rolesOf(cq: string, countries: string[]): Record<string, CountryRole> |
     if (!m) continue;
     const before = cq.slice(0, m.index);
     const after = cq.slice(m.end);
-    if (ORIGIN_BEFORE.test(before) || TR_ORIGIN_AFTER.test(after)) roles[code] = 'origin';
+    if (ORIGIN_BEFORE.test(before) || ES_ORIGIN_VERB_BEFORE.test(before) || TR_ORIGIN_AFTER.test(after)) roles[code] = 'origin';
     else if (DEST_BEFORE.test(before) || TR_DEST_AFTER.test(after)) roles[code] = 'destination';
+  }
+  // "de EE. UU. a Francia": "de" allein ist nur dann die Herkunft, wenn es
+  // noch keine gibt und ein anderes Land ausdruecklich das Ziel ist.
+  if (!countries.some((c) => roles[c] === 'origin') && countries.some((c) => roles[c] === 'destination')) {
+    const de = countries.filter((code) => {
+      if (roles[code]) return false;
+      const m = firstMatch(cq, COUNTRY_WORDS[code]);
+      return !!m && ES_DE_BEFORE.test(cq.slice(0, m.index));
+    });
+    if (de.length === 1) roles[de[0]] = 'origin';
   }
   // Eine Herkunft und genau ein weiteres Land ohne Marker: das ist das Ziel.
   const origins = countries.filter((c) => roles[c] === 'origin');
@@ -382,7 +477,7 @@ export function wizardPrefill(intent: FreeTextIntent): { categories: string[]; d
   const domainAnswers: Record<string, string[]> = {};
   if (intent.service) {
     for (const [card, values] of Object.entries(intent.service.answers)) domainAnswers[card] = [...values];
-    if (intent.countries.length && domainAnswers.T01) domainAnswers[intent.service.countryCard] = intent.countries.map((c) => `@${c}`);
+    if (intent.countries.length && domainAnswers.T01) domainAnswers[intent.service.countryCard] = intent.countries.map((c) => `@${wizardCode(c)}`);
   }
   for (const [card, values] of Object.entries(intent.topicAnswers ?? {})) domainAnswers[card] = [...values];
   return { categories: [intent.area], domainAnswers };

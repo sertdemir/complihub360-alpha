@@ -50,9 +50,14 @@
       "label": "medyan son tarih"
     },
     "3": {
-      "label": "hazır Verified Provider",
-      "label_one": "hazır Verified Provider",
-      "label_other": "hazır Verified Provider"
+      "label": "Verified Provider eşleşti",
+      "label_one": "Verified Provider eşleşti",
+      "label_other": "Verified Provider eşleşti"
+    },
+    "3area": {
+      "label": "Verified Provider bu alan için onaylı",
+      "label_one": "Verified Provider bu alan için onaylı",
+      "label_other": "Verified Provider bu alan için onaylı"
     }
   },
   "table": {

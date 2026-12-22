@@ -9,6 +9,7 @@ import { checkVatId } from './vies.js';
 import { resendSender } from './contact.js';
 import { sendSubmissionReceipt, type ReceiptInput } from './submissionReceipt.js';
 import { sendAdminEvidenceMail, sendServicePausedMail } from './mailer.js';
+import { asMailLanguage } from './mailLocale.js';
 import { bookingAffected, localeFromCountry, pausedAreasByProvider, requestOf } from './changeImpact.js';
 import { scanFields, type IdentityContext } from './anonymity.js';
 import { readActiveSince } from './activeSince.js';
@@ -496,7 +497,7 @@ async function materialEvent(req: IncomingMessage, res: ServerResponse, correlat
             const r = await requestOf(b.user_id ?? null, providerKey);
             if (!bookingAffected(paused, r?.category)) continue;
             const u = b.user_id ? ((await supabaseApi.select('users', { id: b.user_id }, { limit: 1 })) as any[])[0] : null;
-            await sendServicePausedMail({ to: u?.email ?? null, bookingId: b.id, slotIso: b.slot_start, locale: localeFromCountry(r?.country), correlationId });
+            await sendServicePausedMail({ to: u?.email ?? null, bookingId: b.id, slotIso: b.slot_start, locale: asMailLanguage(u?.language) ?? localeFromCountry(r?.country), correlationId });
             notified++;
         }
     }

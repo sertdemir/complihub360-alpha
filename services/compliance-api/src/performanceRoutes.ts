@@ -3,6 +3,7 @@ import { structuredLog } from "@complihub360/types";
 import { supabaseApi } from "./supabase.js";
 import { notify } from "./notifications.js";
 import { sendSerialNoShowMail } from "./mailer.js";
+import { providerLocale } from "./mailLocale.js";
 import { getActiveSubscription, loadPricingConfig, getDiscountCounter, cycleStartFor, resolveLedgerStatus } from "./billing.js";
 import {
     loadPerformancePolicy, computePerformance, previousWindow, analyticsDepth, trendsBy, bookingsCsv, incidentsInWindow, userNoShowsInWindow,
@@ -222,7 +223,7 @@ export async function evaluateProviderIncidents(providerKey: string, correlation
             await notify({ to: m, type: state === 'pause' ? 'booking_paused' : 'serial_no_show_alert', subject: 'provider', subjectId: providerKey,
                 payload: { providerKey, label: String(incidents.length) }, dedupeKey: `serial_no_show:${providerKey}:${marker}:${m}` });
         }
-        await sendSerialNoShowMail({ to: p?.contact_email ?? null, providerKey, state: state as 'alert' | 'pause', count: incidents.length, windowDays: policy.incidentWindowDays, locale: p?.languages?.[0], correlationId });
+        await sendSerialNoShowMail({ to: p?.contact_email ?? null, providerKey, state: state as 'alert' | 'pause', count: incidents.length, windowDays: policy.incidentWindowDays, locale: await providerLocale(supabaseApi, providerKey, p?.languages), correlationId });
     })().catch(() => { /* im Mailer protokolliert */ });
     return { state, count: incidents.length };
 }

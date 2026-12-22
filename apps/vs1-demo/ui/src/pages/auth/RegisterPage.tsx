@@ -257,6 +257,8 @@ export function RegisterPage() {
                     target_markets: data.targetMarkets,
                     compliance_areas: data.complianceAreas,
                     intent: data.intent,
+                    // Sprache der Bestaetigungsmail (Fachpruefung 22.12.2026).
+                    locale: lang,
                 },
             },
         });

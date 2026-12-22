@@ -71,6 +71,11 @@ API spricht. Mit der Beta-Env zeigen die Mails damit auf den Beta-Bucket.
   Ohne eigenes SMTP drosselt Supabase den Versand stark (wenige Mails pro
   Stunde). Für eine Beta reicht das nicht.
 - **Vorlagen und Betreff:** `docs/email-templates/supabase-auth.json` nennt je Mail den Betreff und die Datei.
+  Seit 22.12.2026 sind Text und Betreff viersprachig (EN/DE/ES/TR) nach
+  `user_metadata.locale`; die App setzt es bei Anmeldung, Registrierung und
+  jedem Sprachwechsel. Ins Betreff-Feld gehoert deshalb `subject_template`
+  aus der JSON, nicht `subject`. Nach dem Einfuegen einmal je Sprache einen
+  Anmeldelink anfordern und Betreff und Text pruefen.
 
   | Supabase-Vorlage | Betreff | Datei |
   |---|---|---|

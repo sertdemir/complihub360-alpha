@@ -8,6 +8,7 @@ import { runSubscriptionPeriodTick } from "./subscriptions.js";
 import { runScheduledChanges } from "./changeSchedule.js";
 import { runAppointmentReminderTick, runRebookTick } from "./attendanceWatch.js";
 import { isKnownCountry } from "@complihub/compliance-engine";
+import { accountLocale, providerLocale } from "./mailLocale.js";
 import { sendMagicLinkMail, sendReviewMail, sendMarketCoveredMail, sendProviderCoveredMail, type MagicLinkMailOutcome } from "./mailer.js";
 import { notify } from "./notifications.js";
 import { runDisclosureAuditTick } from "./disclosure.js";
@@ -164,6 +165,7 @@ export async function issueReminder(
             magicLinks,
             correlationId,
             reminder: true,
+            locale: await providerLocale(supabaseApi, eng[0].provider_key),
         }).catch((): MagicLinkMailOutcome => "failed");
 
         // Die Notiz erst nach dem Versuch, und nur, was feststeht: der Link
@@ -593,14 +595,14 @@ export async function runReviewTick(shadow: boolean): Promise<ReviewTickCounts> 
             if (!reqMarks.has(`${b.id}:user`)) {
                 await mark("review_request", shadow, { bookingId: b.id, stage: "user", providerKey: b.provider_key, role: "user" });
                 if (!shadow) {
-                    await sendReviewMail({ kind: "request_user", to: (b.user_id && userEmails.get(b.user_id)) || null, bookingId: b.id, providerKey: b.provider_key });
+                    await sendReviewMail({ kind: "request_user", to: (b.user_id && userEmails.get(b.user_id)) || null, bookingId: b.id, providerKey: b.provider_key, locale: await accountLocale(supabaseApi, b.user_id) });
                 }
                 requested = true;
             }
             if (!reqMarks.has(`${b.id}:provider`)) {
                 await mark("review_request", shadow, { bookingId: b.id, stage: "provider", providerKey: b.provider_key, role: "provider" });
                 if (!shadow) {
-                    await sendReviewMail({ kind: "request_provider", to: prov?.email ?? null, bookingId: b.id, providerKey: b.provider_key });
+                    await sendReviewMail({ kind: "request_provider", to: prov?.email ?? null, bookingId: b.id, providerKey: b.provider_key, locale: await providerLocale(supabaseApi, b.provider_key) });
                 }
                 requested = true;
             }
@@ -614,7 +616,7 @@ export async function runReviewTick(shadow: boolean): Promise<ReviewTickCounts> 
             if (reqAt && now - Date.parse(reqAt) > deadlineMs && !warnMarks.has(`${b.id}:_`)) {
                 await mark("review_overdue_warning", shadow, { bookingId: b.id, providerKey: b.provider_key });
                 if (!shadow) {
-                    await sendReviewMail({ kind: "warning_provider", to: prov?.email ?? null, bookingId: b.id, providerKey: b.provider_key });
+                    await sendReviewMail({ kind: "warning_provider", to: prov?.email ?? null, bookingId: b.id, providerKey: b.provider_key, locale: await providerLocale(supabaseApi, b.provider_key) });
                 }
                 counts.warnings++;
                 continue;
@@ -626,7 +628,7 @@ export async function runReviewTick(shadow: boolean): Promise<ReviewTickCounts> 
                 && !downMarks.has(`${b.id}:_`) && prov?.status === "active") {
                 if (!shadow) {
                     await supabaseApi.update("providers", { provider_key: b.provider_key }, { partner_status: "downgraded", updated_at: new Date().toISOString() });
-                    await sendReviewMail({ kind: "downgraded_provider", to: prov?.email ?? null, bookingId: b.id, providerKey: b.provider_key });
+                    await sendReviewMail({ kind: "downgraded_provider", to: prov?.email ?? null, bookingId: b.id, providerKey: b.provider_key, locale: await providerLocale(supabaseApi, b.provider_key) });
                 }
                 await mark("provider_downgraded_reviews", shadow, { bookingId: b.id, providerKey: b.provider_key });
                 counts.downgrades++;
