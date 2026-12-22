@@ -9,6 +9,7 @@ import { nextStep } from './news';
 import { onNative, openCockpit } from './native';
 import { pathOf, switchEnv } from './shell/controls';
 import { Seg } from './shell/Seg';
+import { SiteLinks } from './shell/SiteLinks';
 import { useAppStrings } from './strings';
 
 /** Fenster unter dem Menüleisten-Symbol (Wahl 11): nächster Schritt, Kennzahlen, Inbox. */
@@ -73,6 +74,7 @@ export function Tray() {
               </ul>
             </>
           )}
+      <SiteLinks className="border-t border-stroke py-3" />
       <div className="flex items-center justify-between border-t border-stroke pt-3 text-[11px] text-fg-tertiary">
         <span>{data ? a('updated', { time: data.at.toLocaleTimeString(lang === 'de' ? 'de-DE' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) }) : ''}</span>
         <Button size="sm" variant="secondary" onClick={() => go('')}>{a('openCockpit')}</Button>

@@ -17,6 +17,13 @@ export const ENVS: Record<EnvKey, DesktopEnv> = {
 };
 export const ENV_KEYS = Object.keys(ENVS) as EnvKey[];
 
+/** Die Website je Umgebung, zum Öffnen im Browser. Geht auch dort, wo die App selbst noch nicht eingerichtet ist. */
+export const SITES: Record<EnvKey, string> = {
+  staging: 'https://staging.complihub360.com',
+  beta: 'https://beta.complihub360.com',
+  live: 'https://complihub360.com',
+};
+
 /** Nur `vite dev` mit VITE_MOCK_API=1: Demo-Daten, keine echte Umgebung. */
 export const isMock = Boolean(E.DEV) && E.VITE_MOCK_API === '1';
 export const isConfigured = (k: EnvKey) => isMock || Boolean(ENVS[k].apiUrl && ENVS[k].supabaseUrl && ENVS[k].supabaseAnonKey);

@@ -12,6 +12,7 @@ import { inApp } from '../native';
 import { useAppStrings } from '../strings';
 import { NAV_ITEMS, pathOf, signOut, switchEnv, usePalette } from './controls';
 import { Seg } from './Seg';
+import { SiteLinks } from './SiteLinks';
 
 // ─── Hülle der Mac-App ───────────────────────────────────────────────────────
 // Ersetzt die Web-Hülle (Tausch in vite.config.ts). Menü, Zähler und
@@ -65,6 +66,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <TitleBar title={active ? t(active.label) : t('navToday')}>
         <Seg label={a('look')} value={look} options={LOOKS.map((l) => ({ key: l, label: a(l) }))} onChange={setLook} />
         <span className="ml-auto" data-tauri-drag-region />
+        {look === 'dock' && <SiteLinks label={false} />}
         <Seg label="DE / EN" value={lang} options={[{ key: 'de', label: 'DE' }, { key: 'en', label: 'EN' }]} onChange={switchLang} />
         <EnvSwitch />
       </TitleBar>
@@ -85,6 +87,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </div>
             ))}
             <div className="mt-auto space-y-2 border-t border-stroke-subtle px-2.5 pt-3 text-[11px]">
+              <SiteLinks className="pb-1" />
               <p aria-live="polite" className="text-fg-tertiary">
                 {!sys || sys.ok === null ? t('systemUnknown') : <><span className={cn('mr-1.5 inline-block h-2 w-2 rounded-full', sys.ok ? 'bg-success-500' : 'bg-error-500')} aria-hidden="true" />{t('systemFooter', { ok: sys.checked - sys.failing.length, all: sys.checked })} · {t('checkedAgo', { ago: relTime(sys.checkedAt, t) })}</>}
               </p>

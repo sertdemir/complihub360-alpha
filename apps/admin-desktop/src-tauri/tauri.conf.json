@@ -18,7 +18,7 @@
         "width": 1440,
         "height": 900,
         "minWidth": 1100,
-        "minHeight": 700,
+        "minHeight": 740,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
         "trafficLightPosition": { "x": 16, "y": 24 }
@@ -28,7 +28,7 @@
         "title": "CompliHub360",
         "url": "/tray",
         "width": 380,
-        "height": 620,
+        "height": 700,
         "visible": false,
         "resizable": false,
         "decorations": false,

@@ -21,15 +21,34 @@ npm run app:build -w @complihub/admin-desktop         # auf dem Mac, .app und .d
 ```
 
 Für die App braucht der Mac Rust (`rustup`) und die Xcode Command Line Tools.
-Sie ist nur ad hoc signiert: beim ersten Start Rechtsklick → Öffnen, oder unter
-Systemeinstellungen → Datenschutz & Sicherheit freigeben.
+
+### Installer zum Weitergeben
+
+```bash
+rustup target add x86_64-apple-darwin                 # einmalig
+CI=true npm run app:build -w @complihub/admin-desktop -- --target universal-apple-darwin
+```
+
+Das ergibt eine .dmg für Apple Silicon und Intel. Zur Laufzeit braucht die App
+nur Internet, die API und Supabase. Sie ist nur ad hoc signiert, deshalb hält
+macOS sie beim ersten Start an: einmal öffnen, dann Systemeinstellungen →
+Datenschutz & Sicherheit → „Dennoch öffnen“. Weg ist das erst mit einem
+Apple-Entwicklerkonto (Signatur und Notarisierung).
 
 ## Umgebungen
 
 `.env.example` nach `.env.local` kopieren und je Umgebung API-Adresse,
 Supabase-Adresse und den **öffentlichen** Anon-Key eintragen. Eine Umgebung ohne
-Werte ist im Umschalter gesperrt. Die API muss `tauri://localhost` in
-`ALLOWED_ORIGINS` führen, sonst lehnt sie die App ab.
+Werte ist im Umschalter gesperrt.
+
+Anfragen an die API schickt der Mac-Teil, nicht die Web-Ansicht (`installApiFetch`
+in `src/native.ts`). `ALLOWED_ORIGINS` auf dem Server bleibt deshalb unverändert.
+Erlaubt sind nur Adressen unter `complihub360.com/api/`, eingetragen in
+`src-tauri/capabilities/default.json`.
+
+Die Knöpfe „Im Browser öffnen“ führen zur Website von Staging, Beta und Live
+(`SITES` in `src/env.ts`). Die Beta fragt im Browser zuerst nach ihrem
+Zugangspasswort, die App nicht: Die API liegt nicht hinter dieser Wand.
 
 ## Regeln
 

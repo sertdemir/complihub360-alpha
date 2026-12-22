@@ -6,7 +6,8 @@ import { useFocusTrap } from '@ui/hooks/useFocusTrap';
 import { useCockpitStrings } from '@ui/pages/admin/cockpit/strings';
 import { cn } from '@ui/lib/utils';
 import { LOOKS, useLook } from '../appearance';
-import { ENVS, ENV_KEYS, currentEnv, isConfigured } from '../env';
+import { ENVS, ENV_KEYS, SITES, currentEnv, isConfigured } from '../env';
+import { openInBrowser } from '../native';
 import { useAppStrings } from '../strings';
 import { NAV_ITEMS, pathOf, signOut, switchEnv, usePalette } from './controls';
 
@@ -41,6 +42,7 @@ function Body({ close }: { close: () => void }) {
     { id: 'check', label: a('checkNow'), meta: a('actions'), run: () => { void runReadinessCheck().catch(() => undefined).then(() => navigate(pathOf(lang, 'system'), { state: { checked: Date.now() } })); } },
     ...LOOKS.map((l) => ({ id: `look-${l}`, label: a('lookTo', { v: a(l) }), meta: a('look'), run: () => setLook(l) })),
     ...ENV_KEYS.filter((k) => k !== currentEnv.key && isConfigured(k)).map((k) => ({ id: `env-${k}`, label: a('envTo', { v: ENVS[k].label }), meta: a('env'), run: () => void switchEnv(k) })),
+    ...ENV_KEYS.map((k) => ({ id: `site-${k}`, label: a('siteTo', { v: ENVS[k].label }), meta: a('browser'), run: () => openInBrowser(SITES[k]) })),
     { id: 'reload', label: a('reload'), meta: '⌘R', run: () => window.location.reload() },
     { id: 'out', label: a('signOut'), meta: a('actions'), run: () => void signOut(navigate, lang) },
   ], [a, t, lang, navigate, setLook]);

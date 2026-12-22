@@ -9,6 +9,7 @@
     "core:window:allow-internal-toggle-maximize",
     "core:window:allow-set-badge-count",
     "notification:default",
+    { "identifier": "http:default", "allow": [{ "url": "https://*.complihub360.com/api/*" }, { "url": "https://complihub360.com/api/*" }] },
     { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://*" }] }
   ]
 }

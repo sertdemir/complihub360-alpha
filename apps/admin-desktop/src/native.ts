@@ -1,6 +1,7 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { emitTo, listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import { fetch as macFetch } from '@tauri-apps/plugin-http';
 import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/plugin-notification';
 import { openUrl } from '@tauri-apps/plugin-opener';
 
@@ -50,6 +51,12 @@ export function onNative<T>(event: string, cb: (payload: T) => void): () => void
   return () => { void off.then((f) => f()); };
 }
 
+/** Adresse im Standardbrowser des Mac öffnen. */
+export function openInBrowser(url: string) {
+  if (inApp) void openUrl(url);
+  else window.open(url, '_blank', 'noopener');
+}
+
 /**
  * Zwei Dinge kann die Web-Ansicht des Mac nicht selbst: Dateien aus einem
  * blob:-Link sichern (CSV-Export) und Links im Browser öffnen (Dokumente im
@@ -71,4 +78,20 @@ export function installLinkBridge() {
     const a = (e.target as Element | null)?.closest?.('a[target="_blank"]') as HTMLAnchorElement | null;
     if (a && /^https:/.test(a.href)) { e.preventDefault(); void openUrl(a.href); }
   });
+}
+
+/**
+ * Anfragen an die eigene API schickt der Mac-Teil, nicht die Web-Ansicht. Damit
+ * hängt die App nicht an ALLOWED_ORIGINS (gedacht für fremde Websites im
+ * Browser); geschützt bleibt die API durch Anmeldung und Admin-Rolle. Welche
+ * Adressen erlaubt sind, steht in src-tauri/capabilities/default.json.
+ */
+export function apiFetch(web: typeof fetch, mac: typeof fetch, apiUrl: string): typeof fetch {
+  return (input, init) => {
+    const url = input instanceof Request ? input.url : String(input);
+    return (apiUrl && url.startsWith(`${apiUrl}/api/`) ? mac : web)(input, init);
+  };
+}
+export function installApiFetch(apiUrl: string) {
+  if (inApp) window.fetch = apiFetch(window.fetch.bind(window), macFetch as typeof fetch, apiUrl);
 }

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 // Texte, die es nur in der App gibt. Alles andere kommt aus dem Web-Cockpit.
 const de = {
-  frost: 'Frost', graphit: 'Graphit', dock: 'Dock', look: 'Darstellung', env: 'Umgebung', notSetUp: 'nicht eingerichtet',
+  frost: 'Frost', graphit: 'Graphit', dock: 'Dock', look: 'Darstellung', env: 'Umgebung', notSetUp: 'nicht eingerichtet', inBrowser: 'Im Browser öffnen', siteTo: '{v} im Browser öffnen', browser: 'Browser',
   hint: '⌘K Befehle · ⌘1–9 Bereiche', commands: 'Befehle', go: 'Öffnen', noHit: 'Nichts gefunden.', typeHere: 'Bereich oder Befehl suchen', actions: 'Aktion', area: 'Bereich',
   checkNow: 'Alle Dienste jetzt prüfen', reload: 'App neu laden', signOut: 'Abmelden', lookTo: 'Darstellung: {v}', envTo: 'Umgebung: {v}',
   liveTitle: 'Auf Live ausführen?', liveBody: 'Diese Aktion ändert echte Daten auf Live. Je nach Aktion gehen auch Nachrichten an echte Empfänger.', liveType: 'Zum Bestätigen „LIVE“ tippen', cancel: 'Abbrechen', run: 'Ausführen', cancelled: 'Abgebrochen. Es wurde nichts gesendet.',
@@ -13,7 +13,7 @@ const de = {
 };
 export type AppStrings = typeof de;
 const en: AppStrings = {
-  frost: 'Frost', graphit: 'Graphite', dock: 'Dock', look: 'Appearance', env: 'Environment', notSetUp: 'not set up',
+  frost: 'Frost', graphit: 'Graphite', dock: 'Dock', look: 'Appearance', env: 'Environment', notSetUp: 'not set up', inBrowser: 'Open in browser', siteTo: 'Open {v} in browser', browser: 'Browser',
   hint: '⌘K Commands · ⌘1–9 Areas', commands: 'Commands', go: 'Open', noHit: 'Nothing found.', typeHere: 'Search areas and commands', actions: 'Action', area: 'Area',
   checkNow: 'Check all services now', reload: 'Reload app', signOut: 'Sign out', lookTo: 'Appearance: {v}', envTo: 'Environment: {v}',
   liveTitle: 'Run this on Live?', liveBody: 'This action changes real data on Live. Depending on the action, messages also go to real recipients.', liveType: 'Type “LIVE” to confirm', cancel: 'Cancel', run: 'Run', cancelled: 'Cancelled. Nothing was sent.',

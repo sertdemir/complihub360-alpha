@@ -84,6 +84,7 @@ fn toggle_tray(app: &AppHandle, icon: tauri::Rect) {
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![secret_get, secret_set, secret_delete, save_download, set_tray_count, show_main])

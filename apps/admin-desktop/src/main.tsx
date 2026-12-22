@@ -8,9 +8,11 @@ import '@ui/index.css';
 import './hologram.css';
 import { App } from './App';
 import { guardFetch } from './liveGuard';
-import { installLinkBridge } from './native';
+import { installApiFetch, installLinkBridge } from './native';
 import { translate } from './strings';
 
+// Reihenfolge zählt: Der Schreibschutz auf Live liegt außen.
+installApiFetch(currentEnv.apiUrl);
 if (currentEnv.key === 'live') window.fetch = guardFetch(window.fetch.bind(window), () => translate(i18n.resolvedLanguage)('cancelled'));
 installLinkBridge();
 if (window.location.pathname === '/tray') document.documentElement.classList.add('is-tray');
