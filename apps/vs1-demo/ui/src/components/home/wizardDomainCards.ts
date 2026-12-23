@@ -97,7 +97,15 @@ export type DomainCard = {
   copy?: string;
   /** Die Antwort, fuer die diese Karte gefragt wird; der Titel nennt sie. */
   topic?: { card: string; option: string };
+  /** Nur im Testmodus (Test-Build und Testkonto, Fachpruefung 22.12.2026):
+   *  normale Konten und Gaeste sehen die Frage nicht. */
+  testOnly?: true;
 };
+
+/** Ob Testfragen gestellt werden. Die App setzt das beim Start; ohne Aufruf
+ *  (Tests, Produktion) gibt es keine. */
+let testCardsOn: () => boolean = () => false;
+export function enableTestCards(on: () => boolean): void { testCardsOn = on; }
 
 export type QStep = `q_${string}`;
 export const qStep = (id: string): QStep => `q_${id}`;
@@ -160,6 +168,9 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   // Batteriemeldungen, "Not sure" und eine reine Registrierung fragen es nicht.
   { id: 'E13', area: 'product-packaging', single: false, options: ['paper_cardboard', 'plastic', 'glass', 'metal', 'wood', 'other_materials', 'not_sure'], exclusive: ['not_sure'], when: [{ card: 'E09', any: ['calculate_quantities_or_fees', 'quote_packaging_system_participation_de'] }, { card: 'EX_report_scope', any: ['packaging'] }] },
   { id: 'E10', area: 'product-packaging', single: false, options: ['registration', 'reporting', 'fees_or_penalties', 'take_back_or_recycling', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['notice_or_existing_issue'] } },
+  // EPR03 (Fachpruefung 22.12.2026): Produktbereich der Anforderungspruefung,
+  // getrennt von dem der Meldung. Nur im Testmodus.
+  { id: 'EX_check_scope', area: 'product-packaging', single: false, options: ['packaging', 'weee', 'batteries', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['check_requirements'] }, extra: true, testOnly: true },
   { id: 'EX_take_back', area: 'product-packaging', single: false, options: ['take_back', 'recycling', 'not_sure'], exclusive: ['not_sure'], when: { card: 'E06', any: ['take_back_or_recycling'] }, extra: true },
   { id: 'D01', area: 'data-privacy', single: false, options: ['privacy_review_and_advice', 'policies_and_agreements', 'ongoing_privacy_support', 'request_complaint_or_authority_notice', 'data_breach_or_suspected_incident', 'not_sure'], exclusive: ['not_sure'], when: null },
   { id: 'D05', area: 'data-privacy', single: false, options: ['sales_or_customer_service', 'staff_or_recruitment', 'marketing_or_advertising', 'website_or_app_analytics', 'client_services', 'other_activities', 'not_sure'], exclusive: ['not_sure'], when: { card: 'D01', any: ['privacy_review_and_advice', 'policies_and_agreements', 'ongoing_privacy_support'] } },
@@ -176,6 +187,10 @@ export const DOMAIN_CARDS: readonly DomainCard[] = [
   { id: 'D02', area: 'data-privacy', single: false, options: ['customers_or_potential_customers', 'website_or_app_users', 'employees_or_job_applicants', 'business_contacts_or_suppliers', 'people_whose_information_we_handle', 'other_people', 'not_sure'], exclusive: ['not_sure'], when: { card: 'D01', any: ['privacy_review_and_advice', 'policies_and_agreements', 'ongoing_privacy_support', 'request_complaint_or_authority_notice', 'data_breach_or_suspected_incident'] } },
   { id: 'D03', area: 'data-privacy', single: true, options: ['yes', 'no', 'not_sure'], exclusive: [], when: { card: 'D02', any: ['customers_or_potential_customers', 'website_or_app_users', 'employees_or_job_applicants', 'business_contacts_or_suppliers', 'people_whose_information_we_handle', 'other_people'] } },
   { id: 'D04', area: 'data-privacy', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'D02', any: ['customers_or_potential_customers', 'website_or_app_users', 'employees_or_job_applicants', 'business_contacts_or_suppliers', 'people_whose_information_we_handle', 'other_people'] }, countries: true },
+  // DAT04 (Fachpruefung 22.12.2026): wohin die Daten gehen bzw. von wo
+  // zugegriffen wird. Eigene Angabe, nie das Land der Unterstuetzung (D04)
+  // oder der Aufenthaltsort der Personen. Nur im Testmodus.
+  { id: 'DX_transfer', area: 'data-privacy', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: [{ card: 'D12', any: ['using_data_across_countries'] }, { card: 'D02', any: ['customers_or_potential_customers', 'website_or_app_users', 'employees_or_job_applicants', 'business_contacts_or_suppliers', 'people_whose_information_we_handle', 'other_people'] }], countries: true, extra: true, testOnly: true },
   { id: 'D06', area: 'data-privacy', single: false, options: ['our_business', 'our_clients', 'jointly_with_another_organization', 'not_sure'], exclusive: ['not_sure'], when: [{ card: 'D05', any: ['client_services'] }, { card: 'D02', any: ['people_whose_information_we_handle'] }] },
   { id: 'M01', area: 'marketing-seo', single: false, options: ['cookies_and_tracking', 'email_sms_marketing', 'advertising_and_product_claims', 'influencers_affiliates_and_reviews', 'consent_and_opt_out_processes', 'search_and_ai_visibility_seo', 'notice_or_existing_issue', 'not_sure'], exclusive: ['not_sure'], when: null },
   { id: 'M03', area: 'marketing-seo', single: false, options: ['not_sure'], exclusive: ['not_sure'], when: { card: 'M01', any: ['cookies_and_tracking', 'email_sms_marketing', 'advertising_and_product_claims', 'influencers_affiliates_and_reviews', 'consent_and_opt_out_processes', 'search_and_ai_visibility_seo', 'notice_or_existing_issue'] }, countries: true },
@@ -444,6 +459,7 @@ export function domainStepsFor(area: string, selected: ReadonlySet<string>): QSt
         || (!!w.atLeast && codesAt(w.card).length >= w.atLeast)
         || (!!w.eu && codesAt(w.card).some((code) => EU27.has(code))));
     if (c.unlessFact?.some((f) => selected.has(f))) continue;
+    if (c.testOnly && !testCardsOn()) continue;
     if ((!ws.length || ws.some(holds)) && (!c.also || holds(c.also))) asked.add(c.id);
   }
   return [...asked].map(qStep);

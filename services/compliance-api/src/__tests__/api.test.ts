@@ -1708,6 +1708,58 @@ const standardBody = (session: { id: string }, over: Record<string, unknown> = {
     public_ref: refOf('test-kanzlei'), slot_start: inAWeek(), message: 'Erstgespräch', acknowledgement_version: 'booking-ack-v1', session_id: session.id, ...over,
 });
 
+// Entscheidung Aktamir 22.12.2026: Das gekennzeichnete Testkonto darf die
+// fiktiven Profile, die es im Matching sieht, im Test-Build auch oeffnen und
+// buchen — ohne Belastung. Gast und normales Konto erreichen sie nie.
+describe('Buchung fiktiver Testprofile (nur Testkonto, ohne Abbuchung)', () => {
+    const TEST_USER_JWT = () => signJwt({ sub: USER_ID, email: 'test@complihub.test', app_metadata: { test_account: true } });
+    function seedTestBookable() {
+        const out = seedBookable({ is_test: true, contact_email: null });
+        // Wie auf Beta: das fiktive Profil steht nur in der Test-View.
+        const rows = (db.matchable_provider_services as any[]).filter((r) => r.provider_key === 'test-kanzlei');
+        db.matchable_provider_services = (db.matchable_provider_services as any[]).filter((r) => r.provider_key !== 'test-kanzlei');
+        // Wie auf Beta: ohne Karte, also nicht zahlungsbereit.
+        rows.forEach((r: any) => { r.bookable_chargeable = false; });
+        (db as any).matchable_test_provider_services = rows;
+        return out;
+    }
+    const asTest = (path: string, init: RequestInit = {}) => fetch(`${BASE}${path}`, { ...init, headers: { 'content-type': 'application/json', authorization: `Bearer ${TEST_USER_JWT()}` } });
+    afterEach(() => { delete process.env.MATCH_TEST_MODE; delete (db as any).matchable_test_provider_services; });
+
+    it('Testkonto im Test-Build: Detail oeffnet, Buchung steht, keine Belastung, Betrag nur als Ereignis', async () => {
+        process.env.MATCH_TEST_MODE = '1';
+        const { session } = seedTestBookable();
+        const d = await asTest(`/api/v1/p/${refOf('test-kanzlei')}/detail`);
+        expect(d.status).toBe(200);
+        expect((await d.json()).detail.bookable_chargeable).toBe(true);
+        const r = await asTest('/api/v1/scheduling', { method: 'POST', body: JSON.stringify(standardBody(session)) });
+        expect(r.status).toBe(201);
+        expect(stripeMock.createPaymentIntent).not.toHaveBeenCalled();
+        expect(db.provider_lead_ledger[0]).toMatchObject({ payment_status: 'n/a', final_fee_cents: 8910 });
+        expect(db.scheduling[0]).toMatchObject({ status: 'confirmed', lead_charged: false });
+        const ev = db.event_log.find((e) => e.type === 'test_booking_not_charged');
+        expect(ev?.payload).toMatchObject({ wouldChargeCents: 8910, currency: 'USD' });
+        expect(db.provider_discount_counter ?? []).toHaveLength(0);
+        const opened = db.event_log.find((e) => e.type === 'provider_detail_opened');
+        expect(opened?.payload.billable).toBe(false);
+    });
+
+    it('normales Konto: das fiktive Profil ist weder zu oeffnen noch zu buchen', async () => {
+        process.env.MATCH_TEST_MODE = '1';
+        const { session } = seedTestBookable();
+        expect((await api(`/api/v1/p/${refOf('test-kanzlei')}/detail`, { auth: 'jwt' })).status).toBe(404);
+        const r = await book(standardBody(session));
+        expect(r.status).toBe(404);
+        expect(db.scheduling ?? []).toHaveLength(0);
+    });
+
+    it('Testkonto ohne Test-Build: keine Buchung', async () => {
+        const { session } = seedTestBookable();
+        const r = await asTest('/api/v1/scheduling', { method: 'POST', body: JSON.stringify(standardBody(session)) });
+        expect(r.status).toBe(404);
+    });
+});
+
 describe('POST /api/v1/scheduling — Buchung ist der bezahlte Lead (Phase 4, ADR-0005)', () => {
     it('requires a logged-in user — the server api key is not enough', async () => {
         const r = await api('/api/v1/scheduling', { method: 'POST', body: '{}', auth: 'key' });

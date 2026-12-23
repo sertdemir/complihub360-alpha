@@ -76,6 +76,12 @@ API spricht. Mit der Beta-Env zeigen die Mails damit auf den Beta-Bucket.
   jedem Sprachwechsel. Ins Betreff-Feld gehoert deshalb `subject_template`
   aus der JSON, nicht `subject`. Nach dem Einfuegen einmal je Sprache einen
   Anmeldelink anfordern und Betreff und Text pruefen.
+  Supabase nimmt hoechstens 255 Zeichen Betreff an; die Vorlagen sind deshalb
+  kompakt geschrieben (der Waechter `scripts/check-approved-copy.mjs` prueft die
+  Laenge). Der Monaco-Editor im Dashboard laesst sich nicht abtippen: Text per
+  `monaco.editor.getEditors()[0].executeEdits(...)` setzen, Betreff tippen,
+  Hinweis-Popups schliessen, dann „Save changes“. Auf Beta eingetragen am
+  23.12.2026 (alle drei, Ablaufzeit 1800 s).
 
   | Supabase-Vorlage | Betreff | Datei |
   |---|---|---|

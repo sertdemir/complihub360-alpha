@@ -124,7 +124,8 @@
       "titleGold": "ein",
       "titlePost": " Weg zur Entscheidung.",
       "lead": "Gründerin, Operations-Lead oder Syndikus — die Fragen unterscheiden sich, die Engine dahinter nicht. Wählen Sie, wer Sie sind, und die Seite zeigt, was CompliHub360 Ihnen abnimmt.",
-      "roleKicker": "Rolle {{num}}"
+      "roleKicker": "Rolle {{num}}",
+      "roleLink": "Zu dieser Rolle"
     },
     "roles": {
       "eyebrow": "Rollen",
@@ -1171,7 +1172,8 @@
           "label": "PII im Modell",
           "note": "lokal geschwärzt, bevor etwas hinausgeht"
         }
-      }
+      },
+      "promiseCounter": "Zusage {{n}} von {{total}}"
     },
     "dimEyebrow": "Governance",
     "dimCounter": "Dimension {{num}} von {{total}}",
@@ -1420,7 +1422,10 @@
       },
       "cardSub_one": "{{count}} Pflicht mit nationaler Rechtsgrundlage, eigene Quellen in {{areas}} von {{total}} Bereichen.",
       "cardSub_other": "{{count}} Pflichten mit nationaler Rechtsgrundlage, eigene Quellen in {{areas}} von {{total}} Bereichen.",
-      "openMarket": "Markt öffnen"
+      "openMarket": "Markt öffnen",
+      "hero": {
+        "listTitle": "Pflichten je Markt"
+      }
     },
     "country": {
       "eyebrow": "Markt",

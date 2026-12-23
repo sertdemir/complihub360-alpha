@@ -124,7 +124,8 @@
       "titleGold": "un",
       "titlePost": " camino a la decisión.",
       "lead": "Fundadora, responsable de operaciones o asesor interno: las preguntas cambian, el motor detrás no. Elija quién es y la página muestra qué le quita de encima CompliHub360.",
-      "roleKicker": "Función {{num}}"
+      "roleKicker": "Función {{num}}",
+      "roleLink": "Ir a esta función"
     },
     "roles": {
       "eyebrow": "Funciones",
@@ -1171,7 +1172,8 @@
           "label": "Datos personales en el modelo",
           "note": "enmascarados localmente antes de salir"
         }
-      }
+      },
+      "promiseCounter": "Compromiso {{n}} de {{total}}"
     },
     "dimEyebrow": "Gobernanza",
     "dimCounter": "Dimensión {{num}} de {{total}}",
@@ -1420,7 +1422,10 @@
       },
       "cardSub_one": "{{count}} obligación con base legal nacional, fuentes propias en {{areas}} de {{total}} áreas.",
       "cardSub_other": "{{count}} obligaciones con base legal nacional, fuentes propias en {{areas}} de {{total}} áreas.",
-      "openMarket": "Abrir el mercado"
+      "openMarket": "Abrir el mercado",
+      "hero": {
+        "listTitle": "Obligaciones por mercado"
+      }
     },
     "country": {
       "eyebrow": "Mercado",

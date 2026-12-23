@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { DOMAIN_CARDS, offeredOptions, answeredDomainSteps, conditionsOf, domainStepsFor, openDomainSteps, qAnswerId, qAnswerLabel, qTitle, selectionOfDomainAnswers } from './wizardDomainCards';
+import { DOMAIN_CARDS, offeredOptions, answeredDomainSteps, conditionsOf, domainStepsFor, enableTestCards, openDomainSteps, qAnswerId, qAnswerLabel, qTitle, selectionOfDomainAnswers } from './wizardDomainCards';
 import { applyQCountries, buildProfile, flowFor, pagesFor, qCountryExtras, qRoutes, selectionFromProfile, stepDefFor, toggleStepAnswer } from './AnimatedWizard';
 
 const bank = JSON.parse(readFileSync(resolve(__dirname, '../../../../../../docs/wizard/CompliHub360_Wizard_Question_Bank_v1.0_2026-10-20.json'), 'utf8')) as {
@@ -629,5 +629,23 @@ describe('E13, E04 und das Land je Zollleistung', () => {
       }
       expect(w.cards.q_GL_same_countries?.title, lang).toBeTruthy();
     }
+  });
+});
+
+describe('Testfragen (Fachpruefung 22.12.2026)', () => {
+  const groups = new Set([qAnswerId('D01', 'policies_and_agreements'), qAnswerId('D02', 'customers_or_potential_customers')]);
+  it('normale Konten und Gaeste sehen DX_transfer und EX_check_scope nicht', () => {
+    enableTestCards(() => false);
+    expect(domainStepsFor('data-privacy', groups)).not.toContain('q_DX_transfer');
+    expect(domainStepsFor('product-packaging', new Set([qAnswerId('E06', 'check_requirements')]))).not.toContain('q_EX_check_scope');
+  });
+  it('im Testmodus folgen sie auf ihre Ausgangsfrage', () => {
+    enableTestCards(() => true);
+    try {
+      const steps = domainStepsFor('data-privacy', groups);
+      expect(steps.indexOf('q_DX_transfer')).toBeGreaterThan(steps.indexOf('q_D04'));
+      expect(domainStepsFor('product-packaging', new Set([qAnswerId('E06', 'check_requirements')]))).toContain('q_EX_check_scope');
+      expect(domainStepsFor('data-privacy', new Set([qAnswerId('D01', 'privacy_review_and_advice'), qAnswerId('D12', 'using_data_across_countries')]))).toContain('q_DX_transfer');
+    } finally { enableTestCards(() => false); }
   });
 });

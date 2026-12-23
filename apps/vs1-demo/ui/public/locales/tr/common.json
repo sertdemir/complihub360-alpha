@@ -124,7 +124,8 @@
       "titleGold": "tek",
       "titlePost": " karar yolu.",
       "lead": "Kurucu, operasyon lideri ya da şirket içi hukukçu — sorular değişir, arkasındaki motor değişmez. Kim olduğunuzu seçin; sayfa, CompliHub360’ın sizden neyi devraldığını gösterir.",
-      "roleKicker": "Rol {{num}}"
+      "roleKicker": "Rol {{num}}",
+      "roleLink": "Bu role git"
     },
     "roles": {
       "eyebrow": "Roller",
@@ -1171,7 +1172,8 @@
           "label": "Modeldeki kişisel veri",
           "note": "dışarı çıkmadan önce yerelde maskelenir"
         }
-      }
+      },
+      "promiseCounter": "Taahhüt {{n}} / {{total}}"
     },
     "dimEyebrow": "Yönetişim",
     "dimCounter": "{{total}} boyuttan {{num}}.",
@@ -1420,7 +1422,10 @@
       },
       "cardSub_one": "Ulusal yasal dayanağı olan {{count}} yükümlülük; {{total}} alandan {{areas}} tanesinde kendi kaynaklarımız var.",
       "cardSub_other": "Ulusal yasal dayanağı olan {{count}} yükümlülük; {{total}} alandan {{areas}} tanesinde kendi kaynaklarımız var.",
-      "openMarket": "Pazarı aç"
+      "openMarket": "Pazarı aç",
+      "hero": {
+        "listTitle": "Pazar başına yükümlülükler"
+      }
     },
     "country": {
       "eyebrow": "Pazar",

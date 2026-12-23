@@ -1100,6 +1100,86 @@ export async function sendBookingMail(p: { to: string | null; bookingId: string;
     await deliverProviderMail({ to: p.to, kind: 'booking_provider', ref: { bookingId: p.bookingId, providerKey: p.providerKey }, subject: t.subject, text, correlationId: p.correlationId });
 }
 
+// ─── Bestaetigung an den Nutzer: gebucht, verschoben, abgesagt ───────────────
+// Fachpruefung 23.12.2026: Die Bestaetigungsseite sagte "Die Einladung liegt in
+// Ihrem Posteingang", eine Mail an den Nutzer gab es aber nicht — nur an den
+// Anbieter. Diese Mail haelt das Versprechen. Sie nennt den Anbieter (nach der
+// Buchung offengelegt), die Zeit in der Zeitzone des Browsers, sonst UTC, und
+// den Weg zu den Terminen. Bei fiktiven Testprofilen sagt sie das ausdruecklich.
+export type BookingUserMailKind = 'confirmed' | 'rescheduled' | 'cancelled';
+
+const BOOKING_USER_STRINGS: Record<MailLocale, Record<BookingUserMailKind, { subject: string; intro: string }> & { withLabel: string; whenLabel: string; fromLabel: string; toLabel: string; manage: string; cancelledNote: string; test: string }> = {
+    en: {
+        confirmed: { subject: 'Your consultation is booked', intro: 'Your consultation booked through CompliHub360 is confirmed.' },
+        rescheduled: { subject: 'Your consultation has a new time', intro: 'Your consultation booked through CompliHub360 has been moved.' },
+        cancelled: { subject: 'Your consultation has been cancelled', intro: 'Your consultation booked through CompliHub360 has been cancelled.' },
+        withLabel: 'With', whenLabel: 'When', fromLabel: 'Previously', toLabel: 'Now',
+        manage: 'You can move or cancel the appointment under Appointments in your dashboard:',
+        cancelledNote: 'Nothing is charged to you. Your results page stays available if you want to book again:',
+        test: 'Test booking with a fictitious provider. Nobody will join the call and nothing is charged.',
+    },
+    de: {
+        confirmed: { subject: 'Ihr Beratungstermin ist gebucht', intro: 'Ihr über CompliHub360 gebuchter Beratungstermin ist bestätigt.' },
+        rescheduled: { subject: 'Ihr Beratungstermin hat eine neue Zeit', intro: 'Ihr über CompliHub360 gebuchter Beratungstermin wurde verschoben.' },
+        cancelled: { subject: 'Ihr Beratungstermin wurde abgesagt', intro: 'Ihr über CompliHub360 gebuchter Beratungstermin wurde abgesagt.' },
+        withLabel: 'Mit', whenLabel: 'Wann', fromLabel: 'Bisher', toLabel: 'Neu',
+        manage: 'Sie können den Termin in Ihrem Dashboard unter Termine verschieben oder absagen:',
+        cancelledNote: 'Ihnen wird nichts berechnet. Ihre Ergebnisseite bleibt verfügbar, falls Sie erneut buchen möchten:',
+        test: 'Testbuchung bei einem fiktiven Anbieter. Niemand nimmt am Gespräch teil, und es wird nichts berechnet.',
+    },
+    es: {
+        confirmed: { subject: 'Su consulta está reservada', intro: 'Su consulta reservada a través de CompliHub360 está confirmada.' },
+        rescheduled: { subject: 'Su consulta tiene una nueva hora', intro: 'Su consulta reservada a través de CompliHub360 se ha movido.' },
+        cancelled: { subject: 'Su consulta ha sido cancelada', intro: 'Su consulta reservada a través de CompliHub360 ha sido cancelada.' },
+        withLabel: 'Con', whenLabel: 'Cuándo', fromLabel: 'Antes', toLabel: 'Ahora',
+        manage: 'Puede mover o cancelar la cita en Citas, en su panel:',
+        cancelledNote: 'No se le cobra nada. Su página de resultados sigue disponible si quiere reservar de nuevo:',
+        test: 'Reserva de prueba con un proveedor ficticio. Nadie se unirá a la llamada y no se cobra nada.',
+    },
+    tr: {
+        confirmed: { subject: 'Danışmanlık görüşmeniz rezerve edildi', intro: 'CompliHub360 üzerinden rezerve ettiğiniz danışmanlık görüşmesi onaylandı.' },
+        rescheduled: { subject: 'Danışmanlık görüşmenizin yeni bir saati var', intro: 'CompliHub360 üzerinden rezerve ettiğiniz danışmanlık görüşmesi taşındı.' },
+        cancelled: { subject: 'Danışmanlık görüşmeniz iptal edildi', intro: 'CompliHub360 üzerinden rezerve ettiğiniz danışmanlık görüşmesi iptal edildi.' },
+        withLabel: 'Kiminle', whenLabel: 'Ne zaman', fromLabel: 'Önceki', toLabel: 'Yeni',
+        manage: 'Randevuyu panelinizdeki Randevular bölümünden taşıyabilir veya iptal edebilirsiniz:',
+        cancelledNote: 'Sizden hiçbir ücret alınmaz. Yeniden rezervasyon yapmak isterseniz sonuç sayfanız yerinde duruyor:',
+        test: 'Kurgusal bir sağlayıcıyla test rezervasyonu. Görüşmeye kimse katılmaz ve hiçbir ücret alınmaz.',
+    },
+};
+
+/** Gueltige IANA-Zone oder UTC — eine falsche Zone darf die Mail nicht kippen. */
+export function mailTimeZone(tz: unknown): string {
+    if (typeof tz !== 'string' || !tz || tz.length > 64) return 'UTC';
+    try { new Intl.DateTimeFormat('en', { timeZone: tz }); return tz; } catch { return 'UTC'; }
+}
+
+export function bookingUserMailText(p: { kind: BookingUserMailKind; providerName: string | null; slotIso: string; fromIso?: string | null; locale?: string | null; timeZone?: string | null; isTest?: boolean }): { subject: string; text: string } {
+    const loc = resolveLocale(p.locale ?? undefined);
+    const t = BOOKING_USER_STRINGS[loc];
+    const fmt = new Intl.DateTimeFormat(loc, {
+        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', timeZone: mailTimeZone(p.timeZone), timeZoneName: 'short',
+    });
+    const lines: string[] = [t[p.kind].intro, ''];
+    if (p.providerName) lines.push(`${t.withLabel}: ${p.providerName}`);
+    if (p.kind === 'rescheduled' && p.fromIso) {
+        lines.push(`${t.fromLabel}: ${fmt.format(new Date(p.fromIso))}`);
+        lines.push(`${t.toLabel}: ${fmt.format(new Date(p.slotIso))}`);
+    } else {
+        lines.push(`${t.whenLabel}: ${fmt.format(new Date(p.slotIso))}`);
+    }
+    lines.push('');
+    if (p.kind === 'cancelled') lines.push(t.cancelledNote, `${PUBLIC_APP_URL}/${loc}/dashboard/sessions`);
+    else lines.push(t.manage, `${PUBLIC_APP_URL}/${loc}/dashboard/termine`);
+    if (p.isTest) lines.push('', t.test);
+    return { subject: t[p.kind].subject, text: lines.join('\n') };
+}
+
+export async function sendBookingUserMail(p: { to: string | null; kind: BookingUserMailKind; bookingId: string; providerKey: string; providerName: string | null; slotIso: string; fromIso?: string | null; locale?: string | null; timeZone?: string | null; isTest?: boolean; correlationId?: string }): Promise<void> {
+    const { subject, text } = bookingUserMailText(p);
+    await deliverProviderMail({ to: p.to, kind: `booking_user_${p.kind}`, ref: { bookingId: p.bookingId, providerKey: p.providerKey, test: !!p.isTest }, subject, text, correlationId: p.correlationId });
+}
+
 /** Gescheiterte Belastung an den Anbieter. Nennt weder den Nutzer noch den Decline-Code — nur den Weg zur Behebung. */
 export async function sendPaymentFailedMail(p: { to: string | null; providerKey: string; locale?: string; correlationId?: string }): Promise<void> {
     const loc = resolveLocale(p.locale);

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui/Button';
 import { Checkbox } from '../../components/ui/Checkbox';
 import { fetchServiceCatalog, saveService, type DetailField, type DetailSpec, type Service } from '../../api/application';
+import { qAnswerText } from '../../components/home/wizardDomainCards';
 
 // ─── Angaben je Leistung (Beta-Feedback 12.12.2026) ─────────────────────────
 //
@@ -27,6 +28,10 @@ const loadSpecs = () => {
 export const resetServiceDetailSpecs = () => { specsOnce = null; };
 
 const areaOf = (code: string) => code.split('.')[0];
+/** Felder fuer genau diese Leistung (Fachpruefung 22.12.2026): ein Feld mit
+ *  `codes` gilt nur dort und geht einem allgemeinen gleichen Namens vor. */
+export const specsForService = (specs: DetailSpec[], code: string): DetailSpec[] =>
+  specs.filter((sp) => sp.codes ? sp.codes.includes(code) : !specs.some((o) => o !== sp && o.field === sp.field && o.codes?.includes(code)));
 const listOf = (s: Service, f: DetailField): string[] => (Array.isArray(s[f]) ? (s[f] as string[]) : []);
 
 export function ServiceDetails({ service: s, onChanged }: { service: Service; onChanged: () => Promise<void> | void }) {
@@ -41,7 +46,7 @@ export function ServiceDetails({ service: s, onChanged }: { service: Service; on
 
   const load = () => {
     setLoadFailed(false);
-    loadSpecs().then((all) => setSpecs(all[areaOf(s.service_code)] ?? [])).catch(() => setLoadFailed(true));
+    loadSpecs().then((all) => setSpecs(specsForService(all[areaOf(s.service_code)] ?? [], s.service_code))).catch(() => setLoadFailed(true));
   };
   useEffect(load, [s.service_code]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -56,7 +61,9 @@ export function ServiceDetails({ service: s, onChanged }: { service: Service; on
   // Ein Bereich ohne solche Angaben zeigt keinen leeren Kasten.
   if (!specs || specs.length === 0) return null;
 
-  const label = (spec: DetailSpec, option: string) => t(`home:wizard.cards.q_${spec.card}_${option}.title`);
+  // Laender (`@US`) mit ihrem Namen, alles andere mit den Worten des Wizards.
+  const label = (spec: DetailSpec, option: string) => qAnswerText(t, spec.card, option, 'home:');
+  const legend = (spec: DetailSpec) => t(`application.details.fieldFor.${spec.card}`, { defaultValue: t(`application.details.field.${spec.field}`) });
   // Paare (Fachpruefung, 15.12.2026): Vertragsart und Handlung werden einzeln
   // als Paar hinterlegt. Die Vertragsart kommt aus dem Feld mit derselben
   // Karte; nur fuer gewaehlte Vertragsarten gibt es Paare.
@@ -128,7 +135,7 @@ export function ServiceDetails({ service: s, onChanged }: { service: Service; on
             </div>
           ) : (
             <fieldset key={sp.field}>
-              <legend className="text-[12px] font-medium text-fg-secondary">{t(`application.details.field.${sp.field}`)}</legend>
+              <legend className="text-[12px] font-medium text-fg-secondary">{legend(sp)}</legend>
               <div className="mt-2 grid grid-cols-1 gap-x-6 gap-y-2 md:grid-cols-2">
                 {sp.options.map((o) => (
                   <Checkbox key={o} size="sm" label={label(sp, o)} checked={(draft[sp.field] ?? []).includes(o)} onChange={() => toggle(sp.field, o)} />
@@ -159,7 +166,7 @@ export function ServiceDetails({ service: s, onChanged }: { service: Service; on
             }
             return (
               <div key={sp.field}>
-                <dt className="text-fg-tertiary">{t(`application.details.field.${sp.field}`)}</dt>
+                <dt className="text-fg-tertiary">{legend(sp)}</dt>
                 <dd className="text-fg-secondary">{chosen.length ? chosen.map((o) => label(sp, o)).join(', ') : t('application.details.none')}</dd>
               </div>
             );

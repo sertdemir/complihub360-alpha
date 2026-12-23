@@ -81,6 +81,12 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   // TEMP-DEMO-DATEN: Demo-Login auf Staging ohne echte Sitzung → Demo-Datensatz.
   if (DEMO_DATEN_AKTIV && !token && demoLoginAktiv()) return demoAntwort<T>(path, init, correlationId);
   if (token) headers['Authorization'] = `Bearer ${token}`;
+  // Zeitzone des Browsers: Terminbestaetigungen per Mail nennen die Zeit so,
+  // wie der Nutzer sie beim Buchen gesehen hat (Fachpruefung 23.12.2026).
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz) headers['x-client-timezone'] = tz;
+  } catch { /* ohne Zone schreibt die Mail UTC */ }
   const devKey = import.meta.env.VITE_DEV_API_KEY as string | undefined;
   if (devKey) headers['x-api-key'] = devKey;
   // Nur im lokalen Mock (DEV + VITE_MOCK_API): der echte Server trennt die

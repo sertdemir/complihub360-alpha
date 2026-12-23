@@ -56,3 +56,10 @@ export async function fetchDashboard(): Promise<DashboardData> {
 }
 
 export const EMPTY_DASHBOARD = LEER;
+
+/** Wie fetchDashboard, aber ein Fehler schlaegt durch — fuer Seiten, die einen
+ *  Ladefehler von einem leeren Konto unterscheiden (Fachpruefung 23.12.2026). */
+export async function fetchDashboardStrict(): Promise<DashboardData> {
+  const res = await apiFetch<{ ok: boolean } & DashboardData>('/api/v1/dashboard');
+  return { sessions: res.sessions, obligations: res.obligations };
+}

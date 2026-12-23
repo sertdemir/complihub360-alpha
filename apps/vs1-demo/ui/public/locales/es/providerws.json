@@ -1062,7 +1062,17 @@
         "document_actions": "Actividades por tipo de contrato"
       },
       "pairsSub": "Una solicitud sobre un tipo de contrato y una actividad concretos solo se compara con las combinaciones que usted seleccione aquí.",
-      "pairsHint": "Seleccione un tipo de contrato en «Tipos de documento» para indicar las actividades que cubre para él."
+      "pairsHint": "Seleccione un tipo de contrato en «Tipos de documento» para indicar las actividades que cubre para él.",
+      "fieldFor": {
+        "H01": "Grupos de sustancias",
+        "DX_transfer": "Países para transferencias o acceso a datos",
+        "TXA": "Servicios de sales tax",
+        "EX_report_scope": "Áreas de producto",
+        "C11": "Tipo de apoyo con las presentaciones",
+        "R06": "Actividades de ensayo",
+        "R07": "Actividades de documentación del producto",
+        "R09": "Actividades de representación local"
+      }
     }
   },
   "verification": {

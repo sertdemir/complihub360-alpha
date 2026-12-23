@@ -1,4 +1,4 @@
-import { requestedServices, providerFit, relevanceOf, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch, detailCheck, missesDecisiveDetail, type ProviderExtras } from './serviceMatch.js';
+import { requestedServices, providerFit, relevanceOf, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch, detailCheck, missesDecisiveDetail, missedDetailCodes, type ProviderExtras } from './serviceMatch.js';
 import { DETAIL_SPECS, detailSpecsFor } from './serviceDetails.js';
 import { takeoverState, type TakeoverState } from './takeover.js';
 import { searchCoverage, priceRangeOf, timelineRangeOf } from './searchCoverage.js';
@@ -18,7 +18,7 @@ import { supabaseApi } from "./supabase.js";
 import { checkSupabaseJwt } from "./supabaseJwt.js";
 import { schemaStatus, startSchemaCheck } from "./schemaCheck.js";
 import { dependencyReport, startDependencyMonitor } from "./dependencyCheck.js";
-import { sendEmailChangeMail, sendRescheduleMail, sendCancellationMail, sendBookingMail } from "./mailer.js";
+import { sendEmailChangeMail, sendRescheduleMail, sendCancellationMail, sendBookingMail, sendBookingUserMail, type BookingUserMailKind } from "./mailer.js";
 import { handleAssistantChat, handleAssistantCheckout, handleAssistantVerify } from "./assistant.js";
 import { handleDomain } from "./domain.js";
 import { handleAuthAdopt } from "./adoption.js";
@@ -59,6 +59,7 @@ import { redactText } from "@complihub360/redaction";
 import { revealAfterAudit } from './disclosure.js';
 import { computeAdminStats, disclosureSince, windowStart, type BookingRow, type EventRow, type EvidenceRow } from './adminStats.js';
 import {
+
     loadVisibility, maskIdentity, publicTitle, rankBasis, requiredFor, scanFields, serializeProvider, verificationDepth,
     type IdentityContext, type RegisterRow,
 } from "./anonymity.js";
@@ -134,8 +135,20 @@ function isPaused(p: { availability?: string | null } | null | undefined): boole
 }
 
 /** Ist der Anbieter matchbar (mindestens eine Zeile in der View)? Sichtbarkeit entscheidet die UND-Kette, nie partner_status. */
-async function matchableRows(providerKey: string): Promise<any[]> {
-    return (await supabaseApi.select('matchable_provider_services', { provider_key: providerKey }, { limit: 500 })) as any[];
+async function matchableRows(providerKey: string, testMode = false): Promise<any[]> {
+    const rows = (await supabaseApi.select('matchable_provider_services', { provider_key: providerKey }, { limit: 500 })) as any[];
+    if (rows.length || !testMode) return rows;
+    // Buchung im Testkonto (Entscheidung Aktamir 22.12.2026): Ein
+    // gekennzeichnetes Testkonto in einem Test-Build (MATCH_TEST_MODE=1) darf
+    // die fiktiven Profile, die es im Matching sieht, auch oeffnen und buchen.
+    // Die Test-View fuehrt nur Anbieter mit `is_test`; Gast und normales Konto
+    // kommen hier nie an (testMode ist dort false).
+    return (await supabaseApi.select('matchable_test_provider_services', { provider_key: providerKey }, { limit: 500 })) as any[];
+}
+
+/** Fiktives Testprofil? Dann nie eine echte Belastung (Testmodus der Buchung). */
+function isTestProvider(p: { is_test?: boolean | null } | null | undefined): boolean {
+    return p?.is_test === true;
 }
 
 const identityCtx = (p: any): IdentityContext => ({ providerName: p?.name ?? null, website: p?.website_url ?? null });
@@ -151,7 +164,7 @@ async function anonProviderViews(keys: string[]): Promise<Map<string, AnonProvid
     if (!unique.length) return out;
     const perKey = await Promise.all(unique.map(async (k) => {
         const p = ((await supabaseApi.select('providers', { provider_key: k }, { limit: 1 })) as any[])[0];
-        const areas = [...new Set((await matchableRows(k)).map((r: any) => r.area_code as string).filter(Boolean))].sort();
+        const areas = [...new Set((await matchableRows(k, isTestProvider(p))).map((r: any) => r.area_code as string).filter(Boolean))].sort();
         return { k, p, areas };
     }));
     const labels = await areaLabels([...new Set(perKey.flatMap((x) => x.areas))]);
@@ -262,6 +275,21 @@ function identityRejection(res: ServerResponse, correlationId: string, findings:
 import { complianceCheckAgent } from "@complihub/agent-core";
 import type { AgentId } from "@complihub/agent-core";
 
+// Bestaetigung an den Nutzer (Fachpruefung 23.12.2026). Adresse und Sprache
+// aus `users`, Zeitzone aus dem Header des Browsers. Nie fatal fuer die Route.
+async function mailBookingUser(p: { userId: string | null | undefined; kind: BookingUserMailKind; bookingId: string; providerKey: string; slotIso: string; fromIso?: string | null; timeZone?: unknown; correlationId?: string }): Promise<void> {
+    if (!p.userId) return;
+    const users = (await supabaseApi.select('users', { id: p.userId }, { limit: 1 })) as Array<{ email?: string | null; language?: string | null }>;
+    const provs = (await supabaseApi.select('providers', { provider_key: p.providerKey }, { limit: 1 })) as Array<{ name?: string | null; is_test?: boolean | null }>;
+    await sendBookingUserMail({
+        to: users[0]?.email || null, kind: p.kind, bookingId: p.bookingId, providerKey: p.providerKey,
+        providerName: provs[0]?.name ?? null, slotIso: p.slotIso, fromIso: p.fromIso ?? null,
+        locale: users[0]?.language ?? null, timeZone: typeof p.timeZone === 'string' ? p.timeZone : null,
+        isTest: !!provs[0]?.is_test, correlationId: p.correlationId,
+    });
+}
+
+
 orchestrator.registerExecutable({
     id: "compliance-check-agent" as AgentId,
     execute: async (context: TaskContext) => {
@@ -294,7 +322,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
     }
 
     res.setHeader('Access-Control-Allow-Methods', 'OPTIONS, GET, POST, PATCH, PUT, DELETE');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-correlation-id, Authorization, x-api-key');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-correlation-id, Authorization, x-api-key, x-client-timezone');
     // Ohne Expose bleibt der Antwort-Header fuer den Browser unsichtbar, sobald
     // UI und API auf verschiedenen Origins liegen (Staging).
     res.setHeader('Access-Control-Expose-Headers', 'x-correlation-id');
@@ -1165,7 +1193,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
         } else {
             try {
                 const p = await resolveRef(ref);
-                const view = p ? await matchableRows(p.provider_key) : [];
+                const view = p ? await matchableRows(p.provider_key, process.env.MATCH_TEST_MODE === '1' && authIsTestAccount) : [];
                 if (!p || !view.length) {
                     res.writeHead(404, { 'Content-Type': 'application/json' });
                     res.end(JSON.stringify({ errorCode: 'NOT_FOUND', message: 'Provider not found', correlationId }));
@@ -1182,7 +1210,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     if (!dup) {
                         await supabaseApi.insert('event_log', {
                             type: 'provider_detail_opened',
-                            payload: { providerKey, userId: authUserId, billable: true },
+                            payload: { providerKey, userId: authUserId, billable: !isTestProvider(p) },
                         });
                         charged = true;
                     }
@@ -1244,7 +1272,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         // 2026-10-01, TKT-PROV-06).
                         // Phase 6: Buchungspause (§24) und Abwesenheit nehmen den
                         // Knopf ebenso — dieselbe Regel wie in POST /scheduling.
-                        bookable_chargeable: view.some((r: any) => r.bookable_chargeable) && bookingOpen({ availability: p.availability, booking_paused_at: p.booking_paused_at }).open,
+                        bookable_chargeable: (isTestProvider(p) || view.some((r: any) => r.bookable_chargeable)) && bookingOpen({ availability: p.availability, booking_paused_at: p.booking_paused_at }).open,
                         rank_basis: rankBasis({
                             required, evidence: usable,
                             avg_response_hours: p.avg_response_hours, confirmation_rate: p.confirmation_rate,
@@ -1809,6 +1837,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             }
                             const provs = (await supabaseApi.select('providers', { provider_key: b.provider_key }, { limit: 1 })) as any[];
                             await sendBookingMail({ to: provs[0]?.contact_email ?? null, bookingId: String(row?.id), providerKey: b.provider_key, slotIso: start.toISOString(), locale: await providerLocale(supabaseApi, b.provider_key, provs[0]?.languages), correlationId });
+                            await mailBookingUser({ userId: b.user_id, kind: 'confirmed', bookingId: String(row?.id), providerKey: b.provider_key, slotIso: start.toISOString(), timeZone: req.headers['x-client-timezone'], correlationId });
                         })().catch(() => { /* im Mailer protokolliert */ });
                         res.writeHead(201, { 'Content-Type': 'application/json' });
                         res.end(JSON.stringify({ ok: true, id: row?.id, status: 'confirmed', slot_start: start.toISOString(), slot_end: end.toISOString(), rebooked_from: bookingId, correlationId }));
@@ -1852,6 +1881,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             locale: await providerLocale(supabaseApi, b.provider_key, provs[0]?.languages),
                             correlationId,
                         });
+                        await mailBookingUser({ userId: b.user_id, kind: 'rescheduled', bookingId, providerKey: b.provider_key, slotIso: start.toISOString(), fromIso: b.slot_start, timeZone: req.headers['x-client-timezone'], correlationId });
                     })().catch(() => { /* logged inside the mailer */ });
                     res.writeHead(200, { 'Content-Type': 'application/json' });
                     res.end(JSON.stringify({ ok: true, id: bookingId, status: b.status, slot_start: start.toISOString(), slot_end: end.toISOString(), correlationId }));
@@ -1935,6 +1965,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             locale: await providerLocale(supabaseApi, b.provider_key, provs[0]?.languages),
                             correlationId,
                         });
+                        await mailBookingUser({ userId: b.user_id, kind: 'cancelled', bookingId, providerKey: b.provider_key, slotIso: b.slot_start, timeZone: req.headers['x-client-timezone'], correlationId });
                     })().catch(() => { /* im Mailer protokolliert */ });
                 }
                 // Outcome "completed" feeds the quality score (spec §6): bump the
@@ -2019,13 +2050,14 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     if (d.request_id !== undefined && !requestKey) { fail(400, 'VALIDATION_ERROR', 'request_id must be 8–64 characters [A-Za-z0-9_-]'); return; }
 
                     const p = await resolveRef(ref);
-                    const view = p ? await matchableRows(p.provider_key) : [];
+                    const view = p ? await matchableRows(p.provider_key, process.env.MATCH_TEST_MODE === '1' && authIsTestAccount) : [];
                     if (!p || !view.length) { fail(404, 'NOT_FOUND', 'Provider not found'); return; }
                     // Buchbar heisst matchbar UND zahlungsbereit (Spec A §21.1). Das
                     // Gate sperrt die Buchung, nie das Matching (§14).
                     // B14: der Nutzer-Draht nennt den Zahlungszustand des Anbieters
                     // nicht — ein neutraler Code, dieselbe Lage wie bei einer Pause.
-                    if (!view.some((r: any) => r.bookable_chargeable)) {
+                    // Fiktive Testprofile brauchen keine Zahlungsbereitschaft: sie werden nie belastet.
+                    if (!isTestProvider(p) && !view.some((r: any) => r.bookable_chargeable)) {
                         fail(409, 'PROVIDER_NOT_BOOKABLE', 'This provider cannot take bookings at the moment'); return;
                     }
                     // Pausiert (C2): etwa aus einem alten Tab. Fuer den Nutzer dieselbe
@@ -2119,7 +2151,13 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     const now = new Date();
                     const cycleStart = cycleStartFor(sub, now);
                     const used = await getDiscountCounter(providerKey, cycleStart);
-                    const quote = quoteLeadFee(cfg, sub, opp.opp, used, now);
+                    const fullQuote = quoteLeadFee(cfg, sub, opp.opp, used, now);
+                    // Fiktives Testprofil: dieselbe Rechnung (Band, Betrag stehen im
+                    // Ledger), aber ohne Belastung und ohne Rabattzaehler. Das Ledger
+                    // fuehrt die Zeile mit payment_status 'n/a'; das Ereignis
+                    // `test_booking_not_charged` haelt den Betrag fest, der faellig waere.
+                    const testBooking = isTestProvider(p);
+                    const quote = testBooking ? { ...fullQuote, enabled: false } : fullQuote;
                     if (sub && !quote.planVersionExact) {
                         // B4: Konfigurationsluecke, kein Normalfall — der Rabatt der juengsten
                         // Version greift, aber jemand muss sehen, dass der Katalog die
@@ -2296,6 +2334,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         }
                     };
                     await audit('scheduling_confirmed', { bookingId: booking.id, providerKey, userId: authUserId, slotStart, ledgerId: charge.ledgerId });
+                    if (testBooking) await audit('test_booking_not_charged', { bookingId: booking.id, providerKey, ledgerId: charge.ledgerId, band: fullQuote.band, wouldChargeCents: fullQuote.enabled ? fullQuote.finalFeeCents : 0, currency: fullQuote.currency });
                     if (linkedRoot) {
                         await audit('booking_linked_to_lead', { bookingId: booking.id, providerKey, userId: authUserId, ledgerId: charge.ledgerId, rootBookingId: linkedRoot.id });
                         // Eine offene Frist ist damit erfuellt — ohne Guthaben.
@@ -2313,6 +2352,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                                 payload: { providerKey, slot: slotStart }, dedupeKey: `booking_created:${booking.id}:${m.user_id}` });
                         }
                         await sendBookingMail({ to: p.contact_email ?? null, bookingId: booking.id, providerKey, slotIso: slotStart, locale: await providerLocale(supabaseApi, providerKey, p.languages), correlationId });
+                        await mailBookingUser({ userId: authUserId, kind: 'confirmed', bookingId: booking.id, providerKey, slotIso: slotStart, timeZone: req.headers['x-client-timezone'], correlationId });
                     })().catch(() => { /* non-blocking */ });
 
                     res.writeHead(201, { 'Content-Type': 'application/json' });
@@ -3871,9 +3911,17 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         const area = String(sv.service_code).split('.')[0];
                         const perArea = detailsByKey.get(sv.provider_key) ?? {};
                         const fields = (perArea[area] ??= {});
-                        for (const spec of detailSpecsFor(area)) {
-                            const vals = Array.isArray(sv[spec.field]) ? (sv[spec.field] as unknown[]).filter((v): v is string => typeof v === 'string') : [];
+                        const valsOf = (field: string) => Array.isArray(sv[field]) ? (sv[field] as unknown[]).filter((v): v is string => typeof v === 'string') : [];
+                        for (const spec of detailSpecsFor(area).filter((sp) => !sp.codes)) {
+                            const vals = valsOf(spec.field);
                             if (vals.length) fields[spec.field] = [...new Set([...(fields[spec.field] ?? []), ...vals])];
+                        }
+                        // Je Leistung (Fachpruefung 22.12.2026): was der Anbieter
+                        // zu DIESER Leistung hinterlegt hat, getrennt gefuehrt.
+                        const own = (perArea[String(sv.service_code)] ??= {});
+                        for (const spec of detailSpecsFor(area, String(sv.service_code), true)) {
+                            const vals = valsOf(spec.field);
+                            if (vals.length) own[spec.field] = [...new Set([...(own[spec.field] ?? []), ...vals])];
                         }
                         detailsByKey.set(sv.provider_key, perArea);
                     }
@@ -3889,7 +3937,12 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     const detailsOpen = details.unchecked.length > 0 || details.not_listed.length > 0;
                     // Deckt der Anbieter den einzigen angefragten Kanal nicht ab,
                     // erfuellt er die Anfrage nicht: Option, kein Treffer.
-                    const confirmedMatch = isConfirmedMatch(fit) && !missesDecisiveDetail(details, DETAIL_SPECS);
+                    // Testmodus: passt ein entscheidendes Detail einer Leistung
+                    // nachweislich nicht, zaehlt GENAU diese Leistung nicht.
+                    const missed = missedDetailCodes(details, DETAIL_SPECS);
+                    const codeOfItem = (i: { area: string; card?: string; option?: string }) => serviceAsks.find((a) => a.area === i.area && a.card === i.card && a.option === i.option)?.code ?? '';
+                    const fitForMatch = missed.size ? { ...fit, items: fit.items.filter((i) => !(i.kind === 'service' && missed.has(codeOfItem(i)))) } : fit;
+                    const confirmedMatch = isConfirmedMatch(fitForMatch) && !missesDecisiveDetail(details, DETAIL_SPECS);
                     const countryMatch = country && (!fitMarkets.length || fit.markets_covered.includes(country)) ? 1 : 0;
                     const areas = approvedAreas.get(p.provider_key) ?? new Set<string>();
                     // Welche der ANGEFRAGTEN Bereiche dieser Anbieter freigegeben hat —

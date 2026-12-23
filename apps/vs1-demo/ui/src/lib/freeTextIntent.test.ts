@@ -420,3 +420,62 @@ describe('Fachpruefung 22.12.2026, Nachtest 78a20dc3', () => {
     expect(readFreeText('Wo speichern wir unsere Kundendaten am besten?').topics).not.toContain('data_transfer');
   });
 });
+
+describe('Fachpruefung 22.12.2026, Nachtest c3f06f26', () => {
+  it('G05 ES/TR: eindeutige Frachtwendungen belegen die Frachtart vor', () => {
+    for (const q of [
+      'Necesito transporte de mercancías y despacho de aduanas desde Estados Unidos hasta Francia. Necesito un agente de aduanas en Francia.',
+      'ABD’den Fransa’ya yük taşımacılığı ve gümrükleme için yardıma ihtiyacım var. Fransa’da bir gümrük müşaviri arıyorum.',
+      'Necesitamos transporte de carga de EE. UU. a Francia, despacho de aduanas y un representante aduanero en Francia.',
+    ]) {
+      const r = readFreeText(q);
+      expect(r.topicAnswers?.G04, q).toEqual(['freight']);
+      expect(r.topicAnswers?.G02_freight, q).toEqual(['@US>FR']);
+      expect(r.topicAnswers?.G02_parcel, q).toBeUndefined();
+      expect(r.topicAnswers?.GL_customs_representation, q).toEqual(['@FR']);
+    }
+  });
+
+  it('R03: Sicherheitsunterlagen plus ausdrueckliche Einfuhrzollanmeldung ergeben beide Bereiche', () => {
+    for (const q of [
+      'I’m bringing phone chargers into Germany. Who can check the safety paperwork before we sell them? I also need help filing the import customs declaration in Germany.',
+      'Ich importiere Handy-Ladegeräte nach Deutschland. Wer kann die Sicherheitsunterlagen vor dem Verkauf prüfen? Ich brauche auch Hilfe bei der Einfuhrzollanmeldung in Deutschland.',
+      'Voy a importar cargadores de teléfono a Alemania. ¿Quién puede revisar la documentación de seguridad del producto antes de que los vendamos? También necesito ayuda para presentar la declaración aduanera de importación en Alemania.',
+      'Almanya’ya telefon şarj aletleri ithal ediyoruz. Satmadan önce ürün güvenliği belgelerini kim kontrol edebilir? Almanya’da ithalat gümrük beyannamesi vermek için de yardıma ihtiyacım var.',
+    ]) {
+      const r = readFreeText(q);
+      expect(r.area, q).toBe('product-compliance');
+      expect(r.extraAreas, q).toEqual(['logistics-customs']);
+      expect(r.topics, q).toEqual(['product_safety_docs', 'customs_clearance']);
+      expect(wizardPrefill(r).categories, q).toEqual(['product-compliance', 'logistics-customs']);
+      expect(wizardPrefill(r).domainAnswers.G01, q).toEqual(['customs_clearance']);
+    }
+  });
+
+  it('R03: die blosse Einfuhr loest keinen Zollbedarf aus', () => {
+    for (const q of [
+      'I’m bringing phone chargers into Germany. Who can check the safety paperwork before we sell them?',
+      'Ich importiere Handy-Ladegeräte nach Deutschland. Wer kann die Sicherheitsunterlagen vor dem Verkauf prüfen?',
+      'Voy a importar cargadores de teléfono a Alemania. ¿Quién puede revisar la documentación de seguridad del producto antes de que los vendamos?',
+      'Almanya’ya telefon şarj aletleri ithal ediyoruz. Satmadan önce ürün güvenliği belgelerini kim kontrol edebilir?',
+    ]) {
+      const r = readFreeText(q);
+      expect(r.area, q).toBe('product-compliance');
+      expect(r.extraAreas, q).toBeUndefined();
+      expect(r.topics, q).toEqual(['product_safety_docs']);
+      expect(wizardPrefill(r).categories, q).toEqual(['product-compliance']);
+    }
+  });
+});
+
+describe('DAT04: Zielland der Uebermittlung (Fachpruefung 22.12.2026)', () => {
+  it.each([
+    'Wir möchten Kundendaten in den USA speichern. Wer kann uns dabei helfen?',
+    'We want to store customer data in the US. Who can help us?',
+  ])('"%s" belegt nur das Zielland vor, nie das Land der Unterstuetzung', (q) => {
+    const i = readFreeText(q);
+    expect(i.area).toBe('data-privacy');
+    expect(i.topicAnswers?.DX_transfer).toEqual(['@US']);
+    expect(i.topicAnswers?.D04).toBeUndefined();
+  });
+});

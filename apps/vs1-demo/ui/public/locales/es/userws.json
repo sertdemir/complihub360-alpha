@@ -713,5 +713,10 @@
     "remove": "Quitar",
     "removeFailed": "No ha funcionado. Inténtelo de nuevo.",
     "unavailable": "Este proveedor ya no está disponible en CompliHub360."
+  },
+  "loadFailed": {
+    "title": "No hemos podido cargar sus datos en este momento.",
+    "body": "Sus Risk Maps y citas guardadas no se han perdido. Vuelva a intentarlo en un momento.",
+    "retry": "Reintentar"
   }
 }

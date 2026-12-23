@@ -39,6 +39,11 @@ interface Props {
    * would flip through every card on the way.
    */
   openOnHover?: boolean;
+  /**
+   * Opens this item from outside (a hero link, a deep link) and counts as the
+   * user taking over: the self-run stops, exactly as after a click on a row.
+   */
+  pickId?: string | null;
 }
 
 // ─── Rail and dossier ────────────────────────────────────────────────────────
@@ -70,6 +75,7 @@ export function RailDossier({
   onPick,
   resetKey,
   openOnHover = false,
+  pickId = null,
 }: Props) {
   const reduced = useReducedMotion();
   const [ref, inView] = useInViewOnce<HTMLDivElement>('-120px');
@@ -85,6 +91,11 @@ export function RailDossier({
   useEffect(() => {
     setSelectedId(null);
   }, [resetKey]);
+  useEffect(() => {
+    if (!pickId) return;
+    setSelectedId(pickId);
+    setPicked(true);
+  }, [pickId]);
 
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [panelH, setPanelH] = useState<number | null>(null);

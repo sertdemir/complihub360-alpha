@@ -1,5 +1,6 @@
 import { describe, expect, it, test } from 'vitest';
-import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch, detailCheck, missesDecisiveDetail } from '../serviceMatch';
+import { requestedServices, providerFit, relevanceOf, OPTION_TO_CODE, SERVICE_CARD, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch, detailCheck, missesDecisiveDetail, missedDetailCodes } from '../serviceMatch';
+import { DETAIL_SPECS } from '../serviceDetails';
 import { SERVICE_KEYWORDS } from '../serviceCatalog';
 
 const row = (country: string, code: string) => ({ provider_key: 'p', country_code: country, service_code: code, area_code: code.split('.')[0] });
@@ -554,8 +555,10 @@ describe('isolierter Testmodus: vorbereitete Zuordnungen (Fachpruefung, 12.12.20
     it('Umsatzsteuer: nur anstehende Erklaerungen; verspaetete und Korrekturen bleiben ungeprueft', () => {
         const asks = requestedServices(['tax-vat'], { T01: ['returns_and_ongoing_support'], T03: ['vat_gst'], T05: ['upcoming_returns', 'overdue_returns', 'correcting_past_returns'] }, PREP);
         expect(asks.map((a) => a.code)).toEqual(['tax-vat.returns', null, null]);
-        // Andere Steuerart: gar keine Umsatzsteuer-Zuordnung.
-        expect(requestedServices(['tax-vat'], { T01: ['returns_and_ongoing_support'], T03: ['sales_tax'], T05: ['upcoming_returns'] }, PREP).map((a) => a.code)).toEqual([null]);
+        // Sales Tax: keine Umsatzsteuer-Zuordnung, sondern die eigene Leistung
+        // (TAX05, freigegeben im Testmodus am 22.12.2026).
+        expect(requestedServices(['tax-vat'], { T01: ['returns_and_ongoing_support'], T03: ['sales_tax'], T05: ['upcoming_returns'] }, PREP).map((a) => a.code)).toEqual(['tax-vat.sales-tax']);
+        expect(requestedServices(['tax-vat'], { T01: ['returns_and_ongoing_support'], T03: ['payroll_taxes'], T05: ['upcoming_returns'] }, PREP).map((a) => a.code)).toEqual([null]);
     });
 
     it('Datenschutz: ein Hinweis ist kein Auftragsverarbeitungsvertrag; Dokument, Handlung und Personengruppe bleiben ungeprueft', () => {
@@ -596,5 +599,105 @@ describe('isolierter Testmodus: vorbereitete Zuordnungen (Fachpruefung, 12.12.20
     it('Umwelt: "Anderes" und "Nicht sicher" loesen keinen der drei Codes aus', () => {
         const asks = requestedServices(['environment'], { H03: ['registrations_or_notifications', 'safety_data_sheets_hazard_labels'], HX_topic: ['reach', 'other', 'not_sure'] }, PREP);
         expect(asks.map((a) => [a.option, a.code])).toEqual([['reach', 'environment.reach'], ['other', null], ['safety_data_sheets_hazard_labels', null]]);
+    });
+});
+
+// ─── Freigabe der Fachpruefung 22.12.2026 (nur Testmodus) ───────────────────
+describe('Zuordnungen TAX05, EPR02–05, COR04, PRD03–05, DAT04 (Fachpruefung 22.12.2026)', () => {
+    const P = { prepared: true };
+    const specs = DETAIL_SPECS as any;
+    const codes = (areas: string[], a: Record<string, string[]>, o = P) => requestedServices(areas, a, o).map((x) => x.code);
+
+    it('ausserhalb des Testmodus bleibt alles ohne Code', () => {
+        expect(codes(['tax-vat'], { T01: ['tax_registration'], T03: ['sales_tax'] }, {})).toEqual([null]);
+        expect(codes(['product-compliance'], { R01: ['testing_certification_and_approvals'] }, {})).toEqual([null]);
+        expect(uncheckedAttributes(['tax-vat'], { T01: ['tax_registration'], T03: ['sales_tax'] }, {})).toEqual([]);
+    });
+
+    it('TAX05: Sales Tax ist eine Leistung; Registrierung und Meldungen stehen einzeln als Angabe', () => {
+        const a = { T01: ['tax_registration', 'returns_and_ongoing_support'], T03: ['sales_tax'], T05: ['upcoming_returns'] };
+        expect(codes(['tax-vat'], a)).toEqual(['tax-vat.sales-tax']);
+        expect(uncheckedAttributes(['tax-vat'], a, P)).toEqual([{ area: 'tax-vat', card: 'TXA', options: ['registration', 'returns'], code: 'tax-vat.sales-tax' }]);
+        // USt und Sales Tax zugleich: zwei Leistungen.
+        expect(codes(['tax-vat'], { T01: ['tax_registration'], T03: ['vat_gst', 'sales_tax'] })).toEqual(['tax-vat.registrations', 'tax-vat.sales-tax']);
+    });
+
+    it('TAX05: nur Registrierung bestaetigt ist ein Teil; ohne Angabe nicht geprueft; nur Schwellen ist keine Sales-Tax-Leistung', () => {
+        const attrs = uncheckedAttributes(['tax-vat'], { T01: ['tax_registration', 'returns_and_ongoing_support'], T03: ['sales_tax'], T05: ['upcoming_returns'] }, P);
+        const part = detailCheck(attrs, specs, { 'tax-vat.sales-tax': { actions: ['registration'] } });
+        expect(part.listed[0].options).toEqual(['registration']);
+        expect(part.not_listed[0].options).toEqual(['returns']);
+        expect(missedDetailCodes(part, specs).size).toBe(0);
+        // Angaben zu einer ANDEREN Leistung zaehlen nicht.
+        const other = detailCheck(attrs, specs, { 'tax-vat': { actions: ['registration', 'returns'] }, 'tax-vat.threshold-monitoring': { actions: ['registration', 'returns'] } });
+        expect(other.unchecked).toHaveLength(1);
+        // Keine der angefragten Handlungen hinterlegt: diese Leistung passt nicht.
+        const none = detailCheck(uncheckedAttributes(['tax-vat'], { T01: ['tax_registration'], T03: ['sales_tax'] }, P), specs, { 'tax-vat.sales-tax': { actions: ['returns'] } });
+        expect([...missedDetailCodes(none, specs)]).toEqual(['tax-vat.sales-tax']);
+        expect(missesDecisiveDetail(none, specs)).toBe(false);
+    });
+
+    it('EPR: Meldungen und Anforderungen je Produktbereich; eigener Code fuer die deutsche Systembeteiligung', () => {
+        const a = { E06: ['reporting_and_fees', 'check_requirements'], E09: ['upcoming_reporting', 'quote_packaging_system_participation_de', 'overdue_reporting'], EX_report_scope: ['batteries'], EX_check_scope: ['packaging'] };
+        const asks = requestedServices(['product-packaging'], a, P);
+        expect(asks.map((x) => x.code)).toEqual(['product-packaging.reporting', 'product-packaging.system-participation-de', 'product-packaging.requirements-check']);
+        expect(asks.find((x) => x.code === 'product-packaging.system-participation-de')?.countries).toEqual(['DE']);
+        const attrs = uncheckedAttributes(['product-packaging'], a, P);
+        expect(attrs).toEqual([
+            { area: 'product-packaging', card: 'EX_report_scope', options: ['batteries'], code: 'product-packaging.reporting' },
+            { area: 'product-packaging', card: 'EX_check_scope', options: ['packaging'], code: 'product-packaging.requirements-check' },
+        ]);
+        // Verpackung bei den Meldungen bestaetigt keine Batterien; die Angabe
+        // zur Pruefung zaehlt nur fuer die Pruefung.
+        const d = detailCheck(attrs, specs, { 'product-packaging.reporting': { product_groups: ['packaging'] }, 'product-packaging.requirements-check': { product_groups: ['packaging'] } });
+        expect([...missedDetailCodes(d, specs)]).toEqual(['product-packaging.reporting']);
+        expect(d.listed).toEqual([{ area: 'product-packaging', card: 'EX_check_scope', options: ['packaging'], code: 'product-packaging.requirements-check' }]);
+    });
+
+    it('COR04: laufende Meldungen mit Art der Leistung; Gruendung bestaetigt sie nicht', () => {
+        const a = { C01: ['company_filings_and_ongoing_support'], C10: ['ongoing_filings'], C11: ['change_provider_take_over_filings'] };
+        expect(codes(['corporate-structure'], a)).toEqual(['corporate-structure.annual-filings']);
+        expect(codes(['corporate-structure'], a, {})).toEqual([null]);
+        expect(uncheckedAttributes(['corporate-structure'], a, P)).toEqual([{ area: 'corporate-structure', card: 'C11', options: ['change_provider_take_over_filings'], code: 'corporate-structure.annual-filings' }]);
+    });
+
+    it('PRD: Vertretung, Pruefung und Unterlagen getrennt; Produktgruppe je Leistung', () => {
+        const a = { R01: ['testing_certification_and_approvals', 'product_registrations_and_compliance_documents'], R02: ['cosmetics_or_personal_care'], R06: ['arrange_or_carry_out_testing'], R07: ['create_compliance_documents', 'new_product_registrations'] };
+        expect(codes(['product-compliance'], a)).toEqual(['product-compliance.testing', null, 'product-compliance.documentation']);
+        const attrs = uncheckedAttributes(['product-compliance'], a, P);
+        expect(attrs.filter((x) => x.card === 'R02').map((x) => x.code)).toEqual(['product-compliance.testing', 'product-compliance.documentation']);
+        expect(attrs.find((x) => x.card === 'R07')?.options).toEqual(['create_compliance_documents']);
+        // Pruefung von Elektronik bestaetigt keine Kosmetikunterlagen.
+        const d = detailCheck(attrs, specs, {
+            'product-compliance.testing': { product_groups: ['electrical_or_electronic_products'], actions: ['arrange_or_carry_out_testing'] },
+            'product-compliance.documentation': { product_groups: ['cosmetics_or_personal_care'], actions: ['create_compliance_documents'] },
+        });
+        expect([...missedDetailCodes(d, specs)]).toEqual(['product-compliance.testing']);
+        // Nur Registrierungen genannt: keine Unterlagen-Leistung.
+        expect(codes(['product-compliance'], { R01: ['product_registrations_and_compliance_documents'], R07: ['new_product_registrations'] })).toEqual([null]);
+        expect(codes(['product-compliance'], { R01: ['responsible_person_local_representative'] })).toEqual(['product-compliance.responsible-person']);
+    });
+
+    it('DAT04: Uebermittlung mit eigenem Zielland; fehlende Bestaetigung bleibt Teiltreffer', () => {
+        const a = { D01: ['privacy_review_and_advice'], D12: ['using_data_across_countries'], D04: ['@DE'], DX_transfer: ['@US', 'not_sure'] };
+        const asks = requestedServices(['data-privacy'], a, P);
+        expect(asks.map((x) => x.code)).toEqual(['data-privacy.transfers']);
+        // Das Zielland ist nie das Land der Unterstuetzung.
+        expect(namedCountries(['data-privacy'], a)).toEqual({ 'data-privacy': ['DE'] });
+        const attrs = uncheckedAttributes(['data-privacy'], a, P);
+        expect(attrs).toEqual([{ area: 'data-privacy', card: 'DX_transfer', options: ['@US'], code: 'data-privacy.transfers' }]);
+        const d = detailCheck(attrs, specs, { 'data-privacy.transfers': { subtopics: ['@UK'] } });
+        expect(d.not_listed).toHaveLength(1);
+        expect(missedDetailCodes(d, specs).size).toBe(0);
+        const ok = detailCheck(attrs, specs, { 'data-privacy.transfers': { subtopics: ['@US'] } });
+        expect(ok.listed).toHaveLength(1);
+    });
+
+    it('Stoff- und Personengruppen: nicht bestaetigt heisst Teiltreffer, nie "passt nicht"', () => {
+        const env = detailCheck([{ area: 'environment', card: 'H01', options: ['formulated_products'] }], specs, { environment: { product_groups: ['chemicals_or_raw_materials'] } });
+        expect(env.not_listed).toHaveLength(1);
+        expect(missesDecisiveDetail(env, specs)).toBe(false);
+        const dp = detailCheck([{ area: 'data-privacy', card: 'D02', options: ['employees_or_job_applicants'] }], specs, { 'data-privacy': { people_groups: ['website_or_app_users'] } });
+        expect(missesDecisiveDetail(dp, specs)).toBe(false);
     });
 });
