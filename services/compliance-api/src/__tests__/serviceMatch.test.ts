@@ -640,7 +640,7 @@ describe('Zuordnungen TAX05, EPR02–05, COR04, PRD03–05, DAT04 (Fachpruefung 
     it('EPR: Meldungen und Anforderungen je Produktbereich; eigener Code fuer die deutsche Systembeteiligung', () => {
         const a = { E06: ['reporting_and_fees', 'check_requirements'], E09: ['upcoming_reporting', 'quote_packaging_system_participation_de', 'overdue_reporting'], EX_report_scope: ['batteries'], EX_check_scope: ['packaging'] };
         const asks = requestedServices(['product-packaging'], a, P);
-        expect(asks.map((x) => x.code)).toEqual(['product-packaging.reporting', 'product-packaging.system-participation-de', null, 'product-packaging.requirements-check']);
+        expect(asks.map((x) => x.code)).toEqual(['product-packaging.reporting', 'product-packaging.system-participation-de', 'product-packaging.requirements-check']);
         expect(asks.find((x) => x.code === 'product-packaging.system-participation-de')?.countries).toEqual(['DE']);
         const attrs = uncheckedAttributes(['product-packaging'], a, P);
         expect(attrs).toEqual([

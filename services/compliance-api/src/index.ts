@@ -18,7 +18,7 @@ import { supabaseApi } from "./supabase.js";
 import { checkSupabaseJwt } from "./supabaseJwt.js";
 import { schemaStatus, startSchemaCheck } from "./schemaCheck.js";
 import { dependencyReport, startDependencyMonitor } from "./dependencyCheck.js";
-import { sendEmailChangeMail, sendRescheduleMail, sendCancellationMail, sendBookingMail } from "./mailer.js";
+import { sendEmailChangeMail, sendRescheduleMail, sendCancellationMail, sendBookingMail, sendBookingUserMail, type BookingUserMailKind } from "./mailer.js";
 import { handleAssistantChat, handleAssistantCheckout, handleAssistantVerify } from "./assistant.js";
 import { handleDomain } from "./domain.js";
 import { handleAuthAdopt } from "./adoption.js";
@@ -59,6 +59,7 @@ import { redactText } from "@complihub360/redaction";
 import { revealAfterAudit } from './disclosure.js';
 import { computeAdminStats, disclosureSince, windowStart, type BookingRow, type EventRow, type EvidenceRow } from './adminStats.js';
 import {
+
     loadVisibility, maskIdentity, publicTitle, rankBasis, requiredFor, scanFields, serializeProvider, verificationDepth,
     type IdentityContext, type RegisterRow,
 } from "./anonymity.js";
@@ -274,6 +275,21 @@ function identityRejection(res: ServerResponse, correlationId: string, findings:
 import { complianceCheckAgent } from "@complihub/agent-core";
 import type { AgentId } from "@complihub/agent-core";
 
+// Bestaetigung an den Nutzer (Fachpruefung 23.12.2026). Adresse und Sprache
+// aus `users`, Zeitzone aus dem Header des Browsers. Nie fatal fuer die Route.
+async function mailBookingUser(p: { userId: string | null | undefined; kind: BookingUserMailKind; bookingId: string; providerKey: string; slotIso: string; fromIso?: string | null; timeZone?: unknown; correlationId?: string }): Promise<void> {
+    if (!p.userId) return;
+    const users = (await supabaseApi.select('users', { id: p.userId }, { limit: 1 })) as Array<{ email?: string | null; language?: string | null }>;
+    const provs = (await supabaseApi.select('providers', { provider_key: p.providerKey }, { limit: 1 })) as Array<{ name?: string | null; is_test?: boolean | null }>;
+    await sendBookingUserMail({
+        to: users[0]?.email || null, kind: p.kind, bookingId: p.bookingId, providerKey: p.providerKey,
+        providerName: provs[0]?.name ?? null, slotIso: p.slotIso, fromIso: p.fromIso ?? null,
+        locale: users[0]?.language ?? null, timeZone: typeof p.timeZone === 'string' ? p.timeZone : null,
+        isTest: !!provs[0]?.is_test, correlationId: p.correlationId,
+    });
+}
+
+
 orchestrator.registerExecutable({
     id: "compliance-check-agent" as AgentId,
     execute: async (context: TaskContext) => {
@@ -306,7 +322,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
     }
 
     res.setHeader('Access-Control-Allow-Methods', 'OPTIONS, GET, POST, PATCH, PUT, DELETE');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-correlation-id, Authorization, x-api-key');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-correlation-id, Authorization, x-api-key, x-client-timezone');
     // Ohne Expose bleibt der Antwort-Header fuer den Browser unsichtbar, sobald
     // UI und API auf verschiedenen Origins liegen (Staging).
     res.setHeader('Access-Control-Expose-Headers', 'x-correlation-id');
@@ -1821,6 +1837,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             }
                             const provs = (await supabaseApi.select('providers', { provider_key: b.provider_key }, { limit: 1 })) as any[];
                             await sendBookingMail({ to: provs[0]?.contact_email ?? null, bookingId: String(row?.id), providerKey: b.provider_key, slotIso: start.toISOString(), locale: await providerLocale(supabaseApi, b.provider_key, provs[0]?.languages), correlationId });
+                            await mailBookingUser({ userId: b.user_id, kind: 'confirmed', bookingId: String(row?.id), providerKey: b.provider_key, slotIso: start.toISOString(), timeZone: req.headers['x-client-timezone'], correlationId });
                         })().catch(() => { /* im Mailer protokolliert */ });
                         res.writeHead(201, { 'Content-Type': 'application/json' });
                         res.end(JSON.stringify({ ok: true, id: row?.id, status: 'confirmed', slot_start: start.toISOString(), slot_end: end.toISOString(), rebooked_from: bookingId, correlationId }));
@@ -1864,6 +1881,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             locale: await providerLocale(supabaseApi, b.provider_key, provs[0]?.languages),
                             correlationId,
                         });
+                        await mailBookingUser({ userId: b.user_id, kind: 'rescheduled', bookingId, providerKey: b.provider_key, slotIso: start.toISOString(), fromIso: b.slot_start, timeZone: req.headers['x-client-timezone'], correlationId });
                     })().catch(() => { /* logged inside the mailer */ });
                     res.writeHead(200, { 'Content-Type': 'application/json' });
                     res.end(JSON.stringify({ ok: true, id: bookingId, status: b.status, slot_start: start.toISOString(), slot_end: end.toISOString(), correlationId }));
@@ -1947,6 +1965,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             locale: await providerLocale(supabaseApi, b.provider_key, provs[0]?.languages),
                             correlationId,
                         });
+                        await mailBookingUser({ userId: b.user_id, kind: 'cancelled', bookingId, providerKey: b.provider_key, slotIso: b.slot_start, timeZone: req.headers['x-client-timezone'], correlationId });
                     })().catch(() => { /* im Mailer protokolliert */ });
                 }
                 // Outcome "completed" feeds the quality score (spec §6): bump the
@@ -2333,6 +2352,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                                 payload: { providerKey, slot: slotStart }, dedupeKey: `booking_created:${booking.id}:${m.user_id}` });
                         }
                         await sendBookingMail({ to: p.contact_email ?? null, bookingId: booking.id, providerKey, slotIso: slotStart, locale: await providerLocale(supabaseApi, providerKey, p.languages), correlationId });
+                        await mailBookingUser({ userId: authUserId, kind: 'confirmed', bookingId: booking.id, providerKey, slotIso: slotStart, timeZone: req.headers['x-client-timezone'], correlationId });
                     })().catch(() => { /* non-blocking */ });
 
                     res.writeHead(201, { 'Content-Type': 'application/json' });

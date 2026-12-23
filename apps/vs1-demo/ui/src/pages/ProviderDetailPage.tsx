@@ -519,13 +519,13 @@ function Dossier({ p, ctx, covered }: { p: ProviderDetail; ctx: ProviderContext 
                 </div>
               ))}
             </div>
-          ) : p.specializations.length > 0 ? (
+          ) : (p.specializations ?? []).length > 0 ? (
             // Kein gepflegtes Dossier, aber die Fachgebiete stehen in der
             // Anmeldung — die zeigen wir, ohne eine Leistungsbeschreibung
             // dazuzuerfinden.
             <>
               <div className="mt-3 flex flex-wrap gap-2">
-                {p.specializations.map((s) => (
+                {(p.specializations ?? []).map((s) => (
                   <Badge key={s} shape="pill" tone="neutral" appearance="outline" size="lg">{s}</Badge>
                 ))}
               </div>
@@ -598,7 +598,7 @@ function Dossier({ p, ctx, covered }: { p: ProviderDetail; ctx: ProviderContext 
             </>
           )}
           <p className="mt-3.5 text-body-xs text-fg">
-            <strong>{t('detail.languages')}</strong> {p.languages.join(' · ') || '—'}
+            <strong>{t('detail.languages')}</strong> {(p.languages ?? []).join(' · ') || '—'}
           </p>
           {p.work_mode && (
             <p className="mt-1 text-body-xs text-fg"><strong>{t('detail.workMode')}</strong> {p.work_mode}</p>

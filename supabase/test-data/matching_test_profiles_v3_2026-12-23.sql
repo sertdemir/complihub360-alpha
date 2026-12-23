@@ -91,3 +91,9 @@ FROM public.provider_services s JOIN (VALUES
 ) AS v(provider_key, code, country) ON s.provider_key = v.provider_key AND s.service_code = v.code;
 
 COMMIT;
+
+-- Fachpruefung 23.12.2026: Das Profil "Hinweise Beschaeftigte" bestaetigt auch
+-- die Dokumentart, sonst bleibt die positive Kontrolle ein Teiltreffer.
+UPDATE public.provider_services
+   SET document_types = ARRAY['staff_or_recruitment_privacy_notice']::text[]
+ WHERE provider_key = 'test-fiktiv-v3-dat-notices-staff' AND service_code = 'data-privacy.notices';

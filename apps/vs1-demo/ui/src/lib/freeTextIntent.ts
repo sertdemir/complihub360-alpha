@@ -54,7 +54,8 @@ export interface FreeTextIntent {
   extraAreas?: DomainSlug[];
 }
 
-export type CountryRole = 'origin' | 'destination';
+/** data_destination: Ziel- bzw. Zugriffsland einer Datenuebermittlung (D04/DAT04) — nie das Land der Unterstuetzung. */
+export type CountryRole = 'origin' | 'destination' | 'data_destination';
 
 /** Was gespeichert wird: die Frage im Wortlaut und das Verstandene. Die
  *  Antwort wird daraus in der Sprache der Ansicht neu gesetzt — dieselben
@@ -216,6 +217,9 @@ const GOODS_PLACE_WORDS = ['warehouse', 'goods', 'lager', 'ware', 'almacén', 'a
 // Zollabfertigung auch ohne das Wort "Zoll": Einfuhrpapiere sind Abfertigung.
 const CUSTOMS_DOC_WORDS = ['import document', 'import paper', 'import declaration', 'einfuhrpapier', 'einfuhrdokument', 'einfuhranmeldung', 'importpapier',
   'documentos de importación', 'documentos de importacion', 'documentación de importación', 'declaración de importación', 'ithalat belge', 'ithalat evrak', 'ithalat beyan'];
+// Ausdrueckliche Zollanmeldung (nicht nur Abfertigung allgemein), Fachpruefung 23.12.2026.
+const CUSTOMS_DECLARATION_WORDS = ['customs declaration', 'declaration', 'declare', 'zollanmeldung', 'anmeldung', 'declaración', 'declaracion', 'beyanname', 'gümrük beyan'];
+const IMPORT_DIRECTION_WORDS = ['import', 'einfuhr', 'importación', 'importacion', 'ithalat'];
 // Deutsche Zusammensetzungen fuer Abfertigung und Vertretung (G05 DE).
 const CUSTOMS_COMPOUNDS = ['zollabfertigung', 'zollabwicklung', 'zollanmeldung', 'einfuhrzollanmeld', 'ausfuhrzollanmeld', 'importzollanmeld', 'exportzollanmeld', 'zollerklärung', 'zollerklaerung', 'zolldeklaration', 'zollvertret', 'zollagent', 'zollformalität'];
 // Zollvertretung ausdruecklich genannt (nicht abgeleitet aus Fracht oder Ziel).
@@ -340,8 +344,27 @@ export function readFreeText(query: string): FreeTextIntent {
   // nie der Aufenthaltsort der Personen. Die Frage stellt nur der Testmodus;
   // sonst faellt die Vorbelegung beim Speichern weg.
   if (shown.includes('data_transfer') && countries.length) topicAnswers.DX_transfer = countries.map((c) => `@${wizardCode(c)}`);
-  const countryRoles = rolesOf(cq, countries);
+  // Wizard-Uebergang (Fachpruefung 23.12.2026): die erkannte Leistung wird
+  // vorbelegt statt nur der Bereich. Vorbelegung bleibt aenderbar.
+  const add = (card: string, values: string[]) => { topicAnswers[card] = [...new Set([...(topicAnswers[card] ?? []), ...values])]; };
+  // D04: Datenuebermittlung -> Pruefung und Beratung, Nutzung ueber Laender.
+  if (shown.includes('data_transfer')) { add('D01', ['privacy_review_and_advice']); add('D12', ['using_data_across_countries']); }
+  // R03: Sicherheitsunterlagen sind Produktregistrierungen und Konformitaetsunterlagen.
+  if (shown.includes('product_safety_docs')) add('R01', ['product_registrations_and_compliance_documents']);
+  // R03: ausdrueckliche Einfuhranmeldung -> Zollanmeldung, Richtung Einfuhr.
+  if (topicAnswers.G01?.includes('customs_clearance') && hits(q, [...CUSTOMS_DECLARATION_WORDS, ...CUSTOMS_DOC_WORDS])) {
+    add('GX_clearance', ['customs_declarations']);
+    if (hits(q, IMPORT_DIRECTION_WORDS)) add('GX_declaration_direction', ['import']);
+  }
+  let countryRoles = rolesOf(cq, countries);
   logisticsRoles(q, cq, countries, countryRoles, topicAnswers);
+  // D04 (Fachpruefung 23.12.2026): Bei einer Datenuebermittlung ist das
+  // genannte Land das Ziel der Daten. Die Antwort darf es nicht als Land
+  // lesen, "in dem fuer das Unternehmen etwas gilt".
+  if (shown.includes('data_transfer') && countries.length) {
+    countryRoles = { ...(countryRoles ?? {}) };
+    for (const c of countries) if (!countryRoles[c]) countryRoles[c] = 'data_destination';
+  }
   return { area, countries, service, context, topics: shown, topicAnswers, ...(countryRoles ? { countryRoles } : {}), ...(!service && extraAreas.length ? { extraAreas } : {}) };
 }
 
@@ -479,6 +502,9 @@ export function linkedAreas(query: string, intent: FreeTextIntent): DomainSlug[]
 /** Themen, die tatsaechlich etwas im Wizard vorbelegt haben. */
 export function suggestedTopics(intent: FreeTextIntent): FreeTextTopic[] {
   return (intent.topics ?? []).filter((key) => {
+    // Vorbelegungen ausserhalb der Themen-Tabelle (Wizard-Uebergang 23.12.2026).
+    if (key === 'data_transfer') return !!intent.topicAnswers?.D01?.includes('privacy_review_and_advice');
+    if (key === 'product_safety_docs') return !!intent.topicAnswers?.R01?.includes('product_registrations_and_compliance_documents');
     const answers = TOPICS.find((t) => t.key === key)?.answers;
     return !!answers && Object.entries(answers).every(([card, values]) => values.every((v) => intent.topicAnswers?.[card]?.includes(v)));
   });
