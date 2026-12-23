@@ -89,7 +89,13 @@ const ResetPasswordPage = lazy(() => import("./pages/auth/ResetPasswordPage").th
 import { AuthGuard } from "./components/auth/AuthGuard";
 import { ResultsBetaGate } from "./components/auth/ResultsBetaGate";
 import { AnimatedWizard } from "./components/home/AnimatedWizard";
-import { domainStepsFor } from "./components/home/wizardDomainCards";
+import { domainStepsFor, enableTestCards } from "./components/home/wizardDomainCards";
+import { useAuthStore as useAuthStoreForTestCards } from "./store/useAuthStore";
+import { RULE_PREVIEW_BUILD, isTestAccount } from "./lib/rulePreview";
+
+// Testfragen im Wizard (Fachpruefung 22.12.2026): nur in einem Test-Build und
+// nur fuer ein gekennzeichnetes Testkonto — dieselbe Grenze wie das Matching.
+enableTestCards(() => RULE_PREVIEW_BUILD && isTestAccount(useAuthStoreForTestCards.getState().user));
 import { profileFromFreeText, type FreeTextRecord } from "./lib/freeTextIntent";
 import { useAccountLanguage } from "./lib/accountLanguage";
 import { WizardDrawerProvider } from "./components/user/WizardDrawer";

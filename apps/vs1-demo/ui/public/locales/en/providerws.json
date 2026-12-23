@@ -1062,7 +1062,17 @@
         "document_actions": "Activities per contract type"
       },
       "pairsSub": "A request for a specific contract type and activity is matched only against the combinations you select here.",
-      "pairsHint": "Select a contract type under “Document types” to list the activities you cover for it."
+      "pairsHint": "Select a contract type under “Document types” to list the activities you cover for it.",
+      "fieldFor": {
+        "H01": "Substance groups",
+        "DX_transfer": "Countries for data transfers or access",
+        "TXA": "Sales tax services",
+        "EX_report_scope": "Product areas",
+        "C11": "Type of filing support",
+        "R06": "Activities for testing",
+        "R07": "Activities for compliance documents",
+        "R09": "Activities for local representation"
+      }
     }
   },
   "verification": {

@@ -588,7 +588,7 @@ async function createService(req: IncomingMessage, res: ServerResponse, correlat
     }
     const patch = servicePatchFrom(d);
     {
-        const details = detailPatchFrom(areaCodeOf(code), d);
+        const details = detailPatchFrom(code, d);
         if (rejectDetails(res, correlationId, details.rejected)) return;
         Object.assign(patch, details.patch);
     }
@@ -623,7 +623,7 @@ async function patchService(req: IncomingMessage, res: ServerResponse, correlati
     }
     const patch = servicePatchFrom(d);
     {
-        const details = detailPatchFrom(areaCodeOf(s.service_code), d);
+        const details = detailPatchFrom(s.service_code, d);
         if (rejectDetails(res, correlationId, details.rejected)) return;
         Object.assign(patch, details.patch);
     }

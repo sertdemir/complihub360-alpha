@@ -1062,7 +1062,17 @@
         "document_actions": "Tätigkeiten je Vertragsart"
       },
       "pairsSub": "Eine Anfrage zu einer bestimmten Vertragsart und Tätigkeit wird nur mit den Kombinationen abgeglichen, die Sie hier auswählen.",
-      "pairsHint": "Wählen Sie unter „Dokumentarten“ eine Vertragsart, um die Tätigkeiten anzugeben, die Sie dafür übernehmen."
+      "pairsHint": "Wählen Sie unter „Dokumentarten“ eine Vertragsart, um die Tätigkeiten anzugeben, die Sie dafür übernehmen.",
+      "fieldFor": {
+        "H01": "Stoffgruppen",
+        "DX_transfer": "Länder für Datenübermittlung oder Zugriff",
+        "TXA": "Leistungen zur Sales Tax",
+        "EX_report_scope": "Produktbereiche",
+        "C11": "Art der Unterstützung bei Meldungen",
+        "R06": "Tätigkeiten bei Prüfungen",
+        "R07": "Tätigkeiten bei Produktunterlagen",
+        "R09": "Tätigkeiten bei der lokalen Vertretung"
+      }
     }
   },
   "verification": {

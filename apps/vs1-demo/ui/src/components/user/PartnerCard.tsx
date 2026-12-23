@@ -282,8 +282,8 @@ export function coverageLine(basis: AnonProvider['match_basis'] | null | undefin
   // Bestaetigt ist die Basisleistung, solange ein angefragtes Detail offen
   // ist — und das offene Detail steht direkt beim Zaehler (Befund der
   // Fachpruefung, 14.12.2026).
-  const notListed = (basis.details_not_listed ?? []).flatMap((u) => u.options.map((o) => detailLabel(t, u, o)));
-  const unchecked = (basis.unchecked ?? []).flatMap((u) => u.options.map((o) => detailLabel(t, u, o)));
+  const notListed = [...new Set((basis.details_not_listed ?? []).flatMap((u) => u.options.map((o) => detailLabel(t, u, o))))];
+  const unchecked = [...new Set((basis.unchecked ?? []).flatMap((u) => u.options.map((o) => detailLabel(t, u, o))))];
   const base = n > 0 && (notListed.length > 0 || unchecked.length > 0);
   const line = t(`results:matchBasis.${base ? key.replace('confirmedCount', 'baseCount') : key}`, { n, total });
   return [
@@ -439,7 +439,7 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
         <div className="rounded-md bg-surface-tertiary px-2.5 py-2" data-testid="match-details-listed">
           <p className="font-semibold text-fg-secondary">{t('matchBasis.detailsListedTitle')}</p>
           <p className="mt-0.5 text-fg-secondary">
-            {basis.details_listed!.flatMap((u) => u.options.map((o) => detailLabel(t, u, o))).join(' · ')}
+            {[...new Set(basis.details_listed!.flatMap((u) => u.options.map((o) => detailLabel(t, u, o))))].join(' · ')}
           </p>
         </div>
       )}
@@ -447,7 +447,7 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
         <div className="rounded-md bg-surface-tertiary px-2.5 py-2" data-testid="match-details-not-listed">
           <p className="font-semibold text-fg-secondary">{t('matchBasis.detailsNotListedTitle')}</p>
           <p className="mt-0.5 text-fg-secondary">
-            {basis.details_not_listed!.flatMap((u) => u.options.map((o) => detailLabel(t, u, o))).join(' · ')}
+            {[...new Set(basis.details_not_listed!.flatMap((u) => u.options.map((o) => detailLabel(t, u, o))))].join(' · ')}
           </p>
           <p className="mt-1 text-[11px] leading-snug text-fg-tertiary">{t('matchBasis.detailsNotListedSub')}</p>
         </div>
@@ -467,7 +467,7 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
         <div className="rounded-md bg-surface-tertiary px-2.5 py-2" data-testid="match-unchecked">
           <p className="font-semibold text-fg-secondary">{t('matchBasis.uncheckedTitle')}</p>
           <p className="mt-0.5 text-fg-secondary">
-            {basis.unchecked!.flatMap((u) => u.options.map((o) => detailLabel(t, u, o))).join(' · ')}
+            {[...new Set(basis.unchecked!.flatMap((u) => u.options.map((o) => detailLabel(t, u, o))))].join(' · ')}
           </p>
           <p className="mt-1 text-[11px] leading-snug text-fg-tertiary">{t('matchBasis.uncheckedSub')}</p>
         </div>

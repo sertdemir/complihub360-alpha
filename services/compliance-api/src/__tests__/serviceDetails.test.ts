@@ -73,3 +73,22 @@ describe('Angaben je Leistung', () => {
         expect(c.write).toEqual({ actions: ['advice'] });
     });
 });
+
+describe('vorbereitete Felder je Leistung (Fachpruefung 22.12.2026)', () => {
+    it('gelten nur im Testmodus des Builds', () => {
+        expect(detailSpecsFor('tax-vat', 'tax-vat.sales-tax', false).map((sp) => sp.card)).toEqual(['TXS']);
+        expect(detailSpecsFor('tax-vat', 'tax-vat.sales-tax', true).map((sp) => sp.card)).toEqual(['TXS', 'TXA']);
+        expect(detailPatchFrom('tax-vat.sales-tax', { actions: ['registration'] }, false).rejected).toHaveLength(1);
+        expect(detailPatchFrom('tax-vat.sales-tax', { actions: ['returns', 'registration'] }, true)).toEqual({ patch: { actions: ['registration', 'returns'] }, rejected: [] });
+    });
+    it('ein Feld mit Code geht dem allgemeinen vor: Taetigkeit je Leistung', () => {
+        expect(detailSpecsFor('product-compliance', 'product-compliance.testing', true).filter((sp) => sp.field === 'actions').map((sp) => sp.card)).toEqual(['R06']);
+        expect(detailSpecsFor('product-compliance', 'product-compliance.labeling', true).filter((sp) => sp.field === 'actions').map((sp) => sp.card)).toEqual(['R08']);
+        // Die Handlung zur Pruefung ist bei der Kennzeichnung kein Wert.
+        expect(detailPatchFrom('product-compliance.labeling', { actions: ['arrange_or_carry_out_testing'] }, true).rejected).toHaveLength(1);
+        // Das Zielland der Uebermittlung gehoert nur zu data-privacy.transfers.
+        expect(detailPatchFrom('data-privacy.notices', { subtopics: ['@US'] }, true).rejected).toHaveLength(1);
+        expect(detailPatchFrom('data-privacy.transfers', { subtopics: ['@US'] }, true).patch).toEqual({ subtopics: ['@US'] });
+    });
+});
+

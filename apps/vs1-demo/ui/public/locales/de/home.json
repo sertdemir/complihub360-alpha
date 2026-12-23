@@ -760,6 +760,14 @@
       "q_E04": {
         "title": "Wie haben Sie mit diesen Produkten zu tun?",
         "subtitle": "EPR & Verpackung. Mehrfachauswahl. Ihre Antworten beschreiben, was Sie tun. Welche Rolle in einem Land gilt, entscheiden sie nicht; der Bezug von Produkten aus einem anderen Land macht Sie allein noch nicht zum Importeur."
+      },
+      "q_EX_check_scope": {
+        "title": "Welche Anforderungen sollen geprüft werden?",
+        "subtitle": "EPR & Verpackung. Mehrfachauswahl. Die Auswahl sagt nur, wobei Sie Unterstützung möchten. Ob eine Pflicht gilt, entscheidet sie nicht."
+      },
+      "q_DX_transfer": {
+        "title": "Wohin werden die Daten übermittelt bzw. von wo wird auf sie zugegriffen?",
+        "subtitle": "Daten & Datenschutz. Wählen Sie ein oder mehrere Länder. Das kann vom Aufenthaltsort der Personen und vom Land der gewünschten Unterstützung abweichen. Ob eine Pflicht gilt, entscheidet die Auswahl nicht."
       }
     },
     "cards": {
@@ -2777,6 +2785,27 @@
       },
       "q_E04_not_sure": {
         "title": "Nicht sicher"
+      },
+      "q_EX_check_scope_packaging": {
+        "title": "Verpackungen"
+      },
+      "q_EX_check_scope_weee": {
+        "title": "Elektrogeräte (WEEE)"
+      },
+      "q_EX_check_scope_batteries": {
+        "title": "Batterien"
+      },
+      "q_EX_check_scope_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_DX_transfer_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_TXA_registration": {
+        "title": "Registrierung"
+      },
+      "q_TXA_returns": {
+        "title": "Anstehende Meldungen"
       }
     },
     "footer": {

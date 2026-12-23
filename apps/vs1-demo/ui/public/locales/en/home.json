@@ -760,6 +760,14 @@
       "q_E04": {
         "title": "How are you involved with these products?",
         "subtitle": "EPR & Packaging. Choose all that apply. Your answers describe what you do. They do not decide which role applies in a country; sourcing products from another country does not by itself make you the importer."
+      },
+      "q_EX_check_scope": {
+        "title": "Which requirements should be checked?",
+        "subtitle": "EPR & Packaging. Choose all that apply. Your choice only says what you want support with. It does not decide whether an obligation applies."
+      },
+      "q_DX_transfer": {
+        "title": "Where is the data transferred to, or accessed from?",
+        "subtitle": "Data & Privacy. Choose one or more countries. This can differ from where the people are located and from the country where you need support. Your choice does not decide whether a requirement applies."
       }
     },
     "cards": {
@@ -2777,6 +2785,27 @@
       },
       "q_E04_not_sure": {
         "title": "Not sure"
+      },
+      "q_EX_check_scope_packaging": {
+        "title": "Packaging"
+      },
+      "q_EX_check_scope_weee": {
+        "title": "Electrical equipment (WEEE)"
+      },
+      "q_EX_check_scope_batteries": {
+        "title": "Batteries"
+      },
+      "q_EX_check_scope_not_sure": {
+        "title": "Not sure"
+      },
+      "q_DX_transfer_not_sure": {
+        "title": "Not sure"
+      },
+      "q_TXA_registration": {
+        "title": "Registration"
+      },
+      "q_TXA_returns": {
+        "title": "Upcoming returns"
       }
     },
     "footer": {
