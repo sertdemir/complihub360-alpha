@@ -124,7 +124,8 @@
       "titleGold": "tek",
       "titlePost": " karar yolu.",
       "lead": "Kurucu, operasyon lideri ya da şirket içi hukukçu — sorular değişir, arkasındaki motor değişmez. Kim olduğunuzu seçin; sayfa, CompliHub360’ın sizden neyi devraldığını gösterir.",
-      "roleKicker": "Rol {{num}}"
+      "roleKicker": "Rol {{num}}",
+      "roleLink": "Bu role git"
     },
     "roles": {
       "eyebrow": "Roller",

@@ -124,7 +124,8 @@
       "titleGold": "un",
       "titlePost": " camino a la decisión.",
       "lead": "Fundadora, responsable de operaciones o asesor interno: las preguntas cambian, el motor detrás no. Elija quién es y la página muestra qué le quita de encima CompliHub360.",
-      "roleKicker": "Función {{num}}"
+      "roleKicker": "Función {{num}}",
+      "roleLink": "Ir a esta función"
     },
     "roles": {
       "eyebrow": "Funciones",

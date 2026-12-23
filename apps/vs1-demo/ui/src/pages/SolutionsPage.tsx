@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, BarChart3, Brain, Globe, Users } from 'lucide-react';
@@ -7,7 +7,8 @@ import { Container } from '../components/ui/Container';
 import { Section } from '../components/ui/Section';
 import { SiteFooter } from '../components/home';
 import { HowOrchestrationWorks, RailDossier, type RailItem } from '../components/compliance-areas';
-import { SectionEyebrow, GoldWord, Reveal } from '../components/providers/SectionHeading';
+import { SectionEyebrow, Reveal } from '../components/providers/SectionHeading';
+import { SolutionsHero, type HeroRole } from '../components/solutions/SolutionsHero';
 
 // ─── /solutions · "Für wen" ──────────────────────────────────────────────────
 // Redesigned 2026-08-28 (canvas "Für wen · Redesign": W1 A, W2 A, W3 A on the
@@ -99,6 +100,15 @@ export function SolutionsPage() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
+  // The hero's link: open that role in the instrument and bring it into view.
+  const rolesRef = useRef<HTMLDivElement>(null);
+  const [pickedRole, setPickedRole] = useState<HeroRole | null>(null);
+  const pickRole = (role: HeroRole) => {
+    setPickedRole(role);
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    rolesRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  };
+
   const items: RailItem[] = ROLE_IDS.map((id) => ({
     id,
     label: t(ANCHOR_KEY[id]),
@@ -107,46 +117,13 @@ export function SolutionsPage() {
 
   return (
     <main className="bg-surface">
-      {/* ── 1 · Hero on the full-bleed Gradient (W1 · Variante A) ─────────── */}
-      <section className="flex flex-col justify-center bg-gradient-stage pb-24 pt-32 lg:min-h-[38.3125rem] lg:pb-28 lg:pt-40">
-        <Container size="xl">
-          <Reveal className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
-            <SectionEyebrow tone="brand">{t('solutions.hero.eyebrow')}</SectionEyebrow>
-            <h1 className="font-title text-[2.25rem] leading-tight tracking-tight text-fg lg:text-[3rem]">
-              {t('solutions.hero.titlePre')}
-              <GoldWord>{t('solutions.hero.titleGold')}</GoldWord>
-              {t('solutions.hero.titlePost')}
-            </h1>
-            <p className="text-body-lg leading-relaxed text-fg-secondary">{t('solutions.hero.lead')}</p>
-          </Reveal>
-        </Container>
-      </section>
-
-      {/* The floating role card — the hub hero's anatomy, its three cells
-          naming the three roles instead of KPIs. */}
-      <Container size="xl" className="relative z-10 -mt-14">
-        <Reveal delay={0.1} className="mx-auto">
-          <div className="rounded-xl bg-surface p-7 shadow-[0_34px_80px_-32px_rgba(2,22,17,0.35)] dark:bg-surface-secondary lg:px-8">
-            <div className="grid grid-cols-1 gap-y-7 sm:grid-cols-3 sm:divide-x sm:divide-stroke-subtle">
-              {ROLE_IDS.map((id, i) => (
-                <div key={id} className="min-w-0 sm:px-8 sm:first:pl-0 sm:last:pr-0">
-                  <p className="text-body-3xs font-extrabold uppercase tracking-[0.12em] tabular-nums text-fg-accent-strong">
-                    {t('solutions.hero.roleKicker', { num: `0${i + 1}`, defaultValue: 'Role {{num}}' })}
-                  </p>
-                  <p className="mt-2.5 font-copy text-[1.25rem] font-bold leading-snug text-fg">
-                    {t(ANCHOR_KEY[id])}
-                  </p>
-                  <p className="mt-1.5 text-body-xs leading-snug text-fg-tertiary">
-                    {t(`solutions.${id}.railSub`)}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Reveal>
-      </Container>
+      {/* ── 1 · Hero: one role at a time as an animated figure (canvas E,
+          2026-12-22). The floating role card is gone — the hero names the
+          roles itself, and its link opens the role in the instrument below. */}
+      <SolutionsHero onPickRole={pickRole} />
 
       {/* ── 2 · The three roles in ONE instrument (W2 · Variante A) ───────── */}
+      <div ref={rolesRef} className="scroll-mt-20">
       <Section className="pb-16 pt-14 desktop-s:pb-20 desktop-s:pt-16" spacing="none">
         <Reveal className="max-w-[620px]">
           <SectionEyebrow tone="brand">{t('solutions.roles.eyebrow')}</SectionEyebrow>
@@ -161,6 +138,7 @@ export function SolutionsPage() {
           // behaviour (user ask 2026-08-28): sweep the rail and read, no
           // click needed. The duty explorer keeps its click, see RailDossier.
           openOnHover
+          pickId={pickedRole}
           renderCard={(item) => {
             const id = item.id as RoleId;
             return (
@@ -215,6 +193,7 @@ export function SolutionsPage() {
           }}
         />
       </Section>
+      </div>
 
       {/* ── 3 · The path, on the full-bleed Gradient (W3 · Variante A) ────── */}
       {/* Pure brand icons, no tile and no frame — the site's icon convention

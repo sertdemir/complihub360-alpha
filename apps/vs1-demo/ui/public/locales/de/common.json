@@ -124,7 +124,8 @@
       "titleGold": "ein",
       "titlePost": " Weg zur Entscheidung.",
       "lead": "Gründerin, Operations-Lead oder Syndikus — die Fragen unterscheiden sich, die Engine dahinter nicht. Wählen Sie, wer Sie sind, und die Seite zeigt, was CompliHub360 Ihnen abnimmt.",
-      "roleKicker": "Rolle {{num}}"
+      "roleKicker": "Rolle {{num}}",
+      "roleLink": "Zu dieser Rolle"
     },
     "roles": {
       "eyebrow": "Rollen",

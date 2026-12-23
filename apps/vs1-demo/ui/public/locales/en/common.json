@@ -124,7 +124,8 @@
       "titleGold": "one",
       "titlePost": " way to a decision.",
       "lead": "Founder, operations lead or in-house counsel — the questions differ, the engine behind them does not. Pick who you are and the page shows what CompliHub360 takes off your desk.",
-      "roleKicker": "Role {{num}}"
+      "roleKicker": "Role {{num}}",
+      "roleLink": "To this role"
     },
     "roles": {
       "eyebrow": "Roles",
