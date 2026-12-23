@@ -31,18 +31,23 @@ import { SECTION_TITLE } from '../ui/PageHeader';
  *  abgeschlossene zaehlen; eine abgesagte Buchung nimmt den Klarnamen nicht
  *  zurueck, aber sie ist kein Termin mehr und soll auf der Karte nicht als
  *  einer stehen. */
-export type BookingByKey = Record<string, { name: string; slotStart: string }>;
+//  Fachpruefung 23.12.2026: Ein Termin zaehlt auch, solange die Offenlegung
+//  noch aussteht (sie laeuft nach dem Audit, notfalls im naechsten Tick).
+//  Vorher fiel er dann ganz heraus, und Karte wie Profil boten erneut
+//  „Termin buchen" an. Ohne Offenlegung bleibt der Name leer (null), die
+//  Karte zeigt weiter das Pseudonym.
+export type BookingByKey = Record<string, { name: string | null; slotStart: string }>;
 
 export async function loadBookingsByKey(): Promise<BookingByKey> {
   const rows = await fetchUserBookings();
   const out: BookingByKey = {};
   for (const b of rows) {
     if (b.status !== 'confirmed' && b.status !== 'completed') continue;
-    if (!b.publicRef || !b.identityRevealed) continue;
+    if (!b.publicRef) continue;
     const prev = out[b.publicRef];
     // Der naechstliegende Termin gewinnt die Karte.
     if (!prev || new Date(b.slotStart) < new Date(prev.slotStart)) {
-      out[b.publicRef] = { name: b.providerName, slotStart: b.slotStart };
+      out[b.publicRef] = { name: b.identityRevealed ? b.providerName : null, slotStart: b.slotStart };
     }
   }
   return out;

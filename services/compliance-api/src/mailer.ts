@@ -962,30 +962,38 @@ export async function sendVerificationMail(p: {
 
 // ─── Phase 4: Buchung und gescheiterte Belastung — an den Anbieter ──────────
 
-const BOOKING_STRINGS: Record<MailLocale, { subject: string; intro: string; whenLabel: string; note: string }> = {
+const BOOKING_STRINGS: Record<MailLocale, { subject: string; intro: string; whenLabel: string; note: string; noteTest: string; noteNoFee: string }> = {
     en: {
         subject: 'New booking: a client has booked an intro call with you',
         intro: 'A client has booked an intro call through CompliHub360. Company, contact and message are in your provider dashboard under Appointments.',
         whenLabel: 'Booked slot',
         note: 'The lead fee for this booking was charged to your card on file; the receipt comes from Stripe. Please remember the 10 % CompliHub360 discount on your fees for this request.',
+        noteTest: 'Test booking with a fictitious provider profile. No lead fee was charged and no Stripe receipt follows.',
+        noteNoFee: 'No lead fee was charged for this booking. Please remember the 10 % CompliHub360 discount on your fees for this request.',
     },
     de: {
         subject: 'Neue Buchung: ein Mandant hat ein Erstgespräch mit Ihnen gebucht',
         intro: 'Ein Mandant hat über CompliHub360 ein Erstgespräch gebucht. Firma, Kontakt und Nachricht finden Sie im Anbieter-Dashboard unter Termine.',
         whenLabel: 'Gebuchter Termin',
         note: 'Die Lead-Gebühr für diese Buchung wurde Ihrer hinterlegten Karte belastet; der Beleg kommt von Stripe. Bitte denken Sie an die 10 % CompliHub360-Rabatt auf Ihr Honorar für dieses Anliegen.',
+        noteTest: 'Testbuchung bei einem fiktiven Anbieterprofil. Es wurde keine Lead-Gebühr belastet, und es folgt kein Stripe-Beleg.',
+        noteNoFee: 'Für diese Buchung wurde keine Lead-Gebühr belastet. Bitte denken Sie an die 10 % CompliHub360-Rabatt auf Ihr Honorar für dieses Anliegen.',
     },
     es: {
         subject: 'Nueva reserva: un cliente ha reservado una llamada inicial con usted',
         intro: 'Un cliente ha reservado una llamada inicial a través de CompliHub360. Empresa, contacto y mensaje están en su panel de proveedor, en Citas.',
         whenLabel: 'Horario reservado',
         note: 'La tarifa de lead de esta reserva se ha cargado a su tarjeta registrada; el recibo lo envía Stripe. Recuerde el 10 % de descuento CompliHub360 sobre sus honorarios para esta solicitud.',
+        noteTest: 'Reserva de prueba con un perfil de proveedor ficticio. No se ha cobrado ninguna tarifa de lead y no llegará ningún recibo de Stripe.',
+        noteNoFee: 'No se ha cobrado ninguna tarifa de lead por esta reserva. Recuerde el 10 % de descuento CompliHub360 sobre sus honorarios para esta solicitud.',
     },
     tr: {
         subject: 'Yeni rezervasyon: bir müşteri sizinle ilk görüşme rezerve etti',
         intro: 'Bir müşteri CompliHub360 üzerinden ilk görüşme rezerve etti. Şirket, iletişim ve mesaj sağlayıcı panelinizde Randevular bölümünde.',
         whenLabel: 'Rezerve edilen zaman',
         note: 'Bu rezervasyonun lead ücreti kayıtlı kartınızdan tahsil edildi; makbuz Stripe tarafından gönderilir. Bu talep için ücretlerinizde % 10 CompliHub360 indirimini lütfen unutmayın.',
+        noteTest: 'Kurgusal bir sağlayıcı profiliyle test rezervasyonu. Lead ücreti tahsil edilmedi ve Stripe makbuzu gönderilmeyecek.',
+        noteNoFee: 'Bu rezervasyon için lead ücreti tahsil edilmedi. Bu talep için ücretlerinizde % 10 CompliHub360 indirimini lütfen unutmayın.',
     },
 };
 
@@ -1089,15 +1097,24 @@ export async function sendAdminEvidenceMail(p: { providerKey: string; providerNa
 }
 
 /** Neue Buchung an den Anbieter. Ohne Nutzeridentitaet im Text — die steht im Dashboard, nicht in einer Mail. */
-export async function sendBookingMail(p: { to: string | null; bookingId: string; providerKey: string; slotIso: string; locale?: string; correlationId?: string }): Promise<void> {
+/** fee: 'charged' nur nach erfolgreich gebuchter Belastung; 'test' fuer fiktive
+ *  Testprofile; 'none', wenn keine Gebuehr anfiel (Neubuchung am bestehenden
+ *  Lead, Gebuehren aus). Fachpruefung 23.12.2026: vorher behauptete die Mail
+ *  immer eine Abbuchung samt Stripe-Beleg, auch bei Testbuchungen. */
+export function bookingProviderMailText(p: { slotIso: string; locale?: string; fee?: 'charged' | 'test' | 'none' }): { subject: string; text: string } {
     const loc = resolveLocale(p.locale);
     const t = BOOKING_STRINGS[loc];
     const fmt = new Intl.DateTimeFormat(loc, {
         weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
         hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin', timeZoneName: 'short',
     });
-    const text = [t.intro, ``, `${t.whenLabel}: ${fmt.format(new Date(p.slotIso))}`, ``, t.note].join('\n');
-    await deliverProviderMail({ to: p.to, kind: 'booking_provider', ref: { bookingId: p.bookingId, providerKey: p.providerKey }, subject: t.subject, text, correlationId: p.correlationId });
+    const note = p.fee === 'test' ? t.noteTest : p.fee === 'charged' ? t.note : t.noteNoFee;
+    return { subject: t.subject, text: [t.intro, ``, `${t.whenLabel}: ${fmt.format(new Date(p.slotIso))}`, ``, note].join('\n') };
+}
+
+export async function sendBookingMail(p: { to: string | null; bookingId: string; providerKey: string; slotIso: string; locale?: string; correlationId?: string; fee?: 'charged' | 'test' | 'none' }): Promise<void> {
+    const { subject, text } = bookingProviderMailText(p);
+    await deliverProviderMail({ to: p.to, kind: 'booking_provider', ref: { bookingId: p.bookingId, providerKey: p.providerKey }, subject, text, correlationId: p.correlationId });
 }
 
 // ─── Bestaetigung an den Nutzer: gebucht, verschoben, abgesagt ───────────────

@@ -77,7 +77,7 @@ export function PartnerCard({ provider: p, basis, rankBasis, onDetails, onBook, 
   /** Gibt es einen Termin bei diesem Anbieter, traegt die Karte seinen
    *  KLARNAMEN statt des Titels (Stufe 3, spec §5) — und darunter die
    *  Herkunft „war Verified Provider B". */
-  booking?: { name: string; slotStart: string } | null;
+  booking?: { name: string | null; slotStart: string } | null;
   className?: string;
 }) {
   const { t, i18n } = useTranslation('results');
@@ -110,7 +110,7 @@ export function PartnerCard({ provider: p, basis, rankBasis, onDetails, onBook, 
           {/* Klarnamen sind laenger als Titel und muessen in einer schmalen
               Spalte umbrechen duerfen, statt aus der Karte zu laufen. */}
           <p className="break-words text-body-xs font-bold leading-snug text-fg">
-            {booking ? booking.name : p.title}
+            {booking?.name ?? p.title}
           </p>
           {booking ? (
             <OriginLine letter={p.letter} title={p.title} />

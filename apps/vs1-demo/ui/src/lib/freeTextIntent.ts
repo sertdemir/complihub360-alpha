@@ -206,6 +206,8 @@ const SAFETY_DOC_COMPOUNDS = ['sicherheitsunterlag', 'sicherheitsdokument', 'sic
 const SAFETY_EXCLUDE_WORDS = ['seguridad social', 'social security', 'sozialversicherung', 'it security', 'it-sicherheit', 'cyber', 'data security', 'datensicherheit',
   'seguridad de datos', 'seguridad de la información', 'seguridad de la informacion', 'veri güvenli', 'bilgi güvenli', 'workplace safety', 'occupational',
   'arbeitssicherheit', 'arbeitsschutz', 'seguridad laboral', 'iş güvenli', 'sgk'];
+const DOC_REVIEW_WORDS = ['review', 'check', 'update', 'revise', 'prüf', 'pruef', 'überprüf', 'aktualis', 'überarbeit', 'revis', 'actualiz', 'comprob',
+  'gözden geçir', 'güncelle', 'kontrol'];
 const ENV_EXPLICIT_WORDS = ['environment', 'umwelt', 'medio ambiente', 'medioambient', 'ambiental', 'çevre', 'reach', 'rohs', 'pops', 'echa'];
 // Fracht: ausdrueckliche Transportwoerter; "Zustellung" nur zusammen mit
 // Ware oder Lager, damit "deliveries" in einer Steuerfrage nichts verschiebt.
@@ -246,7 +248,7 @@ const TOPICS: Array<{ key: FreeTextTopic; area: DomainSlug; all: string[][]; or?
   { key: 'customs_clearance', area: 'logistics-customs', all: [['customs', 'zoll', 'verzoll', 'einfuhrverzoll', 'ausfuhrverzoll', 'importverzoll', 'aduana', 'aduaner', 'aduanal', 'gümrük', ...CUSTOMS_COMPOUNDS, ...CUSTOMS_DOC_WORDS]], answers: { G01: ['customs_clearance'] },
     // "customs duties" ist eine andere Leistung (Zoelle, Einreihung): nur bei
     // ausdruecklicher Abfertigung oder Anmeldung vorschlagen.
-    answerWhen: ['clearance', 'clear ', 'cleared', 'declaration', 'declare', 'broker', 'abfertigung', 'anmeldung', 'despacho', 'declaración', 'gümrükleme', 'beyan', ...CUSTOMS_DOC_WORDS,
+    answerWhen: ['clearance', 'clear ', 'cleared', 'declaration', 'declare', 'broker', 'abfertigung', 'anmeldung', 'despacho', 'declaración', 'declaracion', 'declaraciones aduaneras', 'declaraciones de aduana', 'gümrükleme', 'beyan', ...CUSTOMS_DOC_WORDS,
       // Fachpruefung 20.12.2026: Abfertigung auch in Alltagssprache.
       'customs formalit', 'customs paperwork', 'import paperwork', 'verzoll', 'einfuhrverzoll', 'ausfuhrverzoll', 'importverzoll', 'zollformalit', 'zollpapier', 'trámites aduaner', 'tramites aduaner', 'papeles de importación', 'papeles de aduana', 'gestión aduanera', 'gümrük işlem', 'gümrükten çek', 'ithalat işlem',
       // Fachpruefung 22.12.2026 (G05 DE): "Zollabfertigung" ist ein Wort —
@@ -351,6 +353,9 @@ export function readFreeText(query: string): FreeTextIntent {
   if (shown.includes('data_transfer')) { add('D01', ['privacy_review_and_advice']); add('D12', ['using_data_across_countries']); }
   // R03: Sicherheitsunterlagen sind Produktregistrierungen und Konformitaetsunterlagen.
   if (shown.includes('product_safety_docs')) add('R01', ['product_registrations_and_compliance_documents']);
+  // R03 (Fachpruefung 23.12.2026): ausdrueckliches Pruefen oder Aktualisieren
+  // vorhandener Unterlagen -> R07 "Unterlagen pruefen/aktualisieren".
+  if (shown.includes('product_safety_docs') && hits(q, DOC_REVIEW_WORDS)) add('R07', ['review_or_update_documents']);
   // R03: ausdrueckliche Einfuhranmeldung -> Zollanmeldung, Richtung Einfuhr.
   if (topicAnswers.G01?.includes('customs_clearance') && hits(q, [...CUSTOMS_DECLARATION_WORDS, ...CUSTOMS_DOC_WORDS])) {
     add('GX_clearance', ['customs_declarations']);

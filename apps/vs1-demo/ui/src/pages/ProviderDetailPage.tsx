@@ -128,10 +128,13 @@ export function ProviderDetailPage() {
   // 4 V1 (2026-10-01): steht schon ein bestaetigter Termin mit diesem Anbieter,
   // zeigt die Seite ihn (und den freigegebenen Namen) statt "Termin buchen".
   // Der naechste kommende gewinnt; ohne kommenden der juengste vergangene.
+  // Fachpruefung 23.12.2026: auch beim Zurueckkehren in den Tab neu lesen.
+  // Wer in einem zweiten Tab bucht oder per Zurueck aus dem Cache kommt, sah
+  // sonst weiter „Termin buchen", obwohl der Termin im Dashboard stand.
   useEffect(() => {
     let alive = true;
     setBooking(null);
-    fetchUserBookings()
+    const load = () => fetchUserBookings()
       .then((bs) => {
         if (!alive) return;
         const mine = bs.filter((b) => b.publicRef === key && b.status === 'confirmed');
@@ -140,7 +143,15 @@ export function ProviderDetailPage() {
         setBooking(kommend[0] ?? null);
       })
       .catch(() => { if (alive) setBooking(null); });
-    return () => { alive = false; };
+    void load();
+    const onShow = () => { if (document.visibilityState === 'visible') void load(); };
+    window.addEventListener('pageshow', onShow);
+    document.addEventListener('visibilitychange', onShow);
+    return () => {
+      alive = false;
+      window.removeEventListener('pageshow', onShow);
+      document.removeEventListener('visibilitychange', onShow);
+    };
   }, [key]);
 
   const areaLabel = ctx?.areaSlug && SLUG_TO_I18N[ctx.areaSlug]

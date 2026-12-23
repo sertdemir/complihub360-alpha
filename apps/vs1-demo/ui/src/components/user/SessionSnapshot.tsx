@@ -450,7 +450,7 @@ export function SessionSnapshot({
    *  der Seite, nicht an dieser Darstellung. */
   partnerDrawer?: React.ReactNode;
   /** Termine je Anbieter: wo einer liegt, traegt die Karte den Klarnamen. */
-  bookings?: Record<string, { name: string; slotStart: string }>;
+  bookings?: Record<string, { name: string | null; slotStart: string }>;
   /** Die Schublade "Antworten bearbeiten" — der Aufrufer besitzt sie, weil er
    *  die Sitzungsdaten und das Neuladen kennt; sie haengt hier im Baum. */
   answersDrawer?: React.ReactNode;
