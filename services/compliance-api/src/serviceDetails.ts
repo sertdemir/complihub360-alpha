@@ -71,6 +71,8 @@ export const DETAIL_SPECS: Record<string, DetailSpec[]> = {
     // Laufende Meldungen (COR04): die Art der Leistung (C11).
     'corporate-structure': [
         { field: 'actions', card: 'C11', options: ['start_or_add_filing_support', 'change_provider_take_over_filings', 'resolve_a_filing_issue'], codes: ['corporate-structure.annual-filings'], prepared: true },
+        // COR04 (Freigabe 23.12.2026): Meldeart, einzeln bestaetigt.
+        { field: 'document_types', card: 'CX_filing', options: ['annual_accounts', 'annual_register_filing', 'beneficial_owners', 'other_filing'], codes: ['corporate-structure.annual-filings'], prepared: true },
     ],
     'data-privacy': [
         { field: 'people_groups', card: 'D02', options: ['customers_or_potential_customers', 'website_or_app_users', 'employees_or_job_applicants', 'business_contacts_or_suppliers', 'people_whose_information_we_handle', 'other_people'], decisive: false },
@@ -96,6 +98,8 @@ export const DETAIL_SPECS: Record<string, DetailSpec[]> = {
         { field: 'actions', card: 'R09', options: ['check_whether_one_is_needed', 'appoint_a_new_representative', 'change_an_existing_representative', 'review_current_arrangements'], codes: ['product-compliance.responsible-person'], prepared: true },
         { field: 'actions', card: 'R06', options: ['identify_required_tests_or_approvals', 'arrange_or_carry_out_testing', 'review_existing_reports_or_certificates', 'certification_or_approval_applications'], codes: ['product-compliance.testing'], prepared: true },
         { field: 'actions', card: 'R07', options: ['create_compliance_documents', 'review_or_update_documents', 'change_provider_take_over_existing', 'resolve_an_issue'], codes: ['product-compliance.documentation'], prepared: true },
+        // PRD04 (Freigabe 23.12.2026): Handlung bei Pruefung und Beratung (R11).
+        { field: 'actions', card: 'R11', options: ['understand_requirements', 'review_current_compliance', 'assess_product_or_material_changes', 'prepare_for_another_market'], codes: ['product-compliance.review-advice'], prepared: true },
         // Untergruppe bei Lebensmitteln (R13, Fachpruefung 18.12.2026): eine
         // Freigabe fuer Nahrungsergaenzungsmittel ist keine fuer Saeuglings-
         // nahrung. Das Feld `subtopics` ist in diesem Bereich sonst frei.

@@ -768,6 +768,14 @@
       "q_DX_transfer": {
         "title": "Veriler nereye aktarılıyor veya nereden erişiliyor?",
         "subtitle": "Veri ve Gizlilik. Bir veya birden fazla ülke seçin. Bu, kişilerin bulunduğu yerden ve destek istediğiniz ülkeden farklı olabilir. Seçiminiz bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_CX_filing": {
+        "title": "Hangi bildirimlerde desteğe ihtiyacınız var?",
+        "subtitle": "Şirket Kuruluşu ve Bildirimler. Çoklu seçim."
+      },
+      "q_DX_support": {
+        "title": "Bu aktarım için hangi ülkede desteğe ihtiyacınız var?",
+        "subtitle": "Veri ve gizlilik. Bir veya birden fazla ülke seçin. Desteğe ihtiyaç duyduğunuz ülkedir. Kişilerin bulunduğu yerden ve verilerin gittiği yerden farklı olabilir."
       }
     },
     "cards": {
@@ -2806,6 +2814,24 @@
       },
       "q_TXA_returns": {
         "title": "Yaklaşan beyannameler"
+      },
+      "q_CX_filing_annual_accounts": {
+        "title": "Yıllık finansal tablolar"
+      },
+      "q_CX_filing_annual_register_filing": {
+        "title": "Sicile yıllık bildirim veya güncelleme"
+      },
+      "q_CX_filing_beneficial_owners": {
+        "title": "Gerçek faydalanıcılar"
+      },
+      "q_CX_filing_other_filing": {
+        "title": "Diğer bildirim"
+      },
+      "q_CX_filing_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_DX_support_not_sure": {
+        "title": "Emin değilim"
       }
     },
     "footer": {

@@ -1071,7 +1071,9 @@
         "C11": "Art der Unterstützung bei Meldungen",
         "R06": "Tätigkeiten bei Prüfungen",
         "R07": "Tätigkeiten bei Produktunterlagen",
-        "R09": "Tätigkeiten bei der lokalen Vertretung"
+        "R09": "Tätigkeiten bei der lokalen Vertretung",
+        "CX_filing": "Meldearten",
+        "R11": "Tätigkeiten bei Prüfung und Beratung"
       }
     }
   },

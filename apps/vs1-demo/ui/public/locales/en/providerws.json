@@ -1071,7 +1071,9 @@
         "C11": "Type of filing support",
         "R06": "Activities for testing",
         "R07": "Activities for compliance documents",
-        "R09": "Activities for local representation"
+        "R09": "Activities for local representation",
+        "CX_filing": "Types of filing",
+        "R11": "Activities for review and advice"
       }
     }
   },

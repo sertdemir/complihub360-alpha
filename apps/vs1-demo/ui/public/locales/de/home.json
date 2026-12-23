@@ -768,6 +768,14 @@
       "q_DX_transfer": {
         "title": "Wohin werden die Daten übermittelt bzw. von wo wird auf sie zugegriffen?",
         "subtitle": "Daten & Datenschutz. Wählen Sie ein oder mehrere Länder. Das kann vom Aufenthaltsort der Personen und vom Land der gewünschten Unterstützung abweichen. Ob eine Pflicht gilt, entscheidet die Auswahl nicht."
+      },
+      "q_CX_filing": {
+        "title": "Bei welchen Meldungen brauchen Sie Unterstützung?",
+        "subtitle": "Gründung & Meldungen. Mehrfachauswahl."
+      },
+      "q_DX_support": {
+        "title": "In welchem Land brauchen Sie Unterstützung bei dieser Übermittlung?",
+        "subtitle": "Daten & Datenschutz. Wählen Sie ein oder mehrere Länder. Gemeint ist das Land der gewünschten Unterstützung. Es kann vom Aufenthaltsort der Personen und vom Ziel der Daten abweichen."
       }
     },
     "cards": {
@@ -2806,6 +2814,24 @@
       },
       "q_TXA_returns": {
         "title": "Anstehende Meldungen"
+      },
+      "q_CX_filing_annual_accounts": {
+        "title": "Jahresabschluss"
+      },
+      "q_CX_filing_annual_register_filing": {
+        "title": "Jährliche Meldung oder Aktualisierung beim Register"
+      },
+      "q_CX_filing_beneficial_owners": {
+        "title": "Wirtschaftlich Berechtigte"
+      },
+      "q_CX_filing_other_filing": {
+        "title": "Andere Meldung"
+      },
+      "q_CX_filing_not_sure": {
+        "title": "Nicht sicher"
+      },
+      "q_DX_support_not_sure": {
+        "title": "Nicht sicher"
       }
     },
     "footer": {

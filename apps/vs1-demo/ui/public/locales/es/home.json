@@ -768,6 +768,14 @@
       "q_DX_transfer": {
         "title": "¿A dónde se transfieren los datos o desde dónde se accede a ellos?",
         "subtitle": "Datos y privacidad. Elija uno o varios países. Puede diferir del lugar donde se encuentran las personas y del país donde necesita apoyo. Su elección no decide si se aplica una obligación."
+      },
+      "q_CX_filing": {
+        "title": "¿Con qué presentaciones necesita apoyo?",
+        "subtitle": "Constitución y presentaciones. Selección múltiple."
+      },
+      "q_DX_support": {
+        "title": "¿En qué país necesita apoyo con esta transferencia?",
+        "subtitle": "Datos y privacidad. Elija uno o varios países. Es el país donde necesita el apoyo. Puede ser distinto de donde están las personas y del destino de los datos."
       }
     },
     "cards": {
@@ -2806,6 +2814,24 @@
       },
       "q_TXA_returns": {
         "title": "Declaraciones próximas"
+      },
+      "q_CX_filing_annual_accounts": {
+        "title": "Cuentas anuales"
+      },
+      "q_CX_filing_annual_register_filing": {
+        "title": "Presentación o actualización anual en el registro"
+      },
+      "q_CX_filing_beneficial_owners": {
+        "title": "Titulares reales"
+      },
+      "q_CX_filing_other_filing": {
+        "title": "Otra presentación"
+      },
+      "q_CX_filing_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_DX_support_not_sure": {
+        "title": "No estoy seguro"
       }
     },
     "footer": {

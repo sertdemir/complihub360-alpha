@@ -701,3 +701,39 @@ describe('Zuordnungen TAX05, EPR02–05, COR04, PRD03–05, DAT04 (Fachpruefung 
         expect(missesDecisiveDetail(dp, specs)).toBe(false);
     });
 });
+
+describe('PRD04, COR04, DAT04 im Testmodus (Freigabe 23.12.2026)', () => {
+    const P = { prepared: true };
+    const specs = DETAIL_SPECS as any;
+
+    it('PRD04: Pruefung und Beratung ist eine eigene Leistung, Handlung aus R11 einzeln', () => {
+        const a = { R01: ['review_and_advice'], R02: ['electrical_or_electronic_products'], R11: ['understand_requirements', 'prepare_for_another_market'] };
+        expect(requestedServices(['product-compliance'], a, P).map((x) => x.code)).toEqual(['product-compliance.review-advice']);
+        expect(requestedServices(['product-compliance'], a, {}).map((x) => x.code)).toEqual([null]);
+        const attrs = uncheckedAttributes(['product-compliance'], a, P);
+        expect(attrs.find((x) => x.card === 'R11')).toEqual({ area: 'product-compliance', card: 'R11', options: ['understand_requirements', 'prepare_for_another_market'], code: 'product-compliance.review-advice' });
+        const part = detailCheck(attrs, specs, { 'product-compliance.review-advice': { actions: ['understand_requirements'], product_groups: ['electrical_or_electronic_products'] } });
+        expect(part.not_listed.find((x) => x.card === 'R11')?.options).toEqual(['prepare_for_another_market']);
+        expect(missedDetailCodes(part, specs).size).toBe(0);
+    });
+
+    it('COR04: Meldeart und Meldeland stehen getrennt; "Not sure" bleibt offen', () => {
+        const a = { C01: ['company_filings_and_ongoing_support'], C02: ['@US'], C10: ['ongoing_filings'], C11: ['start_or_add_filing_support'], CX_filing: ['annual_accounts'], CL_ongoing_filings: ['@DE'] };
+        const ask = requestedServices(['corporate-structure'], a, P)[0];
+        expect(ask).toMatchObject({ code: 'corporate-structure.annual-filings', countries: ['DE'] });
+        // Ohne Antwort zum Meldeland: offen, nie aus dem Markt uebernommen.
+        expect(requestedServices(['corporate-structure'], { ...a, CL_ongoing_filings: [] }, P)[0]).toMatchObject({ country_open: true });
+        const attrs = uncheckedAttributes(['corporate-structure'], a, P);
+        expect(attrs.find((x) => x.card === 'CX_filing')?.options).toEqual(['annual_accounts']);
+        const wrong = detailCheck(attrs, specs, { 'corporate-structure.annual-filings': { actions: ['start_or_add_filing_support'], document_types: ['beneficial_owners'] } });
+        expect([...missedDetailCodes(wrong, specs)]).toEqual(['corporate-structure.annual-filings']);
+        const unsure = detailCheck(uncheckedAttributes(['corporate-structure'], { ...a, CX_filing: ['not_sure'] }, P), specs, { 'corporate-structure.annual-filings': { actions: ['start_or_add_filing_support'], document_types: ['annual_accounts'] } });
+        expect(unsure.unchecked.find((x) => x.card === 'CX_filing')?.options).toEqual(['not_sure']);
+    });
+
+    it('DAT04: Land der Unterstuetzung ist eine eigene Frage, nie aus D04', () => {
+        const a = { D01: ['privacy_review_and_advice'], D12: ['using_data_across_countries'], D04: ['@DE'], DX_transfer: ['@US'], DX_support: ['@ES'] };
+        expect(requestedServices(['data-privacy'], a, P)[0]).toMatchObject({ code: 'data-privacy.transfers', countries: ['ES'] });
+        expect(requestedServices(['data-privacy'], { ...a, DX_support: [] }, P)[0]).toMatchObject({ country_open: true });
+    });
+});

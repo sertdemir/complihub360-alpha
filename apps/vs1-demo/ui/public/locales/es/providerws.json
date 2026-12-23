@@ -1071,7 +1071,9 @@
         "C11": "Tipo de apoyo con las presentaciones",
         "R06": "Actividades de ensayo",
         "R07": "Actividades de documentación del producto",
-        "R09": "Actividades de representación local"
+        "R09": "Actividades de representación local",
+        "CX_filing": "Tipos de presentación",
+        "R11": "Actividades de revisión y asesoramiento"
       }
     }
   },
