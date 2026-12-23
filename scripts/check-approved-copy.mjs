@@ -414,7 +414,10 @@ for (const [art, soll] of Object.entries(MAILS)) {
   if (!eintrag) { fehler.push(`Auth-Mails: ${art} fehlt in supabase-auth.json`); continue; }
   if (eintrag.subject !== soll.subject) fehler.push(`Auth-Mails: Betreff ${art}\n      Vorlage: ${soll.subject}\n      Datei:   ${eintrag.subject}`);
   // Mehrsprachiger Betreff (22.12.2026): der englische Zweig bleibt wortgleich.
-  if (eintrag.subject_template && !eintrag.subject_template.includes(`{{ else }}${soll.subject}{{ end }}`)) fehler.push(`Auth-Mails: subject_template ${art} — englischer Zweig nicht wortgleich: ${soll.subject}`);
+  if (eintrag.subject_template && !eintrag.subject_template.includes(`{{else}}${soll.subject}{{end}}`)) fehler.push(`Auth-Mails: subject_template ${art} — englischer Zweig nicht wortgleich: ${soll.subject}`);
+  // Supabase nimmt im Betreff-Feld hoechstens 255 Zeichen an (Dashboard-Pruefung,
+  // nachgemessen 23.12.2026). Darum die kompakte Schreibweise ohne Leerzeichen.
+  if (eintrag.subject_template && [...eintrag.subject_template].length > 255) fehler.push(`Auth-Mails: subject_template ${art} hat ${[...eintrag.subject_template].length} Zeichen, Supabase erlaubt hoechstens 255`);
   let text;
   try { text = klartext(readFileSync(resolve(MAIL_DIR, eintrag.file), 'utf8')); } catch { fehler.push(`Auth-Mails: ${eintrag.file} fehlt`); continue; }
   for (const satz of soll.saetze) if (!text.includes(satz)) fehler.push(`Auth-Mails: ${eintrag.file} — fehlt wortgleich: „${satz}"`);
