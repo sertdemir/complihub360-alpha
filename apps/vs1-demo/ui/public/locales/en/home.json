@@ -768,6 +768,14 @@
       "q_DX_transfer": {
         "title": "Where is the data transferred to, or accessed from?",
         "subtitle": "Data & Privacy. Choose one or more countries. This can differ from where the people are located and from the country where you need support. Your choice does not decide whether a requirement applies."
+      },
+      "q_CX_filing": {
+        "title": "Which filings do you need support with?",
+        "subtitle": "Company Setup & Filings. Multi-select."
+      },
+      "q_DX_support": {
+        "title": "In which country do you need support with this transfer?",
+        "subtitle": "Data & Privacy. Choose one or more countries. This is where you need the support. It can differ from where the people are located and from where the data goes."
       }
     },
     "cards": {
@@ -2806,6 +2814,24 @@
       },
       "q_TXA_returns": {
         "title": "Upcoming returns"
+      },
+      "q_CX_filing_annual_accounts": {
+        "title": "Annual accounts"
+      },
+      "q_CX_filing_annual_register_filing": {
+        "title": "Annual register filing or update"
+      },
+      "q_CX_filing_beneficial_owners": {
+        "title": "Beneficial owners"
+      },
+      "q_CX_filing_other_filing": {
+        "title": "Other filing"
+      },
+      "q_CX_filing_not_sure": {
+        "title": "Not sure"
+      },
+      "q_DX_support_not_sure": {
+        "title": "Not sure"
       }
     },
     "footer": {

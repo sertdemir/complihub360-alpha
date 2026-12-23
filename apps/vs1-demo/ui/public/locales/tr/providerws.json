@@ -1071,7 +1071,9 @@
         "C11": "Bildirim desteğinin türü",
         "R06": "Test faaliyetleri",
         "R07": "Ürün belgesi faaliyetleri",
-        "R09": "Yerel temsil faaliyetleri"
+        "R09": "Yerel temsil faaliyetleri",
+        "CX_filing": "Bildirim türleri",
+        "R11": "İnceleme ve danışmanlık faaliyetleri"
       }
     }
   },

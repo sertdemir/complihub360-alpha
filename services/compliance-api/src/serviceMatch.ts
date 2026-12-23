@@ -180,6 +180,9 @@ const SALES_TAX_ASK: ServiceAsk = { area: 'tax-vat', card: 'T03', option: 'sales
 const PREPARED_PRODUCT: Record<string, string> = {
   responsible_person_local_representative: 'product-compliance.responsible-person',
   testing_certification_and_approvals: 'product-compliance.testing',
+  // PRD04 (Freigabe Fachpruefung + Aktamir, 23.12.2026): Pruefung und Beratung
+  // ist eine eigene Leistung; die Handlung (R11) bestaetigt der Anbieter einzeln.
+  review_and_advice: 'product-compliance.review-advice',
 };
 const PRODUCT_REGISTRATION_OPTIONS = new Set(['new_product_registrations', 'update_or_renew_registrations']);
 
@@ -271,7 +274,11 @@ function preparedAsks(area: string, card: string, option: string, answers: Answe
     // Unterstuetzung ist D04; die Ziellaender stehen getrennt (DX_transfer).
     const parts = namedOptions(answers, 'D12');
     if (!parts.includes('using_data_across_countries')) return null;
-    return parts.map((o) => ({ area, card: 'D12', option: o, code: o === 'using_data_across_countries' ? 'data-privacy.transfers' : null }));
+    // DAT04 (Freigabe 23.12.2026): das Land der Unterstuetzung ist eine eigene
+    // Frage (DX_support), nie aus dem Markt (D04) abgeleitet. Ohne Antwort offen.
+    return parts.map((o) => (o === 'using_data_across_countries'
+      ? { area, card: 'D12', option: o, code: 'data-privacy.transfers', ...ownCountry(answers, 'DX_support') }
+      : { area, card: 'D12', option: o, code: null }));
   }
   if (area === 'product-packaging' && option === 'register_update_or_close') {
     // Nur eine NEUE Registrierung, und nur fuer das, was der Nutzer als
@@ -349,7 +356,10 @@ function companyAsks(area: string, card: string, option: string, answers: Answer
   for (const part of parts) {
     // COR04: laufende Meldungen; die Art der Leistung (C11) bestaetigt der
     // Anbieter einzeln. Eine Gruendung bestaetigt sie nicht.
-    if (part !== 'registered_address_or_agent_services') { out.push({ area, card: 'C10', option: part, code: prepared && part === 'ongoing_filings' ? 'corporate-structure.annual-filings' : null }); continue; }
+    if (part !== 'registered_address_or_agent_services') { out.push(prepared && part === 'ongoing_filings'
+      // COR04 (Freigabe 23.12.2026): Meldeland als eigene Frage, getrennt vom Markt.
+      ? { area, card: 'C10', option: part, code: 'corporate-structure.annual-filings', ...ownCountry(answers, 'CL_ongoing_filings') }
+      : { area, card: 'C10', option: part, code: null }); continue; }
     const which = optionsOf(answers, 'C13')[0];
     const list = which === 'both' ? ['registered_address', 'registered_agent'] : which === 'registered_address' || which === 'registered_agent' ? [which] : [];
     if (!list.length) { out.push({ area, card: 'C10', option: part, code: null }); continue; }
@@ -479,6 +489,8 @@ export const UNCHECKED_CARDS: Record<string, string[]> = {
 const NO_ATTRIBUTE = new Set(['not_sure', 'more_product_types']);
 /** Zielland "Not sure" (DAT04): nie bestaetigt, nie "passt nicht" — immer offen. */
 export const UNSURE_DESTINATION = 'not_sure_destination';
+/** Meldeart "Not sure" (COR04): offen wie beim Zielland. */
+export const UNSURE_FILING = 'not_sure_filing';
 
 /** Testmodus: Angaben, die zu GENAU einer Leistung gehoeren (Fachpruefung,
  *  22.12.2026). Sie werden nur gegen die Angaben des Anbieters zu dieser
@@ -491,6 +503,14 @@ const CODE_ATTRIBUTES: Array<{ code: string; card: string; of: (a: Answers) => s
   { code: 'product-packaging.reporting', card: 'EX_report_scope', of: (a) => optionsOf(a, 'EX_report_scope') },
   { code: 'product-packaging.requirements-check', card: 'EX_check_scope', of: (a) => optionsOf(a, 'EX_check_scope') },
   { code: 'corporate-structure.annual-filings', card: 'C11', of: (a) => optionsOf(a, 'C11') },
+  // COR04: Meldeart. "Not sure" bleibt offener Punkt, nie Volltreffer.
+  { code: 'corporate-structure.annual-filings', card: 'CX_filing', of: (a) => {
+    const all = optionsOf(a, 'CX_filing');
+    const named = all.filter((o) => o !== 'not_sure');
+    return named.length ? named : all.includes('not_sure') ? [UNSURE_FILING] : [];
+  } },
+  // PRD04: Handlung bei Pruefung und Beratung.
+  { code: 'product-compliance.review-advice', card: 'R11', of: (a) => optionsOf(a, 'R11') },
   { code: 'product-compliance.responsible-person', card: 'R09', of: (a) => optionsOf(a, 'R09') },
   { code: 'product-compliance.testing', card: 'R06', of: (a) => optionsOf(a, 'R06') },
   { code: 'product-compliance.documentation', card: 'R07', of: (a) => optionsOf(a, 'R07').filter((o) => !PRODUCT_REGISTRATION_OPTIONS.has(o)) },
@@ -758,7 +778,7 @@ export function detailCheck(
     }
     const mine = a.card === PAIR_TYPE_CARD ? { ...a, options: a.options.filter((o) => !paired.has(`${a.area}:${o}`)) } : a;
     if (!mine.options.length) continue;
-    if (mine.options.includes(UNSURE_DESTINATION)) { out.unchecked.push({ ...mine, options: ['not_sure'] }); continue; }
+    if (mine.options.includes(UNSURE_DESTINATION) || mine.options.includes(UNSURE_FILING)) { out.unchecked.push({ ...mine, options: ['not_sure'] }); continue; }
     const values = valuesOf(mine.area, mine.card, mine.code);
     if (!values.length) { out.unchecked.push(mine); continue; }
     const yes = mine.options.filter((o) => values.includes(o));
