@@ -240,15 +240,19 @@ export function TerminePage() {
   const [moved, setMoved] = useState<Record<string, string>>({});
   const df = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   const tf = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+  // Fachpruefung 23.12.2026: erst die neue Zeit, dann der Status. Vorher
+  // gewann „abgesagt" und nahm die verschobene Zeit nicht mit — nach Umbuchen
+  // und Absagen stand bis zum Neuladen der urspruengliche Termin in der Historie.
   const rows = (data ?? []).map((r) => {
-    if (cancelled.has(r.id)) return { ...r, status: 'cancelled' as BookingStatus, needsOutcome: false };
-    if (outcomes[r.id]) return { ...r, status: outcomes[r.id], needsOutcome: false };
+    let row = r;
     if (moved[r.id]) {
       const start = new Date(moved[r.id]);
       const end = new Date(start.getTime() + 30 * 60 * 1000);
-      return { ...r, slotStartIso: start.toISOString(), slotEndIso: end.toISOString(), dateLine: df.format(start), timeLine: `${tf.format(start)}–${tf.format(end)}`, needsOutcome: false };
+      row = { ...row, slotStartIso: start.toISOString(), slotEndIso: end.toISOString(), dateLine: df.format(start), timeLine: `${tf.format(start)}–${tf.format(end)}`, needsOutcome: false };
     }
-    return r;
+    if (cancelled.has(r.id)) return { ...row, status: 'cancelled' as BookingStatus, needsOutcome: false };
+    if (outcomes[r.id]) return { ...row, status: outcomes[r.id], needsOutcome: false };
+    return row;
   });
 
   // 2B: drei Abschnitte, sortiert danach, wer am Zug ist. "Braucht Ihre
@@ -285,7 +289,9 @@ export function TerminePage() {
       confirmLabel: t('termine.cancelConfirmCta'),
       onConfirm: () => {
         setCancelled((s) => new Set(s).add(r.id));
-        cancelBooking(r.id).catch(() => {});
+        // Danach den Stand vom Server holen, damit die Historie genau die
+        // zuletzt bestaetigte Zeit zeigt (auch nach einer Umbuchung mit neuer ID).
+        cancelBooking(r.id).then(() => setReloadN((n) => n + 1)).catch(() => {});
       },
     });
   };

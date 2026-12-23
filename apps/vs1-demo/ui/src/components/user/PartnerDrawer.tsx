@@ -92,7 +92,7 @@ export function PartnerDrawer({ open, onClose, provider, basisNode, sessionMessa
   requestScope?: { areas: string[]; markets: string[] } | null;
   /** Ein bereits bestehender Termin bei diesem Anbieter — dann steht sein
    *  Klarname im Kopf, nicht mehr das Pseudonym. */
-  booking?: { name: string; slotStart: string } | null;
+  booking?: { name: string | null; slotStart: string } | null;
   /** Die frische Buchung nach oben melden, damit die Liste dahinter sofort
    *  den Klarnamen und den Termin traegt. */
   onBooked?: (publicRef: string, b: { name: string; slotStart: string }) => void;
