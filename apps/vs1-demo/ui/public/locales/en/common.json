@@ -124,7 +124,8 @@
       "titleGold": "one",
       "titlePost": " way to a decision.",
       "lead": "Founder, operations lead or in-house counsel — the questions differ, the engine behind them does not. Pick who you are and the page shows what CompliHub360 takes off your desk.",
-      "roleKicker": "Role {{num}}"
+      "roleKicker": "Role {{num}}",
+      "roleLink": "To this role"
     },
     "roles": {
       "eyebrow": "Roles",
@@ -1173,7 +1174,8 @@
           "label": "PII in the model",
           "note": "redacted locally before anything leaves"
         }
-      }
+      },
+      "promiseCounter": "Promise {{n}} of {{total}}"
     },
     "dimEyebrow": "Governance",
     "dimCounter": "Dimension {{num}} of {{total}}",
@@ -1420,7 +1422,10 @@
       },
       "cardSub_one": "{{count}} duty with a national legal basis, own sources in {{areas}} of {{total}} areas.",
       "cardSub_other": "{{count}} duties with a national legal basis, own sources in {{areas}} of {{total}} areas.",
-      "openMarket": "Open the market"
+      "openMarket": "Open the market",
+      "hero": {
+        "listTitle": "Duties per market"
+      }
     },
     "country": {
       "eyebrow": "Market",

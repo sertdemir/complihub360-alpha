@@ -1,14 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, Check, Gauge, Globe, ScrollText } from 'lucide-react';
-import { useReducedMotion } from 'framer-motion';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { severityFromRiskWeight } from '@complihub/compliance-engine';
 import { Container } from '../components/ui/Container';
 import { RiskBadge } from '../components/ui/RiskBadge';
 import { Button } from '../components/ui/Button';
 import { SiteFooter } from '../components/home';
-import { SectionEyebrow, GoldWord, Reveal, Stagger, StaggerItem } from '../components/providers/SectionHeading';
+import { SectionEyebrow, Reveal, Stagger, StaggerItem } from '../components/providers/SectionHeading';
 import { Typography } from '../components/ui/Typography';
 import { Section } from '../components/ui/Section';
 import {
@@ -20,8 +18,8 @@ import {
   MarketWeights,
   MarketRelatedAreas,
 } from '../components/compliance-areas';
+import { MarketsHero } from '../components/compliance-areas/MarketsHero';
 import { getMarketProfile, isMarketCode, listMarkets } from '../lib/marketProfiles';
-import { useInViewOnce } from '../lib/useInViewOnce';
 import { obligationLabel } from '../lib/obligationText';
 import { COVERAGE_COUNTS, coverageVars } from '../lib/coverage';
 
@@ -51,105 +49,6 @@ const REGION_KEYS = ['eu', 'uk', 'us', 'tr'] as const;
 // sanctioned emoji exception, so the cards and the picker can never disagree.
 const FLAG_BY_CODE = new Map(COUNTRY_OPTIONS.map((o) => [o.code as string, o.flag]));
 
-// A serif value counting up in view — the KPIStrip's move, with the formatter
-// injected because the third cell is a locale-formatted decimal, not an int.
-function CountUp({ to, run, format }: { to: number; run: boolean; format: (v: number) => string }) {
-  const reduced = useReducedMotion();
-  const [v, setV] = useState(reduced ? to : 0);
-  useEffect(() => {
-    if (!run || reduced) return;
-    let raf = 0;
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - t0) / 700);
-      setV(p * to);
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [run, to, reduced]);
-  return <>{format(run || reduced ? v : 0)}</>;
-}
-
-// ─── The floating KPI card (canvas "Märkte · Hero" · Variante A, 2026-08-28) ─
-// ONE white card pulled up over the Gradient's bottom edge — the hub hero's
-// anatomy. All three figures are aggregates over listMarkets(), never typed
-// out, so a ninth market or a new duty changes them without anyone remembering
-// this card exists.
-function MarketsKpiCard({ markets }: { markets: ReturnType<typeof listMarkets> }) {
-  const { t, i18n } = useTranslation('common');
-  const [ref, inView] = useInViewOnce<HTMLDivElement>('-60px');
-
-  const dutiesTotal = markets.reduce((sum, m) => sum + m.obligationCount, 0);
-  const avgEnforcement = markets.reduce((sum, m) => sum + m.enforcementIntensity, 0) / markets.length;
-  // The market that anchors the scale — named by the data, not by hand.
-  const leader = markets.reduce((max, m) => (m.enforcementIntensity > max.enforcementIntensity ? m : max), markets[0]);
-  const one = new Intl.NumberFormat(i18n.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const int = (v: number) => String(Math.round(v));
-
-  const cells = [
-    {
-      key: 'markets',
-      icon: Globe,
-      value: <CountUp to={markets.length} run={inView} format={int} />,
-      suffix: null as ReactNode,
-      label: t('markets.index.kpi.markets', 'Markets'),
-      note: t('markets.index.kpi.marketsNote', 'the EU core plus the UK, USA and Türkiye'),
-    },
-    {
-      key: 'duties',
-      icon: ScrollText,
-      value: <CountUp to={dutiesTotal} run={inView} format={int} />,
-      suffix: null as ReactNode,
-      label: t('markets.index.kpi.duties', 'Duties with a legal basis'),
-      note: t('markets.index.kpi.dutiesNote', 'each checked against the engine'),
-    },
-    {
-      key: 'enforcement',
-      icon: Gauge,
-      value: <CountUp to={avgEnforcement} run={inView} format={(v) => one.format(v)} />,
-      suffix: (
-        <span className="ml-1 text-body-sm font-semibold text-fg-tertiary">
-          {t('markets.index.kpi.ofTen', '/ 10')}
-        </span>
-      ),
-      label: t('markets.index.kpi.enforcement', 'Enforcement on average'),
-      note: t('markets.index.kpi.enforcementNote', '{{market}} leads with {{value}} of 10', {
-        market: t(`markets.countries.${leader.code}`),
-        value: leader.enforcementIntensity,
-      }),
-    },
-  ];
-
-  return (
-    <div
-      ref={ref}
-      className="rounded-xl bg-surface p-7 shadow-[0_34px_80px_-32px_rgba(2,22,17,0.35)] dark:bg-surface-secondary lg:px-8"
-    >
-      <div className="grid grid-cols-1 gap-y-7 sm:grid-cols-3 sm:divide-x sm:divide-stroke-subtle">
-        {/* The pure gold icon left of the block — the KPIStrip's language
-            (user ask 2026-08-28), so the two cards read as one instrument. */}
-        {cells.map((c) => {
-          const Icon = c.icon;
-          return (
-            <div key={c.key} className="flex min-w-0 items-start gap-4 sm:px-8 sm:first:pl-0 sm:last:pr-0">
-              <Icon size={34} strokeWidth={1.7} className="mt-0.5 shrink-0 text-fg-accent-emphasis" aria-hidden />
-              <span className="min-w-0">
-                <p className="font-ui text-[1.625rem] font-bold leading-none tabular-nums text-fg">
-                  {c.value}
-                  {c.suffix}
-                </p>
-                <p className="mt-2 text-body-sm font-bold text-fg">{c.label}</p>
-                <p className="mt-1 text-body-xs leading-snug text-fg-tertiary">{c.note}</p>
-              </span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 export function MarketsIndexPage() {
   const { t, i18n } = useTranslation('common');
   const { locale } = useParams();
@@ -159,32 +58,10 @@ export function MarketsIndexPage() {
 
   return (
     <main className="bg-surface">
-      {/* ── Hero on the full-bleed Gradient (canvas "Märkte · Hero" ·
-          Variante A, 2026-08-28) — the hub hero's anatomy. Unlike the hub
-          this page has no picker card to balance, so the copy holds the
-          center and the KPI card below clamps hero and grid together. */}
-      {/* All marketing heroes share one desktop height (user ask 2026-08-28,
-          homepage excepted) — the hub hero's natural 613px is the reference;
-          justify-center spreads the shorter copy into the stretched band. */}
-      <section className="flex flex-col justify-center bg-gradient-stage pb-24 pt-32 lg:min-h-[38.3125rem] lg:pb-28 lg:pt-40">
-        <Container size="xl">
-          <Reveal className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
-            <SectionEyebrow tone="brand">{t('markets.index.eyebrow')}</SectionEyebrow>
-            <h1 className="font-title text-[2.25rem] leading-tight tracking-tight text-fg lg:text-[3rem]">
-              {t('markets.index.title.pre')}
-              <GoldWord>{t('markets.index.title.gold')}</GoldWord>
-              {t('markets.index.title.post')}
-            </h1>
-            <p className="text-body-lg leading-relaxed text-fg-secondary">{t('markets.index.lead')}</p>
-          </Reveal>
-        </Container>
-      </section>
-
-      <Container size="xl" className="relative z-10 -mt-14">
-        <Reveal delay={0.1} className="mx-auto">
-          <MarketsKpiCard markets={markets} />
-        </Reveal>
-      </Container>
+      {/* ── Hero "Liste, die sich schreibt" (canvas choice 2026-12-21) — the
+          markets write themselves once, then the total. The figures the old
+          floating KPI card carried (markets, duties) are the list itself. */}
+      <MarketsHero markets={markets} />
 
       {/* ── The eight markets (canvas "Märkte · Karten" · Variante A,
           2026-08-28) — hub cards, two across: flag, serif name, the
