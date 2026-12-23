@@ -12,7 +12,8 @@ import { SectionHead as SharedSectionHead } from '../../components/ui/SectionHea
 import { Segment } from '../../components/compliance-areas';
 import { UnitGrid, unitsPer, useCountUp, useEntered, EASE } from '../../components/ui/Stats';
 import { EmptyState } from '../../components/user/EmptyState';
-import { fetchDashboard, EMPTY_DASHBOARD, type DashboardData, type DashboardSession } from '../../api/dashboard';
+import { LoadFailedNotice } from '../../components/user/LoadFailedNotice';
+import { fetchDashboardStrict, EMPTY_DASHBOARD, type DashboardData, type DashboardSession } from '../../api/dashboard';
 import { fetchUserRequests, type UserRequestRow } from '../../api/requests';
 import { fetchUserBookings, markOutcome, type UserBooking } from '../../api/bookings';
 import { SLUG_TO_I18N, relZeit } from './AnfragenTab';
@@ -80,6 +81,9 @@ interface Lage {
   requests: UserRequestRow[];
   bookings: UserBooking[];
   loading: boolean;
+  /** Mindestens eine Anfrage ist gescheitert — leer heisst dann NICHT "nichts da". */
+  failed: boolean;
+  reload: () => void;
 }
 
 function useLage(): Lage {
@@ -87,25 +91,32 @@ function useLage(): Lage {
   const [requests, setRequests] = useState<UserRequestRow[]>([]);
   const [bookings, setBookings] = useState<UserBooking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [versuch, setVersuch] = useState(0);
 
   useEffect(() => {
     let abgebrochen = false;
+    let fehler = false;
+    // Ein Fehler wird zum leeren Ergebnis (Waechter emptyState.guard) UND
+    // gemerkt, damit die Seite "konnte nicht laden" statt "nichts da" sagt.
+    const leer = <T,>(wert: T) => () => { fehler = true; return wert; };
     void (async () => {
       const [d, r, b] = await Promise.all([
-        fetchDashboard(),
-        fetchUserRequests().catch(() => [] as UserRequestRow[]),
-        fetchUserBookings().catch(() => [] as UserBooking[]),
+        fetchDashboardStrict().catch(leer(EMPTY_DASHBOARD)),
+        fetchUserRequests().catch(leer([] as UserRequestRow[])),
+        fetchUserBookings().catch(leer([] as UserBooking[])),
       ]);
       if (abgebrochen) return;
       setDash(d);
       setRequests(r);
       setBookings(b);
+      setFailed(fehler);
       setLoading(false);
     })();
     return () => { abgebrochen = true; };
-  }, []);
+  }, [versuch]);
 
-  return { dash, requests, bookings, loading };
+  return { dash, requests, bookings, loading, failed, reload: () => { setLoading(true); setVersuch((n) => n + 1); } };
 }
 
 /** Termine, die noch bevorstehen und nicht abgesagt sind. */
@@ -125,7 +136,7 @@ export function UserHomePage() {
   const [chartView, setChartView] = useState<'markets' | 'areas'>('markets');
   const [outcomes, setOutcomes] = useState<Record<string, 'completed' | 'no_show'>>({});
   const entered = useEntered();
-  const { dash, requests, bookings, loading } = useLage();
+  const { dash, requests, bookings, loading, failed, reload } = useLage();
   const jetzt = Date.now();
 
   // Anfragen: "wartet auf Sie" = Antwort liegt vor, Frist verpasst (auch nach
@@ -225,7 +236,7 @@ export function UserHomePage() {
     { n: laufen, cls: 'bg-brand/15', label: t('home.reqRunningTip'), legend: t('home.reqRunning', { count: laufen }) },
   ];
 
-  const nichts = !loading && dash.sessions.total === 0 && offeneAnfragen.length === 0 && termine.length === 0;
+  const nichts = !loading && !failed && dash.sessions.total === 0 && offeneAnfragen.length === 0 && termine.length === 0;
 
   // Kopf: nur die Begruessung. Die Lage-Zeile (zuletzt als Sprungmarken, K2)
   // hat der Nutzer am 2026-09-22 wieder herausgenommen — sie wiederholte, was
@@ -338,6 +349,7 @@ export function UserHomePage() {
       <div className={USER_STAGE}>
         <div className="mx-auto max-w-[1140px]">
           {kopf}
+          {failed && <LoadFailedNotice className="mt-6" onRetry={reload} />}
 
           {/* Kennzahlen als Einheiten-Grafik (Canvas Z2, Nutzer-Wahl 2026-09-22).
               Drei gleichberechtigte Spalten; die Pflichten stehen als EIN Feld

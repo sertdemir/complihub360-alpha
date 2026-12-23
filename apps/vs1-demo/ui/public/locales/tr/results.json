@@ -1021,7 +1021,8 @@
       "topicIn": "Sorunuz {{country}} için {{topic}} ile ilgili. Orada sizin için neyin geçerli olduğu işletmenizin ve ürünlerinizin ayrıntılarına bağlıdır; sonraki sorular bunu ele alır.",
       "topic": "Sorunuz {{topic}} ile ilgili. Neyin geçerli olduğu ilgili ülkelere ve işletmenizin ayrıntılarına bağlıdır.",
       "areaIn": "Sorunuz {{country}} için {{area}} alanıyla ilgili görünüyor. Orada sizin için neyin geçerli olduğu işletmenize ve tam olarak neye ihtiyaç duyduğunuza bağlıdır.",
-      "topicRoute": "Sorunuz {{origin}} çıkışlı, {{destination}} varışlı {{topic}} ile ilgili. Sizin için neyin geçerli olduğu işletmenizin ve ürünlerinizin ayrıntılarına bağlıdır; sonraki sorular bunu ele alır."
+      "topicRoute": "Sorunuz {{origin}} çıkışlı, {{destination}} varışlı {{topic}} ile ilgili. Sizin için neyin geçerli olduğu işletmenizin ve ürünlerinizin ayrıntılarına bağlıdır; sonraki sorular bunu ele alır.",
+      "topicTransfer": "Sorunuz {{topic}} ile ilgili; veriler {{country}} içinde saklanıyor veya oradan erişiliyor. Hangi kuralların geçerli olduğu, şirketinizin ve ilgili kişilerin nerede bulunduğuna bağlıdır; sonraki sorular bunu ele alır."
     },
     "next": {
       "serviceIn": "{{service}} ({{country}}) konusunda çalışan Verified Provider’ları arayabilmemiz için birkaç soruyu yanıtlayın.",
@@ -1116,7 +1117,8 @@
     },
     "role": {
       "origin": "Çıkış: {{country}}",
-      "destination": "Varış: {{country}}"
+      "destination": "Varış: {{country}}",
+      "data_destination": "Veri hedefi: {{country}}"
     }
   }
 }

@@ -713,5 +713,10 @@
     "remove": "Entfernen",
     "removeFailed": "Das hat nicht geklappt. Bitte versuchen Sie es erneut.",
     "unavailable": "Dieser Anbieter ist auf CompliHub360 nicht mehr verfügbar."
+  },
+  "loadFailed": {
+    "title": "Ihre Daten konnten gerade nicht geladen werden.",
+    "body": "Ihre gespeicherten Risk Maps und Termine sind nicht verloren. Bitte versuchen Sie es gleich noch einmal.",
+    "retry": "Erneut versuchen"
   }
 }

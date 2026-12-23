@@ -713,5 +713,10 @@
     "remove": "Remove",
     "removeFailed": "That didn’t work. Please try again.",
     "unavailable": "This provider is no longer available on CompliHub360."
+  },
+  "loadFailed": {
+    "title": "Your data could not be loaded right now.",
+    "body": "Your saved Risk Maps and appointments are not lost. Please try again in a moment.",
+    "retry": "Try again"
   }
 }

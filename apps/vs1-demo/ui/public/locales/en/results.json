@@ -1021,7 +1021,8 @@
       "topicIn": "Your question is about {{topic}} in {{country}}. What applies to you there depends on details of your business and products, which the next questions cover.",
       "topic": "Your question is about {{topic}}. What applies depends on the countries involved and details of your business.",
       "areaIn": "Your question sounds like {{area}} in {{country}}. What applies to you there depends on your business and what exactly you need.",
-      "topicRoute": "Your question is about {{topic}} from {{origin}} to {{destination}}. What applies depends on details of your business and products, which the next questions cover."
+      "topicRoute": "Your question is about {{topic}} from {{origin}} to {{destination}}. What applies depends on details of your business and products, which the next questions cover.",
+      "topicTransfer": "Your question is about {{topic}}, with data stored in or accessed from {{country}}. Which rules apply depends on where your company and the people concerned are, which the next questions cover."
     },
     "next": {
       "serviceIn": "Answer a few questions so we can look for Verified Providers who handle {{service}} in {{country}}.",
@@ -1116,7 +1117,8 @@
     },
     "role": {
       "origin": "From: {{country}}",
-      "destination": "To: {{country}}"
+      "destination": "To: {{country}}",
+      "data_destination": "Data stored in or accessed from: {{country}}"
     }
   }
 }

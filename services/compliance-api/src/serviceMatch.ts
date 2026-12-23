@@ -243,9 +243,13 @@ function preparedAsks(area: string, card: string, option: string, answers: Answe
     // LUCID-Registrierung bestaetigt sie nicht.
     const kinds = namedOptions(answers, 'E09');
     if (!kinds.length) return null;
-    return kinds.map((o) => o === 'upcoming_reporting' ? { area, card: 'E09', option: o, code: 'product-packaging.reporting' }
+    // EPR03 (Fachpruefung 23.12.2026): verspaetete Meldungen sind dieselbe
+    // Meldeleistung wie anstehende.
+    const asks: ServiceAsk[] = kinds.map((o) => o === 'upcoming_reporting' || o === 'overdue_reporting' ? { area, card: 'E09', option: o, code: 'product-packaging.reporting' }
       : o === 'quote_packaging_system_participation_de' ? { area, card: 'E09', option: o, code: 'product-packaging.system-participation-de', countries: ['DE'] }
       : { area, card: 'E09', option: o, code: null });
+    // Anstehend und verspaetet zugleich: eine Leistung, nicht zwei.
+    return asks.filter((a, i) => !a.code || asks.findIndex((b) => b.code === a.code) === i);
   }
   if (area === 'product-packaging' && option === 'check_requirements') {
     return [{ area, card, option, code: 'product-packaging.requirements-check' }];
@@ -473,6 +477,8 @@ export const UNCHECKED_CARDS: Record<string, string[]> = {
   'legal-advisory': ['J06'],
 };
 const NO_ATTRIBUTE = new Set(['not_sure', 'more_product_types']);
+/** Zielland "Not sure" (DAT04): nie bestaetigt, nie "passt nicht" — immer offen. */
+export const UNSURE_DESTINATION = 'not_sure_destination';
 
 /** Testmodus: Angaben, die zu GENAU einer Leistung gehoeren (Fachpruefung,
  *  22.12.2026). Sie werden nur gegen die Angaben des Anbieters zu dieser
@@ -488,7 +494,13 @@ const CODE_ATTRIBUTES: Array<{ code: string; card: string; of: (a: Answers) => s
   { code: 'product-compliance.responsible-person', card: 'R09', of: (a) => optionsOf(a, 'R09') },
   { code: 'product-compliance.testing', card: 'R06', of: (a) => optionsOf(a, 'R06') },
   { code: 'product-compliance.documentation', card: 'R07', of: (a) => optionsOf(a, 'R07').filter((o) => !PRODUCT_REGISTRATION_OPTIONS.has(o)) },
-  { code: 'data-privacy.transfers', card: 'DX_transfer', of: (a) => optionsOf(a, 'DX_transfer').filter((o) => /^@[A-Z]{2}$/.test(o)) },
+  // DAT04 (Fachpruefung 23.12.2026): "Not sure" beim Zielland bleibt als
+  // offener Punkt stehen — ein laenderbezogenes Profil ist dann kein Volltreffer.
+  { code: 'data-privacy.transfers', card: 'DX_transfer', of: (a) => {
+    const all = optionsOf(a, 'DX_transfer');
+    const codes = all.filter((o) => /^@[A-Z]{2}$/.test(o));
+    return codes.length ? codes : all.includes('not_sure') ? [UNSURE_DESTINATION] : [];
+  } },
 ];
 /** Testmodus: Produktgruppe und Untergruppe gelten je Leistung — eine Pruefung
  *  von Elektronik bestaetigt keine Unterlagen fuer Kosmetik. */
@@ -746,6 +758,7 @@ export function detailCheck(
     }
     const mine = a.card === PAIR_TYPE_CARD ? { ...a, options: a.options.filter((o) => !paired.has(`${a.area}:${o}`)) } : a;
     if (!mine.options.length) continue;
+    if (mine.options.includes(UNSURE_DESTINATION)) { out.unchecked.push({ ...mine, options: ['not_sure'] }); continue; }
     const values = valuesOf(mine.area, mine.card, mine.code);
     if (!values.length) { out.unchecked.push(mine); continue; }
     const yes = mine.options.filter((o) => values.includes(o));

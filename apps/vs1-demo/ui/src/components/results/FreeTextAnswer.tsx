@@ -53,8 +53,14 @@ export function useFreeTextAnswer(intent: FreeTextIntent) {
   const origin = intent.countries.find((c) => roles[c] === 'origin');
   const destination = intent.countries.find((c) => roles[c] === 'destination');
   const route = !service && !!topic && !!origin && !!destination;
+  // D04 (Fachpruefung 23.12.2026): Laender einer Datenuebermittlung sind
+  // Datenziele, kein Ort, an dem fuer das Unternehmen etwas gilt.
+  const dataTargets = intent.countries.filter((c) => roles[c] === 'data_destination');
+  const transfer = !service && !!topic && dataTargets.length > 0 && dataTargets.length === intent.countries.length;
   const body = route
     ? t('freeText.body.topicRoute', { topic, origin: country(origin!), destination: country(destination!) })
+    : transfer
+    ? t('freeText.body.topicTransfer', { topic, country: dataTargets.map(country).join(', ') })
     : service
     ? (inCountry
       ? t(takeover ? 'freeText.body.takeoverIn' : 'freeText.body.serviceIn', { service, country: countryList })
@@ -64,7 +70,7 @@ export function useFreeTextAnswer(intent: FreeTextIntent) {
       : t(inCountry ? 'freeText.body.areaIn' : 'freeText.body.area', { area, country: countryList });
   const next = service
     ? (inCountry ? t('freeText.next.serviceIn', { service, country: countryList }) : t('freeText.next.service', { service }))
-    : inCountry && !route ? t('freeText.next.areaIn', { country: countryList }) : t('freeText.next.area');
+    : inCountry && !route && !transfer ? t('freeText.next.areaIn', { country: countryList }) : t('freeText.next.area');
   // "What we understood": Laender, Leistung (sonst Themen, sonst Bereich), Kontext.
   const understood = [
     ...intent.countries.map((c) => (roles[c] ? t(`freeText.role.${roles[c]}`, { country: country(c) }) : country(c))),

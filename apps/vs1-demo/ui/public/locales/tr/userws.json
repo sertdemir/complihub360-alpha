@@ -713,5 +713,10 @@
     "remove": "Kaldır",
     "removeFailed": "Bu işe yaramadı. Lütfen tekrar deneyin.",
     "unavailable": "Bu sağlayıcı artık CompliHub360'ta yer almıyor."
+  },
+  "loadFailed": {
+    "title": "Verileriniz şu anda yüklenemedi.",
+    "body": "Kayıtlı Risk Map'leriniz ve randevularınız kaybolmadı. Lütfen birazdan tekrar deneyin.",
+    "retry": "Tekrar dene"
   }
 }

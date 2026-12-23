@@ -25,6 +25,7 @@ import { Banner } from '../../components/ui/Banner';
 import { DOMAINS } from '../../lib/domains';
 import { SLUG_TO_I18N } from './AnfragenTab';
 import { USER_STAGE } from '../../components/user/stage';
+import { LoadFailedNotice } from '../../components/user/LoadFailedNotice';
 
 // ─── User Dashboard · Sessions v4 ────────────────────────────────────────────
 // Canvas "Sitzungen als Kacheln", Nutzer-Wahl 2026-09-09 (1B · 2C · 3B · 4B · 5B),
@@ -137,6 +138,7 @@ export function SessionsPage() {
   const [actionsFor, setActionsFor] = useState<SessionActionsTarget | null>(null);
   const [answersFor, setAnswersFor] = useState<Row | null>(null);
   // Rueckmeldung zum PDF-Export einer Kachel: laeuft · nichts gefunden · gescheitert.
+  const [loadFailed, setLoadFailed] = useState(false);
   const [exportNote, setExportNote] = useState<{ kind: 'busy' | 'none' | 'failed'; row: Row } | null>(null);
   const entered = useEntered();
 
@@ -151,11 +153,14 @@ export function SessionsPage() {
       // Ohne Dashboard (Gast, Aufruf gescheitert) gibt es keine Pflicht-Summe.
       setOpenDuties(dash.sessions.items.length ? dash.obligations.open : null);
     };
+    setLoadFailed(false);
     Promise.all([fetchSessions(), fetchDashboard()])
       .then(([rows, dash]) => apply(rows, dash))
       // Eine gescheiterte Anfrage ist ein LEERES Ergebnis, kein Dauerzustand
-      // (Waechter-Test emptyState.guard: null = laedt, [] = nichts da).
-      .catch(() => setLive([]));
+      // (Waechter-Test emptyState.guard: null = laedt, [] = nichts da) —
+      // und sie wird gemerkt: die Seite sagt dann "konnte nicht laden",
+      // nicht "noch keine Risk Maps" (Fachpruefung 23.12.2026).
+      .catch(() => { setLive([]); setLoadFailed(true); });
   }, []);
   useEffect(() => { reload(); }, [reload]);
 
@@ -298,7 +303,7 @@ export function SessionsPage() {
             <h1 className={PAGE_TITLE}>
               <Trans t={t} i18nKey="riskMaps.title" components={{ accent: <span className="text-fg-accent-emphasis" /> }} />
             </h1>
-            <EmptyState
+            {loadFailed ? <LoadFailedNotice className="mt-6" onRetry={reload} /> : <EmptyState
               icon={FolderOpen}
               title={t('riskMaps.emptyTitle')}
               body={t('riskMaps.emptyBody')}
@@ -309,7 +314,7 @@ export function SessionsPage() {
                 { title: t('riskMaps.emptyStep2Title'), body: t('riskMaps.emptyStep2Body') },
                 { title: t('riskMaps.emptyStep3Title'), body: t('riskMaps.emptyStep3Body') },
               ]}
-            />
+            />}
           </div>
         </div>
       </UserShell>

@@ -1021,7 +1021,8 @@
       "topicIn": "Ihre Frage betrifft {{topic}} ({{country}}). Was dort für Sie gilt, hängt von Einzelheiten Ihres Unternehmens und Ihrer Produkte ab; die nächsten Fragen klären das.",
       "topic": "Ihre Frage betrifft {{topic}}. Was gilt, hängt von den betroffenen Ländern und von Einzelheiten Ihres Unternehmens ab.",
       "areaIn": "Ihre Frage klingt nach {{area}} ({{country}}). Was dort für Sie gilt, hängt von Ihrem Unternehmen ab und davon, was Sie genau brauchen.",
-      "topicRoute": "Ihre Frage betrifft {{topic}} von {{origin}} nach {{destination}}. Was für Sie gilt, hängt von Einzelheiten Ihres Unternehmens und Ihrer Produkte ab; die nächsten Fragen klären das."
+      "topicRoute": "Ihre Frage betrifft {{topic}} von {{origin}} nach {{destination}}. Was für Sie gilt, hängt von Einzelheiten Ihres Unternehmens und Ihrer Produkte ab; die nächsten Fragen klären das.",
+      "topicTransfer": "Ihre Frage betrifft {{topic}}; die Daten werden in {{country}} gespeichert oder von dort abgerufen. Welche Regeln gelten, hängt davon ab, wo Ihr Unternehmen und die betroffenen Personen sind; die nächsten Fragen klären das."
     },
     "next": {
       "serviceIn": "Beantworten Sie ein paar Fragen, damit wir nach Verified Providers für {{service}} ({{country}}) suchen können.",
@@ -1116,7 +1117,8 @@
     },
     "role": {
       "origin": "Herkunft: {{country}}",
-      "destination": "Ziel: {{country}}"
+      "destination": "Ziel: {{country}}",
+      "data_destination": "Datenziel: {{country}}"
     }
   }
 }

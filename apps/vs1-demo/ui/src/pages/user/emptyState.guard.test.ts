@@ -45,6 +45,6 @@ describe('Erstzustand statt Dauerladen', () => {
   });
 
   it('SessionsPage setzt beim Fehler ausdruecklich die leere Liste', () => {
-    expect(quelle('SessionsPage.tsx')).toContain('.catch(() => setLive([]))');
+    expect(quelle('SessionsPage.tsx')).toMatch(/\.catch\(\(\) => \{? ?setLive\(\[\]\)/);
   });
 });
