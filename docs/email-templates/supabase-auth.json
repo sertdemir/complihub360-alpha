@@ -5,17 +5,17 @@
     "confirmation": {
       "subject": "Confirm your email for CompliHub360",
       "file": "supabase-confirm-signup.html",
-      "subject_template": "{{ $l := printf \"%v\" .Data.locale }}{{ if eq $l \"de\" }}Bestätigen Sie Ihre Adresse für CompliHub360{{ else if eq $l \"es\" }}Confirme su correo para CompliHub360{{ else if eq $l \"tr\" }}CompliHub360 için e-posta adresinizi onaylayın{{ else }}Confirm your email for CompliHub360{{ end }}"
+      "subject_template": "{{$l:=print .Data.locale}}{{if eq $l \"de\"}}Adresse für CompliHub360 bestätigen{{else if eq $l \"es\"}}Confirme su correo para CompliHub360{{else if eq $l \"tr\"}}CompliHub360 için e-posta adresinizi onaylayın{{else}}Confirm your email for CompliHub360{{end}}"
     },
     "magic_link": {
       "subject": "Your CompliHub360 sign-in link",
       "file": "supabase-magic-link.html",
-      "subject_template": "{{ $l := printf \"%v\" .Data.locale }}{{ if eq $l \"de\" }}Ihr Anmeldelink für CompliHub360{{ else if eq $l \"es\" }}Su enlace de acceso a CompliHub360{{ else if eq $l \"tr\" }}CompliHub360 giriş bağlantınız{{ else }}Your CompliHub360 sign-in link{{ end }}"
+      "subject_template": "{{$l:=print .Data.locale}}{{if eq $l \"de\"}}Ihr Anmeldelink für CompliHub360{{else if eq $l \"es\"}}Su enlace de acceso a CompliHub360{{else if eq $l \"tr\"}}CompliHub360 giriş bağlantınız{{else}}Your CompliHub360 sign-in link{{end}}"
     },
     "recovery": {
       "subject": "Reset your CompliHub360 password",
       "file": "supabase-reset-password.html",
-      "subject_template": "{{ $l := printf \"%v\" .Data.locale }}{{ if eq $l \"de\" }}Setzen Sie Ihr CompliHub360-Passwort zurück{{ else if eq $l \"es\" }}Restablezca su contraseña de CompliHub360{{ else if eq $l \"tr\" }}CompliHub360 şifrenizi sıfırlayın{{ else }}Reset your CompliHub360 password{{ end }}"
+      "subject_template": "{{$l:=print .Data.locale}}{{if eq $l \"de\"}}Setzen Sie Ihr CompliHub360-Passwort zurück{{else if eq $l \"es\"}}Restablezca su contraseña de CompliHub360{{else if eq $l \"tr\"}}CompliHub360 şifrenizi sıfırlayın{{else}}Reset your CompliHub360 password{{end}}"
     }
   },
   "_language": "Seit 22.12.2026 (Fachpruefung): Betreff und Text in EN/DE/ES/TR nach user_metadata.locale, sonst Englisch. Ins Betreff-Feld gehoert subject_template, nicht subject (subject bleibt der abgenommene englische Wortlaut)."
