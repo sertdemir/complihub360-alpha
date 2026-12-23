@@ -19,6 +19,7 @@ import { DESK_MOVES, FOUNDER_MOVES, LOOP_S, TABLET_MOVES, type Choreography } fr
 // quotes them. A role stays for one loop of its figure's gestures, then the
 // next one walks in. Any interaction (hover, focus, a dot, the link) stops the
 // rotation for good.
+// Below 640 px the figures are hidden; the role text rotates on its own.
 // prefers-reduced-motion: figures hold their drawn pose, nothing rotates.
 //
 // The figures are illustrations of the reader's own role, never of a
@@ -92,7 +93,9 @@ export function SolutionsHero({ onPickRole }: { onPickRole: (role: HeroRole) => 
             transition={{ delay: 0.55, duration: 0.5, ease: EASE_OUT }}
           >
             <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
-              <div className="relative flex h-[300px] w-[220px] shrink-0 items-end justify-center">
+              {/* Phones show the role text only (Aktamir, 2026-12-23): the figure
+                  needs the room next to the text, stacked it just pushes it down. */}
+              <div className="relative hidden h-[300px] w-[220px] shrink-0 items-end justify-center sm:flex">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={role}
@@ -108,7 +111,7 @@ export function SolutionsHero({ onPickRole }: { onPickRole: (role: HeroRole) => 
 
               <div className="min-w-0 flex-1">
                 <div
-                  className="flex min-h-[13.5rem] flex-col justify-center"
+                  className="flex min-h-[9.5rem] flex-col justify-center sm:min-h-[13.5rem]"
                   role="group"
                   aria-roledescription="slide"
                   aria-live={running ? 'off' : 'polite'}
