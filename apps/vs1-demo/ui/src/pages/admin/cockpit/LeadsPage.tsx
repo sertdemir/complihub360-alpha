@@ -1,5 +1,5 @@
 import { Table, THead, TBody, TR, TH, TD } from '../../../components/ui/Table';
-import { AreaPage, Empty, Kpi, Meter, MissingNote, Panel, fmtInt, fmtPct } from './kit';
+import { AreaPage, Empty, Kpi, Meter, MissingNote, Panel, fmtInt, fmtPct, missingReason } from './kit';
 import { useCockpitStrings } from './strings';
 
 // ─── Leads & Matching (Variante 2c) ──────────────────────────────────────────
@@ -68,7 +68,7 @@ export function LeadsPage() {
                     </Table>
                   )}
                 </Panel>
-                {d.missing.map((m) => <MissingNote key={m.key} t={t} label={t('leakage')} reason={m.reason} />)}
+                {d.missing.map((m) => <MissingNote key={m.key} t={t} label={t('leakage')} reason={missingReason(m, t)} />)}
               </div>
             </div>
           </div>

@@ -2,8 +2,8 @@ import { describe, it, expect, vi } from 'vitest';
 vi.mock('../supabase.js', () => ({ supabaseApi: {} }));
 
 import {
-    auditFilters, computeDemand, computeSystem, computeFinance, computeLeads, computePrivacy, computeSupply, computeToday, costsByMonth,
-    lastMonths, leadFeesByMonth, loadAudit, makeReader, parseFx, tokenCostCents, validateCost, type CostRow,
+    auditFilters, buildArea, computeDemand, computeSystem, computeFinance, computeLeads, computePrivacy, computeSupply, computeToday, costsByMonth,
+    lastMonths, leadFeesByMonth, loadAudit, makeReader, parseFx, plannedCostsByMonth, tokenCostCents, validateCost, type CostRow,
 } from '../adminAreas.js';
 
 // ─── Admin-Cockpit (06.12.2026) ──────────────────────────────────────────────
@@ -31,10 +31,16 @@ describe('Grundlagen', () => {
 
 describe('Finanzen', () => {
     const cost = (o: Partial<CostRow>): CostRow => ({ id: 'c', booked_on: '2026-09-15', category: 'software', vendor: 'X', amount_cents: 1000, currency: 'EUR', recurrence: 'once', ...o });
-    it('Ausgaben: einmalig im Monat, monatlich ab dann, jaehrlich im Jahrestag-Monat', () => {
+    it('Ausgaben: Ist nur im gebuchten Monat, Wiederkehr als Prognose bis sie gebucht ist', () => {
         const months = lastMonths(NOW);
-        const by = costsByMonth([cost({}), cost({ recurrence: 'monthly', amount_cents: 500, booked_on: '2026-11-01' }), cost({ recurrence: 'yearly', booked_on: '2025-08-20', amount_cents: 9900 })], months);
-        expect(by.map((a) => a.EUR ?? 0)).toEqual([0, 9900, 1000, 0, 500, 500]);
+        const rows = [cost({ vendor: 'Einmal' }), cost({ vendor: 'Host', recurrence: 'monthly', amount_cents: 500, booked_on: '2026-10-01' }), cost({ vendor: 'Domain', recurrence: 'yearly', booked_on: '2025-08-20', amount_cents: 9900 })];
+        const eur = (xs: Array<Record<string, number>>) => xs.map((a) => a.EUR ?? 0);
+        expect(eur(costsByMonth(rows, months))).toEqual([0, 0, 1000, 500, 0, 0]);
+        expect(eur(plannedCostsByMonth(rows, months))).toEqual([0, 9900, 0, 0, 500, 500]);
+        // Im November gebucht, mit neuem Preis: Ist statt Prognose, und der neue Betrag gilt weiter.
+        const booked = [...rows, cost({ vendor: 'host ', recurrence: 'monthly', amount_cents: 700, booked_on: '2026-11-03' })];
+        expect(eur(costsByMonth(booked, months))).toEqual([0, 0, 1000, 500, 700, 0]);
+        expect(eur(plannedCostsByMonth(booked, months))).toEqual([0, 9900, 0, 0, 0, 700]);
     });
     it('Lead-Gebuehren: nur captured und n/a, der juengste Zahlungsstatus zaehlt', () => {
         const months = lastMonths(NOW);
@@ -60,6 +66,9 @@ describe('Finanzen', () => {
         expect(f.mrr).toBeNull();
         expect(f.revenue.partnerSubscriptions![5]).toEqual({ EUR: 300 });
         expect(f.openInvoices!.map((i) => [i.invoice_number, i.overdue])).toEqual([['B', true], ['A', false]]);
+        // Am Faelligkeitstag selbst ist niemand im Verzug.
+        const heute = computeFinance({ now: NOW, fx: {}, ledger: null, payEvents: null, costs: null, cockpit: null, invoices: [{ status: 'open', amount_cents: 1, due_at: '2026-12-06T00:00:00Z' }] });
+        expect(heute.openInvoices![0].overdue).toBe(false);
         expect(f.missing.map((m) => m.key)).toEqual(['monitoring_revenue', 'affiliate']);
     });
 });
@@ -84,7 +93,7 @@ describe('Leads, Nachfrage, Angebot', () => {
         const n = computeDemand({
             now: NOW,
             sessions30: [
-                { created_at: d(1), country: 'DE', categories: ['vat'], risk_summary: {} },
+                { created_at: d(1), country: 'DE', categories: ['vat'] },
                 { created_at: d(2), markets: ['FR', 'DE'], categories: [] },
                 { created_at: d(10), country: 'DE' },
             ],
@@ -95,7 +104,8 @@ describe('Leads, Nachfrage, Angebot', () => {
             ],
         });
         expect(n).toMatchObject({ sessions7: 2, sessionsPrev7: 1 });
-        expect(n.funnel!.map((s) => s.count)).toEqual([3, 1, 1, 1]);
+        expect(n.funnel!.map((s) => s.count)).toEqual([3, 1, 1]);
+        expect(n.funnel!.map((s) => s.key)).toEqual(['saved', 'scoped', 'booked']);
         expect(n.marketRequests![0]).toMatchObject({ market: 'BR', requests: 2, notify: 1, open: 1, oldest: d(9) });
         expect(computeDemand({ now: NOW, sessions30: null, bookings30: [], marketRequests: null }).funnel).toBeNull();
     });
@@ -155,6 +165,35 @@ describe('System: Build-Anzeige', () => {
     });
     it('ohne alles: unbekannt statt geraten', () => {
         expect(sys({}, null)).toEqual({ env: null, commit: null });
+    });
+});
+
+describe('Testprofile (providers.is_test)', () => {
+    const tables: Record<string, unknown[]> = {
+        providers: [{ provider_key: 'test', is_test: true, lifecycle_status: 'active' }, { provider_key: 'echt', is_test: false, lifecycle_status: 'active' }],
+        provider_lead_ledger: [
+            { id: '1', kind: 'charge', payment_status: 'captured', final_fee_cents: 100, currency: 'EUR', created_at: d(1), provider_key: 'test' },
+            { id: '2', kind: 'charge', payment_status: 'captured', final_fee_cents: 200, currency: 'EUR', created_at: d(1), provider_key: 'echt' },
+        ],
+        scheduling: [{ created_at: d(1), provider_key: 'test' }, { created_at: d(1), provider_key: 'echt' }],
+        invoices: [{ invoice_number: 'T', provider_key: 'test', status: 'open', amount_cents: 1 }, { invoice_number: 'E', provider_key: 'echt', status: 'open', amount_cents: 1 }],
+    };
+    const select = (fail?: string) => async (t: string, f: Record<string, string>) => {
+        if (t === fail) throw new Error('x');
+        const rows = tables[t] ?? [];
+        return f.is_test ? rows.filter((r) => (r as { is_test?: boolean }).is_test) : rows;
+    };
+    const deps = (fail?: string) => ({ correlationId: 't', now: NOW, env: {}, readiness: async () => { throw new Error('x'); }, cockpit: async () => { throw new Error('x'); }, reader: makeReader('t', select(fail), NOW) });
+    it('zaehlen in keinem Bereich mit', async () => {
+        expect((await buildArea('leads', deps())).data).toMatchObject({ leads30: 1, topProviders: [{ provider_key: 'echt', leads: 1 }] });
+        expect(((await buildArea('demand', deps())).data as { funnel: Array<{ count: number }> }).funnel.at(-1)!.count).toBe(1);
+        expect((await buildArea('supply', deps())).data).toMatchObject({ providers: { live: 1 } });
+        expect((await buildArea('finance', deps())).data).toMatchObject({ openInvoices: [expect.objectContaining({ invoice_number: 'E' })] });
+    });
+    it('ohne lesbare Anbieterliste: null und als fehlend genannt, keine Zahl mit Testdaten', async () => {
+        const r = await buildArea('leads', deps('providers'));
+        expect(r.data).toMatchObject({ leads30: null });
+        expect(r.meta.unavailable).toContain('providers');
     });
 });
 

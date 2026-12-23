@@ -41,6 +41,8 @@ export function useArea<A extends AreaName>(area: A) {
 }
 
 // ── Formate ──────────────────────────────────────────────────────────────────
+// Tagesgrenze ist überall UTC: der Server zählt Tage und Monate in UTC, also
+// zeigt und filtert die Oberfläche auch so (Hinweis `utcNote`).
 
 export const fmtInt = (n: number | null | undefined, lang: Lang) => (n === null || n === undefined ? '—' : n.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB'));
 export const fmtPct = (r: number | null | undefined, lang: Lang) => (r === null || r === undefined ? '—' : `${Math.round(r * 100).toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB')} %`);
@@ -51,12 +53,12 @@ export function fmtMoney(cents: number | null | undefined, lang: Lang, currency 
 export function fmtDate(iso: string | null | undefined, lang: Lang): string {
   if (!iso) return '—';
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
 }
 export function fmtDateTime(iso: string | null | undefined, lang: Lang): string {
   if (!iso) return '—';
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
 }
 export function relTime(iso: string | null | undefined, t: T, now = Date.now()): string {
   if (!iso) return '—';
@@ -69,6 +71,13 @@ export function relTime(iso: string | null | undefined, t: T, now = Date.now()):
   const h = Math.floor(min / 60);
   if (h < 48) return t('hAgo', { n: h });
   return t('dAgo', { n: Math.floor(h / 24) });
+}
+/** Grund einer fehlenden Quelle in der Sprache der Oberfläche; neue Schlüssel zeigen den Text des Servers. */
+export function missingReason(m: { key: string; reason: string } | undefined, t: T): string {
+  if (!m) return '';
+  const k = `mr_${m.key}` as keyof CockpitStrings;
+  const own = t(k);
+  return own === m.key ? m.reason : own;
 }
 export const monthLabel = (key: string, lang: Lang) =>
   new Date(`${key}-01T00:00:00Z`).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { month: 'short', timeZone: 'UTC' });
@@ -90,7 +99,7 @@ export function AreaPage<A extends AreaName>({ area, title, subtitle, children, 
           actions={
             <>
               {typeof actions === 'function' ? actions({ reload, loading }) : actions}
-              {res && <span className="text-[12px] text-fg-tertiary">{t('updated', { ago: relTime(res.generatedAt, t) })}</span>}
+              {res && <span className="text-[12px] text-fg-tertiary">{t('updated', { ago: relTime(res.generatedAt, t) })} · {t('utcNote')}</span>}
               <Button variant="ghost" size="sm" onClick={reload} disabled={loading} aria-label={t('reload')}>
                 <RefreshCw size={14} className={cn(loading && 'animate-spin')} aria-hidden="true" />
                 <span className="ml-1.5">{t('reload')}</span>
@@ -172,9 +181,8 @@ export function Empty({ children }: { children: React.ReactNode }) {
 export function StateBadge({ state, t }: { state: string; t: T }) {
   const tone: BadgeTone = state === 'ok' ? 'success' : state === 'degraded' ? 'warning' : state === 'not_configured' ? 'neutral' : 'error';
   const key = `s_${state}` as keyof CockpitStrings;
-  return <Badge tone={tone} appearance="soft" size="sm" dot>{key in STATE_KEYS ? t(key) : state}</Badge>;
+  return <Badge tone={tone} appearance="soft" size="sm" dot>{t(key)}</Badge>;
 }
-const STATE_KEYS = { s_ok: 1, s_degraded: 1, s_down: 1, s_not_configured: 1, s_misconfigured: 1 };
 
 /** Senkrechte Balken; `stacks` je Spalte, Farben als Tailwind-Klassen. */
 export function BarChart({ labels, stacks, colors, height = 160, format }: {

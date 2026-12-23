@@ -10,7 +10,8 @@ import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { Select } from '../../../components/ui/Select';
 import { Table, THead, TBody, TR, TH, TD } from '../../../components/ui/Table';
-import { AreaPage, BarChart, Empty, Kpi, Legend, MissingNote, Panel, Ring, budgetTone, fmtDate, fmtMoney, fmtPct, monthLabel, useArea, type T } from './kit';
+import { AreaPage, BarChart, Empty, Kpi, Legend, MissingNote, Panel, Ring, budgetTone, fmtDate, fmtInt, fmtMoney, fmtPct, missingReason, monthLabel, useArea, type T } from './kit';
+import { parseAmount } from './amount';
 import { useCockpitStrings, type CockpitStrings, type Lang } from './strings';
 
 // ─── Umsatz & Finanzen (Variante 1a) ─────────────────────────────────────────
@@ -36,21 +37,22 @@ function Finance({ d, t, lang, reload }: { d: FinanceArea; t: T; lang: Lang; rel
   const revenueMonth = d.revenue.leadFees && d.revenue.partnerSubscriptions ? sumAmounts(d.revenue.leadFees[last], d.revenue.partnerSubscriptions[last]) : null;
   const rev = eur(revenueMonth);
   const exp = eur(d.expenses?.[last]);
+  const planned = eur(d.expensesPlanned?.[last]);
   const mrr = eur(d.mrr);
-  const fxMissing = [...new Set([...(rev?.missing ?? []), ...(exp?.missing ?? []), ...(mrr?.missing ?? [])])];
+  const fxMissing = [...new Set([...(rev?.missing ?? []), ...(exp?.missing ?? []), ...(planned?.missing ?? []), ...(mrr?.missing ?? [])])];
   const stacks = d.months.map((_, i) => [
     eur(d.revenue.leadFees?.[i])?.cents ?? 0,
     eur(d.revenue.partnerSubscriptions?.[i])?.cents ?? 0,
   ]);
-  const missing = (k: string) => d.missing.find((m) => m.key === k)?.reason ?? '';
+  const missing = (k: string) => missingReason(d.missing.find((m) => m.key === k), t);
 
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label={t('revenue')} value={rev ? fmtMoney(rev.cents, lang) : '—'} sub={t('thisMonth')} />
-        <Kpi label={t('mrr')} value={mrr ? fmtMoney(mrr.cents, lang) : '—'} sub={d.subscriptions ? `${d.subscriptions.partnerActive} ${t('partnerSubs')} · ${d.subscriptions.partnerPastDue} ${t('pastDue')}` : undefined} />
-        <Kpi label={t('expenses')} value={exp ? fmtMoney(exp.cents, lang) : '—'} sub={t('thisMonth')} tone={rev && exp && exp.cents > rev.cents ? 'warning' : 'neutral'} />
-        <Kpi label={t('result')} value={rev && exp ? fmtMoney(rev.cents - exp.cents, lang) : '—'} sub={t('thisMonth')} />
+        <Kpi label={t('mrr')} value={mrr ? fmtMoney(mrr.cents, lang) : '—'} sub={d.subscriptions ? `${d.subscriptions.partnerActive} ${t('partnerSubs')} · ${fmtInt(d.subscriptions.partnerPastDue, lang)} ${t('pastDue')}` : undefined} />
+        <Kpi label={t('expenses')} value={exp ? fmtMoney(exp.cents, lang) : '—'} sub={`${t('thisMonth')}, ${t('booked')}${planned?.cents ? ` · ${t('plannedMore', { amount: fmtMoney(planned.cents, lang) })}` : ''}`} tone={rev && exp && exp.cents > rev.cents ? 'warning' : 'neutral'} />
+        <Kpi label={t('result')} value={rev && exp ? fmtMoney(rev.cents - exp.cents, lang) : '—'} sub={`${t('thisMonth')}${rev && exp && planned?.cents ? ` · ${t('resultPlanned', { amount: fmtMoney(rev.cents - exp.cents - planned.cents, lang) })}` : ''}`} />
       </div>
       {fxMissing.length > 0 && <p className="text-[12px] text-warning-text">{t('fxMissing', { list: fxMissing.join(', ') })}</p>}
 
@@ -137,15 +139,17 @@ function Costs({ d, t, lang, reload }: { d: FinanceArea; t: T; lang: Lang; reloa
   const [msg, setMsg] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null);
   const [form, setForm] = useState({ booked_on: new Date().toISOString().slice(0, 10), category: 'infrastructure' as CostCategory, vendor: '', note: '', amount: '', recurrence: 'once' as Recurrence });
 
+  const amount = parseAmount(form.amount);
+  const amountText = amount.ok ? t('amountRead', { amount: fmtMoney(amount.cents, lang) }) : t(amount.reason === 'ambiguous' ? 'amountAmbiguous' : 'amountInvalid');
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cents = Math.round(Number(form.amount.replace(/\./g, '').replace(',', '.')) * 100);
     if (!form.vendor.trim()) { setMsg({ tone: 'err', text: t('costInvalid', { field: t('costVendor') }) }); return; }
-    if (!Number.isFinite(cents) || cents <= 0) { setMsg({ tone: 'err', text: t('costInvalid', { field: t('costAmount') }) }); return; }
+    if (!amount.ok) { setMsg({ tone: 'err', text: amountText }); return; }
     setBusy(true);
     setMsg(null);
     try {
-      await addCost({ booked_on: form.booked_on, category: form.category, vendor: form.vendor.trim(), note: form.note.trim() || null, amount_cents: cents, currency: 'EUR', recurrence: form.recurrence });
+      await addCost({ booked_on: form.booked_on, category: form.category, vendor: form.vendor.trim(), note: form.note.trim() || null, amount_cents: amount.cents, currency: 'EUR', recurrence: form.recurrence });
       setMsg({ tone: 'ok', text: t('costSaved') });
       setOpen(false);
       setForm((f) => ({ ...f, vendor: '', note: '', amount: '' }));
@@ -181,7 +185,8 @@ function Costs({ d, t, lang, reload }: { d: FinanceArea; t: T; lang: Lang; reloa
             <Input inputSize="sm" value={form.vendor} maxLength={120} onChange={(e) => setForm({ ...form, vendor: e.target.value })} required />
           </label>
           <label className="space-y-1 text-[12px] text-fg-secondary">{t('costAmount')}
-            <Input inputSize="sm" inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="0,00" required />
+            <Input inputSize="sm" inputMode="decimal" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder={lang === 'de' ? '0,00' : '0.00'} required aria-describedby="cost-amount-read" />
+            {form.amount.trim() && <span id="cost-amount-read" className={amount.ok ? 'block text-fg-tertiary' : 'block text-fg-warning'}>{amountText}</span>}
           </label>
           <label className="space-y-1 text-[12px] text-fg-secondary">{t('costRecurrence')}
             <Select inputSize="sm" value={form.recurrence} onChange={(e) => setForm({ ...form, recurrence: e.target.value as Recurrence })}>
@@ -197,6 +202,7 @@ function Costs({ d, t, lang, reload }: { d: FinanceArea; t: T; lang: Lang; reloa
           </div>
         </form>
       )}
+      {d.costs?.some((c) => c.recurrence !== 'once') && <p className="mb-3 text-[12px] leading-relaxed text-fg-tertiary">{t('plannedHint')}</p>}
       {!d.costs ? <Empty>—</Empty> : d.costs.length === 0 ? <Empty>{t('costsEmpty')}</Empty> : (
         <Table density="compact">
           <THead><TR><TH>{t('costDate')}</TH><TH>{t('costVendor')}</TH><TH>{t('costCategory')}</TH><TH numeric>{t('amount')}</TH><TH><span className="sr-only">{t('remove')}</span></TH></TR></THead>

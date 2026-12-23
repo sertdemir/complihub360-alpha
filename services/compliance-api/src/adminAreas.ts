@@ -3,7 +3,7 @@ import path from "node:path";
 import { structuredLog } from "@complihub360/types";
 import { supabaseApi } from "./supabase.js";
 import { resolveLedgerStatus } from "./billing.js";
-import { buildCockpit, type Amounts, type Cockpit } from "./cockpit.js";
+import { buildCockpit, isOverdue, testProviderKeys, withoutTest, type Amounts, type Cockpit } from "./cockpit.js";
 import { ERROR_RE, feedEvent, type EventRow } from "./adminStats.js";
 import type { DependencyReport } from "./dependencyCheck.js";
 import { schemaStatus } from "./schemaCheck.js";
@@ -122,15 +122,37 @@ interface InvoiceRow { invoice_number?: string; provider_key?: string; status: s
 interface LedgerRow { id: string; kind: string; payment_status?: string | null; final_fee_cents: number; currency?: string; created_at: string; area_code?: string | null; countries?: string[] | null; provider_key?: string; booking_id?: string | null }
 interface PayEvent { ledger_id: string; status: string; created_at?: string }
 
-/** Kosten je Monat: einmalige im Buchungsmonat, monatliche ab dann jeden Monat, jährliche im Jahrestag-Monat. */
+/** Ausgaben je Monat (Ist): nur, was in diesem Monat gebucht wurde. Eine Wiederkehr ist keine Zahlung. */
 export function costsByMonth(costs: CostRow[], months: string[]): Amounts[] {
     return months.map((m) => {
         const a: Amounts = {};
-        for (const c of costs) {
-            const start = monthKey(c.booked_on);
-            if (m < start) continue;
-            const hit = c.recurrence === "monthly" || (c.recurrence === "once" && m === start) || (c.recurrence === "yearly" && m.slice(5) === start.slice(5));
-            if (hit) add(a, c.currency, c.amount_cents);
+        for (const c of costs) if (monthKey(c.booked_on) === m) add(a, c.currency, c.amount_cents);
+        return a;
+    });
+}
+
+/**
+ * Erwartete Ausgaben je Monat (Prognose) aus wiederkehrenden Posten, die in dem
+ * Monat noch nicht gebucht sind. Posten desselben Anbieters mit gleicher
+ * Kategorie, Wiederkehr und Waehrung sind EINE Reihe; der juengste Betrag davor
+ * gilt. Wer den Posten im Monat bucht, macht aus der Prognose ein Ist — doppelt
+ * gezaehlt wird nie.
+ */
+export function plannedCostsByMonth(costs: CostRow[], months: string[]): Amounts[] {
+    const series = new Map<string, CostRow[]>();
+    for (const c of costs) {
+        if (c.recurrence === "once") continue;
+        const k = [c.vendor.trim().toLowerCase(), c.category, c.recurrence, c.currency.toUpperCase()].join("|");
+        series.set(k, [...(series.get(k) ?? []), c]);
+    }
+    return months.map((m) => {
+        const a: Amounts = {};
+        for (const rows of series.values()) {
+            if (rows.some((c) => monthKey(c.booked_on) === m)) continue;
+            const latest = rows.filter((c) => monthKey(c.booked_on) < m).sort((x, y) => y.booked_on.localeCompare(x.booked_on))[0];
+            if (!latest) continue;
+            if (latest.recurrence === "yearly" && m.slice(5) !== monthKey(latest.booked_on).slice(5)) continue;
+            add(a, latest.currency, latest.amount_cents);
         }
         return a;
     });
@@ -172,9 +194,12 @@ export interface FinanceArea {
         monitoring: null;
         affiliate: null;
     };
+    /** Gebucht (Ist). */
     expenses: Amounts[] | null;
+    /** Erwartet aus wiederkehrenden Posten, in dem Monat noch nicht gebucht (Prognose). */
+    expensesPlanned: Amounts[] | null;
     mrr: Amounts | null;
-    subscriptions: { partnerActive: number; partnerPastDue: number; monitoringActive: number | null } | null;
+    subscriptions: { partnerActive: number; partnerPastDue: number | null; monitoringActive: number | null } | null;
     openInvoices: Array<{ invoice_number: string; provider_key: string; amount_cents: number; currency: string; due_at: string | null; overdue: boolean }> | null;
     costs: CostRow[] | null;
     missing: Array<{ key: "monitoring_revenue" | "affiliate"; reason: string }>;
@@ -185,7 +210,6 @@ export function computeFinance(input: {
     costs: CostRow[] | null; cockpit: Cockpit | null;
 }): FinanceArea {
     const months = lastMonths(input.now);
-    const nowIso = iso(input.now);
     return {
         fx: input.fx,
         months,
@@ -196,13 +220,14 @@ export function computeFinance(input: {
             affiliate: null,
         },
         expenses: input.costs ? costsByMonth(input.costs, months) : null,
+        expensesPlanned: input.costs ? plannedCostsByMonth(input.costs, months) : null,
         mrr: input.cockpit?.money.mrr ?? null,
         subscriptions: input.cockpit?.money.subscriptions
             ? { partnerActive: input.cockpit.money.subscriptions.active, partnerPastDue: input.cockpit.money.subscriptions.pastDue, monitoringActive: input.cockpit.money.assistantActive }
             : null,
         openInvoices: input.invoices
             ? input.invoices.filter((i) => i.status === "open" || i.status === "failed")
-                .map((i) => ({ invoice_number: i.invoice_number ?? "—", provider_key: i.provider_key ?? "—", amount_cents: i.amount_cents, currency: (i.currency ?? "EUR").toUpperCase(), due_at: i.due_at ?? null, overdue: !!i.due_at && i.due_at < nowIso }))
+                .map((i) => ({ invoice_number: i.invoice_number ?? "—", provider_key: i.provider_key ?? "—", amount_cents: i.amount_cents, currency: (i.currency ?? "EUR").toUpperCase(), due_at: i.due_at ?? null, overdue: isOverdue(i.due_at, input.now) }))
                 .sort((a, b) => Number(b.overdue) - Number(a.overdue) || String(a.due_at).localeCompare(String(b.due_at)))
                 .slice(0, 20)
             : null,
@@ -277,14 +302,19 @@ export function computeLeads(input: {
 
 // ── Nachfrage ────────────────────────────────────────────────────────────────
 
-interface SessionRow { created_at: string; country?: string | null; markets?: string[] | null; categories?: string[] | null; risk_summary?: unknown }
+interface SessionRow { created_at: string; country?: string | null; markets?: string[] | null; categories?: string[] | null }
 interface MarketRequestRow { market: string; domains?: string[] | null; notify?: boolean; notified_at?: string | null; created_at: string }
 
 export interface DemandArea {
     sessions7: number | null;
     sessionsPrev7: number | null;
-    /** Was der Bestand über den Weg durch den Wizard weiß — keine Einzelschritte (die misst niemand). */
-    funnel: Array<{ key: "started" | "scoped" | "result" | "booked"; count: number }> | null;
+    /**
+     * Was der Bestand über den Weg durch den Wizard weiß — keine Einzelschritte (die misst niemand).
+     * Eine Sitzung wird erst auf der Ergebnisseite gespeichert: `saved` heißt also
+     * "Risk Map erreicht", nicht "gestartet". Eine eigene Stufe "Ergebnis" gab es bis
+     * 24.12.2026 aus `risk_summary`; das Feld schreibt niemand, sie stand immer auf 0.
+     */
+    funnel: Array<{ key: "saved" | "scoped" | "booked"; count: number }> | null;
     topMarkets: Array<{ market: string; sessions: number }> | null;
     marketRequests: Array<{ market: string; requests: number; notify: number; open: number; domains: string[]; oldest: string }> | null;
     series: { dates: string[]; sessions: number[] } | null;
@@ -312,9 +342,8 @@ export function computeDemand(input: { now: Date; sessions30: SessionRow[] | nul
         sessions7: s ? s.filter((r) => r.created_at >= from7).length : null,
         sessionsPrev7: s ? s.filter((r) => r.created_at >= from14 && r.created_at < from7).length : null,
         funnel: s && input.bookings30 ? [
-            { key: "started", count: s.length },
+            { key: "saved", count: s.length },
             { key: "scoped", count: s.filter((r) => (r.categories?.length ?? 0) > 0).length },
-            { key: "result", count: s.filter((r) => r.risk_summary != null).length },
             { key: "booked", count: input.bookings30.length },
         ] : null,
         topMarkets: s ? [...markets.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([market, sessions]) => ({ market, sessions })) : null,
@@ -333,7 +362,7 @@ interface ApplicationRow { status: string; created_at: string }
 interface ProviderRow { provider_key: string; lifecycle_status: string; lifecycle_status_since?: string | null }
 interface SubmittedEvidenceRow { id: string; provider_key: string; evidence_type: string; source: string | null; result: string | null; upload_confirmed: boolean | null; uploaded_at: string | null; received_at: string | null }
 interface FulfilledRequestRow { fulfilled_evidence_id: string | null }
-interface ServiceRow { id: string; service_code: string; status: string }
+interface ServiceRow { id: string; provider_key?: string; service_code: string; status: string }
 interface CoverageRow { service_id: string; country_code: string; status: string }
 interface EvidenceRow { provider_key: string; evidence_type: string; expires_at: string | null; result: string }
 
@@ -523,7 +552,8 @@ export interface PrivacyArea {
     ai30: { requests: number; redacted: number } | null;
     reveals30: number | null;
     retentionDeleted30: number | null;
-    consents30: number | null;
+    /** Angenommene Nutzungsvereinbarungen (user_agreement_acceptance). */
+    agreements30: number | null;
     series: { dates: string[]; requests: number[]; redacted: number[] } | null;
     usage: {
         calls30: number; failed30: number; promptTokens30: number; completionTokens30: number; unmetered30: number;
@@ -541,7 +571,7 @@ export function tokenCostCents(prompt: number, completion: number, price: { inEu
     return Math.round(((prompt * price.inEur + completion * price.outEur) / 1_000_000) * 100);
 }
 
-export function computePrivacy(input: { now: Date; events30: EventRow[] | null; usage30: UsageRow[] | null; env: Record<string, string | undefined> }): PrivacyArea {
+export function computePrivacy(input: { now: Date; events30: EventRow[] | null; usage30: UsageRow[] | null; agreements30?: Array<{ accepted_at: string }> | null; env: Record<string, string | undefined> }): PrivacyArea {
     const ev = input.events30;
     const days = lastDays(input.now, 14);
     const dayOf = (e: EventRow) => String(e.timestamp ?? e.created_at ?? "").slice(0, 10);
@@ -592,7 +622,7 @@ export function computePrivacy(input: { now: Date; events30: EventRow[] | null; 
         ai30: ai ? { requests: ai.length, redacted: ai.filter((e) => e.payload?.redacted === true).length } : null,
         reveals30: ev ? ev.filter((e) => e.type === "lead.revealed").length : null,
         retentionDeleted30: ev ? ev.filter((e) => e.type === "retention_deleted").length : null,
-        consents30: ev ? ev.filter((e) => e.type.startsWith("ai_processing_accepted")).length : null,
+        agreements30: input.agreements30 ? input.agreements30.length : null,
         series: ai ? { dates: days, requests: days.map((d) => ai.filter((e) => dayOf(e) === d).length), redacted: days.map((d) => ai.filter((e) => dayOf(e) === d && e.payload?.redacted === true).length) } : null,
         usage,
         missing: [{ key: "upload_gate", reason: "Das Upload-Gate protokolliert Grenzübertritte bisher nur ins Server-Log, nicht in eine Tabelle — Uploads und Sperren lassen sich hier noch nicht zählen." }],
@@ -672,22 +702,27 @@ export interface AreaDeps {
     reader?: Reader;
 }
 
-async function loadFinance(r: Reader, now: Date, env: Record<string, string | undefined>, cockpit: Cockpit | null): Promise<FinanceArea> {
+/** Einmal je Anfrage: welche Anbieter fiktive Testprofile sind. null = nicht lesbar. */
+async function loadTestKeys(r: Reader): Promise<Set<string> | null> {
+    return testProviderKeys(await r.rows<{ provider_key: string; is_test: boolean }>("providers", "providers", { select: "provider_key,is_test", is_test: "eq.true" }));
+}
+
+async function loadFinance(r: Reader, now: Date, env: Record<string, string | undefined>, cockpit: Cockpit | null, test: Set<string> | null): Promise<FinanceArea> {
     const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1));
     const [invoices, ledger, payEvents, costs] = await Promise.all([
         r.rows<InvoiceRow>("invoices", "invoices", { select: "invoice_number,provider_key,status,amount_cents,currency,issued_at,paid_at,due_at" }, { order: "issued_at.desc" }),
-        r.rows<LedgerRow>("provider_lead_ledger", "provider_lead_ledger", { select: "id,kind,payment_status,final_fee_cents,currency,created_at", created_at: `gte.${iso(from)}` }, { order: "created_at.desc" }),
+        r.rows<LedgerRow>("provider_lead_ledger", "provider_lead_ledger", { select: "id,provider_key,kind,payment_status,final_fee_cents,currency,created_at", created_at: `gte.${iso(from)}` }, { order: "created_at.desc" }),
         r.rows<PayEvent>("provider_lead_ledger_payment_events", "provider_lead_ledger_payment_events", { select: "ledger_id,status,created_at", created_at: `gte.${iso(from)}` }, { order: "created_at.asc", limit: 5000 }),
         r.rows<CostRow>("operating_costs", "operating_costs", { select: "id,booked_on,category,vendor,note,amount_cents,currency,recurrence,created_at" }, { order: "booked_on.desc" }),
     ]);
-    return computeFinance({ now, fx: parseFx(env.ADMIN_FX_TO_EUR), invoices, ledger, payEvents, costs, cockpit });
+    return computeFinance({ now, fx: parseFx(env.ADMIN_FX_TO_EUR), invoices: withoutTest(invoices, test), ledger: withoutTest(ledger, test), payEvents, costs, cockpit });
 }
 
-async function loadSupply(r: Reader, now: Date): Promise<SupplyArea> {
+async function loadSupply(r: Reader, now: Date, test: Set<string> | null): Promise<SupplyArea> {
     const [applications, providers, services, coverage, sessions90, evidence, submittedEvidence, fulfilledRequests] = await Promise.all([
         r.rows<ApplicationRow>("provider_applications", "provider_applications", { select: "status,created_at" }, { order: "created_at.desc" }),
         r.rows<ProviderRow>("providers", "providers", { select: "provider_key,lifecycle_status,lifecycle_status_since" }, { order: "provider_key.asc" }),
-        r.rows<ServiceRow>("provider_services", "provider_services", { select: "id,service_code,status" }, { order: "created_at.desc" }),
+        r.rows<ServiceRow>("provider_services", "provider_services", { select: "id,provider_key,service_code,status" }, { order: "created_at.desc" }),
         r.rows<CoverageRow>("provider_service_coverage", "provider_service_coverage", { select: "service_id,country_code,status" }, { order: "created_at.desc" }),
         r.rows<SessionRow>("sessions", "sessions", { select: "created_at,country,markets,categories", created_at: `gte.${iso(daysAgo(now, 90))}` }, { order: "created_at.desc" }),
         r.rows<EvidenceRow>("provider_evidence", "provider_evidence", { select: "provider_key,evidence_type,expires_at,result", expires_at: `lte.${iso(new Date(now.getTime() + 60 * DAY)).slice(0, 10)}` }, { order: "expires_at.asc" }),
@@ -695,17 +730,20 @@ async function loadSupply(r: Reader, now: Date): Promise<SupplyArea> {
         r.rows<SubmittedEvidenceRow>("provider_evidence_submitted", "provider_evidence", { select: "id,provider_key,evidence_type,source,result,upload_confirmed,uploaded_at,received_at" }, { order: "received_at.desc" }),
         r.rows<FulfilledRequestRow>("provider_evidence_requests", "provider_evidence_requests", { select: "fulfilled_evidence_id", status: "eq.fulfilled" }, { order: "fulfilled_at.desc" }),
     ]);
-    return computeSupply({ now, applications, providers, services, coverage, sessions90, evidence, submittedEvidence, fulfilledRequests });
+    return computeSupply({
+        now, applications, providers: withoutTest(providers, test), services: withoutTest(services, test), coverage, sessions90,
+        evidence: withoutTest(evidence, test), submittedEvidence: withoutTest(submittedEvidence, test), fulfilledRequests,
+    });
 }
 
-async function loadDemand(r: Reader, now: Date): Promise<DemandArea> {
+async function loadDemand(r: Reader, now: Date, test: Set<string> | null): Promise<DemandArea> {
     const from30 = iso(daysAgo(now, 30));
     const [sessions30, bookings30, marketRequests] = await Promise.all([
-        r.rows<SessionRow>("sessions", "sessions", { select: "created_at,country,markets,categories,risk_summary", created_at: `gte.${from30}` }, { order: "created_at.desc" }),
-        r.rows<{ created_at: string }>("scheduling", "scheduling", { select: "created_at", created_at: `gte.${from30}` }, { order: "created_at.desc" }),
+        r.rows<SessionRow>("sessions", "sessions", { select: "created_at,country,markets,categories", created_at: `gte.${from30}` }, { order: "created_at.desc" }),
+        r.rows<{ created_at: string; provider_key: string }>("scheduling", "scheduling", { select: "created_at,provider_key", created_at: `gte.${from30}` }, { order: "created_at.desc" }),
         r.rows<MarketRequestRow>("market_requests", "market_requests", { select: "market,domains,notify,notified_at,created_at" }, { order: "created_at.desc" }),
     ]);
-    return computeDemand({ now, sessions30, bookings30, marketRequests });
+    return computeDemand({ now, sessions30, bookings30: withoutTest(bookings30, test), marketRequests });
 }
 
 async function loadSystem(r: Reader, now: Date, env: Record<string, string | undefined>, readiness: () => Promise<DependencyReport>, correlationId: string): Promise<SystemArea> {
@@ -740,8 +778,8 @@ export function readBuildInfo(env: Record<string, string | undefined> = process.
     return buildInfoCache;
 }
 
-async function loadLeadsCount(r: Reader, now: Date, days: number): Promise<number | null> {
-    const rows = await r.rows<{ id: string }>("provider_lead_ledger", "provider_lead_ledger", { select: "id", kind: "eq.charge", created_at: `gte.${iso(daysAgo(now, days))}` });
+async function loadLeadsCount(r: Reader, now: Date, days: number, test: Set<string> | null): Promise<number | null> {
+    const rows = withoutTest(await r.rows<{ id: string; provider_key: string }>("provider_lead_ledger", "provider_lead_ledger", { select: "id,provider_key", kind: "eq.charge", created_at: `gte.${iso(daysAgo(now, days))}` }), test);
     return rows ? rows.length : null;
 }
 
@@ -759,48 +797,56 @@ export async function buildArea(area: AreaName, deps: AreaDeps): Promise<{ meta:
     let data: unknown;
     switch (area) {
         case "finance": {
-            data = await loadFinance(r, now, env, await cockpitOf());
+            const [cockpit, test] = await Promise.all([cockpitOf(), loadTestKeys(r)]);
+            data = await loadFinance(r, now, env, cockpit, test);
             break;
         }
-        case "supply": data = await loadSupply(r, now); break;
-        case "demand": data = await loadDemand(r, now); break;
+        case "supply": data = await loadSupply(r, now, await loadTestKeys(r)); break;
+        case "demand": data = await loadDemand(r, now, await loadTestKeys(r)); break;
         case "system": data = await loadSystem(r, now, env, deps.readiness, deps.correlationId); break;
         case "leads": {
             const from60 = iso(daysAgo(now, 60));
-            const [ledger60, payEvents, proposals, categories, cockpit] = await Promise.all([
+            const [ledger60, payEvents, proposals, categories, cockpit, test] = await Promise.all([
                 r.rows<LedgerRow>("provider_lead_ledger", "provider_lead_ledger", { select: "id,kind,payment_status,created_at,area_code,countries,provider_key,booking_id,final_fee_cents,currency", created_at: `gte.${from60}` }, { order: "created_at.desc" }),
                 r.rows<PayEvent>("provider_lead_ledger_payment_events", "provider_lead_ledger_payment_events", { select: "ledger_id,status,created_at", created_at: `gte.${from60}` }, { order: "created_at.asc", limit: 5000 }),
                 r.rows<EventRow>("event_log", "event_log", { select: "type,payload", type: "eq.lead_proposal_reported", timestamp: `gte.${from60}` }, { order: "timestamp.desc" }),
                 r.rows<{ code: string; label_en: string }>("service_categories", "service_categories", { select: "code,label_en" }),
                 cockpitOf(),
+                loadTestKeys(r),
             ]);
-            data = computeLeads({ now, ledger60, payEvents, proposals, categories, heldRate: cockpit?.rates.heldRate ?? null });
+            data = computeLeads({ now, ledger60: withoutTest(ledger60, test), payEvents, proposals, categories, heldRate: cockpit?.rates.heldRate ?? null });
             break;
         }
         case "quality": {
-            const [disputes, incidents, enforcement, reviews] = await Promise.all([
+            const [disputes, incidents, enforcement, reviews, test] = await Promise.all([
                 r.rows<DisputeRow>("scheduling", "scheduling", { select: "id,provider_key,slot_start,dispute_status,created_at", dispute_status: "eq.open" }, { order: "created_at.desc" }),
                 r.rows<IncidentRow>("provider_performance_incidents", "provider_performance_incidents", { select: "provider_key,kind,recorded_at", recorded_at: `gte.${iso(daysAgo(now, 90))}` }, { order: "recorded_at.desc" }),
                 r.rows<EnforcementRow>("provider_enforcement_actions", "provider_enforcement_actions", { select: "provider_key,decision,created_at,appeal_at", lifted_at: "is.null" }, { order: "created_at.desc" }),
                 r.rows<ReviewRow>("reviews", "reviews", { select: "provider_key,from_role,rating,created_at" }, { order: "created_at.desc" }),
+                loadTestKeys(r),
             ]);
-            data = computeQuality({ now, disputes, incidents, enforcement, reviews });
+            data = computeQuality({
+                now, disputes: withoutTest(disputes, test), incidents: withoutTest(incidents, test),
+                enforcement: withoutTest(enforcement, test), reviews: withoutTest(reviews, test),
+            });
             break;
         }
         case "privacy": {
             const from30 = iso(daysAgo(now, 30));
-            const [events30, usage30] = await Promise.all([
-                r.rows<EventRow>("event_log", "event_log", { select: "type,timestamp,payload", type: "in.(assistant_chat,lead.revealed,retention_deleted,ai_processing_accepted,ai_processing_accepted_us)", timestamp: `gte.${from30}` }, { order: "timestamp.desc", limit: 5000 }),
+            const [events30, usage30, agreements30] = await Promise.all([
+                r.rows<EventRow>("event_log", "event_log", { select: "type,timestamp,payload", type: "in.(assistant_chat,lead.revealed,retention_deleted)", timestamp: `gte.${from30}` }, { order: "timestamp.desc", limit: 5000 }),
                 r.rows<UsageRow>("llm_usage", "llm_usage", { select: "created_at,operation,model,prompt_tokens,completion_tokens,ok", created_at: `gte.${from30}` }, { order: "created_at.desc", limit: 10000 }),
+                r.rows<{ accepted_at: string }>("user_agreement_acceptance", "user_agreement_acceptance", { select: "accepted_at", accepted_at: `gte.${from30}` }, { order: "accepted_at.desc" }),
             ]);
-            data = computePrivacy({ now, events30, usage30, env });
+            data = computePrivacy({ now, events30, usage30, agreements30, env });
             break;
         }
         case "today": {
+            const test = await loadTestKeys(r);
             const [cockpit, supply, demand, system, leads7] = await Promise.all([
-                cockpitOf(), loadSupply(r, now), loadDemand(r, now), loadSystem(r, now, env, deps.readiness, deps.correlationId), loadLeadsCount(r, now, 7),
+                cockpitOf(), loadSupply(r, now, test), loadDemand(r, now, test), loadSystem(r, now, env, deps.readiness, deps.correlationId), loadLeadsCount(r, now, 7, test),
             ]);
-            const finance = await loadFinance(r, now, env, cockpit);
+            const finance = await loadFinance(r, now, env, cockpit, test);
             data = computeToday({ now, cockpit, finance, supply, demand, system, leads7 });
             break;
         }

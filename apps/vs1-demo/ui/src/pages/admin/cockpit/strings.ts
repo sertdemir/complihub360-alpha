@@ -20,6 +20,15 @@ const de = {
   sourceMissing: 'Quelle fehlt', preview: 'Vorschau',
   justNow: 'gerade eben', minAgo: 'vor {n} Min.', hAgo: 'vor {n} Std.', dAgo: 'vor {n} Tg.', inDays: 'in {n} Tg.',
   last7: 'letzte 7 Tage', last30: 'letzte 30 Tage', vsPrev: 'Vorperiode {n}', open: 'Öffnen',
+  // Warum eine Quelle fehlt (Schlüssel kommt vom Server)
+  mr_monitoring_revenue: 'Monitoring-Abos rechnet Stripe direkt ab; im Bestand steht nur der Status, kein Betrag.',
+  mr_affiliate: 'Es gibt noch keine Affiliate-Quelle.',
+  mr_leakage: 'Kontakte außerhalb der Plattform werden nicht gemessen. Es gibt noch keine Grundlage, um Abwanderung zu zählen.',
+  mr_wizard_steps: 'Einzelne Wizard-Schritte werden nicht protokolliert. Eine Sitzung wird erst mit der Risk Map gespeichert; wer vorher abbricht, fehlt hier.',
+  mr_uptime: 'Kein externer Uptime-Monitor angebunden. Die Prüfung hier läuft im selben Prozess wie die API.',
+  mr_ci: 'CI-Läufe liegen bei GitHub und sind nicht angebunden.',
+  mr_upload_gate: 'Das Upload-Gate protokolliert Grenzübertritte bisher nur ins Server-Log, nicht in eine Tabelle. Uploads und Sperren lassen sich hier noch nicht zählen.',
+  utcNote: 'Tage und Uhrzeiten in UTC',
   // Heute
   todayTitle: 'Heute', todaySub: 'Was jetzt eine Entscheidung braucht — und der Puls der Plattform.',
   inbox: 'Eingang', inboxEmpty: 'Nichts offen. Alles, was eine Entscheidung braucht, steht hier.',
@@ -39,6 +48,8 @@ const de = {
   costNote: 'Notiz', costAmount: 'Betrag (EUR)', costRecurrence: 'Wiederkehr', save: 'Speichern', cancel: 'Abbrechen', remove: 'Löschen',
   costSaved: 'Ausgabe gespeichert.', costRemoved: 'Ausgabe gelöscht.', costFailed: 'Speichern fehlgeschlagen.', costInvalid: 'Bitte prüfen: {field}.',
   costsEmpty: 'Noch keine Ausgaben erfasst.',
+  booked: 'gebucht', plannedMore: '+ {amount} erwartet', plannedHint: 'Wiederkehrende Posten sind eine Prognose, bis sie im Monat gebucht sind. Als bezahlt zählt nur, was erfasst ist.',
+  resultPlanned: 'mit Erwartetem {amount}', amountRead: 'Wird gespeichert als {amount}.', amountAmbiguous: 'Nicht eindeutig. Bitte mit Cent schreiben, zum Beispiel 1250,00.', amountInvalid: 'Kein gültiger Betrag. Beispiel: 12,50.',
   rec_once: 'einmalig', rec_monthly: 'monatlich', rec_yearly: 'jährlich',
   cat_infrastructure: 'Infrastruktur', cat_ai: 'AI', cat_software: 'Software', cat_payments: 'Zahlungsverkehr', cat_marketing: 'Marketing', cat_legal: 'Recht', cat_other: 'Sonstiges',
   openInvoices: 'Offene Rechnungen', invoice: 'Rechnung', provider: 'Anbieter', amount: 'Betrag', due: 'Fällig', overdue: 'überfällig', invoicesEmpty: 'Keine offenen Rechnungen.',
@@ -48,7 +59,7 @@ const de = {
   matrix: 'Rechtsgebiet × Land', topProviders: 'Meiste Leads', leakage: 'Abwanderung', noLeads: 'Keine Leads in den letzten 30 Tagen.',
   // Nachfrage
   demandTitle: 'Nachfrage', demandSub: 'Was Nutzer suchen — und wo es noch kein Angebot gibt.',
-  sessions7: 'Neue Sitzungen', funnel: 'Weg durch den Wizard', f_started: 'Gestartet', f_scoped: 'Bereich gewählt', f_result: 'Ergebnis gesehen', f_booked: 'Termin gebucht',
+  sessions7: 'Neue Sitzungen', funnel: 'Weg durch den Wizard', f_saved: 'Risk Map erreicht', f_scoped: 'Bereich gewählt', f_booked: 'Termin gebucht',
   topMarkets: 'Märkte in Sitzungen', marketRequests: 'Marktanfragen', market: 'Markt', requests: 'Anfragen', notify: 'Benachrichtigung gewünscht',
   openReq: 'offen', since: 'seit', domains: 'Bereiche', sessionsPerDay: 'Sitzungen je Tag', noRequests: 'Keine Marktanfragen.',
   // Angebot
@@ -71,10 +82,11 @@ const de = {
   uptime: 'Uptime', ci: 'CI',
   checkNow: 'Jetzt prüfen', checking: 'Prüft …', checkDone: 'Prüfung abgeschlossen.', checkFailed: 'Die Prüfung ist nicht durchgelaufen. Die Werte unten sind der letzte bekannte Stand.',
   s_ok: 'ok', s_degraded: 'eingeschränkt', s_down: 'ausgefallen', s_not_configured: 'nicht eingerichtet', s_misconfigured: 'falsch eingerichtet',
+  s_rejected: 'Zugang abgelehnt', s_unreachable: 'nicht erreichbar', s_error: 'Fehler',
   d_database: 'Datenbank', d_stripe: 'Stripe', d_mail: 'Mail', d_calendar: 'Kalender', d_calendar_grants: 'Kalenderfreigaben', d_llm: 'Sprachmodell',
   // Privacy
   privacyTitle: 'Privacy & AI', privacySub: 'Grenzübertritte, AI-Nutzung und was sie kostet.',
-  aiRequests: 'AI-Anfragen', redacted: 'davon geschwärzt', reveals: 'Kontaktfreigaben', retention: 'Aufbewahrung gelöscht', consents: 'AI-Einwilligungen',
+  aiRequests: 'AI-Anfragen', redacted: 'davon geschwärzt', reveals: 'Kontaktfreigaben', retention: 'Aufbewahrung gelöscht', agreements: 'Vereinbarungen angenommen',
   aiPerDay: 'AI-Anfragen je Tag', tokenCost: 'Token und Kosten (Schätzung)', model: 'Modell', calls: 'Aufrufe', tokensIn: 'Token rein', tokensOut: 'Token raus', cost: 'Kosten',
   monthCost: 'Kosten im Monat', budget: 'Budget', notPriced: 'Ohne Preise (LLM_PRICE_EUR_PER_MTOK_IN/OUT) keine Kostenschätzung.',
   unmetered: '{n} Aufrufe ohne Token-Angabe des Anbieters.',
@@ -104,6 +116,15 @@ const en: CockpitStrings = {
   sourceMissing: 'Source missing', preview: 'Preview',
   justNow: 'just now', minAgo: '{n} min ago', hAgo: '{n} h ago', dAgo: '{n} d ago', inDays: 'in {n} d',
   last7: 'last 7 days', last30: 'last 30 days', vsPrev: 'previous period {n}', open: 'Open',
+  // Warum eine Quelle fehlt (Schlüssel kommt vom Server)
+  mr_monitoring_revenue: 'Stripe bills monitoring plans directly; our records hold the status only, no amount.',
+  mr_affiliate: 'There is no affiliate source yet.',
+  mr_leakage: 'Contacts outside the platform are not measured. There is no basis yet for counting leakage.',
+  mr_wizard_steps: 'Single wizard steps are not logged. A session is saved with the risk map; anyone who leaves earlier is missing here.',
+  mr_uptime: 'No external uptime monitor connected. The check here runs in the same process as the API.',
+  mr_ci: 'CI runs live on GitHub and are not connected.',
+  mr_upload_gate: 'The upload gate writes boundary crossings to the server log only, not to a table. Uploads and blocks cannot be counted here yet.',
+  utcNote: 'Days and times in UTC',
   todayTitle: 'Today', todaySub: 'What needs a decision now — and the pulse of the platform.',
   inbox: 'Inbox', inboxEmpty: 'Nothing open. Anything that needs a decision shows up here.',
   inboxIncomplete: 'A source was missing — the inbox may be incomplete.',
@@ -121,6 +142,8 @@ const en: CockpitStrings = {
   costNote: 'Note', costAmount: 'Amount (EUR)', costRecurrence: 'Recurrence', save: 'Save', cancel: 'Cancel', remove: 'Delete',
   costSaved: 'Expense saved.', costRemoved: 'Expense deleted.', costFailed: 'Saving failed.', costInvalid: 'Please check: {field}.',
   costsEmpty: 'No expenses entered yet.',
+  booked: 'booked', plannedMore: '+ {amount} expected', plannedHint: 'Recurring items are a forecast until you book them in the month. Only what is entered counts as paid.',
+  resultPlanned: 'with expected {amount}', amountRead: 'Will be saved as {amount}.', amountAmbiguous: 'Not clear. Please write the cents, for example 1250.00.', amountInvalid: 'Not a valid amount. Example: 12.50.',
   rec_once: 'once', rec_monthly: 'monthly', rec_yearly: 'yearly',
   cat_infrastructure: 'Infrastructure', cat_ai: 'AI', cat_software: 'Software', cat_payments: 'Payments', cat_marketing: 'Marketing', cat_legal: 'Legal', cat_other: 'Other',
   openInvoices: 'Open invoices', invoice: 'Invoice', provider: 'Provider', amount: 'Amount', due: 'Due', overdue: 'overdue', invoicesEmpty: 'No open invoices.',
@@ -128,7 +151,7 @@ const en: CockpitStrings = {
   leads30: 'Leads', proposalRate: 'Proposal reported', refundRate: 'Refunded', heldRate: 'Appointment held',
   matrix: 'Legal area × country', topProviders: 'Most leads', leakage: 'Leakage', noLeads: 'No leads in the last 30 days.',
   demandTitle: 'Demand', demandSub: 'What users look for — and where there is no supply yet.',
-  sessions7: 'New sessions', funnel: 'Path through the wizard', f_started: 'Started', f_scoped: 'Area chosen', f_result: 'Result seen', f_booked: 'Appointment booked',
+  sessions7: 'New sessions', funnel: 'Path through the wizard', f_saved: 'Risk map reached', f_scoped: 'Area chosen', f_booked: 'Appointment booked',
   topMarkets: 'Markets in sessions', marketRequests: 'Market requests', market: 'Market', requests: 'Requests', notify: 'Asked to be notified',
   openReq: 'open', since: 'since', domains: 'Areas', sessionsPerDay: 'Sessions per day', noRequests: 'No market requests.',
   supplyTitle: 'Supply', supplySub: 'From application to live — and where demand has no coverage.',
@@ -148,9 +171,10 @@ const en: CockpitStrings = {
   uptime: 'Uptime', ci: 'CI',
   checkNow: 'Check now', checking: 'Checking …', checkDone: 'Check finished.', checkFailed: 'The check did not complete. The values below are the last known state.',
   s_ok: 'ok', s_degraded: 'degraded', s_down: 'down', s_not_configured: 'not configured', s_misconfigured: 'misconfigured',
+  s_rejected: 'access rejected', s_unreachable: 'unreachable', s_error: 'error',
   d_database: 'Database', d_stripe: 'Stripe', d_mail: 'Mail', d_calendar: 'Calendar', d_calendar_grants: 'Calendar grants', d_llm: 'Language model',
   privacyTitle: 'Privacy & AI', privacySub: 'Boundary crossings, AI use and what it costs.',
-  aiRequests: 'AI requests', redacted: 'of which redacted', reveals: 'Contact releases', retention: 'Retention deletions', consents: 'AI consents',
+  aiRequests: 'AI requests', redacted: 'of which redacted', reveals: 'Contact releases', retention: 'Retention deletions', agreements: 'Agreements accepted',
   aiPerDay: 'AI requests per day', tokenCost: 'Tokens and cost (estimate)', model: 'Model', calls: 'Calls', tokensIn: 'Tokens in', tokensOut: 'Tokens out', cost: 'Cost',
   monthCost: 'Cost this month', budget: 'Budget', notPriced: 'Without prices (LLM_PRICE_EUR_PER_MTOK_IN/OUT) there is no cost estimate.',
   unmetered: '{n} calls without a token count from the provider.',
@@ -171,6 +195,8 @@ export function useCockpitStrings(): { t: (k: keyof CockpitStrings, vars?: Recor
   const lang: Lang = i18n.resolvedLanguage === 'de' ? 'de' : 'en';
   const table = lang === 'de' ? de : en;
   const t = (k: keyof CockpitStrings, vars: Record<string, string | number> = {}) =>
-    table[k].replace(/\{(\w+)\}/g, (_, v: string) => String(vars[v] ?? `{${v}}`));
+    // Ein unbekannter Schlüssel (neuer Zustand vom Server) zeigt sich selbst,
+    // statt die Seite abstürzen zu lassen.
+    (table[k] ?? String(k).replace(/^[a-z]+_/, '')).replace(/\{(\w+)\}/g, (_, v: string) => String(vars[v] ?? `{${v}}`));
   return { t, lang };
 }

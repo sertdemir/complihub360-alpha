@@ -8167,6 +8167,16 @@ describe('Admin-Cockpit (06.12.2026): Bereiche, Audit, Ausgaben', () => {
         expect((await api('/api/v1/admin/operating-costs', { auth: 'jwt', method: 'POST', body: '{}' })).status).toBe(403);
     });
 
+    it('POST /api/events schreibt nur mit Server-Schluessel ins Protokoll', async () => {
+        const body = JSON.stringify({ eventId: 'e1', eventName: 'primary_clicked', properties: {} });
+        db.event_log = [];
+        expect((await api('/api/events', { auth: 'jwt', method: 'POST', body })).status).toBe(403);
+        expect((await adminApi('/api/events', { method: 'POST', body })).status).toBe(403);
+        expect(db.event_log).toHaveLength(0);
+        expect((await api('/api/events', { auth: 'key', method: 'POST', body })).status).toBe(202);
+        expect(db.event_log).toHaveLength(1);
+    });
+
     it('ein unbekannter Bereich ist 404, ein bekannter liefert Meta und Daten', async () => {
         expect((await adminApi('/api/v1/admin/areas/geheim')).status).toBe(404);
         const iso = (dh: number) => new Date(Date.now() + dh * 3_600_000).toISOString();

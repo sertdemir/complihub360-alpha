@@ -74,6 +74,13 @@ describe('computeCockpit', () => {
         expect(c.trust.attention).toContainEqual({ provider_key: 'c', reason: 'past_due', since: null });
     });
 
+    it('im Verzug ist, wer eine ueberfaellige Rechnung hat; ohne Rechnungen null statt 0', () => {
+        const subscriptions = ['a', 'b'].map((provider_key) => ({ provider_key, plan_code: 'essential', plan_version: 1, cadence: 'monthly' as const, status: 'active' }));
+        const c = run({ subscriptions, invoices: [{ provider_key: 'a', status: 'open', amount_cents: 1, due_at: h(-48) }, { provider_key: 'b', status: 'open', amount_cents: 1, due_at: h(48) }] });
+        expect(c.money.subscriptions).toEqual({ active: 1, pastDue: 1 });
+        expect(c.trust.attention).toContainEqual({ provider_key: 'a', reason: 'past_due', since: null });
+        expect(run({ subscriptions, invoices: null }).money.subscriptions).toEqual({ active: 2, pastDue: null });
+    });
     it('Produkt aus Buchungen und Sessions', () => {
         const c = run({
             bookings: [

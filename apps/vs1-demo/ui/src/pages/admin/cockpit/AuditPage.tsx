@@ -102,7 +102,7 @@ export function AuditPage() {
     setLoading(true);
     setError(null);
     try {
-      const r = await fetchAudit({ q: q.trim() || undefined, from: from ? new Date(`${from}T00:00:00`).toISOString() : undefined, to: to ? new Date(`${to}T23:59:59`).toISOString() : undefined, before, limit: 50 });
+      const r = await fetchAudit({ q: q.trim() || undefined, from: from ? new Date(`${from}T00:00:00Z`).toISOString() : undefined, to: to ? new Date(Date.parse(`${to}T00:00:00Z`) + 86_400_000).toISOString() : undefined, before, limit: 50 });
       setRows((prev) => (before ? [...prev, ...r.events] : r.events));
       setNext(r.nextBefore);
     } catch (e) {
@@ -113,6 +113,7 @@ export function AuditPage() {
     }
   }, [q, from, to]);
 
+  // `to` ist beim Server ausschließend: der Folgetag 00:00 UTC schließt den ganzen Tag ein.
   // Suche entprellt; Zeitraum sofort.
   useEffect(() => {
     const h = setTimeout(() => { void load(); }, 300);
@@ -139,7 +140,7 @@ export function AuditPage() {
       <div className="mx-auto max-w-[1140px] space-y-5">
         <header>
           <h1 className={PAGE_TITLE}>{t('auditTitle')}</h1>
-          <p className={PAGE_SUB}>{t('auditSub')}</p>
+          <p className={PAGE_SUB}>{t('auditSub')} {t('utcNote')}.</p>
         </header>
         <div className="flex flex-wrap items-end gap-3">
           <label className="min-w-[220px] flex-1 text-[12px] text-fg-secondary">

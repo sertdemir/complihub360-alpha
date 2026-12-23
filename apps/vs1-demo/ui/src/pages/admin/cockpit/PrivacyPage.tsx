@@ -1,11 +1,11 @@
 import { ArrowRight, Bot, FileLock2, ShieldCheck, Upload } from 'lucide-react';
 import { Table, THead, TBody, TR, TH, TD } from '../../../components/ui/Table';
-import { AreaPage, BarChart, Empty, Kpi, Legend, Meter, MissingNote, Panel, budgetTone, fmtInt, fmtMoney, fmtPct, type T } from './kit';
+import { AreaPage, BarChart, Empty, Kpi, Legend, Meter, MissingNote, Panel, budgetTone, fmtInt, fmtMoney, fmtPct, missingReason, type T } from './kit';
 import { useCockpitStrings } from './strings';
 
 // ─── Privacy & AI (Mischung 7a + 7c) ─────────────────────────────────────────
 // Grenzübertritte aus dem Audit-Log (AI-Anfragen mit Schwärzung,
-// Kontaktfreigaben, Aufbewahrung, Einwilligungen) und der Token-Verbrauch aus
+// Kontaktfreigaben, Aufbewahrung), angenommene Vereinbarungen und der Token-Verbrauch aus
 // llm_usage. Die Kosten sind eine Schätzung aus konfigurierten Preisen und
 // heißen auch so. Das Upload-Gate schreibt noch in keine Tabelle → Quelle fehlt.
 
@@ -47,7 +47,7 @@ export function PrivacyPage() {
               <Kpi label={t('aiRequests')} value={fmtInt(d.ai30?.requests ?? null, lang)} sub={d.ai30 ? `${fmtInt(d.ai30.redacted, lang)} ${t('redacted')} (${fmtPct(d.ai30.requests ? d.ai30.redacted / d.ai30.requests : null, lang)})` : undefined} />
               <Kpi label={t('reveals')} value={fmtInt(d.reveals30, lang)} sub={t('last30')} />
               <Kpi label={t('retention')} value={fmtInt(d.retentionDeleted30, lang)} sub={t('last30')} />
-              <Kpi label={t('consents')} value={fmtInt(d.consents30, lang)} sub={t('last30')} />
+              <Kpi label={t('agreements')} value={fmtInt(d.agreements30, lang)} sub={t('last30')} />
             </div>
             <DataPath t={t} />
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
@@ -59,7 +59,7 @@ export function PrivacyPage() {
                 )}
               </Panel>
               <div className="space-y-4">
-                {d.missing.map((m) => <MissingNote key={m.key} t={t} label={t('uploadGate')} reason={m.reason} />)}
+                {d.missing.map((m) => <MissingNote key={m.key} t={t} label={t('uploadGate')} reason={missingReason(m, t)} />)}
               </div>
             </div>
             <Panel title={t('tokenCost')}>

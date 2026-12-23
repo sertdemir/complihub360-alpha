@@ -774,6 +774,16 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
             }
         });
     } else if (req.method === 'POST' && req.url === '/api/events') {
+        // Nur der Server-Schluessel (24.12.2026). `event_log` ist das
+        // Betriebsprotokoll, aus dem Audit, Waechter und Kennzahlen lesen. Bis
+        // hierher konnte jedes angemeldete Konto Eintraege mit beliebigem Typ
+        // hineinschreiben, also auch faelschen. Kein Client ruft die Route auf.
+        if (!authViaApiKey) {
+            res.setHeader('x-correlation-id', correlationId);
+            res.writeHead(403, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ errorCode: 'FORBIDDEN', message: 'Server key required', correlationId }));
+            return;
+        }
         const MAX_PAYLOAD_SIZE = 100 * 1024; // 100KB
         let payloadSize = 0;
         let isTooLarge = false;
