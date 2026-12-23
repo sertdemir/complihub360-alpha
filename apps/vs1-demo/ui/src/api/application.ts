@@ -60,7 +60,7 @@ export interface Service {
 export type DetailField = 'actions' | 'people_groups' | 'document_types' | 'product_groups' | 'subtopics' | 'delivery_modes' | 'transport_modes' | 'document_actions';
 /** Welche Werte ein Feld im Bereich traegt; `card` ist die Wizard-Karte, deren Beschriftung gilt. */
 /** `pair`: die Werte sind Paare `<a>:<b>` — `a` aus der Karte `card`, `b` aus `pair.card`. */
-export interface DetailSpec { field: DetailField; card: string; options: string[]; pair?: { card: string } }
+export interface DetailSpec { field: DetailField; card: string; options: string[]; pair?: { card: string }; codes?: string[]; alsoCards?: string[]; prepared?: true; decisive?: false }
 
 export interface ChecklistItem {
   type: EvidenceType;

@@ -1,4 +1,4 @@
-import { requestedServices, providerFit, relevanceOf, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch, detailCheck, missesDecisiveDetail, type ProviderExtras } from './serviceMatch.js';
+import { requestedServices, providerFit, relevanceOf, namedCountries, uncheckedAttributes, isConfirmedMatch, isFullMatch, detailCheck, missesDecisiveDetail, missedDetailCodes, type ProviderExtras } from './serviceMatch.js';
 import { DETAIL_SPECS, detailSpecsFor } from './serviceDetails.js';
 import { takeoverState, type TakeoverState } from './takeover.js';
 import { searchCoverage, priceRangeOf, timelineRangeOf } from './searchCoverage.js';
@@ -3891,9 +3891,17 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         const area = String(sv.service_code).split('.')[0];
                         const perArea = detailsByKey.get(sv.provider_key) ?? {};
                         const fields = (perArea[area] ??= {});
-                        for (const spec of detailSpecsFor(area)) {
-                            const vals = Array.isArray(sv[spec.field]) ? (sv[spec.field] as unknown[]).filter((v): v is string => typeof v === 'string') : [];
+                        const valsOf = (field: string) => Array.isArray(sv[field]) ? (sv[field] as unknown[]).filter((v): v is string => typeof v === 'string') : [];
+                        for (const spec of detailSpecsFor(area).filter((sp) => !sp.codes)) {
+                            const vals = valsOf(spec.field);
                             if (vals.length) fields[spec.field] = [...new Set([...(fields[spec.field] ?? []), ...vals])];
+                        }
+                        // Je Leistung (Fachpruefung 22.12.2026): was der Anbieter
+                        // zu DIESER Leistung hinterlegt hat, getrennt gefuehrt.
+                        const own = (perArea[String(sv.service_code)] ??= {});
+                        for (const spec of detailSpecsFor(area, String(sv.service_code), true)) {
+                            const vals = valsOf(spec.field);
+                            if (vals.length) own[spec.field] = [...new Set([...(own[spec.field] ?? []), ...vals])];
                         }
                         detailsByKey.set(sv.provider_key, perArea);
                     }
@@ -3909,7 +3917,12 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                     const detailsOpen = details.unchecked.length > 0 || details.not_listed.length > 0;
                     // Deckt der Anbieter den einzigen angefragten Kanal nicht ab,
                     // erfuellt er die Anfrage nicht: Option, kein Treffer.
-                    const confirmedMatch = isConfirmedMatch(fit) && !missesDecisiveDetail(details, DETAIL_SPECS);
+                    // Testmodus: passt ein entscheidendes Detail einer Leistung
+                    // nachweislich nicht, zaehlt GENAU diese Leistung nicht.
+                    const missed = missedDetailCodes(details, DETAIL_SPECS);
+                    const codeOfItem = (i: { area: string; card?: string; option?: string }) => serviceAsks.find((a) => a.area === i.area && a.card === i.card && a.option === i.option)?.code ?? '';
+                    const fitForMatch = missed.size ? { ...fit, items: fit.items.filter((i) => !(i.kind === 'service' && missed.has(codeOfItem(i)))) } : fit;
+                    const confirmedMatch = isConfirmedMatch(fitForMatch) && !missesDecisiveDetail(details, DETAIL_SPECS);
                     const countryMatch = country && (!fitMarkets.length || fit.markets_covered.includes(country)) ? 1 : 0;
                     const areas = approvedAreas.get(p.provider_key) ?? new Set<string>();
                     // Welche der ANGEFRAGTEN Bereiche dieser Anbieter freigegeben hat —

@@ -760,6 +760,14 @@
       "q_E04": {
         "title": "¿Cuál es su relación con estos productos?",
         "subtitle": "EPR y envases. Selección múltiple. Sus respuestas describen lo que usted hace. No deciden qué función se aplica en un país; adquirir productos en otro país no le convierte por sí solo en importador."
+      },
+      "q_EX_check_scope": {
+        "title": "¿Qué requisitos deben revisarse?",
+        "subtitle": "EPR y envases. Selección múltiple. Su elección solo indica en qué desea apoyo. No decide si se aplica una obligación."
+      },
+      "q_DX_transfer": {
+        "title": "¿A dónde se transfieren los datos o desde dónde se accede a ellos?",
+        "subtitle": "Datos y privacidad. Elija uno o varios países. Puede diferir del lugar donde se encuentran las personas y del país donde necesita apoyo. Su elección no decide si se aplica una obligación."
       }
     },
     "cards": {
@@ -2777,6 +2785,27 @@
       },
       "q_E04_not_sure": {
         "title": "No lo sé con certeza"
+      },
+      "q_EX_check_scope_packaging": {
+        "title": "Envases"
+      },
+      "q_EX_check_scope_weee": {
+        "title": "Aparatos eléctricos (RAEE)"
+      },
+      "q_EX_check_scope_batteries": {
+        "title": "Pilas y baterías"
+      },
+      "q_EX_check_scope_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_DX_transfer_not_sure": {
+        "title": "No estoy seguro"
+      },
+      "q_TXA_registration": {
+        "title": "Registro"
+      },
+      "q_TXA_returns": {
+        "title": "Declaraciones próximas"
       }
     },
     "footer": {

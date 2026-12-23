@@ -760,6 +760,14 @@
       "q_E04": {
         "title": "Bu ürünlerle ilişkiniz nedir?",
         "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Yanıtlarınız ne yaptığınızı anlatır. Bir ülkede hangi rolün geçerli olduğunu belirlemez; ürünleri başka bir ülkeden temin etmek sizi tek başına ithalatçı yapmaz."
+      },
+      "q_EX_check_scope": {
+        "title": "Hangi gereklilikler kontrol edilmeli?",
+        "subtitle": "EPR ve Ambalaj. Birden fazla seçebilirsiniz. Seçiminiz yalnızca hangi konuda destek istediğinizi gösterir. Bir yükümlülüğün geçerli olup olmadığını belirlemez."
+      },
+      "q_DX_transfer": {
+        "title": "Veriler nereye aktarılıyor veya nereden erişiliyor?",
+        "subtitle": "Veri ve Gizlilik. Bir veya birden fazla ülke seçin. Bu, kişilerin bulunduğu yerden ve destek istediğiniz ülkeden farklı olabilir. Seçiminiz bir yükümlülüğün geçerli olup olmadığını belirlemez."
       }
     },
     "cards": {
@@ -2777,6 +2785,27 @@
       },
       "q_E04_not_sure": {
         "title": "Emin değilim"
+      },
+      "q_EX_check_scope_packaging": {
+        "title": "Ambalaj"
+      },
+      "q_EX_check_scope_weee": {
+        "title": "Elektrikli cihazlar (WEEE)"
+      },
+      "q_EX_check_scope_batteries": {
+        "title": "Piller"
+      },
+      "q_EX_check_scope_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_DX_transfer_not_sure": {
+        "title": "Emin değilim"
+      },
+      "q_TXA_registration": {
+        "title": "Kayıt"
+      },
+      "q_TXA_returns": {
+        "title": "Yaklaşan beyannameler"
       }
     },
     "footer": {

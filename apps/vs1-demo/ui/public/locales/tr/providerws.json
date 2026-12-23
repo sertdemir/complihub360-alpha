@@ -1062,7 +1062,17 @@
         "document_actions": "Sözleşme türüne göre faaliyetler"
       },
       "pairsSub": "Belirli bir sözleşme türü ve faaliyete ilişkin bir talep, yalnızca burada seçtiğiniz kombinasyonlarla eşleştirilir.",
-      "pairsHint": "Üstlendiğiniz faaliyetleri belirtmek için “Belge türleri” altında bir sözleşme türü seçin."
+      "pairsHint": "Üstlendiğiniz faaliyetleri belirtmek için “Belge türleri” altında bir sözleşme türü seçin.",
+      "fieldFor": {
+        "H01": "Madde grupları",
+        "DX_transfer": "Veri aktarımı veya erişim ülkeleri",
+        "TXA": "Sales tax hizmetleri",
+        "EX_report_scope": "Ürün alanları",
+        "C11": "Bildirim desteğinin türü",
+        "R06": "Test faaliyetleri",
+        "R07": "Ürün belgesi faaliyetleri",
+        "R09": "Yerel temsil faaliyetleri"
+      }
     }
   },
   "verification": {

@@ -173,6 +173,16 @@ const PREPARED_ENV_TOPIC: Record<string, string> = {
   reach: 'environment.reach',
 };
 
+/** Sales Tax nennt T03 ausdruecklich; die anderen Steuerarten bleiben ohne Code. */
+const taxIsSales = (answers: Answers) => optionsOf(answers, 'T03').includes('sales_tax');
+const SALES_TAX_ASK: ServiceAsk = { area: 'tax-vat', card: 'T03', option: 'sales_tax', code: 'tax-vat.sales-tax' };
+/** PRD03/04 (Fachpruefung 22.12.2026). */
+const PREPARED_PRODUCT: Record<string, string> = {
+  responsible_person_local_representative: 'product-compliance.responsible-person',
+  testing_certification_and_approvals: 'product-compliance.testing',
+};
+const PRODUCT_REGISTRATION_OPTIONS = new Set(['new_product_registrations', 'update_or_renew_registrations']);
+
 /** Die Leistung hat ihre eigene Laenderfrage: genannt oder offen, nie geerbt. */
 const ownCountry = (answers: Answers, card: string): Pick<ServiceAsk, 'countries' | 'country_open'> => {
   const countries = countriesOf(answers, card);
@@ -205,11 +215,59 @@ const namedOptions = (answers: Answers, card: string) => optionsOf(answers, card
 function preparedAsks(area: string, card: string, option: string, answers: Answers): ServiceAsk[] | null {
   const simple = PREPARED_SIMPLE[area]?.[option];
   if (simple) return [{ area, card, option, code: simple }];
-  if (area === 'tax-vat' && option === 'returns_and_ongoing_support' && taxIsVat(answers)) {
+  if (area === 'tax-vat' && option === 'returns_and_ongoing_support' && taxIsVat(answers) && !taxIsSales(answers)) {
     // Nur anstehende Erklaerungen sind die Basisleistung; verspaetete und
     // Korrekturen brauchen eine eigene Bestaetigung des Anbieters.
     const kinds = namedOptions(answers, 'T05');
     return kinds.length ? kinds.map((o) => ({ area, card: 'T05', option: o, code: o === 'upcoming_returns' ? 'tax-vat.returns' : null })) : null;
+  }
+  if (area === 'tax-vat' && option === 'tax_registration') {
+    // TAX05 (Fachpruefung 22.12.2026): Sales Tax ist eine eigene Leistung.
+    // Registrierung und Meldung bestaetigt der Anbieter einzeln (TXA).
+    const out: ServiceAsk[] = [];
+    if (taxIsVat(answers)) out.push({ area, card, option, code: 'tax-vat.registrations' });
+    if (taxIsSales(answers)) out.push(SALES_TAX_ASK);
+    return out.length ? out : null;
+  }
+  if (area === 'tax-vat' && option === 'returns_and_ongoing_support' && taxIsSales(answers)) {
+    const kinds = namedOptions(answers, 'T05');
+    const out: ServiceAsk[] = taxIsVat(answers)
+      ? kinds.map((o) => ({ area, card: 'T05', option: o, code: o === 'upcoming_returns' ? 'tax-vat.returns' : null }))
+      : kinds.filter((o) => o !== 'upcoming_returns').map((o) => ({ area, card: 'T05', option: o, code: null }));
+    if (kinds.includes('upcoming_returns')) out.push(SALES_TAX_ASK);
+    return out.length ? out : null;
+  }
+  if (area === 'product-packaging' && option === 'reporting_and_fees') {
+    // EPR02–05: nur anstehende Meldungen sind die Basisleistung. Die deutsche
+    // Systembeteiligung hat ihren eigenen Code und gilt nur fuer DE — eine
+    // LUCID-Registrierung bestaetigt sie nicht.
+    const kinds = namedOptions(answers, 'E09');
+    if (!kinds.length) return null;
+    return kinds.map((o) => o === 'upcoming_reporting' ? { area, card: 'E09', option: o, code: 'product-packaging.reporting' }
+      : o === 'quote_packaging_system_participation_de' ? { area, card: 'E09', option: o, code: 'product-packaging.system-participation-de', countries: ['DE'] }
+      : { area, card: 'E09', option: o, code: null });
+  }
+  if (area === 'product-packaging' && option === 'check_requirements') {
+    return [{ area, card, option, code: 'product-packaging.requirements-check' }];
+  }
+  if (area === 'product-compliance' && PREPARED_PRODUCT[option]) {
+    return [{ area, card, option, code: PREPARED_PRODUCT[option] }];
+  }
+  if (area === 'product-compliance' && option === 'product_registrations_and_compliance_documents') {
+    // PRD05: nur die Unterlagen sind freigegeben. Registrierungen bleiben
+    // einzeln ungeprueft.
+    const parts = namedOptions(answers, 'R07');
+    const regs = parts.filter((o) => PRODUCT_REGISTRATION_OPTIONS.has(o));
+    const out: ServiceAsk[] = regs.map((o) => ({ area, card: 'R07', option: o, code: null }));
+    if (!parts.length || parts.some((o) => !PRODUCT_REGISTRATION_OPTIONS.has(o))) out.push({ area, card, option, code: 'product-compliance.documentation' });
+    return out;
+  }
+  if (area === 'data-privacy' && option === 'privacy_review_and_advice') {
+    // DAT04: die Uebermittlung ist eine eigene Leistung. Ihr Land der
+    // Unterstuetzung ist D04; die Ziellaender stehen getrennt (DX_transfer).
+    const parts = namedOptions(answers, 'D12');
+    if (!parts.includes('using_data_across_countries')) return null;
+    return parts.map((o) => ({ area, card: 'D12', option: o, code: o === 'using_data_across_countries' ? 'data-privacy.transfers' : null }));
   }
   if (area === 'product-packaging' && option === 'register_update_or_close') {
     // Nur eine NEUE Registrierung, und nur fuer das, was der Nutzer als
@@ -285,7 +343,9 @@ function companyAsks(area: string, card: string, option: string, answers: Answer
   if (!parts.length) return [{ area, card, option, code: null }];
   const out: ServiceAsk[] = [];
   for (const part of parts) {
-    if (part !== 'registered_address_or_agent_services') { out.push({ area, card: 'C10', option: part, code: null }); continue; }
+    // COR04: laufende Meldungen; die Art der Leistung (C11) bestaetigt der
+    // Anbieter einzeln. Eine Gruendung bestaetigt sie nicht.
+    if (part !== 'registered_address_or_agent_services') { out.push({ area, card: 'C10', option: part, code: prepared && part === 'ongoing_filings' ? 'corporate-structure.annual-filings' : null }); continue; }
     const which = optionsOf(answers, 'C13')[0];
     const list = which === 'both' ? ['registered_address', 'registered_agent'] : which === 'registered_address' || which === 'registered_agent' ? [which] : [];
     if (!list.length) { out.push({ area, card: 'C10', option: part, code: null }); continue; }
@@ -359,7 +419,9 @@ export function requestedServices(areas: string[], answers: Answers, opts: Match
       }
     }
   }
-  return out;
+  // Sales Tax kann aus Registrierung UND Meldungen kommen: eine Leistung.
+  const seen = new Set<string>();
+  return out.filter((a) => { const k = `${a.area}|${a.card}|${a.option}|${a.code}`; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 
 /** Je Bereich die Laenderfrage(n) der Question Bank: "In welchen Laendern
@@ -411,17 +473,51 @@ export const UNCHECKED_CARDS: Record<string, string[]> = {
   'legal-advisory': ['J06'],
 };
 const NO_ATTRIBUTE = new Set(['not_sure', 'more_product_types']);
-export function uncheckedAttributes(areas: string[], answers: Answers, opts: MatchOptions = {}): Array<{ area: string; card: string; options: string[] }> {
-  const out: Array<{ area: string; card: string; options: string[] }> = [];
+
+/** Testmodus: Angaben, die zu GENAU einer Leistung gehoeren (Fachpruefung,
+ *  22.12.2026). Sie werden nur gegen die Angaben des Anbieters zu dieser
+ *  Leistung geprueft. `of` liefert die Werte aus den Antworten. */
+const CODE_ATTRIBUTES: Array<{ code: string; card: string; of: (a: Answers) => string[] }> = [
+  { code: 'tax-vat.sales-tax', card: 'TXA', of: (a) => [
+    ...(optionsOf(a, 'T01').includes('tax_registration') ? ['registration'] : []),
+    ...(optionsOf(a, 'T01').includes('returns_and_ongoing_support') && optionsOf(a, 'T05').includes('upcoming_returns') ? ['returns'] : []),
+  ] },
+  { code: 'product-packaging.reporting', card: 'EX_report_scope', of: (a) => optionsOf(a, 'EX_report_scope') },
+  { code: 'product-packaging.requirements-check', card: 'EX_check_scope', of: (a) => optionsOf(a, 'EX_check_scope') },
+  { code: 'corporate-structure.annual-filings', card: 'C11', of: (a) => optionsOf(a, 'C11') },
+  { code: 'product-compliance.responsible-person', card: 'R09', of: (a) => optionsOf(a, 'R09') },
+  { code: 'product-compliance.testing', card: 'R06', of: (a) => optionsOf(a, 'R06') },
+  { code: 'product-compliance.documentation', card: 'R07', of: (a) => optionsOf(a, 'R07').filter((o) => !PRODUCT_REGISTRATION_OPTIONS.has(o)) },
+  { code: 'data-privacy.transfers', card: 'DX_transfer', of: (a) => optionsOf(a, 'DX_transfer').filter((o) => /^@[A-Z]{2}$/.test(o)) },
+];
+/** Testmodus: Produktgruppe und Untergruppe gelten je Leistung — eine Pruefung
+ *  von Elektronik bestaetigt keine Unterlagen fuer Kosmetik. */
+const PER_CODE_CARDS: Record<string, string[]> = { 'product-compliance': ['R02', 'R13'] };
+
+export interface AttributeAsk { area: string; card: string; options: string[]; code?: string }
+export function uncheckedAttributes(areas: string[], answers: Answers, opts: MatchOptions = {}): AttributeAsk[] {
+  const out: AttributeAsk[] = [];
+  const codes = opts.prepared ? requestedServices(areas, answers, opts).filter((a) => a.code) : [];
+  if (opts.prepared) {
+    for (const ca of CODE_ATTRIBUTES) {
+      const ask = codes.find((a) => a.code === ca.code);
+      if (!ask) continue;
+      const options = ca.of(answers).filter((o) => !NO_ATTRIBUTE.has(o));
+      if (options.length) out.push({ area: ask.area, card: ca.card, options, code: ca.code });
+    }
+  }
   const all = answers && typeof answers === 'object' ? Object.keys(answers as Record<string, unknown>) : [];
   const extra = (area: string) => (opts.prepared ? (PREPARED_UNCHECKED[area] ?? []).flatMap((c) => (c.prefix ? all.filter((k) => k.startsWith(c.card)) : [c.card])) : []);
   for (const area of areas) for (const card of [...(UNCHECKED_CARDS[area] ?? []), ...extra(area)]) {
+    const perCode = opts.prepared && PER_CODE_CARDS[area]?.includes(card) ? [...new Set(codes.filter((a) => a.area === area).map((a) => a.code!))] : [];
     // "Both" bei den Kanaelen meint beide einzeln — nie einen eigenen Wert.
     const options = optionsOf(answers, card).flatMap((o) => (card === 'M05' && o === 'both' ? ['email', 'sms_text_messages'] : [o]))
       // M04: nur die App bleibt offen — "Both" meint Website UND App.
       .flatMap((o) => (card !== 'M04' ? [o] : o === 'app' || o === 'both' ? ['app'] : []))
       .filter((o) => !NO_ATTRIBUTE.has(o));
-    if (options.length) out.push({ area, card, options });
+    if (!options.length) continue;
+    if (perCode.length) for (const code of perCode) out.push({ area, card, options, code });
+    else out.push({ area, card, options });
   }
   return out;
 }
@@ -586,7 +682,7 @@ export function isFullMatch(fit: ProviderFit, markets: string[]): boolean {
 // 12.12.2026) — aber ein vollstaendiger Treffer ist es dann nicht.
 /** Eine Angabe zu einem Detail. `with` traegt die Vertragsart, zu der die
  *  Handlung gehoert: das Paar wird als Ganzes geprueft und gezeigt. */
-export interface DetailEntry { area: string; card: string; options: string[]; with?: { card: string; option: string } }
+export interface DetailEntry { area: string; card: string; options: string[]; with?: { card: string; option: string }; code?: string }
 export interface DetailResult {
   /** Vom Anbieter fuer eine bestaetigte Leistung des Bereichs hinterlegt. */
   listed: DetailEntry[];
@@ -612,18 +708,25 @@ export const PAIR_FIELD = 'document_actions';
 /** `specs`: je Bereich, welches Feld zu welcher Karte gehoert (DETAIL_SPECS).
  *  `provided`: je Bereich die hinterlegten Werte je Feld — vom Aufrufer auf
  *  die Leistungen begrenzt, die der Anbieter fuer das Angefragte bestaetigt. */
+type SpecLike = { field: string; card: string; alsoCards?: string[]; codes?: string[]; decisive?: false };
+/** Das Feld, das eine Karte beantwortet. Recht: eine Handlungskarte je Thema
+ *  (`J03_<thema>`), ein Feld fuer alle. Das Paar-Feld traegt die Karte der
+ *  Vertragsart, ist aber kein Feld fuer eine einzelne Karte. */
+const specOf = (specs: Record<string, SpecLike[]>, area: string, card: string, code?: string): SpecLike | undefined =>
+  (specs[area] ?? []).find((sp) => sp.field !== PAIR_FIELD && (!code || !sp.codes || sp.codes.includes(code))
+    && (sp.card === card || card.startsWith(`${sp.card}_`) || !!sp.alsoCards?.includes(card)));
+
+/** `provided`: je Bereich (und im Testmodus je Leistungscode) die Werte je Feld. */
 export function detailCheck(
-  attributes: Array<{ area: string; card: string; options: string[] }>,
-  specs: Record<string, Array<{ field: string; card: string }>>,
+  attributes: AttributeAsk[],
+  specs: Record<string, SpecLike[]>,
   provided: Record<string, Record<string, string[]>> = {},
 ): DetailResult {
   const out: DetailResult = { listed: [], not_listed: [], unchecked: [] };
-  const valuesOf = (area: string, card: string): string[] => {
-    // Recht: eine Handlungskarte je Thema (`J03_<thema>`), ein Feld fuer alle.
-    // Das Paar-Feld traegt die Karte der Vertragsart, ist aber kein Feld
-    // fuer eine einzelne Karte.
-    const spec = (specs[area] ?? []).find((sp) => sp.field !== PAIR_FIELD && (sp.card === card || card.startsWith(`${sp.card}_`)));
-    return spec ? provided[area]?.[spec.field] ?? [] : [];
+  const valuesOf = (area: string, card: string, code?: string): string[] => {
+    const spec = specOf(specs, area, card, code);
+    // Eine Angabe zu einer bestimmten Leistung zaehlt nur von DIESER Leistung.
+    return spec ? (code ? provided[code] : provided[area])?.[spec.field] ?? [] : [];
   };
   // Vertragsarten, zu denen eine Handlung genannt ist: sie zaehlen nur im Paar.
   const paired = new Set(attributes.filter((a) => a.card.startsWith(PAIR_PREFIX)).map((a) => `${a.area}:${a.card.slice(PAIR_PREFIX.length)}`));
@@ -643,7 +746,7 @@ export function detailCheck(
     }
     const mine = a.card === PAIR_TYPE_CARD ? { ...a, options: a.options.filter((o) => !paired.has(`${a.area}:${o}`)) } : a;
     if (!mine.options.length) continue;
-    const values = valuesOf(mine.area, mine.card);
+    const values = valuesOf(mine.area, mine.card, mine.code);
     if (!values.length) { out.unchecked.push(mine); continue; }
     const yes = mine.options.filter((o) => values.includes(o));
     const no = mine.options.filter((o) => !values.includes(o));
@@ -661,16 +764,27 @@ export function detailCheck(
  *  gepruefter Punkt (`unchecked`) ist "nicht bestaetigt", nie "passt nicht". */
 export const DECISIVE_DETAIL_FIELDS: ReadonlySet<string> = new Set(['actions', 'document_types', 'product_groups']);
 export const DECISIVE_DETAIL_CARDS: ReadonlySet<string> = new Set(['M05', 'R13']);
-export function missesDecisiveDetail(details: DetailResult, specs: Record<string, Array<{ field: string; card: string }>> = {}): boolean {
-  // Gruppe: alle Angaben, die dieselbe Frage beantworten. Mehrere Paare aus
-  // Vertragsart und Handlung sind EINE Gruppe — ein bestaetigtes Paar von
-  // zweien ist ein Teiltreffer, kein "passt nicht".
-  const groupOf = (e: DetailEntry): string | null => {
-    if (e.with) return `${e.area}:pair`;
-    if (DECISIVE_DETAIL_CARDS.has(e.card)) return `${e.area}:${e.card}`;
-    const spec = (specs[e.area] ?? []).find((sp) => sp.field !== PAIR_FIELD && (sp.card === e.card || e.card.startsWith(`${sp.card}_`)));
-    return spec && DECISIVE_DETAIL_FIELDS.has(spec.field) ? `${e.area}:${spec.field}` : null;
-  };
-  const listed = new Set(details.listed.map(groupOf).filter(Boolean));
-  return details.not_listed.some((n) => { const g = groupOf(n); return g !== null && !listed.has(g); });
+// Gruppe: alle Angaben, die dieselbe Frage beantworten. Mehrere Paare aus
+// Vertragsart und Handlung sind EINE Gruppe — ein bestaetigtes Paar von
+// zweien ist ein Teiltreffer, kein "passt nicht".
+const decisiveGroupOf = (specs: Record<string, SpecLike[]>) => (e: DetailEntry): string | null => {
+  if (e.with) return `${e.area}:pair`;
+  if (DECISIVE_DETAIL_CARDS.has(e.card)) return `${e.area}:${e.code ?? ''}:${e.card}`;
+  const spec = specOf(specs, e.area, e.card, e.code);
+  return spec && spec.decisive !== false && DECISIVE_DETAIL_FIELDS.has(spec.field) ? `${e.area}:${e.code ?? ''}:${spec.field}` : null;
+};
+export function missesDecisiveDetail(details: DetailResult, specs: Record<string, SpecLike[]> = {}): boolean {
+  const groupOf = decisiveGroupOf(specs);
+  const own = (e: DetailEntry) => !e.code;
+  const listed = new Set(details.listed.filter(own).map(groupOf).filter(Boolean));
+  return details.not_listed.filter(own).some((n) => { const g = groupOf(n); return g !== null && !listed.has(g); });
+}
+
+/** Testmodus: Leistungen, bei denen ein entscheidendes Detail nachweislich
+ *  nicht passt. Sie zaehlen nicht als bestaetigt — die uebrigen Leistungen
+ *  desselben Anbieters schon (Teiltreffer statt "passt nicht"). */
+export function missedDetailCodes(details: DetailResult, specs: Record<string, SpecLike[]> = {}): Set<string> {
+  const groupOf = decisiveGroupOf(specs);
+  const listed = new Set(details.listed.filter((e) => e.code).map(groupOf).filter(Boolean));
+  return new Set(details.not_listed.filter((e) => e.code && (() => { const g = groupOf(e); return g !== null && !listed.has(g); })()).map((e) => e.code!));
 }
