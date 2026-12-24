@@ -872,10 +872,10 @@ export async function handleBillingPreview(res: ServerResponse, correlationId: s
 // Gibt zurueck, wie viele Zeilen den Status gewechselt haben: Eine offene
 // Rechnung weniger aendert die Zahlungsbereitschaft, und der Aufrufer stoesst
 // deren Abgleich nur dann an.
-export async function syncOpenInvoices(providerKey: string): Promise<number> {
+export async function syncOpenInvoices(providerKey: string, limit = 5): Promise<number> {
     if (!isStripeConfigured()) return 0;
     let changed = 0;
-    const rows = (await supabaseApi.select('invoices', { provider_key: providerKey, status: 'open' }, { limit: 5 })) as
+    const rows = (await supabaseApi.select('invoices', { provider_key: providerKey, status: 'open' }, { limit })) as
         Array<{ id: string; stripe_invoice_id?: string | null }>;
     for (const row of rows) {
         if (!row.stripe_invoice_id) continue;

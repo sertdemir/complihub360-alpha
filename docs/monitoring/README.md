@@ -39,6 +39,7 @@ The system runs a **Critical Flow Monitor Loop** in the background. It is design
 
    ```bash
    curl -X POST http://localhost:3005/api/events \
+     -H "x-api-key: $API_KEY" \
      -H "Content-Type: application/json" \
      -H "x-correlation-id: trace-sim" \
      -d '{"eventId":"fake-1","timestamp":"2023-11-20T10:00Z","sessionId":"simulated-session","correlationId":"trace-sim","eventName":"primary_request_submitted","properties":{}}'

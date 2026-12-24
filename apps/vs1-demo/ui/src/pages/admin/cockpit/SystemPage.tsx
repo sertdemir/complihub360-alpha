@@ -5,7 +5,7 @@ import { Button } from '../../../components/ui/Button';
 import { Table, THead, TBody, TR, TH, TD } from '../../../components/ui/Table';
 import { cn } from '../../../lib/utils';
 import { runReadinessCheck, type SystemArea } from '../../../api/adminCockpit';
-import { AreaPage, Empty, Kpi, MissingNote, Panel, StateBadge, fmtDateTime, fmtInt, relTime, type T } from './kit';
+import { AreaPage, Empty, Kpi, MissingNote, Panel, StateBadge, fmtDateTime, fmtInt, relTime, missingReason, type T } from './kit';
 import { useCockpitStrings, type CockpitStrings } from './strings';
 
 // ─── System & Fehler (Variante 6b) ───────────────────────────────────────────
@@ -14,13 +14,14 @@ import { useCockpitStrings, type CockpitStrings } from './strings';
 // Eintrag bleibt grau — "nicht geprüft" ist etwas anderes als "ok".
 
 const CELL: Record<string, string> = {
-  ok: 'bg-success-500', degraded: 'bg-warning-500', down: 'bg-error-500', misconfigured: 'bg-error-500', not_configured: 'bg-neutral-300 dark:bg-neutral-600',
+  ok: 'bg-success-500', degraded: 'bg-warning-500', down: 'bg-error-500', misconfigured: 'bg-error-500',
+  rejected: 'bg-error-500', unreachable: 'bg-error-500', error: 'bg-error-500', not_configured: 'bg-neutral-300 dark:bg-neutral-600',
 };
 
 function Strip({ name, history, t }: { name: string; history: NonNullable<SystemArea['history']>; t: T }) {
   const now = Date.now();
   // 24 Stundenfächer, ältestes zuerst; je Fach der schlechteste Zustand.
-  const rank = (s: string) => ({ ok: 0, not_configured: 1, degraded: 2, misconfigured: 3, down: 4 } as Record<string, number>)[s] ?? 4;
+  const rank = (s: string) => ({ ok: 0, not_configured: 1, degraded: 2, misconfigured: 3, rejected: 3, error: 3, unreachable: 4, down: 4 } as Record<string, number>)[s] ?? 4;
   const slots = Array.from({ length: 24 }, (_, i) => {
     const from = now - (24 - i) * 3_600_000;
     const to = from + 3_600_000;
@@ -113,7 +114,7 @@ export function SystemPage() {
                 )}
               </Panel>
               <div className="space-y-4">
-                {d.missing.map((m) => <MissingNote key={m.key} t={t} label={t(m.key)} reason={m.reason} />)}
+                {d.missing.map((m) => <MissingNote key={m.key} t={t} label={t(m.key)} reason={missingReason(m, t)} />)}
               </div>
             </div>
           </div>

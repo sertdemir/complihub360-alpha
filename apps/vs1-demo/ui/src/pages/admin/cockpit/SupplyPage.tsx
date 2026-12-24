@@ -56,7 +56,7 @@ export function SupplyPage() {
                               return (
                                 <td key={c} title={`${t('coverage')}: ${supply} · ${demand}`}
                                   className={cn('h-9 min-w-[44px] rounded-[6px] text-center tabular-nums', gap ? 'ring-2 ring-inset ring-gold-500 text-fg-accent-strong' : 'text-fg')}
-                                  style={{ backgroundColor: demand ? `rgb(0 77 64 / ${0.05 + (demand / maxDemand) * 0.35})` : undefined }}>
+                                  style={{ backgroundColor: demand ? `rgb(var(--heat, 0 77 64) / ${0.05 + (demand / maxDemand) * 0.35})` : undefined }}>
                                   {gap ? <span className="sr-only">{t('gap')}</span> : null}{supply || (demand ? '0' : '')}
                                 </td>
                               );

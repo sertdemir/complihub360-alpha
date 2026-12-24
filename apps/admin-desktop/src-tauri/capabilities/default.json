@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Nur, was Cockpit und Menüleisten-Fenster brauchen",
+  "windows": ["main", "tray"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-set-badge-count",
+    "notification:default",
+    { "identifier": "http:default", "allow": [{ "url": "https://*.complihub360.com/api/*" }, { "url": "https://complihub360.com/api/*" }] },
+    { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://*" }] }
+  ]
+}

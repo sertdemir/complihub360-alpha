@@ -2,7 +2,7 @@ import * as crypto from "node:crypto";
 import { structuredLog } from "@complihub360/types";
 import { supabaseApi } from "./supabase.js";
 import { runBillingReadinessTick, runChargeReconcileTick } from "./leadCharge.js";
-import { runInvoiceRetryTick } from "./invoiceRetry.js";
+import { runInvoiceRetryTick, runInvoiceSyncTick } from "./invoiceRetry.js";
 import { runApiRequestLogRetentionTick } from "./apiRoutes.js";
 import { runSubscriptionPeriodTick } from "./subscriptions.js";
 import { runScheduledChanges } from "./changeSchedule.js";
@@ -106,6 +106,7 @@ export interface TickSummary {
     invoiceRetryNotices: number;
     invoiceRetryAttempts: number;
     invoiceRetryPaid: number;
+    invoicesSynced: number;
     apiRequestLogPruned: number;
     disclosureAudited: number;
     disclosureReleased: number;
@@ -243,7 +244,7 @@ export async function runWatcherTick(): Promise<TickSummary> {
 }
 
 function emptySummary(shadow: boolean): TickSummary {
-    return { shadow, scanned: 0, reminders: 0, breaches: 0, downgrades: 0, expiries: 0, errors: 0, reviewRequests: 0, reviewWarnings: 0, reviewDowngrades: 0, evidenceExpiringNotices: 0, evidenceExpired: 0, reverificationDue: 0, marketCoveredNotices: 0, providerCoveredNotices: 0, billingSynced: 0, billingChanged: 0, chargesReconciled: 0, chargesRefunded: 0, subscriptionPeriodsRolled: 0, scheduledChangesApplied: 0, scheduledChangesStale: 0, appointmentReminders: 0, rebookReminders: 0, creditsIssued: 0, rebookDeadlinesClosed: 0, invoiceRetryNotices: 0, invoiceRetryAttempts: 0, invoiceRetryPaid: 0, apiRequestLogPruned: 0, disclosureAudited: 0, disclosureReleased: 0 };
+    return { shadow, scanned: 0, reminders: 0, breaches: 0, downgrades: 0, expiries: 0, errors: 0, reviewRequests: 0, reviewWarnings: 0, reviewDowngrades: 0, evidenceExpiringNotices: 0, evidenceExpired: 0, reverificationDue: 0, marketCoveredNotices: 0, providerCoveredNotices: 0, billingSynced: 0, billingChanged: 0, chargesReconciled: 0, chargesRefunded: 0, subscriptionPeriodsRolled: 0, scheduledChangesApplied: 0, scheduledChangesStale: 0, appointmentReminders: 0, rebookReminders: 0, creditsIssued: 0, rebookDeadlinesClosed: 0, invoiceRetryNotices: 0, invoiceRetryAttempts: 0, invoiceRetryPaid: 0, invoicesSynced: 0, apiRequestLogPruned: 0, disclosureAudited: 0, disclosureReleased: 0 };
 }
 
 async function tick(): Promise<TickSummary> {
@@ -345,6 +346,14 @@ async function tick(): Promise<TickSummary> {
         summary.creditsIssued = rb.creditsIssued;
         summary.rebookDeadlinesClosed = rb.deadlinesClosed;
         summary.errors += rb.errors;
+    } catch { summary.errors++; }
+
+    // Zahlungsstatus offener Rechnungen bei Stripe nachziehen (stuendlich).
+    // Vor dem Einzug: eine laengst bezahlte Rechnung soll niemand noch einmal versuchen.
+    try {
+        const is = await runInvoiceSyncTick(shadow);
+        summary.invoicesSynced = is.changed;
+        summary.errors += is.errors;
     } catch { summary.errors++; }
 
     // ADR-0008 B2a: offene Abo-Rechnungen in der Kulanzfrist (Tag 1/3/6)

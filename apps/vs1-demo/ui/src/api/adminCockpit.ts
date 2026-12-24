@@ -38,9 +38,12 @@ export interface FinanceArea {
   fx: Record<string, number>;
   months: string[];
   revenue: { leadFees: Amounts[] | null; partnerSubscriptions: Amounts[] | null; monitoring: null; affiliate: null };
+  /** Gebucht (Ist). */
   expenses: Amounts[] | null;
+  /** Prognose aus wiederkehrenden Posten, im Monat noch nicht gebucht. */
+  expensesPlanned?: Amounts[] | null;
   mrr: Amounts | null;
-  subscriptions: { partnerActive: number; partnerPastDue: number; monitoringActive: number | null } | null;
+  subscriptions: { partnerActive: number; partnerPastDue: number | null; monitoringActive: number | null } | null;
   openInvoices: Array<{ invoice_number: string; provider_key: string; amount_cents: number; currency: string; due_at: string | null; overdue: boolean }> | null;
   costs: CostRow[] | null;
   missing: Missing<'monitoring_revenue' | 'affiliate'>[];
@@ -60,7 +63,7 @@ export interface LeadsArea {
 export interface DemandArea {
   sessions7: number | null;
   sessionsPrev7: number | null;
-  funnel: Array<{ key: 'started' | 'scoped' | 'result' | 'booked'; count: number }> | null;
+  funnel: Array<{ key: 'saved' | 'scoped' | 'booked'; count: number }> | null;
   topMarkets: Array<{ market: string; sessions: number }> | null;
   marketRequests: Array<{ market: string; requests: number; notify: number; open: number; domains: string[]; oldest: string }> | null;
   series: { dates: string[]; sessions: number[] } | null;
@@ -83,7 +86,7 @@ export interface QualityArea {
   reviews: { count: number; avgRating: number | null; last30: number } | null;
 }
 
-export type DependencyState = 'ok' | 'degraded' | 'down' | 'not_configured' | 'misconfigured' | string;
+export type DependencyState = 'ok' | 'not_configured' | 'rejected' | 'unreachable' | 'error' | string;
 export interface DependencyCheck { name: string; state: DependencyState; ms: number; status?: number; note?: string }
 
 export interface SystemArea {
@@ -100,7 +103,7 @@ export interface PrivacyArea {
   ai30: { requests: number; redacted: number } | null;
   reveals30: number | null;
   retentionDeleted30: number | null;
-  consents30: number | null;
+  agreements30?: number | null;
   series: { dates: string[]; requests: number[]; redacted: number[] } | null;
   usage: {
     calls30: number; failed30: number; promptTokens30: number; completionTokens30: number; unmetered30: number;

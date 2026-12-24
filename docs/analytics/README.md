@@ -38,7 +38,7 @@ function handlePrimaryClick() {
 
 ### 2. Ingestion Storage (API)
 
-The `compliance-api` contains a generic `POST /api/events` route. Currently, for local development, events are pushed to an in-memory `eventStore` Array and securely output to standard out using the `structuredLog()` Observability framework.
+The `compliance-api` contains a generic `POST /api/events` route. It accepts the server key only (since 2026-12-24): `event_log` is the operations log, and user accounts must not write to it. Currently, for local development, events are pushed to an in-memory `eventStore` Array and securely output to standard out using the `structuredLog()` Observability framework.
 
 ## Verification
 
@@ -54,6 +54,7 @@ While running `npm run dev:service` for `compliance-api`, triggers from the UI w
 
 ```bash
 curl -X POST http://localhost:3005/api/events \
+  -H "x-api-key: $API_KEY" \
   -H "Content-Type: application/json" \
   -H "x-correlation-id: trace-abc-123" \
   -d '{"eventId":"event-1","timestamp":"2023-11-20T10:00Z","sessionId":"sess-1","correlationId":"trace-abc-123","eventName":"primary_clicked","properties":{"foo":"bar"}}'

@@ -1,11 +1,11 @@
 import { Badge } from '../../../components/ui/Badge';
 import { Table, THead, TBody, TR, TH, TD } from '../../../components/ui/Table';
-import { AreaPage, BarChart, Empty, Kpi, Meter, MissingNote, Panel, fmtInt, fmtPct, relTime } from './kit';
+import { AreaPage, BarChart, Empty, Kpi, Meter, MissingNote, Panel, fmtInt, fmtPct, relTime, missingReason } from './kit';
 import { useCockpitStrings, type CockpitStrings } from './strings';
 
 // ─── Nachfrage (Variante 3a) ─────────────────────────────────────────────────
-// Sitzungen, der Weg durch den Wizard (nur Belegtes: Start, Bereich gewählt,
-// Ergebnis, Termin) und Marktanfragen für Märkte ohne Angebot.
+// Sitzungen, der Weg durch den Wizard (nur Belegtes: Risk Map erreicht,
+// Bereich gewählt, Termin) und Marktanfragen für Märkte ohne Angebot.
 
 export function DemandPage() {
   const { t } = useCockpitStrings();
@@ -19,8 +19,8 @@ export function DemandPage() {
           <div className="space-y-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <Kpi label={t('sessions7')} value={fmtInt(d.sessions7, lang)} sub={`${t('last7')} · ${t('vsPrev', { n: fmtInt(d.sessionsPrev7, lang) })}`} />
-              <Kpi label={t('f_result')} value={d.funnel ? fmtPct(start ? d.funnel[2].count / start : null, lang) : '—'} sub={t('last30')} />
-              <Kpi label={t('f_booked')} value={d.funnel ? fmtInt(d.funnel[3].count, lang) : '—'} sub={t('last30')} />
+              <Kpi label={t('f_saved')} value={d.funnel ? fmtInt(start, lang) : '—'} sub={t('last30')} />
+              <Kpi label={t('f_booked')} value={d.funnel ? fmtInt(d.funnel.at(-1)?.count, lang) : '—'} sub={t('last30')} />
               <Kpi label={t('marketRequests')} value={fmtInt(reqTotal, lang)} sub={reqOpen !== null ? `${fmtInt(reqOpen, lang)} ${t('openReq')}` : undefined} />
             </div>
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -38,7 +38,7 @@ export function DemandPage() {
                     ))}
                   </ol>
                 )}
-                {d.missing.map((m) => <MissingNote key={m.key} t={t} className="mt-4" label={t('funnel')} reason={m.reason} />)}
+                {d.missing.map((m) => <MissingNote key={m.key} t={t} className="mt-4" label={t('funnel')} reason={missingReason(m, t)} />)}
               </Panel>
               <Panel title={t('sessionsPerDay')}>
                 {!d.series ? <Empty>—</Empty> : (

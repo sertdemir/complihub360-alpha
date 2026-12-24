@@ -31,15 +31,10 @@ function finance() {
   const m = months();
   const lead = [62000, 81000, 99000, 128000, 152000, 171000];
   const partner = [98000, 106000, 118000, 131000, 139000, 147000];
-  const costsBy = m.map((key) => {
-    let eur = 0;
-    for (const c of COSTS) {
-      const start = c.booked_on.slice(0, 7);
-      if (key < start) continue;
-      if (c.recurrence === 'monthly' || (c.recurrence === 'once' && key === start) || (c.recurrence === 'yearly' && key.slice(5) === start.slice(5))) eur += c.amount_cents;
-    }
-    return { EUR: eur + [120000, 125000, 131000, 138000, 142000, 0][m.indexOf(key)] };
-  });
+  // Ist = nur gebucht; Wiederkehrendes ohne Buchung im Monat ist Prognose (wie adminAreas.ts).
+  const sumOf = (hit: (c: (typeof COSTS)[number], start: string) => boolean) => COSTS.reduce((n, c) => n + (hit(c, c.booked_on.slice(0, 7)) ? c.amount_cents : 0), 0);
+  const costsBy = m.map((key, i) => ({ EUR: sumOf((_, start) => start === key) + [120000, 125000, 131000, 138000, 142000, 0][i] }));
+  const plannedBy = m.map((key) => ({ EUR: sumOf((c, start) => start < key && (c.recurrence === 'monthly' || (c.recurrence === 'yearly' && start.slice(5) === key.slice(5)))) }));
   return {
     fx: { EUR: 1, USD: 0.92 },
     months: m,
@@ -50,6 +45,7 @@ function finance() {
       affiliate: null,
     },
     expenses: costsBy,
+    expensesPlanned: plannedBy,
     mrr: { USD: 159800 },
     subscriptions: { partnerActive: 14, partnerPastDue: 1, monitoringActive: 6 },
     openInvoices: [
@@ -90,7 +86,7 @@ function demand() {
   const d = days(14);
   return {
     sessions7: 312, sessionsPrev7: 268,
-    funnel: [{ key: 'started', count: 1184 }, { key: 'scoped', count: 902 }, { key: 'result', count: 641 }, { key: 'booked', count: 44 }],
+    funnel: [{ key: 'saved', count: 641 }, { key: 'scoped', count: 602 }, { key: 'booked', count: 44 }],
     topMarkets: [{ market: 'DE', sessions: 401 }, { market: 'FR', sessions: 188 }, { market: 'NL', sessions: 121 }, { market: 'AT', sessions: 96 }, { market: 'PL', sessions: 71 }, { market: 'IT', sessions: 64 }],
     marketRequests: [
       { market: 'BR', requests: 11, notify: 7, open: 11, domains: ['vat', 'customs'], oldest: ago(24 * 41) },
@@ -180,7 +176,7 @@ function privacy() {
   const d = days(14);
   return {
     ai30: { requests: 412, redacted: 38 },
-    reveals30: 36, retentionDeleted30: 12, consents30: 54,
+    reveals30: 36, retentionDeleted30: 12, agreements30: 54,
     series: { dates: d, requests: [22, 31, 28, 30, 26, 34, 29, 33, 27, 30, 35, 31, 28, 30], redacted: [2, 3, 2, 4, 1, 3, 2, 3, 2, 3, 4, 3, 2, 4] },
     usage: {
       calls30: 824, failed30: 3, promptTokens30: 1_840_000, completionTokens30: 412_000, unmetered30: 0,

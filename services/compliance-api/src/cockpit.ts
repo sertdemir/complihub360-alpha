@@ -41,15 +41,15 @@ export type CockpitSource =
 /** Betraege je Waehrung, in Cent. */
 export type Amounts = Record<string, number>;
 
-type Booking = { status: string; slot_start: string; created_at: string; cancelled_by?: string | null; cancelled_at?: string | null; dispute_status?: string | null; no_show_by?: string | null; no_show_reported_at?: string | null };
+type Booking = { provider_key?: string | null; status: string; slot_start: string; created_at: string; cancelled_by?: string | null; cancelled_at?: string | null; dispute_status?: string | null; no_show_by?: string | null; no_show_reported_at?: string | null };
 type SessionRow = { status?: string | null; created_at?: string | null };
-type Invoice = { status: string; amount_cents: number; currency?: string | null; due_at?: string | null };
+type Invoice = { provider_key?: string | null; status: string; amount_cents: number; currency?: string | null; due_at?: string | null };
 type ProviderSub = { provider_key: string; plan_code: string; plan_version?: number | null; cadence: "monthly" | "annual"; status: string; ended_at?: string | null };
-type Ledger = { id: string; kind: string; payment_status: string; final_fee_cents?: number | null; currency?: string | null; created_at: string };
+type Ledger = { id: string; provider_key?: string | null; kind: string; payment_status: string; final_fee_cents?: number | null; currency?: string | null; created_at: string };
 type PaymentEvent = { ledger_id: string; status: string; created_at?: string };
-type Credit = { amount_cents?: number | null; currency?: string | null; created_at: string };
-type Review = { from_role: string; rating?: number | null };
-type Provider = { provider_key: string; lifecycle_status?: string | null; lifecycle_status_since?: string | null; billing_ready?: boolean | null; reverification_due_at?: string | null };
+type Credit = { provider_key?: string | null; amount_cents?: number | null; currency?: string | null; created_at: string };
+type Review = { provider_key?: string | null; from_role: string; rating?: number | null };
+type Provider = { provider_key: string; is_test?: boolean | null; lifecycle_status?: string | null; lifecycle_status_since?: string | null; billing_ready?: boolean | null; reverification_due_at?: string | null };
 type Incident = { provider_key: string; recorded_at: string };
 type Enforcement = { provider_key: string; created_at: string; decision?: string | null; lifted_at?: string | null; appeal_at?: string | null };
 type UserSub = { status?: string | null };
@@ -76,7 +76,8 @@ export interface Cockpit {
         mrr: Amounts | null;
         /** Abos, deren gebundene Tarifversion nicht im geltenden Katalog steht — im MRR nicht enthalten. */
         unpriced: number;
-        subscriptions: { active: number; pastDue: number } | null;
+        /** `pastDue`: Abos mit ueberfaelliger Rechnung; null, wenn die Rechnungen nicht lesbar sind. */
+        subscriptions: { active: number; pastDue: number | null } | null;
         invoices: { open: number; paid: number; failed: number; overdue: number; openAmounts: Amounts; paidAmounts: Amounts } | null;
         /** Belastet = captured oder gebuehrenfrei (n/a), wie im Billing-Lauf. */
         leadFees7: { charges: number; collected: Amounts; pending: number; failed: number } | null;
@@ -96,7 +97,7 @@ export interface Cockpit {
         /** In Kraft (nicht aufgehoben) — auch nach bestaetigtem Einspruch. */
         enforcementOpen: number | null;
         appealsPending: number | null;
-        /** null, wenn eine der vier Quellen fehlt — dann laesst sich "niemand" nicht behaupten. */
+        /** null, wenn eine der fuenf Quellen fehlt — dann laesst sich "niemand" nicht behaupten. */
         attention: Array<{ provider_key: string; reason: AttentionReason; since: string | null }> | null;
         attentionTotal: number;
     };
@@ -133,6 +134,24 @@ const add = (into: Amounts, currency: string | null | undefined, cents: number, 
     const c = (currency || fallback).toUpperCase();
     into[c] = (into[c] ?? 0) + cents;
 };
+/**
+ * Ueberfaellig ab dem Tag NACH der Faelligkeit (UTC-Kalendertag), wie in
+ * invoiceRetry.daysPastDue. Am Faelligkeitstag selbst ist niemand im Verzug.
+ */
+export const isOverdue = (dueAt: string | null | undefined, now: Date): boolean =>
+    !!dueAt && String(dueAt).slice(0, 10) < now.toISOString().slice(0, 10);
+
+/** Schluessel der fiktiven Testprofile; null, wenn die Anbieter nicht lesbar sind. */
+export const testProviderKeys = (providers: Array<{ provider_key: string; is_test?: boolean | null }> | null): Set<string> | null =>
+    providers ? new Set(providers.filter((p) => p.is_test === true).map((p) => p.provider_key)) : null;
+
+/**
+ * Zeilen ohne Testprofile (providers.is_test). Ohne Anbieterliste laesst sich
+ * nicht sagen, was echt ist — dann null statt einer Zahl mit Testdaten darin.
+ */
+export const withoutTest = <T extends { provider_key?: string | null }>(rows: T[] | null, test: Set<string> | null): T[] | null =>
+    rows && test ? rows.filter((r) => !r.provider_key || !test.has(r.provider_key)) : null;
+
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 /** Ein Wert aus einer Quelle — null, wenn die Quelle fehlt. */
 const from = <T, R>(rows: T[] | null, f: (rows: T[]) => R): R | null => (rows ? f(rows) : null);
@@ -178,6 +197,11 @@ export function computeCockpit(input: CockpitInput): Cockpit {
     // ── Geld ─────────────────────────────────────────────────────────────────
     // Ein Abo zaehlt, solange es nicht beendet ist; past_due bleibt im MRR —
     // der Betrag ist geschuldet, nur noch nicht eingegangen.
+    // `past_due` schreibt bislang niemand in provider_subscriptions. Im Verzug
+    // ist deshalb auch, wer eine offene, ueberfaellige Rechnung hat (Rechnungen
+    // tragen nur Abos, keine Leads).
+    const overdueKeys = new Set((invoices ?? []).filter(i => i.status === "open" && isOverdue(i.due_at, now)).map(i => i.provider_key));
+    const isPastDue = (s: ProviderSub) => s.status === "past_due" || overdueKeys.has(s.provider_key);
     const openSubs = (subs ?? []).filter(s => !s.ended_at && (s.status === "active" || s.status === "past_due"));
     const base = (input.pricing?.plans[0]?.currency || "USD").toUpperCase();
     let mrr: Amounts | null = null;
@@ -231,10 +255,10 @@ export function computeCockpit(input: CockpitInput): Cockpit {
     // In Kraft ist, was nicht aufgehoben wurde — `upheld` heisst: Einspruch abgelehnt, gilt weiter.
     const openEnforcement = (enforcement ?? []).filter(e => !e.lifted_at);
     for (const e of openEnforcement) flag(e.provider_key, "enforcement", e.created_at);
-    for (const s of openSubs.filter(s => s.status === "past_due")) flag(s.provider_key, "past_due", null);
+    for (const s of openSubs.filter(isPastDue)) flag(s.provider_key, "past_due", null);
     for (const i of [...(incidents ?? [])].sort((a, b) => (a.recorded_at < b.recorded_at ? 1 : -1))) flag(i.provider_key, "incident", i.recorded_at);
     attention.sort((a, b) => REASON_ORDER.indexOf(a.reason) - REASON_ORDER.indexOf(b.reason));
-    const attentionComplete = !!(providers && enforcement && subs && incidents);
+    const attentionComplete = !!(providers && enforcement && subs && incidents && invoices);
 
     const live = (providers ?? []).filter(p => LIVE.has(p.lifecycle_status ?? ""));
     const rated = (reviews ?? []).filter(r => typeof r.rating === "number");
@@ -262,7 +286,7 @@ export function computeCockpit(input: CockpitInput): Cockpit {
             baseCurrency: base,
             mrr,
             unpriced,
-            subscriptions: subs ? { active: openSubs.filter(s => s.status === "active").length, pastDue: openSubs.filter(s => s.status === "past_due").length } : null,
+            subscriptions: subs ? { active: openSubs.filter(s => !isPastDue(s)).length, pastDue: invoices ? openSubs.filter(isPastDue).length : null } : null,
             invoices: from(invoices, is => {
                 const openAmounts: Amounts = {}, paidAmounts: Amounts = {};
                 for (const i of is) {
@@ -273,7 +297,7 @@ export function computeCockpit(input: CockpitInput): Cockpit {
                     open: is.filter(i => i.status === "open").length,
                     paid: is.filter(i => i.status === "paid").length,
                     failed: is.filter(i => i.status === "failed").length,
-                    overdue: is.filter(i => i.status === "open" && i.due_at && new Date(i.due_at).getTime() < nowMs).length,
+                    overdue: is.filter(i => i.status === "open" && isOverdue(i.due_at, now)).length,
                     openAmounts, paidAmounts,
                 };
             }),
@@ -315,7 +339,7 @@ export function computeCockpit(input: CockpitInput): Cockpit {
             heldRate,
             invoicesPaid: from(invoices, is => ratio(is.filter(i => i.status === "paid").length, is.filter(i => ["paid", "open", "failed"].includes(i.status)).length)),
             billingReady: providers ? ratio(live.filter(p => p.billing_ready === true).length, live.length) : null,
-            subscriptionsCurrent: subs ? ratio(openSubs.filter(s => s.status === "active").length, openSubs.length) : null,
+            subscriptionsCurrent: subs && invoices ? ratio(openSubs.filter(s => !isPastDue(s)).length, openSubs.length) : null,
         },
         events: (input.feed ?? []).slice(0, 15).map(feedEvent),
         series,
@@ -351,16 +375,16 @@ export async function buildCockpit(correlationId?: string): Promise<Cockpit> {
         () => supabaseApi.selectWhere(table, filters, { limit: LIMIT, ...opts });
 
     const [bookings, events7, feed, sessions, invoices, subscriptions, ledger7, credits7, reviews, providers, incidents30, enforcement, userSubs, pricing] = await Promise.all([
-        read<Booking>("scheduling", sel("scheduling", { select: "status,slot_start,created_at,cancelled_by,cancelled_at,dispute_status,no_show_by,no_show_reported_at" }, { order: "created_at.desc" })),
+        read<Booking>("scheduling", sel("scheduling", { select: "provider_key,status,slot_start,created_at,cancelled_by,cancelled_at,dispute_status,no_show_by,no_show_reported_at" }, { order: "created_at.desc" })),
         read<EventRow>("event_log", sel("event_log", { select: "type,timestamp", timestamp: `gte.${from7}`, type: NO_SHADOW }, { order: "timestamp.desc", limit: 5000 }), 5000),
         read<EventRow>("event_feed", sel("event_log", { select: "type,timestamp,payload", type: NO_SHADOW }, { order: "timestamp.desc", limit: 15 }), Infinity),
         read<SessionRow>("sessions", sel("sessions", { select: "status,created_at" }, { order: "created_at.desc" })),
-        read<Invoice>("invoices", sel("invoices", { select: "status,amount_cents,currency,due_at" }, { order: "issued_at.desc" })),
+        read<Invoice>("invoices", sel("invoices", { select: "provider_key,status,amount_cents,currency,due_at" }, { order: "issued_at.desc" })),
         read<ProviderSub>("provider_subscriptions", sel("provider_subscriptions", { select: "provider_key,plan_code,plan_version,cadence,status,ended_at" }, { order: "created_at.desc" })),
-        read<Ledger>("provider_lead_ledger", sel("provider_lead_ledger", { select: "id,kind,payment_status,final_fee_cents,currency,created_at", created_at: `gte.${from7}` }, { order: "created_at.desc" })),
-        read<Credit>("provider_credits", sel("provider_credits", { select: "amount_cents,currency,created_at", created_at: `gte.${from7}` }, { order: "created_at.desc" })),
-        read<Review>("reviews", sel("reviews", { select: "from_role,rating" }, { order: "created_at.desc" })),
-        read<Provider>("providers", sel("providers", { select: "provider_key,lifecycle_status,lifecycle_status_since,billing_ready,reverification_due_at" }, { order: "provider_key.asc" })),
+        read<Ledger>("provider_lead_ledger", sel("provider_lead_ledger", { select: "id,provider_key,kind,payment_status,final_fee_cents,currency,created_at", created_at: `gte.${from7}` }, { order: "created_at.desc" })),
+        read<Credit>("provider_credits", sel("provider_credits", { select: "provider_key,amount_cents,currency,created_at", created_at: `gte.${from7}` }, { order: "created_at.desc" })),
+        read<Review>("reviews", sel("reviews", { select: "provider_key,from_role,rating" }, { order: "created_at.desc" })),
+        read<Provider>("providers", sel("providers", { select: "provider_key,is_test,lifecycle_status,lifecycle_status_since,billing_ready,reverification_due_at" }, { order: "provider_key.asc" })),
         read<Incident>("provider_performance_incidents", sel("provider_performance_incidents", { select: "provider_key,recorded_at", recorded_at: `gte.${from30}` }, { order: "recorded_at.desc" })),
         read<Enforcement>("provider_enforcement_actions", sel("provider_enforcement_actions", { select: "provider_key,created_at,decision,lifted_at,appeal_at", lifted_at: "is.null" }, { order: "created_at.desc" })),
         read<UserSub>("user_subscriptions", sel("user_subscriptions", { select: "status", status: "eq.active" })),
@@ -375,8 +399,12 @@ export async function buildCockpit(correlationId?: string): Promise<Cockpit> {
         5000,
     );
 
+    // Fiktive Testprofile (matching_test_mode) zaehlen nirgends mit.
+    const test = testProviderKeys(providers);
     return computeCockpit({
-        bookings, events7, feed, sessions, invoices, subscriptions, pricing, ledger7, paymentEvents, credits7, reviews, providers,
-        incidents30, enforcement, userSubs, truncated: [...new Set(truncated)], watchersShadow: watcherConfig.shadow, now,
+        bookings: withoutTest(bookings, test), events7, feed, sessions, invoices: withoutTest(invoices, test),
+        subscriptions: withoutTest(subscriptions, test), pricing, ledger7: withoutTest(ledger7, test), paymentEvents,
+        credits7: withoutTest(credits7, test), reviews: withoutTest(reviews, test), providers: withoutTest(providers, test),
+        incidents30: withoutTest(incidents30, test), enforcement: withoutTest(enforcement, test), userSubs, truncated: [...new Set(truncated)], watchersShadow: watcherConfig.shadow, now,
     });
 }

@@ -1,5 +1,5 @@
 import { Table, THead, TBody, TR, TH, TD } from '../../../components/ui/Table';
-import { AreaPage, Empty, Kpi, Meter, MissingNote, Panel, fmtInt, fmtPct } from './kit';
+import { AreaPage, Empty, Kpi, Meter, MissingNote, Panel, fmtInt, fmtPct, missingReason } from './kit';
 import { useCockpitStrings } from './strings';
 
 // ─── Leads & Matching (Variante 2c) ──────────────────────────────────────────
@@ -38,7 +38,7 @@ export function LeadsPage() {
                             <th scope="row" className="whitespace-nowrap pr-2 text-left font-medium text-fg-secondary">{a.label}</th>
                             {d.matrix!.cells[i].map((v, j) => (
                               <td key={j} className="h-9 min-w-[44px] rounded-[6px] text-center tabular-nums text-fg"
-                                style={{ backgroundColor: v ? `rgb(0 77 64 / ${0.08 + (v / max) * 0.6})` : undefined }}>
+                                style={{ backgroundColor: v ? `rgb(var(--heat, 0 77 64) / ${0.08 + (v / max) * 0.6})` : undefined }}>
                                 <span className={v / max > 0.6 ? 'font-semibold text-white' : ''}>{v || ''}</span>
                               </td>
                             ))}
@@ -68,7 +68,7 @@ export function LeadsPage() {
                     </Table>
                   )}
                 </Panel>
-                {d.missing.map((m) => <MissingNote key={m.key} t={t} label={t('leakage')} reason={m.reason} />)}
+                {d.missing.map((m) => <MissingNote key={m.key} t={t} label={t('leakage')} reason={missingReason(m, t)} />)}
               </div>
             </div>
           </div>

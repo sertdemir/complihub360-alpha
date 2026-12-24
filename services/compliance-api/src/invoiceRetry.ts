@@ -2,7 +2,7 @@ import { structuredLog } from "@complihub360/types";
 import { supabaseApi } from "./supabase.js";
 import { notify } from "./notifications.js";
 import { sendInvoiceRetryNoticeMail } from "./mailer.js";
-import { loadPricingConfig } from "./billing.js";
+import { loadPricingConfig, syncOpenInvoices } from "./billing.js";
 import { syncBillingReadiness } from "./leadCharge.js";
 import { getCustomerBilling, isStripeConfigured, stripeRequest, StripeError } from "./stripe.js";
 
@@ -58,6 +58,38 @@ export function retryStage(dueAt: string, now: Date, curePeriodDays: number): nu
 export function retryDates(dueAt: string, curePeriodDays: number): string[] {
     const base = asDay(dueAt);
     return retryDaysWithin(curePeriodDays).map((d) => new Date(base + d * DAY).toISOString().slice(0, 10));
+}
+
+// ─── Zahlungsstatus nachziehen (24.12.2026) ──────────────────────────────────
+//
+// Bis hierher fragte nur die Rechnungsliste des Anbieters bei Stripe nach. Wer
+// zahlte und die Liste nicht oeffnete, stand im Cockpit weiter als offen und
+// ueberfaellig. Dieser Lauf holt das stuendlich fuer alle offenen Rechnungen
+// nach. Er liest bei Stripe und schreibt nur den eigenen Rechnungsstatus,
+// belastet also nichts und laeuft deshalb auch im Schattenbetrieb; nur die
+// Zahlungsbereitschaft bleibt dort unberuehrt.
+
+export const INVOICE_SYNC_EVERY_MS = 60 * 60 * 1000;
+let lastInvoiceSyncAt = 0;
+/** Nur fuer Tests. */
+export function resetInvoiceSync(): void { lastInvoiceSyncAt = 0; }
+
+export async function runInvoiceSyncTick(shadow: boolean, now = new Date()): Promise<{ changed: number; errors: number }> {
+    const out = { changed: 0, errors: 0 };
+    if (!isStripeConfigured() || now.getTime() - lastInvoiceSyncAt < INVOICE_SYNC_EVERY_MS) return out;
+    const open = (await supabaseApi.select('invoices', { status: 'open' }, { limit: 500 })) as InvoiceRow[];
+    lastInvoiceSyncAt = now.getTime();
+    for (const key of new Set(open.filter((i) => i.stripe_invoice_id).map((i) => i.provider_key))) {
+        try {
+            const changed = await syncOpenInvoices(key, 50);
+            out.changed += changed;
+            if (changed > 0 && !shadow) await syncBillingReadiness(key);
+        } catch (err) {
+            out.errors++;
+            structuredLog('error', 'Invoice sync failed', { correlationId: 'watchers', route: 'watchers/invoice-sync', severity: 'error', errorCode: 'ERR_INVOICE_SYNC', providerKey: key, detail: String(err).slice(0, 200) } as Record<string, unknown>);
+        }
+    }
+    return out;
 }
 
 interface InvoiceRow { id: string; provider_key: string; invoice_number?: string | null; amount_cents?: number | null; currency?: string | null; due_at?: string | null; status?: string; stripe_invoice_id?: string | null }
