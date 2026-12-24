@@ -277,7 +277,7 @@ import type { AgentId } from "@complihub/agent-core";
 
 // Bestaetigung an den Nutzer (Fachpruefung 23.12.2026). Adresse und Sprache
 // aus `users`, Zeitzone aus dem Header des Browsers. Nie fatal fuer die Route.
-async function mailBookingUser(p: { userId: string | null | undefined; kind: BookingUserMailKind; bookingId: string; providerKey: string; slotIso: string; fromIso?: string | null; timeZone?: unknown; correlationId?: string }): Promise<void> {
+async function mailBookingUser(p: { userId: string | null | undefined; kind: BookingUserMailKind; bookingId: string; providerKey: string; slotIso: string; fromIso?: string | null; timeZone?: unknown; companyName?: string | null; correlationId?: string }): Promise<void> {
     if (!p.userId) return;
     const users = (await supabaseApi.select('users', { id: p.userId }, { limit: 1 })) as Array<{ email?: string | null; language?: string | null }>;
     const provs = (await supabaseApi.select('providers', { provider_key: p.providerKey }, { limit: 1 })) as Array<{ name?: string | null; is_test?: boolean | null }>;
@@ -285,7 +285,7 @@ async function mailBookingUser(p: { userId: string | null | undefined; kind: Boo
         to: users[0]?.email || null, kind: p.kind, bookingId: p.bookingId, providerKey: p.providerKey,
         providerName: provs[0]?.name ?? null, slotIso: p.slotIso, fromIso: p.fromIso ?? null,
         locale: users[0]?.language ?? null, timeZone: typeof p.timeZone === 'string' ? p.timeZone : null,
-        isTest: !!provs[0]?.is_test, correlationId: p.correlationId,
+        isTest: !!provs[0]?.is_test, companyName: p.companyName ?? null, correlationId: p.correlationId,
     });
 }
 
@@ -1846,8 +1846,8 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                                     payload: { providerKey: b.provider_key, slot: start.toISOString() }, dedupeKey: `booking_created:${String(row?.id)}:${m.user_id}` });
                             }
                             const provs = (await supabaseApi.select('providers', { provider_key: b.provider_key }, { limit: 1 })) as any[];
-                            await sendBookingMail({ to: provs[0]?.contact_email ?? null, bookingId: String(row?.id), providerKey: b.provider_key, slotIso: start.toISOString(), locale: await providerLocale(supabaseApi, b.provider_key, provs[0]?.languages), correlationId, fee: isTestProvider(provs[0]) ? 'test' : 'none' });
-                            await mailBookingUser({ userId: b.user_id, kind: 'confirmed', bookingId: String(row?.id), providerKey: b.provider_key, slotIso: start.toISOString(), timeZone: req.headers['x-client-timezone'], correlationId });
+                            await sendBookingMail({ to: provs[0]?.contact_email ?? null, bookingId: String(row?.id), providerKey: b.provider_key, slotIso: start.toISOString(), locale: await providerLocale(supabaseApi, b.provider_key, provs[0]?.languages), correlationId, fee: isTestProvider(provs[0]) ? 'test' : 'none', providerName: provs[0]?.name ?? null });
+                            await mailBookingUser({ userId: b.user_id, kind: 'confirmed', bookingId: String(row?.id), providerKey: b.provider_key, slotIso: start.toISOString(), timeZone: req.headers['x-client-timezone'], companyName: authUserId === b.user_id ? authCompany : null, correlationId });
                         })().catch(() => { /* im Mailer protokolliert */ });
                         res.writeHead(201, { 'Content-Type': 'application/json' });
                         res.end(JSON.stringify({ ok: true, id: row?.id, status: 'confirmed', slot_start: start.toISOString(), slot_end: end.toISOString(), rebooked_from: bookingId, correlationId }));
@@ -2361,8 +2361,8 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             await notify({ to: m.user_id, actor: authUserId, type: 'booking_created', subject: 'booking', subjectId: booking.id,
                                 payload: { providerKey, slot: slotStart }, dedupeKey: `booking_created:${booking.id}:${m.user_id}` });
                         }
-                        await sendBookingMail({ to: p.contact_email ?? null, bookingId: booking.id, providerKey, slotIso: slotStart, locale: await providerLocale(supabaseApi, providerKey, p.languages), correlationId, fee: testBooking ? 'test' : (charge.outcome === 'captured' && chargeable ? 'charged' : 'none') });
-                        await mailBookingUser({ userId: authUserId, kind: 'confirmed', bookingId: booking.id, providerKey, slotIso: slotStart, timeZone: req.headers['x-client-timezone'], correlationId });
+                        await sendBookingMail({ to: p.contact_email ?? null, bookingId: booking.id, providerKey, slotIso: slotStart, locale: await providerLocale(supabaseApi, providerKey, p.languages), correlationId, fee: testBooking ? 'test' : (charge.outcome === 'captured' && chargeable ? 'charged' : 'none'), providerName: p.name ?? null });
+                        await mailBookingUser({ userId: authUserId, kind: 'confirmed', bookingId: booking.id, providerKey, slotIso: slotStart, timeZone: req.headers['x-client-timezone'], companyName: authCompany, correlationId });
                     })().catch(() => { /* non-blocking */ });
 
                     res.writeHead(201, { 'Content-Type': 'application/json' });

@@ -1,6 +1,8 @@
 import { supabaseApi } from './supabase.js';
 import { structuredLog } from '@complihub360/types';
 import { redactText } from '@complihub360/redaction';
+import { BOOKING_BRANDED, bookingCard, cleanName, renderBrandedBookingHtml } from './mailBranded.js';
+import { MAIL_LOGO_LIGHT_CID, MAIL_LOGO_LIGHT_PNG_BASE64 } from './mailLogo.js';
 
 // ─── Magic-link mailer ────────────────────────────────────────────────────────
 // Two modes, decided by env at send time:
@@ -964,7 +966,7 @@ export async function sendVerificationMail(p: {
 
 const BOOKING_STRINGS: Record<MailLocale, { subject: string; intro: string; whenLabel: string; note: string; noteTest: string; noteNoFee: string }> = {
     en: {
-        subject: 'New booking: a client has booked an intro call with you',
+        subject: 'Congratulations on your new booked consultation!',
         intro: 'A client has booked an intro call through CompliHub360. Company, contact and message are in your provider dashboard under Appointments.',
         whenLabel: 'Booked slot',
         note: 'The lead fee for this booking was charged to your card on file; the receipt comes from Stripe. Please remember the 10 % CompliHub360 discount on your fees for this request.',
@@ -972,7 +974,7 @@ const BOOKING_STRINGS: Record<MailLocale, { subject: string; intro: string; when
         noteNoFee: 'No lead fee was charged for this booking. Please remember the 10 % CompliHub360 discount on your fees for this request.',
     },
     de: {
-        subject: 'Neue Buchung: ein Mandant hat ein Erstgespräch mit Ihnen gebucht',
+        subject: 'Herzlichen Glückwunsch zu Ihrem neuen Beratungstermin!',
         intro: 'Ein Mandant hat über CompliHub360 ein Erstgespräch gebucht. Firma, Kontakt und Nachricht finden Sie im Anbieter-Dashboard unter Termine.',
         whenLabel: 'Gebuchter Termin',
         note: 'Die Lead-Gebühr für diese Buchung wurde Ihrer hinterlegten Karte belastet; der Beleg kommt von Stripe. Bitte denken Sie an die 10 % CompliHub360-Rabatt auf Ihr Honorar für dieses Anliegen.',
@@ -980,7 +982,7 @@ const BOOKING_STRINGS: Record<MailLocale, { subject: string; intro: string; when
         noteNoFee: 'Für diese Buchung wurde keine Lead-Gebühr belastet. Bitte denken Sie an die 10 % CompliHub360-Rabatt auf Ihr Honorar für dieses Anliegen.',
     },
     es: {
-        subject: 'Nueva reserva: un cliente ha reservado una llamada inicial con usted',
+        subject: '¡Enhorabuena por su nueva cita de consulta!',
         intro: 'Un cliente ha reservado una llamada inicial a través de CompliHub360. Empresa, contacto y mensaje están en su panel de proveedor, en Citas.',
         whenLabel: 'Horario reservado',
         note: 'La tarifa de lead de esta reserva se ha cargado a su tarjeta registrada; el recibo lo envía Stripe. Recuerde el 10 % de descuento CompliHub360 sobre sus honorarios para esta solicitud.',
@@ -988,7 +990,7 @@ const BOOKING_STRINGS: Record<MailLocale, { subject: string; intro: string; when
         noteNoFee: 'No se ha cobrado ninguna tarifa de lead por esta reserva. Recuerde el 10 % de descuento CompliHub360 sobre sus honorarios para esta solicitud.',
     },
     tr: {
-        subject: 'Yeni rezervasyon: bir müşteri sizinle ilk görüşme rezerve etti',
+        subject: 'Yeni danışmanlık randevunuz için tebrikler!',
         intro: 'Bir müşteri CompliHub360 üzerinden ilk görüşme rezerve etti. Şirket, iletişim ve mesaj sağlayıcı panelinizde Randevular bölümünde.',
         whenLabel: 'Rezerve edilen zaman',
         note: 'Bu rezervasyonun lead ücreti kayıtlı kartınızdan tahsil edildi; makbuz Stripe tarafından gönderilir. Bu talep için ücretlerinizde % 10 CompliHub360 indirimini lütfen unutmayın.',
@@ -1020,7 +1022,10 @@ const PAYMENT_FAILED_STRINGS: Record<MailLocale, { subject: string; intro: strin
     },
 };
 
-async function deliverProviderMail(p: { to: string | null; kind: string; ref: Record<string, unknown>; subject: string; text: string; correlationId?: string }): Promise<void> {
+/** Inline-Logo fuer gebrandete Mails (Resend: attachments[].content_id, im HTML als cid:). */
+const BRANDED_LOGO_ATTACHMENT = { filename: 'complihub360-logo.png', content: MAIL_LOGO_LIGHT_PNG_BASE64, content_type: 'image/png', content_id: MAIL_LOGO_LIGHT_CID };
+
+async function deliverProviderMail(p: { to: string | null; kind: string; ref: Record<string, unknown>; subject: string; text: string; html?: string; correlationId?: string }): Promise<void> {
     const apiKey = process.env.RESEND_API_KEY;
     try {
         if (!p.to) {
@@ -1028,13 +1033,18 @@ async function deliverProviderMail(p: { to: string | null; kind: string; ref: Re
             return;
         }
         if (!apiKey) {
-            await supabaseApi.insert('event_log', { type: 'email_outbox', payload: { ...p.ref, to: p.to, subject: p.subject, text: p.text, mode: 'log-only', kind: p.kind } });
+            await supabaseApi.insert('event_log', { type: 'email_outbox', payload: { ...p.ref, to: p.to, subject: p.subject, text: p.text, html: !!p.html, mode: 'log-only', kind: p.kind } });
             return;
         }
+        // Mit HTML reist der Text als zweiter Teil mit (Clients ohne HTML,
+        // Vorschauzeile); das Logo haengt als Inline-Bild an.
+        const mail = p.html
+            ? { from: MAIL_FROM, to: [p.to], subject: p.subject, text: p.text, html: p.html, attachments: [BRANDED_LOGO_ATTACHMENT] }
+            : { from: MAIL_FROM, to: [p.to], subject: p.subject, text: p.text };
         const res = await fetch('https://api.resend.com/emails', {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ from: MAIL_FROM, to: [p.to], subject: p.subject, text: p.text }),
+            body: JSON.stringify(mail),
         });
         const body = await res.json().catch(() => ({}));
         await supabaseApi.insert('event_log', {
@@ -1112,9 +1122,28 @@ export function bookingProviderMailText(p: { slotIso: string; locale?: string; f
     return { subject: t.subject, text: [t.intro, ``, `${t.whenLabel}: ${fmt.format(new Date(p.slotIso))}`, ``, note].join('\n') };
 }
 
-export async function sendBookingMail(p: { to: string | null; bookingId: string; providerKey: string; slotIso: string; locale?: string; correlationId?: string; fee?: 'charged' | 'test' | 'none' }): Promise<void> {
+/** Gebrandete Fassung (Fachpruefung 23.12.2026, Canvas C). Nennt den Nutzer
+ *  bewusst nicht: Firma und Kontakt stehen nur im Anbieter-Dashboard. */
+export function bookingProviderMailHtml(p: { slotIso: string; locale?: string; fee?: 'charged' | 'test' | 'none'; providerName?: string | null }): string {
+    const loc = resolveLocale(p.locale);
+    const b = BOOKING_BRANDED[loc].provider;
+    const t = BOOKING_STRINGS[loc];
+    const name = cleanName(p.providerName);
+    const note = p.fee === 'test' ? t.noteTest : p.fee === 'charged' ? t.note : t.noteNoFee;
+    return renderBrandedBookingHtml({
+        loc, title: b.subject,
+        greeting: name ? b.greet(name) : b.greetFallback,
+        body: b.body,
+        card: bookingCard(p.slotIso, loc, 'Europe/Berlin', []),
+        cta: { label: b.cta, url: `${PUBLIC_APP_URL}/${loc}/provider-dashboard/termine` },
+        note, regards: b.regards, team: b.team,
+    });
+}
+
+export async function sendBookingMail(p: { to: string | null; bookingId: string; providerKey: string; slotIso: string; locale?: string; correlationId?: string; fee?: 'charged' | 'test' | 'none'; providerName?: string | null }): Promise<void> {
     const { subject, text } = bookingProviderMailText(p);
-    await deliverProviderMail({ to: p.to, kind: 'booking_provider', ref: { bookingId: p.bookingId, providerKey: p.providerKey }, subject, text, correlationId: p.correlationId });
+    const html = bookingProviderMailHtml(p);
+    await deliverProviderMail({ to: p.to, kind: 'booking_provider', ref: { bookingId: p.bookingId, providerKey: p.providerKey }, subject, text, html, correlationId: p.correlationId });
 }
 
 // ─── Bestaetigung an den Nutzer: gebucht, verschoben, abgesagt ───────────────
@@ -1154,7 +1183,7 @@ const BOOKING_USER_STRINGS: Record<MailLocale, Record<BookingUserMailKind, { sub
         test: 'Reserva de prueba con un proveedor ficticio. Nadie se unirá a la llamada y no se cobra nada.',
     },
     tr: {
-        confirmed: { subject: 'Danışmanlık görüşmeniz rezerve edildi', intro: 'CompliHub360 üzerinden rezerve ettiğiniz danışmanlık görüşmesi onaylandı.' },
+        confirmed: { subject: 'Danışmanlık randevunuz onaylandı', intro: 'CompliHub360 üzerinden rezerve ettiğiniz danışmanlık görüşmesi onaylandı.' },
         rescheduled: { subject: 'Danışmanlık görüşmenizin yeni bir saati var', intro: 'CompliHub360 üzerinden rezerve ettiğiniz danışmanlık görüşmesi taşındı.' },
         cancelled: { subject: 'Danışmanlık görüşmeniz iptal edildi', intro: 'CompliHub360 üzerinden rezerve ettiğiniz danışmanlık görüşmesi iptal edildi.' },
         withLabel: 'Kiminle', whenLabel: 'Ne zaman', fromLabel: 'Önceki', toLabel: 'Yeni',
@@ -1192,9 +1221,30 @@ export function bookingUserMailText(p: { kind: BookingUserMailKind; providerName
     return { subject: t[p.kind].subject, text: lines.join('\n') };
 }
 
-export async function sendBookingUserMail(p: { to: string | null; kind: BookingUserMailKind; bookingId: string; providerKey: string; providerName: string | null; slotIso: string; fromIso?: string | null; locale?: string | null; timeZone?: string | null; isTest?: boolean; correlationId?: string }): Promise<void> {
+/** Gebrandete Bestaetigung an den Nutzer (Fachpruefung 23.12.2026, Canvas C).
+ *  Demet hat bisher nur die Bestaetigung freigegeben; Verschieben und Absage
+ *  bleiben Text, bis ihre Fassungen dafuer vorliegen. */
+export function bookingUserMailHtml(p: { providerName: string | null; slotIso: string; locale?: string | null; timeZone?: string | null; isTest?: boolean; companyName?: string | null }): string {
+    const loc = resolveLocale(p.locale ?? undefined);
+    const b = BOOKING_BRANDED[loc].user;
+    const t = BOOKING_USER_STRINGS[loc];
+    const provider = cleanName(p.providerName);
+    const company = cleanName(p.companyName);
+    return renderBrandedBookingHtml({
+        loc, title: b.subject,
+        greeting: company ? b.greet(company) : b.greetFallback,
+        body: b.body(provider),
+        card: bookingCard(p.slotIso, loc, mailTimeZone(p.timeZone), provider ? [[t.withLabel, provider]] : []),
+        cta: { label: b.cta, url: `${PUBLIC_APP_URL}/${loc}/dashboard/termine` },
+        note: p.isTest ? t.test : null,
+        regards: b.regards, team: b.team,
+    });
+}
+
+export async function sendBookingUserMail(p: { to: string | null; kind: BookingUserMailKind; bookingId: string; providerKey: string; providerName: string | null; slotIso: string; fromIso?: string | null; locale?: string | null; timeZone?: string | null; isTest?: boolean; companyName?: string | null; correlationId?: string }): Promise<void> {
     const { subject, text } = bookingUserMailText(p);
-    await deliverProviderMail({ to: p.to, kind: `booking_user_${p.kind}`, ref: { bookingId: p.bookingId, providerKey: p.providerKey, test: !!p.isTest }, subject, text, correlationId: p.correlationId });
+    const html = p.kind === 'confirmed' ? bookingUserMailHtml(p) : undefined;
+    await deliverProviderMail({ to: p.to, kind: `booking_user_${p.kind}`, ref: { bookingId: p.bookingId, providerKey: p.providerKey, test: !!p.isTest }, subject, text, html, correlationId: p.correlationId });
 }
 
 /** Gescheiterte Belastung an den Anbieter. Nennt weder den Nutzer noch den Decline-Code — nur den Weg zur Behebung. */
