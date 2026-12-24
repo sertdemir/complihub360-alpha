@@ -17,6 +17,7 @@ import {
   AreaEnforcement,
   AreaMetrics,
   AreaRiskCard,
+  AreaScale,
   AreaSectionHeading,
   AreaMarketHeatmap,
   AreaSwitcher,
@@ -225,8 +226,14 @@ export function ComplianceAreaPage() {
             {/* No second country selector here: the sticky AreaSwitcher above
                 already carries one, and two controls for one piece of state
                 read as two pieces of state. */}
-            <div className="desktop-s:col-span-5">
-              <AreaRiskCard profile={profile} selectedCountry={selectedCountry} />
+            {/* From desktop-m up the profile stands on the Gradient as a
+                measuring drawing (AreaScale); below that the card stays. Both
+                read the same hook. */}
+            <div className="desktop-s:col-span-5 desktop-m:self-center">
+              <div className="desktop-m:hidden">
+                <AreaRiskCard profile={profile} selectedCountry={selectedCountry} />
+              </div>
+              <AreaScale profile={profile} selectedCountry={selectedCountry} />
             </div>
           </div>
         </Container>

@@ -1480,7 +1480,10 @@
       "exposureUnbacked_other": "{{count}} von {{total}} Pflichten führen keinen im Gesetz genannten Betrag",
       "exposureAnd": ", und ",
       "lead": "{{duties}} in {{areas}}, mit nationaler Rechtsgrundlage. Diese Seite zeigt, was hier zusammenkommt und wann — was die einzelne Pflicht verlangt, steht in ihrem Bereich.",
-      "calendarLead": "{{duties}} aus {{areas}} in einer Ansicht — nach Turnus, nicht nach Bereich. Niemand plant einen Markt bereichsweise, sondern gegen einen Kalender."
+      "calendarLead": "{{duties}} aus {{areas}} in einer Ansicht — nach Turnus, nicht nach Bereich. Niemand plant einen Markt bereichsweise, sondern gegen einen Kalender.",
+      "hero": {
+        "leadTitle": "Vorlauf der Pflichten, kürzester zuerst"
+      }
     },
     "cta": {
       "title": "Sehen, welche davon für Sie gelten.",
