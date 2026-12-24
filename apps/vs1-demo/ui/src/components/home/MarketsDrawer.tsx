@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useTranslation } from 'react-i18next';
 import { getSupabase, isSupabaseConfigured } from '../../lib/supabase';
-import { hintSigninLocale } from '../../lib/accountLanguage';
+import { hintSigninLocale } from '../../lib/signinLocale';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Search, Check, ArrowRight } from 'lucide-react';
 import { Button } from '../ui/Button';

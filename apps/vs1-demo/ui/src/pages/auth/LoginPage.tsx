@@ -7,7 +7,7 @@ import { Logo } from "../../components/ui/Logo";
 import { useAuthStore } from "../../store/useAuthStore";
 import { SystemFooter } from "../../components/auth/SystemFooter";
 import { getSupabase, isSupabaseConfigured, isDemoLoginEnabled, isGoogleLoginEnabled } from "../../lib/supabase";
-import { hintSigninLocale } from "../../lib/accountLanguage";
+import { hintSigninLocale } from "../../lib/signinLocale";
 import { clearExpired, readExpired, rememberReturnTo } from "../../lib/sessionExpiry";
 import { SUPPORT_EMAIL } from "../../lib/contact";
 import { Banner } from "../../components/ui/Banner";
