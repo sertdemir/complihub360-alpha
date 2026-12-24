@@ -376,6 +376,14 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
   // Freigabe" fuer dieses Land stuende im Widerspruch dazu (Befund der
   // Fachpruefung, 14.12.2026) — die Zeile der Strecke sagt, was bestaetigt ist.
   const routeEnds = new Set(basis.items.flatMap((i) => (i.routes ?? []).filter((r) => r.confirmed).flatMap((r) => [r.from, r.to])));
+  // Nachtest 64007f4b (24.12.2026): Nennt der Nutzer fuer JEDE Leistung eigene
+  // Laender (Meldeland, Zielland, Strecke), wurde gegen diese Laender geprueft,
+  // nicht gegen alle Absatzmaerkte. "Keine Freigabe: USA" neben einem
+  // Volltreffer fuer DE wirkte widerspruechlich. Ein Absatzmarkt ausserhalb der
+  // genannten Laender steht deshalb als eigener, neutraler Satz da.
+  const allOwn = basis.items.length > 0 && basis.items.every((i) => !!i.asked || !!i.routes);
+  const askedSomewhere = new Set(basis.items.flatMap((i) => [...(i.asked ?? []), ...(i.routes ?? []).flatMap((r) => [r.from, r.to])]));
+  const notAsked = (m: string) => allOwn && !askedSomewhere.has(m);
 
   return (
     <div className="flex flex-col gap-2.5 text-body-xs" data-testid="match-basis">
@@ -383,7 +391,7 @@ export function MatchBasis({ basis }: { basis: NonNullable<AnonProvider['match_b
         {requested.length === 0 && <Row hit={false}>{t('matchBasis.marketMissing')}</Row>}
         {requested.filter((m) => covered.has(m) || !routeEnds.has(m)).map((m) => (
           <Row key={m} hit={covered.has(m)}>
-            {covered.has(m) ? t('matchBasis.marketIn', { country: markt(m) }) : t('matchBasis.marketNotIn', { country: markt(m) })}
+            {covered.has(m) ? t('matchBasis.marketIn', { country: markt(m) }) : notAsked(m) ? t('matchBasis.marketNotAsked', { country: markt(m) }) : t('matchBasis.marketNotIn', { country: markt(m) })}
           </Row>
         ))}
       </ul>

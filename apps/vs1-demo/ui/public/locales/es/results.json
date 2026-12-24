@@ -354,6 +354,7 @@
     "groupFit": "Encaja con su solicitud",
     "marketIn": "Con aprobación: {{country}}",
     "marketNotIn": "Sin aprobación: {{country}}",
+    "marketNotAsked": "{{country}}: mercado de venta, no está entre los países que indicó para estos servicios",
     "service": "{{area}}: {{service}}",
     "cellAll": "En todos sus mercados",
     "cellNone": "Sin aprobación registrada en sus mercados",

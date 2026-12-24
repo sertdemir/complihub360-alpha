@@ -18,7 +18,7 @@ import { supabaseApi } from "./supabase.js";
 import { checkSupabaseJwt } from "./supabaseJwt.js";
 import { schemaStatus, startSchemaCheck } from "./schemaCheck.js";
 import { dependencyReport, startDependencyMonitor } from "./dependencyCheck.js";
-import { sendEmailChangeMail, sendRescheduleMail, sendCancellationMail, sendBookingMail, sendBookingUserMail, type BookingUserMailKind } from "./mailer.js";
+import { sendEmailChangeMail, sendRescheduleMail, sendCancellationMail, sendBookingMail, sendBookingUserMail, type BookingUserMailKind, type CancellationFee } from "./mailer.js";
 import { handleAssistantChat, handleAssistantCheckout, handleAssistantVerify } from "./assistant.js";
 import { handleDomain } from "./domain.js";
 import { handleAuthAdopt } from "./adoption.js";
@@ -274,6 +274,25 @@ function identityRejection(res: ServerResponse, correlationId: string, findings:
 
 import { complianceCheckAgent } from "@complihub/agent-core";
 import type { AgentId } from "@complihub/agent-core";
+
+// Gebuehrenstatus fuer die Absage-Mail an den Anbieter (Fachpruefung 64007f4b,
+// 24.12.2026). Dieselbe Quelle wie die Buchungsanzeige: Ledger-Zeile plus
+// juengstes Zahlungsereignis. Im Zweifel 'unknown' — dann behauptet die Mail
+// keine Belastung.
+async function cancellationFeeState(b: { lead_ledger_id?: string | null }, provider: { is_test?: boolean | null } | undefined): Promise<CancellationFee> {
+    if (isTestProvider(provider)) return 'test';
+    if (!b.lead_ledger_id) return 'unknown';
+    try {
+        const rows = (await supabaseApi.select('provider_lead_ledger', { id: b.lead_ledger_id }, { limit: 1 })) as Array<{ payment_status?: string | null; final_fee_cents?: number | null }>;
+        const l = rows[0];
+        if (!l) return 'unknown';
+        const events = (await supabaseApi.select('provider_lead_ledger_payment_events', { ledger_id: b.lead_ledger_id }, { order: 'created_at.asc', limit: 20 })) as Array<{ status: string; created_at?: string }>;
+        const status = events.length ? resolveLedgerStatus(l, events) : (l.payment_status ?? null);
+        if (status === 'captured' && (l.final_fee_cents ?? 0) > 0) return 'charged';
+        if (status === 'n/a' || (status === 'captured' && (l.final_fee_cents ?? 0) === 0)) return 'none';
+        return 'unknown';
+    } catch { return 'unknown'; }
+}
 
 // Bestaetigung an den Nutzer (Fachpruefung 23.12.2026). Adresse und Sprache
 // aus `users`, Zeitzone aus dem Header des Browsers. Nie fatal fuer die Route.
@@ -1974,6 +1993,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                             slotIso: b.slot_start,
                             locale: await providerLocale(supabaseApi, b.provider_key, provs[0]?.languages),
                             correlationId,
+                            fee: await cancellationFeeState(b, provs[0]),
                         });
                         await mailBookingUser({ userId: b.user_id, kind: 'cancelled', bookingId, providerKey: b.provider_key, slotIso: b.slot_start, timeZone: req.headers['x-client-timezone'], correlationId });
                     })().catch(() => { /* im Mailer protokolliert */ });

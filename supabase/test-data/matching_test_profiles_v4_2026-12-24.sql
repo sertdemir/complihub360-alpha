@@ -11,6 +11,8 @@
 --   COR04  Laufende Meldungen mit Meldeart: Jahresabschluss DE, wirtschaftlich
 --          Berechtigte US. Die V3-Profile ohne Meldeart bleiben Teiltreffer.
 --   DAT04  Uebermittlung USA mit Unterstuetzung ES (die V3-Profile: DE).
+--          Nachtest 64007f4b (24.12.2026): dazu ein voll passendes Profil mit
+--          allen Personengruppen, fuer den positiven Volltreffer.
 
 BEGIN;
 
@@ -26,7 +28,8 @@ INSERT INTO public.providers (provider_key, name, is_test, partner_status, lifec
   ('test-fiktiv-v4-prd-review-req', 'TEST · V4 Beratung Produkte nur Anforderungen DE', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-v4-cor-accounts-de', 'TEST · V4 Meldungen Jahresabschluss DE', true, 'active', 'active', 'Testregion', false),
   ('test-fiktiv-v4-cor-owners-us', 'TEST · V4 Meldungen wirtschaftlich Berechtigte US', true, 'active', 'active', 'Testregion', false),
-  ('test-fiktiv-v4-dat-transfer-us-es', 'TEST · V4 Übermittlung USA, Unterstützung ES', true, 'active', 'active', 'Testregion', false);
+  ('test-fiktiv-v4-dat-transfer-us-es', 'TEST · V4 Übermittlung USA, Unterstützung ES', true, 'active', 'active', 'Testregion', false),
+  ('test-fiktiv-v4-dat-transfer-full', 'TEST · V4 Übermittlung USA, Unterstützung ES, alle Personengruppen', true, 'active', 'active', 'Testregion', false);
 
 INSERT INTO public.provider_services (provider_key, service_code, service_name, status, description, actions, product_groups, document_types, subtopics)
 SELECT v.provider_key, v.code, sc.label_en, 'approved', 'Fiktive Testleistung fuer die Abnahme des Matchings', v.actions, v.product_groups, v.document_types, v.subtopics
@@ -39,6 +42,12 @@ FROM (VALUES
 ) AS v(provider_key, code, actions, product_groups, document_types, subtopics)
 JOIN public.service_categories sc ON sc.code = v.code;
 
+INSERT INTO public.provider_services (provider_key, service_code, service_name, status, description, subtopics, people_groups)
+SELECT 'test-fiktiv-v4-dat-transfer-full', sc.code, sc.label_en, 'approved', 'Fiktive Testleistung fuer die Abnahme des Matchings',
+       ARRAY['@US']::text[],
+       ARRAY['customers_or_potential_customers','website_or_app_users','employees_or_job_applicants','business_contacts_or_suppliers','people_whose_information_we_handle','other_people']::text[]
+FROM public.service_categories sc WHERE sc.code = 'data-privacy.transfers';
+
 INSERT INTO public.provider_service_coverage (service_id, country_code, status, approved_at)
 SELECT s.id, v.country, 'approved', now()
 FROM public.provider_services s JOIN (VALUES
@@ -46,7 +55,8 @@ FROM public.provider_services s JOIN (VALUES
   ('test-fiktiv-v4-prd-review-req', 'product-compliance.review-advice', 'DE'),
   ('test-fiktiv-v4-cor-accounts-de', 'corporate-structure.annual-filings', 'DE'),
   ('test-fiktiv-v4-cor-owners-us', 'corporate-structure.annual-filings', 'US'),
-  ('test-fiktiv-v4-dat-transfer-us-es', 'data-privacy.transfers', 'ES')
+  ('test-fiktiv-v4-dat-transfer-us-es', 'data-privacy.transfers', 'ES'),
+  ('test-fiktiv-v4-dat-transfer-full', 'data-privacy.transfers', 'ES')
 ) AS v(provider_key, code, country) ON s.provider_key = v.provider_key AND s.service_code = v.code;
 
 COMMIT;

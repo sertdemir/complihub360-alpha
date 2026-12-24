@@ -354,6 +354,7 @@
     "groupFit": "Talebinize uyuyor",
     "marketIn": "Onay var: {{country}}",
     "marketNotIn": "Onay yok: {{country}}",
+    "marketNotAsked": "{{country}}: satış pazarı, bu hizmetler için belirttiğiniz ülkeler arasında değil",
     "service": "{{area}}: {{service}}",
     "cellAll": "Tüm pazarlarınızda",
     "cellNone": "Pazarlarınızda kayıtlı onay yok",

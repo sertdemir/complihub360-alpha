@@ -19,6 +19,9 @@ describe('R03: Zollanmeldung auf Spanisch und Unterlagen pruefen', () => {
     'Wir müssen die Sicherheitsunterlagen für unsere Elektronik prüfen und aktualisieren',
     'Necesitamos revisar y actualizar la documentación de seguridad de nuestros productos electrónicos',
     'Elektronik ürünlerimizin güvenlik belgelerini gözden geçirip güncellememiz gerekiyor',
+    // Nachtest 64007f4b (24.12.2026): Substantiv „incelenmesi“ wurde nicht erkannt.
+    'Ürün güvenliği belgelerinin incelenmesi',
+    'Elektronik ürünlerimiz için ürün güvenliği belgelerinin incelenmesi gerekiyor',
   ])('belegt "Unterlagen pruefen/aktualisieren" vor: %s', (q) => {
     expect(wizardPrefill(readFreeText(q)).domainAnswers.R07).toEqual(['review_or_update_documents']);
   });

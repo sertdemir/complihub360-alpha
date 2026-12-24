@@ -625,32 +625,61 @@ const RESCHEDULE_STRINGS: Record<MailLocale, { subject: string; intro: string; f
     },
 };
 
-const CANCELLATION_STRINGS: Record<MailLocale, { subject: string; intro: string; whenLabel: string; note: string }> = {
+// Fachpruefung 64007f4b (24.12.2026): Die Absage behauptete immer eine
+// Belastung, auch bei einer kostenlosen Testbuchung, deren Bestaetigung
+// korrekt "keine Lead-Gebuehr" sagte. Jetzt je Gebuehrenstatus ein Satz; ist
+// der Status unbekannt, behauptet die Mail nichts zur Gebuehr.
+export type CancellationFee = 'charged' | 'test' | 'none' | 'unknown';
+const CANCELLATION_STRINGS: Record<MailLocale, { subject: string; intro: string; whenLabel: string; note: string; noteTest: string; noteNoFee: string; noteUnknown: string }> = {
     en: {
         subject: 'Appointment cancelled: your CompliHub360 booking will not take place',
         intro: 'The client has cancelled the booked intro call. The slot is free again — please remove it from your calendar.',
         whenLabel: 'Cancelled slot',
         note: 'The lead fee was charged at booking and is not affected. You can see all bookings in your provider dashboard under Appointments.',
+        noteTest: 'Test booking with a fictitious provider profile. No lead fee was charged. You can see all bookings in your provider dashboard under Appointments.',
+        noteNoFee: 'No lead fee was charged for this booking. You can see all bookings in your provider dashboard under Appointments.',
+        noteUnknown: 'You can see all bookings and their payment status in your provider dashboard under Appointments.',
     },
     de: {
         subject: 'Termin abgesagt: Ihre CompliHub360-Buchung findet nicht statt',
         intro: 'Der Mandant hat das gebuchte Erstgespräch abgesagt. Der Slot ist wieder frei — bitte streichen Sie ihn aus Ihrem Kalender.',
         whenLabel: 'Abgesagter Termin',
         note: 'Die Lead-Gebühr fiel bei der Buchung an und ist davon nicht berührt. Alle Buchungen finden Sie im Anbieter-Dashboard unter Termine.',
+        noteTest: 'Testbuchung bei einem fiktiven Anbieterprofil. Es wurde keine Lead-Gebühr belastet. Alle Buchungen finden Sie im Anbieter-Dashboard unter Termine.',
+        noteNoFee: 'Für diese Buchung wurde keine Lead-Gebühr belastet. Alle Buchungen finden Sie im Anbieter-Dashboard unter Termine.',
+        noteUnknown: 'Alle Buchungen und ihren Zahlungsstatus finden Sie im Anbieter-Dashboard unter Termine.',
     },
     es: {
         subject: 'Cita cancelada: su reserva de CompliHub360 no se celebrará',
         intro: 'El cliente ha cancelado la llamada inicial reservada. El horario vuelve a estar libre — elimínelo de su calendario.',
         whenLabel: 'Cita cancelada',
         note: 'La tarifa de lead se cobró en el momento de la reserva y no se ve afectada. Puede ver todas las reservas en su panel de proveedor, en Citas.',
+        noteTest: 'Reserva de prueba con un perfil de proveedor ficticio. No se ha cobrado ninguna tarifa de lead. Puede ver todas las reservas en su panel de proveedor, en Citas.',
+        noteNoFee: 'No se ha cobrado ninguna tarifa de lead por esta reserva. Puede ver todas las reservas en su panel de proveedor, en Citas.',
+        noteUnknown: 'Puede ver todas las reservas y su estado de pago en su panel de proveedor, en Citas.',
     },
     tr: {
         subject: 'Randevu iptal edildi: CompliHub360 rezervasyonunuz gerçekleşmeyecek',
         intro: 'Müşteri, rezerve edilen ilk görüşmeyi iptal etti. Zaman dilimi yeniden boşta — lütfen takviminizden kaldırın.',
         whenLabel: 'İptal edilen randevu',
         note: 'Lead ücreti rezervasyon sırasında tahsil edildi ve bundan etkilenmez. Tüm rezervasyonları sağlayıcı panelindeki Randevular bölümünde görebilirsiniz.',
+        noteTest: 'Kurgusal bir sağlayıcı profiliyle test rezervasyonu. Lead ücreti tahsil edilmedi. Tüm rezervasyonları sağlayıcı panelindeki Randevular bölümünde görebilirsiniz.',
+        noteNoFee: 'Bu rezervasyon için lead ücreti tahsil edilmedi. Tüm rezervasyonları sağlayıcı panelindeki Randevular bölümünde görebilirsiniz.',
+        noteUnknown: 'Tüm rezervasyonları ve ödeme durumlarını sağlayıcı panelindeki Randevular bölümünde görebilirsiniz.',
     },
 };
+
+export function cancellationMailText(p: { slotIso: string; locale?: string; fee?: CancellationFee }): { subject: string; text: string } {
+    const loc = resolveLocale(p.locale);
+    const t = CANCELLATION_STRINGS[loc];
+    const fmt = new Intl.DateTimeFormat(loc, {
+        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin', timeZoneName: 'short',
+    });
+    const fee = p.fee ?? 'unknown';
+    const note = fee === 'charged' ? t.note : fee === 'test' ? t.noteTest : fee === 'none' ? t.noteNoFee : t.noteUnknown;
+    return { subject: t.subject, text: [t.intro, ``, `${t.whenLabel}: ${fmt.format(new Date(p.slotIso))}`, ``, note].join('\n') };
+}
 
 /**
  * Absage an den Anbieter.
@@ -668,14 +697,10 @@ export async function sendCancellationMail(p: {
     slotIso: string;
     locale?: string;
     correlationId?: string;
+    fee?: CancellationFee;
 }): Promise<void> {
-    const loc = resolveLocale(p.locale);
-    const t = CANCELLATION_STRINGS[loc];
-    const fmt = new Intl.DateTimeFormat(loc, {
-        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
-        hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin', timeZoneName: 'short',
-    });
-    const text = [t.intro, ``, `${t.whenLabel}: ${fmt.format(new Date(p.slotIso))}`, ``, t.note].join('\n');
+    const t = CANCELLATION_STRINGS[resolveLocale(p.locale)];
+    const text = cancellationMailText({ slotIso: p.slotIso, locale: p.locale, fee: p.fee }).text;
     const apiKey = process.env.RESEND_API_KEY;
     try {
         if (!p.to) {
