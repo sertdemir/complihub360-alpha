@@ -26,6 +26,7 @@ import { handleDashboard, focusDomainsFor } from "./dashboard.js";
 import { riskRowPlan, riskRows, onAnswersBasis } from "./riskRows.js";
 import { checkMarketRequest, mergeMarketRequest } from "./marketRequests.js";
 import { handleContact, resendSender, contactRateLimited } from "./contact.js";
+import { signinLocaleLimited } from "./signinLocale.js";
 import { handleServiceCatalog, visibleServiceName } from "./serviceCatalog.js";
 import { handleProviderInvites, applicationRowOf, supabaseUserCreator, INVITE_PUBLIC_ROUTES } from "./providerInvites.js";
 import { hostedAuthConfigured, signState, verifyState, authUrl, exchangeCode, revokeGrant, settingsUrl } from "./nylasAuth.js";
@@ -79,6 +80,7 @@ async function verifyAndBurnMagicToken(engagementId: string, action: 'confirm' |
 
 // Security Hardening: Rate limiting state
 const ipRateLimits = new Map<string, { count: number; resetAt: number }>();
+
 // Per env ueberschreibbar, damit die In-Process-Tests (alle von 127.0.0.1)
 // nicht ab dem hundertsten Request an ihrem eigenen Limit scheitern.
 const RATE_LIMIT_MAX = Number(process.env.RATE_LIMIT_MAX) || 100;
@@ -588,6 +590,30 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
             res.end(JSON.stringify({ errorCode: 'NOT_FOUND', message: 'Provider not found', correlationId }));
             return;
         }
+    }
+
+    if (req.method === 'POST' && req.url === '/api/v1/auth/signin-locale') {
+        // Sprache des Anmeldelinks (Fachpruefung 64007f4b, 24.12.2026): Die
+        // Anmeldeseite meldet die gewaehlte Sprache unmittelbar vor
+        // signInWithOtp. Antwort ist IMMER 204, auch bei unbekannter Adresse,
+        // falscher Sprache oder Limit — die Route verraet nicht, ob ein Konto
+        // existiert. Geschrieben wird nur user_metadata.locale.
+        res.setHeader('x-correlation-id', correlationId);
+        let raw = '';
+        req.on('data', (chunk: any) => { raw += chunk.toString(); if (raw.length > 1000) req.destroy(); });
+        req.on('end', async () => {
+            res.writeHead(204);
+            res.end();
+            let body: { email?: unknown; locale?: unknown } = {};
+            try { body = raw ? JSON.parse(raw) : {}; } catch { return; }
+            const locale = asMailLanguage(body.locale);
+            const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+            if (!locale || !email || email.length > 320 || !email.includes('@')) return;
+            if (signinLocaleLimited(ip, email)) return;
+            try { await supabaseApi.rpc('set_signin_locale', { p_email: email, p_locale: locale }); }
+            catch { structuredLog('warn', 'signin locale hint failed', { correlationId, route: req.url, severity: 'warning', errorCode: 'ERR_SIGNIN_LOCALE' }); }
+        });
+        return;
     }
 
     if (req.method === 'PUT' && req.url === '/api/v1/me/language') {
