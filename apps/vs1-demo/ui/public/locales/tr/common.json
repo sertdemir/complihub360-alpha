@@ -922,7 +922,8 @@
       "coverageNoteSpecific_other": "{{total}} yükümlülüğün {{count}} tanesinin {{market}} için özel bir kaynağı var.",
       "coverageNoteEuRest": "Geri kalanı AB Tüzüğü — burada doğrudan uygulanır, dolayısıyla taşınacak ulusal bir metin yok.",
       "coverageNoteGapsRest_one": "Geri kalanların {{count}} tanesinin henüz taşımadığımız ulusal bir metni var; diğerleri burada doğrudan uygulanan AB Tüzükleri.",
-      "coverageNoteGapsRest_other": "Geri kalanların {{count}} tanesinin henüz taşımadığımız ulusal bir metni var; diğerleri burada doğrudan uygulanan AB Tüzükleri."
+      "coverageNoteGapsRest_other": "Geri kalanların {{count}} tanesinin henüz taşımadığımız ulusal bir metni var; diğerleri burada doğrudan uygulanan AB Tüzükleri.",
+      "askExample": "Örneğin:"
     },
     "riskBadge": "Risk: {{level}}",
     "penaltyText": {
@@ -1449,6 +1450,14 @@
       "sourcePromise": "Buradaki her yükümlülük ulusal hukuki dayanağını adıyla belirtir. Elimizde yoksa AB aracı geçerlidir — ve bu yazılıdır.",
       "weightsLeadTied": "{{count}} alan burada eşit ağırlıkta (10 üzerinden {{weight}}). Her biri kendi sayfasına götürür.",
       "calendarTitle": "Burada neler bir araya geliyor, ne sıklıkla",
+      "annualNote": "Her yükümlülük için yılda bir kez; ay yükümlülüğe göre değişir",
+      "moreDuties_one": "ve {{count}} tane daha",
+      "moreDuties_other": "ve {{count}} tane daha",
+      "yearStart": "Yıl başı",
+      "yearSpan": "bir yıl",
+      "yearEnd": "Yıl sonu",
+      "showAllDuties": "Tüm yükümlülükleri kaynağıyla göster",
+      "hideAllDuties": "Daha az göster",
       "leadDays_one": "{{count}} gün hazırlık süresi",
       "leadDays_other": "{{count}} gün hazırlık süresi",
       "exposureNote": "Bu pazardaki en yüksek tekil ceza: {{duty}} için {{max}}. Belirtilen üst sınırların toplamı {{total}} — her şey aynı anda ters gitseydi diye bir tavan, tahmin değil.",

@@ -6,9 +6,10 @@ import { Button } from '../components/ui/Button';
 import { Container } from '../components/ui/Container';
 import { Section } from '../components/ui/Section';
 import { SiteFooter } from '../components/home';
-import { HowOrchestrationWorks, RailDossier, type RailItem } from '../components/compliance-areas';
+import { HowOrchestrationWorks } from '../components/compliance-areas';
 import { SectionEyebrow, Reveal } from '../components/providers/SectionHeading';
 import { SolutionsHero, type HeroRole } from '../components/solutions/SolutionsHero';
+import { RolesStage } from '../components/solutions/RolesStage';
 
 // ─── /solutions · "Für wen" ──────────────────────────────────────────────────
 // Redesigned 2026-08-28 (canvas "Für wen · Redesign": W1 A, W2 A, W3 A on the
@@ -17,61 +18,14 @@ import { SolutionsHero, type HeroRole } from '../components/solutions/SolutionsH
 // anchor bar under a header it did not fit, a dark closing band — and its OWN
 // mini footer instead of the site's.
 //
-// What it is now: one hero that names the three roles, ONE instrument that
-// carries all three (the rail and dossier of the obligations explorer, shared
-// as RailDossier since 2026-08-28 — the same widget, not a lookalike), the
+// What it is now: one hero that names the three roles, ONE stage that carries
+// all three (RolesStage since 2026-12-25; before that the obligations
+// explorer's rail and dossier), the
 // four-step path on the Gradient, the numbers as one quiet gold-hairline row,
 // and the site's own light close plus the real SiteFooter.
 //
 // Copy: common.json → solutions.* (en/de/es/tr). Nothing is authored here; the
 // role dossiers read the pains, cards and benefits the page already had.
-
-const ROLE_IDS = ['founders', 'operations', 'counsel'] as const;
-type RoleId = (typeof ROLE_IDS)[number];
-
-const ANCHOR_KEY: Record<RoleId, string> = {
-  founders: 'solutions.anchorFounders',
-  operations: 'solutions.anchorOperations',
-  counsel: 'solutions.anchorCounsel',
-};
-
-/** Which three lines each role's dossier lists — keys the page already had. */
-const ROLE_ROWS: Record<RoleId, { title: string; body: string }[]> = {
-  founders: [
-    { title: 'pain1Title', body: 'pain1Desc' },
-    { title: 'pain2Title', body: 'pain2Desc' },
-    { title: 'pain3Title', body: 'pain3Desc' },
-  ],
-  operations: [
-    { title: 'card1Title', body: 'card1Solution' },
-    { title: 'card2Title', body: 'card2Solution' },
-    { title: 'card3Title', body: 'card3Solution' },
-  ],
-  counsel: [
-    { title: 'benefit1Title', body: 'benefit1Desc' },
-    { title: 'benefit2Title', body: 'benefit2Desc' },
-    { title: 'benefit3Title', body: 'benefit3Desc' },
-  ],
-};
-
-// The figures each dossier closes on. The values are literals — a promised SLA
-// and measured shares, not engine output; the labels are the page's own keys.
-const ROLE_STATS: Record<RoleId, { value: string; labelKey: string }[]> = {
-  founders: [
-    { value: '4–5', labelKey: 'solutions.founders.stat1Label' },
-    { value: '24h', labelKey: 'solutions.founders.stat2Label' },
-    { value: '48h', labelKey: 'solutions.founders.stat3Label' },
-  ],
-  operations: [
-    { value: '100 %', labelKey: 'solutions.operations.stat1Label' },
-    { value: '1', labelKey: 'solutions.operations.stat2Label' },
-    { value: '∞', labelKey: 'solutions.operations.stat3Label' },
-  ],
-  counsel: [
-    { value: '100 %', labelKey: 'solutions.counsel.stat1Label' },
-    { value: '100 %', labelKey: 'solutions.counsel.stat2Label' },
-  ],
-};
 
 const PATH_STEPS = [
   { icon: Globe, key: 'node1' },
@@ -109,12 +63,6 @@ export function SolutionsPage() {
     rolesRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   };
 
-  const items: RailItem[] = ROLE_IDS.map((id) => ({
-    id,
-    label: t(ANCHOR_KEY[id]),
-    sub: t(`solutions.${id}.railSub`),
-  }));
-
   return (
     <main className="bg-surface">
       {/* ── 1 · Hero: one role at a time as an animated figure (canvas E,
@@ -122,77 +70,13 @@ export function SolutionsPage() {
           roles itself, and its link opens the role in the instrument below. */}
       <SolutionsHero onPickRole={pickRole} />
 
-      {/* ── 2 · The three roles in ONE instrument (W2 · Variante A) ───────── */}
+      {/* ── 2 · The three roles on one stage (canvas "Rollen C", 2026-12-25):
+          role list, the hero's figures, and what each role is relieved of —
+          one low band, no card. */}
       <div ref={rolesRef} className="scroll-mt-20">
-      <Section className="pb-16 pt-14 desktop-s:pb-20 desktop-s:pt-16" spacing="none">
-        <Reveal className="max-w-[620px]">
-          <SectionEyebrow tone="brand">{t('solutions.roles.eyebrow')}</SectionEyebrow>
-          <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
-            {t('solutions.roles.title')}
-          </h2>
-        </Reveal>
-        <RailDossier
-          items={items}
-          railWidthClass="desktop-s:w-[340px]"
-          // Three roles, so hovering opens — the related-areas accordion's
-          // behaviour (user ask 2026-08-28): sweep the rail and read, no
-          // click needed. The duty explorer keeps its click, see RailDossier.
-          openOnHover
-          pickId={pickedRole}
-          renderCard={(item) => {
-            const id = item.id as RoleId;
-            return (
-              <div className="w-full rounded-[14px] bg-surface p-6 shadow-[0_40px_90px_-30px_rgba(2,22,17,0.4)] dark:bg-surface-secondary sm:p-8">
-                <p className="text-body-3xs font-bold uppercase tracking-[0.12em] text-fg-accent-strong">
-                  {t(`solutions.${id}.overline`)}
-                </p>
-                <h3 className="mt-3 font-copy text-[1.5rem] font-semibold leading-tight text-fg">
-                  {t(`solutions.${id}.title`)}
-                </h3>
-                <p className="mt-3 max-w-xl text-body-sm leading-relaxed text-fg-secondary">
-                  {t(`solutions.${id}.body`)}
-                </p>
-
-                <div className="mt-6 divide-y divide-stroke-subtle border-y border-stroke-subtle">
-                  {ROLE_ROWS[id].map((row) => (
-                    <div key={row.title} className="py-3.5">
-                      <p className="text-body-sm font-bold leading-snug text-fg">
-                        {t(`solutions.${id}.${row.title}`)}
-                      </p>
-                      <p className="mt-1 text-body-2xs leading-relaxed text-fg-tertiary">
-                        {t(`solutions.${id}.${row.body}`)}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
-                {/* The figures stand with the claim they back, not in a wall of
-                    their own — the page-wide row below carries only what holds
-                    for every role. */}
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-x-7 gap-y-4">
-                  <div className="flex flex-wrap items-baseline gap-x-7 gap-y-3">
-                    {ROLE_STATS[id].map((s) => (
-                      <span key={s.labelKey} className="inline-flex items-baseline gap-2">
-                        <span className="font-ui text-[1.375rem] font-bold tabular-nums text-fg">
-                          {s.value}
-                        </span>
-                        <span className="text-body-2xs text-fg-tertiary">{t(s.labelKey)}</span>
-                      </span>
-                    ))}
-                  </div>
-                  {/* The card's own entry point is a real Button, not a text
-                      link (user ask 2026-08-28) — it carries the same weight
-                      as the page's closing CTA. */}
-                  <Button size="sm" variant="primary" className="shrink-0" onClick={startAssessment}>
-                    {t('solutions.cta.btnAssessment')}
-                    <ArrowRight size={15} className="ml-1.5" />
-                  </Button>
-                </div>
-              </div>
-            );
-          }}
-        />
-      </Section>
+        <Section className="pb-14 pt-12 desktop-s:pb-16 desktop-s:pt-14" spacing="none">
+          <RolesStage pickId={pickedRole} onStart={startAssessment} />
+        </Section>
       </div>
 
       {/* ── 3 · The path, on the full-bleed Gradient (W3 · Variante A) ────── */}

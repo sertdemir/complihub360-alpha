@@ -923,7 +923,8 @@
       "coverageNoteSpecific_other": "{{count}} of {{total}} duties have a source specific to {{market}}.",
       "coverageNoteEuRest": "The rest are EU Regulations — they apply here directly, so there is no national text to hold.",
       "coverageNoteGapsRest_one": "Of the rest, {{count}} has a national text we do not carry yet — the others are EU Regulations, which apply here directly.",
-      "coverageNoteGapsRest_other": "Of the rest, {{count}} have a national text we do not carry yet — the others are EU Regulations, which apply here directly."
+      "coverageNoteGapsRest_other": "Of the rest, {{count}} have a national text we do not carry yet — the others are EU Regulations, which apply here directly.",
+      "askExample": "For example:"
     },
     "riskBadge": "{{level}} Risk",
     "penaltyText": {
@@ -1449,6 +1450,14 @@
       "sourcePromise": "Every duty here names its national legal basis. Where we hold none, the EU instrument stands — and it says so.",
       "weightsLeadTied": "{{count}} areas weigh equally heavily here ({{weight}} out of 10). Each one leads to its own page.",
       "calendarTitle": "What comes together here, and how often",
+      "annualNote": "Once a year per duty; the month differs from duty to duty",
+      "moreDuties_one": "and {{count}} more",
+      "moreDuties_other": "and {{count}} more",
+      "yearStart": "Start of year",
+      "yearSpan": "one year",
+      "yearEnd": "End of year",
+      "showAllDuties": "Show all duties with their source",
+      "hideAllDuties": "Show less",
       "leadDays_one": "{{count}} day lead time",
       "leadDays_other": "{{count}} days lead time",
       "exposureNote": "Highest single penalty in this market: {{max}} on {{duty}}. The stated upper bounds add up to {{total}} — a ceiling if everything went wrong at once, not a forecast.",
