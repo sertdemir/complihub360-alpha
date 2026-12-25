@@ -351,7 +351,13 @@ export function MarketPage() {
           the floating facts card covers. */}
       <section className="flex flex-col justify-center bg-gradient-stage pb-24 pt-32 lg:min-h-[38.3125rem] lg:pb-[5.625rem] lg:pt-[8.75rem]">
         <Container size="xl">
-          <div className="flex flex-col gap-14 desktop-s:flex-row desktop-s:items-start desktop-s:gap-[4.5rem] desktop-m:items-center">
+          <div
+            className={`flex flex-col gap-14 desktop-s:flex-row desktop-s:items-start desktop-s:gap-[4.5rem] desktop-m:items-center ${
+              // The drawing carries its own air on the left; the text column
+              // needs the width so both buttons stay on one line in ES and TR.
+              hasLeadRay ? 'desktop-m:gap-6' : ''
+            }`}
+          >
             <Reveal className="min-w-0 max-w-[660px] desktop-s:grow">
               <SectionEyebrow tone="brand">
                 {t('markets.country.eyebrow', 'Market')}
@@ -369,8 +375,10 @@ export function MarketPage() {
                 })}
               </Typography>
 
-              <div className="mt-8 flex flex-col gap-3 tablet:flex-row">
-                <Button size="lg" variant="primary" onClick={startAssessment}>
+              {/* Wrap rather than squeeze: beside the lead-time drawing the column is
+                  narrow, and the longer ES/TR labels would push the arrow out. */}
+              <div className="mt-8 flex flex-col gap-3 tablet:flex-row tablet:flex-wrap">
+                <Button size="lg" variant="primary" className="shrink-0" onClick={startAssessment}>
                   {t('markets.country.startAssessment', 'Start the assessment for {{market}}', {
                     market: country,
                   })}

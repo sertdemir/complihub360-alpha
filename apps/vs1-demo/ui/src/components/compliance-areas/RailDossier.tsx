@@ -18,8 +18,9 @@ export interface RailItem {
 
 interface Props {
   items: RailItem[];
-  /** The dossier for one item — every item's card stays mounted. */
-  renderCard: (item: RailItem) => ReactNode;
+  /** The dossier for one item — every item's card stays mounted. `active`
+   *  lets a card replay its own small entrance each time it comes to the front. */
+  renderCard: (item: RailItem, active: boolean) => ReactNode;
   /** Sits above the rows: filter chips, a segmented control, … */
   railHeader?: ReactNode;
   /** Sits under the rows: a coverage note, a link out, … */
@@ -223,7 +224,7 @@ export function RailDossier({
                 aria-hidden={!active}
                 className={`absolute inset-x-0 top-0 min-w-0 ${active ? '' : 'pointer-events-none'}`}
               >
-                {renderCard(item)}
+                {renderCard(item, active)}
               </motion.div>
             );
           })}

@@ -922,7 +922,8 @@
       "coverageNoteSpecific_other": "{{count}} von {{total}} Pflichten haben eine Quelle speziell für {{market}}.",
       "coverageNoteEuRest": "Die übrigen sind EU-Verordnungen — sie gelten hier unmittelbar, es gibt also keine nationale Fassung zu führen.",
       "coverageNoteGapsRest_one": "Von den übrigen hat {{count}} eine nationale Fassung, die wir noch nicht führen — der Rest sind EU-Verordnungen, die hier unmittelbar gelten.",
-      "coverageNoteGapsRest_other": "Von den übrigen haben {{count}} eine nationale Fassung, die wir noch nicht führen — der Rest sind EU-Verordnungen, die hier unmittelbar gelten."
+      "coverageNoteGapsRest_other": "Von den übrigen haben {{count}} eine nationale Fassung, die wir noch nicht führen — der Rest sind EU-Verordnungen, die hier unmittelbar gelten.",
+      "askExample": "Zum Beispiel:"
     },
     "riskBadge": "Risiko: {{level}}",
     "penaltyText": {
@@ -1449,6 +1450,14 @@
       "sourcePromise": "Jede Pflicht hier nennt ihre nationale Rechtsgrundlage. Wo wir keine führen, steht das EU-Instrument — und es steht dran.",
       "weightsLeadTied": "{{count}} Bereiche wiegen hier gleich schwer ({{weight}} von 10). Jeder führt auf seine eigene Seite.",
       "calendarTitle": "Was hier zusammenkommt, und wie oft",
+      "annualNote": "1× im Jahr je Pflicht, der Monat ist je Pflicht verschieden",
+      "moreDuties_one": "und {{count}} weitere",
+      "moreDuties_other": "und {{count}} weitere",
+      "yearStart": "Jahresbeginn",
+      "yearSpan": "ein Jahr",
+      "yearEnd": "Jahresende",
+      "showAllDuties": "Alle Pflichten mit Quelle anzeigen",
+      "hideAllDuties": "Weniger anzeigen",
       "leadDays_one": "{{count}} Tag Vorlauf",
       "leadDays_other": "{{count}} Tage Vorlauf",
       "exposureNote": "Höchstes Einzelbußgeld in diesem Markt: {{max}} auf {{duty}}. Die benannten Obergrenzen summieren sich auf {{total}} — ein Deckel, falls alles gleichzeitig schiefginge, keine Prognose.",

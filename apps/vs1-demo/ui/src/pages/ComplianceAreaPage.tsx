@@ -376,8 +376,10 @@ export function ComplianceAreaPage() {
           something to introduce. */}
       {/* Canvas "Frage-Band" · Variante D (2026-08-28): the inflating bubble,
           the left-aligned invitation and a REAL search field — the fast lane
-          finally looks like one. Lives in AreaAskBand. */}
-      <Section className="pb-16 desktop-s:pb-20">
+          finally looks like one. Lives in AreaAskBand.
+          Since "Frage C" (2026-12-25) the band is a low strip between two
+          hairlines: it brings its own padding, so the section adds little. */}
+      <Section className="py-6 desktop-s:py-8">
         <Container size="xl">
           <AreaAskBand slug={area} title={title} />
         </Container>

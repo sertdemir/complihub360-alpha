@@ -922,7 +922,8 @@
       "coverageNoteSpecific_other": "{{count}} de {{total}} obligaciones tienen una fuente específica de {{market}}.",
       "coverageNoteEuRest": "El resto son Reglamentos de la UE: se aplican aquí directamente, así que no hay texto nacional que incluir.",
       "coverageNoteGapsRest_one": "Del resto, {{count}} tiene un texto nacional que aún no incluimos; las demás son Reglamentos de la UE, de aplicación directa aquí.",
-      "coverageNoteGapsRest_other": "Del resto, {{count}} tienen un texto nacional que aún no incluimos; las demás son Reglamentos de la UE, de aplicación directa aquí."
+      "coverageNoteGapsRest_other": "Del resto, {{count}} tienen un texto nacional que aún no incluimos; las demás son Reglamentos de la UE, de aplicación directa aquí.",
+      "askExample": "Por ejemplo:"
     },
     "riskBadge": "Riesgo: {{level}}",
     "penaltyText": {
@@ -1449,6 +1450,14 @@
       "sourcePromise": "Cada obligación cita aquí su base legal nacional. Donde no tenemos ninguna, rige el instrumento de la UE, y así se indica.",
       "weightsLeadTied": "{{count}} áreas pesan lo mismo aquí ({{weight}} sobre 10). Cada una lleva a su propia página.",
       "calendarTitle": "Qué confluye aquí, y con qué frecuencia",
+      "annualNote": "Una vez al año por obligación; el mes varía de una obligación a otra",
+      "moreDuties_one": "y {{count}} más",
+      "moreDuties_other": "y {{count}} más",
+      "yearStart": "Inicio del año",
+      "yearSpan": "un año",
+      "yearEnd": "Fin del año",
+      "showAllDuties": "Mostrar todas las obligaciones con su fuente",
+      "hideAllDuties": "Mostrar menos",
       "leadDays_one": "{{count}} día de antelación",
       "leadDays_other": "{{count}} días de antelación",
       "exposureNote": "Sanción individual más alta en este mercado: {{max}} sobre {{duty}}. Los límites declarados suman {{total}}: un techo si todo saliera mal a la vez, no una previsión.",
