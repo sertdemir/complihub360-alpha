@@ -354,6 +354,7 @@
     "groupFit": "Passt zu Ihrer Anfrage",
     "marketIn": "Freigabe vorhanden: {{country}}",
     "marketNotIn": "Keine Freigabe: {{country}}",
+    "marketNotAsked": "{{country}}: Absatzmarkt, nicht unter den Ländern, die Sie für diese Leistungen genannt haben",
     "service": "{{area}}: {{service}}",
     "cellAll": "In allen Ihren Märkten",
     "cellNone": "In Ihren Märkten keine Freigabe hinterlegt",

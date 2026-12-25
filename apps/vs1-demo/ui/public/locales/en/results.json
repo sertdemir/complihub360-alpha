@@ -354,6 +354,7 @@
     "groupFit": "Fits your request",
     "marketIn": "Approved: {{country}}",
     "marketNotIn": "No approval: {{country}}",
+    "marketNotAsked": "{{country}}: sales market, not one of the countries you named for these services",
     "service": "{{area}}: {{service}}",
     "cellAll": "In all of your markets",
     "cellNone": "No approval on file in your markets",

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useTranslation } from 'react-i18next';
 import { getSupabase, isSupabaseConfigured } from '../../lib/supabase';
+import { hintSigninLocale } from '../../lib/signinLocale';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Search, Check, ArrowRight } from 'lucide-react';
 import { Button } from '../ui/Button';
@@ -450,6 +451,7 @@ export function SaveProgressContent({ onClose, copyKey = 'saveProgress', draft }
               // signInWithOtp meldet Fehler im Ergebnis, nicht per throw — bis
               // 23.10.2026 stand deshalb bei jedem Fehler "Check your inbox"
               // (Wizard-Audit B7a). Jetzt: Fehler am Feld, kein Erfolg.
+              await hintSigninLocale(email, lang);
               const failed = await sb.auth.signInWithOtp({
                 email,
                 options: { emailRedirectTo: `${window.location.origin}/${lang}/results`, data: { locale: lang } },
