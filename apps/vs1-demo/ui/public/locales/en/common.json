@@ -1480,7 +1480,10 @@
       "exposureUnbacked_other": "{{count}} of {{total}} duties carry no amount stated in law",
       "exposureAnd": ", and ",
       "lead": "{{duties}} across {{areas}}, with a national legal basis. This page shows what comes together here and when — what a single duty requires is set out in its area.",
-      "calendarLead": "{{duties}} from {{areas}} in one view — by cadence, not by area. Nobody plans a market area by area; they plan it against a calendar."
+      "calendarLead": "{{duties}} from {{areas}} in one view — by cadence, not by area. Nobody plans a market area by area; they plan it against a calendar.",
+      "hero": {
+        "leadTitle": "Lead times of the duties, shortest first"
+      }
     },
     "cta": {
       "title": "See which of these apply to you.",

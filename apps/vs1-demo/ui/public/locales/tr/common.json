@@ -1480,7 +1480,10 @@
       "exposureUnbacked_other": "{{total}} yükümlülükten {{count}} tanesi kanunda belirtilmiş bir tutar taşımıyor",
       "exposureAnd": " ve ",
       "lead": "{{areas}} {{duties}}, ulusal hukuki dayanağıyla. Bu sayfa burada nelerin bir araya geldiğini ve ne zaman olduğunu gösterir; tek bir yükümlülüğün ne istediği kendi alanında yazar.",
-      "calendarLead": "{{areas}} {{duties}} tek bir görünümde — alana göre değil, döngüye göre. Kimse bir pazarı alan alan planlamaz; takvime göre planlar."
+      "calendarLead": "{{areas}} {{duties}} tek bir görünümde — alana göre değil, döngüye göre. Kimse bir pazarı alan alan planlamaz; takvime göre planlar.",
+      "hero": {
+        "leadTitle": "Yükümlülüklerin hazırlık süreleri, en kısası önce"
+      }
     },
     "cta": {
       "title": "Bunlardan hangilerinin size uyduğunu görün.",

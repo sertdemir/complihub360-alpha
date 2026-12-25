@@ -27,17 +27,11 @@ interface Props {
 // Nothing here is authored. Weights come from CountryRiskMatrix via the area
 // profile, the severity from severityFromRiskWeight, so colour and number
 // cannot drift apart.
-export function AreaRiskCard({ profile, selectedCountry }: Props) {
-  const { t, i18n } = useTranslation('common');
-  // toFixed writes a decimal POINT in every locale. German reads 8,0.
-  const score = new Intl.NumberFormat(i18n.language, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
-  const whole = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 0 });
-  const [ref, inView] = useInViewOnce<HTMLDivElement>('-80px');
-
-  const { weight, severity, market, markets, marketLabel } = useMemo(() => {
+// The figures behind the risk profile, shared by the card and by the hero's
+// measuring scale (AreaScale) so the two can never state different numbers.
+export function useAreaRisk(profile: AreaProfile, selectedCountry: CountryCode) {
+  const { t } = useTranslation('common');
+  return useMemo(() => {
     const avg = (ns: number[]) => ns.reduce((s, n) => s + n, 0) / ns.length;
     const profiles = MARKET_CODES.map((c) => getMarketProfile(c));
     const own = selectedCountry === 'EU' ? null : profiles.find((m) => m.code === selectedCountry);
@@ -62,6 +56,19 @@ export function AreaRiskCard({ profile, selectedCountry }: Props) {
           : t(`markets.countries.${selectedCountry}`, { defaultValue: selectedCountry }),
     };
   }, [profile, selectedCountry, t]);
+}
+
+export function AreaRiskCard({ profile, selectedCountry }: Props) {
+  const { t, i18n } = useTranslation('common');
+  // toFixed writes a decimal POINT in every locale. German reads 8,0.
+  const score = new Intl.NumberFormat(i18n.language, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  const whole = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 0 });
+  const [ref, inView] = useInViewOnce<HTMLDivElement>('-80px');
+
+  const { weight, severity, market, markets, marketLabel } = useAreaRisk(profile, selectedCountry);
 
   const rows = [
     {

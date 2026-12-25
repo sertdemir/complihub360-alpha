@@ -14,7 +14,9 @@ import {
   COUNTRY_OPTIONS,
   HowOrchestrationWorks,
   MarketCalendar,
+  MarketLeadRay,
   MarketProfileCard,
+  leadMarks,
   MarketWeights,
   MarketRelatedAreas,
 } from '../components/compliance-areas';
@@ -278,6 +280,8 @@ export function MarketPage() {
   // hero floats. Every cell is derived, and every one drops out when the
   // market has nothing to put in it — the canvas draws four because Germany
   // fills four, not because four is the shape.
+  const hasLeadRay = leadMarks(profile).length >= 2;
+
   const facts = [
     {
       key: 'duties',
@@ -347,7 +351,7 @@ export function MarketPage() {
           the floating facts card covers. */}
       <section className="flex flex-col justify-center bg-gradient-stage pb-24 pt-32 lg:min-h-[38.3125rem] lg:pb-[5.625rem] lg:pt-[8.75rem]">
         <Container size="xl">
-          <div className="flex flex-col gap-14 desktop-s:flex-row desktop-s:items-start desktop-s:gap-[4.5rem]">
+          <div className="flex flex-col gap-14 desktop-s:flex-row desktop-s:items-start desktop-s:gap-[4.5rem] desktop-m:items-center">
             <Reveal className="min-w-0 max-w-[660px] desktop-s:grow">
               <SectionEyebrow tone="brand">
                 {t('markets.country.eyebrow', 'Market')}
@@ -391,9 +395,16 @@ export function MarketPage() {
               </p>
             </Reveal>
 
-            <Reveal delay={0.15} className="w-full shrink-0 desktop-s:w-[340px]">
+            {/* From desktop-m up the lead times stand on a ray into the room
+                (MarketLeadRay); the card stays below that, and for a market
+                with fewer than two lead times at every width. */}
+            <Reveal
+              delay={0.15}
+              className={`w-full shrink-0 desktop-s:w-[340px] ${hasLeadRay ? 'desktop-m:hidden' : ''}`}
+            >
               <MarketProfileCard profile={profile} />
             </Reveal>
+            {hasLeadRay && <MarketLeadRay key={profile.code} profile={profile} />}
           </div>
         </Container>
       </section>

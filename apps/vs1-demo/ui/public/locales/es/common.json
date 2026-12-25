@@ -1480,7 +1480,10 @@
       "exposureUnbacked_other": "{{count}} de {{total}} obligaciones no fijan ningún importe en la ley",
       "exposureAnd": " y ",
       "lead": "{{duties}} en {{areas}}, con base legal nacional. Esta página muestra qué confluye aquí y cuándo; lo que exige cada obligación se detalla en su área.",
-      "calendarLead": "{{duties}} de {{areas}} en una vista, por periodicidad y no por área. Nadie planifica un mercado área por área: lo planifica contra un calendario."
+      "calendarLead": "{{duties}} de {{areas}} en una vista, por periodicidad y no por área. Nadie planifica un mercado área por área: lo planifica contra un calendario.",
+      "hero": {
+        "leadTitle": "Antelación de las obligaciones, la más corta primero"
+      }
     },
     "cta": {
       "title": "Vea cuáles se aplican a su caso.",
