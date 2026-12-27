@@ -1,3 +1,4 @@
+import { ClosingBand } from '../components/marketing/ClosingBand';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -648,25 +649,11 @@ export function PricingPage() {
         <Container size="xl">
           <HowOrchestrationWorks
             cta={
-              <div className="flex flex-col gap-6 desktop-s:flex-row desktop-s:items-center desktop-s:justify-between desktop-s:gap-10">
-                <div className="max-w-[560px]">
-                  <h2 className="font-copy text-[1.375rem] font-semibold leading-snug text-fg">
-                    {t('pricing.cta.title')}
-                  </h2>
-                  <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">
-                    {t('pricing.cta.lead')}
-                  </p>
-                </div>
-                <Button
-                  size="lg"
-                  variant="primary"
-                  className="shrink-0"
-                  onClick={() => navigate(`/${locale ?? 'en'}/wizard`)}
-                >
-                  {t('hero.cta.start', { ns: 'home', defaultValue: 'Assess My Needs' })}
-                  <ArrowRight size={17} className="ml-1.5" />
-                </Button>
-              </div>
+              <ClosingBand
+                title={t('pricing.cta.title')}
+                lead={t('pricing.cta.lead')}
+                primary={{ label: t('hero.cta.start', { ns: 'home', defaultValue: 'Assess My Needs' }), onClick: () => navigate(`/${locale ?? 'en'}/wizard`) }}
+              />
             }
           />
         </Container>

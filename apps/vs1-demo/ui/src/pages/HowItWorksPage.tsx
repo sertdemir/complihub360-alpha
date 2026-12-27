@@ -2,7 +2,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Lock, Wallet } from 'lucide-react';
 import { Container } from '../components/ui/Container';
-import { Button } from '../components/ui/Button';
+import { ClosingBand } from '../components/marketing/ClosingBand';
 import { SiteFooter } from '../components/home';
 import { StagesShowcase } from '../components/home/StagesShowcase';
 import { HowItWorksHero } from '../components/home/HowItWorksHero';
@@ -73,8 +73,8 @@ export function HowItWorksPage() {
       </section>
 
       {/* Closing band — replaces the grey info section AND the bare CTA
-          section: header, the two info cards (cascade), hairline, then the
-          page CTA row. On white since 2026-08-28 (user ask): the Gradient
+          section: header, the two info cards (cascade), then the
+          closing band (ClosingBand, 2026-12-27). On white since 2026-08-28 (user ask): the Gradient
           already carries this page's hero and the stages showcase directly
           above, and a third tinted band in a row read as one long wash. */}
       <section className="bg-surface px-4 py-16 md:px-6 lg:px-10 lg:py-20">
@@ -89,25 +89,14 @@ export function HowItWorksPage() {
             <InfoCard base="cost" icon={<Wallet size={44} strokeWidth={1.6} className="shrink-0 text-fg-brand" aria-hidden />} />
             <InfoCard base="privacy" icon={<Lock size={44} strokeWidth={1.6} className="shrink-0 text-fg-brand" aria-hidden />} />
           </Stagger>
-          <Reveal
-            delay={0.2}
-            className="mt-10 flex flex-col gap-6 border-t border-stroke-subtle pt-8 md:flex-row md:items-center md:justify-between md:gap-10"
-          >
-            <div>
-              <h3 className="font-copy text-[1.375rem] font-semibold leading-snug text-fg">
-                {t('howItWorks.cta.title')}
-              </h3>
-              <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">{t('howItWorks.cta.lead')}</p>
-            </div>
-            <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-              <Button size="lg" variant="outline" onClick={askQuestion}>
-                {t('howItWorks.ctaAsk')}
-              </Button>
-              <Button size="lg" variant="outline" onClick={startAssessment}>
-                {t('howItWorks.ctaAssess')}
-              </Button>
-            </div>
-          </Reveal>
+          <div className="mt-10">
+            <ClosingBand
+              title={t('howItWorks.cta.title')}
+              lead={t('howItWorks.cta.lead')}
+              secondary={{ label: t('howItWorks.ctaAsk'), onClick: askQuestion }}
+              primary={{ label: t('howItWorks.ctaAssess'), onClick: startAssessment }}
+            />
+          </div>
         </div>
       </section>
 
