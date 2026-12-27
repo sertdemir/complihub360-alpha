@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, BarChart3, Brain, Globe, Users } from 'lucide-react';
-import { Button } from '../components/ui/Button';
+import { BarChart3, Brain, Globe, Users } from 'lucide-react';
 import { Container } from '../components/ui/Container';
 import { Section } from '../components/ui/Section';
+import { ClosingBand } from '../components/marketing/ClosingBand';
 import { SiteFooter } from '../components/home';
 import { HowOrchestrationWorks } from '../components/compliance-areas';
 import { SectionEyebrow, Reveal } from '../components/providers/SectionHeading';
 import { SolutionsHero, type HeroRole } from '../components/solutions/SolutionsHero';
 import { RolesStage } from '../components/solutions/RolesStage';
+import { NumbersStage } from '../components/solutions/NumbersStage';
 
 // ─── /solutions · "Für wen" ──────────────────────────────────────────────────
 // Redesigned 2026-08-28 (canvas "Für wen · Redesign": W1 A, W2 A, W3 A on the
@@ -119,24 +120,18 @@ export function SolutionsPage() {
         </Container>
       </section>
 
-      {/* ── 4 · The numbers, as one quiet row (W4 · Variante B) ───────────── */}
-      <Section className="py-16 desktop-s:py-20" spacing="none">
-        <Reveal className="mx-auto max-w-[900px] text-center">
+      {/* ── 4 · The numbers · one steps into the light (canvas "Zahlen" B,
+          2026-12-27) ─────────────────────────────────────────────────── */}
+      <Section className="py-10 desktop-s:py-14" spacing="none">
+        <Reveal className="mx-auto max-w-[1040px]">
           <SectionEyebrow tone="brand">{t('solutions.stats.eyebrow')}</SectionEyebrow>
           <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
             {t('solutions.stats.title')}
           </h2>
-          <div className="mt-9 grid grid-cols-2 gap-y-8 border-y border-stroke-subtle py-9 tablet:grid-cols-4 tablet:divide-x tablet:divide-stroke-subtle">
-            {PAGE_STATS.map((s) => (
-              <div key={s.labelKey} className="min-w-0 px-5 text-left">
-                <p className="font-ui text-[2.25rem] font-bold leading-none tabular-nums text-fg">
-                  {s.value}
-                </p>
-                <p className="mt-2.5 text-body-xs leading-snug text-fg-tertiary">{t(s.labelKey)}</p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-5 text-body-xs text-fg-tertiary">{t('solutions.stats.note')}</p>
+          <NumbersStage
+            items={PAGE_STATS.map((s) => ({ value: s.value, label: t(s.labelKey) }))}
+            note={t('solutions.stats.note')}
+          />
         </Reveal>
       </Section>
 
@@ -144,20 +139,11 @@ export function SolutionsPage() {
       <Section className="py-10 desktop-s:py-12" spacing="none">
         <HowOrchestrationWorks
           cta={
-            <div className="flex flex-col gap-6 desktop-s:flex-row desktop-s:items-center desktop-s:justify-between desktop-s:gap-10">
-              <div className="max-w-[560px]">
-                <h3 className="font-copy text-[1.375rem] font-semibold leading-snug text-fg">
-                  {t('solutions.cta.title')}
-                </h3>
-                <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">
-                  {t('solutions.cta.body')}
-                </p>
-              </div>
-              <Button size="lg" variant="primary" className="shrink-0" onClick={startAssessment}>
-                {t('solutions.cta.btnAssessment')}
-                <ArrowRight size={17} className="ml-1.5" />
-              </Button>
-            </div>
+            <ClosingBand
+              title={t('solutions.cta.title')}
+              lead={t('solutions.cta.body')}
+              primary={{ label: t('solutions.cta.btnAssessment'), onClick: startAssessment }}
+            />
           }
         />
       </Section>

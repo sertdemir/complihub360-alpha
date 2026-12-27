@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Container } from '../ui/Container';
@@ -17,12 +18,13 @@ import { useInViewOnce } from '../../lib/useInViewOnce';
 // — which is why it stands large and upright, not as an italic afterthought
 // (canvas review 2026-08-25).
 //
-// As ONE WAY INTO THE DEPTH since 2026-12-25 (canvas choice "Startseite C").
-// The four cards on a panel are gone: the Gradient now lies as a floor in
-// perspective with a gold way down its middle, the four statements stand
-// beside that way as stations, and the view travels from one to the next. The
-// way does not lead to a threat — it leads to the closing note, which is why
-// that note still stands under the scene, unchanged.
+// As FOUR ANSWERS IN THE ROOM since 2026-12-27 (canvas choice "Startseite A";
+// it replaces "C · Weg in die Tiefe" of 2026-12-25, which travelled a gold way
+// from station to station and stood some 880px tall). The four statements now
+// float at different depths: the ones at the back are smaller and out of
+// focus, and in turn one steps forward and becomes sharp. That is the picture
+// the section describes — several answers at once, none of them clear — and it
+// resolves, one at a time, without a single word of warning.
 //
 // The scene is a drawing for sighted readers on wide screens; the four
 // statements are also a plain list. That list is all there is below 1024px and
@@ -31,41 +33,32 @@ import { useInViewOnce } from '../../lib/useInViewOnce';
 // Copy lives in home.json → problemRecognition.* (en/de/es/tr).
 
 const COUNT = 4;
-const DEPTH = 520; // px between two stations
-const SIDE = 150; // px a station stands off the way
-const LOOP = 16; // s for one journey, including the reset
-const DWELL = 2.6; // s the view rests at a station
-const TRAVEL = 1.2; // s between two stations
-const RESET = 15.4; // s at which the view jumps back, hidden by the veil
+const DWELL_MS = 3600;
 
-const at = (s: number) => s / LOOP;
-/** When the view arrives at station k, and when it leaves it again. */
-export function stationTimes(k: number): { arrive: number; leave: number } {
-  const arrive = k * (DWELL + TRAVEL);
-  return { arrive, leave: k === COUNT - 1 ? RESET : arrive + DWELL };
-}
+/** Where each statement floats: off the middle, up or down, and how far back. */
+const PLACE = [
+  { x: -345, y: 6, back: -300 },
+  { x: -115, y: 54, back: -420 },
+  { x: 115, y: -4, back: -340 },
+  { x: 345, y: 44, back: -460 },
+] as const;
 
-function cameraTrack() {
-  const z: number[] = [];
-  const times: number[] = [];
-  for (let k = 0; k < COUNT; k++) {
-    const { arrive, leave } = stationTimes(k);
-    z.push(k * DEPTH, k * DEPTH);
-    times.push(at(arrive), at(leave));
-  }
-  // …and back to the start in one frame, under the veil.
-  z.push(0, 0);
-  times.push(at(RESET + 0.05), 1);
-  // Rest is linear, travel eases in and out.
-  const ease = z.slice(1).map((_, i) => (i % 2 === 1 && i < 2 * COUNT - 1 ? ([0.65, 0, 0.35, 1] as const) : 'linear'));
-  return { z, times, ease };
+/** Depth of statement `i` while `active` is in focus: 0 is the focal plane. */
+export function depthOf(i: number, active: number): number {
+  return i === active ? 0 : PLACE[i % PLACE.length].back;
 }
 
 export function ProblemRecognition() {
   const { t } = useTranslation('home');
   const reduced = useReducedMotion() ?? false;
   const [ref, inView] = useInViewOnce<HTMLDivElement>('-120px');
-  const cam = cameraTrack();
+  const [active, setActive] = useState(0);
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (reduced || !inView || held) return;
+    const id = window.setInterval(() => setActive((n) => (n + 1) % COUNT), DWELL_MS);
+    return () => window.clearInterval(id);
+  }, [reduced, inView, held]);
   const items = Array.from({ length: COUNT }, (_, i) => ({
     num: String(i + 1).padStart(2, '0'),
     title: t(`problemRecognition.items.${i}.title`),
@@ -90,94 +83,53 @@ export function ProblemRecognition() {
         </Reveal>
       </Container>
 
-      {/* ── The way into the depth · wide screens with motion only ── */}
+      {/* ── Four answers in the room · wide screens with motion only ── */}
       {!reduced && (
         <div
           ref={ref}
           aria-hidden
           data-testid="problem-scene"
-          className="relative mt-6 hidden h-[350px] overflow-hidden text-fg desktop-s:block"
-          style={{ perspective: '820px', perspectiveOrigin: '50% 8%' }}
+          className="relative mx-auto mt-8 hidden h-[250px] max-w-[1040px] desktop-s:block"
+          style={{ perspective: '1100px', perspectiveOrigin: '50% 40%' }}
+          onMouseEnter={() => setHeld(true)}
+          onMouseLeave={() => setHeld(false)}
         >
-          <motion.div
-            className="absolute left-1/2 top-0 h-full w-0"
-            style={{ transformStyle: 'preserve-3d' }}
-            initial={{ z: 0 }}
-            animate={inView ? { z: cam.z } : { z: 0 }}
-            transition={{ duration: LOOP, times: cam.times, ease: cam.ease, repeat: Infinity }}
-          >
-            {/* The floor: the Gradient, a grid in the text colour, the gold way. */}
-            <div
-              className="absolute"
-              style={{
-                left: -900,
-                top: 330,
-                width: 1800,
-                height: 3200,
-                transformOrigin: '50% 0',
-                transform: 'translateZ(500px) rotateX(-90deg)',
-                backgroundImage: [
-                  'linear-gradient(90deg, transparent 896px, rgba(212,175,55,.85) 896px, rgba(212,175,55,.85) 904px, transparent 904px)',
-                  'repeating-linear-gradient(0deg, color-mix(in srgb, currentColor 10%, transparent) 0 2px, transparent 2px 130px)',
-                  'repeating-linear-gradient(90deg, color-mix(in srgb, currentColor 7%, transparent) 0 2px, transparent 2px 150px)',
-                  'var(--gradient-stage)',
-                ].join(','),
-              }}
-            />
-            {items.map((item, k) => {
-              const { leave } = stationTimes(k);
-              // A station the view has passed fades, so it never slides
-              // through the reader's face. Fades sit on the leaves — an
-              // opacity on the 3D parent would flatten the whole scene.
-              const fade =
-                k < COUNT - 1 && inView
-                  ? {
-                      animate: { opacity: [1, 1, 0, 0, 1] },
-                      transition: {
-                        duration: LOOP,
-                        times: [0, at(leave), at(leave + 0.35), at(RESET), 1],
-                        ease: 'linear' as const,
-                        repeat: Infinity,
-                      },
-                    }
-                  : {};
-              return (
-                <div
-                  key={item.num}
-                  className="absolute top-[60px] w-[290px]"
-                  style={{
-                    left: k % 2 === 0 ? -SIDE : SIDE,
-                    marginLeft: -145,
-                    transform: `translateZ(${-k * DEPTH}px)`,
-                  }}
-                >
-                  <motion.div
-                    {...fade}
-                    className="relative rounded-[14px] border border-stroke-subtle bg-surface px-5 pb-5 pt-[18px] shadow-[0_24px_60px_-28px_rgba(2,22,17,0.3)] dark:bg-surface-secondary"
-                  >
-                    <span className="block font-ui text-[1.125rem] font-bold leading-none tabular-nums text-fg-accent-emphasis">
-                      {item.num}
-                    </span>
-                    <p className="mt-2.5 font-copy text-[1.0625rem] font-bold leading-snug text-fg">{item.title}</p>
-                    {item.desc && <p className="mt-1.5 text-body-2xs leading-relaxed text-fg-secondary">{item.desc}</p>}
-                  </motion.div>
-                  <motion.span
-                    {...fade}
-                    className="absolute left-1/2 top-full block h-[150px] w-0.5 bg-gradient-to-b from-brand-accent to-brand-accent/20"
+          {/* The Gradient as a soft ground the statements float above. */}
+          <div className="absolute inset-x-[8%] bottom-0 h-[110px] rounded-[50%] bg-gradient-stage opacity-80 blur-xl" />
+          {items.map((item, i) => {
+            const place = PLACE[i];
+            const front = i === active;
+            return (
+              <motion.div
+                key={item.num}
+                className="absolute left-1/2 top-3 w-[250px]"
+                style={{ marginLeft: -125, zIndex: front ? 2 : 1 }}
+                initial={false}
+                animate={{
+                  x: place.x,
+                  y: front ? 18 : place.y,
+                  z: inView ? depthOf(i, active) : place.back,
+                  opacity: front && inView ? 1 : 0.5,
+                  filter: front && inView ? 'blur(0px)' : 'blur(2.5px)',
+                }}
+                transition={{ duration: 1, ease: [0.65, 0, 0.35, 1] }}
+                onMouseEnter={() => setActive(i)}
+              >
+                <div className="rounded-[14px] border border-stroke-subtle bg-surface px-5 pb-5 pt-[18px] shadow-[0_24px_60px_-28px_rgba(2,22,17,0.3)] dark:bg-surface-secondary">
+                  <span className="block font-ui text-[1.125rem] font-bold leading-none tabular-nums text-fg-accent-emphasis">
+                    {item.num}
+                  </span>
+                  <p className="mt-2.5 font-copy text-[1.0625rem] font-bold leading-snug text-fg">{item.title}</p>
+                  {item.desc && <p className="mt-1.5 text-body-2xs leading-relaxed text-fg-secondary">{item.desc}</p>}
+                  <span
+                    className={`mt-3.5 block h-0.5 origin-left bg-brand-accent transition-transform duration-700 ${
+                      front ? 'scale-x-100' : 'scale-x-0'
+                    }`}
                   />
                 </div>
-              );
-            })}
-          </motion.div>
-          {/* The horizon runs out into the page… */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-surface from-0% to-transparent to-30%" />
-          {/* …and the veil hides the jump back to the first station. */}
-          <motion.div
-            className="pointer-events-none absolute inset-0 bg-surface"
-            initial={{ opacity: 1 }}
-            animate={inView ? { opacity: [1, 0, 0, 1, 1] } : { opacity: 1 }}
-            transition={{ duration: LOOP, times: [0, at(0.5), at(14.8), at(15.35), 1], ease: 'linear', repeat: Infinity }}
-          />
+              </motion.div>
+            );
+          })}
         </div>
       )}
 

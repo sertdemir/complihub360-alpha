@@ -5,6 +5,7 @@ import { severityFromRiskWeight } from '@complihub/compliance-engine';
 import { Container } from '../components/ui/Container';
 import { RiskBadge } from '../components/ui/RiskBadge';
 import { Button } from '../components/ui/Button';
+import { ClosingBand } from '../components/marketing/ClosingBand';
 import { SiteFooter } from '../components/home';
 import { SectionEyebrow, Reveal, Stagger, StaggerItem } from '../components/providers/SectionHeading';
 import { Typography } from '../components/ui/Typography';
@@ -205,28 +206,14 @@ export function MarketsIndexPage() {
       <Section className="py-10 desktop-s:py-12" spacing="none">
         <HowOrchestrationWorks
           cta={
-            <div className="flex flex-col gap-6 desktop-s:flex-row desktop-s:items-center desktop-s:justify-between desktop-s:gap-10">
-              <div className="max-w-[560px]">
-                <h3 className="font-copy text-[1.375rem] font-semibold leading-snug text-fg">
-                  {t('compliance.howItWorks.hubCta.title', 'Ready to see what applies to you?')}
-                </h3>
-                <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">
-                  {t('compliance.howItWorks.hubCta.lead', {
+            <ClosingBand
+              title={t('compliance.howItWorks.hubCta.title', 'Ready to see what applies to you?')}
+              lead={t('compliance.howItWorks.hubCta.lead', {
                     ...COVERAGE_COUNTS,
                     defaultValue: 'The assessment narrows the {{areas}} areas down to your business, your markets and your product — in about two minutes.',
                   })}
-                </p>
-              </div>
-              <Button
-                size="lg"
-                variant="primary"
-                className="shrink-0"
-                onClick={() => navigate(`${localePrefix}/wizard`)}
-              >
-                {t('compliance.howItWorks.hubCta.btn', 'Start an assessment')}
-                <ArrowRight size={17} className="ml-1.5" />
-              </Button>
-            </div>
+              primary={{ label: t('compliance.howItWorks.hubCta.btn', 'Start an assessment'), onClick: () => navigate(`${localePrefix}/wizard`) }}
+            />
           }
         />
       </Section>
@@ -470,25 +457,16 @@ export function MarketPage() {
       <Section className="py-10 desktop-s:py-12" spacing="none">
         <HowOrchestrationWorks
           cta={
-            <div className="flex flex-col gap-6 desktop-s:flex-row desktop-s:items-center desktop-s:justify-between desktop-s:gap-10">
-              <div className="max-w-[560px]">
-                <h3 className="font-copy text-[1.375rem] font-semibold leading-snug text-fg">
-                  {t('compliance.area.ctaTitle', 'Ready to see what applies to you?')}
-                </h3>
-                <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">
-                  {t('markets.country.ctaBody', {
+            <ClosingBand
+              title={t('compliance.area.ctaTitle', 'Ready to see what applies to you?')}
+              lead={t('markets.country.ctaBody', {
                     defaultValue:
                       'The assessment narrows this market to your business, your product and your areas — in about two minutes.',
                   })}
-                </p>
-              </div>
-              <Button size="lg" variant="primary" className="shrink-0" onClick={startAssessment}>
-                {t('markets.country.startAssessment', 'Start the assessment for {{market}}', {
+              primary={{ label: t('markets.country.startAssessment', 'Start the assessment for {{market}}', {
                   market: country,
-                })}
-                <ArrowRight size={17} className="ml-1.5" />
-              </Button>
-            </div>
+                }), onClick: startAssessment }}
+            />
           }
         />
       </Section>

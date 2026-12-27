@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { stationTimes } from './ProblemRecognition';
+import { depthOf } from './ProblemRecognition';
 
-describe('stationTimes', () => {
-  it('lets the view rest at each station before it travels on', () => {
-    for (let k = 0; k < 4; k++) {
-      const { arrive, leave } = stationTimes(k);
-      expect(leave - arrive).toBeGreaterThan(2.59);
-      if (k > 0) expect(arrive).toBeGreaterThan(stationTimes(k - 1).leave);
+describe('depthOf', () => {
+  it('brings exactly one statement to the focal plane', () => {
+    for (let active = 0; active < 4; active++) {
+      const depths = [0, 1, 2, 3].map((i) => depthOf(i, active));
+      expect(depths.filter((d) => d === 0)).toHaveLength(1);
+      expect(depths[active]).toBe(0);
     }
   });
 
-  it('holds the last station until the journey resets', () => {
-    expect(stationTimes(3).leave).toBeGreaterThan(stationTimes(3).arrive + 2.6);
-    expect(stationTimes(3).leave).toBeLessThan(16);
+  it('keeps every other statement behind it', () => {
+    for (let i = 1; i < 4; i++) expect(depthOf(i, 0)).toBeLessThan(-200);
   });
 });

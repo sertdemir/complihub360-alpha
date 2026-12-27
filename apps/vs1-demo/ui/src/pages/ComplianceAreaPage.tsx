@@ -6,6 +6,8 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { Container } from '../components/ui/Container';
 import { Button } from '../components/ui/Button';
 import { Typography } from '../components/ui/Typography';
+import { ProcessLine } from '../components/compliance-areas/ProcessLine';
+import { ClosingBand } from '../components/marketing/ClosingBand';
 import { SiteFooter } from '../components/home';
 import { SectionEyebrow } from '../components/providers/SectionHeading';
 import { DOMAIN_BY_SLUG } from '../lib/domains';
@@ -300,59 +302,34 @@ export function ComplianceAreaPage() {
       </Section>
 
       {/* ── 8 · How CompliHub360 gets there ───────────────────────────────── */}
-      {/* Editorial rows, no cards (canvas "Ablauf" · Variante B, 2026-08-28):
+      {/* Three stations on a gold line since 2026-12-27 (canvas "Bereichsseite
+          · Ablauf" · Variante A) — ProcessLine. Before that:
+          Editorial rows, no cards (canvas "Ablauf" · Variante B, 2026-08-28):
           after three sections of panels and cards in a row, this one goes
           quiet — heading left, three flat numbered rows right with hairlines
           between them. The content is three sentences about the product; it
           supports the page, it is not its substance, and a third card stage
           would have claimed otherwise. */}
       {coverage.length > 0 && (
-        <Section className="py-16 desktop-s:py-20">
+        <Section className="py-10 desktop-s:py-14">
           <Container size="xl">
-            <div className="flex flex-col gap-10 desktop-s:flex-row desktop-s:gap-24">
-              <AreaSectionHeading
-                className="desktop-s:w-[340px] desktop-s:shrink-0"
-                eyebrow={eyebrows.process}
-                title={t('compliance.area.coversTitle', 'How CompliHub360 gets there')}
-              />
-              <ol className="min-w-0 flex-1">
-                {coverage.map((c, i) => {
-                  // The engine's copy is one sentence per step. Where it
-                  // carries its own break — a dash or a colon — the first
-                  // clause is the step's name and the rest explains it. Where
-                  // it does not, the sentence is the name and the row simply
-                  // has no second line. Nothing is invented to fill one.
-                  const m = c.match(/^(.{3,60}?)\s*(?:[–—]|:)\s+(.+)$/);
-                  // The clause after the dash starts mid-sentence in the
-                  // source string ("… assistant – assesses trading role").
-                  // Standing on its own line it is a sentence, so it gets a
-                  // capital.
-                  const [name, body] = m
-                    ? [m[1], m[2].charAt(0).toLocaleUpperCase(i18n.language) + m[2].slice(1)]
-                    : [c, null];
-                  return (
-                    <li
-                      key={c}
-                      className={`flex gap-7 py-6 last:pb-0 ${
-                        i > 0 ? 'border-t border-stroke-subtle' : 'pt-0 desktop-s:pt-1'
-                      }`}
-                    >
-                      <span className="w-14 shrink-0 font-ui text-[1.875rem] font-bold leading-none tabular-nums text-fg-brand">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-body font-bold leading-snug text-fg">{name}</p>
-                        {body && (
-                          <p className="mt-1.5 max-w-[560px] text-body-sm leading-relaxed text-fg-secondary">
-                            {body}
-                          </p>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
+            <AreaSectionHeading
+              eyebrow={eyebrows.process}
+              title={t('compliance.area.coversTitle', 'How CompliHub360 gets there')}
+            />
+            <ProcessLine
+              steps={coverage.map((c) => {
+                // The engine's copy is one sentence per step. Where it
+                // carries its own break — a dash or a colon — the first
+                // clause is the step's name and the rest explains it. Where
+                // it does not, the sentence is the name and the station
+                // simply has no second line. Nothing is invented to fill one.
+                const m = c.match(/^(.{3,60}?)\s*(?:[–—]|:)\s+(.+)$/);
+                return m
+                  ? { name: m[1], body: m[2].charAt(0).toLocaleUpperCase(i18n.language) + m[2].slice(1) }
+                  : { name: c, body: null };
+              })}
+            />
           </Container>
         </Section>
       )}
@@ -412,23 +389,14 @@ export function ComplianceAreaPage() {
         <Container size="xl">
           <HowOrchestrationWorks
             cta={
-              <div className="flex flex-col gap-6 desktop-s:flex-row desktop-s:items-center desktop-s:justify-between desktop-s:gap-10">
-                <div className="max-w-[560px]">
-                  <h3 className="font-copy text-[1.375rem] font-semibold leading-snug text-fg">
-                    {t('compliance.area.ctaTitle', 'Ready to see what applies to you?')}
-                  </h3>
-                  <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">
-                    {t('compliance.area.ctaBody', {
+              <ClosingBand
+                title={t('compliance.area.ctaTitle', 'Ready to see what applies to you?')}
+                lead={t('compliance.area.ctaBody', {
                       defaultValue:
                         'The assessment narrows this area to your business, your markets and your product — in about two minutes.',
                     })}
-                  </p>
-                </div>
-                <Button size="lg" variant="primary" className="shrink-0" onClick={startAssessment}>
-                  {t('compliance.startAssessment', 'Start {{title}} Assessment', { title })}
-                  <ArrowRight size={17} className="ml-1.5" />
-                </Button>
-              </div>
+                primary={{ label: t('compliance.startAssessment', 'Start {{title}} Assessment', { title }), onClick: startAssessment }}
+              />
             }
           />
         </Container>

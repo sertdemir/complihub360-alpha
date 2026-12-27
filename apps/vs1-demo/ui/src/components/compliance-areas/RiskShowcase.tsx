@@ -50,7 +50,7 @@ function RankingView({ selectedCountry, run }: Props & { run: boolean }) {
   const ranked = rankAreasForMarket(selectedCountry);
 
   return (
-    <div className="space-y-4">
+    <div className="lg:columns-2 lg:gap-x-10 [&>*]:mb-3 [&>*]:break-inside-avoid">
       {ranked.map((r, i) => {
         const def = DOMAIN_BY_SLUG[r.slug];
         const title = t(`compliance.${r.slug}.title`, def?.label ?? r.slug);
@@ -152,7 +152,7 @@ function TableView({ selectedCountry }: Props) {
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3, delay: i * 0.05 }}
-          className={`grid grid-cols-[1.5fr_0.8fr_1fr] items-center gap-x-3 py-2.5 sm:grid-cols-[1.5fr_0.7fr_0.9fr_0.85fr_0.55fr] ${
+          className={`grid grid-cols-[1.5fr_0.8fr_1fr] items-center gap-x-3 py-2 sm:grid-cols-[1.5fr_0.7fr_0.9fr_0.85fr_0.55fr] ${
             i < rows.length - 1 ? 'border-b border-stroke-subtle' : ''
           }`}
         >
@@ -223,30 +223,36 @@ export function RiskShowcase({ selectedCountry }: Props) {
       : t(`markets.countries.${selectedCountry}`, { defaultValue: selectedCountry });
 
   return (
-    <div ref={ref} className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-14">
-      <Reveal className="shrink-0 lg:w-[400px]">
+    <div ref={ref} className="flex flex-col gap-7">
+      {/* Head above the panel since 2026-12-27 (user: "zu hoch"): beside it,
+          the text column forced the section past one screen. */}
+      <Reveal className="grid grid-cols-1 gap-x-14 gap-y-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-end">
+        <div>
         <SectionEyebrow tone="brand">{t('compliance.riskPanel.eyebrow', 'Weighted by the engine')}</SectionEyebrow>
         <h2 className="mt-2.5 font-title text-[1.75rem] leading-tight tracking-tight text-fg lg:text-[2rem]">
           {t('compliance.riskPanel.title', 'What needs attention first — weighted for your market.')}
         </h2>
-        <p className="mt-3.5 text-body leading-relaxed text-fg-secondary">
+        </div>
+        <div>
+        <p className="text-body-sm leading-relaxed text-fg-secondary">
           {t(
             'compliance.riskPanel.lead',
             'The compliance engine weighs every area from statutes, penalty ranges and deadlines. The ranking shows what needs attention first; the comparison view puts risk, time to act and typical exposure side by side.',
           )}
         </p>
-        <p className="mt-5 border-t border-stroke-subtle pt-4 text-body-2xs leading-relaxed text-fg-tertiary">
+        <p className="mt-2 text-body-2xs leading-relaxed text-fg-tertiary">
           {t('compliance.riskPanel.marketNote', {
             defaultValue: 'Weighted for {{market}} — the market selector above recalculates ranking and ranges.',
             market: marketLabel,
           })}
         </p>
+        </div>
       </Reveal>
 
       {/* Top padding sits a step below the other sides: the tab row carries
           its own height, so an even inset read as more air above the tabs
           than below the card (user note 2026-08-27). */}
-      <Reveal delay={0.12} className="min-w-0 flex-1 rounded-xl bg-gradient-stage p-5 pt-4 sm:p-8 sm:pt-5 lg:p-10 lg:pt-6">
+      <Reveal delay={0.12} className="min-w-0 rounded-xl bg-gradient-stage p-4 pt-3 sm:p-6 sm:pt-4">
         <Tabs
           variant="filled"
           size="md"
@@ -256,18 +262,20 @@ export function RiskShowcase({ selectedCountry }: Props) {
             setTab(v);
           }}
         >
-          <TabList className="mb-4">
+          <TabList className="mb-3">
             <Tab value="ranking">{t('compliance.riskPanel.tabRanking', 'Risk ranking')}</Tab>
             <Tab value="table">{t('compliance.riskPanel.tabTable', 'Side-by-side')}</Tab>
           </TabList>
         </Tabs>
 
-        {/* Both view cards stay mounted, stacked in the same grid cell: the
-            panel always keeps the height of the tallest view (the table), so
-            nothing below the section moves on a swap — while the ranking is
-            active the difference is simply air between card and panel edge
-            (user decision 2026-08-27, replacing the eased-height version). */}
-        <div className="grid">
+        {/* Both view cards stay mounted, but only the active one takes up
+            room since 2026-12-27. Until then they were stacked in one grid
+            cell so the panel kept the height of the taller view (the table)
+            and nothing below moved on a swap (user decision 2026-08-27) —
+            which left some 200px of air under the ranking and is the main
+            reason the user then called the section too tall. The section now
+            follows the view; the table is the taller one. */}
+        <div className="relative">
           {(['ranking', 'table'] as const).map(view => {
             const active = tab === view;
             return (
@@ -281,11 +289,11 @@ export function RiskShowcase({ selectedCountry }: Props) {
                 }
                 transition={reduced ? { duration: 0 } : { duration: 0.32, ease: 'easeOut' }}
                 aria-hidden={!active}
-                className={`col-start-1 row-start-1 min-w-0 self-start ${active ? '' : 'pointer-events-none'}`}
+                className={active ? 'min-w-0' : 'pointer-events-none absolute inset-x-0 top-0 min-w-0'}
               >
-                <div className="rounded-xl bg-surface p-5 shadow-[0_34px_80px_-30px_rgba(2,22,17,0.4)] dark:bg-surface-secondary sm:p-7">
+                <div className="rounded-xl bg-surface p-5 shadow-[0_34px_80px_-30px_rgba(2,22,17,0.4)] dark:bg-surface-secondary sm:px-7 sm:py-5">
                   {/* Title always one line, the engine note directly beneath it. */}
-                  <div className="mb-4 border-b border-stroke-subtle pb-3">
+                  <div className="mb-3 border-b border-stroke-subtle pb-2.5">
                     <span className="block font-copy text-[1.125rem] font-bold leading-snug text-fg">
                       {view === 'ranking'
                         ? t('compliance.riskAtGlance', 'Risk at a Glance')

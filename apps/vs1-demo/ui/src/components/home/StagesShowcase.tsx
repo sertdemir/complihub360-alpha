@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion';
 import { Check, Lock, ArrowRight } from 'lucide-react';
 import { RiskBadge } from '../ui/RiskBadge';
 import { Badge } from '../ui/Badge';
@@ -328,12 +328,80 @@ function StageNode({ n, active, className = '' }: { n: number; active: boolean; 
   );
 }
 
+// ── Scroll · "Zeitstrahl bleibt, Karten kommen aus der Tiefe" ────────────────
+// Canvas "So funktioniert es · Schritte" · Variante C (user choice 2026-12-27:
+// more depth, and the section should answer to the scroll). The route and its
+// zigzag stay as they are. What changes is how a panel arrives: it comes out
+// of the depth turned away from the reader, lies flat while its row crosses
+// the middle of the window, and turns away to the other side as it leaves —
+// forwards and backwards alike, because it follows the scroll position and
+// not a timer. The golden spine fills as the reader gets on.
+//
+// Only from 1024px and with motion allowed. A panel never drops below a third
+// of its opacity: whatever happens to the scroll, its content stays readable.
+
+/** How far a panel is turned away at scroll progress `p` (0 enters, 1 leaves):
+ *  1 fully away, 0 flat. Flat across the middle third of the way. */
+export function turnAt(p: number): number {
+  const FLAT_FROM = 0.32;
+  const FLAT_TO = 0.68;
+  if (p <= 0 || p >= 1) return 1;
+  if (p < FLAT_FROM) return 1 - p / FLAT_FROM;
+  if (p > FLAT_TO) return (p - FLAT_TO) / (1 - FLAT_TO);
+  return 0;
+}
+
+function useIsWide(): boolean {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setWide(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+  return wide;
+}
+
+function SpineSegment({ fill, hidden }: { fill: MotionValue<number> | null; hidden: boolean }) {
+  return (
+    <span aria-hidden className={`relative w-px flex-1 ${hidden ? 'opacity-0' : ''} ${fill ? 'bg-accent-500/25' : 'bg-accent-500/70'}`}>
+      {fill && (
+        <motion.span className="absolute inset-y-0 -left-px block w-[3px] origin-top bg-brand-accent" style={{ scaleY: fill }} />
+      )}
+    </span>
+  );
+}
+
 function StageRow({ index }: { index: number }) {
   const { t } = useTranslation('common');
   const [ref, inView] = useInViewOnce<HTMLDivElement>('-140px');
   const reduced = useReducedMotion();
+  const wide = useIsWide();
+  const scrolled = wide && !reduced;
   const Demo = DEMOS[index];
   const copyLeft = index % 2 === 0;
+
+  // The panel: its whole way through the window.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: panelRef, offset: ['start end', 'end start'] });
+  const turn = useTransform(scrollYProgress, turnAt);
+  // It comes from its own side of the route and leaves towards the other.
+  const side = copyLeft ? 1 : -1;
+  const dir = useTransform(scrollYProgress, (p): number => (p < 0.5 ? 1 : -1));
+  const rotateY = useTransform([turn, dir], ([v, d]: number[]) => -side * d * 34 * v);
+  const rotateX = useTransform([turn, dir], ([v, d]: number[]) => d * 10 * v);
+  const x = useTransform([turn, dir], ([v, d]: number[]) => side * d * 60 * v);
+  const y = useTransform([turn, dir], ([v, d]: number[]) => d * 40 * v);
+  const z = useTransform(turn, (v) => -420 * v);
+  const opacity = useTransform(turn, (v) => 1 - 0.65 * v);
+  const filter = useTransform(turn, (v) => `blur(${(3 * v).toFixed(2)}px)`);
+
+  // The spine: this row's half above and half below its node.
+  const { scrollYProgress: rowProgress } = useScroll({ target: ref, offset: ['start 55%', 'end 55%'] });
+  const fillTop = useTransform(rowProgress, [0, 0.5], [0, 1], { clamp: true });
+  const fillBottom = useTransform(rowProgress, [0.5, 1], [0, 1], { clamp: true });
 
   const copy = (
     <Reveal className={`flex min-w-0 items-center lg:py-9 ${copyLeft ? 'lg:justify-end' : ''}`}>
@@ -354,17 +422,31 @@ function StageRow({ index }: { index: number }) {
     </Reveal>
   );
 
+  // ONE wrapper carries the ref in both modes: useScroll measures the element
+  // it finds on mount, and a ref that moved to another node when the width
+  // became known left the panels turned away for good (seen 2026-12-27).
+  const box = (
+    <div className="flex h-full items-center rounded-xl bg-gradient-stage p-5 sm:p-7">
+      <Demo inView={inView} />
+    </div>
+  );
   const panel = (
-    <motion.div
-      initial={reduced ? false : { opacity: 0, y: 26 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.55, ease: 'easeOut' }}
-      className="lg:my-9"
-    >
-      <div className="flex h-full items-center rounded-xl bg-gradient-stage p-5 sm:p-7">
-        <Demo inView={inView} />
-      </div>
-    </motion.div>
+    <div ref={panelRef} className="lg:my-9" style={scrolled ? { perspective: '1200px' } : undefined}>
+      {scrolled ? (
+        <motion.div key="scroll" data-testid="stage-panel" style={{ rotateY, rotateX, x, y, z, opacity, filter }}>
+          {box}
+        </motion.div>
+      ) : (
+        <motion.div
+          key="reveal"
+          initial={reduced ? false : { opacity: 0, y: 26 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.55, ease: 'easeOut' }}
+        >
+          {box}
+        </motion.div>
+      )}
+    </div>
   );
 
   // Basis-Spalte ebenfalls minmax(0,1fr): ohne sie erbt die einspaltige
@@ -374,9 +456,9 @@ function StageRow({ index }: { index: number }) {
       {copyLeft ? copy : panel}
       {/* The spine: golden connector with the numbered node — desktop only. */}
       <div className="hidden flex-col items-center self-stretch lg:flex">
-        <span aria-hidden className={`w-px flex-1 bg-accent-500/70 ${index === 0 ? 'opacity-0' : ''}`} />
+        <SpineSegment fill={scrolled ? fillTop : null} hidden={index === 0} />
         <StageNode n={index + 1} active={inView} className="h-11 w-11 text-body-md" />
-        <span aria-hidden className={`w-px flex-1 bg-accent-500/70 ${index === STAGES - 1 ? 'opacity-0' : ''}`} />
+        <SpineSegment fill={scrolled ? fillBottom : null} hidden={index === STAGES - 1} />
       </div>
       {copyLeft ? panel : copy}
     </div>

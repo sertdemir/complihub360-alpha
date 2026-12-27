@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
 import {
   AreaCard,
   ComplianceHero,
@@ -12,8 +11,8 @@ import {
   RiskShowcase,
   useCountrySelection,
 } from '../components/compliance-areas';
+import { ClosingBand } from '../components/marketing/ClosingBand';
 import { SiteFooter } from '../components/home';
-import { Button } from '../components/ui/Button';
 import { Container } from '../components/ui/Container';
 import { SectionEyebrow } from '../components/providers/SectionHeading';
 import { COVERAGE_COUNTS } from '../lib/coverage';
@@ -172,8 +171,9 @@ export function ComplianceAreasPage() {
 
       {/* ── Risk showcase: ranking + side-by-side in ONE Gradient panel ── */}
       {/* (canvas "Risiko und Vergleich" · Variante B, 2026-08-27) — replaces
-          the two stacked white panels. */}
-      <Section className="py-10 desktop-s:py-12">
+          the two stacked white panels. Spacing note: this project's scale
+          makes py-12 96px, not 48 — the section had 192px of padding. */}
+      <Section className="py-8 desktop-s:py-10">
         <Container gutter="flat">
           <RiskShowcase selectedCountry={selectedCountry} />
         </Container>
@@ -188,28 +188,14 @@ export function ComplianceAreasPage() {
         <Container gutter="flat">
           <HowOrchestrationWorks
             cta={
-              <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between md:gap-10">
-                <div className="max-w-[560px]">
-                  <h3 className="font-copy text-[1.375rem] font-semibold leading-snug text-fg">
-                    {t('compliance.howItWorks.hubCta.title', 'Ready to see what applies to you?')}
-                  </h3>
-                  <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">
-                    {t('compliance.howItWorks.hubCta.lead', {
+              <ClosingBand
+                title={t('compliance.howItWorks.hubCta.title', 'Ready to see what applies to you?')}
+                lead={t('compliance.howItWorks.hubCta.lead', {
                       ...COVERAGE_COUNTS,
                       defaultValue: 'The assessment narrows the {{areas}} areas down to your business, your markets and your product — in about two minutes.',
                     })}
-                  </p>
-                </div>
-                <Button
-                  size="lg"
-                  variant="primary"
-                  className="shrink-0"
-                  onClick={() => navigate(`${localePrefix}/wizard`)}
-                >
-                  {t('compliance.howItWorks.hubCta.btn', 'Start an assessment')}
-                  <ArrowRight size={17} className="ml-1.5" />
-                </Button>
-              </div>
+                primary={{ label: t('compliance.howItWorks.hubCta.btn', 'Start an assessment'), onClick: () => navigate(`${localePrefix}/wizard`) }}
+              />
             }
           />
         </Container>
