@@ -5,7 +5,8 @@ import { useInViewOnce } from '../../lib/useInViewOnce';
 // ─── NumbersStage · "Eine Zahl tritt ins Licht" ──────────────────────────────
 // Canvas "Über Sie · Zahlen" · Variante B (user choice 2026-12-27): the four
 // figures no longer stand side by side in a ruled row. One stands large in
-// front, the others wait blurred behind it, and they take turns. The list on
+// front and in the middle, the others wait blurred as a group behind it, and
+// they take turns. The list on
 // the left names all four at any moment, so nothing is ever hidden behind the
 // motion — the stage only decides which one is in focus.
 //
@@ -27,11 +28,15 @@ export function depthSlot(i: number, active: number, count: number): number {
   return (((i - active) % count) + count) % count;
 }
 
+// The figure in focus stands in the middle, in front. The other three wait as
+// one group right behind it — left, right and above — never beside it
+// (user correction 2026-12-27: they had drifted to the right as a heap while
+// the active figure stood at the left edge).
 const SLOT = [
   { x: 0, y: 0, z: 0, opacity: 1, blur: 0 },
-  { x: 380, y: -46, z: -300, opacity: 0.4, blur: 2.5 },
-  { x: 500, y: 70, z: -520, opacity: 0.24, blur: 4 },
-  { x: 400, y: 150, z: -420, opacity: 0.3, blur: 3.5 },
+  { x: -215, y: -58, z: -420, opacity: 0.34, blur: 3 },
+  { x: 215, y: -50, z: -470, opacity: 0.3, blur: 3.5 },
+  { x: 0, y: -118, z: -620, opacity: 0.22, blur: 4.5 },
 ];
 
 export function NumbersStage({ items, note }: { items: NumberItem[]; note?: string }) {
@@ -99,16 +104,16 @@ export function NumbersStage({ items, note }: { items: NumberItem[]; note?: stri
           <div
             aria-hidden
             data-testid="numbers-stage"
-            className="relative h-[250px] min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,#000_78%,transparent)]"
-            style={{ perspective: '1000px', perspectiveOrigin: '30% 55%' }}
+            className="relative h-[270px] min-w-0 flex-1"
+            style={{ perspective: '1000px', perspectiveOrigin: '50% 50%' }}
           >
-            <div className="absolute bottom-4 left-0 h-[70px] w-[420px] rounded-[50%] bg-gradient-stage opacity-90" />
+            <div className="absolute bottom-2 left-1/2 h-[70px] w-[460px] -translate-x-1/2 rounded-[50%] bg-gradient-stage opacity-90" />
             {items.map((s, i) => {
               const slot = SLOT[depthSlot(i, active, items.length) % SLOT.length];
               return (
                 <motion.div
                   key={s.label}
-                  className="absolute left-6 top-9"
+                  className="absolute left-1/2 top-[86px] -ml-[230px] w-[460px] text-center"
                   initial={false}
                   animate={{
                     x: slot.x,
@@ -125,7 +130,7 @@ export function NumbersStage({ items, note }: { items: NumberItem[]; note?: stri
                   {/* Only the figure in focus carries its label: four labels at
                       four depths were clutter, and the list names them all. */}
                   <p
-                    className={`mt-3 max-w-[300px] text-body font-semibold leading-snug text-fg-secondary transition-opacity duration-500 ${
+                    className={`mx-auto mt-3 max-w-[320px] text-body font-semibold leading-snug text-fg-secondary transition-opacity duration-500 ${
                       slot === SLOT[0] ? 'opacity-100' : 'opacity-0'
                     }`}
                   >
