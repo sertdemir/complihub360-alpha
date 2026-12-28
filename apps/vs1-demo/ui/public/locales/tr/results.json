@@ -547,7 +547,10 @@
       "consumer_trader_contracts": "tüketiciler platformunuz üzerinden satıcılarla sözleşme kurabiliyor",
       "aml_obliged": "faaliyetiniz kara para aklamayı önleme mevzuatına giriyor",
       "consumer_use_yes": "ürünler tüketicilere yöneliktir veya tüketiciler tarafından kullanılması muhtemeldir",
-      "consumer_use_no": "ürünler tüketicilere yönelik değildir ve tüketiciler tarafından kullanılması muhtemel değildir"
+      "consumer_use_no": "ürünler tüketicilere yönelik değildir ve tüketiciler tarafından kullanılması muhtemel değildir",
+      "epr_rep_non_eu": "işletmeniz AB dışında yerleşik. Tüzük (AB) 2026/2859 kapsamındaki askıya alma yalnızca başka bir AB üye devletinde yerleşik üreticiler için geçerlidir; bu nedenle bu yükümlülüğü değiştirmez",
+      "epr_rep_volume_1t": "Almanya'da bir takvim yılında bir ton veya daha fazla ambalajı piyasaya sunuyorsunuz; bu nedenle Tüzük (AB) 2026/2859 kapsamındaki askıya alma uygulanmaz",
+      "epr_rep_suspended": "verdiğiniz yanıtlara göre işletmeniz başka bir AB üye devletinde yerleşik ve Almanya'da bir takvim yılında bir tondan az ambalajı piyasaya sunuyor. Tüzük (AB) 2026/2859 uyarınca yetkili temsilci atama yükümlülüğü 1 Ocak 2032'ye kadar askıya alınmıştır. LUCID kaydı, sisteme katılım ve miktar bildirimi bundan etkilenmez"
     },
     "ask": {
       "consumer_sales": "tüketicilere satış yapıp yapmadığınız",
@@ -586,7 +589,9 @@
       "small_platform_exception": "mikro ve küçük işletme istisnasının platformunuz için geçerli olup olmadığı",
       "aml_obliged": "faaliyetinizin kara para aklamayı önleme mevzuatına girip girmediği",
       "us_state_programs": "Ambalajlı ürünleri hangi ABD eyaletlerine satıyorsunuz? Bir ambalaj programının işletmeniz için geçerli olup olmadığı ilgili eyalete, ambalaja, rolünüze ve olası istisnalara bağlıdır",
-      "consumer_use": "ürünlerin tüketicilere yönelik olup olmadığı veya tüketiciler tarafından kullanılmasının muhtemel olup olmadığı"
+      "consumer_use": "ürünlerin tüketicilere yönelik olup olmadığı veya tüketiciler tarafından kullanılmasının muhtemel olup olmadığı",
+      "packaging_volume_de": "Almanya'da bir takvim yılında ne kadar ambalajı piyasaya sunduğunuz. Başka bir AB üye devletinde yerleşik olup bir tonun altında kalan üreticiler 1 Ocak 2032'ye kadar yetkili temsilci atamak zorunda değildir; tam 1.000 kg ve üzerinde istisna uygulanmaz",
+      "producer_seat_eu": "şirketlerinizden hangisinin Almanya'daki ambalajlar için üretici olduğu ve AB'de yerleşik olup olmadığı. Başka bir AB üye devletinde yerleşik bir üretici için, Almanya'da bir takvim yılında bir tondan az ambalajı piyasaya sunuyorsa yükümlülük 1 Ocak 2032'ye kadar askıya alınmıştır"
     },
     "factPlanned": {
       "eu_market": "AB’ye satış yapmayı planlıyorsunuz"
@@ -866,6 +871,16 @@
         "opt": {
           "yes": "Evet",
           "no": "Hayır",
+          "not_sure": "Emin değilim"
+        }
+      },
+      "packaging_volume": {
+        "title": "Almanya'da bir takvim yılında ne kadar ambalajı piyasaya sunuyorsunuz?",
+        "help": "Almanya'da ilk kez sizin piyasaya sunduğunuz tüm ambalajları, ambalajlı ürünlerin ambalajları dahil sayın. Bunu soruyoruz, çünkü başka bir AB üye devletinde yerleşik olup bir tonun altında kalan üreticiler 1 Ocak 2032'ye kadar yetkili temsilci atamak zorunda değildir.",
+        "short": "Almanya'da yıllık ambalaj",
+        "opt": {
+          "under_1t": "Bir tondan az (1.000 kg altı)",
+          "1t_or_more": "Bir ton veya daha fazla (1.000 kg ve üzeri)",
           "not_sure": "Emin değilim"
         }
       },

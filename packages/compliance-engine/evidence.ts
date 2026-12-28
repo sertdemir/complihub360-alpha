@@ -1,6 +1,6 @@
 import { isKnownCountry } from './country-profile.js';
 import { EU27 } from './eu.js';
-import { eprDeAnswersOf, evaluateEprDe, eprDeQuestionsFor, eprDeAnsweredFor, eprDeRegistrationQuestions, EPR_DE_DUTY_OF_TEMPLATE, type EprDeAnswers, type EprDeQuestionKey } from './epr-de.js';
+import { eprDeAnswersOf, evaluateEprDe, eprDeQuestionsFor, eprDeAnsweredFor, eprDeRegistrationQuestions, representativeBySeat, EPR_DE_DUTY_OF_TEMPLATE, type EprDeAnswers, type EprDeQuestionKey } from './epr-de.js';
 import { STORAGE_RULES, evaluateStorageRule, storageQuestions, type StorageCheck, type StorageQuestion, type StorageRule, type StorageRuleAnswers } from './storage-rules.js';
 
 // ─── Evidence: worauf eine Pflicht in der Risk Map beruht (Wizard-Audit F1) ───
@@ -83,7 +83,11 @@ export type DecidingQuestion =
   /** USA: in welche Gliedstaaten verkauft wird und ob dort ein eigenes
    *  Verpackungsprogramm den Verkaeufer erfasst. Der Wizard fragt das nicht. */
   | 'us_state_programs'
-  | 'supplier_member_state';
+  | 'supplier_member_state'
+  /** VO (EU) 2026/2859: Jahresmenge Verpackungen in Deutschland, bzw. bei
+   *  Sitzen in und ausserhalb der EU, welches Unternehmen Hersteller ist. */
+  | 'packaging_volume_de'
+  | 'producer_seat_eu';
 
 /** Bekannt wahr (true), bekannt falsch (false), unbekannt (fehlt). */
 export type Facts = Partial<Record<Fact, boolean>>;
@@ -129,6 +133,8 @@ export type EprSupport =
   // Bestehende Registrierung: eine Angabe des Nutzers, kein Beleg. Sie aendert
   // die Einordnung der Pflicht nicht.
   | 'epr_reg_in_place' | 'epr_reg_handover'
+  // Bevollmaechtigter nach Sitz und Menge (VO (EU) 2026/2859).
+  | 'epr_rep_non_eu' | 'epr_rep_volume_1t' | 'epr_rep_suspended'
   // Geplante Gruendung in diesem Land (Angabe des Nutzers).
   | 'planned_formation';
 
@@ -230,6 +236,9 @@ export interface RowContext {
   salesPackagingAlsoShipping?: boolean;
   /** Antworten auf die Rueckfragen zur deutschen Verpackungs-EPR. */
   eprDe?: EprDeAnswers;
+  /** Laender, in denen das Unternehmen nach seinen Angaben niedergelassen
+   *  ist (`details.establishment`, ISO-Codes). */
+  seat?: readonly string[];
   /** Laender, in denen der Nutzer ein Unternehmen erst gruenden will
    *  (`details.plannedEstablishment`). */
   formation?: readonly string[];
@@ -340,6 +349,18 @@ export function evaluateEvidence(templateId: string, given_: Facts, row: RowCont
     if (needs.direct) {
       if (r.direct === 'yes') { drop.add('direct_end_user_sales'); supports.push('epr_direct_sales'); }
       else if (r.direct === 'no') { eprNo = true; supports.push('epr_via_reseller'); }
+      // Sitz des Herstellers (VO (EU) 2026/2859): erst wenn der
+      // Direktvertrieb beantwortet ist und Rolle und Vertrieb nicht schon
+      // dagegen sprechen. Eine Frage nach der anderen.
+      if (!eprNo && r.producer !== 'no' && a.direct !== null) {
+        const bySeat = representativeBySeat(row.seat ?? [], EU27, a);
+        if (bySeat === 'non_eu') supports.push('epr_rep_non_eu');
+        else if (bySeat === 'mixed') add.push('producer_seat_eu');
+        else if (bySeat === 'ask') { if (!ask.includes('packaging_volume')) ask.push('packaging_volume'); add.push('packaging_volume_de'); }
+        else if (bySeat === 'volume_open') { given.push('packaging_volume'); add.push('packaging_volume_de'); }
+        else if (bySeat === 'applies') { given.push('packaging_volume'); supports.push('epr_rep_volume_1t'); }
+        else if (bySeat === 'suspended') { given.push('packaging_volume'); eprNo = true; supports.push('epr_rep_suspended'); }
+      }
     }
     spDecides = [...spDecides.filter((q) => !drop.has(q)), ...add];
     // Bestehende Registrierung und Anbieterwechsel: erst, wenn die Zeile
@@ -393,7 +414,7 @@ export function evaluateEvidence(templateId: string, given_: Facts, row: RowCont
   // bzw. liefert nicht direkt an Endabnehmer. Die Zeile bleibt sichtbar und
   // offen, nennt den Grund und stellt keine weitere Frage: das Nein gilt nur
   // fuer die angegebene Verpackung und Rolle.
-  if (eprNo) return withAsk({ state: 'open', supports, decides: decides.filter((d) => !['producer_role', 'system_participation', 'direct_end_user_sales', 'packaging_classification', 'shipping_same_packaging', 'micro_enterprise_status', 'supplier_member_state'].includes(d)) });
+  if (eprNo) return withAsk({ state: 'open', supports, decides: decides.filter((d) => !['producer_role', 'system_participation', 'direct_end_user_sales', 'packaging_classification', 'shipping_same_packaging', 'micro_enterprise_status', 'supplier_member_state', 'packaging_volume_de', 'producer_seat_eu'].includes(d)) });
   // Ein bekannt falscher Fakt schliesst die Pflicht nicht aus der Karte aus —
   // ausblenden waere eine Rechtsaussage, die die Regel nicht treffen kann.
   // Sie bleibt "open", damit niemand sie fuer erledigt haelt.
@@ -411,7 +432,7 @@ export function evaluateEvidence(templateId: string, given_: Facts, row: RowCont
 
 /** Welche entscheidenden Fragen die Antworten schon beantworten. "Nicht
  *  sicher" ist keine Antwort. */
-export function answeredQuestions(details: unknown): { answered: Set<DecidingQuestion>; consumerUse?: 'yes' | 'no' | 'not_sure'; packagingNone: boolean; packagingAnswers: PackagingAnswer[]; salesPackaging?: SalesPackaging; salesPackagingAlsoShipping?: boolean; eprDe: EprDeAnswers; formation: string[] } {
+export function answeredQuestions(details: unknown): { answered: Set<DecidingQuestion>; consumerUse?: 'yes' | 'no' | 'not_sure'; packagingNone: boolean; packagingAnswers: PackagingAnswer[]; salesPackaging?: SalesPackaging; salesPackagingAlsoShipping?: boolean; eprDe: EprDeAnswers; formation: string[]; seat: string[] } {
   const d = (details && typeof details === 'object' && !Array.isArray(details) ? details : {}) as Record<string, unknown>;
   const answered = new Set<DecidingQuestion>();
   const est = list(d.establishment);
@@ -427,6 +448,7 @@ export function answeredQuestions(details: unknown): { answered: Set<DecidingQue
     answered, packagingNone: pkg.includes('none'), packagingAnswers: pkg.map((x) => PACKAGING_ANSWERS[x]).filter((x): x is PackagingAnswer => !!x),
     eprDe: eprDeAnswersOf(d),
     formation: [...new Set(list(d.plannedEstablishment).filter((x) => /^[A-Za-z]{2}$/.test(x)).map((x) => x.toUpperCase()))],
+    seat: [...new Set(est.filter((x) => /^[A-Za-z]{2}$/.test(x)).map((x) => x.toUpperCase()))],
     ...(consumerUse ? { consumerUse } : {}),
     ...(sales ? { salesPackaging: sales } : {}),
     // Nur ein ausdrueckliches Ja zaehlt, und nur zusammen mit "befuellt selbst".

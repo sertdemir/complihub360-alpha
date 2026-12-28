@@ -584,7 +584,10 @@
       "consumer_trader_contracts": "consumers can conclude contracts with traders through your platform",
       "aml_obliged": "your activity falls under anti-money-laundering law",
       "consumer_use_yes": "the products are intended for consumers or likely to be used by them",
-      "consumer_use_no": "the products are not intended for consumers and not likely to be used by them"
+      "consumer_use_no": "the products are not intended for consumers and not likely to be used by them",
+      "epr_rep_non_eu": "your business is established outside the EU. The suspension under Regulation (EU) 2026/2859 applies only to producers established in another EU member state, so it does not change this obligation",
+      "epr_rep_volume_1t": "you make one tonne or more of packaging available in Germany per calendar year, so the suspension under Regulation (EU) 2026/2859 does not apply",
+      "epr_rep_suspended": "according to your answers, your business is established in another EU member state and makes less than one tonne of packaging available in Germany per calendar year. Under Regulation (EU) 2026/2859, the obligation to appoint an authorized representative is suspended until 1 January 2032. LUCID registration, system participation and volume reporting are not affected"
     },
     "ask": {
       "consumer_sales": "whether you sell to consumers",
@@ -623,7 +626,9 @@
       "small_platform_exception": "whether the exception for micro and small enterprises applies to your platform",
       "aml_obliged": "whether your activity falls under anti-money-laundering law",
       "us_state_programs": "Which US states do you sell packaged goods into? Whether a packaging program applies to your business depends on the state, the packaging, your role and possible exceptions",
-      "consumer_use": "whether the products are intended for consumers or likely to be used by them"
+      "consumer_use": "whether the products are intended for consumers or likely to be used by them",
+      "packaging_volume_de": "how much packaging you make available in Germany per calendar year. Producers established in another EU member state that stay below one tonne do not have to appoint an authorized representative until 1 January 2032; at exactly 1,000 kg or more, this does not apply",
+      "producer_seat_eu": "which of your companies is the producer for packaging in Germany, and whether it is established in the EU. For a producer established in another EU member state, the obligation is suspended until 1 January 2032 if it makes less than one tonne of packaging available in Germany per calendar year"
     },
     "factPlanned": {
       "eu_market": "you plan to sell into the EU"
@@ -866,6 +871,16 @@
         "opt": {
           "yes": "Yes",
           "no": "No",
+          "not_sure": "Not sure"
+        }
+      },
+      "packaging_volume": {
+        "title": "How much packaging do you make available in Germany per calendar year?",
+        "help": "Count all packaging you are the first to make available in Germany, including the packaging of packaged products. We ask because producers established in another EU member state with less than one tonne do not have to appoint an authorized representative until 1 January 2032.",
+        "short": "Packaging per year in Germany",
+        "opt": {
+          "under_1t": "Less than one tonne (under 1,000 kg)",
+          "1t_or_more": "One tonne or more (1,000 kg or more)",
           "not_sure": "Not sure"
         }
       },

@@ -547,7 +547,10 @@
       "consumer_trader_contracts": "Verbraucher können über Ihre Plattform Verträge mit Händlern schließen",
       "aml_obliged": "Ihre Tätigkeit fällt unter das Geldwäscherecht",
       "consumer_use_yes": "die Produkte sind für Verbraucher bestimmt oder werden voraussichtlich von ihnen genutzt",
-      "consumer_use_no": "die Produkte sind nicht für Verbraucher bestimmt und werden voraussichtlich nicht von ihnen genutzt"
+      "consumer_use_no": "die Produkte sind nicht für Verbraucher bestimmt und werden voraussichtlich nicht von ihnen genutzt",
+      "epr_rep_non_eu": "Ihr Unternehmen hat seinen Sitz außerhalb der EU. Die Aussetzung nach der Verordnung (EU) 2026/2859 gilt nur für Hersteller mit Sitz in einem anderen EU-Mitgliedstaat und ändert diese Pflicht daher nicht",
+      "epr_rep_volume_1t": "Sie stellen in Deutschland je Kalenderjahr eine Tonne Verpackungen oder mehr bereit, daher greift die Aussetzung nach der Verordnung (EU) 2026/2859 nicht",
+      "epr_rep_suspended": "nach Ihren Angaben hat Ihr Unternehmen seinen Sitz in einem anderen EU-Mitgliedstaat und stellt in Deutschland je Kalenderjahr weniger als eine Tonne Verpackungen bereit. Nach der Verordnung (EU) 2026/2859 ist die Pflicht, einen Bevollmächtigten zu benennen, bis zum 1. Januar 2032 ausgesetzt. LUCID-Registrierung, Systembeteiligung und Mengenmeldung bleiben davon unberührt"
     },
     "ask": {
       "consumer_sales": "ob Sie an Verbraucher verkaufen",
@@ -586,7 +589,9 @@
       "small_platform_exception": "ob für Ihre Plattform die Ausnahme für Kleinst- und Kleinunternehmen gilt",
       "aml_obliged": "ob Ihre Tätigkeit unter das Geldwäscherecht fällt",
       "us_state_programs": "In welche US-Bundesstaaten verkaufen Sie verpackte Waren? Ob ein Verpackungsprogramm für Ihr Unternehmen gilt, hängt vom jeweiligen Bundesstaat, der Verpackung, Ihrer Rolle und möglichen Ausnahmen ab",
-      "consumer_use": "ob die Produkte für Verbraucher bestimmt sind oder voraussichtlich von ihnen genutzt werden"
+      "consumer_use": "ob die Produkte für Verbraucher bestimmt sind oder voraussichtlich von ihnen genutzt werden",
+      "packaging_volume_de": "wie viel Verpackung Sie in Deutschland je Kalenderjahr bereitstellen. Hersteller mit Sitz in einem anderen EU-Mitgliedstaat, die unter einer Tonne bleiben, müssen bis zum 1. Januar 2032 keinen Bevollmächtigten benennen; ab genau 1.000 kg greift die Ausnahme nicht",
+      "producer_seat_eu": "welches Ihrer Unternehmen Hersteller für die Verpackungen in Deutschland ist und ob es seinen Sitz in der EU hat. Für einen Hersteller mit Sitz in einem anderen EU-Mitgliedstaat ist die Pflicht bis zum 1. Januar 2032 ausgesetzt, wenn er in Deutschland je Kalenderjahr weniger als eine Tonne Verpackungen bereitstellt"
     },
     "factPlanned": {
       "eu_market": "Sie planen, in die EU zu verkaufen"
@@ -866,6 +871,16 @@
         "opt": {
           "yes": "Ja",
           "no": "Nein",
+          "not_sure": "Nicht sicher"
+        }
+      },
+      "packaging_volume": {
+        "title": "Wie viel Verpackung stellen Sie in Deutschland je Kalenderjahr bereit?",
+        "help": "Zählen Sie alle Verpackungen, die Sie in Deutschland als Erste bereitstellen, auch die Verpackungen verpackter Produkte. Wir fragen, weil Hersteller mit Sitz in einem anderen EU-Mitgliedstaat unter einer Tonne bis zum 1. Januar 2032 keinen Bevollmächtigten benennen müssen.",
+        "short": "Verpackung je Jahr in Deutschland",
+        "opt": {
+          "under_1t": "Weniger als eine Tonne (unter 1.000 kg)",
+          "1t_or_more": "Eine Tonne oder mehr (ab 1.000 kg)",
           "not_sure": "Nicht sicher"
         }
       },

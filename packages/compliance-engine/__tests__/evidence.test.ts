@@ -345,7 +345,7 @@ describe('rows per legal source and phase (CW-F04)', () => {
         'prod-epr': 'VerpackDG § 6 (LUCID)',
         'prod-epr-system-participation': 'VerpackDG § 7',
         'prod-epr-volume-reporting': 'VerpackDG § 9',
-        'prod-epr-authorized-representative': 'EU PPWR 2025/40 Art. 45(3) · VerpackDG § 5 Abs. 2',
+        'prod-epr-authorized-representative': 'EU PPWR 2025/40 Art. 45(3) · VerpackDG § 5 Abs. 2 · Reg. (EU) 2026/2859',
       });
       const reg = of(rs, 'prod-epr')[0];
       expect(reg.label).toBe('Registration in the LUCID packaging register');
@@ -830,7 +830,9 @@ describe('German packaging EPR: the follow-up answers at the row (decision table
   it('authorized representative: producer role, direct sales to end users and no German establishment', () => {
     const producer = { 'epr-de.product_packaging': 'direct_from_abroad', 'epr-de.shipping_packaging': 'direct_from_abroad' };
     expect(ev('prod-epr-authorized-representative', producer).ask).toEqual(['direct_sales']);
-    expect(ev('prod-epr-authorized-representative', { ...producer, 'epr-de.direct_sales': 'direct' }).state).toBe('confirmed');
+    // Sitz FR (Hilfsfunktion oben): erst die Jahresmenge (VO (EU) 2026/2859).
+    expect(ev('prod-epr-authorized-representative', { ...producer, 'epr-de.direct_sales': 'direct' }).ask).toEqual(['packaging_volume']);
+    expect(ev('prod-epr-authorized-representative', { ...producer, 'epr-de.direct_sales': 'direct', 'epr-de.packaging_volume': '1t_or_more' }).state).toBe('confirmed');
     const reseller = ev('prod-epr-authorized-representative', { ...producer, 'epr-de.direct_sales': 'reseller' });
     expect(reseller.state).toBe('open');
     expect(reseller.supports).toContain('epr_via_reseller');
@@ -838,6 +840,76 @@ describe('German packaging EPR: the follow-up answers at the row (decision table
     const noSeat = evaluateEvidence('prod-epr-authorized-representative', { physical_goods: true }, { ...answeredQuestions({ packaging: ['packaged'], ruleInputs: { ...producer, 'epr-de.direct_sales': 'direct' } }), markets: ['DE'], euRow: true });
     expect(noSeat.state).toBe('likely');
     expect(noSeat.decides).toContain('establishment');
+  });
+
+  // VO (EU) 2026/2859 (Hinweis der Fachpruefung vom 28.12.2026): fuer
+  // Hersteller mit Sitz in einem anderen EU-Staat unter einer Tonne je
+  // Kalenderjahr in Deutschland ausgesetzt bis 1.1.2032; Drittstaaten
+  // unveraendert. Ohne Angabe weder Pflicht noch Befreiung annehmen.
+  describe('authorized representative by seat and volume (Reg. (EU) 2026/2859)', () => {
+    const producer = { 'epr-de.product_packaging': 'direct_from_abroad', 'epr-de.shipping_packaging': 'direct_from_abroad', 'epr-de.direct_sales': 'direct' };
+    const rep = (establishment: string[], inputs: Record<string, string> = {}) => evaluateEvidence('prod-epr-authorized-representative', { physical_goods: true },
+      { ...answeredQuestions({ establishment, packaging: ['packaged'], ruleInputs: { ...producer, ...inputs } }), markets: ['DE'], euRow: true });
+
+    it('a French producer without an answer on the volume is asked, not assumed either way', () => {
+      const e = rep(['FR']);
+      expect(e.ask).toEqual(['packaging_volume']);
+      expect(e.state).toBe('likely');
+      expect(e.decides).toContain('packaging_volume_de');
+      expect(e.supports).not.toContain('epr_rep_suspended');
+    });
+
+    it('700 kg: suspended, the row stays visible and open without further questions', () => {
+      const e = rep(['FR'], { 'epr-de.packaging_volume': 'under_1t' });
+      expect(e.state).toBe('open');
+      expect(e.supports).toContain('epr_rep_suspended');
+      expect(e.decides).not.toContain('packaging_volume_de');
+      expect(e.ask).toBeUndefined();
+      expect(e.answered).toContain('packaging_volume');
+    });
+
+    it('exactly 1,000 kg or more: the suspension does not apply', () => {
+      const e = rep(['FR'], { 'epr-de.packaging_volume': '1t_or_more' });
+      expect(e.supports).toContain('epr_rep_volume_1t');
+      expect(e.supports).not.toContain('epr_rep_suspended');
+      expect(e.decides).not.toContain('packaging_volume_de');
+      expect(e.ask).toEqual(['reg_representative']);
+    });
+
+    it('"not sure" keeps exactly the volume open', () => {
+      const e = rep(['FR'], { 'epr-de.packaging_volume': 'not_sure' });
+      expect(e.state).toBe('likely');
+      expect(e.decides).toContain('packaging_volume_de');
+      expect(e.ask).toBeUndefined();
+    });
+
+    it('a US producer: unchanged, no volume question', () => {
+      const e = rep(['US']);
+      expect(e.ask).toEqual(['reg_representative']);
+      expect(e.supports).toContain('epr_rep_non_eu');
+      expect(e.decides).not.toContain('packaging_volume_de');
+      // Auch eine Mengenangabe aendert fuer Drittstaaten nichts.
+      expect(rep(['US'], { 'epr-de.packaging_volume': 'under_1t' }).supports).not.toContain('epr_rep_suspended');
+    });
+
+    it('seats in and outside the EU: open which company is the producer, no suspension', () => {
+      const e = rep(['FR', 'US'], { 'epr-de.packaging_volume': 'under_1t' });
+      expect(e.decides).toContain('producer_seat_eu');
+      expect(e.supports).not.toContain('epr_rep_suspended');
+    });
+
+    it('a reseller answer still decides first; no volume question', () => {
+      const e = rep(['FR'], { 'epr-de.direct_sales': 'reseller' });
+      expect(e.ask).toBeUndefined();
+      expect(e.supports).toContain('epr_via_reseller');
+    });
+
+    it('the other packaging duties do not change', () => {
+      const a = answeredQuestions({ establishment: ['FR'], packaging: ['packaged'], ruleInputs: { ...producer, 'epr-de.packaging_volume': 'under_1t' } });
+      const lucid = evaluateEvidence('prod-epr', { physical_goods: true, consumer_sales: true }, { ...a, markets: ['DE'], euRow: true });
+      expect(lucid.supports).not.toContain('epr_rep_suspended');
+      expect(lucid.ask ?? []).not.toContain('packaging_volume');
+    });
   });
 
   it('other markets are untouched: the answers are stored for Germany only', () => {
@@ -886,7 +958,7 @@ describe('German packaging EPR: the follow-up answers at the row (decision table
     });
 
     it('the representative row asks once role and direct sales are established', () => {
-      const e = ev('prod-epr-authorized-representative', { ...producer, 'epr-de.direct_sales': 'direct' });
+      const e = ev('prod-epr-authorized-representative', { ...producer, 'epr-de.direct_sales': 'direct', 'epr-de.packaging_volume': '1t_or_more' });
       expect(e.ask).toEqual(['reg_representative']);
     });
   });
