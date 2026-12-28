@@ -38,7 +38,7 @@ export function AboutPage() {
 
   return (
     <main className="bg-surface">
-      <section className="border-b border-stroke-subtle bg-surface-secondary pb-20 pt-32 lg:pb-28 lg:pt-40">
+      <section className="flex min-h-[100svh] flex-col justify-center border-b border-stroke-subtle bg-surface-secondary pb-20 pt-32 lg:pb-28 lg:pt-40">
         <Container size="xl">
           <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
             <HeroRise>

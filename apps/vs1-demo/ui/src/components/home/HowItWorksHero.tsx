@@ -212,8 +212,8 @@ export function HowItWorksHero() {
   return (
     // The site header is fixed (81px at lg, 65px below) and there is no global
     // spacer — the hero clears it itself with pt-32 / lg:pt-40.
-    <section className="overflow-hidden bg-gradient-stage px-4 pb-16 pt-32 md:px-6 lg:px-10 lg:pb-20 lg:pt-40">
-      <div className="mx-auto max-w-container-xl">
+    <section className="flex min-h-[100svh] flex-col justify-center overflow-hidden bg-gradient-stage px-4 pb-16 pt-32 md:px-6 lg:px-10 lg:pb-20 lg:pt-40">
+      <div className="mx-auto w-full max-w-container-xl">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
           <div className="min-w-0 max-w-[700px]">
             <motion.div

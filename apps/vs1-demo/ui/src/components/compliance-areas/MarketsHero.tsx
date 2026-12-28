@@ -57,7 +57,7 @@ export function MarketsHero({ markets }: { markets: Market[] }) {
   });
 
   return (
-    <section className="flex flex-col justify-center overflow-hidden bg-gradient-stage pb-24 pt-32 lg:min-h-[38.3125rem] lg:pb-28 lg:pt-40">
+    <section className="flex flex-col justify-center overflow-hidden bg-gradient-stage pb-24 pt-32 min-h-[100svh] lg:pb-28 lg:pt-40">
       <Container size="xl">
         <div className="flex flex-col gap-14 desktop-s:flex-row desktop-s:items-center desktop-s:gap-[4.75rem]">
           <div className="min-w-0 flex-1">
