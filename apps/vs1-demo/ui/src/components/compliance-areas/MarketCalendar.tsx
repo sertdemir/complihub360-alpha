@@ -1,3 +1,4 @@
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Typography } from '../ui/Typography';
@@ -18,22 +19,57 @@ interface Props {
 // duties out of six areas, one of them monthly" — and that sentence is what a
 // reader planning a market actually needs.
 //
-// As the thread of deadlines since T3 Variante B (2026-08-28) — the area
-// pages' timeline component spoken here with the market's data: one vertical
-// spine, one node per cadence, most frequent first, because that is where the
-// operational burden really falls. A monthly filing costs twelve times what an
-// annual one does regardless of which area it belongs to; the first node says
-// so with the gold tag. Everything on this thread already applies — the spine
-// is petrol end to end, there is no future section.
+// As ONE YEAR IN LANES since 2026-12-25 (canvas choice "Kalender A"): one lane
+// per cadence, each with a track that spans a year. A gold pointer runs through
+// the year once per loop and every pulse it passes lights up — twelve on the
+// monthly lane, four on the quarterly, one on the annual, a bar that simply
+// fills for what never pauses. The thread it replaces listed the cadences; this
+// one lets the reader SEE that a monthly filing comes round twelve times while
+// an annual one comes round once, which is the whole point of sorting by
+// cadence.
+//
+// The track is a rhythm, not a date line. The engine knows how often a duty
+// recurs and how much lead it needs, never the month it falls in, so the axis
+// names only "start of year" and "end of year" and the annual lane says in
+// words that its month differs from duty to duty. Do not put month names here.
+//
+// Each lane names its first duties in one line; the full list with statute and
+// area sits behind one disclosure. Nothing the thread showed is gone — a duty
+// without its source would be a claim, and this page does not make those.
 //
 // No fact grids and no detail pane: a duty is explained on its area page.
-// Repeating the explorer here is exactly what made the first draft of this
-// page a copy.
+const RUN = 9; // seconds the pointer needs for the year
+const LOOP = 12; // one full cycle, including the pause before it restarts
+const INLINE = 3; // duties named in a lane before "and n more"
+
+/** Where a cadence pulses within the year, as fractions of the track.
+ *  `'bar'` is a cadence without pulses: it holds all year. `null` is a cadence
+ *  the engine may add later — its lane then simply has no track. */
+export function cadencePulses(due: string): number[] | 'bar' | null {
+  switch (due) {
+    case 'Monthly':
+      return Array.from({ length: 12 }, (_, i) => (i + 0.5) / 12);
+    case 'Quarterly':
+      // End of each quarter, set in by half a month so it sits on a monthly dot.
+      return Array.from({ length: 4 }, (_, i) => (i + 1) / 4 - 1 / 24);
+    case 'Annual':
+      return [0.5];
+    case 'One-off':
+      return [1 / 24];
+    case 'Ongoing':
+      return 'bar';
+    default:
+      return null;
+  }
+}
+
 export function MarketCalendar({ profile }: Props) {
   const { t, i18n } = useTranslation('common');
   const eyebrows = useAreaEyebrows();
   const reduced = useReducedMotion();
   const [ref, inView] = useInViewOnce<HTMLDivElement>('-100px');
+  const [open, setOpen] = useState(false);
+  const listId = useId();
 
   const money = new Intl.NumberFormat(i18n.language, {
     style: 'currency',
@@ -46,8 +82,12 @@ export function MarketCalendar({ profile }: Props) {
   const areaName = (slug: string) =>
     t(`compliance.${slug}.title`, DOMAIN_BY_SLUG[slug as never]?.label ?? slug);
 
+  const run = inView && !reduced;
+  const hasTrack = profile.byCadence.some((g) => cadencePulses(g.due) !== null);
+  const hasDetail = profile.obligations.length > 0;
+
   return (
-    <div ref={ref} className="flex flex-col gap-10 desktop-s:flex-row desktop-s:gap-24">
+    <div ref={ref} className="flex flex-col gap-10 desktop-s:flex-row desktop-s:gap-16">
       <div className="desktop-s:w-[380px] desktop-s:shrink-0">
         <AreaSectionHeading
           eyebrow={eyebrows.calendar}
@@ -84,93 +124,225 @@ export function MarketCalendar({ profile }: Props) {
       </div>
 
       <div className="min-w-0 flex-1">
-        <ol className="relative pl-[2.125rem]">
-          {/* The spine — petrol end to end, unlike the area thread: every
-              cadence on it is already the reader's present. It still grows in
-              once in view, the same move. */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute bottom-2 left-[0.4375rem] top-2 w-0.5 rounded-full bg-stroke-subtle"
-          />
-          <motion.span
-            aria-hidden
-            initial={reduced ? false : { height: '0%' }}
-            animate={inView || reduced ? { height: '100%' } : {}}
-            transition={{ duration: 1, ease: 'easeOut', delay: 0.15 }}
-            className="pointer-events-none absolute left-[0.4375rem] top-2 w-0.5 rounded-full bg-brand"
-            style={{ maxHeight: 'calc(100% - 1rem)' }}
-          />
-          {profile.byCadence.map((group, i) => (
-            <motion.li
-              key={group.due}
-              initial={reduced ? false : { opacity: 0, y: 14 }}
-              animate={inView || reduced ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.45, ease: 'easeOut', delay: 0.2 + i * 0.14 }}
-              className="relative pb-8 last:pb-0"
-            >
-              {/* The densest cadence opens the thread with the filled dot;
-                  the following groups keep the open petrol ring. */}
-              <span
-                aria-hidden
-                className={`absolute -left-[2.125rem] top-0.5 h-4 w-4 rounded-full ring-4 ring-surface ${
-                  i === 0 ? 'bg-brand' : 'border-2 border-brand bg-surface'
-                }`}
-              />
-              <p className="text-body-3xs font-bold uppercase tracking-[0.1em] tabular-nums text-fg-brand">
-                {t('markets.country.cadenceGroup', '{{cadence}} · {{count}}', {
-                  cadence: t(`markets.cadence.${group.due}`, { defaultValue: group.due }),
-                  count: group.items.length,
-                })}
-                {i === 0 && profile.byCadence.length > 1 && (
-                  <span className="ml-2 normal-case tracking-[0.08em] text-fg-accent-strong">
-                    {t('markets.country.cadenceHot', 'Highest cadence load')}
-                  </span>
-                )}
-              </p>
-              <div className="mt-1.5">
-                {group.items.map((o, j) => (
-                  <div
-                    key={o.subdomainId}
-                    className={`flex flex-col gap-0.5 py-1.5 tablet:flex-row tablet:items-baseline tablet:gap-3 desktop-s:flex-col desktop-s:gap-0.5 desktop-m:flex-row desktop-m:items-baseline desktop-m:gap-3 ${
-                      j > 0 ? 'border-t border-stroke-subtle/60' : ''
-                    }`}
-                  >
-                    {/* Label und Quelle stehen nur nebeneinander, wo die Kalender-
-                        spalte breit genug ist — und die haengt nicht an der
-                        Fensterbreite, sondern daran, ob die 380-px-Seitenspalte
-                        schon danebensteht. Gemessen: 640 px bei tablet (Spalte
-                        noch gestapelt), 388 px bei desktop-s (Seitenspalte da,
-                        Seite aber erst 1024 breit), ab desktop-m wieder 564 px.
-                        Das laengste Pflicht-Label braucht 366 px. Also nebenein-
-                        ander bei tablet, im desktop-s-Band gestapelt, ab
-                        desktop-m wieder nebeneinander. Ohne den Ruecksetzer lief
-                        /de/markets/de bei 1024 um 14 px ins Scrollen, ohne das
-                        nowrap-Gate bei 390 um 26 px. */}
-                    <span className="text-body-sm font-bold leading-snug text-fg tablet:whitespace-nowrap desktop-s:whitespace-normal desktop-m:whitespace-nowrap">
-                      {obligationLabel(t, o.subdomainId, o.label)}
-                    </span>
-                    <span className="min-w-0 flex-1 text-body-2xs leading-snug text-fg-tertiary">
-                      {o.source} · {areaName(o.domainSlug)}
-                    </span>
-                    {o.dueDays != null && (
-                      <span
-                        className={`whitespace-nowrap text-body-2xs font-semibold tabular-nums ${
-                          o.subdomainId === profile.soonest?.subdomainId
-                            ? 'text-risk-on-high'
-                            : 'text-fg-brand'
-                        }`}
-                      >
-                        {t('markets.country.leadDays', '{{count}} days lead time', {
-                          count: o.dueDays,
-                        })}
+        <div className="relative">
+          <ol id={listId} className="flex flex-col gap-6">
+            {profile.byCadence.map((group, i) => {
+              const pulses = cadencePulses(group.due);
+              const shown = open ? group.items : group.items.slice(0, INLINE);
+              const rest = group.items.length - shown.length;
+              return (
+                <motion.li
+                  key={group.due}
+                  initial={reduced ? false : { opacity: 0, y: 10 }}
+                  animate={inView || reduced ? { opacity: 1, y: 0 } : {}}
+                  transition={{ duration: 0.45, ease: 'easeOut', delay: 0.1 + i * 0.1 }}
+                >
+                  <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-body-3xs font-bold uppercase tracking-[0.1em] tabular-nums text-fg-brand">
+                    {t('markets.country.cadenceGroup', '{{cadence}} · {{count}}', {
+                      cadence: t(`markets.cadence.${group.due}`, { defaultValue: group.due }),
+                      count: group.items.length,
+                    })}
+                    {i === 0 && profile.byCadence.length > 1 && (
+                      <span className="text-fg-accent-strong">
+                        {t('markets.country.cadenceHot', 'Highest cadence load')}
                       </span>
                     )}
-                  </div>
-                ))}
-              </div>
-            </motion.li>
-          ))}
-        </ol>
+                    {/* One dot for several duties would read as "all on the
+                        same day" — it is not, so the lane says so. */}
+                    {group.due === 'Annual' && group.items.length > 1 && (
+                      <span className="text-body-2xs font-normal normal-case tracking-normal text-fg-tertiary">
+                        {t(
+                          'markets.country.annualNote',
+                          'Once a year per duty; the month differs from duty to duty',
+                        )}
+                      </span>
+                    )}
+                  </p>
+
+                  {open ? (
+                    <div className="mt-1.5">
+                      {group.items.map((o, j) => (
+                        <div
+                          key={o.subdomainId}
+                          className={`flex flex-col gap-0.5 py-1.5 tablet:flex-row tablet:items-baseline tablet:gap-3 desktop-s:flex-col desktop-s:gap-0.5 desktop-m:flex-row desktop-m:items-baseline desktop-m:gap-3 ${
+                            j > 0 ? 'border-t border-stroke-subtle/60' : ''
+                          }`}
+                        >
+                          {/* Label und Quelle stehen nur nebeneinander, wo die
+                              Kalenderspalte breit genug ist — und die haengt
+                              nicht an der Fensterbreite, sondern daran, ob die
+                              380-px-Seitenspalte schon danebensteht. Also
+                              nebeneinander bei tablet, im desktop-s-Band
+                              gestapelt, ab desktop-m wieder nebeneinander. */}
+                          <span className="text-body-sm font-bold leading-snug text-fg">
+                            {obligationLabel(t, o.subdomainId, o.label)}
+                          </span>
+                          <span className="min-w-0 flex-1 text-body-2xs leading-snug text-fg-tertiary">
+                            {o.source} · {areaName(o.domainSlug)}
+                          </span>
+                          {o.dueDays != null && (
+                            <span className="whitespace-nowrap text-body-2xs font-semibold tabular-nums text-fg-brand">
+                              {t('markets.country.leadDays', '{{count}} days lead time', {
+                                count: o.dueDays,
+                              })}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-body-xs leading-relaxed text-fg-tertiary">
+                      {shown.map((o, j) => (
+                        <span key={o.subdomainId}>
+                          {j > 0 && ' · '}
+                          <span className="font-bold text-fg">
+                            {obligationLabel(t, o.subdomainId, o.label)}
+                          </span>
+                          {o.dueDays != null && (
+                            <span className="tabular-nums text-fg-brand">
+                              {' '}
+                              {t('markets.country.leadDays', '{{count}} days lead time', {
+                                count: o.dueDays,
+                              })}
+                            </span>
+                          )}
+                        </span>
+                      ))}
+                      {rest > 0 && (
+                        <>
+                          {' '}
+                          <button
+                            type="button"
+                            onClick={() => setOpen(true)}
+                            aria-expanded={false}
+                            aria-controls={listId}
+                            className="underline decoration-stroke underline-offset-4 transition-colors hover:text-fg-brand"
+                          >
+                            {t('markets.country.moreDuties', 'and {{count}} more', { count: rest })}
+                          </button>
+                        </>
+                      )}
+                    </p>
+                  )}
+
+                  {pulses === 'bar' && (
+                    <div aria-hidden className="relative mt-4 h-1.5 overflow-hidden rounded-full bg-fg/15">
+                      <motion.span
+                        className="absolute inset-0 origin-left rounded-full bg-brand-accent"
+                        initial={reduced ? false : { scaleX: 0 }}
+                        animate={
+                          run
+                            ? { scaleX: [0, 1, 1, 1], opacity: [1, 1, 1, 0] }
+                            : reduced
+                              ? { scaleX: 1 }
+                              : {}
+                        }
+                        transition={{
+                          duration: LOOP,
+                          times: [0, RUN / LOOP, (LOOP - 0.6) / LOOP, 1],
+                          ease: 'linear',
+                          repeat: Infinity,
+                        }}
+                      />
+                    </div>
+                  )}
+                  {Array.isArray(pulses) && (
+                    <div aria-hidden className="relative mt-4 h-3">
+                      <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-fg/15" />
+                      {pulses.map((x) => {
+                        const at = x * RUN;
+                        return (
+                          <span
+                            key={x}
+                            className="absolute top-0 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-stroke bg-surface"
+                            style={{ left: `${x * 100}%` }}
+                          >
+                            <motion.span
+                              className="absolute -inset-0.5 rounded-full bg-brand-accent"
+                              initial={reduced ? false : { opacity: 0, scale: 0.4 }}
+                              animate={
+                                run
+                                  ? {
+                                      opacity: [0, 0, 1, 1, 1, 0],
+                                      scale: [0.4, 0.4, 1.5, 1, 1, 1],
+                                    }
+                                  : reduced
+                                    ? { opacity: 1, scale: 1 }
+                                    : {}
+                              }
+                              transition={{
+                                duration: LOOP,
+                                times: [
+                                  0,
+                                  at / LOOP,
+                                  (at + 0.18) / LOOP,
+                                  (at + 0.6) / LOOP,
+                                  (LOOP - 0.6) / LOOP,
+                                  1,
+                                ],
+                                ease: 'linear',
+                                repeat: Infinity,
+                              }}
+                            />
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
+                </motion.li>
+              );
+            })}
+          </ol>
+
+          {/* The pointer — one line through every lane, so the eye reads the
+              lanes against each other. Not rendered with reduced motion: there
+              the pulses simply stand lit. */}
+          {run && hasTrack && !open && (
+            <motion.span
+              aria-hidden
+              data-testid="calendar-pointer"
+              className="pointer-events-none absolute bottom-0 top-0 w-0.5 -translate-x-1/2 bg-gradient-to-b from-brand-accent to-brand-accent/10"
+              initial={{ left: '0%', opacity: 0 }}
+              animate={{
+                left: ['0%', `${((0.04 * LOOP) / RUN) * 100}%`, '100%', '100%', '100%'],
+                opacity: [0, 1, 1, 0, 0],
+              }}
+              transition={{
+                duration: LOOP,
+                times: [0, 0.04, RUN / LOOP, (RUN + 0.6) / LOOP, 1],
+                ease: 'linear',
+                repeat: Infinity,
+              }}
+            >
+              <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-brand-accent ring-4 ring-brand-accent/20" />
+            </motion.span>
+          )}
+        </div>
+
+        {hasTrack && (
+          <div
+            aria-hidden
+            className="mt-2.5 flex justify-between text-body-2xs text-fg-tertiary"
+          >
+            <span>{t('markets.country.yearStart', 'Start of year')}</span>
+            <span>{t('markets.country.yearSpan', 'one year')}</span>
+            <span>{t('markets.country.yearEnd', 'End of year')}</span>
+          </div>
+        )}
+
+        {hasDetail && (
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls={listId}
+            className="mt-5 text-body-xs font-semibold text-fg-brand underline decoration-stroke underline-offset-4 transition-colors hover:text-fg"
+          >
+            {open
+              ? t('markets.country.hideAllDuties', 'Show less')
+              : t('markets.country.showAllDuties', 'Show all duties with their source')}
+          </button>
+        )}
       </div>
     </div>
   );

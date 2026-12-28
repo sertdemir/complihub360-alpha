@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Brain, Check, Eye, EyeOff, Globe, Lock, Scale, Server, ShieldCheck, Users } from 'lucide-react';
-import { Button } from '../components/ui/Button';
+import { Brain, Check, Eye, EyeOff, Globe, Lock, Scale, Server, ShieldCheck, Users } from 'lucide-react';
 import { Container } from '../components/ui/Container';
 import { Section } from '../components/ui/Section';
+import { ClosingBand } from '../components/marketing/ClosingBand';
 import { SiteFooter } from '../components/home';
 import { HowOrchestrationWorks, RailDossier, type RailItem } from '../components/compliance-areas';
 import { TrustHero } from '../components/trust/TrustHero';
@@ -216,18 +216,11 @@ export function AiGovernancePage() {
       <Section className="py-10 desktop-s:py-12" spacing="none">
         <HowOrchestrationWorks
           cta={
-            <div className="flex flex-col gap-6 desktop-s:flex-row desktop-s:items-center desktop-s:justify-between desktop-s:gap-10">
-              <div className="max-w-[560px]">
-                <h3 className="font-copy text-[1.375rem] font-semibold leading-snug text-fg">
-                  {t('compliance.area.ctaTitle', 'Ready to see what applies to you?')}
-                </h3>
-                <p className="mt-2 text-body-sm leading-relaxed text-fg-secondary">{t('aiGov.ctaBody')}</p>
-              </div>
-              <Button size="lg" variant="primary" className="shrink-0" onClick={startAssessment}>
-                {t('solutions.cta.btnAssessment')}
-                <ArrowRight size={17} className="ml-1.5" />
-              </Button>
-            </div>
+            <ClosingBand
+              title={t('compliance.area.ctaTitle', 'Ready to see what applies to you?')}
+              lead={t('aiGov.ctaBody')}
+              primary={{ label: t('solutions.cta.btnAssessment'), onClick: startAssessment }}
+            />
           }
         />
       </Section>

@@ -46,7 +46,7 @@ interface Props {
 // im Hub" · Variante B "Ohne Gradient", 2026-08-27): no shell around the
 // block, eyebrow + serif header, white step cards with hairline border and a
 // soft shadow, pure brand icon + kicker instead of the petrol icon tile, and
-// the optional CTA row behind a hairline. The `inverse` petrol-band variant
+// the optional closing band (ClosingBand since 2026-12-27). The `inverse` petrol-band variant
 // retired with the pricing page's close — the last dark closing band on the
 // site — after the area and market pages had already moved to the light
 // close.
@@ -99,7 +99,7 @@ export function HowOrchestrationWorks({ cta }: Props = {}) {
         })}
       </div>
 
-      {cta && <div className="mt-10 border-t border-stroke-subtle pt-8">{cta}</div>}
+      {cta && <div className="mt-10">{cta}</div>}
     </div>
   );
 }

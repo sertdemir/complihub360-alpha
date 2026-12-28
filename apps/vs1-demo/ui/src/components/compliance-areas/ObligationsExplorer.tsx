@@ -2,13 +2,13 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BusinessModel } from '@complihub/compliance-engine';
 import { FileText } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Typography } from '../ui/Typography';
 import { RiskBadge } from '../ui/RiskBadge';
 import { getAreaObligations, type AreaObligation } from '../../lib/areaProfiles';
 import { ceilingBasis, describeCeiling, penaltyText, provenance } from '../../lib/penaltyCeiling';
 import { RailDossier } from './RailDossier';
 import { Segment } from './Segment';
-import { AREA_BY_SLUG } from './areas';
 import type { DomainSlug } from '../../lib/domains';
 import { SEVERITY_FALLBACK, SEVERITY_STYLE, severityKey } from './severity';
 import type { CountryCode } from './types';
@@ -40,6 +40,13 @@ const MODEL_FALLBACK: Record<string, string> = {
 // next one; side by side, the list is the index and the pane answers the four
 // questions a duty is actually judged by — what law, what it costs, how often,
 // and where it applies.
+//
+// The dossier is FLAT since 2026-12-25 (canvas "Pflichten A", user choice): no
+// white card on the panel and no glyph, the duty stands directly on the
+// Gradient, and its facts run as columns of three instead of a two-column
+// table of boxes. Each column hangs from a short gold rule that draws itself when the
+// duty comes to the front. That took a good 200px off the section without dropping a
+// single fact.
 //
 // In the homepage atlas's dress since 2026-08-28 (user decision — same
 // component language, no new invention): the list is the RAIL, the active row
@@ -76,7 +83,6 @@ export function ObligationsExplorer({ slug, selectedCountry }: Props) {
     month: '2-digit',
     year: 'numeric',
   });
-  const AreaIcon = AREA_BY_SLUG[slug]?.icon;
   const [validity, setValidity] = useState<'all' | 'now' | 'later'>('all');
   // Only the filter's "the reader took over" flag stays here — which row is
   // open, and the panel that breathes with it, belong to RailDossier.
@@ -143,6 +149,7 @@ export function ObligationsExplorer({ slug, selectedCountry }: Props) {
       ) : (
         <RailDossier
           resetKey={`${slug}|${selectedCountry}|${validity}`}
+          railWidthClass="desktop-s:w-[320px]"
           // Touching a filter is taking over, same as clicking a row — the
           // auto-run must not fight a reader who just narrowed the list.
           autoAdvanceMs={picked ? 0 : 6000}
@@ -257,13 +264,13 @@ export function ObligationsExplorer({ slug, selectedCountry }: Props) {
           </Typography>
             </>
           }
-          renderCard={(item) => {
+          renderCard={(item, active) => {
             const o = all.find((x) => x.id === item.id);
             if (!o) return null;
             const deferred = !!o.appliesFrom && new Date(o.appliesFrom) > new Date();
             return (
-                    <div className="w-full rounded-[14px] bg-surface p-6 shadow-[0_40px_90px_-30px_rgba(2,22,17,0.4)] dark:bg-surface-secondary sm:p-8">
-                      <div className="flex items-start justify-between gap-6">
+                    <div className="w-full px-1 py-1 sm:px-2">
+                      <div>
                         <div className="min-w-0">
                           {/* Risk AND when it bites, in one chip. Severity on
                               its own said nothing about whether the reader has
@@ -278,10 +285,10 @@ export function ObligationsExplorer({ slug, selectedCountry }: Props) {
                                 : t('compliance.area.appliesTodayShort', 'applies today'),
                             })}
                           </RiskBadge>
-                          <h3 className="mt-3.5 font-copy text-[1.5rem] font-semibold leading-tight text-fg">
+                          <h3 className="mt-3 font-copy text-[1.4375rem] font-semibold leading-tight text-fg">
                             {obligationLabel(t, o.id, o.label)}
                           </h3>
-                          <p className="mt-3 max-w-xl text-body-sm leading-relaxed text-fg-secondary">
+                          <p className="mt-2 max-w-xl text-body-sm leading-relaxed text-fg-secondary">
                             {obligationDescription(t, o.id, o.description)}
                           </p>
                           {/* Which business models the engine puts this duty
@@ -299,7 +306,7 @@ export function ObligationsExplorer({ slug, selectedCountry }: Props) {
                               says. */}
                           {o.businessModels.length > 0 &&
                             o.businessModels.length < Object.keys(MODEL_FALLBACK).length && (
-                              <p className="mt-3.5 text-body-2xs leading-relaxed text-fg-tertiary">
+                              <p className="mt-2.5 text-body-2xs leading-relaxed text-fg-tertiary">
                                 <span className="font-semibold">
                                   {t('compliance.area.appliesToModels', 'Applies to:')}
                                 </span>{' '}
@@ -309,24 +316,9 @@ export function ObligationsExplorer({ slug, selectedCountry }: Props) {
                               </p>
                             )}
                         </div>
-                        {/* The area's own glyph — the canvas puts a drawing
-                            here and it is what stops the pane reading as a
-                            form. Hidden below desktop, where it would push the
-                            prose into a column too narrow to read. Brand, not
-                            the severity colour: the icon is presentation, the
-                            severity statement is the chip's (colour doctrine
-                            2026-08-27). */}
-                        {AreaIcon && (
-                          <AreaIcon
-                            size={64}
-                            strokeWidth={1.5}
-                            aria-hidden
-                            className="hidden shrink-0 text-fg-brand desktop-s:block"
-                          />
-                        )}
                       </div>
 
-                      <dl className="mt-7 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-stroke-subtle bg-stroke-subtle tablet:grid-cols-2">
+                      <dl className="mt-6 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 desktop-s:grid-cols-3">
                         {/* Three states, not two. A placeholder is a string
                             SHAPED like a citation — "National corporate income
                             tax act" — standing where a source belongs. Printed
@@ -338,6 +330,8 @@ export function ObligationsExplorer({ slug, selectedCountry }: Props) {
                             we hold the EU one; 'eu' means the EU instrument IS
                             the law here and nothing is missing. */}
                         <Fact
+                          active={active}
+                          index={0}
                           label={t('compliance.area.fact.source', 'Legal basis')}
                           value={
                             o.scope === 'placeholder'
@@ -368,8 +362,9 @@ export function ObligationsExplorer({ slug, selectedCountry }: Props) {
                         />
                         <Fact
                           label={t('compliance.area.fact.penalty', 'Penalty range')}
+                          active={active}
+                          index={1}
                           value={penaltyText(t, o.penaltyKey, o.penalty)}
-                          emphasis
                         />
                         {/* Die belegte Obergrenze steht NEBEN dem Rahmen, nicht
                             an seiner Stelle. Die beiden sagen Verschiedenes:
@@ -378,8 +373,10 @@ export function ObligationsExplorer({ slug, selectedCountry }: Props) {
                             Fundstelle und Stand. Ersetzte das eine das andere,
                             ginge entweder die Lesbarkeit oder der Beleg
                             verloren. */}
-                        <CeilingFact o={o} />
+                        <CeilingFact o={o} active={active} />
                         <Fact
+                          active={active}
+                          index={3}
                           label={t('compliance.area.fact.cadence', 'Cadence')}
                           value={t(`markets.cadence.${o.due}`, { defaultValue: o.due })}
                           note={
@@ -389,6 +386,8 @@ export function ObligationsExplorer({ slug, selectedCountry }: Props) {
                           }
                         />
                         <Fact
+                          active={active}
+                          index={4}
                           label={t('compliance.area.fact.scope', 'Applies in')}
                           // Where the duty applies, not where its source comes
                           // from. Those were conflated: a duty with no source
@@ -409,30 +408,33 @@ export function ObligationsExplorer({ slug, selectedCountry }: Props) {
                               : t('compliance.area.timeline.liveNow', 'Applies today')
                           }
                         />
+                        {/* The Official Journal reference itself, as the row's
+                            last cell — not a button that says a source exists.
+                            The CELEX number IS the citation: a reader who wants
+                            to check the duty can quote it without following the
+                            link. The canvas also prints a last-verified date
+                            here; the engine does not carry one, so it is left
+                            out rather than made up. */}
+                        {o.eurLexUrl && (
+                          <div className="relative min-w-0 pt-3.5">
+                            <FactRule active={active} index={5} />
+                            <dt className="text-body-3xs font-bold uppercase tracking-[0.1em] text-fg-tertiary">
+                              {t('compliance.area.sourceInJournal', 'Source in the Official Journal:').replace(/[:：]\s*$/, '')}
+                            </dt>
+                            <dd className="mt-2 text-body-sm font-semibold tabular-nums">
+                              <a
+                                href={o.eurLexUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 text-fg underline decoration-stroke underline-offset-4 transition-colors hover:text-fg-brand"
+                              >
+                                <FileText size={15} className="shrink-0 text-fg-tertiary" aria-hidden />
+                                {o.celex ? `CELEX ${o.celex}` : o.source}
+                              </a>
+                            </dd>
+                          </div>
+                        )}
                       </dl>
-
-                      {/* The Official Journal reference itself, not a button
-                          that says a source exists. The CELEX number IS the
-                          citation — a reader who wants to check the duty can
-                          quote it without following the link. The canvas also
-                          prints a last-verified date here; the engine does not
-                          carry one, so it is left out rather than made up. */}
-                      {o.eurLexUrl && (
-                        <a
-                          href={o.eurLexUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-5 flex items-center gap-3 rounded-lg bg-surface-secondary px-4 py-3.5 text-body-2xs text-fg-tertiary transition-colors hover:text-fg-brand dark:bg-white/[0.04]"
-                        >
-                          <FileText size={15} className="shrink-0" aria-hidden />
-                          <span>
-                            {t('compliance.area.sourceInJournal', 'Source in the Official Journal:')}{' '}
-                            <span className="font-semibold tabular-nums text-fg">
-                              {o.celex ? `CELEX ${o.celex}` : o.source}
-                            </span>
-                          </span>
-                        </a>
-                      )}
                     </div>
             );
           }}
@@ -450,7 +452,7 @@ export function ObligationsExplorer({ slug, selectedCountry }: Props) {
  *  wurde davon nichts: `penaltyCeiling` reiste bis hierher und wurde fallen
  *  gelassen. Die Karte zeigte weiter eine Eurozahl, der man nicht ansah, ob
  *  sie im Gesetz steht, umgerechnet ist oder blosser Bestand. */
-function CeilingFact({ o }: { o: AreaObligation }) {
+function CeilingFact({ o, active }: { o: AreaObligation; active: boolean }) {
   const { t, i18n } = useTranslation();
   const c = o.penaltyCeiling;
 
@@ -459,6 +461,8 @@ function CeilingFact({ o }: { o: AreaObligation }) {
   if (!c) {
     return (
       <Fact
+        active={active}
+        index={2}
         label={t('compliance.area.fact.ceiling', 'Proven ceiling')}
         value={t('compliance.area.ceiling.unproven', 'Not proven yet')}
         note={t('compliance.area.ceiling.unprovenNote', {
@@ -540,7 +544,8 @@ function CeilingFact({ o }: { o: AreaObligation }) {
         : undefined;
 
   return (
-    <div className="bg-surface px-5 py-4">
+    <div className="relative min-w-0 pt-3.5">
+      <FactRule active={active} index={2} />
       <dt className="text-body-3xs font-bold uppercase tracking-[0.1em] text-fg-tertiary">
         {t('compliance.area.fact.ceiling', 'Proven ceiling')}
       </dt>
@@ -578,25 +583,55 @@ function CeilingFact({ o }: { o: AreaObligation }) {
   );
 }
 
+/** The short gold rule a fact hangs from. It draws itself left to right each
+ *  time its duty comes to the front, one column after the other; reduced
+ *  motion shows it drawn. */
+function FactRule({ active, index }: { active: boolean; index: number }) {
+  const reduced = useReducedMotion();
+  return (
+    <>
+      <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-fg/15" />
+      <motion.span
+        aria-hidden
+        className="absolute inset-x-0 top-[-1px] h-[3px] origin-left rounded-full bg-brand-accent"
+        initial={false}
+        animate={{ scaleX: active || reduced ? 1 : 0 }}
+        transition={
+          reduced || !active
+            ? { duration: 0 }
+            : { duration: 0.7, delay: 0.15 + index * 0.12, ease: [0.65, 0, 0.35, 1] }
+        }
+      />
+    </>
+  );
+}
+
 function Fact({
   label,
   value,
   note,
+  active,
+  index,
   emphasis = false,
   muted = false,
 }: {
   label: string;
   value: string;
   note?: string;
+  /** The fact's duty is the one in front — draws the gold rule. */
+  active: boolean;
+  /** Position in the row, for the rule's stagger. */
+  index: number;
   emphasis?: boolean;
   /** The value is a statement that there is none — not a citation. */
   muted?: boolean;
 }) {
   return (
-    <div className="bg-surface px-5 py-4">
+    <div className="relative min-w-0 pt-3.5">
+      <FactRule active={active} index={index} />
       <dt className="text-body-3xs font-bold uppercase tracking-[0.1em] text-fg-tertiary">{label}</dt>
       <dd
-        className={`mt-2 text-body-sm tabular-nums ${
+        className={`mt-2 break-words text-body-sm tabular-nums ${
           muted
             ? 'font-normal italic text-fg-tertiary'
             : `font-semibold ${emphasis ? 'text-risk-on-critical' : 'text-fg'}`
@@ -608,4 +643,3 @@ function Fact({
     </div>
   );
 }
-
