@@ -591,7 +591,13 @@
       "us_state_programs": "¿A qué estados de EE. UU. vende usted productos envasados? Que un programa de envases se aplique a su empresa depende del estado, del envase, de su función y de posibles excepciones",
       "consumer_use": "si los productos están destinados a consumidores o es probable que estos los usen",
       "packaging_volume_de": "cuántos envases comercializa en Alemania por año natural. Los productores establecidos en otro Estado miembro de la UE que no alcanzan una tonelada no tienen que designar un representante autorizado hasta el 1 de enero de 2032; a partir de exactamente 1.000 kg, la excepción no se aplica",
-      "producer_seat_eu": "cuál de sus empresas es el productor de los envases en Alemania y si está establecida en la UE. Para un productor establecido en otro Estado miembro de la UE, la obligación queda suspendida hasta el 1 de enero de 2032 si comercializa en Alemania menos de una tonelada de envases por año natural"
+      "producer_seat_eu": "cuál de sus empresas es el productor de los envases en Alemania y si está establecida en la UE. Para un productor establecido en otro Estado miembro de la UE, la obligación queda suspendida hasta el 1 de enero de 2032 si comercializa en Alemania menos de una tonelada de envases por año natural",
+      "eudr_commodity": "si sus productos contienen o están fabricados con ganado bovino, cacao, café, palma aceitera, caucho, soja o madera, según los códigos aduaneros del anexo I del reglamento",
+      "eudr_operator_role": "si usted introduce estos productos en el mercado de la UE o los exporta, o solo los comercializa más adelante en la cadena de suministro. Las obligaciones dependen de la función",
+      "eudr_company_size": "si su empresa se considera microempresa o pequeña empresa. Para ellas, las obligaciones se aplican desde el 30 de junio de 2027 en lugar del 30 de diciembre de 2026",
+      "einvoice_prior_turnover_de": "si su volumen de negocios total del año natural anterior superó los 800.000 €. Por encima de esa cifra, la factura electrónica a otras empresas en Alemania es obligatoria desde el 1 de enero de 2027; en otro caso, desde el 1 de enero de 2028. Recibir facturas electrónicas es obligatorio desde el 1 de enero de 2025",
+      "cpsc_certificate_required": "si sus productos necesitan un certificado según las normas de seguridad de productos de EE. UU., como un General Certificate of Conformity o un Children's Product Certificate",
+      "us_entry_type": "cómo entran sus mercancías en EE. UU. La presentación electrónica del certificado se aplica a la mayoría de las importaciones desde el 8 de julio de 2026 y a las mercancías procedentes de una zona franca desde el 8 de enero de 2027. Otros tipos de entrada pueden tener fechas posteriores"
     },
     "factPlanned": {
       "eu_market": "usted planea vender en la UE"

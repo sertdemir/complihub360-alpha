@@ -628,7 +628,13 @@
       "us_state_programs": "Which US states do you sell packaged goods into? Whether a packaging program applies to your business depends on the state, the packaging, your role and possible exceptions",
       "consumer_use": "whether the products are intended for consumers or likely to be used by them",
       "packaging_volume_de": "how much packaging you make available in Germany per calendar year. Producers established in another EU member state that stay below one tonne do not have to appoint an authorized representative until 1 January 2032; at exactly 1,000 kg or more, this does not apply",
-      "producer_seat_eu": "which of your companies is the producer for packaging in Germany, and whether it is established in the EU. For a producer established in another EU member state, the obligation is suspended until 1 January 2032 if it makes less than one tonne of packaging available in Germany per calendar year"
+      "producer_seat_eu": "which of your companies is the producer for packaging in Germany, and whether it is established in the EU. For a producer established in another EU member state, the obligation is suspended until 1 January 2032 if it makes less than one tonne of packaging available in Germany per calendar year",
+      "eudr_commodity": "whether your products contain or are made from cattle, cocoa, coffee, oil palm, rubber, soya or wood as listed by customs code in Annex I of the regulation",
+      "eudr_operator_role": "whether you place these products on the EU market or export them yourself, or only make them available further down the supply chain. The duties differ by role",
+      "eudr_company_size": "whether your business counts as a micro or small enterprise. For these, the obligations apply from 30 June 2027 instead of 30 December 2026",
+      "einvoice_prior_turnover_de": "whether your total turnover in the previous calendar year was above €800,000. Above it, e-invoices to other businesses in Germany are required from 1 January 2027; otherwise from 1 January 2028. Receiving e-invoices has been required since 1 January 2025",
+      "cpsc_certificate_required": "whether your products need a certificate under US product safety rules, such as a General Certificate of Conformity or a Children's Product Certificate",
+      "us_entry_type": "how your goods enter the US. Electronic filing of the certificate applies to most import entries since 8 July 2026 and to goods from a foreign-trade zone from 8 January 2027. Other entry types may follow later dates"
     },
     "factPlanned": {
       "eu_market": "you plan to sell into the EU"

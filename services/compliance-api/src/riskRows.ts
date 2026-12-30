@@ -19,6 +19,9 @@ export interface RiskRowScope {
     country: unknown;
     /** Die gewaehlten Bereiche, schon als Engine-Domaenen. */
     focusDomains: ComplianceDomain[];
+    /** Pflichten im Entwurf mit auswerten: nur die Testansicht eines
+     *  Testkontos (siehe `previewRules` in index.ts). */
+    includeDrafts?: boolean;
 }
 
 export interface RiskRowPlan {
@@ -58,6 +61,7 @@ export function riskRows(plan: RiskRowPlan, scope: RiskRowScope): EnrichedSubdom
         // Ob eine Pflicht gilt, sagen die Antworten, nicht der Klick auf den
         // Bereich (Wizard-Audit F1).
         facts: factsFromAnswers(s),
+        includeDrafts: scope.includeDrafts === true,
         // Eine Zeile je Rechtsgrundlage und Phase (CW-F04): jede Zeile traegt
         // die Quelle, die Frist und die Fakten IHRER Laender.
         perCountry: {

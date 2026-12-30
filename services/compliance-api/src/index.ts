@@ -3742,7 +3742,7 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                 try {
                     // No known market at all → no laws rather than a silent DE
                     // fallback (foreign users must not see German statutes).
-                    engineResults = riskRows(plan, { structured: requestData.structured_answers, country: requestData.country, focusDomains });
+                    engineResults = riskRows(plan, { structured: requestData.structured_answers, country: requestData.country, focusDomains, includeDrafts: previewRules });
                 } catch (engineErr) {
                     engineFailed = true;
                     // Unbekannte Laender sind oben schon herausgefiltert — wer
@@ -4259,6 +4259,9 @@ const server = createServer(async (req: IncomingMessage, res: ServerResponse) =>
                         // Zeile behauptet keine Pflicht.
                         source_links: r.sourceLinks ?? null,
                         hint: r.hint ?? null,
+                        // Entwurf (nur Testansicht eines Testkontos): fachlich
+                        // noch nicht freigegeben.
+                        draft: r.draft ?? false,
                         penalty: r.penalty ?? null,
                         // Der Schluessel, unter dem die UI `penalty` in der
                         // Sprache des Lesers zeigt (compliance.penaltyText.*).

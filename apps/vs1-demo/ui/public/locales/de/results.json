@@ -591,7 +591,13 @@
       "us_state_programs": "In welche US-Bundesstaaten verkaufen Sie verpackte Waren? Ob ein Verpackungsprogramm für Ihr Unternehmen gilt, hängt vom jeweiligen Bundesstaat, der Verpackung, Ihrer Rolle und möglichen Ausnahmen ab",
       "consumer_use": "ob die Produkte für Verbraucher bestimmt sind oder voraussichtlich von ihnen genutzt werden",
       "packaging_volume_de": "wie viel Verpackung Sie in Deutschland je Kalenderjahr bereitstellen. Hersteller mit Sitz in einem anderen EU-Mitgliedstaat, die unter einer Tonne bleiben, müssen bis zum 1. Januar 2032 keinen Bevollmächtigten benennen; ab genau 1.000 kg greift die Ausnahme nicht",
-      "producer_seat_eu": "welches Ihrer Unternehmen Hersteller für die Verpackungen in Deutschland ist und ob es seinen Sitz in der EU hat. Für einen Hersteller mit Sitz in einem anderen EU-Mitgliedstaat ist die Pflicht bis zum 1. Januar 2032 ausgesetzt, wenn er in Deutschland je Kalenderjahr weniger als eine Tonne Verpackungen bereitstellt"
+      "producer_seat_eu": "welches Ihrer Unternehmen Hersteller für die Verpackungen in Deutschland ist und ob es seinen Sitz in der EU hat. Für einen Hersteller mit Sitz in einem anderen EU-Mitgliedstaat ist die Pflicht bis zum 1. Januar 2032 ausgesetzt, wenn er in Deutschland je Kalenderjahr weniger als eine Tonne Verpackungen bereitstellt",
+      "eudr_commodity": "ob Ihre Produkte Rinder, Kakao, Kaffee, Ölpalme, Kautschuk, Soja oder Holz enthalten oder daraus hergestellt sind, wie sie Anhang I der Verordnung nach Zolltarifnummer aufführt",
+      "eudr_operator_role": "ob Sie diese Produkte selbst auf dem EU-Markt in Verkehr bringen oder ausführen oder sie nur weiter unten in der Lieferkette bereitstellen. Die Pflichten unterscheiden sich je nach Rolle",
+      "eudr_company_size": "ob Ihr Unternehmen als Kleinst- oder Kleinunternehmen gilt. Für diese gelten die Pflichten ab 30. Juni 2027 statt ab 30. Dezember 2026",
+      "einvoice_prior_turnover_de": "ob Ihr Gesamtumsatz im vorangegangenen Kalenderjahr über 800.000 € lag. Darüber sind E-Rechnungen an andere Unternehmen in Deutschland ab 1. Januar 2027 Pflicht, sonst ab 1. Januar 2028. Der Empfang von E-Rechnungen ist seit 1. Januar 2025 Pflicht",
+      "cpsc_certificate_required": "ob Ihre Produkte nach US-Produktsicherheitsrecht ein Zertifikat brauchen, etwa ein General Certificate of Conformity oder ein Children's Product Certificate",
+      "us_entry_type": "wie Ihre Waren in die USA eingeführt werden. Die elektronische Übermittlung des Zertifikats gilt seit 8. Juli 2026 für die meisten Einfuhren und ab 8. Januar 2027 für Waren aus einer Freihandelszone. Für andere Einfuhrarten können spätere Termine gelten"
     },
     "factPlanned": {
       "eu_market": "Sie planen, in die EU zu verkaufen"

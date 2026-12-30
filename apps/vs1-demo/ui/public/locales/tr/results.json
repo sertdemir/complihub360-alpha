@@ -591,7 +591,13 @@
       "us_state_programs": "Ambalajlı ürünleri hangi ABD eyaletlerine satıyorsunuz? Bir ambalaj programının işletmeniz için geçerli olup olmadığı ilgili eyalete, ambalaja, rolünüze ve olası istisnalara bağlıdır",
       "consumer_use": "ürünlerin tüketicilere yönelik olup olmadığı veya tüketiciler tarafından kullanılmasının muhtemel olup olmadığı",
       "packaging_volume_de": "Almanya'da bir takvim yılında ne kadar ambalajı piyasaya sunduğunuz. Başka bir AB üye devletinde yerleşik olup bir tonun altında kalan üreticiler 1 Ocak 2032'ye kadar yetkili temsilci atamak zorunda değildir; tam 1.000 kg ve üzerinde istisna uygulanmaz",
-      "producer_seat_eu": "şirketlerinizden hangisinin Almanya'daki ambalajlar için üretici olduğu ve AB'de yerleşik olup olmadığı. Başka bir AB üye devletinde yerleşik bir üretici için, Almanya'da bir takvim yılında bir tondan az ambalajı piyasaya sunuyorsa yükümlülük 1 Ocak 2032'ye kadar askıya alınmıştır"
+      "producer_seat_eu": "şirketlerinizden hangisinin Almanya'daki ambalajlar için üretici olduğu ve AB'de yerleşik olup olmadığı. Başka bir AB üye devletinde yerleşik bir üretici için, Almanya'da bir takvim yılında bir tondan az ambalajı piyasaya sunuyorsa yükümlülük 1 Ocak 2032'ye kadar askıya alınmıştır",
+      "eudr_commodity": "ürünlerinizin, yönetmeliğin Ek I'inde gümrük koduyla listelenen sığır, kakao, kahve, palmiye yağı, kauçuk, soya veya ahşap içerip içermediği ya da bunlardan üretilip üretilmediği",
+      "eudr_operator_role": "bu ürünleri AB pazarına kendiniz mi sürdüğünüz veya ihraç ettiğiniz, yoksa yalnızca tedarik zincirinin ilerisinde mi piyasada bulundurduğunuz. Yükümlülükler role göre değişir",
+      "eudr_company_size": "işletmenizin mikro veya küçük işletme sayılıp sayılmadığı. Bu işletmeler için yükümlülükler 30 Aralık 2026 yerine 30 Haziran 2027'den itibaren geçerlidir",
+      "einvoice_prior_turnover_de": "önceki takvim yılındaki toplam cironuzun 800.000 €'yu aşıp aşmadığı. Aşıyorsa Almanya'daki diğer işletmelere e-fatura 1 Ocak 2027'den itibaren zorunludur, aksi halde 1 Ocak 2028'den itibaren. E-fatura alma zorunluluğu 1 Ocak 2025'ten beri geçerlidir",
+      "cpsc_certificate_required": "ürünlerinizin ABD ürün güvenliği kurallarına göre General Certificate of Conformity veya Children's Product Certificate gibi bir sertifikaya ihtiyaç duyup duymadığı",
+      "us_entry_type": "mallarınızın ABD'ye nasıl girdiği. Sertifikanın elektronik olarak bildirilmesi 8 Temmuz 2026'dan beri çoğu ithalat girişi için, 8 Ocak 2027'den itibaren de serbest bölgeden gelen mallar için geçerlidir. Diğer giriş türleri için daha sonraki tarihler geçerli olabilir"
     },
     "factPlanned": {
       "eu_market": "AB’ye satış yapmayı planlıyorsunuz"

@@ -2,7 +2,8 @@ import { ComplianceDomain, DomainTemplateLibrary, ObligationSeverity, severityFr
 import { CountryCode, CountryRiskProfile, getCountryRiskProfile } from './country-profile.js';
 import { calculateBusinessModifier, IndustryType, BusinessModel } from './business-modifier.js';
 import { resolveEnrichment, resolveEnrichmentKey, ObligationEnrichmentMap, type ObligationEnrichment, type PenaltyCeiling } from './obligation-enrichment.js';
-import { evaluateEvidence, EVIDENCE_RULES, EU27, type Evidence, type Facts, type RowContext } from './evidence.js';
+import { evaluateEvidence, ruleOf, EU27, type Evidence, type Facts, type RowContext } from './evidence.js';
+import { DraftTemplateLibrary, DraftEnrichmentMap, DRAFT_OBLIGATION_IDS } from './draft-obligations.js';
 
 export interface GeneratorContext {
     countries: CountryCode[];
@@ -29,6 +30,9 @@ export interface GeneratorContext {
          *  am Sitz haengen, und ihre Zeilen tragen `basis: 'establishment'`. */
         seat?: string[];
     };
+    /** Pflichten im Entwurf (draft-obligations.ts) mit auswerten. Nur fuer
+     *  die Testansicht eines Testkontos; nur mit `perCountry`. */
+    includeDrafts?: boolean;
 }
 
 /** Wo die Pflicht in einem Land anders heisst als die Vorlage. Die Vorlage
@@ -58,6 +62,9 @@ const MARKET_LABELS: Record<string, Partial<Record<CountryCode, { label: string;
 
 export interface EnrichedSubdomain {
     id: string;
+    /** Die Zeile stammt aus einem Entwurf (draft-obligations.ts) und ist
+     *  fachlich noch nicht freigegeben. */
+    draft?: true;
     label: string;
     description: string;
     domain: ComplianceDomain;
@@ -201,8 +208,9 @@ export function generateRelevantSubdomains(context: GeneratorContext): EnrichedS
     const results: EnrichedSubdomain[] = [];
 
     for (const domain of selected) {
-        const templates = DomainTemplateLibrary[domain];
-        if (!templates) continue;
+        const drafts = context.includeDrafts && context.perCountry ? DraftTemplateLibrary[domain] ?? [] : [];
+        const templates = [...(DomainTemplateLibrary[domain] ?? []), ...drafts];
+        if (!templates.length) continue;
 
         for (const template of templates) {
             // Filter by business model if one is specified — but never filter
@@ -211,7 +219,8 @@ export function generateRelevantSubdomains(context: GeneratorContext): EnrichedS
                 continue;
             }
             if (context.perCountry) {
-                results.push(...rowsPerSource(template, domain, focus.has(domain), context.countries, context.perCountry));
+                const rows = rowsPerSource(template, domain, focus.has(domain), context.countries, context.perCountry);
+                results.push(...(DRAFT_OBLIGATION_IDS.has(template.id) ? rows.map((r) => ({ ...r, draft: true as const })) : rows));
                 continue;
             }
             if (explicitlyExcluded(template.id, context.facts)) continue;
@@ -269,12 +278,12 @@ function shownPenalty(entry: ObligationEnrichment | null | undefined, key: strin
 
 /** Vorlagen, deren Name ein EU-Regime ist. Fuer ein Nicht-EU-Land ohne
  *  eigenen Eintrag entsteht daraus keine Zeile. */
-const EU_REGIME_TEMPLATES = new Set(['env-weee-registration', 'env-reach-substances', 'log-eori', 'monitor-trader-traceability']);
+const EU_REGIME_TEMPLATES = new Set(['env-weee-registration', 'env-reach-substances', 'log-eori', 'monitor-trader-traceability', 'env-eudr-due-diligence']);
 
 /** Vorlagen, die ein Schritt EINES nationalen Regimes sind (deutsche
  *  Verpackungs-EPR). Eine Zeile entsteht nur fuer ein Land mit eigenem
  *  Eintrag — nie als Platzhalter fuer andere Laender. */
-const NATIONAL_TEMPLATES = new Set(['prod-epr-system-participation', 'prod-epr-volume-reporting', 'prod-epr-authorized-representative']);
+const NATIONAL_TEMPLATES = new Set(['prod-epr-system-participation', 'prod-epr-volume-reporting', 'prod-epr-authorized-representative', 'tax-einvoice-de', 'prod-cpsc-efiling']);
 /** Entfaellt, wenn das Unternehmen im Land niedergelassen ist: der
  *  Bevollmaechtigte ist fuer Hersteller ohne Niederlassung dort. */
 const WITHOUT_ESTABLISHMENT_ONLY = new Set(['prod-epr-authorized-representative']);
@@ -324,7 +333,7 @@ function explicitlyExcluded(templateId: string, facts: Facts | undefined): boole
     const fact = DROPPED_ON_EXPLICIT_NO[templateId];
     if (fact && facts[fact] === false) return true;
     if (facts.physical_goods === false && NO_GOODS_NO_ROW.has(templateId)) return true;
-    const requires = EVIDENCE_RULES[templateId]?.requires ?? [];
+    const requires = ruleOf(templateId)?.requires ?? [];
     return requires.some((r) => (r === 'physical_goods' || r === 'marketplace_operator') && facts[r] === false);
 }
 
@@ -381,7 +390,7 @@ function rowsPerSource(
     per: NonNullable<GeneratorContext['perCountry']>,
 ): EnrichedSubdomain[] {
     if (fillerRowDropped(template.id, per.row) || capRowDropped(template.id, per.row)) return [];
-    const entries = ObligationEnrichmentMap[template.id] ?? {};
+    const entries = ObligationEnrichmentMap[template.id] ?? DraftEnrichmentMap[template.id] ?? {};
     const fallback = entries.default;
     const fallbackScope = fallback ? fallback.scope ?? 'eu' : undefined;
     type Group = { key: CountryCode | 'default' | null; entry: ObligationEnrichment | null; phase: 'current' | 'planned'; countries: CountryCode[]; bySeat: boolean; formation: boolean };
@@ -394,11 +403,11 @@ function rowsPerSource(
         // Ein reines Sitzland ist kein Absatzmarkt: dort zaehlen nur die
         // Pruefungen, die am Sitz haengen (Koerperschaftsteuer, Registrierung).
         const bySeat = seat.has(c);
-        if (bySeat && !EVIDENCE_RULES[template.id]?.requires.includes('established_in_market')) continue;
+        if (bySeat && !ruleOf(template.id)?.requires.includes('established_in_market')) continue;
         // Eine Vorlage, deren Regel selbst "verkauft in die EU" verlangt, IST
         // die EU-Pflicht (PPWR, Intrastat). Fuer ein Nicht-EU-Land ohne eigenen
         // Eintrag gibt es dazu nichts zu sagen — keine Zeile, statt "PPWR · US".
-        if (!own && !inEu && EVIDENCE_RULES[template.id]?.requires.includes('eu_market')) continue;
+        if (!own && !inEu && ruleOf(template.id)?.requires.includes('eu_market')) continue;
         // Dasselbe gilt fuer Vorlagen, die ein EU-Regime beim Namen nennen
         // (Beta-QA 29.11.2026: "US WEEE", "US REACH", "US EORI"). Ohne eigenen
         // Landeseintrag waere die Zeile eine Spiegelregel, die es so nicht gibt.

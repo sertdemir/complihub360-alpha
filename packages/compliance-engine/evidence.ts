@@ -87,7 +87,17 @@ export type DecidingQuestion =
   /** VO (EU) 2026/2859: Jahresmenge Verpackungen in Deutschland, bzw. bei
    *  Sitzen in und ausserhalb der EU, welches Unternehmen Hersteller ist. */
   | 'packaging_volume_de'
-  | 'producer_seat_eu';
+  | 'producer_seat_eu'
+  /** Entwuerfe (draft-obligations.ts, 30.12.2026). EUDR: Rohstoff nach
+   *  Anhang I, Rolle in der Lieferkette, Unternehmensgroesse. */
+  | 'eudr_commodity'
+  | 'eudr_operator_role'
+  | 'eudr_company_size'
+  /** E-Rechnung DE: Gesamtumsatz des Vorjahres ueber 800.000 EUR? */
+  | 'einvoice_prior_turnover_de'
+  /** CPSC: braucht das Produkt ein Zertifikat, und wie kommt die Ware ins Land? */
+  | 'cpsc_certificate_required'
+  | 'us_entry_type';
 
 /** Bekannt wahr (true), bekannt falsch (false), unbekannt (fehlt). */
 export type Facts = Partial<Record<Fact, boolean>>;
@@ -138,7 +148,7 @@ export type EprSupport =
   // Geplante Gruendung in diesem Land (Angabe des Nutzers).
   | 'planned_formation';
 
-interface Rule {
+export interface Rule {
   /** Alle muessen bekannt und wahr sein, damit die Pflicht bestaetigt ist. */
   requires: Fact[];
   /** Ein Teil der Fakten macht die Pflicht nicht "likely": bis alle wahr
@@ -155,6 +165,10 @@ interface Rule {
    *  fuer jede Zeile der Vorlage. Solange der Wizard die Punkte nicht fragt,
    *  ist eine solche Zeile nie "confirmed". */
   specifics?: { countries?: string[]; decides: DecidingQuestion[] };
+  /** Solange ein Punkt aus `specifics` offen ist, bleibt die Zeile "open"
+   *  statt "likely" (Entwuerfe vom 30.12.2026: Der Wizard fragt diese Punkte
+   *  nicht, und ohne sie laesst sich nichts Wahrscheinliches sagen). */
+  openUntilAnswered?: true;
 }
 
 // Je Vorlage aus DomainTemplateLibrary. Eine Vorlage ohne Eintrag ist "open".
@@ -212,6 +226,26 @@ export const EVIDENCE_RULES: Record<string, Rule> = {
   'legal-consumer-terms': { requires: ['online_sales', 'consumer_sales'] },
   'legal-commercial-contracts': { requires: ['business_sales'], question: 'contract_scope' },
 };
+
+/** Regeln der Entwuerfe (draft-obligations.ts). Getrennt von EVIDENCE_RULES,
+ *  damit Tabellen und Waechter ueber die freigegebenen Vorlagen sie nicht
+ *  mitzaehlen. Jede nennt in `specifics` die Punkte, die der Wizard nicht
+ *  fragt: Die Zeile wird so nie "confirmed". */
+export const DRAFT_EVIDENCE_RULES: Record<string, Rule> = {
+  // Ware mit EU-Bezug allein traegt die Pflicht nicht: Sie haengt an den
+  // Rohstoffen nach Anhang I und an der Rolle (Marktteilnehmer oder Haendler).
+  'env-eudr-due-diligence': { requires: ['physical_goods', 'eu_market'], specifics: { decides: ['eudr_commodity', 'eudr_operator_role', 'eudr_company_size'] }, openUntilAnswered: true },
+  // Eine deutsche USt-Registrierung allein genuegt nicht: Die Pflicht trifft
+  // im Inland ansaessige Unternehmer, die an andere Unternehmer leisten.
+  'tax-einvoice-de': { requires: ['business_sales', 'established_in_market'], allRequired: true, specifics: { decides: ['einvoice_prior_turnover_de'] }, openUntilAnswered: true },
+  // Haengt an der Verbrauchernutzung und am Zertifikat, nicht am Kaeufer.
+  'prod-cpsc-efiling': { requires: ['physical_goods', 'consumer_sales'], consumerUse: true, specifics: { decides: ['cpsc_certificate_required', 'us_entry_type'] }, openUntilAnswered: true },
+};
+
+/** Die Regel einer Vorlage, freigegeben oder im Entwurf. */
+export function ruleOf(templateId: string): Rule | undefined {
+  return EVIDENCE_RULES[templateId] ?? DRAFT_EVIDENCE_RULES[templateId];
+}
 
 /** Fakten, die nur den Geltungsbereich abgrenzen und allein nichts belegen. */
 const SCOPE_FACTS = new Set<Fact>(['eu_market']);
@@ -272,7 +306,7 @@ export function followsFromAnswers(row: { id: string; evidence: Pick<Evidence, '
 }
 
 export function evaluateEvidence(templateId: string, given_: Facts, row: RowContext = {}): Evidence {
-  const rule = EVIDENCE_RULES[templateId];
+  const rule = ruleOf(templateId);
   if (!rule) return { state: 'open', supports: [], decides: [] };
   // Ein Ja zur Verbrauchernutzung traegt die Zeile wie "verkauft an
   // Verbraucher"; ein Nein oder "nicht sicher" wird unten eigens behandelt.
@@ -426,6 +460,7 @@ export function evaluateEvidence(templateId: string, given_: Facts, row: RowCont
   // Wo die Vorgabe es verlangt, traegt ein einzelner Fakt die Zeile nicht:
   // sie bleibt offen, bis alle Fakten der Regel bekannt und wahr sind.
   if (rule.allRequired && missing.length > 0) return withAsk({ state: 'open', supports, decides }, false);
+  if (rule.openUntilAnswered && questions.length > 0) return withAsk({ state: 'open', supports, decides }, false);
   if (missing.length === 0 && (!rule.question || (!!sp && questions.length === 0))) return withAsk({ state: 'confirmed', supports, decides: [] });
   return withAsk({ state: 'likely', supports, decides });
 }
