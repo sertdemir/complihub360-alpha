@@ -123,7 +123,7 @@ Define semantic tokens (`color.action.primary.*`, `color.brand.partnerBadge.*`) 
 - `space.*` — spacing is constant (8px base + 4px micro stays the same in light and dark)
 - `radius.*` — corner radii are constant
 - `font.size.*`, `font.weight.*` — typography is constant
-- `font.family.*` — typography is constant (Plex Serif / Sans across all themes)
+- `font.family.*` — typography is constant (Young Serif / Inclusive Sans / Inter across all themes)
 
 If you find yourself wanting to vary spacing or radius per theme, you're probably doing density (separate concern), not theming.
 

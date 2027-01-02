@@ -133,6 +133,8 @@ Consider density modes: a "compact" mode could halve some semantic spacing token
 
 ## Typography scale
 
+> **Stand 2026-12-23:** Die Familien unten sind der v1-Stand. Ausgeliefert und in Figma gebunden sind seit 29.11.2026 **Young Serif** (`font-family/title`), **Inclusive Sans** (`font-family/copy`), **Inter** (`font-family/ui`) und **IBM Plex Mono** (`font-family/mono`); die Textstile heißen `display/*`, `heading/*`, `body/*`, `label/*`, `caption/*`, `ui/*`, `metric/*`. Maßgeblich ist die Figma-Datei, siehe `assets/c360-context.md`.
+
 Per the v1 Typography Strategy: **IBM Plex Serif** for brand/headlines, **IBM Plex Sans** for UI/copy. Modular scale **1.25**.
 
 **Font families:**

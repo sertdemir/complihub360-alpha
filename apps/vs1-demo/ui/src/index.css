@@ -241,7 +241,11 @@
     --color-border-subtle: var(--neutral-100);   /* #f4f4f5 */
     --color-border-strong: var(--neutral-300);
     --color-border-strong-a11y: var(--neutral-500); /* AA, UI-bearing/selected */
-    --color-border-input: var(--neutral-400);    /* AA, mandatory for inputs */
+    /* neutral-500 (#6b7280) statt neutral-400 (#9ca3af), Entscheidung 23.12.2026:
+       #9ca3af misst 2,54:1 auf Weiss und verfehlt die 3:1 fuer Bedienelemente
+       (WCAG 1.4.11). #6b7280 haelt 4,83:1. Gleicher Wert wie Figma
+       color/border/input. */
+    --color-border-input: var(--neutral-500);
     --color-border-brand: var(--petrol-500);
     --color-border-accent: var(--gold-500);
     /* Fokus-Ring seit 2026-11-28 in Tinte (vorher petrol-500), passend zum
@@ -511,6 +515,9 @@
     --color-text-error: 248 113 113;             /* #F87171 */
     --color-text-info: 94 171 247;               /* #5EABF7, blue/300 seit 06.12.2026: 400 lag auf der Karte bei 4,42:1 */
     --color-border-default: 55 65 81;
+    /* Dark bleibt auf neutral-400: 5,7:1 auf der Karte #1f2937. Der Light-Wert
+       neutral-500 fiele hier auf 2,98:1. */
+    --color-border-input: var(--neutral-400);
     --color-border-subtle: 42 51 64;
     /* Dunkel: Pergament statt Teal — Tinte waere auf Slate unsichtbar (1,02:1);
        Pergament haelt 11,54:1. */

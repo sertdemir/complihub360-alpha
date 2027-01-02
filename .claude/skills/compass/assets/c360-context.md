@@ -36,9 +36,12 @@ This file is the foundational context for the Compass design system. Read it fir
 - **Tinted surfaces**: the "Gradient" `linear-gradient(165deg, #EAF3F1 0%, #DDECE8 55%, #E9E4D3 100%)` (CLAUDE.md) — the v1 Surface Muted `#BFD6D5` was never shipped.
 - **Status semantics (separate from brand)**: success `#3C8C7A`, warning `#C59E38`, error `#B55353`. These have their own scales — they are **not** the accent gold.
 
-**Typography character (from the v1 Typography Strategy):**
-- **IBM Plex Serif** — brand/headlines: conveys authority, expertise, institutional trust. Used for Display, H1, H2, H3.
-- **IBM Plex Sans** — UI/copy/data: ensures readability and technical precision. Used for body, UI, captions, table content.
+**Typography character (Entscheidung 29.11.2026, Konzept 7; Mono 06.12.2026 — replaces the v1 Plex pairing):**
+- **Young Serif** (`font-family/title`) — titles: Display and `heading/h1`, from 32 px. Regular only.
+- **Inclusive Sans** (`font-family/copy`) — copy and sub-headings: `body/*`, `heading/h2`–`h6` (SemiBold).
+- **Inter** (`font-family/ui`) — UI: labels, captions, navigation, form labels, and all figures (`metric/*`, tabular).
+- **IBM Plex Mono** (`font-family/mono`) — small technical labels.
+- IBM Plex Serif and IBM Plex Sans are no longer part of Compass. Older references in this skill that name them describe the v1 specification.
 - Modular scale **1.25** (suited to data-dense enterprise UIs)
 - **Tabular numbers** mandatory for compliance data (VAT thresholds, fees, jurisdiction codes) — vertical alignment in tables is a usability requirement, not a stylistic one
 - Generous line-height for German body copy (`relaxed` ≈ 1.6)

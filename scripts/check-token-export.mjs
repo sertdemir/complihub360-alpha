@@ -106,6 +106,25 @@ const drift = [];   // beidseitig vorhanden, Werte verschieden
 const undeclared = []; // nur im Export, nicht in der Liste
 let checked = 0;
 
+// Wo der Code einen anderen Namen fuehrt als Figma. Die Knopf- und
+// Auswahlfarben heissen in Figma `color/action/*` und `color/selected/*`, in
+// index.css haengen sie an der Rolle (`--color-bg-action`, `--color-on-selected`).
+// Ohne diese Tabelle standen die 17 Token gar nicht im Export (bis 2026-12-23).
+const CSS_NAME = {
+  'color/action/primary': '--color-bg-action',
+  'color/action/primary-hover': '--color-bg-action-hover',
+  'color/action/primary-active': '--color-bg-action-active',
+  'color/action/on-primary': '--color-text-on-action',
+  'color/action/inverse': '--color-bg-action-inverse',
+  'color/action/inverse-hover': '--color-bg-action-inverse-hover',
+  'color/action/inverse-active': '--color-bg-action-inverse-active',
+  'color/action/on-inverse': '--color-text-on-action-inverse',
+  'color/action/inverse-outline-hover': '--color-bg-action-inverse-outline-hover',
+  'color/action/on-inverse-outline': '--color-text-on-action-inverse-outline',
+  'color/selected/default': '--color-selected',
+  'color/selected/on': '--color-on-selected',
+};
+
 // ── 1. Semantische Farben ────────────────────────────────────────────────────
 // tokens.json `color.color.<gruppe>.<rest>` <-> css `--color-<gruppe>-<rest>`.
 // Die Gruppe ist nicht aus dem Namen ableitbar (`bg-brand-light` koennte
@@ -113,7 +132,7 @@ let checked = 0;
 for (const [group, entries] of Object.entries(doc.color.color)) {
   for (const [name, modes] of Object.entries(entries)) {
     const key = `color/${group}/${name}`;
-    const cssVar = `--color-${group}-${name}`;
+    const cssVar = CSS_NAME[key] ?? `--color-${group}-${name}`;
     const want = { light: light(cssVar), dark: dark(cssVar) };
     if (want.light === null) {
       if (codeGap.has(key)) seenGap.add(key);
@@ -136,12 +155,38 @@ for (const [group, entries] of Object.entries(doc.color.color)) {
   }
 }
 
+// ── 1b. Risk-Ampel ───────────────────────────────────────────────────────────
+// tokens.json `color.risk.<name>` <-> css `--color-risk-<name>`. Stand bis
+// 2026-12-23 ausserhalb der Pruefung und fuehrte deshalb noch die Petrol-Skala,
+// waehrend index.css und Figma laengst die Ampel auslieferten.
+for (const [name, modes] of Object.entries(doc.color.risk)) {
+  const key = `risk/${name}`;
+  const cssVar = `--color-risk-${name}`;
+  const want = { light: light(cssVar), dark: dark(cssVar) };
+  if (want.light === null) {
+    if (codeGap.has(key)) seenGap.add(key);
+    else undeclared.push(`${key}  (${cssVar} steht nicht in index.css)`);
+    continue;
+  }
+  if (codeGap.has(key)) {
+    seenGap.add(key);
+    drift.push({ key, mode: 'liste', have: 'in $meta.codeGap gefuehrt', want: 'inzwischen gebaut — Eintrag streichen' });
+    continue;
+  }
+  if (want.dark === null) want.dark = want.light;
+  checked++;
+  for (const mode of ['light', 'dark']) {
+    if (norm(modes[mode]) !== want[mode]) drift.push({ key, mode, have: modes[mode] ?? '—', want: want[mode] });
+  }
+}
+
 // ── 2. Primitive Skalen ──────────────────────────────────────────────────────
-// Nur die drei, die index.css vollstaendig und verbindlich fuehrt. `brand` und
+// Nur die Skalen, die index.css vollstaendig und verbindlich fuehrt (Petrol,
+// Neutral, Gold, seit 2026-12-23 auch Tinte und Pergament). `brand` und
 // `brand-deep` sind die Messing-Linie der Wortmarke (seit 2026-09-19), keine
 // Stufen der Skala — deshalb stehen sie unter ihrem Namen, nicht unter einer
 // Zahl.
-const PRIMITIVE_MAP = { primary: 'petrol', neutral: 'neutral', accent: 'gold' };
+const PRIMITIVE_MAP = { primary: 'petrol', neutral: 'neutral', accent: 'gold', ink: 'ink', parchment: 'parchment' };
 for (const [group, prefix] of Object.entries(PRIMITIVE_MAP)) {
   for (const [step, value] of Object.entries(doc.primitives[group])) {
     const key = `primitives/${group}/${step}`;
@@ -169,7 +214,8 @@ if (process.argv.includes('--write')) {
   for (const d of drift) {
     if (d.mode === 'liste') continue;
     const parts = d.key.split('/');
-    if (parts[0] === 'color') doc.color.color[parts[1]][parts[2]][d.mode] = d.want;
+    if (parts[0] === 'risk') doc.color.risk[parts[1]][d.mode] = d.want;
+    else if (parts[0] === 'color') doc.color.color[parts[1]][parts[2]][d.mode] = d.want;
     else doc.primitives[parts[1]][parts[2]] = d.want;
   }
   // Wer in der Liste steht und inzwischen gebaut ist, faellt heraus. Bis
