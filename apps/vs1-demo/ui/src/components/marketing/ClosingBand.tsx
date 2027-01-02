@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '../ui/Button';
@@ -13,10 +14,14 @@ import { useInViewOnce } from '../../lib/useInViewOnce';
 // warm light rises behind them: a horizon the reader's next step leads
 // towards. The drawing runs out softly on three sides, so there is no box.
 //
-// The rings open once, when the band scrolls into view. Nothing loops and
-// nothing pulses: a closing band that keeps moving would be urgency by other
-// means, and urgency is not ours to use (DNA: "Dringlichkeit ist keine
-// Verkaufstaktik"). Reduced motion renders the finished picture.
+// The rings open when the band scrolls into view. After that they keep
+// travelling outwards, slowly, like a signal (user request 2027-01-02, which
+// replaces "the rings open once and then stand still"). The pace is the point:
+// one wave takes STEP_SECONDS to reach the place of the next, it never speeds
+// up, and nothing at the buttons moves or pulses — a closing band that
+// pressed the reader would be urgency by other means, and urgency is not ours
+// to use (DNA: "Dringlichkeit ist keine Verkaufstaktik"). Reduced motion
+// renders the finished picture and nothing travels.
 
 export interface ClosingAction {
   label: string;
@@ -36,10 +41,21 @@ interface Props {
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** The rings, innermost first: width in px and strength of the line. */
+/** Seconds a wave takes to travel from one ring's place to the next. */
+export const STEP_SECONDS = 8;
+/** How long the opening takes before the waves start to travel. */
+const INTRO_MS = 3200;
+
+const ringWidth = (place: number) => 300 + place * 290;
+// Strength of the line at a place: nothing at the source, fading outwards,
+// gone at the last place — so a wave appears and leaves without a jump.
+const ringOpacity = (place: number) =>
+  place <= 0 || place >= 7 ? 0 : Math.max(0.05, 0.26 - place * 0.032);
+
+/** The travelling waves: each runs from its place to the next one, forever. */
 export const RINGS = Array.from({ length: 7 }, (_, k) => ({
-  width: 300 + k * 290,
-  opacity: k === 0 ? 0.9 : Math.max(0.05, 0.26 - k * 0.032),
+  from: { width: ringWidth(k), opacity: ringOpacity(k) },
+  to: { width: ringWidth(k + 1), opacity: ringOpacity(k + 1) },
 }));
 
 // The drawing fades out to the left, to the right and downwards.
@@ -50,6 +66,13 @@ export function ClosingBand({ title, lead, primary, secondary, as: Heading = 'h3
   const reduced = useReducedMotion() ?? false;
   const [ref, inView] = useInViewOnce<HTMLDivElement>('-80px');
   const show = reduced || inView;
+  // The waves start to travel once the opening has settled.
+  const [travelling, setTravelling] = useState(false);
+  useEffect(() => {
+    if (reduced || !inView) return;
+    const id = window.setTimeout(() => setTravelling(true), INTRO_MS);
+    return () => window.clearTimeout(id);
+  }, [reduced, inView]);
 
   return (
     <div ref={ref} data-testid="closing-band" className="relative overflow-hidden text-fg">
@@ -64,28 +87,54 @@ export function ClosingBand({ title, lead, primary, secondary, as: Heading = 'h3
           maskComposite: 'intersect',
         }}
       >
-        {RINGS.map((ring, k) => (
-          <motion.span
-            key={ring.width}
-            data-testid="closing-ring"
-            className="absolute bottom-0 left-1/2 block"
-            style={{
-              width: ring.width,
-              height: ring.width * 0.3,
-              marginLeft: -ring.width / 2,
-              marginBottom: -ring.width * 0.15,
-              // 50 %, not rounded-full: a pixel radius would make a pill of it.
-              borderRadius: '50%',
-              borderStyle: 'solid',
-              borderWidth: k === 0 ? 2 : 1.5,
-              borderColor:
-                k === 0 ? 'rgb(var(--color-border-accent))' : 'rgb(var(--color-border-brand))',
-            }}
-            initial={reduced ? false : { scale: 0.25, opacity: 0 }}
-            animate={show ? { scale: 1, opacity: ring.opacity } : { scale: 0.25, opacity: 0 }}
-            transition={{ duration: 2.2 + k * 0.1, ease: EASE, delay: reduced ? 0 : k * 0.12 }}
+        {/* An svg, so the lines keep their weight while the waves grow. */}
+        <svg className="absolute bottom-0 left-1/2 h-px w-px overflow-visible" fill="none">
+          {RINGS.map((ring, k) => {
+            const rx = ring.from.width / 2;
+            const rxTo = ring.to.width / 2;
+            // At rest every wave but the first stands at its place; the first
+            // sits at the source, unseen, and is the next one to set out.
+            return (
+              <motion.ellipse
+                key={ring.from.width}
+                data-testid="closing-ring"
+                cx={0}
+                cy={1}
+                // As a style: a presentation attribute cannot read a custom property.
+                style={{ stroke: 'rgb(var(--color-border-brand))' }}
+                strokeWidth={1.5}
+                initial={
+                  reduced
+                    ? { rx, ry: rx * 0.3, opacity: ring.from.opacity }
+                    : { rx: rx * 0.25, ry: rx * 0.075, opacity: 0 }
+                }
+                animate={
+                  travelling
+                    ? { rx: [rx, rxTo], ry: [rx * 0.3, rxTo * 0.3], opacity: [ring.from.opacity, ring.to.opacity] }
+                    : show
+                      ? { rx, ry: rx * 0.3, opacity: ring.from.opacity }
+                      : { rx: rx * 0.25, ry: rx * 0.075, opacity: 0 }
+                }
+                transition={
+                  travelling
+                    ? { duration: STEP_SECONDS, ease: 'linear', repeat: Infinity }
+                    : { duration: 2.2 + k * 0.1, ease: EASE, delay: reduced ? 0 : k * 0.12 }
+                }
+              />
+            );
+          })}
+          {/* The source: the gold ring stays where it is. */}
+          <motion.ellipse
+            data-testid="closing-source"
+            cx={0}
+            cy={1}
+            style={{ stroke: 'rgb(var(--color-border-accent))' }}
+            strokeWidth={2}
+            initial={reduced ? { rx: 150, ry: 45, opacity: 0.9 } : { rx: 37.5, ry: 11.25, opacity: 0 }}
+            animate={show ? { rx: 150, ry: 45, opacity: 0.9 } : { rx: 37.5, ry: 11.25, opacity: 0 }}
+            transition={{ duration: 2.2, ease: EASE }}
           />
-        ))}
+        </svg>
         <motion.span
           className="absolute bottom-0 left-1/2 block h-[300px] w-[520px]"
           style={{
