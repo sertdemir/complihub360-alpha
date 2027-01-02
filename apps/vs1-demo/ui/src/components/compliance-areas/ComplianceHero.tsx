@@ -94,8 +94,8 @@ export const ComplianceHero = forwardRef<HTMLDivElement, Props>(function Complia
   return (
     // The site header is fixed (81px at lg) — pt-32 / lg:pt-40 clears it, as
     // on /how-it-works. lg:min-h keeps the shared marketing-hero height.
-    <section className="overflow-hidden bg-gradient-stage px-4 pb-20 pt-32 md:px-6 lg:min-h-[38.3125rem] lg:px-10 lg:pb-24 lg:pt-40">
-      <div className="mx-auto flex max-w-container-xl flex-col gap-12 lg:flex-row lg:items-start lg:justify-between lg:gap-[60px]">
+    <section className="flex flex-col justify-center overflow-hidden bg-gradient-stage px-4 pb-20 pt-32 md:px-6 min-h-[100svh] lg:px-10 lg:pb-24 lg:pt-40">
+      <div className="mx-auto flex w-full max-w-container-xl flex-col gap-12 lg:flex-row lg:items-start lg:justify-between lg:gap-[60px]">
         {/* ── Copy ─────────────────────────────────────────────────────── */}
         <div className="min-w-0 max-w-[600px]">
           <motion.div

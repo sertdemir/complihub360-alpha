@@ -51,6 +51,10 @@ test('Abrechnung: der Jahresbetrag steht ganz in seiner Kachel', async ({ page, 
   await blockForeignHosts(page);
   await resetMock(page);
   await demoLogin(context, 'partner');
+  // Die Kachel summiert das laufende Jahr, die Rechnungen des Mocks liegen in
+  // 2026. Ohne feste Uhr zeigt sie ab dem 1.1.2027 „$0.00" und der Test findet
+  // den Betrag nicht mehr (so gesehen in der CI am 2027-01-01).
+  await page.clock.setFixedTime(new Date('2026-12-15T12:00:00Z'));
   await page.goto('/en/provider-dashboard/billing', { waitUntil: 'domcontentloaded' });
   const betrag = page.getByText('$2,318.10').first();
   await expect(betrag).toBeVisible();

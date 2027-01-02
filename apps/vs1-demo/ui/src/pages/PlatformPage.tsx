@@ -76,7 +76,7 @@ export function PlatformPage() {
         {/* ── P1 · Hero auf dem Gradient (Variante A) ──────────────────────
             613px wie site-weit, mit der schwebenden Karte darunter: die drei
             Zahlen, die ein Partner als Erstes wissen will. */}
-        <section className="flex flex-col justify-center bg-gradient-stage pb-24 pt-32 lg:min-h-[38.3125rem] lg:pb-28 lg:pt-40">
+        <section className="flex flex-col justify-center bg-gradient-stage pb-24 pt-32 min-h-[100svh] lg:pb-28 lg:pt-40">
           <Container size="xl">
             <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
               <HeroRise>

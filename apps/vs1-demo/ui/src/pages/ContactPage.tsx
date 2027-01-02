@@ -133,7 +133,7 @@ export function ContactPage() {
         {/* ── K1 · Hero (Variante C) ───────────────────────────────────────
             Weiss, zentriert, und die drei Fakten als eine ruhige Gold-
             Hairline-Zeile. Höhe 613px wie site-weit seit 2026-08-28. */}
-        <section className="flex flex-col justify-center bg-surface pb-20 pt-32 lg:min-h-[38.3125rem] lg:pb-24 lg:pt-40">
+        <section className="flex flex-col justify-center bg-surface pb-20 pt-32 min-h-[100svh] lg:pb-24 lg:pt-40">
           <Container size="xl">
             <div className="mx-auto flex max-w-[760px] flex-col items-center gap-4 text-center">
               <HeroRise>

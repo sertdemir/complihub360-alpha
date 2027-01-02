@@ -89,7 +89,7 @@ export function SolutionsHero({ onPickRole }: { onPickRole: (role: HeroRole) => 
     'flex flex-col rounded-[22px] border border-white/90 bg-surface/95 p-8 shadow-[inset_0_0_0_1px_rgb(var(--color-border-subtle)/1)] dark:border-white/10 sm:p-10';
 
   return (
-    <section className="flex flex-col justify-center overflow-hidden bg-gradient-stage pb-24 pt-32 lg:min-h-[38.3125rem] lg:pb-28 lg:pt-40">
+    <section className="flex flex-col justify-center overflow-hidden bg-gradient-stage pb-24 pt-32 min-h-[100svh] lg:pb-28 lg:pt-40">
       <Container size="xl">
         <div className="flex flex-col gap-12 desktop-s:flex-row desktop-s:items-center desktop-s:justify-between desktop-s:gap-[3.75rem]">
           <div className="min-w-0 desktop-s:max-w-[580px]">

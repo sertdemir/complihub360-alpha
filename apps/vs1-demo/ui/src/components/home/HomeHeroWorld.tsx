@@ -148,7 +148,7 @@ export function HomeHeroWorld() {
   return (
     <section className="bg-surface">
       {/* ── 1 · Hero ── */}
-      <div className="relative isolate overflow-hidden">
+      <div className="relative isolate flex min-h-[100svh] flex-col justify-center overflow-hidden">
         {/* Mobile/tablet: the map as a quiet texture behind the top, no flow. */}
         <img
           src="/img/world-dots.svg"

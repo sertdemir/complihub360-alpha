@@ -336,7 +336,7 @@ export function MarketPage() {
           band (the profile card makes it the tallest hero content): 140px
           top — the canvas's own measure — and the rest below, part of which
           the floating facts card covers. */}
-      <section className="flex flex-col justify-center bg-gradient-stage pb-24 pt-32 lg:min-h-[38.3125rem] lg:pb-[5.625rem] lg:pt-[8.75rem]">
+      <section className="flex flex-col justify-center bg-gradient-stage pb-24 pt-32 min-h-[100svh] lg:pb-[5.625rem] lg:pt-[8.75rem]">
         <Container size="xl">
           <div
             className={`flex flex-col gap-14 desktop-s:flex-row desktop-s:items-start desktop-s:gap-[4.5rem] desktop-m:items-center ${
