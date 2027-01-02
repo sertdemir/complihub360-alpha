@@ -354,6 +354,7 @@
     "groupFit": "Encaja con su solicitud",
     "marketIn": "Con aprobación: {{country}}",
     "marketNotIn": "Sin aprobación: {{country}}",
+    "marketNotAsked": "{{country}}: mercado de venta, no está entre los países que indicó para estos servicios",
     "service": "{{area}}: {{service}}",
     "cellAll": "En todos sus mercados",
     "cellNone": "Sin aprobación registrada en sus mercados",
@@ -546,7 +547,10 @@
       "consumer_trader_contracts": "los consumidores pueden celebrar contratos con comerciantes a través de su plataforma",
       "aml_obliged": "su actividad está sujeta a la normativa contra el blanqueo de capitales",
       "consumer_use_yes": "los productos están destinados a consumidores o es probable que estos los usen",
-      "consumer_use_no": "los productos no están destinados a consumidores y no es probable que estos los usen"
+      "consumer_use_no": "los productos no están destinados a consumidores y no es probable que estos los usen",
+      "epr_rep_non_eu": "su empresa está establecida fuera de la UE. La suspensión del Reglamento (UE) 2026/2859 solo se aplica a productores establecidos en otro Estado miembro de la UE, por lo que no cambia esta obligación",
+      "epr_rep_volume_1t": "comercializa en Alemania una tonelada de envases o más por año natural, por lo que no se aplica la suspensión del Reglamento (UE) 2026/2859",
+      "epr_rep_suspended": "según sus respuestas, su empresa está establecida en otro Estado miembro de la UE y comercializa en Alemania menos de una tonelada de envases por año natural. Con el Reglamento (UE) 2026/2859, la obligación de designar un representante autorizado queda suspendida hasta el 1 de enero de 2032. El registro en LUCID, la participación en un sistema y la declaración de cantidades no se ven afectados"
     },
     "ask": {
       "consumer_sales": "si vende a consumidores",
@@ -585,7 +589,15 @@
       "small_platform_exception": "si a su plataforma se le aplica la excepción para microempresas y pequeñas empresas",
       "aml_obliged": "si su actividad está sujeta a la normativa contra el blanqueo de capitales",
       "us_state_programs": "¿A qué estados de EE. UU. vende usted productos envasados? Que un programa de envases se aplique a su empresa depende del estado, del envase, de su función y de posibles excepciones",
-      "consumer_use": "si los productos están destinados a consumidores o es probable que estos los usen"
+      "consumer_use": "si los productos están destinados a consumidores o es probable que estos los usen",
+      "packaging_volume_de": "cuántos envases comercializa en Alemania por año natural. Los productores establecidos en otro Estado miembro de la UE que no alcanzan una tonelada no tienen que designar un representante autorizado hasta el 1 de enero de 2032; a partir de exactamente 1.000 kg, la excepción no se aplica",
+      "producer_seat_eu": "cuál de sus empresas es el productor de los envases en Alemania y si está establecida en la UE. Para un productor establecido en otro Estado miembro de la UE, la obligación queda suspendida hasta el 1 de enero de 2032 si comercializa en Alemania menos de una tonelada de envases por año natural",
+      "eudr_commodity": "si sus productos contienen o están fabricados con ganado bovino, cacao, café, palma aceitera, caucho, soja o madera, según los códigos aduaneros del anexo I del reglamento",
+      "eudr_operator_role": "si usted introduce estos productos en el mercado de la UE o los exporta, o solo los comercializa más adelante en la cadena de suministro. Las obligaciones dependen de la función",
+      "eudr_company_size": "si su empresa se considera microempresa o pequeña empresa. Para ellas, las obligaciones se aplican desde el 30 de junio de 2027 en lugar del 30 de diciembre de 2026",
+      "einvoice_prior_turnover_de": "si su volumen de negocios total del año natural anterior superó los 800.000 €. Por encima de esa cifra, la factura electrónica a otras empresas en Alemania es obligatoria desde el 1 de enero de 2027; en otro caso, desde el 1 de enero de 2028. Recibir facturas electrónicas es obligatorio desde el 1 de enero de 2025",
+      "cpsc_certificate_required": "si sus productos necesitan un certificado según las normas de seguridad de productos de EE. UU., como un General Certificate of Conformity o un Children's Product Certificate",
+      "us_entry_type": "cómo entran sus mercancías en EE. UU. La presentación electrónica del certificado se aplica a la mayoría de las importaciones desde el 8 de julio de 2026 y a las mercancías procedentes de una zona franca desde el 8 de enero de 2027. Otros tipos de entrada pueden tener fechas posteriores"
     },
     "factPlanned": {
       "eu_market": "usted planea vender en la UE"
@@ -865,6 +877,16 @@
         "opt": {
           "yes": "Sí",
           "no": "No",
+          "not_sure": "No estoy seguro"
+        }
+      },
+      "packaging_volume": {
+        "title": "¿Cuántos envases comercializa en Alemania por año natural?",
+        "help": "Cuente todos los envases que usted comercializa por primera vez en Alemania, incluidos los envases de productos envasados. Lo preguntamos porque los productores establecidos en otro Estado miembro de la UE con menos de una tonelada no tienen que designar un representante autorizado hasta el 1 de enero de 2032.",
+        "short": "Envases al año en Alemania",
+        "opt": {
+          "under_1t": "Menos de una tonelada (menos de 1.000 kg)",
+          "1t_or_more": "Una tonelada o más (1.000 kg o más)",
           "not_sure": "No estoy seguro"
         }
       },

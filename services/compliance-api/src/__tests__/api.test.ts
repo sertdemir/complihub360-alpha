@@ -1607,6 +1607,34 @@ describe('POST /api/v1/search — Testansicht fuer Regelentwuerfe nur im Testkon
         expect(storageChecks(r.body).some((c) => c.draft === true || c.rule_id === 'uk-eori-stock')).toBe(false);
     });
 
+    // Pflichten im Entwurf (EUDR, E-Rechnung DE, CPSC-eFiling, 30.12.2026):
+    // dieselbe Bedingung wie bei den Regelentwuerfen.
+    const draftAsk = {
+        country: 'DE', domains: ['environment', 'tax-vat', 'product-compliance'], preview_rules: true,
+        structured_answers: { country: 'DE', markets: ['DE', 'US'], details: { offering: ['physical'], customers: 'both', channels: ['own-site'], establishment: ['DE'] } },
+    };
+    const DRAFT_IDS = ['env-eudr-due-diligence', 'tax-einvoice-de', 'prod-cpsc-efiling'];
+
+    it('Pflichtentwuerfe: Testkonto mit Testansicht sieht sie, offen und als Entwurf gekennzeichnet', async () => {
+        process.env.RULE_DRAFT_PREVIEW = '1';
+        const r = await search(signJwt({ sub: randomUUID(), app_metadata: { test_account: true } }), draftAsk);
+        expect(r.status).toBe(200);
+        const rows = (r.body.laws as any[]).filter((l) => DRAFT_IDS.includes(l.id));
+        expect(new Set(rows.map((l) => l.id))).toEqual(new Set(DRAFT_IDS));
+        expect(rows.every((l) => l.draft === true && l.state === 'open')).toBe(true);
+    });
+
+    it.each([
+        ['Gast', () => undefined, true],
+        ['normales Konto', () => signJwt({ sub: randomUUID() }), true],
+        ['Testkonto ohne Test-Build', () => signJwt({ sub: randomUUID(), app_metadata: { test_account: true } }), false],
+    ])('Pflichtentwuerfe: %s sieht keinen', async (_name, jwt, build) => {
+        if (build) process.env.RULE_DRAFT_PREVIEW = '1';
+        const r = await search(jwt(), draftAsk);
+        expect(r.status).toBe(200);
+        expect((r.body.laws as any[]).some((l) => DRAFT_IDS.includes(l.id) || l.draft === true)).toBe(false);
+    });
+
     it('Testkonto ohne eingeschaltete Testansicht: keine Entwurfszeile', async () => {
         process.env.RULE_DRAFT_PREVIEW = '1';
         const { preview_rules: _off, ...plain } = ask;

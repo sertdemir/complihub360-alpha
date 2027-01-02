@@ -94,7 +94,7 @@ export const DomainTemplateLibrary: Record<ComplianceDomain, ComplianceSubdomain
         {
             id: 'prod-epr-authorized-representative',
             label: 'Authorized representative for packaging EPR',
-            description: 'Where required, appoint an authorized representative for packaging EPR, for example when selling directly to end users in Germany without an establishment in Germany. The producer registers itself and names the representative in LUCID.',
+            description: 'Where required, appoint an authorized representative for packaging EPR, for example when selling directly to end users in Germany without an establishment in Germany. The producer registers itself and names the representative in LUCID. For producers established in another EU member state that make less than one tonne of packaging available in Germany per calendar year, this obligation is suspended until 1 January 2032 (Regulation (EU) 2026/2859).',
             triggerTags: ['physical_goods', 'packaging'],
             applicableBusinessModels: ['DTC', 'MARKETPLACE_SELLER'],
             riskWeight: 6,

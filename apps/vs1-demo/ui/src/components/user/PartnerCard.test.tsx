@@ -305,6 +305,20 @@ describe('MatchBasis · je Leistung und Markt', () => {
     expect(screen.getByTestId('match-basis').textContent).toContain('matchBasis.marketNotIn');
   });
 
+  it('Absatzmarkt ausserhalb der genannten Laender: neutral, nicht "keine Freigabe" (Nachtest 64007f4b)', () => {
+    // COR04: Jahresabschluss in DE gefragt, Absatzmarkt US.
+    const filing = { kind: 'service' as const, area: 'corporate', card: 'C04', option: 'annual_filings', markets: ['DE'], asked: ['DE'] };
+    const { unmount } = render(<MatchBasis basis={{ ...basis, markets_requested: ['DE', 'US'], markets_covered: ['DE'], items: [filing], unverified: [] }} />);
+    let text = screen.getByTestId('match-basis').textContent!;
+    expect(text).toContain('matchBasis.marketNotAsked');
+    expect(text).not.toContain('matchBasis.marketNotIn');
+    unmount();
+    // Gilt eine Leistung fuer alle Absatzmaerkte, bleibt "keine Freigabe" stehen.
+    render(<MatchBasis basis={{ ...basis, markets_requested: ['DE', 'US'], markets_covered: ['DE'], items: [filing, { kind: 'area' as const, area: 'tax-vat', markets: ['DE'] }], unverified: [] }} />);
+    text = screen.getByTestId('match-basis').textContent!;
+    expect(text).toContain('matchBasis.marketNotIn');
+  });
+
   it('eigene Laender des Bereichs: geprueft wird gegen sie, und sie stehen beim Namen', () => {
     // Anfrage-Markt DE, Registrierung aber fuer FR gefragt: die Freigabe in DE bestaetigt nichts.
     const missing = { kind: 'service' as const, area: 'tax-vat', card: 'T01', option: 'tax_registration', markets: [], area_markets: [], asked: ['FR'] };

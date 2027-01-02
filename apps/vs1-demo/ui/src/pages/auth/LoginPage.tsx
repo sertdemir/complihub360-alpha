@@ -7,6 +7,7 @@ import { Logo } from "../../components/ui/Logo";
 import { useAuthStore } from "../../store/useAuthStore";
 import { SystemFooter } from "../../components/auth/SystemFooter";
 import { getSupabase, isSupabaseConfigured, isDemoLoginEnabled, isGoogleLoginEnabled } from "../../lib/supabase";
+import { hintSigninLocale } from "../../lib/signinLocale";
 import { clearExpired, readExpired, rememberReturnTo } from "../../lib/sessionExpiry";
 import { SUPPORT_EMAIL } from "../../lib/contact";
 import { Banner } from "../../components/ui/Banner";
@@ -261,6 +262,8 @@ export function LoginPage() {
         // muss dort ankommen (AuthCallbackPage liest ihn).
         rememberReturnTo(redirectTarget);
         // Neue Konten bekommen die Sprache gleich mit (Vorlage des Anmeldelinks).
+        // Bestehende Konten: die API setzt die Sprache vorher (Nachtest 64007f4b).
+        await hintSigninLocale(email, lang);
         const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: callbackUrl, data: { locale: lang } } });
         if (error) { setAuthError(readableError(error)); return; }
         setView("magic-sent");

@@ -5,7 +5,7 @@
     "confirmation": {
       "subject": "Confirm your email for CompliHub360",
       "file": "supabase-confirm-signup.html",
-      "subject_template": "{{$l:=print .Data.locale}}{{if eq $l \"de\"}}Adresse für CompliHub360 bestätigen{{else if eq $l \"es\"}}Confirme su correo para CompliHub360{{else if eq $l \"tr\"}}CompliHub360 için e-posta adresinizi onaylayın{{else}}Confirm your email for CompliHub360{{end}}"
+      "subject_template": "{{$l:=print .Data.locale}}{{if eq $l \"de\"}}E-Mail-Adresse bestätigen{{else if eq $l \"es\"}}Confirme su correo para CompliHub360{{else if eq $l \"tr\"}}CompliHub360 için e-posta adresinizi onaylayın{{else}}Confirm your email for CompliHub360{{end}}"
     },
     "magic_link": {
       "subject": "Your CompliHub360 sign-in link",

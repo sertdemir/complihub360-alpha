@@ -327,7 +327,7 @@ export const ObligationEnrichmentMap: EnrichmentMap = {
         DE: { source: 'VerpackDG § 9', penalty: 'up to €10,000', penaltyMaxEur: 10000, due: 'Ongoing', penaltyCeiling: { kind: 'amount', value: 10000, currency: 'EUR', basis: 'VerpackDG § 66 Abs. 3 i.V.m. Abs. 1 Nr. 7 (Mengenmeldung)', asOf: '2026-12-06' } },
     },
     'prod-epr-authorized-representative': {
-        DE: { source: 'EU PPWR 2025/40 Art. 45(3) · VerpackDG § 5 Abs. 2', penalty: '', due: 'Ongoing' },
+        DE: { source: 'EU PPWR 2025/40 Art. 45(3) · VerpackDG § 5 Abs. 2 · Reg. (EU) 2026/2859', penalty: '', due: 'Ongoing' },
     },
     // PPWR is a Regulation: it binds whoever places packaging on the EU market,
     // identically in every member state, so there are no country overrides here.

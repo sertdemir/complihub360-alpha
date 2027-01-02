@@ -207,7 +207,7 @@ const SAFETY_EXCLUDE_WORDS = ['seguridad social', 'social security', 'sozialvers
   'seguridad de datos', 'seguridad de la información', 'seguridad de la informacion', 'veri güvenli', 'bilgi güvenli', 'workplace safety', 'occupational',
   'arbeitssicherheit', 'arbeitsschutz', 'seguridad laboral', 'iş güvenli', 'sgk'];
 const DOC_REVIEW_WORDS = ['review', 'check', 'update', 'revise', 'prüf', 'pruef', 'überprüf', 'aktualis', 'überarbeit', 'revis', 'actualiz', 'comprob',
-  'gözden geçir', 'güncelle', 'kontrol'];
+  'gözden geçir', 'gözden', 'güncelle', 'kontrol', 'incele', 'denetle', 'revizyon'];
 const ENV_EXPLICIT_WORDS = ['environment', 'umwelt', 'medio ambiente', 'medioambient', 'ambiental', 'çevre', 'reach', 'rohs', 'pops', 'echa'];
 // Fracht: ausdrueckliche Transportwoerter; "Zustellung" nur zusammen mit
 // Ware oder Lager, damit "deliveries" in einer Steuerfrage nichts verschiebt.

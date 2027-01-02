@@ -27,6 +27,10 @@ export type EprDeQuestionKey =
   | 'shipping_same'        // Beschreiben zwei Angaben dieselbe Versandverpackung
   | 'micro_enterprise'     // Kleinstunternehmen nach EU-Definition
   | 'supplier_same_state'  // Lieferant im selben EU-Mitgliedstaat
+  // Jahresmenge Verpackungen, die erstmals in Deutschland bereitgestellt
+  // werden (VO (EU) 2026/2859, Bevollmaechtigter fuer Hersteller mit Sitz in
+  // einem anderen EU-Mitgliedstaat)
+  | 'packaging_volume'
   // Bestehende Registrierungen und Anbieterwechsel, je Pflicht getrennt
   // (Vorgabe der Mitgruenderin, 06.12.2026). Der Namensraum `epr-de` ist der
   // Markt, der Schluessel die Pflicht: gespeichert wird je Markt und Pflicht.
@@ -54,6 +58,7 @@ export const EPR_DE_QUESTIONS: Record<EprDeQuestionKey, EprDeQuestion> = {
   shipping_same: Q('shipping_same', false, ['same', 'different', 'not_sure']),
   micro_enterprise: Q('micro_enterprise', false, ['yes', 'no', 'not_sure']),
   supplier_same_state: Q('supplier_same_state', false, ['yes', 'no', 'not_sure']),
+  packaging_volume: Q('packaging_volume', false, ['under_1t', '1t_or_more', 'not_sure']),
   reg_lucid: Q('reg_lucid', false, ['in_place', 'not_yet', 'not_sure']),
   reg_system: Q('reg_system', false, ['in_place', 'not_yet', 'not_sure']),
   reg_representative: Q('reg_representative', false, ['in_place', 'not_yet', 'not_sure']),
@@ -82,6 +87,9 @@ export interface EprDeAnswers {
   shippingSame: string | null;
   micro: string | null;
   supplierSameState: string | null;
+  /** Jahresmenge Verpackungen in Deutschland: unter einer Tonne, eine Tonne
+   *  oder mehr, nicht sicher; null = nicht gefragt bzw. nicht beantwortet. */
+  volume: string | null;
   /** Was es je Pflicht schon gibt und ob ein anderer Anbieter es uebernehmen
    *  soll. Eine nicht gestellte Frage heisst nicht "keine Registrierung". */
   registrations: Record<EprDeDuty, EprDeRegistration>;
@@ -98,6 +106,7 @@ export function eprDeAnswersOf(details: unknown): EprDeAnswers {
     product: of('product_packaging'), shipping: of('shipping_packaging'), types: of('packaging_types'),
     direct: of('direct_sales')[0] ?? null,
     shippingSame: of('shipping_same')[0] ?? null, micro: of('micro_enterprise')[0] ?? null, supplierSameState: of('supplier_same_state')[0] ?? null,
+    volume: of('packaging_volume')[0] ?? null,
     registrations: Object.fromEntries((['lucid', 'system', 'representative'] as const).map((duty) => [duty, {
       status: (of(`reg_${duty}`)[0] ?? null) as EprDeRegistration['status'],
       handover: (of(`switch_${duty}`)[0] ?? null) as EprDeRegistration['handover'],
@@ -248,4 +257,40 @@ export function eprDeAnsweredFor(needs: { producer: boolean; system: boolean; di
     if (a.supplierSameState !== null) out.push('supplier_same_state');
   }
   return out;
+}
+
+/** Bevollmaechtigter fuer die Verpackungs-EPR in Deutschland nach dem Sitz
+ *  des Herstellers.
+ *
+ *  Die Verordnung (EU) 2026/2859 (in Kraft seit 26.12.2026, Hinweis der
+ *  Fachpruefung vom 28.12.2026) setzt die Pflicht nach Art. 45 Abs. 3 PPWR
+ *  bis zum 1.1.2032 aus fuer Hersteller mit Sitz in einem ANDEREN
+ *  EU-Mitgliedstaat, die in Deutschland je Kalenderjahr weniger als eine
+ *  Tonne Verpackungen erstmals bereitstellen (einschliesslich der
+ *  Verpackungen verpackter Produkte). Bei genau 1.000 kg greift sie nicht.
+ *  Fuer Hersteller aus Drittstaaten aendert sich nichts. Die uebrigen
+ *  Verpackungspflichten (LUCID, Systembeteiligung, Mengenmeldung) bleiben.
+ *
+ *  Grundsatz wie in der ganzen Datei: ohne Angabe keine Pflicht und keine
+ *  Befreiung annehmen, sondern genau das fragen, was fehlt.
+ *    - 'non_eu'    Sitz nur ausserhalb der EU: unveraendert.
+ *    - 'mixed'     Sitze in und ausserhalb der EU: offen, welches Unternehmen
+ *                  Hersteller ist; keine Mengenfrage, keine Aussetzung.
+ *    - 'ask'       Sitz in einem anderen EU-Staat, Menge noch nicht gefragt.
+ *    - 'suspended' unter einer Tonne: ausgesetzt bis 1.1.2032.
+ *    - 'applies'   eine Tonne oder mehr: Aussetzung greift nicht.
+ *    - 'volume_open' "nicht sicher": offen, genau mit dieser Angabe.
+ *    - 'unknown'   Sitz nicht beantwortet: die Sitzfrage entscheidet. */
+export type RepresentativeSeat = 'non_eu' | 'mixed' | 'ask' | 'suspended' | 'applies' | 'volume_open' | 'unknown';
+export const REP_SUSPENDED_UNTIL = '2032-01-01';
+export function representativeBySeat(seat: readonly string[], eu: ReadonlySet<string>, a: Pick<EprDeAnswers, 'volume'>): RepresentativeSeat {
+  const codes = [...new Set(seat.map((c) => c.toUpperCase()).filter((c) => /^[A-Z]{2}$/.test(c) && c !== 'DE'))];
+  if (!codes.length) return 'unknown';
+  const inEu = codes.filter((c) => eu.has(c));
+  if (!inEu.length) return 'non_eu';
+  if (inEu.length < codes.length) return 'mixed';
+  if (a.volume === 'under_1t') return 'suspended';
+  if (a.volume === '1t_or_more') return 'applies';
+  if (a.volume === 'not_sure') return 'volume_open';
+  return 'ask';
 }

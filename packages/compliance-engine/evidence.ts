@@ -1,6 +1,6 @@
 import { isKnownCountry } from './country-profile.js';
 import { EU27 } from './eu.js';
-import { eprDeAnswersOf, evaluateEprDe, eprDeQuestionsFor, eprDeAnsweredFor, eprDeRegistrationQuestions, EPR_DE_DUTY_OF_TEMPLATE, type EprDeAnswers, type EprDeQuestionKey } from './epr-de.js';
+import { eprDeAnswersOf, evaluateEprDe, eprDeQuestionsFor, eprDeAnsweredFor, eprDeRegistrationQuestions, representativeBySeat, EPR_DE_DUTY_OF_TEMPLATE, type EprDeAnswers, type EprDeQuestionKey } from './epr-de.js';
 import { STORAGE_RULES, evaluateStorageRule, storageQuestions, type StorageCheck, type StorageQuestion, type StorageRule, type StorageRuleAnswers } from './storage-rules.js';
 
 // ─── Evidence: worauf eine Pflicht in der Risk Map beruht (Wizard-Audit F1) ───
@@ -83,7 +83,21 @@ export type DecidingQuestion =
   /** USA: in welche Gliedstaaten verkauft wird und ob dort ein eigenes
    *  Verpackungsprogramm den Verkaeufer erfasst. Der Wizard fragt das nicht. */
   | 'us_state_programs'
-  | 'supplier_member_state';
+  | 'supplier_member_state'
+  /** VO (EU) 2026/2859: Jahresmenge Verpackungen in Deutschland, bzw. bei
+   *  Sitzen in und ausserhalb der EU, welches Unternehmen Hersteller ist. */
+  | 'packaging_volume_de'
+  | 'producer_seat_eu'
+  /** Entwuerfe (draft-obligations.ts, 30.12.2026). EUDR: Rohstoff nach
+   *  Anhang I, Rolle in der Lieferkette, Unternehmensgroesse. */
+  | 'eudr_commodity'
+  | 'eudr_operator_role'
+  | 'eudr_company_size'
+  /** E-Rechnung DE: Gesamtumsatz des Vorjahres ueber 800.000 EUR? */
+  | 'einvoice_prior_turnover_de'
+  /** CPSC: braucht das Produkt ein Zertifikat, und wie kommt die Ware ins Land? */
+  | 'cpsc_certificate_required'
+  | 'us_entry_type';
 
 /** Bekannt wahr (true), bekannt falsch (false), unbekannt (fehlt). */
 export type Facts = Partial<Record<Fact, boolean>>;
@@ -129,10 +143,12 @@ export type EprSupport =
   // Bestehende Registrierung: eine Angabe des Nutzers, kein Beleg. Sie aendert
   // die Einordnung der Pflicht nicht.
   | 'epr_reg_in_place' | 'epr_reg_handover'
+  // Bevollmaechtigter nach Sitz und Menge (VO (EU) 2026/2859).
+  | 'epr_rep_non_eu' | 'epr_rep_volume_1t' | 'epr_rep_suspended'
   // Geplante Gruendung in diesem Land (Angabe des Nutzers).
   | 'planned_formation';
 
-interface Rule {
+export interface Rule {
   /** Alle muessen bekannt und wahr sein, damit die Pflicht bestaetigt ist. */
   requires: Fact[];
   /** Ein Teil der Fakten macht die Pflicht nicht "likely": bis alle wahr
@@ -149,6 +165,10 @@ interface Rule {
    *  fuer jede Zeile der Vorlage. Solange der Wizard die Punkte nicht fragt,
    *  ist eine solche Zeile nie "confirmed". */
   specifics?: { countries?: string[]; decides: DecidingQuestion[] };
+  /** Solange ein Punkt aus `specifics` offen ist, bleibt die Zeile "open"
+   *  statt "likely" (Entwuerfe vom 30.12.2026: Der Wizard fragt diese Punkte
+   *  nicht, und ohne sie laesst sich nichts Wahrscheinliches sagen). */
+  openUntilAnswered?: true;
 }
 
 // Je Vorlage aus DomainTemplateLibrary. Eine Vorlage ohne Eintrag ist "open".
@@ -207,6 +227,26 @@ export const EVIDENCE_RULES: Record<string, Rule> = {
   'legal-commercial-contracts': { requires: ['business_sales'], question: 'contract_scope' },
 };
 
+/** Regeln der Entwuerfe (draft-obligations.ts). Getrennt von EVIDENCE_RULES,
+ *  damit Tabellen und Waechter ueber die freigegebenen Vorlagen sie nicht
+ *  mitzaehlen. Jede nennt in `specifics` die Punkte, die der Wizard nicht
+ *  fragt: Die Zeile wird so nie "confirmed". */
+export const DRAFT_EVIDENCE_RULES: Record<string, Rule> = {
+  // Ware mit EU-Bezug allein traegt die Pflicht nicht: Sie haengt an den
+  // Rohstoffen nach Anhang I und an der Rolle (Marktteilnehmer oder Haendler).
+  'env-eudr-due-diligence': { requires: ['physical_goods', 'eu_market'], specifics: { decides: ['eudr_commodity', 'eudr_operator_role', 'eudr_company_size'] }, openUntilAnswered: true },
+  // Eine deutsche USt-Registrierung allein genuegt nicht: Die Pflicht trifft
+  // im Inland ansaessige Unternehmer, die an andere Unternehmer leisten.
+  'tax-einvoice-de': { requires: ['business_sales', 'established_in_market'], allRequired: true, specifics: { decides: ['einvoice_prior_turnover_de'] }, openUntilAnswered: true },
+  // Haengt an der Verbrauchernutzung und am Zertifikat, nicht am Kaeufer.
+  'prod-cpsc-efiling': { requires: ['physical_goods', 'consumer_sales'], consumerUse: true, specifics: { decides: ['cpsc_certificate_required', 'us_entry_type'] }, openUntilAnswered: true },
+};
+
+/** Die Regel einer Vorlage, freigegeben oder im Entwurf. */
+export function ruleOf(templateId: string): Rule | undefined {
+  return EVIDENCE_RULES[templateId] ?? DRAFT_EVIDENCE_RULES[templateId];
+}
+
 /** Fakten, die nur den Geltungsbereich abgrenzen und allein nichts belegen. */
 const SCOPE_FACTS = new Set<Fact>(['eu_market']);
 
@@ -230,6 +270,9 @@ export interface RowContext {
   salesPackagingAlsoShipping?: boolean;
   /** Antworten auf die Rueckfragen zur deutschen Verpackungs-EPR. */
   eprDe?: EprDeAnswers;
+  /** Laender, in denen das Unternehmen nach seinen Angaben niedergelassen
+   *  ist (`details.establishment`, ISO-Codes). */
+  seat?: readonly string[];
   /** Laender, in denen der Nutzer ein Unternehmen erst gruenden will
    *  (`details.plannedEstablishment`). */
   formation?: readonly string[];
@@ -263,7 +306,7 @@ export function followsFromAnswers(row: { id: string; evidence: Pick<Evidence, '
 }
 
 export function evaluateEvidence(templateId: string, given_: Facts, row: RowContext = {}): Evidence {
-  const rule = EVIDENCE_RULES[templateId];
+  const rule = ruleOf(templateId);
   if (!rule) return { state: 'open', supports: [], decides: [] };
   // Ein Ja zur Verbrauchernutzung traegt die Zeile wie "verkauft an
   // Verbraucher"; ein Nein oder "nicht sicher" wird unten eigens behandelt.
@@ -340,6 +383,18 @@ export function evaluateEvidence(templateId: string, given_: Facts, row: RowCont
     if (needs.direct) {
       if (r.direct === 'yes') { drop.add('direct_end_user_sales'); supports.push('epr_direct_sales'); }
       else if (r.direct === 'no') { eprNo = true; supports.push('epr_via_reseller'); }
+      // Sitz des Herstellers (VO (EU) 2026/2859): erst wenn der
+      // Direktvertrieb beantwortet ist und Rolle und Vertrieb nicht schon
+      // dagegen sprechen. Eine Frage nach der anderen.
+      if (!eprNo && r.producer !== 'no' && a.direct !== null) {
+        const bySeat = representativeBySeat(row.seat ?? [], EU27, a);
+        if (bySeat === 'non_eu') supports.push('epr_rep_non_eu');
+        else if (bySeat === 'mixed') add.push('producer_seat_eu');
+        else if (bySeat === 'ask') { if (!ask.includes('packaging_volume')) ask.push('packaging_volume'); add.push('packaging_volume_de'); }
+        else if (bySeat === 'volume_open') { given.push('packaging_volume'); add.push('packaging_volume_de'); }
+        else if (bySeat === 'applies') { given.push('packaging_volume'); supports.push('epr_rep_volume_1t'); }
+        else if (bySeat === 'suspended') { given.push('packaging_volume'); eprNo = true; supports.push('epr_rep_suspended'); }
+      }
     }
     spDecides = [...spDecides.filter((q) => !drop.has(q)), ...add];
     // Bestehende Registrierung und Anbieterwechsel: erst, wenn die Zeile
@@ -393,7 +448,7 @@ export function evaluateEvidence(templateId: string, given_: Facts, row: RowCont
   // bzw. liefert nicht direkt an Endabnehmer. Die Zeile bleibt sichtbar und
   // offen, nennt den Grund und stellt keine weitere Frage: das Nein gilt nur
   // fuer die angegebene Verpackung und Rolle.
-  if (eprNo) return withAsk({ state: 'open', supports, decides: decides.filter((d) => !['producer_role', 'system_participation', 'direct_end_user_sales', 'packaging_classification', 'shipping_same_packaging', 'micro_enterprise_status', 'supplier_member_state'].includes(d)) });
+  if (eprNo) return withAsk({ state: 'open', supports, decides: decides.filter((d) => !['producer_role', 'system_participation', 'direct_end_user_sales', 'packaging_classification', 'shipping_same_packaging', 'micro_enterprise_status', 'supplier_member_state', 'packaging_volume_de', 'producer_seat_eu'].includes(d)) });
   // Ein bekannt falscher Fakt schliesst die Pflicht nicht aus der Karte aus —
   // ausblenden waere eine Rechtsaussage, die die Regel nicht treffen kann.
   // Sie bleibt "open", damit niemand sie fuer erledigt haelt.
@@ -405,13 +460,14 @@ export function evaluateEvidence(templateId: string, given_: Facts, row: RowCont
   // Wo die Vorgabe es verlangt, traegt ein einzelner Fakt die Zeile nicht:
   // sie bleibt offen, bis alle Fakten der Regel bekannt und wahr sind.
   if (rule.allRequired && missing.length > 0) return withAsk({ state: 'open', supports, decides }, false);
+  if (rule.openUntilAnswered && questions.length > 0) return withAsk({ state: 'open', supports, decides }, false);
   if (missing.length === 0 && (!rule.question || (!!sp && questions.length === 0))) return withAsk({ state: 'confirmed', supports, decides: [] });
   return withAsk({ state: 'likely', supports, decides });
 }
 
 /** Welche entscheidenden Fragen die Antworten schon beantworten. "Nicht
  *  sicher" ist keine Antwort. */
-export function answeredQuestions(details: unknown): { answered: Set<DecidingQuestion>; consumerUse?: 'yes' | 'no' | 'not_sure'; packagingNone: boolean; packagingAnswers: PackagingAnswer[]; salesPackaging?: SalesPackaging; salesPackagingAlsoShipping?: boolean; eprDe: EprDeAnswers; formation: string[] } {
+export function answeredQuestions(details: unknown): { answered: Set<DecidingQuestion>; consumerUse?: 'yes' | 'no' | 'not_sure'; packagingNone: boolean; packagingAnswers: PackagingAnswer[]; salesPackaging?: SalesPackaging; salesPackagingAlsoShipping?: boolean; eprDe: EprDeAnswers; formation: string[]; seat: string[] } {
   const d = (details && typeof details === 'object' && !Array.isArray(details) ? details : {}) as Record<string, unknown>;
   const answered = new Set<DecidingQuestion>();
   const est = list(d.establishment);
@@ -427,6 +483,7 @@ export function answeredQuestions(details: unknown): { answered: Set<DecidingQue
     answered, packagingNone: pkg.includes('none'), packagingAnswers: pkg.map((x) => PACKAGING_ANSWERS[x]).filter((x): x is PackagingAnswer => !!x),
     eprDe: eprDeAnswersOf(d),
     formation: [...new Set(list(d.plannedEstablishment).filter((x) => /^[A-Za-z]{2}$/.test(x)).map((x) => x.toUpperCase()))],
+    seat: [...new Set(est.filter((x) => /^[A-Za-z]{2}$/.test(x)).map((x) => x.toUpperCase()))],
     ...(consumerUse ? { consumerUse } : {}),
     ...(sales ? { salesPackaging: sales } : {}),
     // Nur ein ausdrueckliches Ja zaehlt, und nur zusammen mit "befuellt selbst".
